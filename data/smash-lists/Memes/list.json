@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "name": "test",
+      "description": " meme test"
+    },
+    {
+      "name": "img test",
+      "description": "dec",
+      "imageFile": "pasted-image-1761934616328.png"
+    },
+    {
+      "name": "name pope",
+      "description": "the mighty pope",
+      "imageFile": "pasted-image-1762010404785.png"
+    }
+  ]
+}
