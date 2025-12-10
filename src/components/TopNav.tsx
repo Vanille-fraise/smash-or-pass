@@ -1,60 +1,152 @@
 "use client";
 
 import Link from "next/link";
+
 import React, { useEffect, useRef, useState } from "react";
+import styles from "./TopNav.module.css";
+import { useAuth } from "../context/AuthContext";
+import AuthModal from "./AuthModal";
+import CompleteProfileModal from "./CompleteProfileModal";
+import EditProfileModal from "./EditProfileModal";
+import UserAvatar from "./UserAvatar";
 
 export default function TopNav() {
   const [open, setOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const profileRef = useRef<HTMLDivElement | null>(null);
+
+  const { user, username, photoURL, logout, loading, isNewUser } = useAuth();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        setProfileOpen(false);
+        setEditProfileOpen(false);
+      }
     };
-    if (open) document.addEventListener("keydown", onKey);
+    if (open || profileOpen || editProfileOpen) document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, profileOpen, editProfileOpen]);
+
+  // Close profile dropdown when clicking outside
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    };
+    if (profileOpen) document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [profileOpen]);
+
+
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between px-4 py-3 sm:px-6">
-      <div className="pointer-events-auto text-sm font-semibold text-foreground">Smash or Pass</div>
-      <button
-        aria-label="Open menu"
-        onClick={() => setOpen((v) => !v)}
-        className="pointer-events-auto relative h-10 w-10 rounded-full bg-white/30 text-foreground shadow-lg backdrop-blur-md transition hover:bg-white/40 dark:bg-black/30 dark:hover:bg-black/40"
-      >
-        <span className="absolute left-1/2 top-1/2 block h-0.5 w-5 -translate-x-1/2 -translate-y-2 bg-current transition" />
-        <span className="absolute left-1/2 top-1/2 block h-0.5 w-5 -translate-x-1/2 -translate-y-1/2 bg-current transition" />
-        <span className="absolute left-1/2 top-1/2 block h-0.5 w-5 -translate-x-1/2 translate-y-2 bg-current transition" />
-      </button>
+    <>
+      <div className={styles.container}>
+        <Link href="/home" className={styles.logo}>Smash or Pass</Link>
 
-      {/* Overlay */}
-      {open ? (
+        <div className={styles.authContainer}>
+          {!loading && (
+            <>
+              {user ? (
+                <div className="relative" ref={profileRef}>
+                  <button
+                    onClick={() => setProfileOpen(!profileOpen)}
+                    className={`${styles.profile} cursor-pointer`}
+                  >
+                    <UserAvatar
+                      user={{ uid: user.uid, username, photoURL, email: user.email }}
+                      className={styles.avatar}
+                    />
+                    <span className={styles.username}>{username || "User"}</span>
+                  </button>
+
+                  {profileOpen && (
+                    <div className="absolute right-0 top-12 w-48 rounded-xl border border-white/20 bg-white/30 p-2 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-black/80">
+                      <div className="px-3 py-2 text-xs text-zinc-500 dark:text-zinc-400">
+                        {user.email}
+                      </div>
+                      <button
+                        onClick={() => {
+                          setEditProfileOpen(true);
+                          setProfileOpen(false);
+                        }}
+                        className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-700 hover:bg-white/20 dark:text-zinc-200 dark:hover:bg-white/10"
+                      >
+                        Edit Profile
+                      </button>
+                      <button
+                        onClick={() => {
+                          logout();
+                          setProfileOpen(false);
+                        }}
+                        className="w-full rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-white/20 dark:text-red-400 dark:hover:bg-white/10"
+                      >
+                        Log Out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <button
+                    onClick={() => setAuthModalOpen(true)}
+                    className={styles.signupButton}
+                  >
+                    Account
+                  </button>
+                </>
+              )}
+            </>
+          )}
+
+          <button
+            aria-label="Open menu"
+            onClick={() => setOpen((v) => !v)}
+            className={`${styles.menuButton} cursor-pointer`}
+          >
+            <span className={`${styles.menuIconBar} ${styles.barTop}`} />
+            <span className={`${styles.menuIconBar} ${styles.barMiddle}`} />
+            <span className={`${styles.menuIconBar} ${styles.barBottom}`} />
+          </button>
+        </div>
+
+        {/* Overlay */}
+        {open ? (
+          <div
+            className={styles.overlay}
+            onClick={() => setOpen(false)}
+          />
+        ) : null}
+
+        {/* Panel */}
         <div
-          className="pointer-events-auto fixed inset-0 z-40 bg-black/30 backdrop-blur-sm"
-          onClick={() => setOpen(false)}
-        />
-      ) : null}
-
-      {/* Panel */}
-      <div
-        ref={panelRef}
-        className={`pointer-events-auto fixed right-4 top-16 z-50 w-64 overflow-hidden rounded-2xl border border-white/20 bg-white/30 p-3 text-foreground shadow-2xl backdrop-blur-xl transition-all dark:border-white/10 dark:bg-black/30 ${
-          open ? "opacity-100 translate-y-0" : "pointer-events-none -translate-y-2 opacity-0"
-        }`}
-      >
-        <div className="mb-2 px-2 text-xs uppercase tracking-wide text-foreground/70">Menu</div>
-        <nav className="flex flex-col">
-          <Link href="/" className="rounded-md px-2 py-2 hover:bg-white/30 dark:hover:bg-white/10" onClick={() => setOpen(false)}>
-            Smash
-          </Link>
-          <Link href="/edit" className="rounded-md px-2 py-2 hover:bg-white/30 dark:hover:bg-white/10" onClick={() => setOpen(false)}>
-            Edit Smash Lists
-          </Link>
-        </nav>
+          ref={panelRef}
+          className={`${styles.panel} ${open ? styles.panelOpen : styles.panelClosed}`}
+        >
+          <div className={styles.menuLabel}>Menu</div>
+          <nav className={styles.nav}>
+            <Link href="/home" className={styles.link} onClick={() => setOpen(false)}>
+              Home
+            </Link>
+            <Link href="/edit" className={styles.link} onClick={() => setOpen(false)}>
+              Edit Smash Lists
+            </Link>
+          </nav>
+        </div>
       </div>
-    </div>
+
+      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      <CompleteProfileModal isOpen={isNewUser} />
+      <EditProfileModal isOpen={editProfileOpen} onClose={() => setEditProfileOpen(false)} />
+    </>
   );
 }
+
 
 

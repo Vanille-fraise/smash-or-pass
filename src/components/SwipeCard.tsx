@@ -1,8 +1,20 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import styles from "./SwipeCard.module.css";
+import { useEmoji } from "./EmojiContext";
+import {
+  SWIPE_THRESHOLD_PX,
+  ROTATION_MAX_DEG,
+  ANIMATION_DURATION_MS,
+  SWIPE_ANIMATION_DISTANCE,
+  STAMP_DURATION_MS,
+  STAMP_OFFSET_PX,
+} from "../lib/constants";
 
 export type SwipeDirection = "left" | "right";
+
+import { useSoundEffects } from "../hooks/useSoundEffects";
 
 export type SwipeCardProps = {
   id: string;
@@ -12,120 +24,193 @@ export type SwipeCardProps = {
   disabled?: boolean;
 };
 
-const SWIPE_THRESHOLD_PX = 120;
-const ROTATION_MAX_DEG = 15;
+export type SwipeCardHandle = {
+  triggerSwipe: (direction: SwipeDirection) => void;
+};
 
-export default function SwipeCard({ id, name, imageSrc, onSwipe, disabled }: SwipeCardProps) {
-  const cardRef = useRef<HTMLDivElement | null>(null);
-  const startXRef = useRef<number>(0);
-  const startYRef = useRef<number>(0);
-  const [dragDx, setDragDx] = useState(0);
-  const [dragDy, setDragDy] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [isAnimatingOut, setIsAnimatingOut] = useState<SwipeDirection | null>(null);
+const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
+  ({ id, name, imageSrc, onSwipe, disabled }, ref) => {
+    const cardRef = useRef<HTMLDivElement | null>(null);
+    const startXRef = useRef<number>(0);
+    const startYRef = useRef<number>(0);
+    const [dragDx, setDragDx] = useState(0);
+    const [dragDy, setDragDy] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
+    const [isAnimatingOut, setIsAnimatingOut] = useState<SwipeDirection | null>(null);
+    const [isStamping, setIsStamping] = useState(false);
+    const { triggerEmojis } = useEmoji();
+    const { playLikeSound, playNopeSound, playStampSound } = useSoundEffects();
 
-  const resetDrag = useCallback(() => {
-    setDragDx(0);
-    setDragDy(0);
-    setIsDragging(false);
-  }, []);
-
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el || disabled) return;
-
-    const onPointerDown = (e: PointerEvent) => {
-      if (isAnimatingOut) return;
-      setIsDragging(true);
-      startXRef.current = e.clientX;
-      startYRef.current = e.clientY;
-      el.setPointerCapture(e.pointerId);
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging) return;
-      setDragDx(e.clientX - startXRef.current);
-      setDragDy(e.clientY - startYRef.current);
-    };
-
-    const onPointerUp = (e: PointerEvent) => {
-      if (!isDragging) return;
-      const dx = e.clientX - startXRef.current;
-      const direction: SwipeDirection | null = Math.abs(dx) > SWIPE_THRESHOLD_PX ? (dx > 0 ? "right" : "left") : null;
-      if (direction) {
-        // Animate out in the chosen direction, then notify
-        setIsAnimatingOut(direction);
-        // After animation, invoke onSwipe
-        window.setTimeout(() => onSwipe(direction, id), 220);
-      } else {
-        resetDrag();
-      }
+    const resetDrag = useCallback(() => {
+      setDragDx(0);
+      setDragDy(0);
       setIsDragging(false);
-    };
+    }, []);
 
-    el.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
+    useEffect(() => {
+      const el = cardRef.current;
+      if (!el || disabled) return;
 
-    return () => {
-      el.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-    };
-  }, [disabled, id, isDragging, isAnimatingOut, onSwipe, resetDrag]);
+      const onPointerDown = (e: PointerEvent) => {
+        if (isAnimatingOut) return;
+        setIsDragging(true);
+        startXRef.current = e.clientX;
+        startYRef.current = e.clientY;
+        el.setPointerCapture(e.pointerId);
+      };
 
-  const rotate = Math.max(-ROTATION_MAX_DEG, Math.min(ROTATION_MAX_DEG, (dragDx / 200) * ROTATION_MAX_DEG));
-  const translateX = isAnimatingOut ? (isAnimatingOut === "right" ? 1000 : -1000) : dragDx;
-  const translateY = isAnimatingOut ? dragDy : dragDy * 0.7;
-  const opacity = isAnimatingOut ? 0 : 1;
+      const onPointerMove = (e: PointerEvent) => {
+        if (!isDragging) return;
+        setDragDx(e.clientX - startXRef.current);
+        setDragDy(e.clientY - startYRef.current);
+      };
 
-  const labelOpacity = Math.min(1, Math.abs(dragDx) / SWIPE_THRESHOLD_PX);
-  const likeActive = dragDx > 0;
+      const onPointerUp = (e: PointerEvent) => {
+        if (!isDragging) return;
+        const dx = e.clientX - startXRef.current;
+        const direction: SwipeDirection | null =
+          Math.abs(dx) > SWIPE_THRESHOLD_PX ? (dx > 0 ? "right" : "left") : null;
+        if (direction) {
+          if (direction === "right") {
+            // Stamp effect
+            setIsStamping(true);
 
-  return (
-    <div
-      ref={cardRef}
-      className="relative w-full max-w-sm aspect-[3/4] rounded-xl shadow-xl overflow-hidden select-none touch-none bg-white dark:bg-zinc-900 cursor-grab active:cursor-grabbing"
-      style={{
-        transform: `translate3d(${translateX}px, ${translateY}px, 0) rotate(${rotate}deg)`,
-        transition: isDragging ? "none" : "transform 220ms ease, opacity 220ms ease",
-        opacity,
-      }}
-      aria-disabled={disabled}
-    >
-      {imageSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageSrc} alt={name} className="h-full w-full object-cover" />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center bg-zinc-100 dark:bg-zinc-800">
-          <span className="text-zinc-700 dark:text-zinc-200 text-2xl font-semibold">{name}</span>
+            // Wait for stamp animation
+            window.setTimeout(() => {
+              playStampSound();
+              playLikeSound();
+              triggerEmojis("like");
+
+              // Proceed to swipe out
+              setIsStamping(false);
+              setIsAnimatingOut(direction);
+              window.setTimeout(() => onSwipe(direction, id), ANIMATION_DURATION_MS);
+            }, STAMP_DURATION_MS);
+          } else {
+            // Normal dislike
+            setIsAnimatingOut(direction);
+            playNopeSound();
+            triggerEmojis("dislike");
+            window.setTimeout(() => onSwipe(direction, id), ANIMATION_DURATION_MS);
+          }
+        } else {
+          resetDrag();
+        }
+        setIsDragging(false);
+      };
+
+      el.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+
+      return () => {
+        el.removeEventListener("pointerdown", onPointerDown);
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+      };
+    }, [disabled, id, isDragging, isAnimatingOut, onSwipe, resetDrag, triggerEmojis, playLikeSound, playNopeSound, playStampSound]);
+
+    React.useImperativeHandle(ref, () => ({
+      triggerSwipe: (direction: SwipeDirection) => {
+        if (isAnimatingOut || isStamping) return;
+
+        if (direction === "right") {
+          // Stamp effect
+          setIsStamping(true);
+          // Move to "mid-air" position for the stamp
+          setDragDx(SWIPE_THRESHOLD_PX + STAMP_OFFSET_PX);
+          setDragDy(0);
+
+          // Wait for stamp animation
+          window.setTimeout(() => {
+            playStampSound();
+            playLikeSound();
+            triggerEmojis("like");
+
+            // Proceed to swipe out
+            setIsStamping(false);
+            setIsAnimatingOut(direction);
+            window.setTimeout(() => onSwipe(direction, id), ANIMATION_DURATION_MS);
+          }, STAMP_DURATION_MS);
+        } else {
+          // Normal dislike
+          setIsAnimatingOut(direction);
+          playNopeSound();
+          triggerEmojis("dislike");
+          window.setTimeout(() => onSwipe(direction, id), ANIMATION_DURATION_MS);
+        }
+      }
+    }));
+
+    const rotate = Math.max(
+      -ROTATION_MAX_DEG,
+      Math.min(ROTATION_MAX_DEG, (dragDx / 200) * ROTATION_MAX_DEG)
+    );
+    const translateX = isAnimatingOut
+      ? isAnimatingOut === "right"
+        ? SWIPE_ANIMATION_DISTANCE
+        : -SWIPE_ANIMATION_DISTANCE
+      : dragDx;
+    const translateY = isAnimatingOut ? dragDy : dragDy * 0.7;
+    const opacity = isAnimatingOut ? 0 : 1;
+
+    const labelOpacity = isStamping ? 1 : Math.min(1, Math.abs(dragDx) / SWIPE_THRESHOLD_PX);
+    const likeActive = dragDx > 0 || isStamping;
+
+    return (
+      <>
+        <div
+          ref={cardRef}
+          className={`${styles.card} ${isDragging ? styles.dragging : ""}`}
+          style={
+            {
+              "--translate-x": `${translateX}px`,
+              "--translate-y": `${translateY}px`,
+              "--rotate": `${rotate}deg`,
+              "--opacity": opacity,
+              transform: `translate3d(var(--translate-x), var(--translate-y), 0) rotate(var(--rotate))`,
+              opacity: `var(--opacity)`,
+            } as React.CSSProperties
+          }
+          aria-disabled={disabled}
+        >
+          <div className={styles.innerContent}>
+            {imageSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={imageSrc} alt={name} className={styles.image} draggable="false" />
+            ) : (
+              <div className={styles.placeholder}>
+                <span className={styles.placeholderText}>{name}</span>
+              </div>
+            )}
+
+            <div className={styles.overlay}>
+              <div className={styles.name}>{name}</div>
+            </div>
+
+            <div
+              className={`${styles.stamp} ${styles.likeStamp} ${isStamping ? styles.stamping : ''}`}
+              style={{
+                opacity: isStamping ? undefined : (likeActive ? labelOpacity : 0),
+                '--stamp-duration': `${STAMP_DURATION_MS}ms`
+              } as React.CSSProperties}
+            >
+              LIKE
+            </div>
+            <div
+              className={`${styles.stamp} ${styles.nopeStamp}`}
+              style={{ opacity: !likeActive ? labelOpacity : 0 }}
+            >
+              NOPE
+            </div>
+          </div>
         </div>
-      )}
+        {/* Render particles via portal to document.body so they're not affected by card animations */}
+      </>
+    );
+  }
+);
 
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4">
-        <div className="text-white text-lg font-semibold drop-shadow">{name}</div>
-      </div>
+SwipeCard.displayName = "SwipeCard";
 
-      <div className="pointer-events-none absolute top-4 left-4 rounded-md border-4 px-3 py-1 text-2xl font-bold"
-        style={{
-          borderColor: "#22c55e",
-          color: "#22c55e",
-          opacity: likeActive ? labelOpacity : 0,
-          transform: "rotate(-12deg)",
-          background: "rgba(34,197,94,0.05)",
-        }}
-      >LIKE</div>
-      <div className="pointer-events-none absolute top-4 right-4 rounded-md border-4 px-3 py-1 text-2xl font-bold"
-        style={{
-          borderColor: "#ef4444",
-          color: "#ef4444",
-          opacity: !likeActive ? labelOpacity : 0,
-          transform: "rotate(12deg)",
-          background: "rgba(239,68,68,0.05)",
-        }}
-      >NOPE</div>
-    </div>
-  );
-}
-
-
+export default SwipeCard;

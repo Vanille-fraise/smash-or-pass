@@ -2,40 +2,80 @@
 
 import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import ImageUpload from "../../components/ImageUpload";
+import SwipeCard from "../../components/SwipeCard";
+import Link from "next/link";
+import { useClipboardImage } from "../../hooks/useClipboardImage";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  rectSortingStrategy,
+  useSortable
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
-type Item = { name: string; description?: string; imageFile?: string };
+import { useAuth } from "../../context/AuthContext";
+
+type ListSummary = { id: string; name: string; thumbnail?: string };
+type Item = { id: string; name: string; description?: string; imageURL?: string };
 
 function useListsApi() {
-  const listLists = useCallback(async (): Promise<string[]> => {
+  const listLists = useCallback(async (): Promise<ListSummary[]> => {
     const res = await fetch("/api/smash-lists", { cache: "no-store" });
     const data = await res.json();
-    return data.lists ?? [];
+    return data ?? [];
   }, []);
 
-  const createList = useCallback(async (name: string) => {
-    await fetch("/api/smash-lists", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
+  const createList = useCallback(async (name: string, creatorId: string) => {
+    await fetch("/api/smash-lists", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, creatorId })
+    });
   }, []);
 
-  const deleteList = useCallback(async (name: string) => {
-    await fetch(`/api/smash-lists?name=${encodeURIComponent(name)}`, { method: "DELETE" });
+  const deleteList = useCallback(async (id: string) => {
+    await fetch(`/api/smash-lists/${id}`, { method: "DELETE" });
   }, []);
 
-  const getItems = useCallback(async (list: string): Promise<Item[]> => {
-    const res = await fetch(`/api/smash-lists/${encodeURIComponent(list)}`, { cache: "no-store" });
+  const getItems = useCallback(async (listId: string): Promise<Item[]> => {
+    const res = await fetch(`/api/smash-lists/${listId}`, { cache: "no-store" });
     const data = await res.json();
     return data.items ?? [];
   }, []);
 
-  const addItems = useCallback(async (list: string, items: Array<{ name: string; description?: string; imageDataUrl?: string; suggestedFilename?: string }>, replaceExisting: boolean) => {
-    const res = await fetch(`/api/smash-lists/${encodeURIComponent(list)}`, {
+  const addItems = useCallback(async (listId: string, items: Array<{ name: string; description?: string; imageDataUrl?: string }>) => {
+    const res = await fetch(`/api/smash-lists/${listId}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items, replaceExisting }),
+      body: JSON.stringify(items),
     });
     return await res.json();
   }, []);
 
-  return { listLists, createList, deleteList, getItems, addItems };
+  const deleteItem = useCallback(async (listId: string, itemId: string) => {
+    await fetch(`/api/smash-lists/${listId}?itemId=${itemId}`, { method: "DELETE" });
+  }, []);
+
+  const updateList = useCallback(async (id: string, updates: { thumbnail?: string; cards?: string[] }) => {
+    const res = await fetch(`/api/smash-lists/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates),
+    });
+    return await res.json();
+  }, []);
+
+  return { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList };
 }
 
 function titleCaseFromFilename(filename: string): string {
@@ -43,204 +83,260 @@ function titleCaseFromFilename(filename: string): string {
   const spaced = base.replace(/[-_]+/g, " ");
   const trimmed = spaced.trim();
   if (!trimmed) return base;
-  // Only first letter uppercase, rest lowercase
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
 }
 
+function SortableItem(props: { id: string; children: React.ReactNode }) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: props.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 50 : "auto",
+    position: "relative" as const,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="touch-none">
+      {props.children}
+    </div>
+  );
+}
+
 export default function EditSmashListsPage() {
-  const { listLists, createList, getItems, addItems } = useListsApi();
-  const [lists, setLists] = useState<string[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
+  const { user } = useAuth();
+  const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList } = useListsApi();
+  const [lists, setLists] = useState<ListSummary[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]);
-  const [loading, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
+  const [notification, setNotification] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+
+  useEffect(() => {
+    if (notification) {
+      const timer = setTimeout(() => setNotification(null), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [notification]);
+
+  const showNotification = useCallback((message: string, type: "success" | "error" = "success") => {
+    setNotification({ message, type });
+  }, []);
 
   const [newListName, setNewListName] = useState("");
 
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [newImage, setNewImage] = useState<string | undefined>(undefined);
-  const [newImageFilename, setNewImageFilename] = useState<string | undefined>(undefined);
 
-  const [pendingBatch, setPendingBatch] = useState<Array<{ name: string; description?: string; imageDataUrl: string; suggestedFilename?: string }>>([]);
+  // Batch upload state
+  const [pendingBatch, setPendingBatch] = useState<Array<{ name: string; description?: string; imageDataUrl: string }>>([]);
   const [conflicts, setConflicts] = useState<number>(0);
   const [showConflictChoice, setShowConflictChoice] = useState(false);
 
-  useEffect(() => {
-    startTransition(async () => setLists(await listLists()));
+  const loadLists = useCallback(async () => {
+    setLists(await listLists());
   }, [listLists]);
 
+  useEffect(() => {
+    startTransition(() => { loadLists(); });
+  }, [loadLists]);
+
   const refreshItems = useCallback(
-    async (ls: string) => {
-      if (!ls || ls === "undefined") {
+    async (id: string) => {
+      if (!id) {
         setItems([]);
         return;
       }
-      const fetched = await getItems(ls);
+      const fetched = await getItems(id);
       setItems(fetched || []);
     },
     [getItems]
   );
 
-  // Always refresh items when selected list changes - ensures fresh data from server
   useEffect(() => {
-    if (selected && selected !== "undefined") {
-      refreshItems(selected);
+    if (selectedId) {
+      refreshItems(selectedId);
     } else {
       setItems([]);
+      setShowAddForm(false);
     }
-  }, [selected, refreshItems]);
-
-  const onSelectList = useCallback(
-    (ls: string) => {
-      if (!ls || ls === "undefined") {
-        setSelected(null);
-        return;
-      }
-      // Setting selected will trigger the useEffect to refresh items
-      setSelected(ls);
-    },
-    []
-  );
+  }, [selectedId, refreshItems]);
 
   const existingNamesLower = useMemo(() => new Set(items.map((i) => i.name.toLowerCase())), [items]);
 
   const handleCreateList = useCallback(async () => {
     const name = newListName.trim();
     if (!name) return;
-    await createList(name);
-    setNewListName("");
-    setLists(await listLists());
-  }, [createList, listLists, newListName]);
-
-  const handleImageChange = useCallback((dataUrl: string | undefined, filename?: string) => {
-    setNewImage(dataUrl);
-    setNewImageFilename(filename);
-  }, []);
-
-  const handlePasteClick = useCallback(async () => {
-    try {
-      const items = await navigator.clipboard.read();
-      for (const item of items) {
-        const imageTypes = item.types.filter((t) => t.startsWith("image/"));
-        if (imageTypes.length > 0) {
-          const blob = await item.getType(imageTypes[0]);
-          const reader = new FileReader();
-          reader.onload = () => {
-            setNewImage(reader.result as string);
-            setNewImageFilename(`pasted-image-${Date.now()}.png`);
-          };
-          reader.readAsDataURL(blob);
-          return;
-        }
-      }
-      alert("No image found in clipboard. Please copy an image first.");
-    } catch (err) {
-      console.error("Failed to read clipboard:", err);
-      alert("Failed to read clipboard. Please ensure you have copied an image.");
+    if (!user) {
+      alert("You must be logged in to create a list.");
+      return;
     }
+    await createList(name, user.uid);
+    setNewListName("");
+    await loadLists();
+    // Ideally select the new list, but we need its ID. For now just reload.
+  }, [createList, loadLists, newListName, user]);
+
+  const handleDeleteList = useCallback(async (id: string, name: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm(`Are you sure you want to delete the list "${name}"? This cannot be undone.`)) return;
+    await deleteList(id);
+    await loadLists();
+    setSelectedId((prev) => (prev === id ? null : prev));
+  }, [deleteList, loadLists]);
+
+  const handleImageChange = useCallback((dataUrl: string | undefined) => {
+    setNewImage(dataUrl);
   }, []);
+
+  const { handlePaste: handlePasteClick } = useClipboardImage((dataUrl) => {
+    setNewImage(dataUrl);
+  });
 
   const handleAddSingle = useCallback(async () => {
-    if (!selected || selected === "undefined") return;
+    if (!selectedId) return;
     const name = newName.trim();
     if (!name) return;
+
+    // Check for duplicates locally if desired, though ID based system allows duplicates technically.
+    // But for UX, maybe warn? Let's keep unique name check for now.
     if (existingNamesLower.has(name.toLowerCase())) {
       alert("Name must be unique in the list.");
       return;
     }
-    const payload = [{ name, description: newDesc || undefined, imageDataUrl: newImage, suggestedFilename: newImageFilename || `${name}.png` }];
-    await addItems(selected, payload, false);
+
+    const payload = [{ name, description: newDesc || undefined, imageDataUrl: newImage }];
+    await addItems(selectedId, payload);
     setNewName("");
     setNewDesc("");
     setNewImage(undefined);
-    setNewImageFilename(undefined);
-    // Force refresh from server
-    await refreshItems(selected);
-  }, [addItems, existingNamesLower, newDesc, newImage, newImageFilename, newName, refreshItems, selected]);
+    await refreshItems(selectedId);
+    showNotification("1 item added");
+  }, [addItems, existingNamesLower, newDesc, newImage, newName, refreshItems, selectedId, showNotification]);
 
-  const onFolderChange = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!selected || selected === "undefined") return;
-      
-      // CRITICAL: Only process image files DIRECTLY in the selected folder
-      // IGNORE all files in subfolders, sub-subfolders, or any nested directories
-      const imageExtensions = /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i;
-      
-      // Get all files from the input
-      const allFiles = Array.from(e.target.files ?? []);
-      
-      // Filter: only images that are DIRECTLY in the selected folder root
-      // webkitRelativePath: root files = "file.jpg", subdir files = "folder/file.jpg"
-      const files = allFiles.filter((f) => {
-        // Step 1: Only accept image files
-        const isImage = f.type.startsWith("image/") || imageExtensions.test(f.name);
-        if (!isImage) return false;
-        
-        // Step 2: Check webkitRelativePath - must exist when using webkitdirectory
-        const fileObj = f as File & { webkitRelativePath?: string };
-        const relPath = fileObj.webkitRelativePath;
-        
-        // If no webkitRelativePath, reject (not from folder selection)
-        if (!relPath) return false;
-        
-        // Files in root directory have no path separators
-        // Files in subdirectories have at least one "/" or "\"
-        const hasDirectorySeparator = /[\/\\]/.test(relPath);
-        
-        // Accept only if NO directory separator (directly in root)
-        return !hasDirectorySeparator;
-      });
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const processFiles = useCallback(
+    async (files: File[]) => {
       if (!files.length) return;
-      const results: Array<{ name: string; description?: string; imageDataUrl: string; suggestedFilename?: string }> = [];
+
+      const results: Array<{ name: string; description?: string; imageDataUrl: string }> = [];
+      const imageExtensions = /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i;
+
       for (const f of files) {
+        if (!f.type.startsWith("image/") && !imageExtensions.test(f.name)) continue;
+
         const name = titleCaseFromFilename(f.name);
         const dataUrl: string = await new Promise((res) => {
           const reader = new FileReader();
           reader.onload = () => res(reader.result as string);
           reader.readAsDataURL(f);
         });
-        results.push({ name, imageDataUrl: dataUrl, suggestedFilename: f.name });
+        results.push({ name, imageDataUrl: dataUrl });
       }
+
       const conflictCount = results.filter((r) => existingNamesLower.has(r.name.toLowerCase())).length;
       setPendingBatch(results);
       setConflicts(conflictCount);
       setShowConflictChoice(conflictCount > 0);
-      
-      // If no conflicts, add items immediately
+
       if (conflictCount === 0 && results.length > 0) {
         try {
-          await addItems(selected, results, false);
-          // Force refresh from server to show new items
-          await refreshItems(selected);
+          await addItems(selectedId!, results);
+          await refreshItems(selectedId!);
+          showNotification(`${results.length} items added`);
         } catch (error) {
           console.error("Failed to add items:", error);
           alert("Failed to add items. Please try again.");
         }
       }
-      e.currentTarget.value = ""; // reset
     },
-    [addItems, existingNamesLower, refreshItems, selected]
+    [addItems, existingNamesLower, refreshItems, selectedId, showNotification]
+  );
+
+  const handleFolderSelect = useCallback(async () => {
+    if (!selectedId) return;
+
+    if ("showDirectoryPicker" in window) {
+      try {
+        // @ts-expect-error - showDirectoryPicker is not yet in all TS definitions
+        const dirHandle = await window.showDirectoryPicker();
+        const files: File[] = [];
+
+        for await (const entry of dirHandle.values()) {
+          if (entry.kind === "file") {
+            const file = await entry.getFile();
+            if (file.type.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file.name)) {
+              files.push(file);
+            }
+          }
+        }
+
+        await processFiles(files);
+      } catch (err) {
+        if ((err as Error).name !== "AbortError") {
+          console.error("Error picking directory:", err);
+        }
+      }
+    } else {
+      fileInputRef.current?.click();
+    }
+  }, [processFiles, selectedId]);
+
+  const onFallbackFolderChange = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const allFiles = Array.from(e.target.files ?? []);
+      const files = allFiles.filter((f) => {
+        const relPath = (f as File & { webkitRelativePath?: string }).webkitRelativePath;
+        if (!relPath) return true;
+        const segments = relPath.split("/");
+        return segments.length === 2;
+      });
+
+      await processFiles(files);
+      e.currentTarget.value = "";
+    },
+    [processFiles]
   );
 
   const resolveConflicts = useCallback(
     async (action: "keep" | "replace" | "ignore") => {
-      if (!selected || selected === "undefined" || pendingBatch.length === 0) return;
+      if (!selectedId || pendingBatch.length === 0) return;
       let toSend = pendingBatch;
       try {
         if (action === "ignore") {
           toSend = pendingBatch.filter((r) => !existingNamesLower.has(r.name.toLowerCase()));
           if (toSend.length > 0) {
-            await addItems(selected, toSend, false);
+            await addItems(selectedId, toSend);
+            showNotification(`${toSend.length} items added`);
           }
         } else if (action === "replace") {
-          await addItems(selected, toSend, true);
+          // Replace logic is tricky with IDs. We'd need to find the existing ID and update it, or delete and re-add.
+          // For simplicity in this refactor, let's treat "replace" as "delete old, add new" or just "add new" if we don't enforce uniqueness by ID.
+          // Since we enforce uniqueness by NAME in this UI, we can find the item with the same name, delete it, then add new.
+
+          const itemsToDelete = items.filter(i => toSend.some(n => n.name.toLowerCase() === i.name.toLowerCase()));
+          for (const item of itemsToDelete) {
+            await deleteItem(selectedId, item.id);
+          }
+          await addItems(selectedId, toSend);
+          showNotification(`${toSend.length} items added (replaced)`);
         } else {
-          // keep: rename duplicates with #2, #3...
+          // Keep both - rename new ones
           const used = new Map<string, number>();
           items.forEach((it) => used.set(it.name.toLowerCase(), 1));
           const renamed: typeof toSend = [];
           for (const r of pendingBatch) {
-            let base = r.name;
+            const base = r.name;
             let candidate = base;
             let idx = 2;
             while (used.has(candidate.toLowerCase())) {
@@ -251,138 +347,332 @@ export default function EditSmashListsPage() {
             renamed.push({ ...r, name: candidate });
           }
           toSend = renamed;
-          await addItems(selected, toSend, false);
+          await addItems(selectedId, toSend);
+          showNotification(`${toSend.length} items added`);
         }
-        
+
         setShowConflictChoice(false);
         setPendingBatch([]);
-        
-        // Force refresh from server to show new items
-        await refreshItems(selected);
+        await refreshItems(selectedId);
       } catch (error) {
         console.error("Failed to resolve conflicts:", error);
         alert("Failed to add items. Please try again.");
       }
     },
-    [addItems, existingNamesLower, items, pendingBatch, refreshItems, selected]
+    [addItems, existingNamesLower, items, pendingBatch, refreshItems, selectedId, showNotification, deleteItem]
   );
 
-  return (
-    <div className="mx-auto max-w-5xl px-6 py-10">
-      <h1 className="mb-6 text-2xl font-semibold">Edit Smash Lists</h1>
+  const handleDeleteItem = useCallback(async (itemId: string, itemName: string) => {
+    if (!selectedId) return;
+    if (!confirm(`Are you sure you want to delete "${itemName}"?`)) return;
+    try {
+      await deleteItem(selectedId, itemId);
+      await refreshItems(selectedId);
+      showNotification("Item deleted");
+    } catch (error) {
+      console.error("Failed to delete item:", error);
+      alert("Failed to delete item. Please try again.");
+    }
+  }, [deleteItem, refreshItems, selectedId, showNotification]);
 
-      <div className="mb-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-          <div className="mb-2 text-sm font-semibold">Create a list</div>
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = useCallback(async (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id && selectedId) {
+      setItems((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id);
+        const newIndex = items.findIndex((item) => item.id === over?.id);
+        const newItems = arrayMove(items, oldIndex, newIndex);
+
+        // Optimistic update
+        const newOrderIds = newItems.map(i => i.id);
+        updateList(selectedId, { cards: newOrderIds }).catch(err => {
+          console.error("Failed to save order", err);
+          // Revert? simpler to just show error.
+          showNotification("Failed to save order", "error");
+        });
+
+        return newItems;
+      });
+    }
+  }, [selectedId, updateList, showNotification]);
+
+  const selectedList = lists.find(l => l.id === selectedId);
+
+  return (
+    <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-white dark:bg-black">
+      {notification && (
+        <div className={`fixed bottom-6 right-6 z-50 rounded-md px-4 py-2 text-white shadow-lg transition-opacity duration-300 ${notification.type === "success" ? "bg-green-600" : "bg-red-600"}`}>
+          {notification.message}
+        </div>
+      )}
+
+      {/* Sidebar */}
+      <div className="flex w-72 flex-col border-r border-zinc-200 bg-zinc-50 pt-12 dark:border-zinc-800 dark:bg-zinc-900/50">
+        <div className="p-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">My Lists</h2>
+        </div>
+        <div className="flex-1 overflow-y-auto px-2">
+          {lists.map((ls) => (
+            <div
+              key={ls.id}
+              onClick={() => setSelectedId(ls.id)}
+              className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${selectedId === ls.id
+                ? "bg-zinc-200 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-white"
+                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/50"
+                }`}
+            >
+              <div className="flex items-center overflow-hidden">
+                {ls.thumbnail && (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img src={ls.thumbnail} alt="" className="mr-2 h-6 w-6 rounded-sm object-cover" />
+                )}
+                <span className="truncate">{ls.name}</span>
+              </div>
+              <button
+                onClick={(e) => handleDeleteList(ls.id, ls.name, e)}
+                className="hidden rounded p-1 text-zinc-400 hover:bg-red-100 hover:text-red-500 group-hover:block dark:hover:bg-red-900/30"
+                title="Delete list"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="border-t border-zinc-200 p-4 dark:border-zinc-800">
           <div className="flex gap-2">
             <input
               type="text"
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
-              placeholder="List name"
-              className="flex-1 rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
+              placeholder="New list..."
+              className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
+              onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
             />
-            <button onClick={handleCreateList} className="rounded-md bg-zinc-900 px-3 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900">Create</button>
+            <button
+              onClick={handleCreateList}
+              className="cursor-pointer rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            >
+              +
+            </button>
           </div>
-        </div>
-
-        <div className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-          <div className="mb-2 text-sm font-semibold">Select a list</div>
-          <select
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
-            value={selected ?? ""}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (val) onSelectList(val);
-            }}
-          >
-            <option value="" disabled>
-              Choose...
-            </option>
-            {lists.map((ls) => (
-              <option key={ls} value={ls}>
-                {ls}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
-      {selected ? (
-        <div className="space-y-8">
-          <div className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-            <div className="mb-3 text-base font-semibold">Add item</div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="flex flex-col gap-2">
-                <label className="text-sm text-zinc-600 dark:text-zinc-400">Name (unique)</label>
-                <input
-                  type="text"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <label className="text-sm text-zinc-600 dark:text-zinc-400">Description (optional)</label>
-                <input
-                  type="text"
-                  value={newDesc}
-                  onChange={(e) => setNewDesc(e.target.value)}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
-                />
-              </div>
-              <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} />
-            </div>
-            <div className="mt-4">
-              <button onClick={handleAddSingle} className="rounded-md bg-zinc-900 px-4 py-2 text-white dark:bg-zinc-100 dark:text-zinc-900">Add</button>
-            </div>
-          </div>
-
-          <div className="rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
-            <div className="mb-3 text-base font-semibold">Upload a folder</div>
-            <input type="file" multiple /* @ts-expect-error webkitdirectory */ webkitdirectory="" onChange={onFolderChange} />
-            {showConflictChoice ? (
-              <div className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-                {conflicts} name conflict(s). How to proceed?
-                <div className="mt-2 flex gap-2">
-                  <button className="rounded bg-zinc-900 px-3 py-1 text-white dark:bg-zinc-100 dark:text-zinc-900" onClick={() => resolveConflicts("keep")}>
-                    Keep (rename duplicates)
-                  </button>
-                  <button className="rounded bg-blue-600 px-3 py-1 text-white" onClick={() => resolveConflicts("replace")}>Replace</button>
-                  <button className="rounded bg-zinc-200 px-3 py-1 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50" onClick={() => resolveConflicts("ignore")}>Ignore</button>
+      {/* Main Content */}
+      <div className="flex flex-1 flex-col overflow-hidden">
+        {selectedId && selectedList ? (
+          <>
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
+              <div className="flex items-center gap-4">
+                <Link
+                  href={`/smash-list/${selectedId}`}
+                  target="_blank"
+                  className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
+                >
+                  <span className="absolute transition-opacity duration-200 group-hover:opacity-0">Play</span>
+                  <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">Try the list</span>
+                </Link>
+                <div>
+                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">{selectedList.name}</h1>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">{items.length} items</p>
                 </div>
               </div>
-            ) : null}
-          </div>
+            </div>
 
-          <div>
-            <div className="mb-3 text-base font-semibold">Items</div>
-            {items.length === 0 ? (
-              <div className="text-sm text-zinc-600 dark:text-zinc-400">No items yet.</div>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-                {items.map((it) => (
-                  <div key={it.name} className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
-                    {it.imageFile ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/api/static/smash/${encodeURIComponent(selected)}/${encodeURIComponent(it.imageFile)}`} alt={it.name} className="h-40 w-full object-cover" />
-                    ) : (
-                      <div className="flex h-40 w-full items-center justify-center bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-300">No image</div>
-                    )}
-                    <div className="p-2">
-                      <div className="text-sm font-semibold">{it.name}</div>
-                      {it.description ? <div className="text-xs text-zinc-600 dark:text-zinc-400">{it.description}</div> : null}
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto p-8">
+              {/* Conflict Resolution */}
+              {showConflictChoice && (
+                <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
+                  <div className="flex items-center justify-between">
+                    <div className="text-sm text-amber-900 dark:text-amber-200">
+                      <span className="font-semibold">{conflicts} name conflicts found.</span> How would you like to proceed?
+                    </div>
+                    <div className="flex gap-2">
+                      <button className="cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-50 dark:bg-amber-900 dark:text-amber-100" onClick={() => resolveConflicts("keep")}>
+                        Keep Both
+                      </button>
+                      <button className="cursor-pointer rounded bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700" onClick={() => resolveConflicts("replace")}>
+                        Replace
+                      </button>
+                      <button className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium text-amber-700 hover:text-amber-900 dark:text-amber-400" onClick={() => resolveConflicts("ignore")}>
+                        Ignore
+                      </button>
                     </div>
                   </div>
-                ))}
+                </div>
+              )}
+
+              {/* Add Item Form */}
+              {showAddForm && (
+                <div className="group mb-8 relative rounded-xl border border-zinc-200 bg-zinc-50/50 p-6 dark:border-zinc-800 dark:bg-zinc-900/20">
+                  <div
+                    onClick={() => setShowAddForm(false)}
+                    className="cursor-pointer absolute top-4 right-4 opacity-0 transition-opacity hover:opacity-100 p-2 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 peer-hover:opacity-100" // "peer-hover" requires a peer, but simpler: just hover on self or parent group?
+                  // Actually, requirement is "appears when hovered". If it's on the panel, maybe we want it always visible or only when hovering the panel.
+                  // "small cross on the top right of the tab witch only appears when hovered". "Tab" likely means "Panel".
+                  // Let's use group on the panel div.
+                  >
+                  </div>
+                  <button
+                    onClick={() => setShowAddForm(false)}
+                    className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
+                    title="Close panel"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18"></line>
+                      <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                  </button>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                    <div className="flex flex-col gap-4">
+                      <div>
+                        <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Name</label>
+                        <input
+                          type="text"
+                          value={newName}
+                          onChange={(e) => setNewName(e.target.value)}
+                          className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                          placeholder="e.g. Pizza"
+                        />
+                      </div>
+                      <div className="flex flex-1 flex-col">
+                        <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Description</label>
+                        <textarea
+                          value={newDesc}
+                          onChange={(e) => setNewDesc(e.target.value)}
+                          className="flex-1 w-full resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                          placeholder="Optional description..."
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-4">
+                      <div className="flex-1">
+                        <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Image</label>
+                        <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel />
+                      </div>
+                      <button
+                        onClick={handleAddSingle}
+                        disabled={!newName || !newImage}
+                        className="cursor-pointer w-full rounded-md bg-zinc-900 px-6 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+                      >
+                        Add Item
+                      </button>
+                      <div className="relative flex items-center gap-2">
+                        <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                        <span className="text-xs font-medium text-zinc-400">OR</span>
+                        <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                      </div>
+                      <button
+                        onClick={handleFolderSelect}
+                        className="cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900"
+                      >
+                        Upload Folder
+                      </button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        multiple
+                        /* @ts-expect-error webkitdirectory */
+                        webkitdirectory=""
+                        onChange={onFallbackFolderChange}
+                        className="hidden"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Grid */}
+              <div className="flex-1">
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleDragEnd}
+                >
+                  <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                    <div className="w-full max-w-[180px]">
+                      <button
+                        onClick={() => setShowAddForm(!showAddForm)}
+                        className="group relative flex w-full aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-transparent text-zinc-400 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-600 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-300"
+                      >
+                        {showAddForm ? (
+                          <>
+                            <span className="text-2xl mb-1 rotate-45 transform transition-transform duration-300">+</span>
+                            <span className="text-sm font-medium">Close panel</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-2xl mb-1">+</span>
+                            <span className="text-sm font-medium">Add card</span>
+                          </>
+                        )}
+
+
+                      </button>
+                    </div>
+
+                    <SortableContext
+                      items={items.map(i => i.id)}
+                      strategy={rectSortingStrategy}
+                    >
+                      {items.map((it) => (
+                        <SortableItem key={it.id} id={it.id}>
+                          <div className="group relative flex flex-col items-center">
+                            <button
+                              onPointerDown={(e) => e.stopPropagation()} // Prevent drag start on delete button
+                              onClick={(e) => {
+                                e.stopPropagation(); // Prevent drag
+                                handleDeleteItem(it.id, it.name)
+                              }}
+                              className="cursor-pointer absolute -right-2 -top-2 z-20 hidden rounded-full bg-red-500 p-1.5 text-white shadow-md hover:bg-red-600 group-hover:block"
+                              title="Delete item"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                              </svg>
+                            </button>
+                            <div className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105">
+                              <SwipeCard
+                                id={it.id}
+                                name={it.name}
+                                imageSrc={it.imageURL}
+                                onSwipe={() => { }}
+                                disabled={true}
+                              />
+                            </div>
+                          </div>
+                        </SortableItem>
+                      ))}
+                    </SortableContext>
+                  </div>
+                </DndContext>
               </div>
-            )}
+            </div>
+          </>
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center text-zinc-400">
+            <div className="mb-4 text-6xl">📝</div>
+            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">Select a list</h2>
+            <p className="mt-2 max-w-xs text-center text-sm">Choose a list from the sidebar to start editing or create a new one.</p>
           </div>
-        </div>
-      ) : (
-        <div className="text-sm text-zinc-600 dark:text-zinc-400">Select a list to edit.</div>
-      )}
-    </div>
+        )}
+      </div>
+    </div >
   );
 }
 

@@ -1,0 +1,39 @@
+/* EmojiOverlay.module.css */
+.particleContainer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    /* Background layer */
+    overflow: hidden;
+}
+
+.particle {
+    position: absolute;
+    font-size: 4.5rem;
+    /* 3x size */
+    animation:
+        floatUp var(--duration) cubic-bezier(0.2, 0.8, 0.2, 1.0) forwards,
+        fadeOut var(--fade-duration) linear var(--fade-delay) forwards;
+    will-change: transform, opacity;
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translate(0, 0) scale(0.5);
+    }
+
+    100% {
+        transform: translate(var(--offset-x), var(--offset-y)) scale(1);
+    }
+}
+
+@keyframes fadeOut {
+    0% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}

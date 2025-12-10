@@ -1,0 +1,57 @@
+@reference "../app/globals.css";
+
+.container {
+    @apply flex flex-col gap-2;
+}
+
+.label {
+    @apply text-sm text-zinc-600 dark:text-zinc-400;
+}
+
+.dropZone {
+    @apply relative flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed p-6 transition-colors;
+}
+
+.dropZoneDefault {
+    @apply border-zinc-300 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900/50;
+}
+
+.dropZoneDragging {
+    @apply border-blue-400 bg-blue-50 dark:border-blue-500 dark:bg-blue-950/20;
+}
+
+.fileInput {
+    @apply absolute inset-0 cursor-pointer opacity-0;
+}
+
+.icon {
+    @apply mb-2 h-8 w-8 text-zinc-400 dark:text-zinc-600;
+}
+
+.text {
+    @apply text-center text-sm text-zinc-600 dark:text-zinc-400;
+}
+
+.highlight {
+    @apply font-medium text-blue-600 dark:text-blue-400;
+}
+
+.subtext {
+    @apply mt-1 text-xs text-zinc-500 dark:text-zinc-500;
+}
+
+.pasteButton {
+    @apply rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800;
+}
+
+.previewContainer {
+    @apply mt-2;
+}
+
+.previewImage {
+    @apply h-32 w-32 rounded-md object-cover;
+}
+
+.removeButton {
+    @apply mt-2 text-xs text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300;
+}

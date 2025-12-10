@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useState, useMemo } from "react";
 import type { CardItem } from "../types";
 // Deck persistence is intentionally disabled to avoid cross-list data bleed.
 
@@ -13,6 +13,7 @@ export function useDeck() {
   // No global persistence: each load should come from a selected list
 
   const topCard = deck[0] ?? null;
+  const nextCard = deck[1] ?? null;
   const remainingCount = Math.max(0, deck.length - 1);
 
   const swipeLeft = useCallback(() => {
@@ -50,37 +51,36 @@ export function useDeck() {
     [deck.length, liked.length, disliked.length]
   );
 
-  const loadFromList = useCallback(async (listName: string) => {
-    if (!listName || listName === "undefined") {
+  const loadFromList = useCallback(async (listId: string) => {
+    if (!listId) {
       setActiveList(null);
       resetWith([]);
       return;
     }
     try {
-      const res = await fetch(`/api/smash-lists/${encodeURIComponent(listName)}`, { cache: "no-store" });
+      const res = await fetch(`/api/smash-lists/${listId}`, { cache: "no-store" });
       if (!res.ok) {
-        console.error("Failed to load list:", listName, res.status);
+        if (res.status === 404) {
+          console.warn("List not found:", listId); // Warn instead of Error for expected 404s
+        } else {
+          console.error("Failed to load list:", listId, res.status);
+        }
         setActiveList(null);
         resetWith([]);
         return;
       }
       const data = await res.json();
-      const items: Array<{ name: string; description?: string; imageFile?: string }> = data.items ?? [];
-      const mapped: CardItem[] = items.map((it, idx) => {
-        let imageSrc: string | undefined = undefined;
-        if (it.imageFile) {
-          // Construct the full URL path
-          const encodedList = encodeURIComponent(listName);
-          const encodedFile = encodeURIComponent(it.imageFile);
-          imageSrc = `/api/static/smash/${encodedList}/${encodedFile}`;
-        }
+      const items: Array<{ id: string; name: string; description?: string; imageURL?: string }> = data.items ?? [];
+      const mapped: CardItem[] = items.map((it) => {
+        // Image is now a full path (either API route, external URL, or data URL)
+        const imageSrc = it.imageURL || undefined;
         return {
-          id: `${listName}:${idx}:${it.name}`,
+          id: it.id,
           name: it.name,
           imageSrc,
         };
       });
-      setActiveList(listName);
+      setActiveList(listId);
       resetWith(mapped);
     } catch (err) {
       console.error("Error loading list:", err);
@@ -89,7 +89,7 @@ export function useDeck() {
     }
   }, [resetWith]);
 
-  return { deck, topCard, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, loadFromList };
+  return { deck, topCard, nextCard, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, loadFromList };
 }
 
 

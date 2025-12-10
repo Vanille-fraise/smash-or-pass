@@ -1,0 +1,81 @@
+@reference "../app/globals.css";
+
+.container {
+    @apply flex w-full max-w-3xl flex-col items-center gap-6;
+    position: relative;
+    z-index: 10;
+}
+
+.cardArea {
+    @apply relative flex h-[70vh] w-full items-center justify-center;
+}
+
+.cardWrapper {
+    @apply absolute inset-0 flex items-center justify-center;
+}
+
+.cardStack {
+    @apply relative;
+}
+
+.shadowCard {
+    /* prettier-ignore */
+    @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4] rounded-xl bg-black/5 dark:bg-white/5;
+    width: var(--card-width);
+}
+
+.activeCardContainer {
+    /* prettier-ignore */
+    @apply mx-auto;
+    width: var(--card-width);
+    position: relative;
+    z-index: 10;
+}
+
+.emptyState {
+    @apply flex aspect-[3/4] w-full items-center justify-center rounded-xl border border-dashed border-zinc-300 p-4 text-center dark:border-zinc-700;
+}
+
+.emptyStateContent {
+    @apply w-full;
+}
+
+.emptyStateTitle {
+    @apply text-xl font-semibold text-zinc-700 dark:text-zinc-200;
+}
+
+.emptyStateSubtitle {
+    @apply mt-2 text-sm text-zinc-600 dark:text-zinc-400;
+}
+
+.selectContainer {
+    @apply mt-4;
+}
+
+.select {
+    @apply w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50;
+}
+
+.emptyStateFooter {
+    @apply mt-2 text-xs text-zinc-500 dark:text-zinc-400;
+}
+
+.controls {
+    @apply flex items-center gap-4;
+}
+
+.button {
+    @apply h-12 w-12 rounded-full text-white text-xl leading-none disabled:opacity-40;
+}
+
+.dislikeButton {
+    @apply bg-red-500;
+}
+
+.likeButton {
+    @apply bg-green-500;
+}
+
+.stats {
+    @apply mt-2 text-sm text-zinc-600 dark:text-zinc-400;
+}

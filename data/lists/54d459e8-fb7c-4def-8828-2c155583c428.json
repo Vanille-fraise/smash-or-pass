@@ -1,0 +1,15 @@
+{
+  "id": "54d459e8-fb7c-4def-8828-2c155583c428",
+  "name": "zebre",
+  "description": "",
+  "cards": [
+    "42d89d34-bcf7-4cc8-ba10-5f62deb0ff65",
+    "97f66dcc-cdce-4da5-8fd5-5be098032be1",
+    "9156c1f3-da41-4144-a8a0-afdd2e32f6ec"
+  ],
+  "createdAt": "2025-12-07T16:13:59.264Z",
+  "updatedAt": "2025-12-10T12:00:38.832Z",
+  "creatorId": "LRYMXXsM6YYb67sBoXRHyQLt5YC2",
+  "privacy": "public",
+  "thumbnail": "/api/static/images/ed90cace-b59b-436f-8ba9-fe5162f9bf90.avif"
+}

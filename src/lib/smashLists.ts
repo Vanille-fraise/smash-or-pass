@@ -1,151 +1,402 @@
 import path from "path";
 import fs from "fs/promises";
+import { v4 as uuidv4 } from "uuid";
 
-export type SmashItem = {
+import { getUser } from "./users";
+
+// --- Types ---
+
+export type SmashList = {
+  id: string;
   name: string;
   description?: string;
-  imageFile?: string; // relative to the list folder
+  cards: string[]; // Array of Card IDs
+  privacy: "public" | "private" | "unlisted";
+  thumbnail?: string;
+  creatorId: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
-export type SmashListData = {
-  items: SmashItem[];
+// Type for frontend consumption with populated creator
+export type PublicSmashList = Omit<SmashList, "creatorId"> & {
+  creatorId: string;
+  creator?: {
+    username: string;
+    photoURL?: string;
+    uid?: string;
+  };
 };
 
-const DATA_ROOT = path.resolve(process.cwd(), "data", "smash-lists");
+export type SmashCard = {
+  id: string;
+  name: string;
+  description?: string;
+  imageURL: string; // Full URL path to image
+  listId: string;
+  createdAt: string;
+  updatedAt?: string;
+};
 
-async function ensureDir(dir: string) {
-  await fs.mkdir(dir, { recursive: true });
+// --- Paths ---
+
+const DATA_ROOT = path.resolve(process.cwd(), "data");
+const LISTS_DIR = path.join(DATA_ROOT, "lists");
+const CARDS_DIR = path.join(DATA_ROOT, "cards");
+const IMAGES_DIR = path.join(DATA_ROOT, "images");
+const OLD_LISTS_DIR = path.join(DATA_ROOT, "smash-lists");
+
+// --- Helpers ---
+
+async function ensureDirs() {
+  await fs.mkdir(LISTS_DIR, { recursive: true });
+  await fs.mkdir(CARDS_DIR, { recursive: true });
+  await fs.mkdir(IMAGES_DIR, { recursive: true });
 }
 
-function listFolder(listName: string) {
-  return path.join(DATA_ROOT, listName);
+function getListPath(id: string) {
+  return path.join(LISTS_DIR, `${id}.json`);
 }
 
-function listJsonPath(listName: string) {
-  return path.join(listFolder(listName), "list.json");
+function getCardPath(id: string) {
+  return path.join(CARDS_DIR, `${id}.json`);
 }
 
-export async function listLists(): Promise<string[]> {
-  await ensureDir(DATA_ROOT);
-  const entries = await fs.readdir(DATA_ROOT, { withFileTypes: true });
-  return entries.filter((e) => e.isDirectory()).map((e) => e.name);
+function getImagePath(filename: string) {
+  return path.join(IMAGES_DIR, filename);
 }
 
-export async function createList(listName: string): Promise<void> {
-  const dir = listFolder(listName);
-  await ensureDir(dir);
-  const jsonPath = listJsonPath(listName);
+// --- Migration ---
+
+async function migrateOldData() {
   try {
-    await fs.access(jsonPath);
+    await fs.access(OLD_LISTS_DIR);
   } catch {
-    const initial: SmashListData = { items: [] };
-    await fs.writeFile(jsonPath, JSON.stringify(initial, null, 2), "utf8");
+    return; // Old dir doesn't exist, nothing to migrate
+  }
+
+  const entries = await fs.readdir(OLD_LISTS_DIR, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    if (entry.name.endsWith("_migrated")) continue;
+
+    const oldListPath = path.join(OLD_LISTS_DIR, entry.name, "list.json");
+    try {
+      const raw = await fs.readFile(oldListPath, "utf8");
+      const oldData = JSON.parse(raw);
+
+      // Create new List
+      const listId = oldData.id || uuidv4();
+      const list: SmashList = {
+        id: listId,
+        name: entry.name, // Use folder name as list name
+        description: "",
+        cards: [],
+        privacy: "public",
+        creatorId: "LRYMXXsM6YYb67sBoXRHyQLt5YC2", // Default for migration
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+
+      // Migrate Items to Cards
+      if (oldData.items && Array.isArray(oldData.items)) {
+        for (const item of oldData.items) {
+          const cardId = uuidv4();
+          let imagePath = "";
+
+          if (item.imageFile) {
+            const oldImagePath = path.join(OLD_LISTS_DIR, entry.name, item.imageFile);
+            const ext = path.extname(item.imageFile);
+            const imageFilename = `${uuidv4()}${ext}`;
+            const newImagePath = path.join(IMAGES_DIR, imageFilename);
+
+            try {
+              await fs.copyFile(oldImagePath, newImagePath);
+              imagePath = `/api/static/images/${imageFilename}`;
+            } catch (e) {
+              console.error(`Failed to migrate image for ${item.name}:`, e);
+              imagePath = ""; // Reset if copy failed
+            }
+          }
+
+          const card: SmashCard = {
+            id: cardId,
+            name: item.name,
+            description: item.description,
+            imageURL: imagePath,
+            listId: listId,
+            createdAt: new Date().toISOString(),
+          };
+
+          await fs.writeFile(getCardPath(cardId), JSON.stringify(card, null, 2));
+          list.cards.push(cardId);
+        }
+      }
+
+      await fs.writeFile(getListPath(listId), JSON.stringify(list, null, 2));
+
+      // Rename old folder to indicate migrated (or delete)
+      // Let's rename for safety
+      await fs.rename(path.join(OLD_LISTS_DIR, entry.name), path.join(OLD_LISTS_DIR, `${entry.name}_migrated`));
+
+    } catch (e) {
+      console.error(`Failed to migrate list ${entry.name}:`, e);
+    }
   }
 }
 
-export async function deleteList(listName: string): Promise<void> {
-  const dir = listFolder(listName);
-  await fs.rm(dir, { recursive: true, force: true });
+// Ensure dirs and migrate on module load (or first call)
+let initialized = false;
+async function init() {
+  if (initialized) return;
+  await ensureDirs();
+  await migrateOldData();
+  initialized = true;
 }
 
-export async function readList(listName: string): Promise<SmashListData> {
-  const jsonPath = listJsonPath(listName);
+// --- Public API ---
+interface GetListsOptions {
+  scope?: "public" | "all"; // 'all' for admin/owner usage later, 'public' for home
+  query?: string;
+  ownerId?: string; // To fetch my lists
+}
+
+export async function getLists(options: GetListsOptions = {}): Promise<PublicSmashList[]> {
+  await init();
+  const files = await fs.readdir(LISTS_DIR);
+  const lists: PublicSmashList[] = [];
+  const queryLower = options.query?.toLowerCase() || "";
+
+  for (const file of files) {
+    if (!file.endsWith(".json")) continue;
+    try {
+      const raw = await fs.readFile(path.join(LISTS_DIR, file), "utf8");
+      // Cast to any first to handle migration or loose typing during read
+      const data = JSON.parse(raw);
+
+      const list: SmashList = {
+        ...data,
+        creatorId: data.creatorId || "LRYMXXsM6YYb67sBoXRHyQLt5YC2"
+      };
+
+      // Ensure new fields exist for legacy data
+      if (!list.privacy) list.privacy = "public";
+
+      // Filter by Scope
+      if (options.scope === "public" && list.privacy !== "public") continue;
+
+      // Filter by Owner
+      if (options.ownerId && list.creatorId !== options.ownerId && !options.scope) {
+        // If getting MY lists, we might want all of them.
+        if (list.creatorId !== options.ownerId) {
+          // Skip if strictly looking for specific owner and it doesn't match
+        }
+      }
+
+      // Filter by Query
+      if (queryLower) {
+        if (!list.name.toLowerCase().includes(queryLower)) continue;
+      }
+
+      // Fallback Image Logic
+      if (!list.thumbnail && list.cards.length > 0) {
+        for (const cardId of list.cards) {
+          try {
+            const card = await getCard(cardId);
+            if (card?.imageURL) {
+              list.thumbnail = card.imageURL;
+              break;
+            }
+          } catch { }
+        }
+      }
+
+      // Populate Creator
+      const creatorProfile = await getUser(list.creatorId);
+      const publicList: PublicSmashList = {
+        ...list,
+        creator: creatorProfile ? {
+          username: creatorProfile.username,
+          photoURL: creatorProfile.imageURL || undefined,
+          uid: creatorProfile.uid
+        } : undefined
+      };
+
+      lists.push(publicList);
+    } catch {
+      continue;
+    }
+  }
+  return lists;
+}
+
+export async function getList(id: string): Promise<PublicSmashList | null> {
+  await init();
   try {
-    const raw = await fs.readFile(jsonPath, "utf8");
-    const data = JSON.parse(raw) as SmashListData;
-    if (!data.items) return { items: [] };
-    return { items: data.items };
+    const raw = await fs.readFile(getListPath(id), "utf8");
+    const data = JSON.parse(raw);
+    const list: SmashList = {
+      ...data,
+      creatorId: data.creatorId || "LRYMXXsM6YYb67sBoXRHyQLt5YC2"
+    };
+
+    if (!list.privacy) list.privacy = "public"; // Legacy compat
+
+    // Fallback Image Logic
+    if (!list.thumbnail && list.cards.length > 0) {
+      for (const cardId of list.cards) {
+        try {
+          const card = await getCard(cardId);
+          if (card?.imageURL) {
+            list.thumbnail = card.imageURL;
+            break;
+          }
+        } catch { }
+      }
+    }
+
+    // Populate Creator
+    const creatorProfile = await getUser(list.creatorId);
+    return {
+      ...list,
+      creator: creatorProfile ? {
+        username: creatorProfile.username,
+        photoURL: creatorProfile.imageURL || undefined,
+        uid: creatorProfile.uid
+      } : undefined
+    };
   } catch {
-    return { items: [] };
+    return null;
   }
 }
 
-export function normalizeDisplayNameFromFilename(filename: string): string {
-  const base = filename.replace(/\.[^.]+$/, "");
-  const spaced = base.replace(/[-_]+/g, " ");
-  return spaced
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) => w.slice(0, 1).toUpperCase() + w.slice(1).toLowerCase())
-    .join(" ");
+export async function createList(name: string, creatorId: string, privacy: SmashList['privacy'] = 'private'): Promise<SmashList> {
+  await init();
+  const id = uuidv4();
+  const list: SmashList = {
+    id,
+    name,
+    cards: [],
+    privacy,
+    creatorId,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  await fs.writeFile(getListPath(id), JSON.stringify(list, null, 2));
+  return list;
 }
 
-function slugifyBase(filename: string): string {
-  const safe = filename
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$|^\.+/g, "");
-  return safe || "image";
+export async function updateListMetadata(id: string, updates: Partial<Pick<SmashList, 'name' | 'privacy' | 'thumbnail' | 'cards'>>): Promise<SmashList | null> {
+  await init();
+  const list = await getList(id);
+  if (!list) return null;
+
+  if (updates.name !== undefined) list.name = updates.name;
+  if (updates.privacy !== undefined) list.privacy = updates.privacy;
+  if (updates.cards !== undefined) list.cards = updates.cards;
+
+  // Handle thumbnail upload/string
+  if (updates.thumbnail !== undefined) {
+    if (updates.thumbnail.startsWith("data:")) {
+      list.thumbnail = await saveImage(updates.thumbnail);
+    } else {
+      list.thumbnail = updates.thumbnail;
+    }
+  }
+
+  list.updatedAt = new Date().toISOString();
+  await fs.writeFile(getListPath(id), JSON.stringify(list, null, 2));
+  return list;
 }
 
-async function writeImageFile(listName: string, suggestedFilename: string, dataUrl: string): Promise<string> {
-  const folder = listFolder(listName);
-  await ensureDir(folder);
+export async function deleteList(id: string): Promise<void> {
+  await init();
+  const list = await getList(id);
+  if (!list) return;
 
+  // Delete all cards and their images
+  for (const cardId of list.cards) {
+    await deleteCard(cardId); // This handles removing from list, but since we delete list anyway, it's fine
+  }
+
+  await fs.unlink(getListPath(id));
+}
+
+export async function getCard(id: string): Promise<SmashCard | null> {
+  await init();
+  try {
+    const raw = await fs.readFile(getCardPath(id), "utf8");
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+export async function createCard(listId: string, data: { name: string; description?: string; imageDataUrl?: string }): Promise<SmashCard> {
+  await init();
+  const list = await getList(listId);
+  if (!list) throw new Error("List not found");
+
+  let imageFilename = "";
+  if (data.imageDataUrl) {
+    imageFilename = await saveImage(data.imageDataUrl);
+  }
+
+  const id = uuidv4();
+  const card: SmashCard = {
+    id,
+    name: data.name,
+    description: data.description,
+    imageURL: imageFilename,
+    listId,
+    createdAt: new Date().toISOString(),
+  };
+
+  await fs.writeFile(getCardPath(id), JSON.stringify(card, null, 2));
+
+  list.cards.push(id);
+  list.updatedAt = new Date().toISOString();
+  await fs.writeFile(getListPath(listId), JSON.stringify(list, null, 2));
+
+  return card;
+}
+
+export async function deleteCard(id: string): Promise<void> {
+  await init();
+  const card = await getCard(id);
+  if (!card) return;
+
+  // Delete image
+  if (card.imageURL) {
+    try {
+      // Extract filename from URL path
+      const filename = card.imageURL.split('/').pop();
+      if (filename) {
+        await fs.unlink(getImagePath(filename));
+      }
+    } catch { }
+  }
+
+  // Remove from list
+  const list = await getList(card.listId);
+  if (list) {
+    list.cards = list.cards.filter(c => c !== id);
+    list.updatedAt = new Date().toISOString();
+    await fs.writeFile(getListPath(list.id), JSON.stringify(list, null, 2));
+  }
+
+  // Delete card file
+  await fs.unlink(getCardPath(id));
+}
+
+async function saveImage(dataUrl: string): Promise<string> {
   const match = dataUrl.match(/^data:([^;]+);base64,(.*)$/);
   if (!match) throw new Error("Invalid data URL");
   const mime = match[1];
   const base64 = match[2];
   const ext = mime.split("/")[1] || "png";
 
-  const base = slugifyBase(suggestedFilename.replace(/\.[^.]+$/, ""));
-  let candidate = `${base}.${ext}`;
-  let counter = 1;
-  // ensure unique file name on disk
-  // eslint-disable-next-line no-constant-condition
-  while (true) {
-    try {
-      await fs.access(path.join(folder, candidate));
-      counter += 1;
-      candidate = `${base}-${counter}.${ext}`;
-    } catch {
-      break;
-    }
-  }
-
-  const buffer = Buffer.from(base64, "base64");
-  await fs.writeFile(path.join(folder, candidate), buffer);
-  return candidate;
+  const filename = `${uuidv4()}.${ext}`;
+  await fs.writeFile(getImagePath(filename), Buffer.from(base64, "base64"));
+  return `/api/static/images/${filename}`;
 }
-
-export async function addOrReplaceItems(
-  listName: string,
-  items: Array<{ name: string; description?: string; imageDataUrl?: string; suggestedFilename?: string }>,
-  options: { replaceExisting: boolean }
-): Promise<{ added: number; replaced: number; ignored: number; items: SmashItem[] }> {
-  await createList(listName);
-  const data = await readList(listName);
-  const byName = new Map<string, SmashItem>(data.items.map((it) => [it.name.toLowerCase(), it]));
-
-  let added = 0;
-  let replaced = 0;
-  let ignored = 0;
-
-  for (const incoming of items) {
-    const key = incoming.name.toLowerCase();
-    const existing = byName.get(key);
-
-    if (existing && !options.replaceExisting) {
-      ignored += 1;
-      continue;
-    }
-
-    let imageFile = existing?.imageFile;
-    if (incoming.imageDataUrl) {
-      const suggested = incoming.suggestedFilename || `${incoming.name}.png`;
-      imageFile = await writeImageFile(listName, suggested, incoming.imageDataUrl);
-    }
-
-    const record: SmashItem = { name: incoming.name, description: incoming.description, imageFile };
-    byName.set(key, record);
-    if (existing) replaced += 1; else added += 1;
-  }
-
-  const merged = Array.from(byName.values());
-  await fs.writeFile(listJsonPath(listName), JSON.stringify({ items: merged }, null, 2), "utf8");
-
-  return { added, replaced, ignored, items: merged };
-}
-
-

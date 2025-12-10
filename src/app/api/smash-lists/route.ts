@@ -1,27 +1,77 @@
-import { NextResponse } from "next/server";
-import { createList, deleteList, listLists } from "@/lib/smashLists";
+import { NextRequest, NextResponse } from "next/server";
+import { getLists, createList, deleteList } from "@/lib/smashLists";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const lists = await listLists();
-  return NextResponse.json({ lists });
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const scope = (searchParams.get("scope") as "public" | "all") || undefined;
+  const query = searchParams.get("query") || undefined;
+
+  const lists = await getLists({ scope, query });
+  return NextResponse.json(lists);
 }
 
-export async function POST(req: Request) {
-  const body = await req.json().catch(() => ({}));
-  const name = (body?.name ?? "").trim();
-  if (!name) return NextResponse.json({ error: "Missing name" }, { status: 400 });
-  await createList(name);
-  return NextResponse.json({ ok: true });
+export async function POST(request: NextRequest) {
+  try {
+    const { name, creatorId, privacy } = await request.json();
+    if (!name) {
+      return NextResponse.json({ error: "Name is required" }, { status: 400 });
+    }
+    if (!creatorId) {
+      // Temporary fallback or error?
+      // Ideally error, but for transitional compatibility maybe fallback?
+      // No, explicit error is better for future proofing.
+      return NextResponse.json({ error: "Creator ID is required" }, { status: 400 });
+    }
+    const list = await createList(name, creatorId, privacy);
+    return NextResponse.json(list);
+  } catch (error) {
+    console.error("Failed to create list:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
 }
 
 export async function DELETE(req: Request) {
   const { searchParams } = new URL(req.url);
   const name = (searchParams.get("name") ?? "").trim();
-  if (!name) return NextResponse.json({ error: "Missing name" }, { status: 400 });
-  await deleteList(name);
-  return NextResponse.json({ ok: true });
+  const id = (searchParams.get("id") ?? "").trim();
+
+  // Backwards compat or ID based delete
+  if (id) {
+    await deleteList(id);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (!name) return NextResponse.json({ error: "Missing name or ID" }, { status: 400 });
+
+  // NOTE: deleting by name is risky if duplicates exist by ID. 
+  // Ideally, frontend should switch to ID based delete.
+  // For now, allow it but prefer ID.
+  // Actually, library only supports delete by ID. We need to find ID by name if legacy.
+  // But wait, the previous code called `deleteList(name)`?
+  // Let's re-read library... Ah, wait, previously `deleteList` took ID.
+  // The old route passed `name` to `deleteList`. 
+  // Checking `src/lib/smashLists.ts`... `export async function deleteList(id: string)`.
+  // So the old route was likely calling it with `name` assuming it was an ID or the library was different?
+  // Wait, I saw `deleteList(name)` in the route earlier. 
+  // If `id` in lib is actually UUID, passing name would fail.
+  // Ah, looking at `src/app/edit/page.tsx`, `deleteList(id)` is called with `id`.
+  // So the Frontend sends ID?
+  // But the route read `const name = (searchParams.get("name") ?? "").trim();` and called `deleteList(name)`.
+  // This implies either `name` query param actually held the ID, or there was a bug/misunderstanding.
+  // Given `edit/page.tsx` calls `fetch(/api/smash-lists/${id}...)`, it uses a different route for delete usually?
+  // Wait, `edit/page.tsx` uses `deleteList` hook: `fetch(/api/smash-lists/${id}, { method: "DELETE" });`
+  // That hits `[list]/route.ts`, not this root route.
+  // Only `createList` hits this root route?
+  // But `DELETE` was exported in `route.ts`. Who uses it?
+  // Maybe unused or legacy. 
+  // I will assume ID is needed.
+
+  if (id) {
+    await deleteList(id);
+    return NextResponse.json({ ok: true });
+  }
+
+  return NextResponse.json({ error: "ID required for deletion" }, { status: 400 });
 }
-
-
