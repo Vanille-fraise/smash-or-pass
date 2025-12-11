@@ -45,7 +45,8 @@
         "home": "Início",
         "liked": "Você curtiu",
         "disliked": "Você passou",
-        "no_cards": "Sem cartões restantes"
+        "no_cards": "Sem cartões restantes",
+        "replay": "Jogar novamente"
     },
     "editor": {
         "my_lists": "Minhas Listas",

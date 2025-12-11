@@ -45,7 +45,8 @@
         "home": "Inicio",
         "liked": "Te gustó",
         "disliked": "Pasaste",
-        "no_cards": "No quedan cartas"
+        "no_cards": "No quedan cartas",
+        "replay": "Jugar de nuevo"
     },
     "editor": {
         "my_lists": "Mis Listas",

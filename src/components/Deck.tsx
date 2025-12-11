@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef } from "react";
 import SwipeCard, { type SwipeDirection, type SwipeCardHandle } from "./SwipeCard";
 import { useDeck } from "../hooks/useDeck";
 import styles from "./Deck.module.css";
+import { STACK_DEPTH_THRESHOLD } from "../lib/constants";
 import Link from "next/link";
 import { useLanguage } from "../context/LanguageContext";
 import DeckRecap from "./DeckRecap";
@@ -78,7 +79,7 @@ export default function Deck({ initialListId }: DeckProps) {
         <div className={styles.cardWrapper}>
           <div className={styles.cardStack}>
             {/* Depth 2 Shadow (Generic) */}
-            {remainingCount >= 2 && (
+            {remainingCount >= STACK_DEPTH_THRESHOLD && (
               <div
                 className={`${styles.shadowCard} ${styles.shadowCardBack}`}
               />

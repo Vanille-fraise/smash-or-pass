@@ -27,7 +27,7 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
             onClick={onClose}
         >
             <div
-                className="w-full max-w-md rounded-xl bg-white p-8 shadow-2xl dark:bg-zinc-900"
+                className="relative w-full max-w-md rounded-xl bg-white p-8 shadow-2xl dark:bg-zinc-900"
                 onClick={e => e.stopPropagation()}
             >
                 {children}

@@ -45,7 +45,8 @@
         "home": "Accueil",
         "liked": "smash",
         "disliked": "pass",
-        "no_cards": "Plus de cartes"
+        "no_cards": "Plus de cartes",
+        "replay": "Rejouer"
     },
     "editor": {
         "my_lists": "Mes Listes",

@@ -6,6 +6,7 @@ import SwipeCard from "../../../components/SwipeCard";
 import Link from "next/link";
 import { useClipboardImage } from "../../../hooks/useClipboardImage";
 import EditListThumbnailModal from "../../../components/EditListThumbnailModal";
+import ListThumbnail from "../../../components/ListThumbnail";
 import {
   DndContext,
   closestCenter,
@@ -462,14 +463,11 @@ export default function EditSmashListsPage() {
                 }`}
             >
               <div className="flex items-center overflow-hidden">
-                {ls.thumbnail ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={ls.thumbnail} alt="" className="mr-2 h-6 w-6 rounded-sm object-cover" />
-                ) : (
-                  <div className="mr-2 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-sm bg-zinc-200 text-xs font-bold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
-                    {ls.name.charAt(0).toUpperCase()}
-                  </div>
-                )}
+                <ListThumbnail
+                  list={ls}
+                  className="mr-2 h-6 w-6 rounded-sm object-cover"
+                  fallbackClassName="mr-2 h-6 w-6 rounded-sm bg-zinc-200 text-xs font-bold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"
+                />
                 <span className="truncate">{ls.name}</span>
               </div>
               <button
@@ -525,14 +523,11 @@ export default function EditSmashListsPage() {
                   className="group relative h-24 w-24 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900"
                   onClick={handleOpenThumbnailModal}
                 >
-                  {selectedList.thumbnail ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={selectedList.thumbnail} alt="Thumbnail" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-zinc-100 text-4xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
-                      {selectedList.name.charAt(0).toUpperCase()}
-                    </div>
-                  )}
+                  <ListThumbnail
+                    list={selectedList}
+                    className="h-full w-full object-cover"
+                    fallbackClassName="bg-zinc-100 text-4xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                  />
                   {/* Hover Overlay */}
                   <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

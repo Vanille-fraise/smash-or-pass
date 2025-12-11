@@ -45,7 +45,8 @@
         "home": "Home",
         "liked": "You liked",
         "disliked": "You passed",
-        "no_cards": "No cards left"
+        "no_cards": "No cards left",
+        "replay": "Replay"
     },
     "editor": {
         "my_lists": "My Lists",

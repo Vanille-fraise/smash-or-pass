@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import UserAvatar from "../../../components/UserAvatar";
+import ListThumbnail from "../../../components/ListThumbnail";
 import { type PublicSmashList } from "../../../lib/smashLists";
 import { useLanguage } from "../../../context/LanguageContext";
 
@@ -98,14 +99,11 @@ export default function HomePage() {
                             <Link key={list.id} href={`/${lang}/smash-list/${list.id}`} className="group relative block aspect-square overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-all dark:border-zinc-800 dark:bg-zinc-900">
                                 {/* Thumbnail */}
                                 <div className="absolute inset-0 h-full w-full">
-                                    {list.thumbnail ? (
-                                        /* eslint-disable-next-line @next/next/no-img-element */
-                                        <img src={list.thumbnail} alt={list.name} className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                                    ) : (
-                                        <div className="flex h-full w-full items-center justify-center bg-zinc-200 text-zinc-400 dark:bg-zinc-800">
-                                            <span className="text-6xl select-none">🎲</span>
-                                        </div>
-                                    )}
+                                    <ListThumbnail
+                                        list={list}
+                                        className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                        fallbackClassName="bg-zinc-200 text-zinc-400 dark:bg-zinc-800 text-6xl"
+                                    />
                                 </div>
 
                                 {/* Info */}
