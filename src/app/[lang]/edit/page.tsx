@@ -681,8 +681,8 @@ export default function EditSmashListsPage() {
         ) : (
           <div className="flex h-full flex-col items-center justify-center text-zinc-400">
             <div className="mb-4 text-6xl">📝</div>
-            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">Select a list</h2>
-            <p className="mt-2 max-w-xs text-center text-sm">Choose a list from the sidebar to start editing or create a new one.</p>
+            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">{dictionary.editor.select_list}</h2>
+            <p className="mt-2 max-w-xs text-center text-sm">{dictionary.editor.select_list_desc}</p>
           </div>
         )}
       </div>

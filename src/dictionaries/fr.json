@@ -66,7 +66,7 @@
         "or": "OU",
         "upload_folder": "Importer un dossier",
         "select_list": "Sélectionner une liste",
-        "select_list_desc": "Choisissez une liste dans la barre latérale pour commencer à éditer ou en créer une nouvelle.",
+        "select_list_desc": "Choisissez une liste pour la modifier.",
         "paste_clipboard": "Coller depuis le presse-papiers",
         "click_upload": "Cliquez pour télécharger",
         "drag_drop": "ou glissez-déposez",

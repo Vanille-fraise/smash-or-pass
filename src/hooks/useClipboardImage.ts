@@ -3,6 +3,10 @@ import { useCallback } from "react";
 export function useClipboardImage(onImageFound: (dataUrl: string) => void) {
     const handlePaste = useCallback(async () => {
         try {
+            if (!navigator.clipboard?.read) {
+                console.log("Clipboard API or read() method not available");
+                return;
+            }
             const items = await navigator.clipboard.read();
             for (const item of items) {
                 const imageTypes = item.types.filter((t) => t.startsWith("image/"));
@@ -18,10 +22,11 @@ export function useClipboardImage(onImageFound: (dataUrl: string) => void) {
                     return;
                 }
             }
-            alert("No image found in clipboard. Please copy an image first.");
+            // Silent return or optional UI feedback if no image is found, instead of alert
+            console.log("No image found in clipboard");
         } catch (err) {
             console.error("Failed to read clipboard:", err);
-            alert("Failed to read clipboard. Please ensure you have copied an image.");
+            // Swallowed the error to prevent interruption, maybe show a toast in a real app
         }
     }, [onImageFound]);
 
