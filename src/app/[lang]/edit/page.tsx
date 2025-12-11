@@ -440,7 +440,7 @@ export default function EditSmashListsPage() {
   }, [selectedId, updateList, loadLists, showNotification]);
 
   return (
-    <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-white dark:bg-black">
+    <div className="flex h-dvh w-full overflow-hidden bg-white dark:bg-black">
       {notification && (
         <div className={`fixed bottom-6 right-6 z-50 rounded-md px-4 py-2 text-white shadow-lg transition-opacity duration-300 ${notification.type === "success" ? "bg-green-600" : "bg-red-600"}`}>
           {notification.message}
