@@ -514,12 +514,10 @@ export default function EditSmashListsPage() {
               <div className="flex items-center gap-4">
                 <Link
                   href={`/${lang}/smash-list/${selectedId}`}
-                  className="group flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full border-2 border-zinc-900 bg-transparent text-zinc-900 transition-all hover:scale-105 hover:bg-zinc-100 dark:border-white dark:text-white dark:hover:bg-zinc-800"
-                  title={dictionary.editor.play}
+                  className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1">
-                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                  </svg>
+                  <span className="absolute transition-opacity duration-200 group-hover:opacity-0">{dictionary.editor.play}</span>
+                  <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">{dictionary.editor.try_list}</span>
                 </Link>
 
                 {/* Thumbnail Editor */}
