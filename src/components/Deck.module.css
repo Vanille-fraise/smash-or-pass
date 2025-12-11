@@ -24,6 +24,19 @@
     width: var(--card-width);
 }
 
+/* Depth 2 Shadow */
+.shadowCardBack {
+    transform: translateY(20px) scale(0.96);
+}
+
+/* Depth 1: Next Card */
+.shadowCardNext {
+    transform: none;
+    z-index: 1;
+    background: transparent;
+    border: none;
+}
+
 .activeCardContainer {
     /* prettier-ignore */
     @apply mx-auto;

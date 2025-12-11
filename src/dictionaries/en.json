@@ -1,0 +1,77 @@
+{
+    "home": {
+        "title_start": "Discover",
+        "title_end": "Smash Lists",
+        "subtitle": "Find the best collections to rank. From food to pop culture, smash or pass your favorites.",
+        "search_placeholder": "Search lists...",
+        "search_no_results": "No lists found",
+        "search_try_adjusting": "Try adjusting your search terms.",
+        "most_popular": "Most Popular",
+        "results_for": "Results for",
+        "items": "items",
+        "anonymous": "Anonymous"
+    },
+    "nav": {
+        "home": "Home",
+        "edit_lists": "Edit Smash Lists",
+        "login": "Account",
+        "edit_profile": "Edit Profile",
+        "logout": "Log Out",
+        "menu": "Menu"
+    },
+    "auth": {
+        "login": "Login",
+        "signup": "Sign Up",
+        "email": "Email",
+        "password": "Password",
+        "continue_with_google": "Continue with Google",
+        "or": "or",
+        "dont_have_account": "Don't have an account?",
+        "already_have_account": "Already have an account?"
+    },
+    "profile": {
+        "edit": "Edit Profile",
+        "username": "Username",
+        "language": "Language",
+        "save": "Save Changes",
+        "cancel": "Cancel",
+        "saving": "Saving..."
+    },
+    "deck": {
+        "smash": "Smash",
+        "pass": "Pass",
+        "finished": "Finished!",
+        "recap": "Recap",
+        "home": "Home",
+        "liked": "You liked",
+        "disliked": "You passed",
+        "no_cards": "No cards left"
+    },
+    "editor": {
+        "my_lists": "My Lists",
+        "new_list_placeholder": "New list...",
+        "play": "Play",
+        "try_list": "Try the list",
+        "conflicts_found": "name conflicts found.",
+        "proceed_question": "How would you like to proceed?",
+        "keep_both": "Keep Both",
+        "replace": "Replace",
+        "ignore": "Ignore",
+        "close_panel": "Close panel",
+        "add_card": "Add card",
+        "name": "Name",
+        "description": "Description",
+        "image": "Image",
+        "add_item": "Add Item",
+        "or": "OR",
+        "upload_folder": "Upload Folder",
+        "select_list": "Select a list",
+        "select_list_desc": "Choose a list from the sidebar to start editing or create a new one.",
+        "paste_clipboard": "Paste from clipboard",
+        "click_upload": "Click to upload",
+        "drag_drop": "or drag and drop",
+        "image_requirements": "PNG, JPG, GIF up to 10MB",
+        "remove_image": "Remove image",
+        "description_placeholder": "Optional description..."
+    }
+}

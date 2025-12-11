@@ -6,6 +6,7 @@ export type UserProfile = {
     email: string | null;
     username: string;
     imageURL: string | null;
+    language?: string;
     createdAt: string;
 };
 
@@ -33,7 +34,8 @@ export async function createUser(
     uid: string,
     email: string | null,
     username: string,
-    imageURL: string | null
+    imageURL: string | null,
+    language: string = "en"
 ): Promise<UserProfile> {
     await ensureDir(USERS_DIR);
 
@@ -42,6 +44,7 @@ export async function createUser(
         email,
         username,
         imageURL,
+        language,
         createdAt: new Date().toISOString(),
     };
 

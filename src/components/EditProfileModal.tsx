@@ -13,10 +13,18 @@ type EditProfileModalProps = {
     onClose: () => void;
 };
 
+import { useRouter } from "next/navigation";
+import { useLanguage } from "../context/LanguageContext";
+import { i18n } from "../i18n-config";
+
 export default function EditProfileModal({ isOpen, onClose }: EditProfileModalProps) {
-    const { user, username: currentUsername, photoURL: currentPhotoURL, updateProfile } = useAuth();
+    const { user, username: currentUsername, photoURL: currentPhotoURL, language: currentLanguage, updateProfile } = useAuth();
+    const { dictionary, lang } = useLanguage();
+    const router = useRouter();
+
     const [username, setUsername] = useState("");
     const [image, setImage] = useState<string | null>(null);
+    const [selectedLang, setSelectedLang] = useState(lang);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const { handlePaste } = useClipboardImage((dataUrl) => {
@@ -27,9 +35,11 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
         if (isOpen) {
             setUsername(currentUsername || "");
             setImage(currentPhotoURL || user?.photoURL || null);
+            // Default to current lang context, or user preference if available
+            setSelectedLang(currentLanguage || lang);
             setError(null);
         }
-    }, [isOpen, currentUsername, currentPhotoURL, user]);
+    }, [isOpen, currentUsername, currentPhotoURL, currentLanguage, user, lang]);
 
     if (!isOpen || !user) return null;
 
@@ -39,19 +49,26 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
         setLoading(true);
 
         try {
-            // If username is empty, use the current one (or placeholder logic if we want to enforce non-empty)
-            // The requirement says: "when our username is erased, the gray placeholder should be our old username"
-            // This implies the input value can be empty, but we probably want to save the "old" one if they submit empty?
-            // Or maybe just visually show it. Let's assume we submit the input value, but if empty we revert to old?
-            // Actually, let's just enforce required for now, but show the placeholder.
-
             const finalUsername = username.trim() || currentUsername || "";
 
             if (!isValidUsername(finalUsername)) {
                 throw new Error(USERNAME_RULES_MESSAGE);
             }
 
-            await updateProfile(finalUsername, image);
+            await updateProfile(finalUsername, image, selectedLang);
+
+            // If language changed, redirect
+            if (selectedLang !== lang) {
+                // Replace current lang segment with new lang
+                const currentPath = window.location.pathname;
+                // Assuming path is like /en/some/path
+                const segments = currentPath.split("/");
+                // segments[0] is empty, segments[1] is lang
+                segments[1] = selectedLang;
+                const newPath = segments.join("/");
+                router.push(newPath);
+            }
+
             onClose();
         } catch (err: unknown) {
             console.error(err);
@@ -65,13 +82,10 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
         }
     };
 
-
-
-
     return (
         <Modal isOpen={isOpen} onClose={onClose}>
             <h2 className="mb-6 text-center text-2xl font-bold text-zinc-900 dark:text-white">
-                Edit Profile
+                {dictionary.profile.edit}
             </h2>
 
             {error && (
@@ -100,14 +114,29 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                 </div>
 
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Username</label>
+                    <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{dictionary.profile.username}</label>
                     <input
                         type="text"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800 placeholder:text-zinc-400"
-                        placeholder={currentUsername || "Username"}
+                        placeholder={currentUsername || dictionary.profile.username}
                     />
+                </div>
+
+                <div>
+                    <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{dictionary.profile.language}</label>
+                    <select
+                        value={selectedLang}
+                        onChange={(e) => setSelectedLang(e.target.value)}
+                        className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800"
+                    >
+                        {i18n.locales.map((l) => (
+                            <option key={l} value={l}>
+                                {l.toUpperCase()}
+                            </option>
+                        ))}
+                    </select>
                 </div>
 
                 <div className="flex gap-3">
@@ -116,14 +145,14 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                         onClick={onClose}
                         className="flex-1 rounded-md border border-zinc-300 py-2 font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     >
-                        Cancel
+                        {dictionary.profile.cancel}
                     </button>
                     <button
                         type="submit"
                         disabled={loading}
                         className="flex-1 rounded-md bg-zinc-900 py-2 font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
                     >
-                        {loading ? "Saving..." : "Save Changes"}
+                        {loading ? dictionary.profile.saving : dictionary.profile.save}
                     </button>
                 </div>
             </form>

@@ -17,13 +17,14 @@ type AuthContextType = {
     loading: boolean;
     username: string | null;
     photoURL: string | null;
+    language: string | null;
     isNewUser: boolean;
     signInWithGoogle: () => Promise<void>;
     logout: () => Promise<void>;
     loginWithEmail: (email: string, pass: string) => Promise<void>;
     signupWithEmail: (email: string, pass: string) => Promise<void>;
-    completeProfile: (username: string, photoURL: string | null) => Promise<void>;
-    updateProfile: (username: string, photoURL: string | null) => Promise<void>;
+    completeProfile: (username: string, photoURL: string | null, language: string) => Promise<void>;
+    updateProfile: (username: string, photoURL: string | null, language: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
@@ -36,6 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [username, setUsernameState] = useState<string | null>(null);
     const [photoURL, setPhotoURLState] = useState<string | null>(null);
+    const [language, setLanguageState] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [isNewUser, setIsNewUser] = useState(false);
 
@@ -49,10 +51,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                         const data = await res.json();
                         setUsernameState(data.username);
                         setPhotoURLState(data.imageURL);
+                        setLanguageState(data.language);
                         setIsNewUser(false);
                     } else if (res.status === 404) {
                         setUsernameState(null);
                         setPhotoURLState(null);
+                        setLanguageState(null);
                         setIsNewUser(true);
                     }
                 } catch (error) {
@@ -61,6 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             } else {
                 setUsernameState(null);
                 setPhotoURLState(null);
+                setLanguageState(null);
                 setIsNewUser(false);
             }
             setLoading(false);
@@ -85,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await signOut(auth);
     };
 
-    const completeProfile = async (newUsername: string, newPhotoURL: string | null) => {
+    const completeProfile = async (newUsername: string, newPhotoURL: string | null, newLanguage: string) => {
         if (!user) return;
 
         const res = await fetch("/api/users", {
@@ -96,6 +101,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 email: user.email,
                 username: newUsername,
                 imageURL: newPhotoURL || user.photoURL,
+                language: newLanguage,
             }),
         });
 
@@ -107,10 +113,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         setUsernameState(data.username);
         setPhotoURLState(data.imageURL);
+        setLanguageState(data.language);
         setIsNewUser(false);
     };
 
-    const updateProfile = async (newUsername: string, newPhotoURL: string | null) => {
+    const updateProfile = async (newUsername: string, newPhotoURL: string | null, newLanguage: string) => {
         if (!user) return;
 
         const res = await fetch("/api/users", {
@@ -120,6 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 uid: user.uid,
                 username: newUsername,
                 imageURL: newPhotoURL,
+                language: newLanguage,
             }),
         });
 
@@ -131,6 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         setUsernameState(data.username);
         setPhotoURLState(data.imageURL);
+        setLanguageState(data.language);
     };
 
     return (
@@ -140,6 +149,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 loading,
                 username,
                 photoURL,
+                language,
                 isNewUser,
                 signInWithGoogle,
                 logout,

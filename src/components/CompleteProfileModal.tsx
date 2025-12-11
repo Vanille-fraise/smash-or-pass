@@ -12,8 +12,11 @@ type CompleteProfileModalProps = {
     isOpen: boolean;
 };
 
+import { useLanguage } from "../context/LanguageContext";
+
 export default function CompleteProfileModal({ isOpen }: CompleteProfileModalProps) {
     const { user, completeProfile } = useAuth();
+    const { lang } = useLanguage();
     const [username, setUsername] = useState("");
     const [image, setImage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -34,7 +37,7 @@ export default function CompleteProfileModal({ isOpen }: CompleteProfileModalPro
                 throw new Error(USERNAME_RULES_MESSAGE);
             }
 
-            await completeProfile(username, image);
+            await completeProfile(username, image, lang);
         } catch (err: unknown) {
             console.error(err);
             if (err instanceof Error) {

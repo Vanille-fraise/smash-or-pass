@@ -4,7 +4,7 @@ import { createUser, checkUsernameUnique, updateUser } from "@/lib/users";
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { uid, email, username, imageURL } = body;
+        const { uid, email, username, imageURL, language } = body;
 
         if (!uid || !username) {
             return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "Username already taken" }, { status: 409 });
         }
 
-        const user = await createUser(uid, email, username, imageURL);
+        const user = await createUser(uid, email, username, imageURL, language);
         return NextResponse.json(user);
     } catch (error) {
         console.error("Error creating user:", error);
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
 export async function PUT(request: NextRequest) {
     try {
         const body = await request.json();
-        const { uid, username, imageURL } = body;
+        const { uid, username, imageURL, language } = body;
 
         if (!uid || !username) {
             return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -45,7 +45,7 @@ export async function PUT(request: NextRequest) {
             return NextResponse.json({ error: "Username already taken" }, { status: 409 });
         }
 
-        const user = await updateUser(uid, { username, imageURL });
+        const user = await updateUser(uid, { username, imageURL, language });
         if (!user) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }

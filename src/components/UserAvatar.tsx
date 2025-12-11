@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { getUserAvatarUrl, getUserInitials, UserProfile } from "../utils/userUtils";
 import { useAuth } from "../context/AuthContext";
 
@@ -35,13 +35,15 @@ export default function UserAvatar({ user: propUser, className = "h-8 w-8" }: Us
     // Track which source we are currently trying
     const [currentSourceIndex, setCurrentSourceIndex] = useState(0);
     // Track if we have exhausted all sources
+    // Track if we have exhausted all sources
     const [hasError, setHasError] = useState(false);
+    const [prevSources, setPrevSources] = useState(sources);
 
-    // Reset when sources change
-    useEffect(() => {
+    if (sources !== prevSources) {
+        setPrevSources(sources);
         setCurrentSourceIndex(0);
         setHasError(false);
-    }, [sources]);
+    }
 
     const handleError = () => {
         if (currentSourceIndex < sources.length - 1) {

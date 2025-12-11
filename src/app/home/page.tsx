@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import UserAvatar from "../../components/UserAvatar";
-
+import Image from "next/image";
 import { type PublicSmashList } from "../../lib/smashLists";
 
 // We need a partial type for what the API returns if it differs, but SmashList should match.
@@ -98,8 +97,7 @@ export default function HomePage() {
                                 {/* Thumbnail */}
                                 <div className="absolute inset-0 h-full w-full">
                                     {list.thumbnail ? (
-                                        /* eslint-disable-next-line @next/next/no-img-element */
-                                        <img src={list.thumbnail} alt={list.name} className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                                        <Image src={list.thumbnail} alt={list.name} fill className="object-cover transition-transform duration-300 group-hover:scale-105" />
                                     ) : (
                                         <div className="flex h-full w-full items-center justify-center bg-zinc-200 text-zinc-400 dark:bg-zinc-800">
                                             <span className="text-6xl select-none">🎲</span>
@@ -112,10 +110,13 @@ export default function HomePage() {
                                     <h3 className="truncate text-lg font-semibold text-zinc-900 dark:text-white">{list.name}</h3>
                                     <div className="mt-2 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
-                                            <UserAvatar
-                                                user={list.creator}
-                                                className="h-6 w-6"
-                                            />
+                                            {list.creator?.photoURL ? (
+                                                <Image src={list.creator.photoURL} alt={list.creator.username} width={24} height={24} className="rounded-full object-cover" />
+                                            ) : (
+                                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-200 text-[10px] font-bold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                                    {list.creator?.username?.charAt(0).toUpperCase() || "?"}
+                                                </div>
+                                            )}
                                             <span className="text-sm text-zinc-500 dark:text-zinc-400 truncate max-w-[100px]">
                                                 {list.creator?.username || "Anonymous"}
                                             </span>

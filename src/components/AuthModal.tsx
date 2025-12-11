@@ -8,6 +8,8 @@ type AuthModalProps = {
     onClose: () => void;
 };
 
+import { useLanguage } from "../context/LanguageContext";
+
 export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState("");
@@ -16,6 +18,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     const [loading, setLoading] = useState(false);
 
     const { loginWithEmail, signupWithEmail, signInWithGoogle } = useAuth();
+    const { dictionary } = useLanguage();
 
     if (!isOpen) return null;
 
@@ -62,7 +65,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
             <div className="w-full max-w-md rounded-xl bg-white p-8 shadow-2xl dark:bg-zinc-900">
                 <h2 className="mb-6 text-center text-2xl font-bold text-zinc-900 dark:text-white">
-                    {isLogin ? "Welcome Back" : "Create Account"}
+                    {isLogin ? dictionary.auth.login : dictionary.auth.signup}
                 </h2>
 
                 {error && (
@@ -73,7 +76,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Email</label>
+                        <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{dictionary.auth.email}</label>
                         <input
                             type="email"
                             required
@@ -84,7 +87,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                         />
                     </div>
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Password</label>
+                        <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{dictionary.auth.password}</label>
                         <input
                             type="password"
                             required
@@ -100,13 +103,13 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                         disabled={loading}
                         className="w-full rounded-md bg-zinc-900 py-2 font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
                     >
-                        {loading ? "Loading..." : isLogin ? "Log In" : "Sign Up"}
+                        {loading ? "Loading..." : isLogin ? dictionary.auth.login : dictionary.auth.signup}
                     </button>
                 </form>
 
                 <div className="my-6 flex items-center gap-4">
                     <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
-                    <span className="text-xs text-zinc-500">OR</span>
+                    <span className="text-xs text-zinc-500">{dictionary.auth.or}</span>
                     <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
                 </div>
 
@@ -133,18 +136,18 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                             fill="#EA4335"
                         />
                     </svg>
-                    Continue with Google
+                    {dictionary.auth.continue_with_google}
                 </button>
 
                 <div className="mt-6 text-center text-sm">
                     <span className="text-zinc-500">
-                        {isLogin ? "Don't have an account?" : "Already have an account?"}
+                        {isLogin ? dictionary.auth.dont_have_account : dictionary.auth.already_have_account}
                     </span>{" "}
                     <button
                         onClick={() => setIsLogin(!isLogin)}
                         className="font-medium text-zinc-900 underline hover:no-underline dark:text-white"
                     >
-                        {isLogin ? "Sign up" : "Log in"}
+                        {isLogin ? dictionary.auth.signup : dictionary.auth.login}
                     </button>
                 </div>
 

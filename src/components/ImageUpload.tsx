@@ -2,6 +2,7 @@
 
 import React, { useCallback, useRef, useState } from "react";
 import styles from "./ImageUpload.module.css";
+import { useLanguage } from "../context/LanguageContext";
 
 export type ImageUploadProps = {
   value?: string;
@@ -11,6 +12,7 @@ export type ImageUploadProps = {
 };
 
 export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }: ImageUploadProps) {
+  const { dictionary } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -74,9 +76,9 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
         <div className={styles.text}>
-          <span className={styles.highlight}>Click to upload</span> or drag and drop
+          <span className={styles.highlight}>{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
         </div>
-        <div className={styles.subtext}>PNG, JPG, GIF up to 10MB</div>
+        <div className={styles.subtext}>{dictionary.editor.image_requirements}</div>
       </div>
       {onPasteClick ? (
         <button
@@ -84,7 +86,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
           onClick={onPasteClick}
           className={styles.pasteButton}
         >
-          Paste from clipboard
+          {dictionary.editor.paste_clipboard}
         </button>
       ) : null}
       {value ? (
@@ -96,7 +98,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
             onClick={() => onChange(undefined)}
             className={styles.removeButton}
           >
-            Remove image
+            {dictionary.editor.remove_image}
           </button>
         </div>
       ) : null}

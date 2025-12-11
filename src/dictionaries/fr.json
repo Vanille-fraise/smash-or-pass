@@ -1,0 +1,77 @@
+{
+    "home": {
+        "title_start": "Découvrez",
+        "title_end": "Smash Lists",
+        "subtitle": "Trouvez les meilleures collections à classer. De la nourriture à la pop culture, smash ou pass vos favoris.",
+        "search_placeholder": "Rechercher des listes...",
+        "search_no_results": "Aucune liste trouvée",
+        "search_try_adjusting": "Essayez d'ajuster vos termes de recherche.",
+        "most_popular": "Les plus populaires",
+        "results_for": "Résultats pour",
+        "items": "éléments",
+        "anonymous": "Anonyme"
+    },
+    "nav": {
+        "home": "Accueil",
+        "edit_lists": "Modifier les Listes Smash",
+        "login": "Compte",
+        "edit_profile": "Modifier le profil",
+        "logout": "Déconnexion",
+        "menu": "Menu"
+    },
+    "auth": {
+        "login": "Connexion",
+        "signup": "Inscription",
+        "email": "Email",
+        "password": "Mot de passe",
+        "continue_with_google": "Continuer avec Google",
+        "or": "ou",
+        "dont_have_account": "Pas encore de compte ?",
+        "already_have_account": "Déjà un compte ?"
+    },
+    "profile": {
+        "edit": "Modifier le profil",
+        "username": "Nom d'utilisateur",
+        "language": "Langue",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "saving": "Enregistrement..."
+    },
+    "deck": {
+        "smash": "Smash",
+        "pass": "Pass",
+        "finished": "Terminé !",
+        "recap": "Récapitulatif",
+        "home": "Accueil",
+        "liked": "smash",
+        "disliked": "pass",
+        "no_cards": "Plus de cartes"
+    },
+    "editor": {
+        "my_lists": "Mes Listes",
+        "new_list_placeholder": "Nouvelle liste...",
+        "play": "Jouer",
+        "try_list": "Jouer",
+        "conflicts_found": "conflits de noms trouvés.",
+        "proceed_question": "Comment souhaitez-vous procéder ?",
+        "keep_both": "Garder les deux",
+        "replace": "Remplacer",
+        "ignore": "Ignorer",
+        "close_panel": "Fermer",
+        "add_card": "Ajouter une carte",
+        "name": "Nom",
+        "description": "Description",
+        "image": "Image",
+        "add_item": "Ajouter un élément",
+        "or": "OU",
+        "upload_folder": "Importer un dossier",
+        "select_list": "Sélectionner une liste",
+        "select_list_desc": "Choisissez une liste dans la barre latérale pour commencer à éditer ou en créer une nouvelle.",
+        "paste_clipboard": "Coller depuis le presse-papiers",
+        "click_upload": "Cliquez pour télécharger",
+        "drag_drop": "ou glissez-déposez",
+        "image_requirements": "PNG, JPG, GIF jusqu'à 10Mo",
+        "remove_image": "Supprimer l'image",
+        "description_placeholder": "Description optionnelle..."
+    }
+}

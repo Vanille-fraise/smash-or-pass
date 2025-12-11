@@ -1,0 +1,77 @@
+{
+    "home": {
+        "title_start": "Descubra",
+        "title_end": "Smash Lists",
+        "subtitle": "Encontre as melhores coleções para classificar. De comida a cultura pop, smash ou pass seus favoritos.",
+        "search_placeholder": "Pesquisar listas...",
+        "search_no_results": "Nenhuma lista encontrada",
+        "search_try_adjusting": "Tente ajustar seus termos de pesquisa.",
+        "most_popular": "Mais populares",
+        "results_for": "Resultados para",
+        "items": "itens",
+        "anonymous": "Anônimo"
+    },
+    "nav": {
+        "home": "Início",
+        "edit_lists": "Editar Smash Lists",
+        "login": "Conta",
+        "edit_profile": "Editar Perfil",
+        "logout": "Sair",
+        "menu": "Menu"
+    },
+    "auth": {
+        "login": "Entrar",
+        "signup": "Cadastrar",
+        "email": "Email",
+        "password": "Senha",
+        "continue_with_google": "Continuar com Google",
+        "or": "ou",
+        "dont_have_account": "Não tem uma conta?",
+        "already_have_account": "Já tem uma conta?"
+    },
+    "profile": {
+        "edit": "Editar Perfil",
+        "username": "Nome de usuário",
+        "language": "Idioma",
+        "save": "Salvar alterações",
+        "cancel": "Cancelar",
+        "saving": "Salvando..."
+    },
+    "deck": {
+        "smash": "Smash",
+        "pass": "Pass",
+        "finished": "Terminado!",
+        "recap": "Resumo",
+        "home": "Início",
+        "liked": "Você curtiu",
+        "disliked": "Você passou",
+        "no_cards": "Sem cartões restantes"
+    },
+    "editor": {
+        "my_lists": "Minhas Listas",
+        "new_list_placeholder": "Nova lista...",
+        "play": "Jogar",
+        "try_list": "Experimentar a lista",
+        "conflicts_found": "conflitos de nome encontrados.",
+        "proceed_question": "Como você gostaria de prosseguir?",
+        "keep_both": "Manter ambos",
+        "replace": "Substituir",
+        "ignore": "Ignorar",
+        "close_panel": "Fechar painel",
+        "add_card": "Adicionar cartão",
+        "name": "Nome",
+        "description": "Descrição",
+        "image": "Imagem",
+        "add_item": "Adicionar Item",
+        "or": "OU",
+        "upload_folder": "Carregar Pasta",
+        "select_list": "Selecione uma lista",
+        "select_list_desc": "Escolha uma lista da barra lateral para começar a editar ou crie uma nova.",
+        "paste_clipboard": "Colar da área de transferência",
+        "click_upload": "Clique para carregar",
+        "drag_drop": "ou arraste e solte",
+        "image_requirements": "PNG, JPG, GIF até 10MB",
+        "remove_image": "Remover imagem",
+        "description_placeholder": "Descrição opcional..."
+    }
+}

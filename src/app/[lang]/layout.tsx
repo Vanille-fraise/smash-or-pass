@@ -1,0 +1,33 @@
+import { Locale, i18n } from '../../i18n-config';
+import { getDictionary } from '../../get-dictionary';
+import { LanguageProvider } from '../../context/LanguageContext';
+import { AuthProvider } from '../../context/AuthContext';
+import { EmojiProvider } from '../../components/EmojiContext';
+import TopNav from '../../components/TopNav';
+
+// Generate static params for all locales to enable static optimization where possible
+export async function generateStaticParams() {
+    return i18n.locales.map((locale) => ({ lang: locale }));
+}
+
+export default async function LocalizedLayout({
+    children,
+    params,
+}: {
+    children: React.ReactNode;
+    params: Promise<{ lang: Locale }>;
+}) {
+    const { lang } = await params;
+    const dictionary = await getDictionary(lang);
+
+    return (
+        <LanguageProvider dictionary={dictionary} lang={lang}>
+            <AuthProvider>
+                <EmojiProvider>
+                    <TopNav />
+                    {children}
+                </EmojiProvider>
+            </AuthProvider>
+        </LanguageProvider>
+    );
+}

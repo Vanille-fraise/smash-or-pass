@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState, useTransition } from 
 import ImageUpload from "../../components/ImageUpload";
 import SwipeCard from "../../components/SwipeCard";
 import Link from "next/link";
+import Image from "next/image";
 import { useClipboardImage } from "../../hooks/useClipboardImage";
 import {
   DndContext,
@@ -22,6 +23,9 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { AnimatePresence, motion } from "framer-motion";
+
+const ANIMATION_DURATION = 1.0;
 
 import { useAuth } from "../../context/AuthContext";
 
@@ -432,8 +436,7 @@ export default function EditSmashListsPage() {
             >
               <div className="flex items-center overflow-hidden">
                 {ls.thumbnail && (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={ls.thumbnail} alt="" className="mr-2 h-6 w-6 rounded-sm object-cover" />
+                  <Image src={ls.thumbnail} alt="" width={24} height={24} className="mr-2 rounded-sm object-cover" />
                 )}
                 <span className="truncate">{ls.name}</span>
               </div>
@@ -517,84 +520,93 @@ export default function EditSmashListsPage() {
               )}
 
               {/* Add Item Form */}
-              {showAddForm && (
-                <div className="group mb-8 relative rounded-xl border border-zinc-200 bg-zinc-50/50 p-6 dark:border-zinc-800 dark:bg-zinc-900/20">
-                  <div
-                    onClick={() => setShowAddForm(false)}
-                    className="cursor-pointer absolute top-4 right-4 opacity-0 transition-opacity hover:opacity-100 p-2 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 peer-hover:opacity-100" // "peer-hover" requires a peer, but simpler: just hover on self or parent group?
-                  // Actually, requirement is "appears when hovered". If it's on the panel, maybe we want it always visible or only when hovering the panel.
-                  // "small cross on the top right of the tab witch only appears when hovered". "Tab" likely means "Panel".
-                  // Let's use group on the panel div.
+              {/* Add Item Form */}
+              <AnimatePresence>
+                {showAddForm && (
+                  <motion.div
+                    key="add-item-panel"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
+                    className="group mb-8 relative rounded-xl border border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/20 overflow-hidden"
                   >
-                  </div>
-                  <button
-                    onClick={() => setShowAddForm(false)}
-                    className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
-                    title="Close panel"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="18" y1="6" x2="6" y2="18"></line>
-                      <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                  </button>
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                    <div className="flex flex-col gap-4">
-                      <div>
-                        <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Name</label>
-                        <input
-                          type="text"
-                          value={newName}
-                          onChange={(e) => setNewName(e.target.value)}
-                          className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
-                          placeholder="e.g. Pizza"
-                        />
-                      </div>
-                      <div className="flex flex-1 flex-col">
-                        <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Description</label>
-                        <textarea
-                          value={newDesc}
-                          onChange={(e) => setNewDesc(e.target.value)}
-                          className="flex-1 w-full resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
-                          placeholder="Optional description..."
-                        />
-                      </div>
-                    </div>
-                    <div className="flex flex-col gap-4">
-                      <div className="flex-1">
-                        <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Image</label>
-                        <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel />
+                    <div className="p-6">
+                      <div
+                        onClick={() => setShowAddForm(false)}
+                        className="cursor-pointer absolute top-4 right-4 opacity-0 transition-opacity hover:opacity-100 p-2 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 peer-hover:opacity-100"
+                      >
                       </div>
                       <button
-                        onClick={handleAddSingle}
-                        disabled={!newName || !newImage}
-                        className="cursor-pointer w-full rounded-md bg-zinc-900 px-6 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+                        onClick={() => setShowAddForm(false)}
+                        className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
+                        title="Close panel"
                       >
-                        Add Item
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <line x1="18" y1="6" x2="6" y2="18"></line>
+                          <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
                       </button>
-                      <div className="relative flex items-center gap-2">
-                        <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
-                        <span className="text-xs font-medium text-zinc-400">OR</span>
-                        <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                        <div className="flex flex-col gap-4">
+                          <div>
+                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Name</label>
+                            <input
+                              type="text"
+                              value={newName}
+                              onChange={(e) => setNewName(e.target.value)}
+                              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                              placeholder="e.g. Pizza"
+                            />
+                          </div>
+                          <div className="flex flex-1 flex-col">
+                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Description</label>
+                            <textarea
+                              value={newDesc}
+                              onChange={(e) => setNewDesc(e.target.value)}
+                              className="flex-1 w-full resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                              placeholder="Optional description..."
+                            />
+                          </div>
+                        </div>
+                        <div className="flex flex-col gap-4">
+                          <div className="flex-1">
+                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Image</label>
+                            <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel />
+                          </div>
+                          <button
+                            onClick={handleAddSingle}
+                            disabled={!newName || !newImage}
+                            className="cursor-pointer w-full rounded-md bg-zinc-900 px-6 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+                          >
+                            Add Item
+                          </button>
+                          <div className="relative flex items-center gap-2">
+                            <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                            <span className="text-xs font-medium text-zinc-400">OR</span>
+                            <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                          </div>
+                          <button
+                            onClick={handleFolderSelect}
+                            className="cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900"
+                          >
+                            Upload Folder
+                          </button>
+                          <input
+                            ref={fileInputRef}
+                            type="file"
+                            multiple
+                            /* @ts-expect-error webkitdirectory */
+                            webkitdirectory=""
+                            onChange={onFallbackFolderChange}
+                            className="hidden"
+                          />
+                        </div>
                       </div>
-                      <button
-                        onClick={handleFolderSelect}
-                        className="cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900"
-                      >
-                        Upload Folder
-                      </button>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        multiple
-                        /* @ts-expect-error webkitdirectory */
-                        webkitdirectory=""
-                        onChange={onFallbackFolderChange}
-                        className="hidden"
-                      />
                     </div>
-                  </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Grid */}
               <div className="flex-1">

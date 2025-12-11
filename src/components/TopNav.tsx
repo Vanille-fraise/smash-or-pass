@@ -5,6 +5,7 @@ import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./TopNav.module.css";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
 import AuthModal from "./AuthModal";
 import CompleteProfileModal from "./CompleteProfileModal";
 import EditProfileModal from "./EditProfileModal";
@@ -19,6 +20,7 @@ export default function TopNav() {
   const profileRef = useRef<HTMLDivElement | null>(null);
 
   const { user, username, photoURL, logout, loading, isNewUser } = useAuth();
+  const { dictionary, lang } = useLanguage();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -43,12 +45,10 @@ export default function TopNav() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, [profileOpen]);
 
-
-
   return (
     <>
       <div className={styles.container}>
-        <Link href="/home" className={styles.logo}>Smash or Pass</Link>
+        <Link href={`/${lang}/home`} className={styles.logo}>Smash or Pass</Link>
 
         <div className={styles.authContainer}>
           {!loading && (
@@ -63,7 +63,7 @@ export default function TopNav() {
                       user={{ uid: user.uid, username, photoURL, email: user.email }}
                       className={styles.avatar}
                     />
-                    <span className={styles.username}>{username || "User"}</span>
+                    <span className={styles.username}>{username || dictionary.home.anonymous}</span>
                   </button>
 
                   {profileOpen && (
@@ -78,7 +78,7 @@ export default function TopNav() {
                         }}
                         className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-700 hover:bg-white/20 dark:text-zinc-200 dark:hover:bg-white/10"
                       >
-                        Edit Profile
+                        {dictionary.nav.edit_profile}
                       </button>
                       <button
                         onClick={() => {
@@ -87,7 +87,7 @@ export default function TopNav() {
                         }}
                         className="w-full rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-white/20 dark:text-red-400 dark:hover:bg-white/10"
                       >
-                        Log Out
+                        {dictionary.nav.logout}
                       </button>
                     </div>
                   )}
@@ -98,7 +98,7 @@ export default function TopNav() {
                     onClick={() => setAuthModalOpen(true)}
                     className={styles.signupButton}
                   >
-                    Account
+                    {dictionary.nav.login}
                   </button>
                 </>
               )}
@@ -129,13 +129,13 @@ export default function TopNav() {
           ref={panelRef}
           className={`${styles.panel} ${open ? styles.panelOpen : styles.panelClosed}`}
         >
-          <div className={styles.menuLabel}>Menu</div>
+          <div className={styles.menuLabel}>{dictionary.nav.menu}</div>
           <nav className={styles.nav}>
-            <Link href="/home" className={styles.link} onClick={() => setOpen(false)}>
-              Home
+            <Link href={`/${lang}/home`} className={styles.link} onClick={() => setOpen(false)}>
+              {dictionary.nav.home}
             </Link>
-            <Link href="/edit" className={styles.link} onClick={() => setOpen(false)}>
-              Edit Smash Lists
+            <Link href={`/${lang}/edit`} className={styles.link} onClick={() => setOpen(false)}>
+              {dictionary.nav.edit_lists}
             </Link>
           </nav>
         </div>

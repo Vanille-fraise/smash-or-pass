@@ -1,0 +1,77 @@
+{
+    "home": {
+        "title_start": "Descubre",
+        "title_end": "Listas Smash",
+        "subtitle": "Encuentra las mejores colecciones para clasificar. Desde comida hasta cultura pop, smash o pass a tus favoritos.",
+        "search_placeholder": "Buscar listas...",
+        "search_no_results": "No se encontraron listas",
+        "search_try_adjusting": "Intenta ajustar tus términos de búsqueda.",
+        "most_popular": "Más populares",
+        "results_for": "Resultados para",
+        "items": "elementos",
+        "anonymous": "Anónimo"
+    },
+    "nav": {
+        "home": "Inicio",
+        "edit_lists": "Editar Listas Smash",
+        "login": "Cuenta",
+        "edit_profile": "Editar Perfil",
+        "logout": "Cerrar sesión",
+        "menu": "Menú"
+    },
+    "auth": {
+        "login": "Iniciar sesión",
+        "signup": "Registrarse",
+        "email": "Correo electrónico",
+        "password": "Contraseña",
+        "continue_with_google": "Continuar con Google",
+        "or": "o",
+        "dont_have_account": "¿No tienes una cuenta?",
+        "already_have_account": "¿Ya tienes una cuenta?"
+    },
+    "profile": {
+        "edit": "Editar Perfil",
+        "username": "Nombre de usuario",
+        "language": "Idioma",
+        "save": "Guardar cambios",
+        "cancel": "Cancelar",
+        "saving": "Guardando..."
+    },
+    "deck": {
+        "smash": "Smash",
+        "pass": "Pass",
+        "finished": "¡Terminado!",
+        "recap": "Resumen",
+        "home": "Inicio",
+        "liked": "Te gustó",
+        "disliked": "Pasaste",
+        "no_cards": "No quedan cartas"
+    },
+    "editor": {
+        "my_lists": "Mis Listas",
+        "new_list_placeholder": "Nueva lista...",
+        "play": "Jugar",
+        "try_list": "Prueba la lista",
+        "conflicts_found": "conflictos de nombre encontrados.",
+        "proceed_question": "¿Cómo te gustaría proceder?",
+        "keep_both": "Mantener ambos",
+        "replace": "Reemplazar",
+        "ignore": "Ignorar",
+        "close_panel": "Cerrar panel",
+        "add_card": "Añadir tarjeta",
+        "name": "Nombre",
+        "description": "Descripción",
+        "image": "Imagen",
+        "add_item": "Añadir Elemento",
+        "or": "O",
+        "upload_folder": "Subir Carpeta",
+        "select_list": "Selecciona una lista",
+        "select_list_desc": "Elige una lista de la barra lateral para empezar a editar o crea una nueva.",
+        "paste_clipboard": "Pegar desde el portapapeles",
+        "click_upload": "Haga clic para subir",
+        "drag_drop": "o arrastre y suelte",
+        "image_requirements": "PNG, JPG, GIF hasta 10MB",
+        "remove_image": "Eliminar imagen",
+        "description_placeholder": "Descripción opcional..."
+    }
+}
