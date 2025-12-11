@@ -297,9 +297,11 @@ export async function updateListMetadata(id: string, updates: Partial<Pick<Smash
 
   // Handle thumbnail upload/string
   if (updates.thumbnail !== undefined) {
-    if (updates.thumbnail.startsWith("data:")) {
+    if (typeof updates.thumbnail === 'string' && updates.thumbnail.startsWith("data:")) {
       list.thumbnail = await saveImage(updates.thumbnail);
     } else {
+      // Allow null or existing url
+      // @ts-expect-error - allow null assignment
       list.thumbnail = updates.thumbnail;
     }
   }

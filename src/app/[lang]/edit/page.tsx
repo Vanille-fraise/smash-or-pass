@@ -5,6 +5,7 @@ import ImageUpload from "../../../components/ImageUpload";
 import SwipeCard from "../../../components/SwipeCard";
 import Link from "next/link";
 import { useClipboardImage } from "../../../hooks/useClipboardImage";
+import EditListThumbnailModal from "../../../components/EditListThumbnailModal";
 import {
   DndContext,
   closestCenter,
@@ -412,6 +413,31 @@ export default function EditSmashListsPage() {
 
   const selectedList = lists.find(l => l.id === selectedId);
 
+  /* New state for Thumbnail Modal */
+  const [showThumbnailModal, setShowThumbnailModal] = useState(false);
+  const [thumbnailToEdit, setThumbnailToEdit] = useState<string | undefined>(undefined);
+
+  const handleOpenThumbnailModal = useCallback(() => {
+    if (!selectedList) return;
+    setThumbnailToEdit(selectedList.thumbnail);
+    setShowThumbnailModal(true);
+  }, [selectedList]);
+
+  const handleSaveThumbnail = useCallback(async (newThumbnail: string | undefined) => {
+    if (!selectedId) return;
+    try {
+      // Send null if undefined to ensure backend clears the field
+      // @ts-expect-error - forcing null for deletion
+      await updateList(selectedId, { thumbnail: newThumbnail ?? null });
+      await loadLists(); // Refresh list to update sidebar and local state if needed
+      // Also update local selectedList if it's derived from lists state, which it is.
+      showNotification("Thumbnail updated");
+    } catch (error) {
+      console.error("Failed to update thumbnail:", error);
+      alert("Failed to update thumbnail.");
+    }
+  }, [selectedId, updateList, loadLists, showNotification]);
+
   return (
     <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-white dark:bg-black">
       {notification && (
@@ -436,9 +462,13 @@ export default function EditSmashListsPage() {
                 }`}
             >
               <div className="flex items-center overflow-hidden">
-                {ls.thumbnail && (
+                {ls.thumbnail ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img src={ls.thumbnail} alt="" className="mr-2 h-6 w-6 rounded-sm object-cover" />
+                ) : (
+                  <div className="mr-2 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-sm bg-zinc-200 text-xs font-bold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
+                    {ls.name.charAt(0).toUpperCase()}
+                  </div>
                 )}
                 <span className="truncate">{ls.name}</span>
               </div>
@@ -461,7 +491,7 @@ export default function EditSmashListsPage() {
               type="text"
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
-              placeholder="New list..."
+              placeholder={dictionary.editor.new_list_placeholder}
               className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
               onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
             />
@@ -484,12 +514,36 @@ export default function EditSmashListsPage() {
               <div className="flex items-center gap-4">
                 <Link
                   href={`/${lang}/smash-list/${selectedId}`}
-                  target="_blank"
-                  className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
+                  className="group flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full border-2 border-zinc-900 bg-transparent text-zinc-900 transition-all hover:scale-105 hover:bg-zinc-100 dark:border-white dark:text-white dark:hover:bg-zinc-800"
+                  title={dictionary.editor.play}
                 >
-                  <span className="absolute transition-opacity duration-200 group-hover:opacity-0">{dictionary.editor.play}</span>
-                  <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">{dictionary.editor.try_list}</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-1">
+                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                  </svg>
                 </Link>
+
+                {/* Thumbnail Editor */}
+                <div
+                  className="group relative h-24 w-24 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900"
+                  onClick={handleOpenThumbnailModal}
+                >
+                  {selectedList.thumbnail ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={selectedList.thumbnail} alt="Thumbnail" className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-zinc-100 text-4xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500">
+                      {selectedList.name.charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  {/* Hover Overlay */}
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                  </div>
+                </div>
+
                 <div>
                   <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">{selectedList.name}</h1>
                   <p className="text-sm text-zinc-500 dark:text-zinc-400">{items.length} {dictionary.home.items}</p>
@@ -522,7 +576,6 @@ export default function EditSmashListsPage() {
               )}
 
               {/* Add Item Form */}
-              {/* Add Item Form */}
               <AnimatePresence>
                 {showAddForm && (
                   <motion.div
@@ -534,11 +587,6 @@ export default function EditSmashListsPage() {
                     className="group relative rounded-xl border border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/20 overflow-hidden"
                   >
                     <div className="p-6">
-                      <div
-                        onClick={() => setShowAddForm(false)}
-                        className="cursor-pointer absolute top-4 right-4 opacity-0 transition-opacity hover:opacity-100 p-2 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 peer-hover:opacity-100"
-                      >
-                      </div>
                       <button
                         onClick={() => setShowAddForm(false)}
                         className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
@@ -634,8 +682,6 @@ export default function EditSmashListsPage() {
                             <span className="text-sm font-medium">{dictionary.editor.add_card}</span>
                           </>
                         )}
-
-
                       </button>
                     </div>
 
@@ -647,9 +693,9 @@ export default function EditSmashListsPage() {
                         <SortableItem key={it.id} id={it.id}>
                           <div className="group relative flex flex-col items-center">
                             <button
-                              onPointerDown={(e) => e.stopPropagation()} // Prevent drag start on delete button
+                              onPointerDown={(e) => e.stopPropagation()}
                               onClick={(e) => {
-                                e.stopPropagation(); // Prevent drag
+                                e.stopPropagation();
                                 handleDeleteItem(it.id, it.name)
                               }}
                               className="cursor-pointer absolute -right-2 -top-2 z-20 hidden rounded-full bg-red-500 p-1.5 text-white shadow-md hover:bg-red-600 group-hover:block"
@@ -677,6 +723,14 @@ export default function EditSmashListsPage() {
                 </DndContext>
               </div>
             </div>
+
+            <EditListThumbnailModal
+              isOpen={showThumbnailModal}
+              onClose={() => setShowThumbnailModal(false)}
+              currentThumbnail={thumbnailToEdit}
+              onSave={handleSaveThumbnail}
+            />
+
           </>
         ) : (
           <div className="flex h-full flex-col items-center justify-center text-zinc-400">
