@@ -147,11 +147,10 @@ export default function SmashedListsPage() {
                     <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
                         <div className="flex items-center gap-4">
                             <Link
-                                href={`/${lang}/smash-list/${selectedReview.listId}`}
+                                href={`/${lang}/list-reviews/${selectedReview.id}`}
                                 className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
                             >
-                                <span className="absolute transition-opacity duration-200 group-hover:opacity-0">{dictionary.editor.play}</span>
-                                <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">{dictionary.editor.try_list}</span>
+                                <span>Review</span>
                             </Link>
 
                             <div className="h-16 w-16 overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
@@ -183,8 +182,8 @@ export default function SmashedListsPage() {
                                     <div key={item.id} className="relative flex flex-col items-center">
                                         {/* Stamp */}
                                         <div className={`absolute -right-4 top-4 z-20 rotate-12 transform border-4 px-2 py-1 text-xs font-black uppercase tracking-widest opacity-90 shadow-sm backdrop-blur-sm ${item.status === "smash"
-                                                ? "border-green-500 text-green-500 bg-green-100/50 dark:bg-green-900/30"
-                                                : "border-red-500 text-red-500 bg-red-100/50 dark:bg-red-900/30"
+                                            ? "border-green-500 text-green-500 bg-green-100/50 dark:bg-green-900/30"
+                                            : "border-red-500 text-red-500 bg-red-100/50 dark:bg-red-900/30"
                                             }`}>
                                             {item.status === "smash" ? "SMASH" : "PASS"}
                                         </div>

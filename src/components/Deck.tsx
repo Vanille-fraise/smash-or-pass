@@ -8,7 +8,7 @@ import { STACK_DEPTH_THRESHOLD } from "../lib/constants";
 import Link from "next/link";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
-import DeckRecap from "./DeckRecap";
+import { useRouter } from "next/navigation";
 
 interface DeckProps {
   initialListId?: string;
@@ -18,6 +18,7 @@ export default function Deck({ initialListId }: DeckProps) {
   const { topCard, nextCard, remainingCount, swipe, stats, loadFromList, activeList, listVersion, liked, disliked } = useDeck();
   const { dictionary, lang } = useLanguage();
   const { user } = useAuth();
+  const router = useRouter();
   const cardRef = useRef<SwipeCardHandle>(null);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
@@ -91,6 +92,7 @@ export default function Deck({ initialListId }: DeckProps) {
             const data = await res.json();
             setReviewId(data.id);
             hasSavedReview.current = true;
+            router.push(`/${lang}/list-reviews/${data.id}`);
           } else {
             console.error("Failed to save review");
           }
@@ -106,20 +108,10 @@ export default function Deck({ initialListId }: DeckProps) {
   }, [isFinished, activeList, listVersion, liked, disliked, user, reviewId, isSaving]);
 
   if (isFinished) {
-    if (!reviewId) {
-      return (
-        <div className="flex h-full w-full items-center justify-center">
-          <div className="animate-spin text-4xl">💿</div>
-        </div>
-      );
-    }
     return (
-      <DeckRecap
-        reviewId={reviewId}
-        dictionary={dictionary}
-        lang={lang}
-        initialListId={initialListId}
-      />
+      <div className="flex h-full w-full items-center justify-center">
+        <div className="animate-spin text-4xl">💿</div>
+      </div>
     );
   }
 

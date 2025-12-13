@@ -57,7 +57,7 @@ const DATA_ROOT = path.resolve(process.cwd(), "data");
 const LISTS_DIR = path.join(DATA_ROOT, "lists");
 const CARDS_DIR = path.join(DATA_ROOT, "cards");
 const IMAGES_DIR = path.join(DATA_ROOT, "images");
-const REVIEWS_DIR = path.join(DATA_ROOT, "list-review");
+const REVIEWS_DIR = path.join(DATA_ROOT, "list-reviews");
 const OLD_LISTS_DIR = path.join(DATA_ROOT, "smash-lists");
 
 // --- Helpers ---
