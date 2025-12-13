@@ -4,9 +4,14 @@ import React, { useCallback, useEffect, useMemo, useState, useTransition } from 
 import ImageUpload from "../../../components/ImageUpload";
 import SwipeCard from "../../../components/SwipeCard";
 import Link from "next/link";
+import Text from "../../../components/Text";
 import { useClipboardImage } from "../../../hooks/useClipboardImage";
 import EditListThumbnailModal from "../../../components/EditListThumbnailModal";
 import ListThumbnail from "../../../components/ListThumbnail";
+import DashboardLayout from "../../../components/layout/DashboardLayout";
+import Sidebar from "../../../components/layout/Sidebar";
+import SidebarItem from "../../../components/layout/SidebarItem";
+import TextButton from "../../../components/TextButton";
 import {
   DndContext,
   closestCenter,
@@ -31,7 +36,10 @@ const ANIMATION_DURATION = 0.5;
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 
-type ListSummary = { id: string; name: string; thumbnail?: string };
+import Modal from "../../../components/Modal";
+
+type PrivacyLevel = "public" | "private" | "unlisted";
+type ListSummary = { id: string; name: string; thumbnail?: string; privacy: PrivacyLevel };
 type Item = { id: string; name: string; description?: string; imageURL?: string };
 
 function useListsApi() {
@@ -72,7 +80,7 @@ function useListsApi() {
     await fetch(`/api/smash-lists/${listId}?itemId=${itemId}`, { method: "DELETE" });
   }, []);
 
-  const updateList = useCallback(async (id: string, updates: { thumbnail?: string; cards?: string[] }) => {
+  const updateList = useCallback(async (id: string, updates: { thumbnail?: string; cards?: string[]; privacy?: PrivacyLevel }) => {
     const res = await fetch(`/api/smash-lists/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -430,310 +438,403 @@ export default function EditSmashListsPage() {
       // Send null if undefined to ensure backend clears the field
       // @ts-expect-error - forcing null for deletion
       await updateList(selectedId, { thumbnail: newThumbnail ?? null });
-      await loadLists(); // Refresh list to update sidebar and local state if needed
-      // Also update local selectedList if it's derived from lists state, which it is.
       showNotification("Thumbnail updated");
+      loadLists(); // Refresh sidebar thumbnails
     } catch (error) {
       console.error("Failed to update thumbnail:", error);
       alert("Failed to update thumbnail.");
     }
   }, [selectedId, updateList, loadLists, showNotification]);
 
+  /* Visibility Logic */
+  const [showVisMenu, setShowVisMenu] = useState(false);
+  const [showVisConfirm, setShowVisConfirm] = useState(false);
+  const [pendingVis, setPendingVis] = useState<PrivacyLevel | null>(null);
+
+  const handleVisibilityClick = useCallback((vis: PrivacyLevel) => {
+    setShowVisMenu(false);
+    if (!selectedList || selectedList.privacy === vis) return;
+    setPendingVis(vis);
+    setShowVisConfirm(true);
+  }, [selectedList]);
+
+  const confirmVisibilityChange = useCallback(async () => {
+    if (!selectedId || !pendingVis) return;
+    try {
+      await updateList(selectedId, { privacy: pendingVis });
+      await loadLists(); // Updates the local list state
+      showNotification("Visibility updated");
+      setShowVisConfirm(false);
+      setPendingVis(null);
+    } catch (error) {
+      console.error("Failed to update visibility:", error);
+      showNotification("Failed to update visibility", "error");
+    }
+  }, [selectedId, pendingVis, updateList, loadLists, showNotification]);
+
+  const getVisibilityIcon = (privacy: PrivacyLevel) => {
+    switch (privacy) {
+      case "public": return (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      );
+      case "private": return (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      );
+      case "unlisted": return (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+      );
+      default: return null;
+    }
+  };
+
+  const getVisibilityLabelKey = (privacy: PrivacyLevel) => {
+    switch (privacy) {
+      case "public": return "visibility_public";
+      case "private": return "visibility_private";
+      case "unlisted": return "visibility_unlisted";
+    }
+  };
+
+  const getVisibilityDescKey = (privacy: PrivacyLevel) => {
+    switch (privacy) {
+      case "public": return "visibility_public_desc";
+      case "private": return "visibility_private_desc";
+      case "unlisted": return "visibility_unlisted_desc";
+    }
+  };
+
+  const sidebarContent = (
+    <>
+      <Sidebar title={dictionary.editor.my_lists} footer={
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={newListName}
+            onChange={(e) => setNewListName(e.target.value)}
+            placeholder={dictionary.editor.new_list_placeholder}
+            className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
+            onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
+          />
+          <button
+            onClick={handleCreateList}
+            className="cursor-pointer rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          >
+            +
+          </button>
+        </div>
+      }>
+        {lists.map((ls) => (
+          <SidebarItem
+            key={ls.id}
+            id={ls.id}
+            name={ls.name}
+            thumbnail={ls.thumbnail}
+            isActive={selectedId === ls.id}
+            onClick={() => setSelectedId(ls.id)}
+            onDelete={(e) => handleDeleteList(ls.id, ls.name, e)}
+          />
+        ))}
+      </Sidebar>
+    </>
+  );
+
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-white dark:bg-black">
-      {notification && (
-        <div className={`fixed bottom-6 right-6 z-50 rounded-md px-4 py-2 text-white shadow-lg transition-opacity duration-300 ${notification.type === "success" ? "bg-green-600" : "bg-red-600"}`}>
-          {notification.message}
-        </div>
-      )}
-
-      {/* Sidebar */}
-      <div className="flex w-72 flex-col border-r border-zinc-200 bg-zinc-50 pt-12 dark:border-zinc-800 dark:bg-zinc-900/50">
-        <div className="p-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{dictionary.editor.my_lists}</h2>
-        </div>
-        <div className="flex-1 overflow-y-auto px-2">
-          {lists.map((ls) => (
-            <div
-              key={ls.id}
-              onClick={() => setSelectedId(ls.id)}
-              className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${selectedId === ls.id
-                ? "bg-zinc-200 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-white"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/50"
-                }`}
-            >
-              <div className="flex items-center overflow-hidden">
-                <ListThumbnail
-                  list={ls}
-                  className="mr-2 h-6 w-6 rounded-sm object-cover"
-                  fallbackClassName="mr-2 h-6 w-6 rounded-sm bg-zinc-200 text-xs font-bold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"
-                />
-                <span className="truncate">{ls.name}</span>
-              </div>
-              <button
-                onClick={(e) => handleDeleteList(ls.id, ls.name, e)}
-                className="hidden rounded p-1 text-zinc-400 hover:bg-red-100 hover:text-red-500 group-hover:block dark:hover:bg-red-900/30"
-                title="Delete list"
+    <DashboardLayout sidebar={sidebarContent} notification={notification}>
+      {selectedId && selectedList ? (
+        <>
+          {/* Header */}
+          <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
+            <div className="flex items-center gap-4">
+              <TextButton
+                href={`/${lang}/smash-list/${selectedId}`}
+                className="h-10 w-28"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="3 6 5 6 21 6"></polyline>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                </svg>
-              </button>
-            </div>
-          ))}
-        </div>
-        <div className="border-t border-zinc-200 p-4 dark:border-zinc-800">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={newListName}
-              onChange={(e) => setNewListName(e.target.value)}
-              placeholder={dictionary.editor.new_list_placeholder}
-              className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
-              onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
-            />
-            <button
-              onClick={handleCreateList}
-              className="cursor-pointer rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-            >
-              +
-            </button>
-          </div>
-        </div>
-      </div>
+                <span className="absolute transition-opacity duration-200 group-hover:opacity-0">{dictionary.editor.play}</span>
+                <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">{dictionary.editor.try_list}</span>
+              </TextButton>
 
-      {/* Main Content */}
-      <div className="flex flex-1 flex-col overflow-hidden">
-        {selectedId && selectedList ? (
-          <>
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
-              <div className="flex items-center gap-4">
-                <Link
-                  href={`/${lang}/smash-list/${selectedId}`}
-                  className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
-                >
-                  <span className="absolute transition-opacity duration-200 group-hover:opacity-0">{dictionary.editor.play}</span>
-                  <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">{dictionary.editor.try_list}</span>
-                </Link>
-
-                {/* Thumbnail Editor */}
-                <div
-                  className="group relative h-24 w-24 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900"
-                  onClick={handleOpenThumbnailModal}
-                >
-                  <ListThumbnail
-                    list={selectedList}
-                    className="h-full w-full object-cover"
-                    fallbackClassName="bg-zinc-100 text-4xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
-                  />
-                  {/* Hover Overlay */}
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M12 20h9"></path>
-                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                    </svg>
-                  </div>
+              {/* Thumbnail Editor */}
+              <div
+                className="group relative h-16 w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900"
+                onClick={handleOpenThumbnailModal}
+              >
+                <ListThumbnail
+                  list={selectedList}
+                  className="h-full w-full object-cover"
+                  fallbackClassName="bg-zinc-100 text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                />
+                {/* Hover Overlay */}
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
                 </div>
+              </div>
 
-                <div>
-                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">{selectedList.name}</h1>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400">{items.length} {dictionary.home.items}</p>
+              <div>
+                <Text variant="h2">{selectedList.name}</Text>
+                <div className="flex items-center gap-3">
+                  <Text variant="small">{items.length} {dictionary.home.items}</Text>
+
+                  {/* Visibility Badge */}
+                  <div className="relative">
+                    <button
+                      onClick={(e) => { e.stopPropagation(); setShowVisMenu(!showVisMenu); }}
+                      className="flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                    >
+                      {getVisibilityIcon(selectedList.privacy || 'public')}
+                      {/* @ts-expect-error keys */}
+                      <span>{dictionary.editor[getVisibilityLabelKey(selectedList.privacy || 'public')]}</span>
+                    </button>
+
+                    {showVisMenu && (
+                      <div className="absolute left-0 mt-2 w-72 origin-top-left rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
+                        {(["public", "unlisted", "private"] as const).map((v) => (
+                          <button
+                            key={v}
+                            onClick={() => handleVisibilityClick(v)}
+                            className={`flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm ${selectedList.privacy === v ? "bg-zinc-50 dark:bg-zinc-800" : "hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
+                          >
+                            <span className={`mt-0.5 ${selectedList.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-500 dark:text-zinc-400"}`}>
+                              {getVisibilityIcon(v)}
+                            </span>
+                            <div>
+                              {/* @ts-expect-error keys */}
+                              <span className={`block font-medium ${selectedList.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-700 dark:text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
+                              {/* @ts-expect-error keys */}
+                              <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
+                            </div>
+                            {selectedList.privacy === v && (
+                              <div className="ml-auto mt-0.5 text-zinc-900 dark:text-white">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                              </div>
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-8">
-              {/* Conflict Resolution */}
-              {showConflictChoice && (
-                <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
-                  <div className="flex items-center justify-between">
-                    <div className="text-sm text-amber-900 dark:text-amber-200">
-                      <span className="font-semibold">{conflicts} {dictionary.editor.conflicts_found}</span> {dictionary.editor.proceed_question}
-                    </div>
-                    <div className="flex gap-2">
-                      <button className="cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-50 dark:bg-amber-900 dark:text-amber-100" onClick={() => resolveConflicts("keep")}>
-                        {dictionary.editor.keep_both}
-                      </button>
-                      <button className="cursor-pointer rounded bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700" onClick={() => resolveConflicts("replace")}>
-                        {dictionary.editor.replace}
-                      </button>
-                      <button className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium text-amber-700 hover:text-amber-900 dark:text-amber-400" onClick={() => resolveConflicts("ignore")}>
-                        {dictionary.editor.ignore}
-                      </button>
-                    </div>
+          {/* Scrollable Content */}
+          <div className="flex-1 overflow-y-auto p-8">
+            {/* Conflict Resolution */}
+            {showConflictChoice && (
+              <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm text-amber-900 dark:text-amber-200">
+                    <span className="font-semibold">{conflicts} {dictionary.editor.conflicts_found}</span> {dictionary.editor.proceed_question}
+                  </div>
+                  <div className="flex gap-2">
+                    <button className="cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-50 dark:bg-amber-900 dark:text-amber-100" onClick={() => resolveConflicts("keep")}>
+                      {dictionary.editor.keep_both}
+                    </button>
+                    <button className="cursor-pointer rounded bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700" onClick={() => resolveConflicts("replace")}>
+                      {dictionary.editor.replace}
+                    </button>
+                    <button className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium text-amber-700 hover:text-amber-900 dark:text-amber-400" onClick={() => resolveConflicts("ignore")}>
+                      {dictionary.editor.ignore}
+                    </button>
                   </div>
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Add Item Form */}
-              <AnimatePresence>
-                {showAddForm && (
-                  <motion.div
-                    key="add-item-panel"
-                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                    animate={{ opacity: 1, height: "auto", marginBottom: 32 }}
-                    exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-                    transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
-                    className="group relative rounded-xl border border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/20 overflow-hidden"
-                  >
-                    <div className="p-6">
-                      <button
-                        onClick={() => setShowAddForm(false)}
-                        className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
-                        title={dictionary.editor.close_panel}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <line x1="18" y1="6" x2="6" y2="18"></line>
-                          <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                      </button>
-                      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                        <div className="flex flex-col gap-4">
-                          <div>
-                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">{dictionary.editor.name}</label>
-                            <input
-                              type="text"
-                              value={newName}
-                              onChange={(e) => setNewName(e.target.value)}
-                              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
-                              placeholder="e.g. Pizza"
-                            />
-                          </div>
-                          <div className="flex flex-1 flex-col">
-                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">{dictionary.editor.description}</label>
-                            <textarea
-                              value={newDesc}
-                              onChange={(e) => setNewDesc(e.target.value)}
-                              className="flex-1 w-full resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
-                              placeholder={dictionary.editor.description_placeholder}
-                            />
-                          </div>
-                        </div>
-                        <div className="flex flex-col gap-4">
-                          <div className="flex-1">
-                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">{dictionary.editor.image}</label>
-                            <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel />
-                          </div>
-                          <button
-                            onClick={handleAddSingle}
-                            disabled={!newName || !newImage}
-                            className="cursor-pointer w-full rounded-md bg-zinc-900 px-6 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
-                          >
-                            {dictionary.editor.add_item}
-                          </button>
-                          <div className="relative flex items-center gap-2">
-                            <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
-                            <span className="text-xs font-medium text-zinc-400">{dictionary.editor.or}</span>
-                            <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
-                          </div>
-                          <button
-                            onClick={handleFolderSelect}
-                            className="cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900"
-                          >
-                            {dictionary.editor.upload_folder}
-                          </button>
+            {/* Add Item Form */}
+            <AnimatePresence>
+              {showAddForm && (
+                <motion.div
+                  key="add-item-panel"
+                  initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                  animate={{ opacity: 1, height: "auto", marginBottom: 32 }}
+                  exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                  transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
+                  className="group relative rounded-xl border border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/20 overflow-hidden"
+                >
+                  <div className="p-6">
+                    <button
+                      onClick={() => setShowAddForm(false)}
+                      className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
+                      title={dictionary.editor.close_panel}
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                    </button>
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                      <div className="flex flex-col gap-4">
+                        <div>
+                          <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.name}</Text>
                           <input
-                            ref={fileInputRef}
-                            type="file"
-                            multiple
-                            /* @ts-expect-error webkitdirectory */
-                            webkitdirectory=""
-                            onChange={onFallbackFolderChange}
-                            className="hidden"
+                            type="text"
+                            value={newName}
+                            onChange={(e) => setNewName(e.target.value)}
+                            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                            placeholder="e.g. Pizza"
+                          />
+                        </div>
+                        <div className="flex flex-1 flex-col">
+                          <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.description}</Text>
+                          <textarea
+                            value={newDesc}
+                            onChange={(e) => setNewDesc(e.target.value)}
+                            className="flex-1 w-full resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                            placeholder={dictionary.editor.description_placeholder}
                           />
                         </div>
                       </div>
+                      <div className="flex flex-col gap-4">
+                        <div className="flex-1">
+                          <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.image}</Text>
+                          <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel />
+                        </div>
+                        <TextButton
+                          onClick={handleAddSingle}
+                          disabled={!newName || !newImage}
+                          className="w-full rounded-md px-6 py-2"
+                        >
+                          {dictionary.editor.add_item}
+                        </TextButton>
+                        <div className="relative flex items-center gap-2">
+                          <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                          <span className="text-xs font-medium text-zinc-400">{dictionary.editor.or}</span>
+                          <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                        </div>
+                        <button
+                          onClick={handleFolderSelect}
+                          className="cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900"
+                        >
+                          {dictionary.editor.upload_folder}
+                        </button>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          multiple
+                          /* @ts-expect-error webkitdirectory */
+                          webkitdirectory=""
+                          onChange={onFallbackFolderChange}
+                          className="hidden"
+                        />
+                      </div>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Grid */}
-              <div className="flex-1">
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragEnd={handleDragEnd}
-                >
-                  <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                    <div className="w-full max-w-[180px]">
-                      <button
-                        onClick={() => setShowAddForm(!showAddForm)}
-                        className="group relative flex w-full aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-transparent text-zinc-400 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-600 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-300"
-                      >
-                        {showAddForm ? (
-                          <>
-                            <span className="text-2xl mb-1 rotate-45 transform transition-transform duration-300">+</span>
-                            <span className="text-sm font-medium">{dictionary.editor.close_panel}</span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="text-2xl mb-1">+</span>
-                            <span className="text-sm font-medium">{dictionary.editor.add_card}</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-
-                    <SortableContext
-                      items={items.map(i => i.id)}
-                      strategy={rectSortingStrategy}
-                    >
-                      {items.map((it) => (
-                        <SortableItem key={it.id} id={it.id}>
-                          <div className="group relative flex flex-col items-center">
-                            <button
-                              onPointerDown={(e) => e.stopPropagation()}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDeleteItem(it.id, it.name)
-                              }}
-                              className="cursor-pointer absolute -right-2 -top-2 z-20 hidden rounded-full bg-red-500 p-1.5 text-white shadow-md hover:bg-red-600 group-hover:block"
-                              title="Delete item"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                              </svg>
-                            </button>
-                            <div className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105">
-                              <SwipeCard
-                                id={it.id}
-                                name={it.name}
-                                imageSrc={it.imageURL}
-                                onSwipe={() => { }}
-                                disabled={true}
-                              />
-                            </div>
-                          </div>
-                        </SortableItem>
-                      ))}
-                    </SortableContext>
                   </div>
-                </DndContext>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Grid */}
+            <div className="flex-1">
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+                  <div className="w-full max-w-[180px]">
+                    <button
+                      onClick={() => setShowAddForm(!showAddForm)}
+                      className="group relative flex w-full aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-transparent text-zinc-400 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-600 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-300"
+                    >
+                      {showAddForm ? (
+                        <>
+                          <span className="text-2xl mb-1 rotate-45 transform transition-transform duration-300">+</span>
+                          <span className="text-sm font-medium">{dictionary.editor.close_panel}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="text-2xl mb-1">+</span>
+                          <span className="text-sm font-medium">{dictionary.editor.add_card}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <SortableContext
+                    items={items.map(i => i.id)}
+                    strategy={rectSortingStrategy}
+                  >
+                    {items.map((it) => (
+                      <SortableItem key={it.id} id={it.id}>
+                        <div className="group relative flex flex-col items-center">
+                          <button
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteItem(it.id, it.name)
+                            }}
+                            className="cursor-pointer absolute -right-2 -top-2 z-20 hidden rounded-full bg-red-500 p-1.5 text-white shadow-md hover:bg-red-600 group-hover:block"
+                            title="Delete item"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <line x1="18" y1="6" x2="6" y2="18"></line>
+                              <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                          </button>
+                          <div className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105">
+                            <SwipeCard
+                              id={it.id}
+                              name={it.name}
+                              imageSrc={it.imageURL}
+                              onSwipe={() => { }}
+                              disabled={true}
+                            />
+                          </div>
+                        </div>
+                      </SortableItem>
+                    ))}
+                  </SortableContext>
+                </div>
+              </DndContext>
+            </div>
+          </div>
+
+          <EditListThumbnailModal
+            isOpen={showThumbnailModal}
+            onClose={() => setShowThumbnailModal(false)}
+            currentThumbnail={thumbnailToEdit}
+            onSave={handleSaveThumbnail}
+          />
+
+          <Modal isOpen={showVisConfirm} onClose={() => setShowVisConfirm(false)}>
+            <div className="text-center">
+              <div className="mb-4 flex justify-center text-amber-500">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              </div>
+              <h3 className="text-lg font-bold text-zinc-900 dark:text-white">{dictionary.editor.change_visibility_title}</h3>
+              <p className="mb-6 mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+                {dictionary.editor.change_visibility_warning}
+              </p>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowVisConfirm(false)}
+                  className="flex-1 rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                >
+                  {dictionary.editor.cancel}
+                </button>
+                <button
+                  onClick={confirmVisibilityChange}
+                  className="flex-1 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                >
+                  {dictionary.editor.confirm}
+                </button>
               </div>
             </div>
+          </Modal>
 
-            <EditListThumbnailModal
-              isOpen={showThumbnailModal}
-              onClose={() => setShowThumbnailModal(false)}
-              currentThumbnail={thumbnailToEdit}
-              onSave={handleSaveThumbnail}
-            />
-
-          </>
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center text-zinc-400">
-            <div className="mb-4 text-6xl">📝</div>
-            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">{dictionary.editor.select_list}</h2>
-            <p className="mt-2 max-w-xs text-center text-sm">{dictionary.editor.select_list_desc}</p>
-          </div>
-        )}
-      </div>
-    </div >
+        </>
+      ) : (
+        <div className="flex h-full flex-col items-center justify-center text-zinc-400">
+          <div className="mb-4 text-6xl">📝</div>
+          <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">{dictionary.editor.select_list}</h2>
+          <p className="mt-2 max-w-xs text-center text-sm">{dictionary.editor.select_list_desc}</p>
+        </div>
+      )}
+    </DashboardLayout >
   );
 }
 

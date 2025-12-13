@@ -16,6 +16,7 @@ export type SmashList = {
   creatorId: string;
   createdAt: string;
   updatedAt: string;
+  version: number;
 };
 
 // Type for frontend consumption with populated creator
@@ -38,12 +39,25 @@ export type SmashCard = {
   updatedAt?: string;
 };
 
+export type ListReview = {
+  id: string;
+  listId: string;
+  listVersion: number;
+  userId: string;
+  cards: {
+    cardId: string;
+    smashed: boolean;
+  }[];
+  createdAt: string;
+};
+
 // --- Paths ---
 
 const DATA_ROOT = path.resolve(process.cwd(), "data");
 const LISTS_DIR = path.join(DATA_ROOT, "lists");
 const CARDS_DIR = path.join(DATA_ROOT, "cards");
 const IMAGES_DIR = path.join(DATA_ROOT, "images");
+const REVIEWS_DIR = path.join(DATA_ROOT, "list-review");
 const OLD_LISTS_DIR = path.join(DATA_ROOT, "smash-lists");
 
 // --- Helpers ---
@@ -52,6 +66,7 @@ async function ensureDirs() {
   await fs.mkdir(LISTS_DIR, { recursive: true });
   await fs.mkdir(CARDS_DIR, { recursive: true });
   await fs.mkdir(IMAGES_DIR, { recursive: true });
+  await fs.mkdir(REVIEWS_DIR, { recursive: true });
 }
 
 function getListPath(id: string) {
@@ -64,6 +79,10 @@ function getCardPath(id: string) {
 
 function getImagePath(filename: string) {
   return path.join(IMAGES_DIR, filename);
+}
+
+function getReviewPath(id: string) {
+  return path.join(REVIEWS_DIR, `${id}.json`);
 }
 
 // --- Migration ---
@@ -96,6 +115,7 @@ async function migrateOldData() {
         creatorId: "LRYMXXsM6YYb67sBoXRHyQLt5YC2", // Default for migration
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
+        version: 1,
       };
 
       // Migrate Items to Cards
@@ -176,7 +196,8 @@ export async function getLists(options: GetListsOptions = {}): Promise<PublicSma
 
       const list: SmashList = {
         ...data,
-        creatorId: data.creatorId || "LRYMXXsM6YYb67sBoXRHyQLt5YC2"
+        creatorId: data.creatorId || "LRYMXXsM6YYb67sBoXRHyQLt5YC2",
+        version: data.version || 1,
       };
 
       // Ensure new fields exist for legacy data
@@ -237,7 +258,8 @@ export async function getList(id: string): Promise<PublicSmashList | null> {
     const data = JSON.parse(raw);
     const list: SmashList = {
       ...data,
-      creatorId: data.creatorId || "LRYMXXsM6YYb67sBoXRHyQLt5YC2"
+      creatorId: data.creatorId || "LRYMXXsM6YYb67sBoXRHyQLt5YC2",
+      version: data.version || 1,
     };
 
     if (!list.privacy) list.privacy = "public"; // Legacy compat
@@ -281,6 +303,7 @@ export async function createList(name: string, creatorId: string, privacy: Smash
     creatorId,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+    version: 1,
   };
   await fs.writeFile(getListPath(id), JSON.stringify(list, null, 2));
   return list;
@@ -301,7 +324,6 @@ export async function updateListMetadata(id: string, updates: Partial<Pick<Smash
       list.thumbnail = await saveImage(updates.thumbnail);
     } else {
       // Allow null or existing url
-      // @ts-expect-error - allow null assignment
       list.thumbnail = updates.thumbnail;
     }
   }
@@ -401,4 +423,68 @@ async function saveImage(dataUrl: string): Promise<string> {
   const filename = `${uuidv4()}.${ext}`;
   await fs.writeFile(getImagePath(filename), Buffer.from(base64, "base64"));
   return `/api/static/images/${filename}`;
+}
+
+export async function saveReview(reviewData: Omit<ListReview, 'id' | 'createdAt'>): Promise<ListReview> {
+  await init();
+  const id = uuidv4();
+  const review: ListReview = {
+    ...reviewData,
+    id,
+    createdAt: new Date().toISOString(),
+  };
+
+  await fs.writeFile(getReviewPath(id), JSON.stringify(review, null, 2));
+  return review;
+}
+
+export async function getReview(id: string): Promise<ListReview | null> {
+  await init();
+  try {
+    const raw = await fs.readFile(getReviewPath(id), "utf8");
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+export async function getReviewsByUser(userId: string): Promise<ListReview[]> {
+  await init();
+  const files = await fs.readdir(REVIEWS_DIR);
+  const reviews: ListReview[] = [];
+
+  for (const file of files) {
+    if (!file.endsWith(".json")) continue;
+    try {
+      const raw = await fs.readFile(path.join(REVIEWS_DIR, file), "utf8");
+      const review: ListReview = JSON.parse(raw);
+      if (review.userId === userId) {
+        reviews.push(review);
+      }
+    } catch {
+      continue;
+    }
+  }
+  // Sort by newest first
+  return reviews.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+}
+
+export async function getReviewsByList(listId: string): Promise<ListReview[]> {
+  await init();
+  const files = await fs.readdir(REVIEWS_DIR);
+  const reviews: ListReview[] = [];
+
+  for (const file of files) {
+    if (!file.endsWith(".json")) continue;
+    try {
+      const raw = await fs.readFile(path.join(REVIEWS_DIR, file), "utf8");
+      const review: ListReview = JSON.parse(raw);
+      if (review.listId === listId) {
+        reviews.push(review);
+      }
+    } catch {
+      continue;
+    }
+  }
+  return reviews;
 }

@@ -46,7 +46,11 @@
         "liked": "You liked",
         "disliked": "You passed",
         "no_cards": "No cards left",
-        "replay": "Replay"
+        "replay": "Replay",
+        "show_stats": "Show Stats",
+        "computing": "Computing...",
+        "unpopular_opinions": "Unpopular Opinions",
+        "show_all": "Show All"
     },
     "editor": {
         "my_lists": "My Lists",
@@ -73,6 +77,18 @@
         "drag_drop": "or drag and drop",
         "image_requirements": "PNG, JPG, GIF up to 10MB",
         "remove_image": "Remove image",
-        "description_placeholder": "Optional description..."
+        "description_placeholder": "Optional description...",
+        "visibility": "Visibility",
+        "visibility_public": "Public",
+        "visibility_private": "Private",
+        "visibility_unlisted": "Unlisted",
+        "visibility_public_desc": "Anyone can see this list.",
+        "visibility_private_desc": "Only you can see this list.",
+        "visibility_unlisted_desc": "Only people with the link can see this list.",
+        "change_visibility_title": "Change Visibility",
+        "change_visibility_confirm": "Are you sure you want to change the visibility?",
+        "change_visibility_warning": "Changing visibility affects who can see your list.",
+        "confirm": "Confirm",
+        "cancel": "Cancel"
     }
 }

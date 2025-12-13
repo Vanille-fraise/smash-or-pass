@@ -1,0 +1,53 @@
+{
+  "listId": "b60064b8-cfdc-4570-852c-6247c3052ec2",
+  "listVersion": 1,
+  "userId": "LRYMXXsM6YYb67sBoXRHyQLt5YC2",
+  "cards": [
+    {
+      "cardId": "fd554807-af7b-4ea3-b802-282abc04313e",
+      "smashed": true
+    },
+    {
+      "cardId": "c48eb395-98e8-47f1-b578-2c67e1b9e145",
+      "smashed": true
+    },
+    {
+      "cardId": "de238369-8dbf-49d4-977c-0f232857863f",
+      "smashed": true
+    },
+    {
+      "cardId": "2e47c0df-cc0c-4bda-a4b5-65826897a8a6",
+      "smashed": true
+    },
+    {
+      "cardId": "ce9e6dd0-8dd9-422b-8f7e-28af5b74f3d6",
+      "smashed": true
+    },
+    {
+      "cardId": "2c54eaef-e4d2-4f5b-a0fb-cfaa9937e50c",
+      "smashed": true
+    },
+    {
+      "cardId": "e80ffc7a-6138-4c22-b97c-33eaf6f68204",
+      "smashed": false
+    },
+    {
+      "cardId": "1bc01b38-859a-4310-8f0c-0c45ce48f8a7",
+      "smashed": false
+    },
+    {
+      "cardId": "27c681b4-9d2d-4e5c-9139-6d38f94d9e8c",
+      "smashed": false
+    },
+    {
+      "cardId": "a0d23739-a881-4a41-a54e-3990c3d8c0c1",
+      "smashed": false
+    },
+    {
+      "cardId": "a319d012-14fd-4220-879a-0ae3385c9181",
+      "smashed": false
+    }
+  ],
+  "id": "ba62fbfb-4786-468c-b89a-915598514233",
+  "createdAt": "2025-12-12T20:04:55.480Z"
+}

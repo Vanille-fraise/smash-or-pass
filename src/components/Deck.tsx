@@ -7,6 +7,7 @@ import styles from "./Deck.module.css";
 import { STACK_DEPTH_THRESHOLD } from "../lib/constants";
 import Link from "next/link";
 import { useLanguage } from "../context/LanguageContext";
+import { useAuth } from "../context/AuthContext";
 import DeckRecap from "./DeckRecap";
 
 interface DeckProps {
@@ -14,9 +15,13 @@ interface DeckProps {
 }
 
 export default function Deck({ initialListId }: DeckProps) {
-  const { topCard, nextCard, remainingCount, swipe, stats, loadFromList, activeList, liked, disliked } = useDeck();
+  const { topCard, nextCard, remainingCount, swipe, stats, loadFromList, activeList, listVersion, liked, disliked } = useDeck();
   const { dictionary, lang } = useLanguage();
+  const { user } = useAuth();
   const cardRef = useRef<SwipeCardHandle>(null);
+  const [reviewId, setReviewId] = React.useState<string | null>(null);
+  const [isSaving, setIsSaving] = React.useState(false);
+  const hasSavedReview = useRef(false);
 
   // Load initial list if provided
   useEffect(() => {
@@ -60,12 +65,57 @@ export default function Deck({ initialListId }: DeckProps) {
   const disabled = !topCard;
   const isFinished = activeList && !topCard && (liked.length > 0 || disliked.length > 0);
 
+  useEffect(() => {
+    if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
+      const saveListReview = async () => {
+        setIsSaving(true);
+        try {
+          // Construct payload
+          const reviewCards = [
+            ...liked.map(c => ({ cardId: c.id, smashed: true })),
+            ...disliked.map(c => ({ cardId: c.id, smashed: false }))
+          ];
+
+          const res = await fetch("/api/reviews", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              listId: activeList,
+              listVersion: listVersion || 1, // Fallback if undefined
+              userId: user?.uid || "anonymous", // TODO: Determine proper fallback if no user
+              cards: reviewCards,
+            }),
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            setReviewId(data.id);
+            hasSavedReview.current = true;
+          } else {
+            console.error("Failed to save review");
+          }
+        } catch (e) {
+          console.error("Error saving review:", e);
+        } finally {
+          setIsSaving(false);
+        }
+      };
+
+      saveListReview();
+    }
+  }, [isFinished, activeList, listVersion, liked, disliked, user, reviewId, isSaving]);
+
   if (isFinished) {
+    if (!reviewId) {
+      return (
+        <div className="flex h-full w-full items-center justify-center">
+          <div className="animate-spin text-4xl">💿</div>
+        </div>
+      );
+    }
     return (
       <DeckRecap
-        stats={stats}
-        liked={liked}
-        disliked={disliked}
+        reviewId={reviewId}
         dictionary={dictionary}
         lang={lang}
         initialListId={initialListId}

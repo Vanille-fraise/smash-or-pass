@@ -4,7 +4,8 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import styles from "./EmojiOverlay.module.css";
 
 type Particle = {
-    id: number;
+    id: string;
+    createdAt: number;
     emoji: string;
     startX: number;
     startY: number;
@@ -48,6 +49,7 @@ export function EmojiProvider({ children }: { children: React.ReactNode }) {
 
         const sectorSize = (Math.PI * 2) / count;
         const startRotation = Math.random() * Math.PI * 2;
+        const now = Date.now();
 
         const newParticles: Particle[] = Array.from({ length: count }).map((_, i) => {
             // Stratified random angle: distribute evenly across sectors with some jitter
@@ -71,7 +73,8 @@ export function EmojiProvider({ children }: { children: React.ReactNode }) {
             const fadeDelay = Math.max(0, duration - FADE_DURATION);
 
             return {
-                id: Date.now() + Math.random(), // Ensure unique ID even for batch
+                id: `${now}-${i}-${Math.random().toString(36).substr(2, 9)}`, // Ensure unique ID
+                createdAt: now,
                 emoji: emojiList[Math.floor(Math.random() * emojiList.length)],
                 startX: centerX,
                 startY: centerY,
@@ -93,7 +96,7 @@ export function EmojiProvider({ children }: { children: React.ReactNode }) {
                 const now = Date.now();
                 // Remove particles older than 15 seconds (safety net)
                 // The visual removal is handled by CSS animations
-                return prev.filter(p => p.id > (now - 15000));
+                return prev.filter(p => p.createdAt > (now - 15000));
             });
         }
         const timer = setInterval(cleanup, 5000);

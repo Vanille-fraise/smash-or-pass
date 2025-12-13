@@ -4,8 +4,10 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import UserAvatar from "../../../components/UserAvatar";
 import ListThumbnail from "../../../components/ListThumbnail";
+import Badge from "../../../components/Badge";
 import { type PublicSmashList } from "../../../lib/smashLists";
 import { useLanguage } from "../../../context/LanguageContext";
+import Text from "../../../components/Text";
 
 // We need a partial type for what the API returns if it differs, but SmashList should match.
 // Note: Since `loading` states and client-side fetching are simple here, we use basic fetch.
@@ -51,12 +53,12 @@ export default function HomePage() {
             {/* Hero Section */}
             <div className="relative overflow-hidden bg-zinc-900 px-6 py-24 text-center text-white dark:bg-zinc-950 sm:px-16">
                 <div className="relative z-10 mx-auto max-w-2xl">
-                    <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+                    <Text variant="h1">
                         {dictionary.home.title_start} <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">{dictionary.home.title_end}</span>
-                    </h1>
-                    <p className="mt-4 text-lg text-zinc-400">
+                    </Text>
+                    <Text variant="subtitle" className="mt-4">
                         {dictionary.home.subtitle}
-                    </p>
+                    </Text>
 
                     <div className="mt-8 flex justify-center">
                         <div className="relative w-full max-w-md">
@@ -85,9 +87,9 @@ export default function HomePage() {
 
             {/* Main Content */}
             <main className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
-                <h2 className="mb-8 text-2xl font-bold text-zinc-900 dark:text-white">
+                <Text variant="h2" className="mb-8">
                     {debouncedSearch ? `${dictionary.home.results_for} "${debouncedSearch}"` : dictionary.home.most_popular}
-                </h2>
+                </Text>
 
                 {loading ? (
                     <div className="flex justify-center py-20">
@@ -108,20 +110,20 @@ export default function HomePage() {
 
                                 {/* Info */}
                                 <div className="absolute inset-x-0 bottom-0 z-10 bg-white/95 p-4 backdrop-blur-sm dark:bg-zinc-900/95">
-                                    <h3 className="truncate text-lg font-semibold text-zinc-900 dark:text-white">{list.name}</h3>
+                                    <Text variant="h3" className="truncate">{list.name}</Text>
                                     <div className="mt-2 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <UserAvatar
                                                 user={list.creator}
                                                 className="h-6 w-6"
                                             />
-                                            <span className="text-sm text-zinc-500 dark:text-zinc-400 truncate max-w-[100px]">
+                                            <Text variant="small" className="truncate max-w-[100px]">
                                                 {list.creator?.username || dictionary.home.anonymous}
-                                            </span>
+                                            </Text>
                                         </div>
-                                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                        <Badge>
                                             {list.cards.length} {dictionary.home.items}
-                                        </span>
+                                        </Badge>
                                     </div>
                                 </div>
                             </Link>

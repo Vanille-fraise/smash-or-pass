@@ -46,7 +46,11 @@
         "liked": "Você curtiu",
         "disliked": "Você passou",
         "no_cards": "Sem cartões restantes",
-        "replay": "Jogar novamente"
+        "replay": "Jogar novamente",
+        "show_stats": "Ver estatísticas",
+        "computing": "Calculando...",
+        "unpopular_opinions": "Opiniões Impopulares",
+        "show_all": "Mostrar tudo"
     },
     "editor": {
         "my_lists": "Minhas Listas",
@@ -73,6 +77,18 @@
         "drag_drop": "ou arraste e solte",
         "image_requirements": "PNG, JPG, GIF até 10MB",
         "remove_image": "Remover imagem",
-        "description_placeholder": "Descrição opcional..."
+        "description_placeholder": "Descrição opcional...",
+        "visibility": "Visibilidade",
+        "visibility_public": "Público",
+        "visibility_private": "Privado",
+        "visibility_unlisted": "Não listado",
+        "visibility_public_desc": "Qualquer pessoa pode ver esta lista.",
+        "visibility_private_desc": "Apenas você pode ver esta lista.",
+        "visibility_unlisted_desc": "Apenas pessoas com o link podem ver esta lista.",
+        "change_visibility_title": "Alterar visibilidade",
+        "change_visibility_confirm": "Tem certeza que deseja alterar a visibilidade?",
+        "change_visibility_warning": "Alterar a visibilidade afeta quem pode ver sua lista.",
+        "confirm": "Confirmar",
+        "cancel": "Cancelar"
     }
 }

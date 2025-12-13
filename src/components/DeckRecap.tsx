@@ -1,37 +1,160 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { type Dictionary } from "../get-dictionary";
-import { type Card } from "../lib/smashLists";
+
+type Card = {
+    id: string;
+    name: string;
+    imageSrc?: string;
+    status?: "smash" | "pass";
+};
 
 interface DeckRecapProps {
-    stats: {
-        liked: number;
-        disliked: number;
-    };
-    liked: Card[];
-    disliked: Card[];
+    reviewId: string;
     dictionary: Dictionary;
     lang: string;
     initialListId?: string;
 }
 
 export default function DeckRecap({
-    stats,
-    liked,
-    disliked,
+    reviewId,
     dictionary,
     lang,
     initialListId
 }: DeckRecapProps) {
+    const [liked, setLiked] = React.useState<Card[]>([]);
+    const [disliked, setDisliked] = React.useState<Card[]>([]);
+    const [loading, setLoading] = React.useState(true);
+    const [stats, setStats] = React.useState<Record<string, { smashes: number; passes: number; total: number }>>();
+    const [computing, setComputing] = React.useState(false);
+    const [showStats, setShowStats] = React.useState(false);
+    const [statsLoaded, setStatsLoaded] = React.useState(false);
+    const [unpopularOpinions, setUnpopularOpinions] = React.useState(false);
+    const [listId, setListId] = React.useState<string>();
+
+    React.useEffect(() => {
+        const fetchReview = async () => {
+            try {
+                const res = await fetch(`/api/reviews/${reviewId}`);
+                if (!res.ok) throw new Error("Failed to load review");
+                const review = await res.json();
+                setListId(review.listId);
+
+                // Fetch full card data for display
+                const listRes = await fetch(`/api/smash-lists/${review.listId}`);
+                if (!listRes.ok) throw new Error("Failed to load list details");
+                const listData = await listRes.json();
+                const listItems = listData.items || [];
+
+                const likedCards: Card[] = [];
+                const dislikedCards: Card[] = [];
+
+                review.cards.forEach((rc: { cardId: string; smashed: boolean }) => {
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    const originalCard = listItems.find((item: any) => item.id === rc.cardId);
+                    if (originalCard) {
+                        const card: Card = {
+                            id: originalCard.id,
+                            name: originalCard.name,
+                            imageSrc: originalCard.imageURL
+                        };
+                        if (rc.smashed) {
+                            likedCards.push(card);
+                        } else {
+                            dislikedCards.push(card);
+                        }
+                    }
+                });
+
+                setLiked(likedCards);
+                setDisliked(dislikedCards);
+            } catch (error) {
+                console.error(error);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        if (reviewId) {
+            fetchReview();
+        }
+    }, [reviewId]);
+
+    const handleShowStats = async () => {
+        if (statsLoaded) {
+            setUnpopularOpinions(!unpopularOpinions);
+            return;
+        }
+
+        if (!listId) return;
+        setComputing(true);
+        try {
+            const res = await fetch(`/api/smash-lists/${listId}/stats`);
+            if (res.ok) {
+                const data = await res.json();
+                setStats(data);
+                setStatsLoaded(true);
+                // Trigger animation after a brief delay to ensure DOM update
+                setTimeout(() => setShowStats(true), 100);
+            }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setComputing(false);
+        }
+    };
+
+    const statsCounts = {
+        liked: liked.length,
+        disliked: disliked.length
+    };
+
     const allCards = [
         ...liked.map((c) => ({ ...c, status: "smash" })),
         ...disliked.map((c) => ({ ...c, status: "pass" })),
     ];
 
+    const filteredCards = unpopularOpinions
+        ? allCards.filter(card => {
+            if (!stats || !stats[card.id]) return false;
+            const cardStats = stats[card.id];
+            const smashPercent = (cardStats.smashes / cardStats.total) * 100;
+
+            // Unpopular opinion:
+            // Smashed but < 50% likes
+            // Passed but > 50% likes
+            if (card.status === "smash" && smashPercent < 50) return true;
+            if (card.status === "pass" && smashPercent > 50) return true;
+            return false;
+        })
+        : allCards;
+
+    const getHoverStats = (cardId: string) => {
+        if (!stats || !stats[cardId]) return null;
+        const s = stats[cardId];
+        const smashPercent = (s.smashes / s.total) * 100;
+
+        if (smashPercent > 50) {
+            return `👍 ${smashPercent.toFixed(1)}%`;
+        } else if (smashPercent < 50) {
+            // Display pass percentage for disliked
+            return `👎 ${(100 - smashPercent).toFixed(1)}%`;
+        } else {
+            return "👽 50%";
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="flex h-full w-full items-center justify-center">
+                <div className="animate-spin text-4xl">💿</div>
+            </div>
+        );
+    }
+
     return (
-        <div className="flex h-full w-full flex-col items-center justify-start overflow-y-auto pt-10 pb-20">
+        <div className="flex h-full min-h-full w-full flex-1 flex-col items-center justify-start overflow-y-auto pt-10 pb-20">
             <div className="mb-8 text-center">
                 <h2 className="text-3xl font-bold text-zinc-900 dark:text-white">
                     {dictionary.deck.finished} 🎉
@@ -41,37 +164,72 @@ export default function DeckRecap({
                 </p>
                 <div className="mt-4 flex justify-center gap-4 text-sm font-medium">
                     <span className="rounded-full bg-green-100 px-3 py-1 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                        {stats.liked} {dictionary.deck.liked}
+                        {statsCounts.liked} {dictionary.deck.liked}
                     </span>
                     <span className="rounded-full bg-red-100 px-3 py-1 text-red-700 dark:bg-red-900/30 dark:text-red-400">
-                        {stats.disliked} {dictionary.deck.disliked}
+                        {statsCounts.disliked} {dictionary.deck.disliked}
                     </span>
                 </div>
                 <div className="mt-6 flex justify-center gap-4">
                     <button
-                        onClick={() => window.location.reload()}
-                        className="cursor-pointer rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                        onClick={handleShowStats}
+                        disabled={computing}
+                        className={`cursor-pointer flex items-center justify-center h-10 rounded-full border-2 border-zinc-900 px-6 text-sm font-bold transition-all disabled:opacity-50 dark:border-zinc-100 ${statsLoaded && unpopularOpinions
+                            ? "border-zinc-200 bg-zinc-200 text-zinc-900 hover:brightness-95 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:brightness-110"
+                            : "bg-zinc-900 text-white hover:border-zinc-200 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:border-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                            }`}
                     >
-                        {dictionary.deck.replay}
+                        {computing ? (
+                            <div className="flex items-center gap-2">
+                                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                                {dictionary.deck.computing}
+                            </div>
+                        ) : statsLoaded ? (
+                            dictionary.deck.unpopular_opinions
+                        ) : (
+                            dictionary.deck.show_stats
+                        )}
                     </button>
-                    <Link
-                        href={`/${lang}/home`}
-                        onClick={() => {
-                            if (initialListId) window.location.href = `/${lang}/home`;
-                        }}
-                        className="cursor-pointer rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900"
-                    >
-                        {dictionary.deck.home}
-                    </Link>
                 </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {allCards.map((card) => (
+                {filteredCards.map((card) => (
                     <div
                         key={card.id}
-                        className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+                        className="group relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
                     >
+                        {/* Overlay Stats */}
+                        {stats && stats[card.id] && (
+                            <div className="absolute inset-0 z-20 flex flex-col justify-between pointer-events-none">
+                                <div
+                                    className="w-full bg-green-500/60 transition-all duration-1000 ease-out"
+                                    style={{
+                                        height: showStats
+                                            ? `${(stats[card.id].smashes / stats[card.id].total) * 100}%`
+                                            : "0%",
+                                    }}
+                                />
+                                <div
+                                    className="w-full bg-red-500/60 transition-all duration-1000 ease-out"
+                                    style={{
+                                        height: showStats
+                                            ? `${(stats[card.id].passes / stats[card.id].total) * 100}%`
+                                            : "0%",
+                                    }}
+                                />
+                            </div>
+                        )}
+
+                        {/* Hover Stats Overlay */}
+                        {stats && stats[card.id] && showStats && (
+                            <div className="absolute inset-0 z-[30] flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                                <span className="text-3xl font-black text-black drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
+                                    {getHoverStats(card.id)}
+                                </span>
+                            </div>
+                        )}
+
                         {/* Card Image */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -87,9 +245,9 @@ export default function DeckRecap({
                             </span>
                         </div>
 
-                        {/* Stamp Overlay */}
+                        {/* Stamp Overlay - Always visible per request, but overlaid content is below hover layer */}
                         <div
-                            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 -rotate-12 border-4 px-2 py-1 text-xl font-black uppercase tracking-widest opacity-80 shadow-lg backdrop-blur-sm ${card.status === "smash"
+                            className={`absolute left-1/2 top-1/2 z-[25] -translate-x-1/2 -translate-y-1/2 -rotate-12 border-4 px-2 py-1 text-xl font-black uppercase tracking-widest opacity-80 shadow-lg backdrop-blur-sm ${card.status === "smash"
                                 ? "border-green-500 text-green-500 bg-green-950/20"
                                 : "border-red-500 text-red-500 bg-red-950/20"
                                 }`}
@@ -104,3 +262,4 @@ export default function DeckRecap({
         </div>
     );
 }
+

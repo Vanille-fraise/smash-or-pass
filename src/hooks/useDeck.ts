@@ -9,6 +9,7 @@ export function useDeck() {
   const [liked, setLiked] = useState<CardItem[]>([]);
   const [disliked, setDisliked] = useState<CardItem[]>([]);
   const [activeList, setActiveList] = useState<string | null>(null);
+  const [listVersion, setListVersion] = useState<number>(1);
 
   // No global persistence: each load should come from a selected list
 
@@ -54,6 +55,7 @@ export function useDeck() {
   const loadFromList = useCallback(async (listId: string) => {
     if (!listId) {
       setActiveList(null);
+      setListVersion(1);
       resetWith([]);
       return;
     }
@@ -66,6 +68,7 @@ export function useDeck() {
           console.error("Failed to load list:", listId, res.status);
         }
         setActiveList(null);
+        setListVersion(1);
         resetWith([]);
         return;
       }
@@ -81,15 +84,17 @@ export function useDeck() {
         };
       });
       setActiveList(listId);
+      setListVersion(data.version || 1);
       resetWith(mapped);
     } catch (err) {
       console.error("Error loading list:", err);
       setActiveList(null);
+      setListVersion(1);
       resetWith([]);
     }
   }, [resetWith]);
 
-  return { deck, topCard, nextCard, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, loadFromList };
+  return { deck, topCard, nextCard, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listVersion, loadFromList };
 }
 
 

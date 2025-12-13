@@ -137,6 +137,9 @@ export default function TopNav() {
             <Link href={`/${lang}/edit`} className={styles.link} onClick={() => setOpen(false)}>
               {dictionary.nav.edit_lists}
             </Link>
+            <Link href={`/${lang}/smashed`} className={styles.link} onClick={() => setOpen(false)}>
+              Smashed lists
+            </Link>
           </nav>
         </div>
       </div>

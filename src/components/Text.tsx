@@ -1,0 +1,60 @@
+import React from "react";
+
+type TextVariant =
+    | "h1"
+    | "h2"
+    | "h3"
+    | "subtitle"
+    | "body"
+    | "small"
+    | "caption"
+    | "label";
+
+interface TextProps extends React.HTMLAttributes<HTMLElement> {
+    variant: TextVariant;
+    as?: React.ElementType;
+    children: React.ReactNode;
+}
+
+const variants: Record<TextVariant, string> = {
+    h1: "text-4xl font-extrabold tracking-tight sm:text-5xl",
+    h2: "text-2xl font-bold text-zinc-900 dark:text-white",
+    h3: "text-lg font-semibold text-zinc-900 dark:text-white",
+    subtitle: "text-lg text-zinc-400",
+    body: "text-base",
+    small: "text-sm text-zinc-500 dark:text-zinc-400",
+    caption: "text-xs text-zinc-500 dark:text-zinc-400",
+    label: "text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400",
+};
+
+export default function Text({
+    variant,
+    as,
+    className = "",
+    children,
+    ...props
+}: TextProps) {
+    const Component = as || getDefaultElement(variant);
+    const variantStyles = variants[variant];
+
+    return (
+        <Component className={`${variantStyles} ${className}`} {...props}>
+            {children}
+        </Component>
+    );
+}
+
+function getDefaultElement(variant: TextVariant): React.ElementType {
+    switch (variant) {
+        case "h1":
+            return "h1";
+        case "h2":
+            return "h2";
+        case "h3":
+            return "h3";
+        case "label":
+            return "span"; // often used as label or small header
+        default:
+            return "p";
+    }
+}
