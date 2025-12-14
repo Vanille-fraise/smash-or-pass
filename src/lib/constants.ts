@@ -7,3 +7,4 @@ export const SWIPE_ANIMATION_DISTANCE = 1000;
 export const STAMP_DURATION_MS = 290;
 export const STAMP_OFFSET_PX = 50;
 export const STACK_DEPTH_THRESHOLD = 2;
+export const NOTIFICATION_DURATION_MS = 3000;

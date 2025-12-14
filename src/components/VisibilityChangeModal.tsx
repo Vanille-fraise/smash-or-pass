@@ -2,13 +2,14 @@
 import React from 'react';
 import Modal from './Modal';
 
-type PrivacyLevel = "public" | "private" | "unlisted";
+
 
 interface VisibilityChangeModalProps {
     isOpen: boolean;
     onClose: () => void;
     onConfirm: () => void;
     pendingVisibility: string | null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     dictionary: any;
     entityType?: string;
 }

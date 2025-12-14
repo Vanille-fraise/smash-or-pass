@@ -1,13 +1,13 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use } from "react";
 import DeckRecap from "../../../../components/DeckRecap";
 import { useLanguage } from "../../../../context/LanguageContext";
 
 
 export default function ListReviewPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
-    const { dictionary, lang } = useLanguage();
+    const { dictionary } = useLanguage();
 
     // We can just render DeckRecap. 
     // DeckRecap fetches its own data using reviewId.
@@ -19,9 +19,6 @@ export default function ListReviewPage({ params }: { params: Promise<{ id: strin
                 <DeckRecap
                     reviewId={id}
                     dictionary={dictionary}
-                    lang={lang}
-                // initialListId is not strictly used in current DeckRecap but we could fetch it if needed. 
-                // For now, let's omit it as it seems unused in DeckRecap (based on analysis).
                 />
             </main>
         </div>

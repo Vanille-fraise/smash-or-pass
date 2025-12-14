@@ -105,7 +105,7 @@ export default function Deck({ initialListId }: DeckProps) {
 
       saveListReview();
     }
-  }, [isFinished, activeList, listVersion, liked, disliked, user, reviewId, isSaving]);
+  }, [isFinished, activeList, listVersion, liked, disliked, user, reviewId, isSaving, lang, router]);
 
   if (isFinished) {
     return (

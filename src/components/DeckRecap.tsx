@@ -13,15 +13,14 @@ type Card = {
 interface DeckRecapProps {
     reviewId: string;
     dictionary: Dictionary;
-    lang: string;
-    initialListId?: string;
+
+
 }
 
 export default function DeckRecap({
     reviewId,
     dictionary,
-    lang,
-    initialListId
+
 }: DeckRecapProps) {
     const [liked, setLiked] = React.useState<Card[]>([]);
     const [disliked, setDisliked] = React.useState<Card[]>([]);

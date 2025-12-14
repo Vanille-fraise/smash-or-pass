@@ -34,13 +34,13 @@ export default function Text({
     children,
     ...props
 }: TextProps) {
-    const Component = as || getDefaultElement(variant);
+    const tag = as || getDefaultElement(variant);
     const variantStyles = variants[variant];
 
-    return (
-        <Component className={`${variantStyles} ${className}`} {...props}>
-            {children}
-        </Component>
+    return React.createElement(
+        tag,
+        { className: `${variantStyles} ${className}`, ...props },
+        children
     );
 }
 
