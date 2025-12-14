@@ -90,5 +90,10 @@
         "change_visibility_warning": "Modifier la visibilité affecte qui peut voir votre liste.",
         "confirm": "Confirmer",
         "cancel": "Annuler"
+    },
+    "sidebar": {
+        "copy_link": "Copier le lien",
+        "link_copied": "Lien copié !",
+        "private_list_lock": "Cette liste est privée et ne peut pas être partagée."
     }
 }

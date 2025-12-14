@@ -49,7 +49,7 @@
         "replay": "Replay",
         "show_stats": "Show Stats",
         "computing": "Computing...",
-        "unpopular_opinions": "Unpopular Opinions",
+        "unpopular_opinions": "Unpopular opinions",
         "show_all": "Show All"
     },
     "editor": {
@@ -90,5 +90,10 @@
         "change_visibility_warning": "Changing visibility affects who can see your list.",
         "confirm": "Confirm",
         "cancel": "Cancel"
+    },
+    "sidebar": {
+        "copy_link": "Copy Link",
+        "link_copied": "Link copied!",
+        "private_list_lock": "This list is private and cannot be shared."
     }
 }

@@ -1,13 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import ListThumbnail from "../ListThumbnail";
+import { useLanguage } from "../../context/LanguageContext";
 
 interface SidebarItemProps {
     id: string;
     name: string;
     thumbnail?: string;
     isActive: boolean;
+    privacy?: "public" | "private" | "unlisted";
     onClick: () => void;
-    onDelete?: (e: React.MouseEvent) => void;
+    onCopyLink?: (e: React.MouseEvent) => void;
     children?: React.ReactNode;
 }
 
@@ -16,14 +18,24 @@ export default function SidebarItem({
     name,
     thumbnail,
     isActive,
+    privacy = "public",
     onClick,
-    onDelete,
+    onCopyLink,
     children
 }: SidebarItemProps) {
-    // Creating a mock object to match ListThumbnail interface which usually expects a full list
-    // But ListThumbnail handles partials gracefully or check implementation.
-    // Actually ListThumbnail expects { id, name, thumbnail? } so we are good if we pass this object.
+    const { dictionary } = useLanguage();
+    const [copied, setCopied] = useState(false);
+
     const listSummary = { id, name, thumbnail };
+
+    const handleCopy = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (onCopyLink) {
+            onCopyLink(e);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        }
+    };
 
     return (
         <div
@@ -33,27 +45,54 @@ export default function SidebarItem({
                 : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/50"
                 }`}
         >
-            <div className="flex items-center overflow-hidden">
+            <div className="flex items-center overflow-hidden flex-1 min-w-0 mr-2">
                 <ListThumbnail
                     list={listSummary}
-                    className="mr-2 h-6 w-6 rounded-sm object-cover"
-                    fallbackClassName="mr-2 h-6 w-6 rounded-sm bg-zinc-200 text-xs font-bold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"
+                    className="mr-2 h-6 w-6 shrink-0 rounded-sm object-cover"
+                    fallbackClassName="mr-2 h-6 w-6 shrink-0 rounded-sm bg-zinc-200 text-xs font-bold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"
                 />
                 <span className="truncate">{name}</span>
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center gap-2 shrink-0">
                 {children}
-                {onDelete && (
-                    <button
-                        onClick={onDelete}
-                        className="hidden rounded p-1 text-zinc-400 hover:bg-red-100 hover:text-red-500 group-hover:block dark:hover:bg-red-900/30"
-                        title="Delete"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="3 6 5 6 21 6"></polyline>
-                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                        </svg>
-                    </button>
+
+                {privacy === "private" ? (
+                    <div className={`group/lock relative flex items-center justify-center p-1 text-zinc-400 transition-opacity ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+
+                        {/* Tooltip */}
+                        <div className="absolute right-0 bottom-full mb-2 hidden w-48 rounded bg-black px-2 py-1 text-xs text-white shadow-lg group-hover/lock:block z-50 whitespace-normal text-center">
+                            {/* @ts-expect-error dictionary */}
+                            {dictionary.sidebar?.private_list_lock || "Private list"}
+                        </div>
+                    </div>
+                ) : (
+                    <div className={`group/copy relative flex items-center justify-center transition-opacity ${isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
+                        <button
+                            onClick={handleCopy}
+                            className={`rounded p-1 transition-all ${copied ? "text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400" : "text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-300"}`}
+                        >
+                            {copied ? (
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            ) : (
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            )}
+                        </button>
+                        {/* Tooltip for Copy */}
+                        {!copied && (
+                            <div className="absolute right-0 bottom-full mb-2 hidden whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white shadow-lg group-hover/copy:block z-50">
+                                {/* @ts-expect-error dictionary */}
+                                {dictionary.sidebar?.copy_link || "Copy Link"}
+                            </div>
+                        )}
+                        {/* Tooltip for Copied */}
+                        {copied && (
+                            <div className="absolute right-0 bottom-full mb-2 block whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white shadow-lg z-50">
+                                {/* @ts-expect-error dictionary */}
+                                {dictionary.sidebar?.link_copied || "Copied!"}
+                            </div>
+                        )}
+                    </div>
                 )}
             </div>
         </div>

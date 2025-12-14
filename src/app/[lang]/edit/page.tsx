@@ -6,6 +6,7 @@ import SwipeCard from "../../../components/SwipeCard";
 import Link from "next/link";
 import Text from "../../../components/Text";
 import { useClipboardImage } from "../../../hooks/useClipboardImage";
+import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import EditListThumbnailModal from "../../../components/EditListThumbnailModal";
 import ListThumbnail from "../../../components/ListThumbnail";
 import DashboardLayout from "../../../components/layout/DashboardLayout";
@@ -130,6 +131,7 @@ export default function EditSmashListsPage() {
   const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList } = useListsApi();
   const [lists, setLists] = useState<ListSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedList = lists.find(l => l.id === selectedId);
   const [items, setItems] = useState<Item[]>([]);
   const [, startTransition] = useTransition();
   const [notification, setNotification] = useState<{ message: string; type: "success" | "error" } | null>(null);
@@ -201,13 +203,13 @@ export default function EditSmashListsPage() {
     // Ideally select the new list, but we need its ID. For now just reload.
   }, [createList, loadLists, newListName, user]);
 
-  const handleDeleteList = useCallback(async (id: string, name: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!confirm(`Are you sure you want to delete the list "${name}"? This cannot be undone.`)) return;
-    await deleteList(id);
+  const handleDeleteList = useCallback(async () => {
+    if (!selectedId || !selectedList) return;
+    if (!confirm(`Are you sure you want to delete the list "${selectedList.name}"? This cannot be undone.`)) return;
+    await deleteList(selectedId);
     await loadLists();
-    setSelectedId((prev) => (prev === id ? null : prev));
-  }, [deleteList, loadLists]);
+    setSelectedId(null);
+  }, [deleteList, loadLists, selectedId, selectedList]);
 
   const handleImageChange = useCallback((dataUrl: string | undefined) => {
     setNewImage(dataUrl);
@@ -420,7 +422,7 @@ export default function EditSmashListsPage() {
     }
   }, [selectedId, updateList, showNotification]);
 
-  const selectedList = lists.find(l => l.id === selectedId);
+
 
   /* New state for Thumbnail Modal */
   const [showThumbnailModal, setShowThumbnailModal] = useState(false);
@@ -531,7 +533,13 @@ export default function EditSmashListsPage() {
             thumbnail={ls.thumbnail}
             isActive={selectedId === ls.id}
             onClick={() => setSelectedId(ls.id)}
-            onDelete={(e) => handleDeleteList(ls.id, ls.name, e)}
+            onClick={() => setSelectedId(ls.id)}
+            privacy={ls.privacy}
+            onCopyLink={() => {
+              const url = `${window.location.origin}/${lang}/smash-list/${ls.id}`;
+              navigator.clipboard.writeText(url);
+              showNotification("Link copied to clipboard");
+            }}
           />
         ))}
       </Sidebar>
@@ -543,7 +551,7 @@ export default function EditSmashListsPage() {
       {selectedId && selectedList ? (
         <>
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
+          <div className="group/header flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
             <div className="flex items-center gap-4">
               <TextButton
                 href={`/${lang}/smash-list/${selectedId}`}
@@ -615,6 +623,15 @@ export default function EditSmashListsPage() {
                       </div>
                     )}
                   </div>
+
+                  {/* Delete Button */}
+                  <button
+                    onClick={handleDeleteList}
+                    className="ml-2 rounded-full p-2 text-zinc-400 opacity-0 transition-opacity hover:bg-red-50 hover:text-red-500 group-hover/header:opacity-100 dark:hover:bg-red-900/20"
+                    title="Delete list"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
                 </div>
               </div>
             </div>
@@ -800,31 +817,13 @@ export default function EditSmashListsPage() {
             onSave={handleSaveThumbnail}
           />
 
-          <Modal isOpen={showVisConfirm} onClose={() => setShowVisConfirm(false)}>
-            <div className="text-center">
-              <div className="mb-4 flex justify-center text-amber-500">
-                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-              </div>
-              <h3 className="text-lg font-bold text-zinc-900 dark:text-white">{dictionary.editor.change_visibility_title}</h3>
-              <p className="mb-6 mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-                {dictionary.editor.change_visibility_warning}
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => setShowVisConfirm(false)}
-                  className="flex-1 rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                >
-                  {dictionary.editor.cancel}
-                </button>
-                <button
-                  onClick={confirmVisibilityChange}
-                  className="flex-1 rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-                >
-                  {dictionary.editor.confirm}
-                </button>
-              </div>
-            </div>
-          </Modal>
+          <VisibilityChangeModal
+            isOpen={showVisConfirm}
+            onClose={() => setShowVisConfirm(false)}
+            onConfirm={confirmVisibilityChange}
+            pendingVisibility={pendingVis}
+            dictionary={dictionary}
+          />
 
         </>
       ) : (

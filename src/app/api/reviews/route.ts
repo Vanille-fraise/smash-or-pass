@@ -27,6 +27,7 @@ export async function POST(request: NextRequest) {
             listVersion,
             userId,
             cards,
+            privacy: body.privacy as "public" | "private" | "unlisted" || "unlisted"
         });
 
         return NextResponse.json(review);

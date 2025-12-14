@@ -49,6 +49,7 @@ export type ListReview = {
     smashed: boolean;
   }[];
   createdAt: string;
+  privacy: "public" | "private" | "unlisted";
 };
 
 // --- Paths ---
@@ -430,6 +431,7 @@ export async function saveReview(reviewData: Omit<ListReview, 'id' | 'createdAt'
   const id = uuidv4();
   const review: ListReview = {
     ...reviewData,
+    privacy: reviewData.privacy || "unlisted",
     id,
     createdAt: new Date().toISOString(),
   };
@@ -487,4 +489,17 @@ export async function getReviewsByList(listId: string): Promise<ListReview[]> {
     }
   }
   return reviews;
+}
+
+export async function updateReviewMetadata(id: string, updates: Partial<Pick<ListReview, 'privacy'>>): Promise<ListReview | null> {
+  await init();
+  const review = await getReview(id);
+  if (!review) {
+    return null;
+  }
+
+  if (updates.privacy !== undefined) review.privacy = updates.privacy;
+
+  await fs.writeFile(getReviewPath(id), JSON.stringify(review, null, 2));
+  return review;
 }

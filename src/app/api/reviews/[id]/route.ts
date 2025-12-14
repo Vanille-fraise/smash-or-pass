@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getReview } from "@/lib/smashLists";
+import { getReview, updateReviewMetadata } from "@/lib/smashLists";
 
 export async function GET(
     request: NextRequest,
@@ -13,4 +13,28 @@ export async function GET(
     }
 
     return NextResponse.json(review);
+}
+
+export async function PUT(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const { id } = await params;
+    try {
+        const body = await request.json();
+        const { privacy } = body;
+
+        const updated = await updateReviewMetadata(id, {
+            privacy: privacy as "public" | "private" | "unlisted"
+        });
+
+        if (!updated) {
+            return NextResponse.json({ error: "Review not found" }, { status: 404 });
+        }
+
+        return NextResponse.json(updated);
+    } catch (error) {
+        console.error("Failed to update review:", error);
+        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    }
 }
