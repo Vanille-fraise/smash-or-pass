@@ -3,8 +3,8 @@ import { config } from 'dotenv';
 config({ path: '.env.local' });
 
 // Dynamic imports to ensure env vars are present
-const { db } = require('../src/db/index');
-const { users } = require('../src/db/schema');
+import { db } from '../src/db/index';
+import { users } from '../src/db/schema';
 
 async function createAnonymousUser() {
     console.log('Ensuring anonymous user exists...');

@@ -6,7 +6,7 @@ import {
 } from "../db/repositories/users";
 import { db } from "../db";
 import { users } from "../db/schema";
-import { eq, not } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 export type UserProfile = {
     uid: string;
@@ -92,7 +92,7 @@ export async function checkUsernameUnique(username: string, excludeUid?: string)
     // We need to check if ANY user has this username
     // implementation: select count where lower(username) = lower(param) AND id != excludeUid
 
-    const conditions = [eq(users.username, username)]; // Strict match or lower?
+    // const conditions = [eq(users.username, username)]; // Strict match or lower?
     // Postgres is case sensitive by default, but we might want case insensitive.
     // Let's stick to strict for now or use ilike if defined/supported easily.
     // Previous logic was: user.username.toLowerCase() === username.toLowerCase()
@@ -100,7 +100,7 @@ export async function checkUsernameUnique(username: string, excludeUid?: string)
     // Drizzle doesn't have ilike in core without extensions often, but 'drizzle-orm' standard likely supports it or we use sql `lower()`.
 
     const result = await db.query.users.findFirst({
-        where: (table, { eq, and, ne, sql }) => {
+        where: (table, { and, ne, sql }) => {
             const nameCheck = sql`lower(${table.username}) = lower(${username})`;
             if (excludeUid) {
                 return and(nameCheck, ne(table.id, excludeUid));

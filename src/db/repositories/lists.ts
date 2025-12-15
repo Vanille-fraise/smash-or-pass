@@ -1,4 +1,4 @@
-import { eq, desc, and, or, like } from 'drizzle-orm';
+import { eq, desc, and, like } from 'drizzle-orm';
 import { db } from '../index';
 import { lists, cards, users } from '../schema';
 

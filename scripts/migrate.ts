@@ -7,8 +7,8 @@ import { eq } from 'drizzle-orm';
 config({ path: '.env.local' });
 
 // Dynamic imports to ensure env vars are present
-const { db } = require('../src/db/index');
-const { users, lists, cards, reviews, reviewVotes } = require('../src/db/schema');
+import { db } from '../src/db/index';
+import { users, lists, cards, reviews, reviewVotes } from '../src/db/schema';
 
 const DATA_ROOT = path.resolve(process.cwd(), "data");
 const USERS_DIR = path.join(DATA_ROOT, "users");
@@ -39,7 +39,7 @@ async function migrate() {
                 set: { username: data.username, email: data.email, photoURL: data.imageURL, language: data.language || 'en' }
             });
         }
-    } catch (e) {
+    } catch (e: unknown) {
         console.error('Error migrating users:', e);
     }
 
@@ -91,14 +91,14 @@ async function migrate() {
                             imageURL: cardData.imageURL || '', // Should ensure not null
                             createdAt: new Date(cardData.createdAt || Date.now()),
                         }).onConflictDoNothing();
-                    } catch (e) {
+                    } catch {
                         // Card file might be missing or error
                         console.warn(`Skipping card ${cardId} (might be missing file)`);
                     }
                 }
             }
         }
-    } catch (e) {
+    } catch (e: unknown) {
         console.error('Error migrating lists:', e);
     }
 
@@ -121,6 +121,7 @@ async function migrate() {
 
             // Insert Votes
             if (reviewData.cards && Array.isArray(reviewData.cards)) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const voteValues = reviewData.cards.map((vote: any) => ({
                     reviewId: reviewData.id,
                     cardId: vote.cardId,
@@ -135,7 +136,7 @@ async function migrate() {
                 }
             }
         }
-    } catch (e) {
+    } catch (e: unknown) {
         console.error('Error migrating reviews:', e);
     }
 

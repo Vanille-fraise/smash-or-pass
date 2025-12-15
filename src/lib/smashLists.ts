@@ -1,9 +1,9 @@
-import { v4 as uuidv4 } from "uuid";
+
 import { getUser as getServiceUser } from "./users"; // Use the service we just refactored
 import * as listRepo from "../db/repositories/lists";
 import * as reviewRepo from "../db/repositories/reviews";
 import { DbList, ListPrivacy } from "../db/repositories/lists";
-import { DbReview } from "../db/repositories/reviews";
+
 
 // --- Types (Preserved) ---
 
@@ -195,6 +195,7 @@ export async function updateListMetadata(id: string, updates: Partial<Pick<Smash
   // `src/db/repositories/lists.ts` uses `createCard`, etc.
 
   // Updates to 'name', 'privacy', 'thumbnail' are easy.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fieldsToUpdate: any = {};
   if (updates.name !== undefined) fieldsToUpdate.name = updates.name;
   if (updates.privacy !== undefined) fieldsToUpdate.privacy = updates.privacy;

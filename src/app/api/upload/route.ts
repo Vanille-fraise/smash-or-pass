@@ -8,7 +8,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         const jsonResponse = await handleUpload({
             body,
             request,
-            onBeforeGenerateToken: async (pathname, /* clientPayload */) => {
+            onBeforeGenerateToken: async (/* pathname */ /* clientPayload */) => {
                 // Generate a client token for the browser to upload the file
                 // ⚠️ Authenticate and authorize users here, not in the browser
 
@@ -25,7 +25,7 @@ export async function POST(request: Request): Promise<NextResponse> {
                     }),
                 };
             },
-            onUploadCompleted: async ({ blob, tokenPayload }) => {
+            onUploadCompleted: async ({ blob /* tokenPayload */ }) => {
                 // Get notified of client upload completion
                 // ⚠️ This will not work on Vercel Edge Functions, use Node.js
                 console.log('blob uploaded', blob.url);
@@ -34,7 +34,7 @@ export async function POST(request: Request): Promise<NextResponse> {
                     // Run any logic after the file upload completed
                     // const { user_id } = JSON.parse(tokenPayload);
                     // await db.update({ avatar: blob.url, userId: user_id });
-                } catch (error) {
+                } catch {
                     throw new Error('Could not update user');
                 }
             },

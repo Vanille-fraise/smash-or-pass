@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import Image from "next/image";
+
 import ImageUpload from "./ImageUpload";
+import ImagePreview from "./ImagePreview";
 import Modal from "./Modal";
 import { useClipboardImage } from "../hooks/useClipboardImage";
 import { isValidUsername, USERNAME_RULES_MESSAGE } from "../lib/validators";
@@ -96,15 +97,18 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="flex flex-col items-center gap-4">
-                    <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-zinc-200 dark:border-zinc-700">
-                        {image ? (
-                            <Image src={image} alt="Preview" className="h-full w-full object-cover" width={96} height={96} unoptimized />
-                        ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-zinc-100 text-2xl font-bold text-zinc-400 dark:bg-zinc-800">
-                                {username ? username[0].toUpperCase() : "?"}
-                            </div>
-                        )}
-                    </div>
+                    {image ? (
+                        <ImagePreview
+                            src={image}
+                            alt="Profile"
+                            variant="circle"
+                            allowRemove={false}
+                        />
+                    ) : (
+                        <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 flex items-center justify-center text-2xl font-bold text-zinc-400">
+                            {username ? username[0].toUpperCase() : "?"}
+                        </div>
+                    )}
                     <ImageUpload
                         value={image || undefined}
                         onChange={(val) => setImage(val || null)}
