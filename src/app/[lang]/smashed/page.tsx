@@ -23,6 +23,13 @@ type ReviewWithList = ListReview & {
     listThumbnail?: string;
 };
 
+type ListItem = {
+    id: string;
+    name: string;
+    imageURL?: string;
+    description?: string;
+};
+
 /* Type for Grid Items */
 type ReviewCardItem = {
     id: string;
@@ -93,7 +100,7 @@ export default function SmashedListsPage() {
                 // Get List for Cards
                 const listRes = await fetch(`/api/smash-lists/${review.listId}`);
                 const listData = await listRes.json();
-                const listItemsMap = new Map((listData.items || []).map((i: any) => [i.id, i])); // eslint-disable-line @typescript-eslint/no-explicit-any
+                const listItemsMap = new Map<string, ListItem>((listData.items || []).map((i: ListItem) => [i.id, i]));
 
                 // Map cards
                 const mapped: ReviewCardItem[] = review.cards.map(c => {
@@ -213,7 +220,7 @@ export default function SmashedListsPage() {
 
                             <div className="h-16 w-16 overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
                                 <ListThumbnail
-                                    list={{ id: selectedReview.listId, name: selectedReview.listName || "", thumbnail: selectedReview.listThumbnail }}
+                                    list={{ name: selectedReview.listName || "", thumbnail: selectedReview.listThumbnail }}
                                     className="h-full w-full object-cover"
                                     fallbackClassName="bg-zinc-100 text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
                                 />
@@ -233,7 +240,7 @@ export default function SmashedListsPage() {
                                             className="flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                                         >
                                             {getVisibilityIcon(selectedReview.privacy || 'unlisted')}
-                                            {/* @ts-expect-error keys */}
+
                                             <span>{dictionary?.editor?.[`visibility_${selectedReview.privacy || 'unlisted'}`] || selectedReview.privacy}</span>
                                         </button>
 
@@ -249,9 +256,9 @@ export default function SmashedListsPage() {
                                                             {getVisibilityIcon(v)}
                                                         </span>
                                                         <div>
-                                                            {/* @ts-expect-error keys */}
+
                                                             <span className={`block font-medium ${selectedReview.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-700 dark:text-zinc-200"}`}>{dictionary?.editor?.[`visibility_${v}`] || v}</span>
-                                                            {/* @ts-expect-error keys */}
+
                                                             <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary?.editor?.[`visibility_${v}_desc`] || ""}</span>
                                                         </div>
                                                         {selectedReview.privacy === v && (

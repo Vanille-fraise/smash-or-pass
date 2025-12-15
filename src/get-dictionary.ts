@@ -9,12 +9,12 @@ const dictionaries = {
     pt: () => import('./dictionaries/pt.json').then((module) => module.default),
 };
 
-export const getDictionary = async (locale: Locale) => {
+export type Dictionary = typeof import('./dictionaries/en.json');
+
+export const getDictionary = async (locale: Locale): Promise<Dictionary> => {
     if (!dictionaries[locale]) {
         console.error(`Dictionary not found for locale: "${locale}". Defaulting to "en".`);
-        return dictionaries.en();
+        return dictionaries.en() as Promise<Dictionary>;
     }
-    return dictionaries[locale]();
+    return dictionaries[locale]() as Promise<Dictionary>;
 };
-
-export type Dictionary = Awaited<ReturnType<typeof getDictionary>>;

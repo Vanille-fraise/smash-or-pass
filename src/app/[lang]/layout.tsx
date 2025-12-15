@@ -15,10 +15,10 @@ export default async function LocalizedLayout({
     params,
 }: {
     children: React.ReactNode;
-    params: Promise<{ lang: Locale }>;
+    params: Promise<{ lang: string }>;
 }) {
     const { lang } = await params;
-    const dictionary = await getDictionary(lang);
+    const dictionary = await getDictionary(lang as Locale);
 
     return (
         <LanguageProvider dictionary={dictionary} lang={lang}>

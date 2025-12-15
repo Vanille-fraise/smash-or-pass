@@ -1,0 +1,22 @@
+{
+  "listId": "3b8e4183-5e6c-4823-8e08-86de3ec76da1",
+  "listVersion": 1,
+  "userId": "LRYMXXsM6YYb67sBoXRHyQLt5YC2",
+  "cards": [
+    {
+      "cardId": "54ec2110-bc59-45aa-ad1d-bc4e26754a9c",
+      "smashed": true
+    },
+    {
+      "cardId": "7e4e33c5-ec5c-47fe-b53d-7a244490c765",
+      "smashed": true
+    },
+    {
+      "cardId": "1cae891f-cb0e-455e-ad9a-57ea1ab94b68",
+      "smashed": false
+    }
+  ],
+  "privacy": "unlisted",
+  "id": "f537a6c1-8679-45dc-844e-563703d9e399",
+  "createdAt": "2025-12-15T16:52:54.585Z"
+}

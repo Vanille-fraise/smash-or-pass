@@ -62,7 +62,7 @@ export default function SidebarItem({
 
                         {/* Tooltip */}
                         <div className="absolute right-0 bottom-full mb-2 hidden w-48 rounded bg-black px-2 py-1 text-xs text-white shadow-lg group-hover/lock:block z-50 whitespace-normal text-center">
-                            {/* @ts-expect-error dictionary */}
+
                             {dictionary.sidebar?.private_list_lock || "Private list"}
                         </div>
                     </div>
@@ -81,14 +81,14 @@ export default function SidebarItem({
                         {/* Tooltip for Copy */}
                         {!copied && (
                             <div className="absolute right-0 bottom-full mb-2 hidden whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white shadow-lg group-hover/copy:block z-50">
-                                {/* @ts-expect-error dictionary */}
+
                                 {dictionary.sidebar?.copy_link || "Copy Link"}
                             </div>
                         )}
                         {/* Tooltip for Copied */}
                         {copied && (
                             <div className="absolute right-0 bottom-full mb-2 block whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white shadow-lg z-50">
-                                {/* @ts-expect-error dictionary */}
+
                                 {dictionary.sidebar?.link_copied || "Copied!"}
                             </div>
                         )}
