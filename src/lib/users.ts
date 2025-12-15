@@ -1,5 +1,12 @@
-import path from "path";
-import fs from "fs/promises";
+import {
+    getUserById,
+    upsertUser,
+    DbUser,
+    DbUserInsert
+} from "../db/repositories/users";
+import { db } from "../db";
+import { users } from "../db/schema";
+import { eq, not } from "drizzle-orm";
 
 export type UserProfile = {
     uid: string;
@@ -10,24 +17,22 @@ export type UserProfile = {
     createdAt: string;
 };
 
-const USERS_DIR = path.resolve(process.cwd(), "data", "users");
-
-async function ensureDir(dir: string) {
-    await fs.mkdir(dir, { recursive: true });
-}
-
-function getUserFilePath(uid: string) {
-    return path.join(USERS_DIR, `${uid}.json`);
+// Adapter function to map DbUser to UserProfile
+function mapDbUserToProfile(user: DbUser): UserProfile {
+    return {
+        uid: user.id,
+        email: user.email,
+        username: user.username,
+        imageURL: user.photoURL,
+        language: user.language,
+        createdAt: user.createdAt.toISOString(),
+    };
 }
 
 export async function getUser(uid: string): Promise<UserProfile | null> {
-    try {
-        const filePath = getUserFilePath(uid);
-        const raw = await fs.readFile(filePath, "utf8");
-        return JSON.parse(raw) as UserProfile;
-    } catch {
-        return null;
-    }
+    const user = await getUserById(uid);
+    if (!user) return null;
+    return mapDbUserToProfile(user);
 }
 
 export async function createUser(
@@ -37,55 +42,72 @@ export async function createUser(
     imageURL: string | null,
     language: string = "en"
 ): Promise<UserProfile> {
-    await ensureDir(USERS_DIR);
+    // Determine creation time if new, but upsert handles it.
+    // If we want to strictly follow "create", upsert is fine as long as we preserve logical expectations.
 
-    const profile: UserProfile = {
-        uid,
-        email,
+    const userData: DbUserInsert = {
+        id: uid,
         username,
-        imageURL,
+        email,
+        photoURL: imageURL,
         language,
-        createdAt: new Date().toISOString(),
+        // createdAt defaults to now() in DB
     };
 
-    await fs.writeFile(getUserFilePath(uid), JSON.stringify(profile, null, 2), "utf8");
-    return profile;
+    const user = await upsertUser(userData);
+    return mapDbUserToProfile(user);
 }
 
 export async function updateUser(
     uid: string,
     data: Partial<Omit<UserProfile, "uid" | "createdAt">>
 ): Promise<UserProfile | null> {
-    const current = await getUser(uid);
+    const current = await getUserById(uid);
     if (!current) return null;
 
-    const updated: UserProfile = {
-        ...current,
-        ...data,
-    };
+    const updates: Partial<DbUserInsert> = {};
+    if (data.username !== undefined) updates.username = data.username;
+    if (data.email !== undefined) updates.email = data.email;
+    if (data.imageURL !== undefined) updates.photoURL = data.imageURL;
+    if (data.language !== undefined) updates.language = data.language;
 
-    await fs.writeFile(getUserFilePath(uid), JSON.stringify(updated, null, 2), "utf8");
-    return updated;
+    // Use specific update logic or reuse upsert if we have all data?
+    // Drizzle update is better here.
+
+    // We already have upsertUser in repo, but that replaces/conflicts.
+    // Let's do a direct update here or add update to repo.
+    // Direct usage of db here is acceptable if we consider this the implementation of the "Service".
+
+    const [updated] = await db.update(users)
+        .set(updates)
+        .where(eq(users.id, uid))
+        .returning();
+
+    if (!updated) return null;
+    return mapDbUserToProfile(updated);
 }
 
 export async function checkUsernameUnique(username: string, excludeUid?: string): Promise<boolean> {
-    await ensureDir(USERS_DIR);
-    const files = await fs.readdir(USERS_DIR);
+    // Case insensitive check
+    // We need to check if ANY user has this username
+    // implementation: select count where lower(username) = lower(param) AND id != excludeUid
 
-    for (const file of files) {
-        if (!file.endsWith(".json")) continue;
-        try {
-            const raw = await fs.readFile(path.join(USERS_DIR, file), "utf8");
-            const user = JSON.parse(raw) as UserProfile;
+    const conditions = [eq(users.username, username)]; // Strict match or lower?
+    // Postgres is case sensitive by default, but we might want case insensitive.
+    // Let's stick to strict for now or use ilike if defined/supported easily.
+    // Previous logic was: user.username.toLowerCase() === username.toLowerCase()
 
-            if (excludeUid && user.uid === excludeUid) continue;
+    // Drizzle doesn't have ilike in core without extensions often, but 'drizzle-orm' standard likely supports it or we use sql `lower()`.
 
-            if (user.username.toLowerCase() === username.toLowerCase()) {
-                return false;
+    const result = await db.query.users.findFirst({
+        where: (table, { eq, and, ne, sql }) => {
+            const nameCheck = sql`lower(${table.username}) = lower(${username})`;
+            if (excludeUid) {
+                return and(nameCheck, ne(table.id, excludeUid));
             }
-        } catch {
-            continue;
+            return nameCheck;
         }
-    }
-    return true;
+    });
+
+    return !result;
 }

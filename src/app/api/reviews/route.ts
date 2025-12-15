@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
         const body = await request.json();
         const { listId, listVersion, userId, cards } = body;
 
-        if (!listId || !listVersion || !userId || !cards) {
+        if (!listId || !listVersion || !cards) {
             return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
         }
 
@@ -32,7 +32,12 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json(review);
     } catch (error) {
-        console.error("Failed to save review:", error);
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+        console.error("Failed to save review. Body:", await request.json().catch(() => "{}"));
+        console.error("Error details:", error);
+        if (error instanceof Error) {
+            console.error("Error message:", error.message);
+            console.error("Error stack:", error.stack);
+        }
+        return NextResponse.json({ error: "Internal Server Error", details: String(error) }, { status: 500 });
     }
 }

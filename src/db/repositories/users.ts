@@ -1,0 +1,27 @@
+import { eq } from 'drizzle-orm';
+import { db } from '../index';
+import { users } from '../schema';
+
+export type DbUser = typeof users.$inferSelect;
+export type DbUserInsert = typeof users.$inferInsert;
+
+export async function getUserById(id: string): Promise<DbUser | null> {
+    const result = await db.select().from(users).where(eq(users.id, id));
+    return result[0] || null;
+}
+
+export async function upsertUser(user: DbUserInsert): Promise<DbUser> {
+    const result = await db
+        .insert(users)
+        .values(user)
+        .onConflictDoUpdate({
+            target: users.id,
+            set: {
+                username: user.username,
+                email: user.email,
+                photoURL: user.photoURL,
+            },
+        })
+        .returning();
+    return result[0];
+}

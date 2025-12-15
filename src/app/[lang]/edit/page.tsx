@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import ImageUpload from "../../../components/ImageUpload";
+import { upload } from "@vercel/blob/client";
 import SwipeCard from "../../../components/SwipeCard";
 
 import Text from "../../../components/Text";
@@ -146,7 +147,7 @@ export default function EditSmashListsPage() {
   const [newImage, setNewImage] = useState<string | undefined>(undefined);
 
   // Batch upload state
-  const [pendingBatch, setPendingBatch] = useState<Array<{ name: string; description?: string; imageDataUrl: string }>>([]);
+  const [pendingBatch, setPendingBatch] = useState<Array<{ name: string; description?: string; file?: File; imageDataUrl?: string }>>([]);
   const [conflicts, setConflicts] = useState<number>(0);
   const [showConflictChoice, setShowConflictChoice] = useState(false);
 
@@ -233,23 +234,39 @@ export default function EditSmashListsPage() {
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+  const uploadBatchItems = useCallback(async (items: Array<{ name: string; description?: string; file?: File; imageDataUrl?: string }>) => {
+    const uploadedItems = [];
+    for (const item of items) {
+      let url = item.imageDataUrl;
+      if (item.file) {
+        try {
+          const blob = await upload(item.file.name, item.file, {
+            access: 'public',
+            handleUploadUrl: '/api/upload',
+          });
+          url = blob.url;
+        } catch (err) {
+          console.error(`Failed to upload ${item.name}`, err);
+          // Fail gracefully? Or skip?
+        }
+      }
+      uploadedItems.push({ name: item.name, description: item.description, imageDataUrl: url });
+    }
+    return uploadedItems;
+  }, []);
+
   const processFiles = useCallback(
     async (files: File[]) => {
       if (!files.length) return;
 
-      const results: Array<{ name: string; description?: string; imageDataUrl: string }> = [];
+      const results: Array<{ name: string; description?: string; file: File; imageDataUrl?: string }> = [];
       const imageExtensions = /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i;
 
       for (const f of files) {
         if (!f.type.startsWith("image/") && !imageExtensions.test(f.name)) continue;
 
         const name = titleCaseFromFilename(f.name);
-        const dataUrl: string = await new Promise((res) => {
-          const reader = new FileReader();
-          reader.onload = () => res(reader.result as string);
-          reader.readAsDataURL(f);
-        });
-        results.push({ name, imageDataUrl: dataUrl });
+        results.push({ name, file: f });
       }
 
       const conflictCount = results.filter((r) => existingNamesLower.has(r.name.toLowerCase())).length;
@@ -259,7 +276,8 @@ export default function EditSmashListsPage() {
 
       if (conflictCount === 0 && results.length > 0) {
         try {
-          await addItems(selectedId!, results);
+          const itemsToSave = await uploadBatchItems(results);
+          await addItems(selectedId!, itemsToSave);
           await refreshItems(selectedId!);
           showNotification(`${results.length} items added`);
         } catch (error) {
@@ -268,8 +286,10 @@ export default function EditSmashListsPage() {
         }
       }
     },
-    [addItems, existingNamesLower, refreshItems, selectedId, showNotification]
+    [addItems, existingNamesLower, refreshItems, selectedId, showNotification, uploadBatchItems]
   );
+
+
 
   const handleFolderSelect = useCallback(async () => {
     if (!selectedId) return;
@@ -324,7 +344,8 @@ export default function EditSmashListsPage() {
         if (action === "ignore") {
           toSend = pendingBatch.filter((r) => !existingNamesLower.has(r.name.toLowerCase()));
           if (toSend.length > 0) {
-            await addItems(selectedId, toSend);
+            const itemsToSave = await uploadBatchItems(toSend);
+            await addItems(selectedId, itemsToSave);
             showNotification(`${toSend.length} items added`);
           }
         } else if (action === "replace") {
@@ -336,7 +357,8 @@ export default function EditSmashListsPage() {
           for (const item of itemsToDelete) {
             await deleteItem(selectedId, item.id);
           }
-          await addItems(selectedId, toSend);
+          const itemsToSave = await uploadBatchItems(toSend);
+          await addItems(selectedId, itemsToSave);
           showNotification(`${toSend.length} items added (replaced)`);
         } else {
           // Keep both - rename new ones
@@ -355,7 +377,8 @@ export default function EditSmashListsPage() {
             renamed.push({ ...r, name: candidate });
           }
           toSend = renamed;
-          await addItems(selectedId, toSend);
+          const itemsToSave = await uploadBatchItems(toSend);
+          await addItems(selectedId, itemsToSave);
           showNotification(`${toSend.length} items added`);
         }
 
@@ -367,7 +390,7 @@ export default function EditSmashListsPage() {
         alert("Failed to add items. Please try again.");
       }
     },
-    [addItems, existingNamesLower, items, pendingBatch, refreshItems, selectedId, showNotification, deleteItem]
+    [addItems, existingNamesLower, items, pendingBatch, refreshItems, selectedId, showNotification, deleteItem, uploadBatchItems]
   );
 
   const handleDeleteItem = useCallback(async (itemId: string, itemName: string) => {

@@ -83,7 +83,7 @@ export default function Deck({ initialListId }: DeckProps) {
             body: JSON.stringify({
               listId: activeList,
               listVersion: listVersion || 1, // Fallback if undefined
-              userId: user?.uid || "anonymous", // TODO: Determine proper fallback if no user
+              userId: user?.uid || null,
               cards: reviewCards,
             }),
           });
