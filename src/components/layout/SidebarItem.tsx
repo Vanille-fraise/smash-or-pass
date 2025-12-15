@@ -50,6 +50,8 @@ export default function SidebarItem({
                     list={listSummary}
                     className="mr-2 h-6 w-6 shrink-0 rounded-sm object-cover"
                     fallbackClassName="mr-2 h-6 w-6 shrink-0 rounded-sm bg-zinc-200 text-xs font-bold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"
+                    width={24}
+                    height={24}
                 />
                 <span className="truncate">{name}</span>
             </div>

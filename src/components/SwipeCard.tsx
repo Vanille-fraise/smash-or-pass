@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import styles from "./SwipeCard.module.css";
 import { useEmoji } from "./EmojiContext";
 import {
@@ -22,6 +23,7 @@ export type SwipeCardProps = {
   imageSrc?: string;
   onSwipe: (direction: SwipeDirection, id: string) => void;
   disabled?: boolean;
+  priority?: boolean;
 };
 
 export type SwipeCardHandle = {
@@ -29,7 +31,7 @@ export type SwipeCardHandle = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
@@ -176,10 +178,17 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         >
           <div className={styles.innerContent}>
             {imageSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={imageSrc} alt={name} className={styles.image} draggable="false" />
+              <Image
+                src={imageSrc}
+                alt={name}
+                className={styles.image}
+                draggable="false"
+                fill
+                sizes="(max-width: 768px) 100vw, 384px"
+                priority={priority}
+              />
             ) : (
-              <div className={styles.placeholder}>
+              <div className={styles.placeholder} >
                 <span className={styles.placeholderText}>{name}</span>
               </div>
             )}
@@ -204,7 +213,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               NOPE
             </div>
           </div>
-        </div>
+        </div >
         {/* Render particles via portal to document.body so they're not affected by card animations */}
       </>
     );

@@ -144,7 +144,7 @@ export default function Deck({ initialListId }: DeckProps) {
 
             <div className={styles.activeCardContainer}>
               {topCard ? (
-                <SwipeCard key={topCard.id} ref={cardRef} id={topCard.id} name={topCard.name} imageSrc={topCard.imageSrc} onSwipe={onSwipe} />
+                <SwipeCard key={topCard.id} ref={cardRef} id={topCard.id} name={topCard.name} imageSrc={topCard.imageSrc} onSwipe={onSwipe} priority={true} />
               ) : (
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateContent}>

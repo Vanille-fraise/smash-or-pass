@@ -18,13 +18,14 @@ export default function ImagePreview({ src, onRemove, alt = "Preview", variant =
     return (
         <div className={`group relative flex-shrink-0 overflow-hidden border-2 border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 ${containerClasses}`}>
             {isCircle ? (
-                <Image src={src} alt={alt} className="h-full w-full object-cover" width={96} height={96} unoptimized />
+                <Image src={src} alt={alt} className="h-full w-full object-cover" width={96} height={96} />
             ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <Image
                     src={src}
                     alt={alt}
                     className="h-full w-full object-cover aspect-square"
+                    width={128}
+                    height={128}
                 />
             )}
 

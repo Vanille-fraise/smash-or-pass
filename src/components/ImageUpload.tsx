@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useRef, useState } from "react";
+import Image from "next/image";
 import { upload } from "@vercel/blob/client";
 import styles from "./ImageUpload.module.css";
 import { useLanguage } from "../context/LanguageContext";
@@ -117,8 +118,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
       ) : null}
       {value ? (
         <div className={styles.previewContainer}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="Preview" className={styles.previewImage} />
+          <Image src={value} alt="Preview" className={styles.previewImage} width={128} height={128} />
           <button
             type="button"
             onClick={() => onChange(undefined)}

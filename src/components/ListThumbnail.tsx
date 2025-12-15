@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { getListThumbnailUrl, getListInitials } from "../utils/listUtils";
 
 type ListThumbnailProps = {
@@ -29,8 +30,29 @@ export default function ListThumbnail({
     const url = getListThumbnailUrl(list);
 
     if (url) {
-        // eslint-disable-next-line @next/next/no-img-element
-        return <img src={url} alt={list.name} className={className} width={width} height={height} />;
+        if (width && height) {
+            return (
+                <Image
+                    src={url}
+                    alt={list.name}
+                    className={className}
+                    width={width}
+                    height={height}
+                    style={{ objectFit: 'cover' }}
+                />
+            );
+        }
+        return (
+            <div className={`relative ${className}`}>
+                <Image
+                    src={url}
+                    alt={list.name}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 300px"
+                />
+            </div>
+        );
     }
 
     return (
