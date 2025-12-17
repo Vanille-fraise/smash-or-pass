@@ -5,12 +5,19 @@ import {
     User,
     onAuthStateChanged,
     signInWithPopup,
+    signInWithCredential,
     GoogleAuthProvider,
     signOut,
     createUserWithEmailAndPassword,
     signInWithEmailAndPassword,
+    signInAnonymously,
+    linkWithPopup,
+    linkWithCredential,
+    EmailAuthProvider,
+    OAuthProvider,
 } from "firebase/auth";
 import { auth } from "../lib/firebase";
+import { authFetch } from "../lib/authFetch";
 
 type AuthContextType = {
     user: User | null;
@@ -19,7 +26,11 @@ type AuthContextType = {
     photoURL: string | null;
     language: string | null;
     isNewUser: boolean;
+    isGuest: boolean;
     signInWithGoogle: () => Promise<void>;
+    signInAsGuest: () => Promise<void>;
+    linkWithGoogle: () => Promise<void>;
+    linkWithEmail: (email: string, password: string) => Promise<void>;
     logout: () => Promise<void>;
     loginWithEmail: (email: string, pass: string) => Promise<void>;
     signupWithEmail: (email: string, pass: string) => Promise<void>;
@@ -40,11 +51,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [language, setLanguageState] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [isNewUser, setIsNewUser] = useState(false);
+    const [isGuest, setIsGuest] = useState(false);
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (u) => {
             setUser(u);
             if (u) {
+                // Check if anonymous user
+                if (u.isAnonymous) {
+                    setIsGuest(true);
+                }
+
                 try {
                     const res = await fetch(`/api/users/${u.uid}`);
                     if (res.ok) {
@@ -52,12 +69,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                         setUsernameState(data.username);
                         setPhotoURLState(data.imageURL);
                         setLanguageState(data.language);
+
+                        // If user is not anonymous in Firebase, they are NOT a guest.
+                        // We prioritize Firebase auth state over DB state here to fix "stuck as guest" issues.
+                        const isFirebaseGuest = u.isAnonymous;
+                        setIsGuest(isFirebaseGuest);
+
+                        // Lazy fix for DB inconsistency
+                        if (!isFirebaseGuest && data.isGuest) {
+                            authFetch("/api/users", {
+                                method: "PUT",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ isGuest: false }),
+                            }).catch(console.error);
+                        }
+
                         setIsNewUser(false);
                     } else if (res.status === 404) {
-                        setUsernameState(null);
-                        setPhotoURLState(null);
-                        setLanguageState(null);
-                        setIsNewUser(true);
+                        // User doesn't exist in DB yet
+                        if (u.isAnonymous) {
+                            // Auto-create guest profile
+                            const createRes = await authFetch("/api/users", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                    username: `guest-${u.uid}`,
+                                    isGuest: true,
+                                }),
+                            });
+                            if (createRes.ok) {
+                                const data = await createRes.json();
+                                setUsernameState(data.username);
+                                setPhotoURLState(data.imageURL);
+                                setLanguageState(data.language);
+                                setIsGuest(true);
+                                setIsNewUser(false);
+                            }
+                        } else {
+                            setUsernameState(null);
+                            setPhotoURLState(null);
+                            setLanguageState(null);
+                            setIsNewUser(true);
+                            setIsGuest(false);
+                        }
                     }
                 } catch (error) {
                     console.error("Failed to fetch user profile", error);
@@ -67,6 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 setPhotoURLState(null);
                 setLanguageState(null);
                 setIsNewUser(false);
+                setIsGuest(false);
             }
             setLoading(false);
         });
@@ -76,6 +131,61 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const signInWithGoogle = async () => {
         const provider = new GoogleAuthProvider();
         await signInWithPopup(auth, provider);
+    };
+
+    const signInAsGuest = async () => {
+        await signInAnonymously(auth);
+    };
+
+    const linkWithGoogle = async () => {
+        if (!user) return;
+        const provider = new GoogleAuthProvider();
+        try {
+            await linkWithPopup(user, provider);
+
+            // Update DB to mark user as no longer a guest
+            await authFetch("/api/users", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ isGuest: false }),
+            });
+            setIsGuest(false);
+            setIsNewUser(true); // Trigger profile completion
+        } catch (error: any) {
+            if (error.code === 'auth/credential-already-in-use') {
+                // Credential is already linked to another account - sign in directly to that account
+                const credential = OAuthProvider.credentialFromError(error);
+                if (credential) {
+                    await signInWithCredential(auth, credential);
+                    return;
+                }
+            }
+            throw error;
+        }
+    };
+
+    const linkWithEmail = async (email: string, password: string) => {
+        if (!user) return;
+        const credential = EmailAuthProvider.credential(email, password);
+        try {
+            await linkWithCredential(user, credential);
+
+            // Update DB to mark user as no longer a guest
+            await authFetch("/api/users", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ isGuest: false }),
+            });
+            setIsGuest(false);
+            setIsNewUser(true); // Trigger profile completion
+        } catch (error: any) {
+            if (error.code === 'auth/credential-already-in-use') {
+                // If credential already in use, just sign in with it (effectively switching accounts)
+                await signInWithEmailAndPassword(auth, email, password);
+                return;
+            }
+            throw error;
+        }
     };
 
     const loginWithEmail = async (email: string, pass: string) => {
@@ -93,15 +203,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const completeProfile = async (newUsername: string, newPhotoURL: string | null, newLanguage: string) => {
         if (!user) return;
 
-        const res = await fetch("/api/users", {
+        const res = await authFetch("/api/users", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                uid: user.uid,
                 email: user.email,
                 username: newUsername,
                 imageURL: newPhotoURL || user.photoURL,
                 language: newLanguage,
+                isGuest: false,
             }),
         });
 
@@ -114,17 +224,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUsernameState(data.username);
         setPhotoURLState(data.imageURL);
         setLanguageState(data.language);
+        setIsGuest(false);
         setIsNewUser(false);
     };
 
     const updateProfile = async (newUsername: string, newPhotoURL: string | null, newLanguage: string) => {
         if (!user) return;
 
-        const res = await fetch("/api/users", {
+        const res = await authFetch("/api/users", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                uid: user.uid,
                 username: newUsername,
                 imageURL: newPhotoURL,
                 language: newLanguage,
@@ -151,7 +261,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 photoURL,
                 language,
                 isNewUser,
+                isGuest,
                 signInWithGoogle,
+                signInAsGuest,
+                linkWithGoogle,
+                linkWithEmail,
                 logout,
                 loginWithEmail,
                 signupWithEmail,

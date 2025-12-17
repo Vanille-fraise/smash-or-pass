@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getReview, updateReviewMetadata } from "@/lib/smashLists";
+import { verifyAuth } from "@/lib/auth";
 
 export async function GET(
     request: NextRequest,
@@ -10,6 +11,14 @@ export async function GET(
 
     if (!review) {
         return NextResponse.json({ error: "Review not found" }, { status: 404 });
+    }
+
+    // Privacy check: private reviews are only accessible by owner
+    if (review.privacy === "private") {
+        const authResult = await verifyAuth(request);
+        if (!authResult.authenticated || authResult.userId !== review.userId) {
+            return NextResponse.json({ error: "Review not found" }, { status: 404 });
+        }
     }
 
     return NextResponse.json(review);

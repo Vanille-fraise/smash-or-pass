@@ -18,7 +18,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
-    const { loginWithEmail, signupWithEmail, signInWithGoogle } = useAuth();
+    const { user, loginWithEmail, signupWithEmail, signInWithGoogle, signInAsGuest, isGuest, linkWithGoogle, linkWithEmail } = useAuth();
     const { dictionary } = useLanguage();
 
     if (!isOpen) return null;
@@ -29,10 +29,15 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         setLoading(true);
 
         try {
-            if (isLogin) {
-                await loginWithEmail(email, password);
+            if (isGuest && !isLogin) {
+                // If guest is signing up, try to link with email
+                await linkWithEmail(email, password);
             } else {
-                await signupWithEmail(email, password);
+                if (isLogin) {
+                    await loginWithEmail(email, password);
+                } else {
+                    await signupWithEmail(email, password);
+                }
             }
             onClose();
         } catch (err: unknown) {
@@ -50,7 +55,11 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     const handleGoogle = async () => {
         setError(null);
         try {
-            await signInWithGoogle();
+            if (isGuest) {
+                await linkWithGoogle();
+            } else {
+                await signInWithGoogle();
+            }
             onClose();
         } catch (err: unknown) {
             console.error(err);
@@ -62,8 +71,23 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         }
     };
 
+    const handleGuest = async () => {
+        setError(null);
+        try {
+            await signInAsGuest();
+            onClose();
+        } catch (err: unknown) {
+            console.error(err);
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("Guest Sign In Failed");
+            }
+        }
+    };
+
     return (
-        <Modal isOpen={isOpen} onClose={onClose}>
+        <Modal isOpen={isOpen} onClose={onClose} closable={!!user}>
             <h2 className="mb-6 text-center text-2xl font-bold text-zinc-900 dark:text-white">
                 {isLogin ? dictionary.auth.login : dictionary.auth.signup}
             </h2>
@@ -151,12 +175,32 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 </button>
             </div>
 
+            {/* Guest Login Section */}
+            <div className="mt-6 flex items-center gap-4">
+                <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
+                <span className="text-xs text-zinc-500">{dictionary.auth.or}</span>
+                <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
+            </div>
+
             <button
-                onClick={onClose}
-                className="absolute right-4 top-4 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                onClick={handleGuest}
+                disabled={isGuest}
+                className={`mt-4 w-full rounded-md border border-zinc-300 bg-transparent py-2 font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-400 ${isGuest
+                    ? "cursor-not-allowed opacity-50"
+                    : "hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                    }`}
             >
-                ✕
+                {isGuest ? dictionary.auth.logged_as_guest : dictionary.auth.login_as_guest}
             </button>
+
+            {user && (
+                <button
+                    onClick={onClose}
+                    className="absolute right-4 top-4 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                >
+                    ✕
+                </button>
+            )}
         </Modal>
     );
 }

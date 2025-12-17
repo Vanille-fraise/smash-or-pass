@@ -27,7 +27,13 @@
         "continue_with_google": "Continuar con Google",
         "or": "o",
         "dont_have_account": "¿No tienes una cuenta?",
-        "already_have_account": "¿Ya tienes una cuenta?"
+        "already_have_account": "¿Ya tienes una cuenta?",
+        "login_as_guest": "Continuar como invitado",
+        "logged_as_guest": "Conectado como invitado",
+        "guest_cannot_create_list": "Los invitados no pueden crear listas. Por favor, inicie sesión para crear sus propias listas.",
+        "login_to_continue": "Inicie sesión para desbloquear todas las funciones",
+        "login_with_email": "Iniciar sesión con Email",
+        "guest_display_name": "Invitado"
     },
     "profile": {
         "edit": "Editar Perfil",
@@ -89,11 +95,26 @@
         "change_visibility_confirm": "¿Estás seguro de que quieres cambiar la visibilidad?",
         "change_visibility_warning": "Cambiar la visibilidad afecta quién puede ver tu lista.",
         "confirm": "Confirmar",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "visibility_updated": "Visibilidad actualizada",
+        "visibility_update_failed": "Error al actualizar la visibilidad"
     },
     "sidebar": {
         "copy_link": "Copiar enlace",
         "link_copied": "¡Enlace copiado!",
         "private_list_lock": "Esta lista es privada y no se puede compartir."
+    },
+    "moderation": {
+        "rules_title": "Política de Contenido",
+        "rule_no_sexual": "Sin contenido sexual o desnudez",
+        "rule_no_minors": "Sin contenido que involucre menores",
+        "rule_no_ads": "Sin anuncios o exhibiciones comerciales",
+        "rule_no_drugs_weapons": "Sin imágenes de drogas o armas",
+        "rule_no_copyrighted": "Sin contenido protegido con marcas de agua",
+        "review_in_progress": "La lista está siendo verificada",
+        "review_failed": "Al menos un elemento no es apropiado",
+        "review_passed": "Lista verificada",
+        "verify_changes": "Verificar cambios",
+        "visibility_change_warning": "Antes de hacer pública esta lista, todo el contenido será verificado según nuestra política:"
     }
 }

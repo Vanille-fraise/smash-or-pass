@@ -114,6 +114,7 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                         onChange={(val) => setImage(val || null)}
                         hideLabel
                         onPasteClick={handlePaste}
+                        variant="square"
                     />
                 </div>
 

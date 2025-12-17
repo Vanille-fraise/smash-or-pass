@@ -1,0 +1,84 @@
+import { upload } from "@vercel/blob/client";
+import { processImage, analyzeImage, type ImageVariant } from "./imageProcessing";
+
+export interface UploadOptions {
+    variant: ImageVariant;
+    filename?: string;
+    onProgress?: (status: string) => void;
+}
+
+/**
+ * Centralized function to process and upload an image.
+ * 1. Validates file type.
+ * 2. Analyzes for animation/transparency (special handling if detected).
+ * 3. Processes image (crop, resize, compress - preserves format for special images).
+ * 4. Uploads to Vercel Blob.
+ */
+export async function processAndUploadImage(
+    file: File | Blob,
+    options: UploadOptions
+): Promise<{ url: string; filename: string }> {
+    const { variant, filename, onProgress } = options;
+
+    // Convert Blob to File if needed
+    let fileToProcess: File;
+    if (file instanceof File) {
+        fileToProcess = file;
+    } else {
+        fileToProcess = new File([file], filename || `image-${crypto.randomUUID()}.png`, { type: file.type || 'image/png' });
+    }
+
+    if (!fileToProcess.type.startsWith('image/')) {
+        throw new Error('Invalid file type: Must be an image.');
+    }
+
+    if (onProgress) onProgress("Analyzing image...");
+
+    // Analyze for animation and transparency
+    const analysis = await analyzeImage(fileToProcess);
+
+    // Determine size limit: 1.2MB for animated or transparent, 400KB otherwise
+    const maxSizeKB = analysis.isSpecial ? 1200 : 400;
+
+    // Determine output format: PNG for transparent (to preserve alpha), WebP otherwise
+    const outputFormat = analysis.hasTransparency ? 'png' : 'webp';
+
+    if (onProgress) {
+        if (analysis.isAnimated) {
+            onProgress("Animated image detected, preserving format...");
+        } else if (analysis.hasTransparency) {
+            onProgress("Transparency detected, compressing as PNG...");
+        } else {
+            onProgress("Optimizing image...");
+        }
+    }
+
+    // Process: Crop -> Resize -> Compress
+    // Animated: preserve format (canvas loses animation)
+    // Transparent: output PNG (preserve alpha)
+    // Normal: output WebP (best compression)
+    const processedFile = await processImage(fileToProcess, {
+        variant,
+        maxSizeKB,
+        outputFormat,
+        preserveFormat: analysis.isAnimated
+    });
+
+    // Determine final filename
+    let finalName = processedFile.name;
+    if (filename) {
+        const ext = processedFile.name.split('.').pop();
+        const baseName = filename.replace(/\.[^/.]+$/, "");
+        finalName = `${baseName}.${ext}`;
+    }
+
+    if (onProgress) onProgress("Uploading...");
+
+    const newBlob = await upload(finalName, processedFile, {
+        access: 'public',
+        handleUploadUrl: '/api/upload',
+    });
+
+    return { url: newBlob.url, filename: finalName };
+}
+

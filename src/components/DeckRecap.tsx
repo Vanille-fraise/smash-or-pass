@@ -2,6 +2,8 @@
 
 import React from "react";
 import { type Dictionary } from "../get-dictionary";
+import { optionalAuthFetch } from "../lib/authFetch";
+import { useAuth } from "../context/AuthContext";
 
 type Card = {
     id: string;
@@ -22,6 +24,7 @@ export default function DeckRecap({
     dictionary,
 
 }: DeckRecapProps) {
+    const { loading: authLoading } = useAuth();
     const [liked, setLiked] = React.useState<Card[]>([]);
     const [disliked, setDisliked] = React.useState<Card[]>([]);
     const [loading, setLoading] = React.useState(true);
@@ -32,37 +35,40 @@ export default function DeckRecap({
     const [unpopularOpinions, setUnpopularOpinions] = React.useState(false);
     const [listId, setListId] = React.useState<string>();
 
+    const [notAccessible, setNotAccessible] = React.useState(false);
+
     React.useEffect(() => {
+        // Wait for auth to finish loading before fetching
+        if (authLoading) return;
+
         const fetchReview = async () => {
             try {
-                const res = await fetch(`/api/reviews/${reviewId}`);
-                if (!res.ok) throw new Error("Failed to load review");
-                const review = await res.json();
-                setListId(review.listId);
-
-                // Fetch full card data for display
-                const listRes = await fetch(`/api/smash-lists/${review.listId}`);
-                if (!listRes.ok) throw new Error("Failed to load list details");
-                const listData = await listRes.json();
-                const listItems = listData.items || [];
+                // Fetch review with card details in one call
+                const res = await optionalAuthFetch(`/api/reviews/${reviewId}/cards`);
+                if (!res.ok) {
+                    // 404 means not found or not authorized - this is expected for private reviews
+                    if (res.status === 404) {
+                        setNotAccessible(true);
+                        return;
+                    }
+                    throw new Error("Failed to load review");
+                }
+                const data = await res.json();
+                setListId(data.listId);
 
                 const likedCards: Card[] = [];
                 const dislikedCards: Card[] = [];
 
-                review.cards.forEach((rc: { cardId: string; smashed: boolean }) => {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    const originalCard = listItems.find((item: any) => item.id === rc.cardId);
-                    if (originalCard) {
-                        const card: Card = {
-                            id: originalCard.id,
-                            name: originalCard.name,
-                            imageSrc: originalCard.imageURL
-                        };
-                        if (rc.smashed) {
-                            likedCards.push(card);
-                        } else {
-                            dislikedCards.push(card);
-                        }
+                data.items.forEach((item: { id: string; name: string; imageURL: string; smashed: boolean }) => {
+                    const card: Card = {
+                        id: item.id,
+                        name: item.name,
+                        imageSrc: item.imageURL
+                    };
+                    if (item.smashed) {
+                        likedCards.push(card);
+                    } else {
+                        dislikedCards.push(card);
                     }
                 });
 
@@ -78,7 +84,7 @@ export default function DeckRecap({
         if (reviewId) {
             fetchReview();
         }
-    }, [reviewId]);
+    }, [reviewId, authLoading]);
 
     const handleShowStats = async () => {
         if (statsLoaded) {
@@ -89,7 +95,7 @@ export default function DeckRecap({
         if (!listId) return;
         setComputing(true);
         try {
-            const res = await fetch(`/api/smash-lists/${listId}/stats`);
+            const res = await optionalAuthFetch(`/api/smash-lists/${listId}/stats`);
             if (res.ok) {
                 const data = await res.json();
                 setStats(data);
@@ -152,6 +158,20 @@ export default function DeckRecap({
         );
     }
 
+    if (notAccessible) {
+        return (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-4">
+                <div className="text-6xl">🔒</div>
+                <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">
+                    Private Review
+                </h2>
+                <p className="text-zinc-500 dark:text-zinc-400">
+                    This review is private and only visible to its owner.
+                </p>
+            </div>
+        );
+    }
+
     return (
         <div className="flex h-full min-h-full w-full flex-1 flex-col items-center justify-start overflow-y-auto pt-10 pb-20">
             <div className="mb-8 text-center">
@@ -200,9 +220,9 @@ export default function DeckRecap({
                     >
                         {/* Overlay Stats */}
                         {stats && stats[card.id] && (
-                            <div className="absolute inset-0 z-20 flex flex-col justify-between pointer-events-none">
+                            <div className="absolute inset-0 z-20 pointer-events-none">
                                 <div
-                                    className="w-full bg-green-500/60 transition-all duration-1000 ease-out"
+                                    className="absolute top-0 left-0 w-full bg-green-500/60 transition-[height] duration-1000 ease-out will-change-[height]"
                                     style={{
                                         height: showStats
                                             ? `${(stats[card.id].smashes / stats[card.id].total) * 100}%`
@@ -210,7 +230,7 @@ export default function DeckRecap({
                                     }}
                                 />
                                 <div
-                                    className="w-full bg-red-500/60 transition-all duration-1000 ease-out"
+                                    className="absolute bottom-0 left-0 w-full bg-red-500/60 transition-[height] duration-1000 ease-out will-change-[height]"
                                     style={{
                                         height: showStats
                                             ? `${(stats[card.id].passes / stats[card.id].total) * 100}%`

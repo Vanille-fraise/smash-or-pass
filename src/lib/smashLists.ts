@@ -3,6 +3,10 @@ import { getUser as getServiceUser } from "./users"; // Use the service we just 
 import * as listRepo from "../db/repositories/lists";
 import * as reviewRepo from "../db/repositories/reviews";
 import { DbList, ListPrivacy } from "../db/repositories/lists";
+import { del } from '@vercel/blob';
+
+// Re-export this for use in other files if needed, or keep internal
+import { updateCardPositions } from "../db/repositories/lists";
 
 
 // --- Types (Preserved) ---
@@ -13,6 +17,7 @@ export type SmashList = {
   description?: string;
   cards: string[]; // Array of Card IDs
   privacy: "public" | "private" | "unlisted";
+  verified: "not_checked" | "under_verification" | "verified" | "inappropriate";
   thumbnail?: string;
   creatorId: string;
   createdAt: string;
@@ -62,6 +67,7 @@ function mapDbListToSmashList(dbList: DbList): SmashList {
     description: dbList.description || "",
     cards: dbList.cards.map(c => c.id),
     privacy: dbList.privacy as SmashList['privacy'],
+    verified: (dbList.verified || 'not_checked') as SmashList['verified'],
     thumbnail: dbList.thumbnail || undefined,
     creatorId: dbList.creatorId,
     createdAt: dbList.createdAt.toISOString(),
@@ -157,6 +163,90 @@ export async function getList(id: string): Promise<PublicSmashList | null> {
   return populateCreator(smashList);
 }
 
+// Returns list with full card objects pre-populated (avoids N+1 queries)
+export async function getListWithCards(id: string): Promise<{ list: PublicSmashList; items: SmashCard[] } | null> {
+  const dbList = await listRepo.getListById(id);
+  if (!dbList) return null;
+
+  const smashList = mapDbListToSmashList(dbList);
+
+  // Fallback Image Logic
+  if (!smashList.thumbnail && dbList.cards.length > 0) {
+    const firstCardWithImage = dbList.cards.find(c => c.imageURL);
+    if (firstCardWithImage) {
+      smashList.thumbnail = firstCardWithImage.imageURL;
+    }
+  }
+
+  // Map cards directly from the already-fetched dbList.cards
+  const items: SmashCard[] = dbList.cards.map(c => ({
+    id: c.id,
+    name: c.name,
+    description: c.description || undefined,
+    imageURL: c.imageURL,
+    listId: c.listId,
+    createdAt: c.createdAt.toISOString(),
+  }));
+
+  let publicList: PublicSmashList;
+  if (dbList.creator) {
+    publicList = {
+      ...smashList,
+      creator: {
+        username: dbList.creator.username,
+        photoURL: dbList.creator.photoURL || undefined,
+        uid: dbList.creator.id
+      }
+    };
+  } else {
+    publicList = await populateCreator(smashList);
+  }
+
+  return { list: publicList, items };
+}
+
+// Returns list with only verified cards (for play page - unverified cards are filtered at DB level)
+export async function getListWithVerifiedCards(id: string): Promise<{ list: PublicSmashList; items: SmashCard[] } | null> {
+  const dbList = await listRepo.getListByIdWithVerifiedCards(id);
+  if (!dbList) return null;
+
+  const smashList = mapDbListToSmashList(dbList);
+
+  // Fallback Image Logic
+  if (!smashList.thumbnail && dbList.cards.length > 0) {
+    const firstCardWithImage = dbList.cards.find(c => c.imageURL);
+    if (firstCardWithImage) {
+      smashList.thumbnail = firstCardWithImage.imageURL;
+    }
+  }
+
+  // Map cards directly from the already-fetched dbList.cards (already filtered to verified only)
+  const items: SmashCard[] = dbList.cards.map(c => ({
+    id: c.id,
+    name: c.name,
+    description: c.description || undefined,
+    imageURL: c.imageURL,
+    listId: c.listId,
+    createdAt: c.createdAt.toISOString(),
+  }));
+
+  let publicList: PublicSmashList;
+  if (dbList.creator) {
+    publicList = {
+      ...smashList,
+      creator: {
+        username: dbList.creator.username,
+        photoURL: dbList.creator.photoURL || undefined,
+        uid: dbList.creator.id
+      }
+    };
+  } else {
+    publicList = await populateCreator(smashList);
+  }
+
+  return { list: publicList, items };
+}
+
 export async function createList(name: string, creatorId: string, privacy: SmashList['privacy'] = 'private'): Promise<SmashList> {
   const newList = await listRepo.createList({
     name,
@@ -174,6 +264,7 @@ export async function createList(name: string, creatorId: string, privacy: Smash
     description: newList.description || "",
     cards: [],
     privacy: newList.privacy as SmashList['privacy'],
+    verified: (newList.verified || 'not_checked') as SmashList['verified'],
     thumbnail: newList.thumbnail || undefined,
     creatorId: newList.creatorId,
     createdAt: newList.createdAt.toISOString(),
@@ -218,15 +309,70 @@ export async function updateListMetadata(id: string, updates: Partial<Pick<Smash
   // If so, we are in trouble without an order column.
   // I will proceed with updating metadata fields only. Reordering might be lost/unsupported temporarily.
 
-  const updated = await listRepo.updateList(id, fieldsToUpdate);
-  if (!updated) return null;
+  if (updates.cards) {
+    const positionUpdates = updates.cards.map((cardId, index) => ({
+      id: cardId,
+      position: index,
+    }));
+    await updateCardPositions(positionUpdates);
+  }
+
+  // Update other metadata fields
+  if (Object.keys(fieldsToUpdate).length > 0) {
+    await listRepo.updateList(id, fieldsToUpdate);
+  }
 
   // To return the full SmashList, we should fetch it again to get cards
   return (await getList(id)) as SmashList;
 }
 
 export async function deleteList(id: string): Promise<void> {
+  // 1. Fetch list to get associated images
+  const list = await listRepo.getListById(id);
+  if (!list) return; // Already deleted or not found
+
+  // 2. Collect all blob URLs to delete
+  const blobsToDelete: string[] = [];
+
+  // Add thumbnail if it's a blob URL
+  if (list.thumbnail?.includes('public.blob.vercel-storage.com')) {
+    blobsToDelete.push(list.thumbnail);
+  }
+
+  // Add all card images
+  for (const card of list.cards) {
+    if (card.imageURL?.includes('public.blob.vercel-storage.com')) {
+      blobsToDelete.push(card.imageURL);
+    }
+  }
+
+  // 3. Delete all blobs in one batch call
+  if (blobsToDelete.length > 0) {
+    try {
+      await del(blobsToDelete);
+    } catch (error) {
+      console.error("Failed to delete blobs:", error);
+      // Continue with list deletion even if blob deletion fails
+    }
+  }
+
+  // 4. Delete list (cards are cascade deleted by DB)
   await listRepo.deleteList(id);
+}
+
+export async function deleteCard(id: string): Promise<void> {
+  const card = await listRepo.getCardById(id);
+  if (!card) return;
+
+  if (card.imageURL && card.imageURL.includes('public.blob.vercel-storage.com')) {
+    try {
+      await del(card.imageURL);
+    } catch (error) {
+      console.error("Failed to delete card image from blob:", error);
+    }
+  }
+
+  await listRepo.deleteCard(id);
 }
 
 export async function getCard(id: string): Promise<SmashCard | null> {
@@ -243,13 +389,28 @@ export async function getCard(id: string): Promise<SmashCard | null> {
   };
 }
 
-export async function createCard(listId: string, data: { name: string; description?: string; imageDataUrl?: string }): Promise<SmashCard> {
+export async function createCard(listId: string, data: { name: string; description?: string; imageDataUrl?: string; id?: string }): Promise<SmashCard> {
+  // Determine position: append to end
+  const list = await listRepo.getListById(listId);
+  let position = 0;
+  if (list && list.cards.length > 0) {
+    const maxPos = Math.max(...list.cards.map(c => c.position));
+    position = maxPos + 1;
+  }
+
+  // Invalidate list verification if list is public/unlisted
+  if (list && list.privacy !== 'private') {
+    await listRepo.updateListVerified(listId, 'not_checked');
+  }
+
   const newCard = await listRepo.createCard({
+    id: data.id, // Optional, defaults to DB generated if undefined
     listId,
     name: data.name,
     description: data.description,
     imageURL: data.imageDataUrl || "",
-    // id, createdAt generated
+    position,
+    // createdAt generated
   });
 
   return {
@@ -262,15 +423,58 @@ export async function createCard(listId: string, data: { name: string; descripti
   };
 }
 
-export async function deleteCard(id: string): Promise<void> {
-  await listRepo.deleteCard(id);
+// Batch create multiple cards - fetches list once, inserts all cards in single query
+export async function createCards(
+  listId: string,
+  items: Array<{ name: string; description?: string; imageDataUrl?: string; id?: string }>
+): Promise<SmashCard[]> {
+  if (items.length === 0) return [];
+
+  // Fetch list ONCE to get current max position
+  const list = await listRepo.getListById(listId);
+  let nextPosition = 0;
+  if (list && list.cards.length > 0) {
+    nextPosition = Math.max(...list.cards.map(c => c.position)) + 1;
+  }
+
+  // Invalidate list verification if list is public/unlisted
+  if (list && list.privacy !== 'private') {
+    await listRepo.updateListVerified(listId, 'not_checked');
+  }
+
+  // Prepare all cards with incremental positions
+  const cardsToInsert = items.map((item, index) => ({
+    id: item.id,
+    listId,
+    name: item.name,
+    description: item.description,
+    imageURL: item.imageDataUrl || "",
+    position: nextPosition + index,
+  }));
+
+  // Single batch insert
+  const newCards = await listRepo.createCards(cardsToInsert);
+
+  return newCards.map(c => ({
+    id: c.id,
+    name: c.name,
+    description: c.description || undefined,
+    imageURL: c.imageURL,
+    listId: c.listId,
+    createdAt: c.createdAt.toISOString(),
+  }));
 }
 
 export async function saveReview(reviewData: Omit<ListReview, 'id' | 'createdAt'>): Promise<ListReview> {
+  // userId is required - guests have a Firebase anonymous UID
+  if (!reviewData.userId) {
+    throw new Error("userId is required to save a review");
+  }
+
   // Map ListReview input to DbReview structure
   const dbReviewData = {
     listId: reviewData.listId,
-    userId: reviewData.userId || null,
+    userId: reviewData.userId,
     privacy: (reviewData.privacy || "unlisted") as ListPrivacy,
   };
 

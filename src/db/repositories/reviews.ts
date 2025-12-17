@@ -1,4 +1,4 @@
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { reviews, reviewVotes } from '../schema';
 
@@ -79,4 +79,26 @@ export async function updateReview(id: string, data: Partial<typeof reviews.$inf
     if (!updated) return null;
 
     return getReviewById(id);
+}
+
+// Returns aggregated stats per card - never exposes individual votes
+export async function getCardStatsByListId(listId: string): Promise<Array<{
+    cardId: string;
+    smashes: number;
+    passes: number;
+    total: number;
+}>> {
+    const result = await db
+        .select({
+            cardId: reviewVotes.cardId,
+            smashes: sql<number>`sum(case when ${reviewVotes.smashed} then 1 else 0 end)::int`,
+            passes: sql<number>`sum(case when not ${reviewVotes.smashed} then 1 else 0 end)::int`,
+            total: sql<number>`count(*)::int`,
+        })
+        .from(reviewVotes)
+        .innerJoin(reviews, eq(reviewVotes.reviewId, reviews.id))
+        .where(eq(reviews.listId, listId))
+        .groupBy(reviewVotes.cardId);
+
+    return result;
 }

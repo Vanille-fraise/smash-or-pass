@@ -2,13 +2,13 @@
 
 import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import ImageUpload from "../../../components/ImageUpload";
-import { upload } from "@vercel/blob/client";
 import SwipeCard from "../../../components/SwipeCard";
 
 import Text from "../../../components/Text";
 import { useClipboardImage } from "../../../hooks/useClipboardImage";
 import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import EditListThumbnailModal from "../../../components/EditListThumbnailModal";
+import ModerationStatus from "../../../components/ModerationStatus";
 import ListThumbnail from "../../../components/ListThumbnail";
 import { getVisibilityIcon, getVisibilityLabelKey, getVisibilityDescKey } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
@@ -39,40 +39,50 @@ const ANIMATION_DURATION = 0.5;
 
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
+import { processAndUploadImage } from "../../../lib/imageUpload";
 
 
 
 type PrivacyLevel = "public" | "private" | "unlisted";
-type ListSummary = { id: string; name: string; thumbnail?: string; privacy: PrivacyLevel };
+type VerifiedStatus = "not_checked" | "under_verification" | "verified" | "inappropriate";
+type ListSummary = { id: string; name: string; thumbnail?: string; privacy: PrivacyLevel; verified?: VerifiedStatus };
 type Item = { id: string; name: string; description?: string; imageURL?: string };
+import { authFetch } from "../../../lib/authFetch";
 
 function useListsApi() {
+  const { user } = useAuth();
+
   const listLists = useCallback(async (): Promise<ListSummary[]> => {
-    const res = await fetch("/api/smash-lists", { cache: "no-store" });
+    if (!user) return [];
+
+    const params = new URLSearchParams();
+    params.set("ownerId", user.uid);
+
+    const res = await authFetch(`/api/smash-lists?${params.toString()}`);
     const data = await res.json();
     return data ?? [];
-  }, []);
+  }, [user]);
 
-  const createList = useCallback(async (name: string, creatorId: string) => {
-    await fetch("/api/smash-lists", {
+  const createList = useCallback(async (name: string) => {
+    await authFetch("/api/smash-lists", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, creatorId })
+      body: JSON.stringify({ name })
     });
   }, []);
 
   const deleteList = useCallback(async (id: string) => {
-    await fetch(`/api/smash-lists/${id}`, { method: "DELETE" });
+    await authFetch(`/api/smash-lists/${id}`, { method: "DELETE" });
   }, []);
 
   const getItems = useCallback(async (listId: string): Promise<Item[]> => {
-    const res = await fetch(`/api/smash-lists/${listId}`, { cache: "no-store" });
+    const res = await authFetch(`/api/smash-lists/${listId}`, { cache: "no-store" });
     const data = await res.json();
     return data.items ?? [];
   }, []);
 
-  const addItems = useCallback(async (listId: string, items: Array<{ name: string; description?: string; imageDataUrl?: string }>) => {
-    const res = await fetch(`/api/smash-lists/${listId}`, {
+  const addItems = useCallback(async (listId: string, items: Array<{ name: string; description?: string; imageDataUrl?: string; id?: string }>) => {
+    const res = await authFetch(`/api/smash-lists/${listId}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(items),
@@ -81,11 +91,11 @@ function useListsApi() {
   }, []);
 
   const deleteItem = useCallback(async (listId: string, itemId: string) => {
-    await fetch(`/api/smash-lists/${listId}?itemId=${itemId}`, { method: "DELETE" });
+    await authFetch(`/api/smash-lists/${listId}?itemId=${itemId}`, { method: "DELETE" });
   }, []);
 
   const updateList = useCallback(async (id: string, updates: { thumbnail?: string; cards?: string[]; privacy?: PrivacyLevel }) => {
-    const res = await fetch(`/api/smash-lists/${id}`, {
+    const res = await authFetch(`/api/smash-lists/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updates),
@@ -129,7 +139,7 @@ function SortableItem(props: { id: string; children: React.ReactNode }) {
 }
 
 export default function EditSmashListsPage() {
-  const { user } = useAuth();
+  const { user, isGuest } = useAuth();
   const { dictionary, lang } = useLanguage();
   const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList } = useListsApi();
   const [lists, setLists] = useState<ListSummary[]>([]);
@@ -142,14 +152,21 @@ export default function EditSmashListsPage() {
 
   const [newListName, setNewListName] = useState("");
 
+  // UUID for the new item to ensure image filename matches item ID
+  const [newItemId, setNewItemId] = useState("");
+  useEffect(() => {
+    setNewItemId(crypto.randomUUID());
+  }, []);
+
   const [newName, setNewName] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [newImage, setNewImage] = useState<string | undefined>(undefined);
 
   // Batch upload state
-  const [pendingBatch, setPendingBatch] = useState<Array<{ name: string; description?: string; file?: File; imageDataUrl?: string }>>([]);
+  const [pendingBatch, setPendingBatch] = useState<Array<{ name: string; description?: string; file?: File; imageDataUrl?: string; id?: string }>>([]);
   const [conflicts, setConflicts] = useState<number>(0);
   const [showConflictChoice, setShowConflictChoice] = useState(false);
+  const [isBatchProcessing, setIsBatchProcessing] = useState(false);
 
   const loadLists = useCallback(async () => {
     setLists(await listLists());
@@ -174,11 +191,13 @@ export default function EditSmashListsPage() {
   useEffect(() => {
     if (selectedId) {
       refreshItems(selectedId);
+      // Refresh list data from server when switching lists to get updated verified status
+      loadLists();
     } else {
       setItems([]);
       setShowAddForm(false);
     }
-  }, [selectedId, refreshItems]);
+  }, [selectedId, refreshItems, loadLists]);
 
   const existingNamesLower = useMemo(() => new Set(items.map((i) => i.name.toLowerCase())), [items]);
 
@@ -186,14 +205,22 @@ export default function EditSmashListsPage() {
     const name = newListName.trim();
     if (!name) return;
     if (!user) {
-      alert("You must be logged in to create a list.");
+      showNotification(dictionary.auth.guest_cannot_create_list || "You must be logged in to create a list.", "error");
       return;
     }
-    await createList(name, user.uid);
-    setNewListName("");
-    await loadLists();
-    // Ideally select the new list, but we need its ID. For now just reload.
-  }, [createList, loadLists, newListName, user]);
+    if (isGuest) {
+      showNotification(dictionary.auth.guest_cannot_create_list || "Guests cannot create lists. Please log in.", "error");
+      return;
+    }
+    try {
+      await createList(name);
+      setNewListName("");
+      await loadLists();
+    } catch (error) {
+      // API returns guest_cannot_create_list error for guests
+      showNotification(dictionary.auth.guest_cannot_create_list || "Failed to create list.", "error");
+    }
+  }, [createList, loadLists, newListName, user, isGuest, showNotification, dictionary.auth.guest_cannot_create_list]);
 
   const handleDeleteList = useCallback(async () => {
     if (!selectedId || !selectedList) return;
@@ -211,50 +238,75 @@ export default function EditSmashListsPage() {
     setNewImage(dataUrl);
   });
 
+  /* New unified add function */
+  const processAndAddCard = useCallback(async (name: string, description: string | undefined, imageSource: File | string, id?: string) => {
+    if (!selectedId) return;
+
+    let finalUrl = "";
+
+    // Convert Base64 clipboard image to File if needed
+    if (typeof imageSource === 'string' && imageSource.startsWith('data:image')) {
+      try {
+        const res = await fetch(imageSource);
+        const blob = await res.blob();
+        const ext = blob.type.split('/')[1] || 'png';
+        const filename = `clipboard-${crypto.randomUUID()}.${ext}`;
+        imageSource = new File([blob], filename, { type: blob.type });
+      } catch (err) {
+        console.error("Failed to convert clipboard image to file:", err);
+        // Fallback to storing as base64 if conversion fails, though undesirable
+      }
+    }
+
+    if (typeof imageSource === 'string') {
+      finalUrl = imageSource;
+    } else {
+      // It's a file, process and upload
+      try {
+        const { url } = await processAndUploadImage(imageSource, {
+          variant: 'portrait',
+          filename: id ? `${id}.webp` : undefined
+        });
+
+        finalUrl = url;
+      } catch (err) {
+        console.error("Failed to process/upload image:", err);
+        throw err;
+      }
+    }
+
+    await addItems(selectedId, [{ name, description, imageDataUrl: finalUrl, id }]);
+  }, [addItems, selectedId]);
+
   const handleAddSingle = useCallback(async () => {
     if (!selectedId) return;
     const name = newName.trim();
     if (!name) return;
+    if (!newImage) return;
 
-    // Check for duplicates locally if desired, though ID based system allows duplicates technically.
-    // But for UX, maybe warn? Let's keep unique name check for now.
     if (existingNamesLower.has(name.toLowerCase())) {
       alert("Name must be unique in the list.");
       return;
     }
 
-    const payload = [{ name, description: newDesc || undefined, imageDataUrl: newImage }];
-    await addItems(selectedId, payload);
-    setNewName("");
-    setNewDesc("");
-    setNewImage(undefined);
-    await refreshItems(selectedId);
-    showNotification("1 item added");
-  }, [addItems, existingNamesLower, newDesc, newImage, newName, refreshItems, selectedId, showNotification]);
+    try {
+      await processAndAddCard(name, newDesc || undefined, newImage, newItemId);
+      setNewImage(undefined);
+      setNewName(""); // Clear name too
+      setNewDesc(""); // Clear desc too
+      setNewItemId(crypto.randomUUID()); // Regen ID for next item
+      await refreshItems(selectedId);
+      await loadLists(); // Refresh list to update verified status
+      showNotification("1 item added");
+    } catch (error) {
+      console.error("Failed to add item:", error);
+      alert("Failed to add item. Please try again.");
+    }
+  }, [existingNamesLower, newDesc, newImage, newName, newItemId, processAndAddCard, refreshItems, selectedId, showNotification, loadLists]);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-  const uploadBatchItems = useCallback(async (items: Array<{ name: string; description?: string; file?: File; imageDataUrl?: string }>) => {
-    const uploadedItems = [];
-    for (const item of items) {
-      let url = item.imageDataUrl;
-      if (item.file) {
-        try {
-          const blob = await upload(item.file.name, item.file, {
-            access: 'public',
-            handleUploadUrl: '/api/upload',
-          });
-          url = blob.url;
-        } catch (err) {
-          console.error(`Failed to upload ${item.name}`, err);
-          // Fail gracefully? Or skip?
-        }
-      }
-      uploadedItems.push({ name: item.name, description: item.description, imageDataUrl: url });
-    }
-    return uploadedItems;
-  }, []);
-
+  // processFiles now uses parallel uploads and batched addition
   const processFiles = useCallback(
     async (files: File[]) => {
       if (!files.length) return;
@@ -263,30 +315,79 @@ export default function EditSmashListsPage() {
       const imageExtensions = /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i;
 
       for (const f of files) {
-        if (!f.type.startsWith("image/") && !imageExtensions.test(f.name)) continue;
+        if (
+          (f.type && !f.type.startsWith("image/") && f.type !== "application/octet-stream") ||
+          !imageExtensions.test(f.name)
+        ) {
+          continue;
+        }
 
         const name = titleCaseFromFilename(f.name);
         results.push({ name, file: f });
       }
 
-      const conflictCount = results.filter((r) => existingNamesLower.has(r.name.toLowerCase())).length;
-      setPendingBatch(results);
+      const resultsWithIds = results.map(r => ({ ...r, id: crypto.randomUUID() }));
+
+      const conflictCount = resultsWithIds.filter((r) => existingNamesLower.has(r.name.toLowerCase())).length;
+      setPendingBatch(resultsWithIds);
       setConflicts(conflictCount);
       setShowConflictChoice(conflictCount > 0);
 
       if (conflictCount === 0 && results.length > 0) {
+        setIsBatchProcessing(true);
         try {
-          const itemsToSave = await uploadBatchItems(results);
-          await addItems(selectedId!, itemsToSave);
-          await refreshItems(selectedId!);
-          showNotification(`${results.length} items added`);
+          showNotification(`Processing ${resultsWithIds.length} items...`);
+
+          let processedCount = 0;
+          const total = resultsWithIds.length;
+
+          // Parallel uploads
+          const processedItems = await Promise.all(
+            resultsWithIds.map(async (item) => {
+              try {
+                const { url } = await processAndUploadImage(item.file, {
+                  variant: 'portrait',
+                  filename: item.id ? `${item.id}.webp` : undefined
+                });
+
+                processedCount++;
+                if (processedCount % 5 === 0 || processedCount === total) {
+                  showNotification(`Processed ${processedCount}/${total}`);
+                }
+
+                return {
+                  name: item.name,
+                  description: item.description,
+                  imageDataUrl: url,
+                  id: item.id
+                };
+              } catch (err) {
+                console.error(`Failed to process ${item.name}`, err);
+                return null;
+              }
+            })
+          );
+
+          const successItems = processedItems.filter((i): i is NonNullable<typeof i> => i !== null);
+
+          if (successItems.length > 0) {
+            await addItems(selectedId!, successItems);
+            await refreshItems(selectedId!);
+            showNotification(`${successItems.length} items added`);
+          } else {
+            showNotification("No items were successfully processed", "error");
+          }
+
         } catch (error) {
           console.error("Failed to add items:", error);
           alert("Failed to add items. Please try again.");
+        } finally {
+          setIsBatchProcessing(false);
+          await loadLists(); // Refresh list to update verified status
         }
       }
     },
-    [addItems, existingNamesLower, refreshItems, selectedId, showNotification, uploadBatchItems]
+    [existingNamesLower, addItems, refreshItems, selectedId, showNotification, loadLists]
   );
 
 
@@ -322,7 +423,8 @@ export default function EditSmashListsPage() {
 
   const onFallbackFolderChange = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const allFiles = Array.from(e.target.files ?? []);
+      const input = e.target;
+      const allFiles = Array.from(input.files ?? []);
       const files = allFiles.filter((f) => {
         const relPath = (f as File & { webkitRelativePath?: string }).webkitRelativePath;
         if (!relPath) return true;
@@ -331,7 +433,7 @@ export default function EditSmashListsPage() {
       });
 
       await processFiles(files);
-      e.currentTarget.value = "";
+      input.value = "";
     },
     [processFiles]
   );
@@ -340,26 +442,17 @@ export default function EditSmashListsPage() {
     async (action: "keep" | "replace" | "ignore") => {
       if (!selectedId || pendingBatch.length === 0) return;
       let toSend = pendingBatch;
+
       try {
         if (action === "ignore") {
           toSend = pendingBatch.filter((r) => !existingNamesLower.has(r.name.toLowerCase()));
-          if (toSend.length > 0) {
-            const itemsToSave = await uploadBatchItems(toSend);
-            await addItems(selectedId, itemsToSave);
-            showNotification(`${toSend.length} items added`);
-          }
         } else if (action === "replace") {
-          // Replace logic is tricky with IDs. We'd need to find the existing ID and update it, or delete and re-add.
-          // For simplicity in this refactor, let's treat "replace" as "delete old, add new" or just "add new" if we don't enforce uniqueness by ID.
-          // Since we enforce uniqueness by NAME in this UI, we can find the item with the same name, delete it, then add new.
-
+          // Delete existing collisions first
           const itemsToDelete = items.filter(i => toSend.some(n => n.name.toLowerCase() === i.name.toLowerCase()));
           for (const item of itemsToDelete) {
             await deleteItem(selectedId, item.id);
           }
-          const itemsToSave = await uploadBatchItems(toSend);
-          await addItems(selectedId, itemsToSave);
-          showNotification(`${toSend.length} items added (replaced)`);
+          // Then add all (toSend remains as is)
         } else {
           // Keep both - rename new ones
           const used = new Map<string, number>();
@@ -377,9 +470,82 @@ export default function EditSmashListsPage() {
             renamed.push({ ...r, name: candidate });
           }
           toSend = renamed;
-          const itemsToSave = await uploadBatchItems(toSend);
-          await addItems(selectedId, itemsToSave);
-          showNotification(`${toSend.length} items added`);
+        }
+
+        if (toSend.length > 0) {
+          setIsBatchProcessing(true);
+          try {
+            showNotification(`Processing ${toSend.length} items...`);
+
+            let processedCount = 0;
+            const total = toSend.length;
+
+            const processedItems = await Promise.all(
+              toSend.map(async (item) => {
+                try {
+                  let finalUrl = "";
+                  if (item.file) {
+                    const { url } = await processAndUploadImage(item.file, {
+                      variant: 'portrait',
+                      filename: item.id ? `${item.id}.webp` : undefined
+                    });
+                    finalUrl = url;
+                  } else if (item.imageDataUrl) {
+                    // It might be a base64 string or already a URL? 
+                    // If it's from pendingBatch, it likely came from processFiles where we now only store 'file'.
+                    // BUT, if it came from some other source (like clipboard batching if we ever implemented that), it might be dataURL.
+                    // The original code handled imageSource string vs File.
+                    // processFiles produces objects with .file.
+                    // Let's handle the case just in case.
+                    if (item.imageDataUrl.startsWith('data:')) {
+                      // This path is less likely now given processFiles implementation, but good for safety
+                      const res = await fetch(item.imageDataUrl);
+                      const blob = await res.blob();
+                      const { url } = await processAndUploadImage(new File([blob], "temp"), {
+                        variant: 'portrait',
+                        filename: item.id ? `${item.id}.webp` : undefined
+                      });
+                      finalUrl = url;
+                    } else {
+                      finalUrl = item.imageDataUrl;
+                    }
+                  }
+
+                  processedCount++;
+                  if (processedCount % 5 === 0 || processedCount === total) {
+                    showNotification(`Processed ${processedCount}/${total}`);
+                  }
+
+                  return {
+                    name: item.name,
+                    description: item.description,
+                    imageDataUrl: finalUrl,
+                    id: item.id
+                  };
+                } catch (err) {
+                  console.error(`Failed to process ${item.name}`, err);
+                  return null;
+                }
+              })
+            );
+
+            const successItems = processedItems.filter((i): i is NonNullable<typeof i> => i !== null);
+
+            if (successItems.length > 0) {
+              await addItems(selectedId, successItems);
+
+              if (action === "replace") {
+                showNotification(`${successItems.length} items added (replaced)`);
+              } else {
+                showNotification(`${successItems.length} items added`);
+              }
+            } else {
+              showNotification("No items were successfully processed", "error");
+            }
+
+          } finally {
+            setIsBatchProcessing(false);
+          }
         }
 
         setShowConflictChoice(false);
@@ -388,9 +554,10 @@ export default function EditSmashListsPage() {
       } catch (error) {
         console.error("Failed to resolve conflicts:", error);
         alert("Failed to add items. Please try again.");
+        setIsBatchProcessing(false);
       }
     },
-    [addItems, existingNamesLower, items, pendingBatch, refreshItems, selectedId, showNotification, deleteItem, uploadBatchItems]
+    [existingNamesLower, items, pendingBatch, refreshItems, selectedId, showNotification, deleteItem, addItems]
   );
 
   const handleDeleteItem = useCallback(async (itemId: string, itemName: string) => {
@@ -466,6 +633,16 @@ export default function EditSmashListsPage() {
   const [showVisMenu, setShowVisMenu] = useState(false);
   const [showVisConfirm, setShowVisConfirm] = useState(false);
   const [pendingVis, setPendingVis] = useState<PrivacyLevel | null>(null);
+  const [moderationStatus, setModerationStatus] = useState<VerifiedStatus>('not_checked');
+
+  // Load moderation status from database when list changes
+  useEffect(() => {
+    if (selectedList?.verified) {
+      setModerationStatus(selectedList.verified);
+    } else {
+      setModerationStatus('not_checked');
+    }
+  }, [selectedList?.verified, selectedId]);
 
   const handleVisibilityClick = useCallback((vis: PrivacyLevel) => {
     setShowVisMenu(false);
@@ -476,18 +653,92 @@ export default function EditSmashListsPage() {
 
   const confirmVisibilityChange = useCallback(async () => {
     if (!selectedId || !pendingVis) return;
+
+    const currentPrivacy = selectedList?.privacy || 'private';
+    const needsModeration = currentPrivacy === 'private' && (pendingVis === 'public' || pendingVis === 'unlisted');
+
     try {
-      await updateList(selectedId, { privacy: pendingVis });
-      await loadLists(); // Updates the local list state
-      showNotification("Visibility updated");
-      setShowVisConfirm(false);
+      if (needsModeration) {
+        // Start moderation check
+        setShowVisConfirm(false);
+        setModerationStatus('under_verification');
+        showNotification(dictionary.moderation?.review_in_progress || 'List is being reviewed...');
+
+        const response = await authFetch(`/api/moderation/check-list`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ listId: selectedId }),
+        });
+
+        const result = await response.json();
+
+        if (result.hasErrors) {
+          // API errors occurred - set to not_checked so user can retry
+          setModerationStatus('not_checked');
+          await loadLists();
+          showNotification(dictionary.moderation?.api_error || 'Verification failed. Please try again.', 'error');
+        } else if (result.status === 'verified') {
+          // All cards passed, update visibility
+          setModerationStatus('verified');
+          await updateList(selectedId, { privacy: pendingVis });
+          await loadLists();
+          showNotification(dictionary.moderation?.review_passed || 'Visibility updated');
+        } else {
+          // Some cards failed moderation
+          setModerationStatus('inappropriate');
+          showNotification(dictionary.moderation?.review_failed || 'At least one element is not appropriate', 'error');
+        }
+      } else {
+        // No moderation needed (e.g., public->private, unlisted->private)
+        await updateList(selectedId, { privacy: pendingVis });
+        await loadLists();
+        showNotification(dictionary.editor?.visibility_updated || 'Visibility updated');
+        setShowVisConfirm(false);
+      }
+
       setPendingVis(null);
     } catch (error) {
-      console.error("Failed to update visibility:", error);
-      showNotification("Failed to update visibility", "error");
+      console.error('Failed to update visibility:', error);
+      showNotification(dictionary.editor?.visibility_update_failed || 'Failed to update visibility', 'error');
+      setModerationStatus('not_checked');
     }
-  }, [selectedId, pendingVis, updateList, loadLists, showNotification]);
+  }, [selectedId, pendingVis, selectedList?.privacy, updateList, loadLists, showNotification, dictionary]);
 
+  // Re-verify handler for when cards have been added to a public/unlisted list
+  const handleVerifyChanges = useCallback(async () => {
+    if (!selectedId) return;
+    try {
+      setModerationStatus('under_verification');
+      showNotification(dictionary.moderation?.review_in_progress || 'List is being reviewed...');
+
+      const response = await authFetch(`/api/moderation/check-list`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ listId: selectedId }),
+      });
+
+      const result = await response.json();
+
+      if (result.hasErrors) {
+        // API errors occurred - set to not_checked so user can retry
+        setModerationStatus('not_checked');
+        await loadLists();
+        showNotification(dictionary.moderation?.api_error || 'Verification failed. Please try again.', 'error');
+      } else if (result.status === 'verified') {
+        setModerationStatus('verified');
+        await loadLists();
+        showNotification(dictionary.moderation?.review_passed || 'List verified');
+      } else {
+        setModerationStatus('inappropriate');
+        await loadLists();
+        showNotification(dictionary.moderation?.review_failed || 'At least one element is not appropriate', 'error');
+      }
+    } catch (error) {
+      console.error('Failed to verify:', error);
+      showNotification('Verification failed', 'error');
+      setModerationStatus('not_checked');
+    }
+  }, [selectedId, showNotification, dictionary, loadLists]);
 
 
   const sidebarContent = (
@@ -599,7 +850,7 @@ export default function EditSmashListsPage() {
                               <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
                             </div>
                             {selectedList.privacy === v && (
-                              <div className="ml-auto mt-0.5 text-zinc-900 dark:text-white">
+                              <div className="ml-auto self-center text-zinc-900 dark:text-white">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                               </div>
                             )}
@@ -617,6 +868,14 @@ export default function EditSmashListsPage() {
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                   </button>
+
+                  {/* Moderation Status */}
+                  <ModerationStatus
+                    status={moderationStatus}
+                    dictionary={dictionary}
+                    isPublicOrUnlisted={selectedList.privacy !== 'private'}
+                    onVerify={handleVerifyChanges}
+                  />
                 </div>
               </div>
             </div>
@@ -678,6 +937,7 @@ export default function EditSmashListsPage() {
                             onChange={(e) => setNewName(e.target.value)}
                             className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
                             placeholder="e.g. Pizza"
+                            disabled={isBatchProcessing}
                           />
                         </div>
                         <div className="flex flex-1 flex-col">
@@ -687,17 +947,18 @@ export default function EditSmashListsPage() {
                             onChange={(e) => setNewDesc(e.target.value)}
                             className="flex-1 w-full resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
                             placeholder={dictionary.editor.description_placeholder}
+                            disabled={isBatchProcessing}
                           />
                         </div>
                       </div>
                       <div className="flex flex-col gap-4">
                         <div className="flex-1">
                           <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.image}</Text>
-                          <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel />
+                          <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel variant="portrait" filename={newItemId} disabled={isBatchProcessing} />
                         </div>
                         <TextButton
                           onClick={handleAddSingle}
-                          disabled={!newName || !newImage}
+                          disabled={!newName || !newImage || isBatchProcessing}
                           className="w-full rounded-md px-6 py-2"
                         >
                           {dictionary.editor.add_item}
@@ -709,7 +970,8 @@ export default function EditSmashListsPage() {
                         </div>
                         <button
                           onClick={handleFolderSelect}
-                          className="cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900"
+                          className={`cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900 ${isBatchProcessing ? "opacity-50 pointer-events-none" : ""}`}
+                          disabled={isBatchProcessing}
                         >
                           {dictionary.editor.upload_folder}
                         </button>
@@ -807,6 +1069,7 @@ export default function EditSmashListsPage() {
             onClose={() => setShowVisConfirm(false)}
             onConfirm={confirmVisibilityChange}
             pendingVisibility={pendingVis}
+            currentVisibility={selectedList.privacy}
             dictionary={dictionary}
           />
 

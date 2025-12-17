@@ -2,49 +2,60 @@
 
 import React, { useCallback, useRef, useState } from "react";
 import Image from "next/image";
-import { upload } from "@vercel/blob/client";
 import styles from "./ImageUpload.module.css";
 import { useLanguage } from "../context/LanguageContext";
+import { type ImageVariant } from "../lib/imageProcessing";
+import { processAndUploadImage } from "../lib/imageUpload";
 
 export type ImageUploadProps = {
   value?: string;
   onChange: (dataUrl: string | undefined, filename?: string) => void;
   onPasteClick?: () => void;
   hideLabel?: boolean;
+  variant?: ImageVariant;
+  filename?: string;
+  disabled?: boolean;
 };
 
-export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }: ImageUploadProps) {
+export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, variant = 'default', filename, disabled }: ImageUploadProps) {
   const { dictionary } = useLanguage();
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [processingStatus, setProcessingStatus] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const isDisabled = disabled || isUploading;
 
   const handleUploadFile = useCallback(
     async (file: File) => {
+      // Basic client-side check, robust check is in the utility
       if (!file.type.startsWith("image/")) return;
 
       setIsUploading(true);
+      setProcessingStatus("Optimizing image...");
       try {
-        const newBlob = await upload(file.name, file, {
-          access: 'public',
-          handleUploadUrl: '/api/upload',
+        const { url, filename: finalName } = await processAndUploadImage(file, {
+          variant,
+          filename,
+          onProgress: setProcessingStatus
         });
 
-        onChange(newBlob.url, file.name);
+        onChange(url, finalName);
       } catch (error) {
         console.error("Upload failed:", error);
         alert("Failed to upload image.");
       } finally {
         setIsUploading(false);
+        setProcessingStatus(null);
       }
     },
-    [onChange]
+    [onChange, variant, filename]
   );
 
   const onDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
-    setIsDragging(true);
-  }, []);
+    if (!isDisabled) setIsDragging(true);
+  }, [isDisabled]);
 
   const onDragLeave = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -55,10 +66,11 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
     (e: React.DragEvent) => {
       e.preventDefault();
       setIsDragging(false);
+      if (isDisabled) return;
       const file = e.dataTransfer.files?.[0];
       if (file) handleUploadFile(file);
     },
-    [handleUploadFile]
+    [handleUploadFile, isDisabled]
   );
 
   const onFileChange = useCallback(
@@ -70,7 +82,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
   );
 
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${isDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
       {!hideLabel && <label className={styles.label}>Image</label>}
       <div
         onDragOver={onDragOver}
@@ -84,7 +96,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
           accept="image/*"
           onChange={onFileChange}
           className={styles.fileInput}
-          disabled={isUploading}
+          disabled={isDisabled}
         />
         {isUploading ? (
           <div className="flex flex-col items-center justify-center p-4">
@@ -92,7 +104,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <span className="text-sm text-zinc-500">Uploading...</span>
+            <span className="text-sm text-zinc-500">{processingStatus || "Uploading..."}</span>
           </div>
         ) : (
           <>
@@ -102,7 +114,9 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
             <div className={styles.text}>
               <span className={styles.highlight}>{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
             </div>
-            <div className={styles.subtext}>{dictionary.editor.image_requirements}</div>
+            <div className={styles.subtext}>
+              Large images will be automatically optimized
+            </div>
           </>
         )}
       </div>
@@ -111,7 +125,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
           type="button"
           onClick={onPasteClick}
           className={styles.pasteButton}
-          disabled={isUploading}
+          disabled={isDisabled}
         >
           {dictionary.editor.paste_clipboard}
         </button>
@@ -123,7 +137,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
             type="button"
             onClick={() => onChange(undefined)}
             className={styles.removeButton}
-            disabled={isUploading}
+            disabled={isDisabled}
           >
             {dictionary.editor.remove_image}
           </button>
@@ -132,6 +146,3 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel }
     </div>
   );
 }
-
-
-

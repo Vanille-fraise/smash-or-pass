@@ -2,6 +2,7 @@
 
 import { useCallback, useState, useMemo } from "react";
 import type { CardItem } from "../types";
+import { optionalAuthFetch } from "../lib/authFetch";
 // Deck persistence is intentionally disabled to avoid cross-list data bleed.
 
 export function useDeck() {
@@ -15,6 +16,8 @@ export function useDeck() {
 
   const topCard = deck[0] ?? null;
   const nextCard = deck[1] ?? null;
+  // Expose next 3 cards for image preloading (indices 1, 2, 3)
+  const preloadCards = deck.slice(1, 4);
   const remainingCount = Math.max(0, deck.length - 1);
 
   const swipeLeft = useCallback(() => {
@@ -60,7 +63,7 @@ export function useDeck() {
       return;
     }
     try {
-      const res = await fetch(`/api/smash-lists/${listId}`, { cache: "no-store" });
+      const res = await optionalAuthFetch(`/api/smash-lists/${listId}?play=true`, { cache: "no-store" });
       if (!res.ok) {
         if (res.status === 404) {
           console.warn("List not found:", listId); // Warn instead of Error for expected 404s
@@ -94,7 +97,7 @@ export function useDeck() {
     }
   }, [resetWith]);
 
-  return { deck, topCard, nextCard, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listVersion, loadFromList };
+  return { deck, topCard, nextCard, preloadCards, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listVersion, loadFromList };
 }
 
 

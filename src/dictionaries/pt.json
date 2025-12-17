@@ -27,7 +27,13 @@
         "continue_with_google": "Continuar com Google",
         "or": "ou",
         "dont_have_account": "Não tem uma conta?",
-        "already_have_account": "Já tem uma conta?"
+        "already_have_account": "Já tem uma conta?",
+        "login_as_guest": "Continuar como convidado",
+        "logged_as_guest": "Conectado como convidado",
+        "guest_cannot_create_list": "Convidados não podem criar listas. Por favor, faça login para criar suas próprias listas.",
+        "login_to_continue": "Faça login para desbloquear todos os recursos",
+        "login_with_email": "Entrar com Email",
+        "guest_display_name": "Convidado"
     },
     "profile": {
         "edit": "Editar Perfil",
@@ -89,11 +95,26 @@
         "change_visibility_confirm": "Tem certeza que deseja alterar a visibilidade?",
         "change_visibility_warning": "Alterar a visibilidade afeta quem pode ver sua lista.",
         "confirm": "Confirmar",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "visibility_updated": "Visibilidade atualizada",
+        "visibility_update_failed": "Falha ao atualizar a visibilidade"
     },
     "sidebar": {
         "copy_link": "Copiar link",
         "link_copied": "Link copiado!",
         "private_list_lock": "Esta lista é privada e não pode ser compartilhada."
+    },
+    "moderation": {
+        "rules_title": "Política de Conteúdo",
+        "rule_no_sexual": "Sem conteúdo sexual ou nudez",
+        "rule_no_minors": "Sem conteúdo envolvendo menores",
+        "rule_no_ads": "Sem anúncios ou exibições comerciais",
+        "rule_no_drugs_weapons": "Sem imagens de drogas ou armas",
+        "rule_no_copyrighted": "Sem conteúdo protegido com marcas d'água",
+        "review_in_progress": "A lista está sendo verificada",
+        "review_failed": "Pelo menos um elemento não é apropriado",
+        "review_passed": "Lista verificada",
+        "verify_changes": "Verificar alterações",
+        "visibility_change_warning": "Antes de tornar esta lista pública, todo o conteúdo será verificado de acordo com nossa política:"
     }
 }

@@ -86,6 +86,7 @@ export default function CompleteProfileModal({ isOpen }: CompleteProfileModalPro
                         onChange={(val) => setImage(val || null)}
                         hideLabel
                         onPasteClick={handlePaste}
+                        variant="square"
                     />
                 </div>
 

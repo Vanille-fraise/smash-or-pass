@@ -9,7 +9,7 @@ interface SidebarProps {
 
 export default function Sidebar({ title, children, footer }: SidebarProps) {
     return (
-        <div className="flex w-72 flex-col border-r border-zinc-200 bg-zinc-50 pt-12 dark:border-zinc-800 dark:bg-zinc-900/50">
+        <div className="relative z-10 flex w-72 flex-col border-r border-zinc-200 bg-zinc-50 pt-12 dark:border-zinc-800 dark:bg-zinc-900/50">
             <div className="p-4">
                 <Text variant="label" as="h2">{title}</Text>
             </div>

@@ -19,8 +19,15 @@ export default function TopNav() {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
 
-  const { user, username, photoURL, logout, loading, isNewUser } = useAuth();
+  const { user, username, photoURL, logout, loading, isNewUser, isGuest, signInWithGoogle, linkWithGoogle } = useAuth();
   const { dictionary, lang } = useLanguage();
+
+  // Auto-open auth modal when not logged in
+  useEffect(() => {
+    if (!loading && !user) {
+      setAuthModalOpen(true);
+    }
+  }, [loading, user]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -45,10 +52,31 @@ export default function TopNav() {
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, [profileOpen]);
 
+  const handleLinkWithGoogle = async () => {
+    try {
+      await linkWithGoogle();
+      setProfileOpen(false);
+    } catch (err) {
+      console.error("Failed to link with Google:", err);
+    }
+  };
+
+  const handleSignInWithGoogle = async () => {
+    try {
+      await signInWithGoogle();
+      setProfileOpen(false);
+    } catch (err) {
+      console.error("Failed to sign in with Google:", err);
+    }
+  };
+
+  // Display name: "Guest" for guests, username for regular users
+  const displayName = isGuest ? dictionary.auth.guest_display_name || "Guest" : (username || dictionary.home.anonymous);
+
   return (
     <>
       <div className={styles.container}>
-        <Link href={`/${lang}/home`} className={styles.logo}>Smash or Pass</Link>
+        <Link href={`/${lang}/home`} className={styles.logo}>Smash or pass</Link>
 
         <div className={styles.authContainer}>
           {!loading && (
@@ -56,18 +84,18 @@ export default function TopNav() {
               {user ? (
                 <div className="relative" ref={profileRef}>
                   <button
-                    onClick={() => setProfileOpen(!profileOpen)}
+                    onClick={() => isGuest ? setAuthModalOpen(true) : setProfileOpen(!profileOpen)}
                     className={`${styles.profile} cursor-pointer`}
                   >
                     <UserAvatar
-                      user={{ uid: user.uid, username, photoURL, email: user.email }}
+                      user={{ uid: user.uid, username: displayName, photoURL: isGuest ? null : photoURL, email: user.email }}
                       className={styles.avatar}
                     />
-                    <span className={styles.username}>{username || dictionary.home.anonymous}</span>
+                    <span className={styles.username}>{displayName}</span>
                   </button>
 
-                  {profileOpen && (
-                    <div className="absolute right-0 top-12 w-48 rounded-xl border border-white/20 bg-white/30 p-2 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-black/80">
+                  {profileOpen && !isGuest && (
+                    <div className="absolute right-0 top-12 w-64 rounded-xl border border-white/20 bg-white/30 p-2 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-black/80">
                       <div className="px-3 py-2 text-xs text-zinc-500 dark:text-zinc-400">
                         {user.email}
                       </div>
@@ -145,7 +173,7 @@ export default function TopNav() {
       </div>
 
       <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
-      <CompleteProfileModal isOpen={isNewUser} />
+      <CompleteProfileModal isOpen={isNewUser && !isGuest} />
       <EditProfileModal isOpen={editProfileOpen} onClose={() => setEditProfileOpen(false)} />
     </>
   );

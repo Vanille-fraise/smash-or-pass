@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getList, updateListMetadata, deleteList, getCard, createCard, deleteCard } from "@/lib/smashLists";
+import { getListWithCards, getListWithVerifiedCards, getList, updateListMetadata, deleteList, createCards, deleteCard } from "@/lib/smashLists";
+import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 
 // NOTE: [list] param is the list ID.
 
@@ -10,32 +11,68 @@ interface RouteParams {
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest, { params }: RouteParams) {
-  const { list: listId } = await params;
-  const list = await getList(listId);
-  if (!list) {
-    return NextResponse.json({ error: "List not found" }, { status: 404 });
-  }
+  try {
+    const { list: listId } = await params;
+    const { searchParams } = new URL(request.url);
+    const isPlayMode = searchParams.get('play') === 'true';
 
-  // Hydrate cards (Legacy API behavior expected full items)
-  // Replicating logic where `items` array is returned.
-  // The frontend component expects `items` which are mapped from cards.
-  const cards = [];
-  for (const cardId of list.cards) {
-    const c = await getCard(cardId);
-    if (c) cards.push(c);
-  }
+    // For play mode on public/unlisted lists, only return verified cards
+    // First get list metadata to check privacy
+    const listMeta = await getList(listId);
+    if (!listMeta) {
+      return NextResponse.json({ error: "List not found" }, { status: 404 });
+    }
 
-  return NextResponse.json({ ...list, items: cards });
+    // Privacy check: private lists are only accessible by creator
+    if (listMeta.privacy === "private") {
+      const authResult = await verifyAuth(request);
+      if (!authResult.authenticated || authResult.userId !== listMeta.creatorId) {
+        return NextResponse.json({ error: "List not found" }, { status: 404 });
+      }
+      // For private lists, show all cards (owner sees everything)
+      const result = await getListWithCards(listId);
+      return NextResponse.json({ ...result!.list, items: result!.items });
+    }
+
+    // For public/unlisted lists in play mode, filter to verified cards only
+    if (isPlayMode) {
+      const result = await getListWithVerifiedCards(listId);
+      if (!result) {
+        return NextResponse.json({ error: "List not found" }, { status: 404 });
+      }
+      return NextResponse.json({ ...result.list, items: result.items });
+    }
+
+    // Default: return all cards (for edit page etc)
+    const result = await getListWithCards(listId);
+    return NextResponse.json({ ...result!.list, items: result!.items });
+  } catch (error) {
+    console.error("Error in GET /api/smash-lists/[list]:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
 }
 
 export async function PUT(request: NextRequest, { params }: RouteParams) {
   try {
+    // Verify authentication
+    const authResult = await verifyAuth(request);
+    if (!authResult.authenticated) {
+      return unauthorizedResponse(authResult.error);
+    }
+
     const { list: listId } = await params;
-    const body = await request.json();
-    const updated = await updateListMetadata(listId, body);
-    if (!updated) {
+
+    // Verify ownership
+    const existingList = await getList(listId);
+    if (!existingList) {
       return NextResponse.json({ error: "List not found" }, { status: 404 });
     }
+    if (existingList.creatorId !== authResult.userId) {
+      return NextResponse.json({ error: "You don't own this list" }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const updated = await updateListMetadata(listId, body);
     return NextResponse.json(updated);
   } catch (error) {
     console.error("Failed to update list:", error);
@@ -44,37 +81,74 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 }
 
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
-  const { list: listId } = await params;
-  const { searchParams } = new URL(request.url);
-  const itemId = searchParams.get("itemId");
+  try {
+    // Verify authentication
+    const authResult = await verifyAuth(request);
+    if (!authResult.authenticated) {
+      return unauthorizedResponse(authResult.error);
+    }
 
-  if (itemId) {
-    await deleteCard(itemId);
+    const { list: listId } = await params;
+    const { searchParams } = new URL(request.url);
+    const itemId = searchParams.get("itemId");
+
+    // Verify ownership
+    const existingList = await getList(listId);
+    if (!existingList) {
+      return NextResponse.json({ error: "List not found" }, { status: 404 });
+    }
+    if (existingList.creatorId !== authResult.userId) {
+      return NextResponse.json({ error: "You don't own this list" }, { status: 403 });
+    }
+
+    if (itemId) {
+      await deleteCard(itemId);
+    } else {
+      await deleteList(listId);
+    }
     return NextResponse.json({ ok: true });
-  } else {
-    await deleteList(listId);
-    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Failed to delete:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
 
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
-    const { list: listId } = await params;
-    const body = await request.json();
-    // Body is array of items to add
-    const items = Array.isArray(body) ? body : [body];
-    const results = [];
-
-    for (const item of items) {
-      if (!item.name) continue;
-      const card = await createCard(listId, {
-        name: item.name,
-        description: item.description,
-        imageDataUrl: item.imageDataUrl,
-      });
-      results.push(card);
+    // Verify authentication
+    const authResult = await verifyAuth(request);
+    if (!authResult.authenticated) {
+      return unauthorizedResponse(authResult.error);
     }
 
+    const { list: listId } = await params;
+
+    // Verify ownership
+    const existingList = await getList(listId);
+    if (!existingList) {
+      return NextResponse.json({ error: "List not found" }, { status: 404 });
+    }
+    if (existingList.creatorId !== authResult.userId) {
+      return NextResponse.json({ error: "You don't own this list" }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const items = Array.isArray(body) ? body : [body];
+
+    // Filter valid items
+    const validItems = items.filter(item => item.name).map(item => ({
+      name: item.name,
+      description: item.description,
+      imageDataUrl: item.imageDataUrl,
+      id: item.id
+    }));
+
+    if (validItems.length === 0) {
+      return NextResponse.json([]);
+    }
+
+    // Single batch operation instead of N individual inserts
+    const results = await createCards(listId, validItems);
     return NextResponse.json(results);
   } catch (error) {
     console.error("Failed to add items:", error);

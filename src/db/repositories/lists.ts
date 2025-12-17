@@ -1,4 +1,4 @@
-import { eq, desc, and, like } from 'drizzle-orm';
+import { eq, desc, and, like, inArray } from 'drizzle-orm';
 import { db } from '../index';
 import { lists, cards, users } from '../schema';
 
@@ -41,7 +41,9 @@ export async function getLists(options: {
     const query = db.query.lists.findMany({
         where: conditions.length > 0 ? and(...conditions) : undefined,
         with: {
-            cards: true,
+            cards: {
+                orderBy: (cards, { asc }) => [asc(cards.position)],
+            },
             creator: true,
         },
         orderBy: [desc(lists.createdAt)],
@@ -57,7 +59,24 @@ export async function getListById(id: string): Promise<DbList | null> {
     const result = await db.query.lists.findFirst({
         where: eq(lists.id, id),
         with: {
-            cards: true,
+            cards: {
+                orderBy: (cards, { asc }) => [asc(cards.position)],
+            },
+            creator: true,
+        },
+    });
+    return (result as unknown as DbList) || null;
+}
+
+// Get list with only verified cards (for play page - filters at DB level)
+export async function getListByIdWithVerifiedCards(id: string): Promise<DbList | null> {
+    const result = await db.query.lists.findFirst({
+        where: eq(lists.id, id),
+        with: {
+            cards: {
+                where: (cards, { eq }) => eq(cards.verified, 'verified'),
+                orderBy: (cards, { asc }) => [asc(cards.position)],
+            },
             creator: true,
         },
     });
@@ -88,6 +107,13 @@ export async function createCard(data: typeof cards.$inferInsert): Promise<typeo
     return result[0];
 }
 
+// Batch insert multiple cards in a single query
+export async function createCards(data: (typeof cards.$inferInsert)[]): Promise<(typeof cards.$inferSelect)[]> {
+    if (data.length === 0) return [];
+    const result = await db.insert(cards).values(data).returning();
+    return result;
+}
+
 export async function deleteCard(id: string): Promise<void> {
     await db.delete(cards).where(eq(cards.id, id));
 }
@@ -95,4 +121,46 @@ export async function deleteCard(id: string): Promise<void> {
 export async function getCardById(id: string): Promise<typeof cards.$inferSelect | null> {
     const result = await db.select().from(cards).where(eq(cards.id, id));
     return result[0] || null;
+}
+
+export async function updateCardPositions(updates: { id: string; position: number }[]): Promise<void> {
+    // Due to Neon HTTP driver limitations with transactions, we'll execute these sequentially
+    // Ideally this would be a single transaction
+    for (const update of updates) {
+        await db
+            .update(cards)
+            .set({ position: update.position })
+            .where(eq(cards.id, update.id));
+    }
+}
+
+// Get multiple cards by IDs in a single query
+export async function getCardsByIds(ids: string[]): Promise<(typeof cards.$inferSelect)[]> {
+    if (ids.length === 0) return [];
+    return await db.select().from(cards).where(inArray(cards.id, ids));
+}
+
+// Update card verification status
+export async function updateCardVerified(cardId: string, status: 'not_checked' | 'verified' | 'inappropriate'): Promise<void> {
+    await db.update(cards).set({ verified: status }).where(eq(cards.id, cardId));
+}
+
+// Update list verification status
+export async function updateListVerified(listId: string, status: 'not_checked' | 'under_verification' | 'verified' | 'inappropriate'): Promise<void> {
+    await db.update(lists).set({ verified: status, updatedAt: new Date() }).where(eq(lists.id, listId));
+}
+
+// Get cards that need moderation for a list (only not_checked cards)
+export async function getCardsForModeration(listId: string): Promise<(typeof cards.$inferSelect)[]> {
+    return await db.select().from(cards).where(
+        and(
+            eq(cards.listId, listId),
+            eq(cards.verified, 'not_checked')
+        )
+    );
+}
+
+// Get all cards for a list
+export async function getAllCardsForList(listId: string): Promise<(typeof cards.$inferSelect)[]> {
+    return await db.select().from(cards).where(eq(cards.listId, listId));
 }

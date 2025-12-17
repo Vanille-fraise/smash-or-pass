@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLists, createList, deleteList } from "@/lib/smashLists";
+import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
+import { getUser } from "@/lib/users";
 
 export const dynamic = "force-dynamic";
 
@@ -7,24 +9,51 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const scope = (searchParams.get("scope") as "public" | "all") || undefined;
   const query = searchParams.get("query") || undefined;
+  const ownerId = searchParams.get("ownerId") || undefined;
 
-  const lists = await getLists({ scope, query });
+  // Security: If ownerId is provided, verify that the requester is that user
+  // This prevents users from fetching private/unlisted lists of other users
+  if (ownerId) {
+    const authResult = await verifyAuth(request);
+    if (!authResult.authenticated) {
+      return unauthorizedResponse(authResult.error);
+    }
+    if (authResult.userId !== ownerId) {
+      return NextResponse.json(
+        { error: "You can only fetch your own lists" },
+        { status: 403 }
+      );
+    }
+  }
+
+  const lists = await getLists({ scope, query, ownerId });
   return NextResponse.json(lists);
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, creatorId, privacy } = await request.json();
+    // Verify authentication
+    const authResult = await verifyAuth(request);
+    if (!authResult.authenticated) {
+      return unauthorizedResponse(authResult.error);
+    }
+
+    // Check if user is a guest
+    const user = await getUser(authResult.userId);
+    if (user?.isGuest) {
+      return NextResponse.json(
+        { error: "guest_cannot_create_list" },
+        { status: 403 }
+      );
+    }
+
+    const { name, privacy } = await request.json();
     if (!name) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
-    if (!creatorId) {
-      // Temporary fallback or error?
-      // Ideally error, but for transitional compatibility maybe fallback?
-      // No, explicit error is better for future proofing.
-      return NextResponse.json({ error: "Creator ID is required" }, { status: 400 });
-    }
-    const list = await createList(name, creatorId, privacy);
+
+    // Use authenticated user's ID as creator (not from request body)
+    const list = await createList(name, authResult.userId, privacy);
     return NextResponse.json(list);
   } catch (error) {
     console.error("Failed to create list:", error);

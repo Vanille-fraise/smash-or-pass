@@ -14,6 +14,7 @@ export type UserProfile = {
     username: string;
     imageURL: string | null;
     language?: string;
+    isGuest: boolean;
     createdAt: string;
 };
 
@@ -25,6 +26,7 @@ function mapDbUserToProfile(user: DbUser): UserProfile {
         username: user.username,
         imageURL: user.photoURL,
         language: user.language,
+        isGuest: user.isGuest,
         createdAt: user.createdAt.toISOString(),
     };
 }
@@ -40,18 +42,16 @@ export async function createUser(
     email: string | null,
     username: string,
     imageURL: string | null,
-    language: string = "en"
+    language: string = "en",
+    isGuest: boolean = false
 ): Promise<UserProfile> {
-    // Determine creation time if new, but upsert handles it.
-    // If we want to strictly follow "create", upsert is fine as long as we preserve logical expectations.
-
     const userData: DbUserInsert = {
         id: uid,
         username,
         email,
         photoURL: imageURL,
         language,
-        // createdAt defaults to now() in DB
+        isGuest,
     };
 
     const user = await upsertUser(userData);
@@ -70,13 +70,7 @@ export async function updateUser(
     if (data.email !== undefined) updates.email = data.email;
     if (data.imageURL !== undefined) updates.photoURL = data.imageURL;
     if (data.language !== undefined) updates.language = data.language;
-
-    // Use specific update logic or reuse upsert if we have all data?
-    // Drizzle update is better here.
-
-    // We already have upsertUser in repo, but that replaces/conflicts.
-    // Let's do a direct update here or add update to repo.
-    // Direct usage of db here is acceptable if we consider this the implementation of the "Service".
+    if (data.isGuest !== undefined) updates.isGuest = data.isGuest;
 
     const [updated] = await db.update(users)
         .set(updates)

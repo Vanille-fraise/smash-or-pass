@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveReview, getReviewsByUser } from "@/lib/smashLists";
+import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
@@ -7,6 +8,18 @@ export async function GET(request: NextRequest) {
 
     if (!userId) {
         return NextResponse.json({ error: "UserId is required" }, { status: 400 });
+    }
+
+    // Security: Verify that the requester is the user whose reviews are being fetched
+    const authResult = await verifyAuth(request);
+    if (!authResult.authenticated) {
+        return unauthorizedResponse(authResult.error);
+    }
+    if (authResult.userId !== userId) {
+        return NextResponse.json(
+            { error: "You can only fetch your own reviews" },
+            { status: 403 }
+        );
     }
 
     const reviews = await getReviewsByUser(userId);

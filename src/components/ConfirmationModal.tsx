@@ -11,6 +11,7 @@ type ConfirmationModalProps = {
     cancelText?: string;
     variant?: 'danger' | 'warning' | 'info';
     loading?: boolean;
+    confirmDisabled?: boolean;
 };
 
 export default function ConfirmationModal({
@@ -22,7 +23,8 @@ export default function ConfirmationModal({
     confirmText = "Confirm",
     cancelText = "Cancel",
     variant = 'info',
-    loading = false
+    loading = false,
+    confirmDisabled = false
 }: ConfirmationModalProps) {
     let icon = null;
     let buttonColor = "bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200";
@@ -56,8 +58,8 @@ export default function ConfirmationModal({
                     </button>
                     <button
                         onClick={onConfirm}
-                        disabled={loading}
-                        className={`flex-1 rounded-md px-4 py-2 text-sm font-medium text-white ${buttonColor} disabled:opacity-50`}
+                        disabled={loading || confirmDisabled}
+                        className={`flex-1 rounded-md px-4 py-2 text-sm font-medium text-white ${buttonColor} disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                         {loading ? "..." : confirmText}
                     </button>

@@ -18,23 +18,17 @@
     @apply relative;
 }
 
-.shadowCard {
-    /* prettier-ignore */
-    @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4] rounded-xl bg-black/5 dark:bg-white/5;
+/* Hidden cards for image preloading */
+.preloadCard {
+    @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4] opacity-0;
     width: var(--card-width);
 }
 
-/* Depth 2 Shadow */
-.shadowCardBack {
-    transform: translateY(20px) scale(0.96);
-}
-
-/* Depth 1: Next Card */
-.shadowCardNext {
-    transform: none;
+/* Visible stacked card behind the active card */
+.stackedCard {
+    @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4];
+    width: var(--card-width);
     z-index: 1;
-    background: transparent;
-    border: none;
 }
 
 .activeCardContainer {

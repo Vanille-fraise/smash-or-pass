@@ -66,6 +66,7 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
                         onChange={(val) => val && setImage(val)}
                         hideLabel
                         onPasteClick={handlePaste}
+                        variant="square"
                     />
                 </div>
 

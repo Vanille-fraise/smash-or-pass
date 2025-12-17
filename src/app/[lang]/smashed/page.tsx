@@ -15,6 +15,7 @@ import { ListReview, PublicSmashList } from "../../../lib/smashLists";
 import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
+import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
 
 type PrivacyLevel = "public" | "private" | "unlisted";
 
@@ -54,7 +55,7 @@ export default function SmashedListsPage() {
         if (!user) return;
         const fetchReviews = async () => {
             try {
-                const res = await fetch(`/api/reviews?userId=${user.uid}`);
+                const res = await authFetch(`/api/reviews?userId=${user.uid}`);
                 if (!res.ok) throw new Error("Failed to fetch reviews");
                 const data: ListReview[] = await res.json();
 
@@ -93,25 +94,18 @@ export default function SmashedListsPage() {
         const fetchDetails = async () => {
             setLoadingItems(true);
             try {
-                // Get Review
-                const reviewRes = await fetch(`/api/reviews/${selectedId}`);
-                const review: ListReview = await reviewRes.json();
+                // Use the new endpoint that returns card details with review
+                const res = await optionalAuthFetch(`/api/reviews/${selectedId}/cards`);
+                if (!res.ok) throw new Error("Failed to load review details");
+                const data = await res.json();
 
-                // Get List for Cards
-                const listRes = await fetch(`/api/smash-lists/${review.listId}`);
-                const listData = await listRes.json();
-                const listItemsMap = new Map<string, ListItem>((listData.items || []).map((i: ListItem) => [i.id, i]));
-
-                // Map cards
-                const mapped: ReviewCardItem[] = review.cards.map(c => {
-                    const details = listItemsMap.get(c.cardId);
-                    return {
-                        id: c.cardId,
-                        name: details?.name || "Unknown",
-                        imageURL: details?.imageURL || "",
-                        status: c.smashed ? "smash" : "pass"
-                    };
-                });
+                // Map cards to expected format
+                const mapped: ReviewCardItem[] = data.items.map((item: { id: string; name: string; imageURL: string; smashed: boolean }) => ({
+                    id: item.id,
+                    name: item.name,
+                    imageURL: item.imageURL,
+                    status: item.smashed ? "smash" : "pass"
+                }));
 
                 setSelectedReviewItems(mapped);
 
@@ -169,7 +163,7 @@ export default function SmashedListsPage() {
 
     const updateReviewPrivacy = async (id: string, privacy: PrivacyLevel) => {
         try {
-            const res = await fetch(`/api/reviews/${id}`, {
+            const res = await authFetch(`/api/reviews/${id}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ privacy }),
@@ -262,7 +256,7 @@ export default function SmashedListsPage() {
                                                             <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary?.editor?.[`visibility_${v}_desc`] || ""}</span>
                                                         </div>
                                                         {selectedReview.privacy === v && (
-                                                            <div className="ml-auto mt-0.5 text-zinc-900 dark:text-white">
+                                                            <div className="ml-auto self-center text-zinc-900 dark:text-white">
                                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                                             </div>
                                                         )}

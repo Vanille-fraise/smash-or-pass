@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef } from "react";
 import SwipeCard, { type SwipeDirection, type SwipeCardHandle } from "./SwipeCard";
 import { useDeck } from "../hooks/useDeck";
 import styles from "./Deck.module.css";
-import { STACK_DEPTH_THRESHOLD } from "../lib/constants";
 import Link from "next/link";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
@@ -15,21 +14,21 @@ interface DeckProps {
 }
 
 export default function Deck({ initialListId }: DeckProps) {
-  const { topCard, nextCard, remainingCount, swipe, stats, loadFromList, activeList, listVersion, liked, disliked } = useDeck();
+  const { topCard, nextCard, preloadCards, remainingCount, swipe, stats, loadFromList, activeList, listVersion, liked, disliked } = useDeck();
   const { dictionary, lang } = useLanguage();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const cardRef = useRef<SwipeCardHandle>(null);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const hasSavedReview = useRef(false);
 
-  // Load initial list if provided
+  // Load initial list if provided - wait for auth to be ready first
   useEffect(() => {
-    if (initialListId) {
+    if (initialListId && !authLoading) {
       loadFromList(initialListId);
     }
-  }, [initialListId, loadFromList]);
+  }, [initialListId, loadFromList, authLoading]);
 
   const onSwipe = useCallback(
     (direction: SwipeDirection) => {
@@ -120,24 +119,29 @@ export default function Deck({ initialListId }: DeckProps) {
       <div className={styles.cardArea}>
         <div className={styles.cardWrapper}>
           <div className={styles.cardStack}>
-            {/* Depth 2 Shadow (Generic) */}
-            {remainingCount >= STACK_DEPTH_THRESHOLD && (
-              <div
-                className={`${styles.shadowCard} ${styles.shadowCardBack}`}
-              />
-            )}
+            {/* Preload next 3 cards (hidden, just for image loading) */}
+            {preloadCards.slice(1).map((card, index) => (
+              <div key={card.id} className={styles.preloadCard} style={{ zIndex: -10 - index }}>
+                <SwipeCard
+                  id={card.id}
+                  name={card.name}
+                  imageSrc={card.imageSrc}
+                  onSwipe={() => { }}
+                  disabled={true}
+                />
+              </div>
+            ))}
 
-            {/* Depth 1: Next Card (Actual Content) */}
+            {/* Next card (visible behind top card) */}
             {nextCard && (
-              <div
-                className={`${styles.shadowCard} ${styles.shadowCardNext}`}
-              >
+              <div className={styles.stackedCard}>
                 <SwipeCard
                   id={nextCard.id}
                   name={nextCard.name}
                   imageSrc={nextCard.imageSrc}
                   onSwipe={() => { }}
                   disabled={true}
+                  priority={true}
                 />
               </div>
             )}

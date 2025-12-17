@@ -1,8 +1,9 @@
-import { pgTable, text, timestamp, boolean, integer, pgEnum } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, boolean, integer, pgEnum, unique } from 'drizzle-orm/pg-core';
 import { sql, relations } from 'drizzle-orm';
 
 // Enums
 export const privacyEnum = pgEnum('privacy', ['public', 'private', 'unlisted']);
+export const verifiedEnum = pgEnum('verified', ['not_checked', 'under_verification', 'verified', 'inappropriate']);
 
 // --- TABLES ---
 
@@ -13,6 +14,7 @@ export const users = pgTable('users', {
     email: text('email'),
     photoURL: text('photo_url'),
     language: text('language').default('en').notNull(),
+    isGuest: boolean('is_guest').default(false).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -24,6 +26,7 @@ export const lists = pgTable('lists', {
     privacy: privacyEnum('privacy').default('public').notNull(),
     thumbnail: text('thumbnail'),
     creatorId: text('creator_id').references(() => users.id).notNull(),
+    verified: verifiedEnum('verified').default('not_checked').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
     version: integer('version').default(1).notNull(),
@@ -36,23 +39,27 @@ export const cards = pgTable('cards', {
     name: text('name').notNull(),
     description: text('description'),
     imageURL: text('image_url').notNull(),
+    position: integer('position').default(0).notNull(),
+    verified: verifiedEnum('verified').default('not_checked').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
 // Reviews Table
 export const reviews = pgTable('reviews', {
     id: text('id').primaryKey().default(sql`gen_random_uuid()::text`),
-    listId: text('list_id').references(() => lists.id).notNull(),
-    userId: text('user_id').references(() => users.id),
+    listId: text('list_id').references(() => lists.id, { onDelete: 'cascade' }).notNull(),
+    userId: text('user_id').references(() => users.id).notNull(),
     privacy: privacyEnum('privacy').default('unlisted').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
-});
+}, (table) => [
+    unique('unique_list_user_review').on(table.listId, table.userId),
+]);
 
 // Review Votes Table
 export const reviewVotes = pgTable('review_votes', {
     id: text('id').primaryKey().default(sql`gen_random_uuid()::text`),
     reviewId: text('review_id').references(() => reviews.id, { onDelete: 'cascade' }).notNull(),
-    cardId: text('card_id').references(() => cards.id).notNull(),
+    cardId: text('card_id').references(() => cards.id, { onDelete: 'cascade' }).notNull(),
     smashed: boolean('smashed').notNull(),
 });
 

@@ -2,7 +2,7 @@
     "home": {
         "title_start": "Discover",
         "title_end": "Smash Lists",
-        "subtitle": "Find the best collections to rank. From food to pop culture, smash or pass your favorites.",
+        "subtitle": "Smash or pass cards, and create your own smash lists.",
         "search_placeholder": "Search lists...",
         "search_no_results": "No lists found",
         "search_try_adjusting": "Try adjusting your search terms.",
@@ -27,7 +27,13 @@
         "continue_with_google": "Continue with Google",
         "or": "or",
         "dont_have_account": "Don't have an account?",
-        "already_have_account": "Already have an account?"
+        "already_have_account": "Already have an account?",
+        "login_as_guest": "Continue as Guest",
+        "logged_as_guest": "Currently logged as Guest",
+        "guest_cannot_create_list": "Guests cannot create lists. Please log in to create your own lists.",
+        "login_to_continue": "Log in to unlock all features",
+        "login_with_email": "Login with Email",
+        "guest_display_name": "Guest"
     },
     "profile": {
         "edit": "Edit Profile",
@@ -89,11 +95,27 @@
         "change_visibility_confirm": "Are you sure you want to change the visibility?",
         "change_visibility_warning": "Changing visibility affects who can see your list.",
         "confirm": "Confirm",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "visibility_updated": "Visibility updated",
+        "visibility_update_failed": "Failed to update visibility"
     },
     "sidebar": {
         "copy_link": "Copy Link",
         "link_copied": "Link copied!",
         "private_list_lock": "This list is private and cannot be shared."
+    },
+    "moderation": {
+        "rules_title": "Content Policy",
+        "rule_no_sexual": "No sexual or nudity content",
+        "rule_no_minors": "No content involving minors",
+        "rule_no_ads": "No ads or commercial displays",
+        "rule_no_drugs_weapons": "No drugs or weapons images",
+        "rule_no_copyrighted": "No copyrighted content with watermarks",
+        "review_in_progress": "List is being reviewed",
+        "review_failed": "At least one element is not appropriate",
+        "review_passed": "List verified",
+        "verify_changes": "Verify changes",
+        "api_error": "Verification failed. Please try again.",
+        "visibility_change_warning": "Before making this list public, all content will be reviewed against our policy:"
     }
 }
