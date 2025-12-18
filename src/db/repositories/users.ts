@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { users } from '../schema';
 
@@ -26,3 +26,12 @@ export async function upsertUser(user: DbUserInsert): Promise<DbUser> {
         .returning();
     return result[0];
 }
+
+export async function incrementInappropriateAttempts(userId: string): Promise<void> {
+    await db.update(users)
+        .set({
+            inappropriateCardPublishAttempts: sql`${users.inappropriateCardPublishAttempts} + 1`
+        })
+        .where(eq(users.id, userId));
+}
+

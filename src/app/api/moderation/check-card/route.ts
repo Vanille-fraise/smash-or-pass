@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
-import { getCardById, updateCardVerified } from '@/db/repositories/lists';
+import { getCardById, updateCardVerified, deleteCard } from '@/db/repositories/lists';
+import { incrementInappropriateAttempts } from '@/db/repositories/users';
 import { checkCardContent } from '@/lib/gemini';
 
 export const dynamic = 'force-dynamic';
@@ -25,18 +26,29 @@ export async function POST(request: NextRequest) {
         // Check content using Gemini
         const result = await checkCardContent(card.imageURL, card.name, card.description || undefined);
 
-        // Update card verified status
-        const newStatus = result.appropriate ? 'verified' : 'inappropriate';
-        await updateCardVerified(cardId, newStatus);
+        if (result.appropriate) {
+            // Card passes moderation - mark as verified
+            await updateCardVerified(cardId, 'verified');
+            return NextResponse.json({
+                cardId,
+                status: 'verified',
+                appropriate: true,
+            });
+        } else {
+            // Card fails moderation - shadow delete and increment counter
+            await deleteCard(cardId);
+            await incrementInappropriateAttempts(card.creatorId);
 
-        return NextResponse.json({
-            cardId,
-            status: newStatus,
-            appropriate: result.appropriate,
-            reason: result.reason,
-        });
+            return NextResponse.json({
+                cardId,
+                status: 'deleted',
+                appropriate: false,
+                cardsRemoved: true,
+            });
+        }
     } catch (error) {
         console.error('Moderation check-card error:', error);
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
     }
 }
+

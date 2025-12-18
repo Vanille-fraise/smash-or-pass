@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface ModerationStatusProps {
-    status: 'not_checked' | 'under_verification' | 'verified' | 'inappropriate';
+    status: 'not_checked' | 'under_verification' | 'verified';
     isPublicOrUnlisted?: boolean;
     onVerify?: () => void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -51,17 +51,6 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
             ),
             text: dictionary?.moderation?.review_passed || 'List verified',
         },
-        inappropriate: {
-            bgColor: 'bg-red-50 dark:bg-red-950/30',
-            borderColor: 'border-red-200 dark:border-red-800',
-            textColor: 'text-red-700 dark:text-red-300',
-            icon: (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-            ),
-            text: dictionary?.moderation?.review_failed || 'At least one element is not appropriate',
-        },
     };
 
     const config = statusConfig[status];
@@ -76,3 +65,4 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
 };
 
 export default ModerationStatus;
+

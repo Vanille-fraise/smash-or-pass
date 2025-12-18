@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
+import AuthModal from "./AuthModal";
 
 interface DeckProps {
   initialListId?: string;
@@ -21,6 +22,7 @@ export default function Deck({ initialListId }: DeckProps) {
   const cardRef = useRef<SwipeCardHandle>(null);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
+  const [showAuthModal, setShowAuthModal] = React.useState(false);
   const hasSavedReview = useRef(false);
 
   // Load initial list if provided - wait for auth to be ready first
@@ -67,10 +69,15 @@ export default function Deck({ initialListId }: DeckProps) {
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
+      // Require authentication to save the review
+      if (!user?.uid) {
+        setShowAuthModal(true);
+        return;
+      }
+
       const saveListReview = async () => {
         setIsSaving(true);
         try {
-          // Construct payload
           const reviewCards = [
             ...liked.map(c => ({ cardId: c.id, smashed: true })),
             ...disliked.map(c => ({ cardId: c.id, smashed: false }))
@@ -81,8 +88,8 @@ export default function Deck({ initialListId }: DeckProps) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               listId: activeList,
-              listVersion: listVersion || 1, // Fallback if undefined
-              userId: user?.uid || null,
+              listVersion: listVersion || 1,
+              userId: user.uid,
               cards: reviewCards,
             }),
           });
@@ -108,9 +115,12 @@ export default function Deck({ initialListId }: DeckProps) {
 
   if (isFinished) {
     return (
-      <div className="flex h-full w-full items-center justify-center">
-        <div className="animate-spin text-4xl">💿</div>
-      </div>
+      <>
+        <div className="flex h-full w-full items-center justify-center">
+          <div className="animate-spin text-4xl">💿</div>
+        </div>
+        <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
+      </>
     );
   }
 

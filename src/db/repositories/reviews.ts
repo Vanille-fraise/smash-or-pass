@@ -1,4 +1,4 @@
-import { eq, desc, sql } from 'drizzle-orm';
+import { eq, desc, sql, and } from 'drizzle-orm';
 import { db } from '../index';
 import { reviews, reviewVotes } from '../schema';
 
@@ -10,29 +10,48 @@ export async function createReview(
     reviewData: typeof reviews.$inferInsert,
     votesData: (typeof reviewVotes.$inferInsert)[]
 ): Promise<DbReview> {
-    // 1. Create Review
-    const [newReview] = await db.insert(reviews).values(reviewData).returning();
+    // Check if a review already exists for this list/user combination
+    const existingReview = await db.query.reviews.findFirst({
+        where: and(
+            eq(reviews.listId, reviewData.listId!),
+            eq(reviews.userId, reviewData.userId!)
+        ),
+    });
 
-    // 2. Create Votes (linked to review)
-    const votesWithReviewId = votesData.map((v) => ({
-        ...v,
-        reviewId: newReview.id,
-    }));
+    let reviewId: string;
 
-    // Batch insert votes
-    // Note: Drizzle's insert().values([]) might throw if empty, but we expect votes.
+    if (existingReview) {
+        // Update existing review: delete old votes and insert new ones
+        reviewId = existingReview.id;
+
+        // Delete old votes
+        await db.delete(reviewVotes).where(eq(reviewVotes.reviewId, reviewId));
+    } else {
+        // Create new review
+        const [newReview] = await db.insert(reviews).values(reviewData).returning();
+        reviewId = newReview.id;
+    }
+
+    // Insert new votes
     let createdVotes: (typeof reviewVotes.$inferSelect)[] = [];
-    if (votesWithReviewId.length > 0) {
+    if (votesData.length > 0) {
+        const votesWithReviewId = votesData.map((v) => ({
+            ...v,
+            reviewId,
+        }));
         createdVotes = await db
             .insert(reviewVotes)
             .values(votesWithReviewId)
             .returning();
     }
 
-    return {
-        ...newReview,
-        votes: createdVotes,
-    };
+    // Fetch complete review with votes
+    const result = await db.query.reviews.findFirst({
+        where: eq(reviews.id, reviewId),
+        with: { votes: true },
+    });
+
+    return result as DbReview;
 }
 
 export async function getReviewById(id: string): Promise<DbReview | null> {

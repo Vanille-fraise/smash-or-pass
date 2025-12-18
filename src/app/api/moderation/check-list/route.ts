@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
-import { getListById, getCardsForModeration, getAllCardsForList, updateCardVerified, updateListVerified } from '@/db/repositories/lists';
+import { getListById, getCardsForModeration, getAllCardsForList, updateCardVerified, updateListVerified, deleteCard } from '@/db/repositories/lists';
+import { incrementInappropriateAttempts } from '@/db/repositories/users';
 import { checkCardContent } from '@/lib/gemini';
 
 export const dynamic = 'force-dynamic';
@@ -34,62 +35,53 @@ export async function POST(request: NextRequest) {
 
         if (allCards.length === 0) {
             await updateListVerified(listId, 'verified');
-            return NextResponse.json({ status: 'verified', results: [] });
+            return NextResponse.json({ status: 'verified', cardsRemoved: false });
         }
 
-        // If no cards need checking, determine status from existing card statuses
+        // If no cards need checking, list is already verified
         if (cardsToCheck.length === 0) {
-            const hasExistingInappropriate = allCards.some(c => c.verified === 'inappropriate');
-            const listStatus = hasExistingInappropriate ? 'inappropriate' : 'verified';
-            await updateListVerified(listId, listStatus);
-            return NextResponse.json({ status: listStatus, results: [], alreadyVerified: true });
+            await updateListVerified(listId, 'verified');
+            return NextResponse.json({ status: 'verified', cardsRemoved: false, alreadyVerified: true });
         }
 
         // Set list to under_verification state at start (persists across page reloads)
         await updateListVerified(listId, 'under_verification');
 
+        let cardsRemoved = false;
+        let hasErrors = false;
+
         // Check only unchecked cards in parallel
         const moderationPromises = cardsToCheck.map(async (card) => {
             const result = await checkCardContent(card.imageURL, card.name, card.description || undefined);
 
-            // Only update card status if we got a real moderation result (no API error)
-            if (!result.error) {
-                const newStatus = result.appropriate ? 'verified' : 'inappropriate';
-                await updateCardVerified(card.id, newStatus);
-                return {
-                    cardId: card.id,
-                    status: newStatus,
-                    appropriate: result.appropriate,
-                    reason: result.reason,
-                    error: false,
-                };
-            } else {
+            if (result.error) {
                 // API error - don't update card status, keep as not_checked
-                return {
-                    cardId: card.id,
-                    status: 'not_checked' as const,
-                    appropriate: true,
-                    reason: result.reason,
-                    error: true,
-                };
+                return { error: true, removed: false };
+            }
+
+            if (result.appropriate) {
+                // Card passes moderation - mark as verified
+                await updateCardVerified(card.id, 'verified');
+                return { error: false, removed: false };
+            } else {
+                // Card fails moderation - shadow delete and increment counter
+                await deleteCard(card.id);
+                await incrementInappropriateAttempts(card.creatorId);
+                return { error: false, removed: true };
             }
         });
 
         const results = await Promise.all(moderationPromises);
 
-        // Check for API errors and actual moderation failures (including existing inappropriate cards)
-        const hasErrors = results.some(r => r.error);
-        const hasNewInappropriate = results.some(r => !r.error && !r.appropriate);
-        const hasExistingInappropriate = allCards.some(c => c.verified === 'inappropriate');
-        const hasInappropriate = hasNewInappropriate || hasExistingInappropriate;
+        // Check for API errors and removed cards
+        hasErrors = results.some(r => r.error);
+        cardsRemoved = results.some(r => r.removed);
 
         // Determine final list status
-        let listStatus: 'verified' | 'inappropriate' | 'not_checked';
+        let listStatus: 'verified' | 'not_checked';
         if (hasErrors) {
             // Some cards couldn't be checked - set to not_checked so user can retry
             listStatus = 'not_checked';
-        } else if (hasInappropriate) {
-            listStatus = 'inappropriate';
         } else {
             listStatus = 'verified';
         }
@@ -99,7 +91,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({
             listId,
             status: listStatus,
-            results,
+            cardsRemoved,
             hasErrors,
         });
     } catch (error) {
@@ -139,3 +131,4 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
     }
 }
+

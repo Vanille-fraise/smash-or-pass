@@ -112,10 +112,10 @@
         "rule_no_drugs_weapons": "No drugs or weapons images",
         "rule_no_copyrighted": "No copyrighted content with watermarks",
         "review_in_progress": "List is being reviewed",
-        "review_failed": "At least one element is not appropriate",
         "review_passed": "List verified",
         "verify_changes": "Verify changes",
         "api_error": "Verification failed. Please try again.",
+        "cards_removed": "Some items were removed for policy violations",
         "visibility_change_warning": "Before making this list public, all content will be reviewed against our policy:"
     }
 }

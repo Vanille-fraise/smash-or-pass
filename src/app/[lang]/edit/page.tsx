@@ -44,7 +44,7 @@ import { processAndUploadImage } from "../../../lib/imageUpload";
 
 
 type PrivacyLevel = "public" | "private" | "unlisted";
-type VerifiedStatus = "not_checked" | "under_verification" | "verified" | "inappropriate";
+type VerifiedStatus = "not_checked" | "under_verification" | "verified";
 type ListSummary = { id: string; name: string; thumbnail?: string; privacy: PrivacyLevel; verified?: VerifiedStatus };
 type Item = { id: string; name: string; description?: string; imageURL?: string };
 import { authFetch } from "../../../lib/authFetch";
@@ -678,15 +678,17 @@ export default function EditSmashListsPage() {
           await loadLists();
           showNotification(dictionary.moderation?.api_error || 'Verification failed. Please try again.', 'error');
         } else if (result.status === 'verified') {
-          // All cards passed, update visibility
+          // All remaining cards passed, update visibility
           setModerationStatus('verified');
           await updateList(selectedId, { privacy: pendingVis });
           await loadLists();
-          showNotification(dictionary.moderation?.review_passed || 'Visibility updated');
-        } else {
-          // Some cards failed moderation
-          setModerationStatus('inappropriate');
-          showNotification(dictionary.moderation?.review_failed || 'At least one element is not appropriate', 'error');
+          await refreshItems(selectedId);
+
+          if (result.cardsRemoved) {
+            showNotification(dictionary.moderation?.cards_removed || 'Some items were removed for policy violations');
+          } else {
+            showNotification(dictionary.moderation?.review_passed || 'Visibility updated');
+          }
         }
       } else {
         // No moderation needed (e.g., public->private, unlisted->private)
@@ -702,7 +704,7 @@ export default function EditSmashListsPage() {
       showNotification(dictionary.editor?.visibility_update_failed || 'Failed to update visibility', 'error');
       setModerationStatus('not_checked');
     }
-  }, [selectedId, pendingVis, selectedList?.privacy, updateList, loadLists, showNotification, dictionary]);
+  }, [selectedId, pendingVis, selectedList?.privacy, updateList, loadLists, showNotification, dictionary, refreshItems]);
 
   // Re-verify handler for when cards have been added to a public/unlisted list
   const handleVerifyChanges = useCallback(async () => {
@@ -727,18 +729,20 @@ export default function EditSmashListsPage() {
       } else if (result.status === 'verified') {
         setModerationStatus('verified');
         await loadLists();
-        showNotification(dictionary.moderation?.review_passed || 'List verified');
-      } else {
-        setModerationStatus('inappropriate');
-        await loadLists();
-        showNotification(dictionary.moderation?.review_failed || 'At least one element is not appropriate', 'error');
+        await refreshItems(selectedId);
+
+        if (result.cardsRemoved) {
+          showNotification(dictionary.moderation?.cards_removed || 'Some items were removed for policy violations');
+        } else {
+          showNotification(dictionary.moderation?.review_passed || 'List verified');
+        }
       }
     } catch (error) {
       console.error('Failed to verify:', error);
       showNotification('Verification failed', 'error');
       setModerationStatus('not_checked');
     }
-  }, [selectedId, showNotification, dictionary, loadLists]);
+  }, [selectedId, showNotification, dictionary, loadLists, refreshItems]);
 
 
   const sidebarContent = (

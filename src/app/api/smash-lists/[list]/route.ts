@@ -148,7 +148,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     }
 
     // Single batch operation instead of N individual inserts
-    const results = await createCards(listId, validItems);
+    const results = await createCards(listId, authResult.userId!, validItems);
     return NextResponse.json(results);
   } catch (error) {
     console.error("Failed to add items:", error);

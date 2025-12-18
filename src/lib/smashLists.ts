@@ -17,7 +17,7 @@ export type SmashList = {
   description?: string;
   cards: string[]; // Array of Card IDs
   privacy: "public" | "private" | "unlisted";
-  verified: "not_checked" | "under_verification" | "verified" | "inappropriate";
+  verified: "not_checked" | "under_verification" | "verified";
   thumbnail?: string;
   creatorId: string;
   createdAt: string;
@@ -41,6 +41,7 @@ export type SmashCard = {
   description?: string;
   imageURL: string; // Full URL path to image
   listId: string;
+  creatorId: string;
   createdAt: string;
   updatedAt?: string;
 };
@@ -185,6 +186,7 @@ export async function getListWithCards(id: string): Promise<{ list: PublicSmashL
     description: c.description || undefined,
     imageURL: c.imageURL,
     listId: c.listId,
+    creatorId: c.creatorId,
     createdAt: c.createdAt.toISOString(),
   }));
 
@@ -227,6 +229,7 @@ export async function getListWithVerifiedCards(id: string): Promise<{ list: Publ
     description: c.description || undefined,
     imageURL: c.imageURL,
     listId: c.listId,
+    creatorId: c.creatorId,
     createdAt: c.createdAt.toISOString(),
   }));
 
@@ -385,11 +388,12 @@ export async function getCard(id: string): Promise<SmashCard | null> {
     description: card.description || undefined,
     imageURL: card.imageURL,
     listId: card.listId,
+    creatorId: card.creatorId,
     createdAt: card.createdAt.toISOString(),
   };
 }
 
-export async function createCard(listId: string, data: { name: string; description?: string; imageDataUrl?: string; id?: string }): Promise<SmashCard> {
+export async function createCard(listId: string, creatorId: string, data: { name: string; description?: string; imageDataUrl?: string; id?: string }): Promise<SmashCard> {
   // Determine position: append to end
   const list = await listRepo.getListById(listId);
   let position = 0;
@@ -406,6 +410,7 @@ export async function createCard(listId: string, data: { name: string; descripti
   const newCard = await listRepo.createCard({
     id: data.id, // Optional, defaults to DB generated if undefined
     listId,
+    creatorId,
     name: data.name,
     description: data.description,
     imageURL: data.imageDataUrl || "",
@@ -419,6 +424,7 @@ export async function createCard(listId: string, data: { name: string; descripti
     description: newCard.description || undefined,
     imageURL: newCard.imageURL,
     listId: newCard.listId,
+    creatorId: newCard.creatorId,
     createdAt: newCard.createdAt.toISOString(),
   };
 }
@@ -426,6 +432,7 @@ export async function createCard(listId: string, data: { name: string; descripti
 // Batch create multiple cards - fetches list once, inserts all cards in single query
 export async function createCards(
   listId: string,
+  creatorId: string,
   items: Array<{ name: string; description?: string; imageDataUrl?: string; id?: string }>
 ): Promise<SmashCard[]> {
   if (items.length === 0) return [];
@@ -446,6 +453,7 @@ export async function createCards(
   const cardsToInsert = items.map((item, index) => ({
     id: item.id,
     listId,
+    creatorId,
     name: item.name,
     description: item.description,
     imageURL: item.imageDataUrl || "",
@@ -461,14 +469,15 @@ export async function createCards(
     description: c.description || undefined,
     imageURL: c.imageURL,
     listId: c.listId,
+    creatorId: c.creatorId,
     createdAt: c.createdAt.toISOString(),
   }));
 }
 
 export async function saveReview(reviewData: Omit<ListReview, 'id' | 'createdAt'>): Promise<ListReview> {
-  // userId is required - guests have a Firebase anonymous UID
+  // userId is required - guests should use anonymous auth to get a Firebase UID
   if (!reviewData.userId) {
-    throw new Error("userId is required to save a review");
+    throw new Error("Authentication required to save a review");
   }
 
   // Map ListReview input to DbReview structure

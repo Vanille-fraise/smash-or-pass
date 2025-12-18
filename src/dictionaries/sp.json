@@ -112,9 +112,10 @@
         "rule_no_drugs_weapons": "Sin imágenes de drogas o armas",
         "rule_no_copyrighted": "Sin contenido protegido con marcas de agua",
         "review_in_progress": "La lista está siendo verificada",
-        "review_failed": "Al menos un elemento no es apropiado",
         "review_passed": "Lista verificada",
         "verify_changes": "Verificar cambios",
+        "api_error": "Error en la verificación. Por favor, inténtelo de nuevo.",
+        "cards_removed": "Algunos elementos fueron eliminados por violaciones de la política",
         "visibility_change_warning": "Antes de hacer pública esta lista, todo el contenido será verificado según nuestra política:"
     }
 }

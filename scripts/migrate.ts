@@ -86,6 +86,7 @@ async function migrate() {
                         await db.insert(cards).values({
                             id: cardData.id,
                             listId: listData.id,
+                            creatorId: listData.creatorId || defaultUserId,
                             name: cardData.name,
                             description: cardData.description,
                             imageURL: cardData.imageURL || '', // Should ensure not null

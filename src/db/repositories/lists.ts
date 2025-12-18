@@ -141,12 +141,12 @@ export async function getCardsByIds(ids: string[]): Promise<(typeof cards.$infer
 }
 
 // Update card verification status
-export async function updateCardVerified(cardId: string, status: 'not_checked' | 'verified' | 'inappropriate'): Promise<void> {
+export async function updateCardVerified(cardId: string, status: 'not_checked' | 'verified'): Promise<void> {
     await db.update(cards).set({ verified: status }).where(eq(cards.id, cardId));
 }
 
 // Update list verification status
-export async function updateListVerified(listId: string, status: 'not_checked' | 'under_verification' | 'verified' | 'inappropriate'): Promise<void> {
+export async function updateListVerified(listId: string, status: 'not_checked' | 'under_verification' | 'verified'): Promise<void> {
     await db.update(lists).set({ verified: status, updatedAt: new Date() }).where(eq(lists.id, listId));
 }
 

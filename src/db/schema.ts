@@ -3,7 +3,7 @@ import { sql, relations } from 'drizzle-orm';
 
 // Enums
 export const privacyEnum = pgEnum('privacy', ['public', 'private', 'unlisted']);
-export const verifiedEnum = pgEnum('verified', ['not_checked', 'under_verification', 'verified', 'inappropriate']);
+export const verifiedEnum = pgEnum('verified', ['not_checked', 'under_verification', 'verified']);
 
 // --- TABLES ---
 
@@ -15,6 +15,7 @@ export const users = pgTable('users', {
     photoURL: text('photo_url'),
     language: text('language').default('en').notNull(),
     isGuest: boolean('is_guest').default(false).notNull(),
+    inappropriateCardPublishAttempts: integer('inappropriate_card_publish_attempts').default(0).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -36,6 +37,7 @@ export const lists = pgTable('lists', {
 export const cards = pgTable('cards', {
     id: text('id').primaryKey().default(sql`gen_random_uuid()::text`),
     listId: text('list_id').references(() => lists.id, { onDelete: 'cascade' }).notNull(),
+    creatorId: text('creator_id').references(() => users.id).notNull(),
     name: text('name').notNull(),
     description: text('description'),
     imageURL: text('image_url').notNull(),
@@ -83,6 +85,10 @@ export const cardsRelations = relations(cards, ({ one, many }) => ({
     list: one(lists, {
         fields: [cards.listId],
         references: [lists.id],
+    }),
+    creator: one(users, {
+        fields: [cards.creatorId],
+        references: [users.id],
     }),
     votes: many(reviewVotes),
 }));
