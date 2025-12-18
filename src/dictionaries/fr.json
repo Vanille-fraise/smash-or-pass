@@ -17,7 +17,9 @@
         "login": "Compte",
         "edit_profile": "Modifier le profil",
         "logout": "Déconnexion",
-        "menu": "Menu"
+        "menu": "Menu",
+        "page_not_found": "La page n'existe pas, redirigé vers l'accueil",
+        "language_redirected": "Redirigé vers votre langue préférée"
     },
     "auth": {
         "login": "Connexion",

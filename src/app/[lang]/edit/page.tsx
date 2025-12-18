@@ -139,8 +139,10 @@ function SortableItem(props: { id: string; children: React.ReactNode }) {
 }
 
 export default function EditSmashListsPage() {
-  const { user, isGuest } = useAuth();
+  const { user, isGuest, language: preferredLang } = useAuth();
   const { dictionary, lang } = useLanguage();
+  // Use user's preferred language for navigation if available, otherwise fall back to URL lang
+  const navLang = preferredLang || lang;
   const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList } = useListsApi();
   const [lists, setLists] = useState<ListSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -776,7 +778,7 @@ export default function EditSmashListsPage() {
 
             privacy={ls.privacy}
             onCopyLink={() => {
-              const url = `${window.location.origin}/${lang}/smash-list/${ls.id}`;
+              const url = `${window.location.origin}/${navLang}/smash-list/${ls.id}`;
               navigator.clipboard.writeText(url);
               showNotification("Link copied to clipboard");
             }}
@@ -794,7 +796,7 @@ export default function EditSmashListsPage() {
           <div className="group/header flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
             <div className="flex items-center gap-4">
               <TextButton
-                href={`/${lang}/smash-list/${selectedId}`}
+                href={`/${navLang}/smash-list/${selectedId}`}
                 className="h-10 w-28"
               >
                 <span className="absolute transition-opacity duration-200 group-hover:opacity-0">{dictionary.editor.play}</span>

@@ -17,8 +17,10 @@ interface DeckProps {
 export default function Deck({ initialListId }: DeckProps) {
   const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listVersion, liked, disliked } = useDeck();
   const { dictionary, lang } = useLanguage();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, language: preferredLang } = useAuth();
   const router = useRouter();
+  // Use user's preferred language for navigation if available, otherwise fall back to URL lang
+  const navLang = preferredLang || lang;
   const cardRef = useRef<SwipeCardHandle>(null);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
@@ -98,7 +100,7 @@ export default function Deck({ initialListId }: DeckProps) {
             const data = await res.json();
             setReviewId(data.id);
             hasSavedReview.current = true;
-            router.push(`/${lang}/list-reviews/${data.id}`);
+            router.push(`/${navLang}/list-reviews/${data.id}`);
           } else {
             console.error("Failed to save review");
           }
@@ -111,7 +113,7 @@ export default function Deck({ initialListId }: DeckProps) {
 
       saveListReview();
     }
-  }, [isFinished, activeList, listVersion, liked, disliked, user, reviewId, isSaving, lang, router]);
+  }, [isFinished, activeList, listVersion, liked, disliked, user, reviewId, isSaving, navLang, router]);
 
   if (isFinished) {
     return (
@@ -166,7 +168,7 @@ export default function Deck({ initialListId }: DeckProps) {
                     <div className={styles.emptyStateSubtitle}>{initialListId ? "We couldn't load this list." : dictionary.deck.no_cards}</div>
                     <div className="mt-4">
                       <Link
-                        href={`/${lang}/home`}
+                        href={`/${navLang}/home`}
                         className="cursor-pointer rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
                       >
                         {dictionary.deck.home}

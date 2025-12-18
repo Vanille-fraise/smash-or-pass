@@ -17,7 +17,9 @@
         "login": "Account",
         "edit_profile": "Edit Profile",
         "logout": "Log Out",
-        "menu": "Menu"
+        "menu": "Menu",
+        "page_not_found": "Page doesn't exist, redirected to home",
+        "language_redirected": "Redirected to your preferred language"
     },
     "auth": {
         "login": "Login",

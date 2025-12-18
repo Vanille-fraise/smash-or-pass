@@ -33,8 +33,10 @@ type ReviewCardItem = {
 };
 
 export default function SmashedListsPage() {
-    const { user } = useAuth();
+    const { user, language: preferredLang } = useAuth();
     const { dictionary, lang } = useLanguage();
+    // Use user's preferred language for navigation if available, otherwise fall back to URL lang
+    const navLang = preferredLang || lang;
     const [reviews, setReviews] = useState<ReviewWithList[]>([]);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [selectedReviewItems, setSelectedReviewItems] = useState<ReviewCardItem[]>([]);
@@ -128,7 +130,7 @@ export default function SmashedListsPage() {
                     onClick={() => setSelectedId(r.id)}
                     privacy={r.privacy}
                     onCopyLink={() => {
-                        const url = `${window.location.origin}/${lang}/list-reviews/${r.id}`;
+                        const url = `${window.location.origin}/${navLang}/list-reviews/${r.id}`;
                         navigator.clipboard.writeText(url);
                         showNotification("Link copied to clipboard");
                     }}
@@ -199,7 +201,7 @@ export default function SmashedListsPage() {
                     <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
                         <div className="flex items-center gap-4">
                             <Link
-                                href={`/${lang}/list-reviews/${selectedReview.id}`}
+                                href={`/${navLang}/list-reviews/${selectedReview.id}`}
                                 className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
                             >
                                 <span>Review</span>

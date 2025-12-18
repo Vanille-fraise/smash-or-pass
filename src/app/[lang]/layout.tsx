@@ -2,8 +2,10 @@ import { Locale, i18n } from '../../i18n-config';
 import { getDictionary } from '../../get-dictionary';
 import { LanguageProvider } from '../../context/LanguageContext';
 import { AuthProvider } from '../../context/AuthContext';
+import { NotificationProvider } from '../../context/NotificationContext';
 import { EmojiProvider } from '../../components/EmojiContext';
 import TopNav from '../../components/TopNav';
+import LanguageRedirectGuard from '../../components/LanguageRedirectGuard';
 
 // Generate static params for all locales to enable static optimization where possible
 export async function generateStaticParams() {
@@ -21,13 +23,16 @@ export default async function LocalizedLayout({
     const dictionary = await getDictionary(lang as Locale);
 
     return (
-        <LanguageProvider dictionary={dictionary} lang={lang}>
-            <AuthProvider>
-                <EmojiProvider>
-                    <TopNav />
-                    {children}
-                </EmojiProvider>
-            </AuthProvider>
-        </LanguageProvider>
+        <NotificationProvider>
+            <LanguageProvider dictionary={dictionary} lang={lang}>
+                <AuthProvider>
+                    <EmojiProvider>
+                        <LanguageRedirectGuard />
+                        <TopNav />
+                        {children}
+                    </EmojiProvider>
+                </AuthProvider>
+            </LanguageProvider>
+        </NotificationProvider>
     );
 }

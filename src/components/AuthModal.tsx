@@ -2,14 +2,15 @@
 
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../context/LanguageContext";
+import { i18n } from "../i18n-config";
+import { useRouter } from "next/navigation";
 import Modal from "./Modal";
 
 type AuthModalProps = {
     isOpen: boolean;
     onClose: () => void;
 };
-
-import { useLanguage } from "../context/LanguageContext";
 
 export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     const [isLogin, setIsLogin] = useState(true);
@@ -19,7 +20,8 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     const [loading, setLoading] = useState(false);
 
     const { user, loginWithEmail, signupWithEmail, signInWithGoogle, signInAsGuest, isGuest, linkWithGoogle, linkWithEmail } = useAuth();
-    const { dictionary } = useLanguage();
+    const { dictionary, lang } = useLanguage();
+    const router = useRouter();
 
     if (!isOpen) return null;
 
@@ -84,6 +86,16 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 setError("Guest Sign In Failed");
             }
         }
+    };
+
+    const handleLanguageChange = (newLang: string) => {
+        // Navigate to the same page but with the new language
+        const currentPath = window.location.pathname;
+        const segments = currentPath.split("/");
+        segments[1] = newLang;
+        const newPath = segments.join("/");
+        router.push(newPath);
+        onClose();
     };
 
     return (
@@ -193,6 +205,26 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 {isGuest ? dictionary.auth.logged_as_guest : dictionary.auth.login_as_guest}
             </button>
 
+            {/* Language selector for guests */}
+            {isGuest && (
+                <div className="mt-4">
+                    <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                        {dictionary.profile?.language || "Language"}
+                    </label>
+                    <select
+                        value={lang}
+                        onChange={(e) => handleLanguageChange(e.target.value)}
+                        className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800"
+                    >
+                        {i18n.locales.map((l) => (
+                            <option key={l} value={l}>
+                                {l.toUpperCase()}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            )}
+
             {user && (
                 <button
                     onClick={onClose}
@@ -204,3 +236,4 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </Modal>
     );
 }
+

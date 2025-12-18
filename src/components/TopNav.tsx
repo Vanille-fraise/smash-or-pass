@@ -19,8 +19,10 @@ export default function TopNav() {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
 
-  const { user, username, photoURL, logout, loading, isNewUser, isGuest } = useAuth();
+  const { user, username, photoURL, logout, loading, isNewUser, isGuest, language: preferredLang } = useAuth();
   const { dictionary, lang } = useLanguage();
+  // Use user's preferred language for navigation if available, otherwise fall back to URL lang
+  const navLang = preferredLang || lang;
 
   // Auto-open auth modal when not logged in
   useEffect(() => {
@@ -59,7 +61,7 @@ export default function TopNav() {
   return (
     <>
       <div className={styles.container}>
-        <Link href={`/${lang}/home`} className={styles.logo}>Smash or pass</Link>
+        <Link href={`/${navLang}/home`} className={styles.logo}>Smash or pass</Link>
 
         <div className={styles.authContainer}>
           {!loading && (
@@ -142,13 +144,13 @@ export default function TopNav() {
         >
           <div className={styles.menuLabel}>{dictionary.nav.menu}</div>
           <nav className={styles.nav}>
-            <Link href={`/${lang}/home`} className={styles.link} onClick={() => setOpen(false)}>
+            <Link href={`/${navLang}/home`} className={styles.link} onClick={() => setOpen(false)}>
               {dictionary.nav.home}
             </Link>
-            <Link href={`/${lang}/edit`} className={styles.link} onClick={() => setOpen(false)}>
+            <Link href={`/${navLang}/edit`} className={styles.link} onClick={() => setOpen(false)}>
               {dictionary.nav.edit_lists}
             </Link>
-            <Link href={`/${lang}/smashed`} className={styles.link} onClick={() => setOpen(false)}>
+            <Link href={`/${navLang}/smashed`} className={styles.link} onClick={() => setOpen(false)}>
               Smashed lists
             </Link>
           </nav>
