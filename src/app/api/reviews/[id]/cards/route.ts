@@ -29,19 +29,16 @@ export async function GET(
     // Fetch card details (name, imageURL)
     const cardDetails = await getCardsByIds(cardIds);
 
-    // Create a map for easy lookup
-    const cardMap = new Map(cardDetails.map(c => [c.id, { id: c.id, name: c.name, imageURL: c.imageURL }]));
+    // Create a map for smashed status from review
+    const reviewMap = new Map(review.cards.map(rc => [rc.cardId, rc.smashed]));
 
-    // Return cards in the same order as the review, with smashed status
-    const items = review.cards.map(rc => {
-        const card = cardMap.get(rc.cardId);
-        return {
-            id: rc.cardId,
-            name: card?.name || "Unknown",
-            imageURL: card?.imageURL || "",
-            smashed: rc.smashed
-        };
-    });
+    // Return cards sorted by position (same order as edit-smash-list), with smashed status
+    const items = cardDetails.map(card => ({
+        id: card.id,
+        name: card.name,
+        imageURL: card.imageURL,
+        smashed: reviewMap.get(card.id) ?? false
+    }));
 
     return NextResponse.json({
         reviewId: review.id,

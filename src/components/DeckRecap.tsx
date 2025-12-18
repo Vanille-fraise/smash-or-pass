@@ -27,6 +27,7 @@ export default function DeckRecap({
     const { loading: authLoading } = useAuth();
     const [liked, setLiked] = React.useState<Card[]>([]);
     const [disliked, setDisliked] = React.useState<Card[]>([]);
+    const [allCards, setAllCards] = React.useState<Card[]>([]);
     const [loading, setLoading] = React.useState(true);
     const [stats, setStats] = React.useState<Record<string, { smashes: number; passes: number; total: number }>>();
     const [computing, setComputing] = React.useState(false);
@@ -59,19 +60,23 @@ export default function DeckRecap({
                 const likedCards: Card[] = [];
                 const dislikedCards: Card[] = [];
 
-                data.items.forEach((item: { id: string; name: string; imageURL: string; smashed: boolean }) => {
+                // Process items maintaining original order (sorted by position from API)
+                const cardsWithStatus: Card[] = data.items.map((item: { id: string; name: string; imageURL: string; smashed: boolean }) => {
                     const card: Card = {
                         id: item.id,
                         name: item.name,
-                        imageSrc: item.imageURL
+                        imageSrc: item.imageURL,
+                        status: item.smashed ? "smash" : "pass"
                     };
                     if (item.smashed) {
                         likedCards.push(card);
                     } else {
                         dislikedCards.push(card);
                     }
+                    return card;
                 });
 
+                setAllCards(cardsWithStatus);
                 setLiked(likedCards);
                 setDisliked(dislikedCards);
             } catch (error) {
@@ -114,11 +119,6 @@ export default function DeckRecap({
         liked: liked.length,
         disliked: disliked.length
     };
-
-    const allCards = [
-        ...liked.map((c) => ({ ...c, status: "smash" })),
-        ...disliked.map((c) => ({ ...c, status: "pass" })),
-    ];
 
     const filteredCards = unpopularOpinions
         ? allCards.filter(card => {

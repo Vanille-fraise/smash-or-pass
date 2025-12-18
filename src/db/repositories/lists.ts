@@ -134,10 +134,10 @@ export async function updateCardPositions(updates: { id: string; position: numbe
     }
 }
 
-// Get multiple cards by IDs in a single query
+// Get multiple cards by IDs in a single query (ordered by position)
 export async function getCardsByIds(ids: string[]): Promise<(typeof cards.$inferSelect)[]> {
     if (ids.length === 0) return [];
-    return await db.select().from(cards).where(inArray(cards.id, ids));
+    return await db.select().from(cards).where(inArray(cards.id, ids)).orderBy(cards.position);
 }
 
 // Update card verification status
