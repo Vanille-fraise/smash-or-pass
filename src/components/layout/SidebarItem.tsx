@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import ListThumbnail from "../ListThumbnail";
 import { useLanguage } from "../../context/LanguageContext";
 import { createPortal } from "react-dom";
@@ -10,16 +10,28 @@ interface TooltipProps {
 }
 
 function Tooltip({ text, anchorRef, show }: TooltipProps) {
-    if (!show || !anchorRef.current) return null;
+    const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
 
-    const rect = anchorRef.current.getBoundingClientRect();
+    useEffect(() => {
+        if (show && anchorRef.current) {
+            const rect = anchorRef.current.getBoundingClientRect();
+            setPosition({
+                top: rect.top - 8,
+                left: rect.left + rect.width / 2
+            });
+        } else {
+            setPosition(null);
+        }
+    }, [show, anchorRef]);
+
+    if (!show || !position) return null;
 
     return createPortal(
         <div
             className="pointer-events-none fixed z-[9999] whitespace-nowrap rounded bg-black px-2 py-1 text-xs text-white shadow-lg"
             style={{
-                top: rect.top - 8,
-                left: rect.left + rect.width / 2,
+                top: position.top,
+                left: position.left,
                 transform: 'translate(-50%, -100%)'
             }}
         >

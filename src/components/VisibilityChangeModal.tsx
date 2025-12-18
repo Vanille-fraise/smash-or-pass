@@ -30,25 +30,28 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
     const showModerationRules = currentVisibility === 'private' &&
         (pendingVisibility === 'public' || pendingVisibility === 'unlisted');
 
-    // Start countdown when modal opens and rules are shown
+    // Initialize countdown when modal opens - these setState calls are intentional
     useEffect(() => {
         if (isOpen && showModerationRules) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setCountdown(COUNTDOWN_SECONDS);
+             
             setCanConfirm(false);
         } else if (isOpen) {
+             
             setCountdown(0);
+             
             setCanConfirm(true);
         }
     }, [isOpen, showModerationRules]);
 
-    // Handle countdown
+    // Handle countdown timer
     useEffect(() => {
         if (countdown > 0) {
-            const timer = setTimeout(() => {
-                setCountdown(c => c - 1);
-            }, 1000);
+            const timer = setTimeout(() => setCountdown(c => c - 1), 1000);
             return () => clearTimeout(timer);
         } else if (countdown === 0 && !canConfirm && isOpen) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setCanConfirm(true);
         }
     }, [countdown, canConfirm, isOpen]);

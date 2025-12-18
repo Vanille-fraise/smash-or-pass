@@ -24,13 +24,6 @@ type ReviewWithList = ListReview & {
     listThumbnail?: string;
 };
 
-type ListItem = {
-    id: string;
-    name: string;
-    imageURL?: string;
-    description?: string;
-};
-
 /* Type for Grid Items */
 type ReviewCardItem = {
     id: string;

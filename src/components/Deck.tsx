@@ -15,7 +15,7 @@ interface DeckProps {
 }
 
 export default function Deck({ initialListId }: DeckProps) {
-  const { topCard, nextCard, preloadCards, remainingCount, swipe, stats, loadFromList, activeList, listVersion, liked, disliked } = useDeck();
+  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listVersion, liked, disliked } = useDeck();
   const { dictionary, lang } = useLanguage();
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();

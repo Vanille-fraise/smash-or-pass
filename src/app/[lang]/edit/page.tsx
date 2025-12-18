@@ -216,7 +216,7 @@ export default function EditSmashListsPage() {
       await createList(name);
       setNewListName("");
       await loadLists();
-    } catch (error) {
+    } catch {
       // API returns guest_cannot_create_list error for guests
       showNotification(dictionary.auth.guest_cannot_create_list || "Failed to create list.", "error");
     }

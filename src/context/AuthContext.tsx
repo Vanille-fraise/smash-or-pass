@@ -15,6 +15,7 @@ import {
     linkWithCredential,
     EmailAuthProvider,
     OAuthProvider,
+    AuthError,
 } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { authFetch } from "../lib/authFetch";
@@ -151,10 +152,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             });
             setIsGuest(false);
             setIsNewUser(true); // Trigger profile completion
-        } catch (error: any) {
-            if (error.code === 'auth/credential-already-in-use') {
+        } catch (error: unknown) {
+            const firebaseError = error as { code?: string };
+            if (firebaseError.code === 'auth/credential-already-in-use') {
                 // Credential is already linked to another account - sign in directly to that account
-                const credential = OAuthProvider.credentialFromError(error);
+                const credential = OAuthProvider.credentialFromError(error as AuthError);
                 if (credential) {
                     await signInWithCredential(auth, credential);
                     return;
@@ -178,8 +180,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             });
             setIsGuest(false);
             setIsNewUser(true); // Trigger profile completion
-        } catch (error: any) {
-            if (error.code === 'auth/credential-already-in-use') {
+        } catch (error: unknown) {
+            const firebaseError = error as { code?: string };
+            if (firebaseError.code === 'auth/credential-already-in-use') {
                 // If credential already in use, just sign in with it (effectively switching accounts)
                 await signInWithEmailAndPassword(auth, email, password);
                 return;

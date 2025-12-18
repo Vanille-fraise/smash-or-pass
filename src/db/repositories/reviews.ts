@@ -33,16 +33,12 @@ export async function createReview(
     }
 
     // Insert new votes
-    let createdVotes: (typeof reviewVotes.$inferSelect)[] = [];
     if (votesData.length > 0) {
         const votesWithReviewId = votesData.map((v) => ({
             ...v,
             reviewId,
         }));
-        createdVotes = await db
-            .insert(reviewVotes)
-            .values(votesWithReviewId)
-            .returning();
+        await db.insert(reviewVotes).values(votesWithReviewId);
     }
 
     // Fetch complete review with votes

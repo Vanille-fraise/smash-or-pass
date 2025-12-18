@@ -19,12 +19,13 @@ export default function TopNav() {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
 
-  const { user, username, photoURL, logout, loading, isNewUser, isGuest, signInWithGoogle, linkWithGoogle } = useAuth();
+  const { user, username, photoURL, logout, loading, isNewUser, isGuest } = useAuth();
   const { dictionary, lang } = useLanguage();
 
   // Auto-open auth modal when not logged in
   useEffect(() => {
     if (!loading && !user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAuthModalOpen(true);
     }
   }, [loading, user]);
@@ -51,24 +52,6 @@ export default function TopNav() {
     if (profileOpen) document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, [profileOpen]);
-
-  const handleLinkWithGoogle = async () => {
-    try {
-      await linkWithGoogle();
-      setProfileOpen(false);
-    } catch (err) {
-      console.error("Failed to link with Google:", err);
-    }
-  };
-
-  const handleSignInWithGoogle = async () => {
-    try {
-      await signInWithGoogle();
-      setProfileOpen(false);
-    } catch (err) {
-      console.error("Failed to sign in with Google:", err);
-    }
-  };
 
   // Display name: "Guest" for guests, username for regular users
   const displayName = isGuest ? dictionary.auth.guest_display_name || "Guest" : (username || dictionary.home.anonymous);

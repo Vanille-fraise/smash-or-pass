@@ -18,7 +18,7 @@ async function fixDatabase() {
     // First, we need to add the column as nullable
     try {
         await sql`ALTER TABLE cards ADD COLUMN IF NOT EXISTS creator_id TEXT REFERENCES users(id)`;
-    } catch (e) {
+    } catch {
         console.log('Column might already exist, continuing...');
     }
 
@@ -43,7 +43,7 @@ async function fixDatabase() {
     console.log('Adding inappropriateCardPublishAttempts to users...');
     try {
         await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS inappropriate_card_publish_attempts INTEGER NOT NULL DEFAULT 0`;
-    } catch (e) {
+    } catch {
         console.log('Column might already exist, continuing...');
     }
 
