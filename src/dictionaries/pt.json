@@ -58,7 +58,10 @@
         "show_stats": "Ver estatísticas",
         "computing": "Calculando...",
         "unpopular_opinions": "Opiniões Impopulares",
-        "show_all": "Mostrar tudo"
+        "show_all": "Mostrar tudo",
+        "loading": "Carregando",
+        "list_not_found": "Lista não encontrada",
+        "could_not_load": "Não foi possível carregar esta lista."
     },
     "editor": {
         "my_lists": "Minhas Listas",

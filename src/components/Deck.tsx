@@ -15,7 +15,7 @@ interface DeckProps {
 }
 
 export default function Deck({ initialListId }: DeckProps) {
-  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listVersion, liked, disliked } = useDeck();
+  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listVersion, liked, disliked, isLoading } = useDeck();
   const { dictionary, lang } = useLanguage();
   const { user, loading: authLoading, language: preferredLang } = useAuth();
   const router = useRouter();
@@ -161,11 +161,18 @@ export default function Deck({ initialListId }: DeckProps) {
             <div className={styles.activeCardContainer}>
               {topCard ? (
                 <SwipeCard key={topCard.id} ref={cardRef} id={topCard.id} name={topCard.name} imageSrc={topCard.imageSrc} onSwipe={onSwipe} priority={true} />
+              ) : authLoading || isLoading ? (
+                <div className={styles.emptyState}>
+                  <div className={styles.emptyStateContent}>
+                    <div className="animate-spin text-4xl">💿</div>
+                    <div className={styles.emptyStateTitle}>{dictionary.deck.loading || "Loading"}</div>
+                  </div>
+                </div>
               ) : (
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateContent}>
-                    <div className={styles.emptyStateTitle}>List not found</div>
-                    <div className={styles.emptyStateSubtitle}>{initialListId ? "We couldn't load this list." : dictionary.deck.no_cards}</div>
+                    <div className={styles.emptyStateTitle}>{dictionary.deck.list_not_found || "List not found"}</div>
+                    <div className={styles.emptyStateSubtitle}>{initialListId ? (dictionary.deck.could_not_load || "We couldn't load this list.") : dictionary.deck.no_cards}</div>
                     <div className="mt-4">
                       <Link
                         href={`/${navLang}/home`}

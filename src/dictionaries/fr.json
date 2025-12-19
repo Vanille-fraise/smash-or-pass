@@ -58,7 +58,10 @@
         "show_stats": "Voir les stats",
         "computing": "Calcul en cours...",
         "unpopular_opinions": "Opinions Impopulaires",
-        "show_all": "Tout afficher"
+        "show_all": "Tout afficher",
+        "loading": "Chargement",
+        "list_not_found": "Liste introuvable",
+        "could_not_load": "Impossible de charger cette liste."
     },
     "editor": {
         "my_lists": "Mes Listes",

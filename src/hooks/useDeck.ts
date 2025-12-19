@@ -11,6 +11,7 @@ export function useDeck() {
   const [disliked, setDisliked] = useState<CardItem[]>([]);
   const [activeList, setActiveList] = useState<string | null>(null);
   const [listVersion, setListVersion] = useState<number>(1);
+  const [isLoading, setIsLoading] = useState(false);
 
   // No global persistence: each load should come from a selected list
 
@@ -62,6 +63,7 @@ export function useDeck() {
       resetWith([]);
       return;
     }
+    setIsLoading(true);
     try {
       const res = await optionalAuthFetch(`/api/smash-lists/${listId}?play=true`, { cache: "no-store" });
       if (!res.ok) {
@@ -94,10 +96,12 @@ export function useDeck() {
       setActiveList(null);
       setListVersion(1);
       resetWith([]);
+    } finally {
+      setIsLoading(false);
     }
   }, [resetWith]);
 
-  return { deck, topCard, nextCard, preloadCards, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listVersion, loadFromList };
+  return { deck, topCard, nextCard, preloadCards, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listVersion, loadFromList, isLoading };
 }
 
 

@@ -58,7 +58,10 @@
         "show_stats": "Show Stats",
         "computing": "Computing...",
         "unpopular_opinions": "Unpopular opinions",
-        "show_all": "Show All"
+        "show_all": "Show All",
+        "loading": "Loading",
+        "list_not_found": "List not found",
+        "could_not_load": "We couldn't load this list."
     },
     "editor": {
         "my_lists": "My Lists",
