@@ -136,7 +136,7 @@ export default function Deck({ initialListId }: DeckProps) {
           <div className={styles.cardStack}>
             {/* Preload next 3 cards (hidden, just for image loading) */}
             {preloadCards.slice(1).map((card, index) => (
-              <div key={card.id} className={styles.preloadCard} style={{ zIndex: -10 - index }}>
+              <div key={card.id} className={styles.preloadCard} style={{ zIndex: 18 - index }}>
                 <SwipeCard
                   id={card.id}
                   name={card.name}

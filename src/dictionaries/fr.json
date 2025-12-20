@@ -119,9 +119,9 @@
         "rule_no_ads": "Pas de publicités ou d'affichages commerciaux",
         "rule_no_drugs_weapons": "Pas d'images de drogues ou d'armes",
         "rule_no_copyrighted": "Pas de contenu protégé avec filigranes",
-        "review_in_progress": "La liste est en cours de vérification",
+        "review_in_progress": "Liste en cours de vérification",
         "review_passed": "Liste vérifiée",
-        "verify_changes": "Vérifier les modifications",
+        "verify_changes": "Publier les changements",
         "api_error": "Échec de la vérification. Veuillez réessayer.",
         "cards_removed": "Certains éléments ont été supprimés pour violation de la politique",
         "visibility_change_warning": "Avant de rendre cette liste publique, tout le contenu sera vérifié selon notre politique :"
