@@ -3,7 +3,7 @@
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 0;
+    z-index: 5;
     /* Background layer */
     overflow: hidden;
 }
