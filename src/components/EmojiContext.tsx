@@ -39,10 +39,15 @@ const OTHER_EMOJIS = [
 
 const ALL_EMOJIS = [...POSITIVE_EMOJIS, ...NEGATIVE_EMOJIS, ...OTHER_EMOJIS];
 
+import { useAuth } from "../context/AuthContext";
+
 export function EmojiProvider({ children }: { children: React.ReactNode }) {
     const [particles, setParticles] = useState<Particle[]>([]);
+    const { emojisEnabled } = useAuth(); // Assuming EmojiProvider is inside AuthProvider
 
     const triggerEmojis = useCallback((type?: 'like' | 'dislike') => {
+        if (!emojisEnabled) return;
+
         const count = Math.floor(Math.random() * 5) + 3;
         const centerX = window.innerWidth / 2;
         const centerY = window.innerHeight / 2;
@@ -87,7 +92,7 @@ export function EmojiProvider({ children }: { children: React.ReactNode }) {
         });
 
         setParticles((prev) => [...prev, ...newParticles]);
-    }, []);
+    }, [emojisEnabled]);
 
     // Cleanup particles mechanism
     useEffect(() => {

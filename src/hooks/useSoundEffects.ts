@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import { useAuth } from "../context/AuthContext";
 
 let globalAudioContext: AudioContext | null = null;
 const audioBuffers: { [key: string]: AudioBuffer } = {};
@@ -76,18 +77,23 @@ export function useSoundEffects() {
         oscillator.stop(audioContext.currentTime + duration + 0.1);
     }, [getAudioContext]);
 
+    const { soundsEnabled } = useAuth();
+
     const playLikeSound = useCallback(() => {
+        if (!soundsEnabled) return;
         playBuffer("smash", 0.6); // Adjust volume as needed
-    }, [playBuffer]);
+    }, [playBuffer, soundsEnabled]);
 
     const playNopeSound = useCallback(() => {
+        if (!soundsEnabled) return;
         // Keeping synthetic sound for Nope as requested, or until further change
         playTone(400, 200, 0.15);
-    }, [playTone]);
+    }, [playTone, soundsEnabled]);
 
     const playStampSound = useCallback(() => {
+        if (!soundsEnabled) return;
         playBuffer("stamp", 0.8);
-    }, [playBuffer]);
+    }, [playBuffer, soundsEnabled]);
 
     return { playLikeSound, playNopeSound, playStampSound };
 }

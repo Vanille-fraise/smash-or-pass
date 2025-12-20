@@ -77,3 +77,15 @@
 .username {
     @apply text-sm font-medium;
 }
+
+.settingsContainer {
+    @apply flex gap-2;
+}
+
+.settingButton {
+    @apply flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-foreground transition hover:bg-white/30 dark:bg-white/10 dark:hover:bg-white/20;
+}
+
+.crossedOut {
+    @apply opacity-60;
+}

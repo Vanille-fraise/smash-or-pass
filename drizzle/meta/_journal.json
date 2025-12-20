@@ -8,6 +8,13 @@
       "when": 1766180935090,
       "tag": "0000_round_shaman",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1766224090673,
+      "tag": "0001_melodic_emma_frost",
+      "breakpoints": true
     }
   ]
 }

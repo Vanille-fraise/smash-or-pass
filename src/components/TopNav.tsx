@@ -19,7 +19,7 @@ export default function TopNav() {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
 
-  const { user, username, photoURL, logout, loading, isNewUser, isGuest, language: preferredLang } = useAuth();
+  const { user, username, photoURL, logout, loading, isNewUser, isGuest, language: preferredLang, soundsEnabled, emojisEnabled, toggleSound, toggleEmoji } = useAuth();
   const { dictionary, lang } = useLanguage();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
@@ -142,7 +142,37 @@ export default function TopNav() {
           ref={panelRef}
           className={`${styles.panel} ${open ? styles.panelOpen : styles.panelClosed}`}
         >
-          <div className={styles.menuLabel}>{dictionary.nav.menu}</div>
+          <div className="flex items-center justify-between mb-2">
+            <div className={styles.menuLabel} style={{ marginBottom: 0 }}>{dictionary.nav.menu}</div>
+
+            <div className={styles.settingsContainer}>
+              <button
+                onClick={() => toggleSound()}
+                className={`${styles.settingButton} ${!soundsEnabled ? styles.crossedOut : ''}`}
+                title={soundsEnabled ? "Mute sounds" : "Enable sounds"}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  {!soundsEnabled && <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" strokeWidth="2" />}
+                </svg>
+              </button>
+              <button
+                onClick={() => toggleEmoji()}
+                className={`${styles.settingButton} ${!emojisEnabled ? styles.crossedOut : ''}`}
+                title={emojisEnabled ? "Disable emojis" : "Enable emojis"}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M9 15c1.5 1 4.5 1 6 0"></path>
+                  <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                  <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                  {!emojisEnabled && <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" strokeWidth="2" />}
+                </svg>
+              </button>
+            </div>
+          </div>
+
           <nav className={styles.nav}>
             <Link href={`/${navLang}/home`} className={styles.link} onClick={() => setOpen(false)}>
               {dictionary.nav.home}

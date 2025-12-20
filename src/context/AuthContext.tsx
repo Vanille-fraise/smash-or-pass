@@ -28,6 +28,10 @@ type AuthContextType = {
     language: string | null;
     isNewUser: boolean;
     isGuest: boolean;
+    soundsEnabled: boolean;
+    emojisEnabled: boolean;
+    toggleSound: () => Promise<void>;
+    toggleEmoji: () => Promise<void>;
     signInWithGoogle: () => Promise<void>;
     signInAsGuest: () => Promise<void>;
     linkWithGoogle: () => Promise<void>;
@@ -50,6 +54,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [username, setUsernameState] = useState<string | null>(null);
     const [photoURL, setPhotoURLState] = useState<string | null>(null);
     const [language, setLanguageState] = useState<string | null>(null);
+    const [soundsEnabled, setSoundsEnabled] = useState(true);
+    const [emojisEnabled, setEmojisEnabled] = useState(true);
     const [loading, setLoading] = useState(true);
     const [isNewUser, setIsNewUser] = useState(false);
     const [isGuest, setIsGuest] = useState(false);
@@ -70,6 +76,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                         setUsernameState(data.username);
                         setPhotoURLState(data.imageURL);
                         setLanguageState(data.language);
+                        setSoundsEnabled(data.soundsEnabled ?? true);
+                        setEmojisEnabled(data.emojisEnabled ?? true);
 
                         // If user is not anonymous in Firebase, they are NOT a guest.
                         // We prioritize Firebase auth state over DB state here to fix "stuck as guest" issues.
@@ -103,6 +111,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                                 setUsernameState(data.username);
                                 setPhotoURLState(data.imageURL);
                                 setLanguageState(data.language);
+                                setSoundsEnabled(true);
+                                setEmojisEnabled(true);
                                 setIsGuest(true);
                                 setIsNewUser(false);
                             }
@@ -110,6 +120,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                             setUsernameState(null);
                             setPhotoURLState(null);
                             setLanguageState(null);
+                            setSoundsEnabled(true);
+                            setEmojisEnabled(true);
                             setIsNewUser(true);
                             setIsGuest(false);
                         }
@@ -121,6 +133,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 setUsernameState(null);
                 setPhotoURLState(null);
                 setLanguageState(null);
+                setSoundsEnabled(true);
+                setEmojisEnabled(true);
                 setIsNewUser(false);
                 setIsGuest(false);
             }
@@ -203,6 +217,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await signOut(auth);
     };
 
+    const toggleSound = async () => {
+        const newValue = !soundsEnabled;
+        setSoundsEnabled(newValue);
+        if (user) {
+            await authFetch("/api/users", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ soundsEnabled: newValue }),
+            }).catch(console.error);
+        }
+    };
+
+    const toggleEmoji = async () => {
+        const newValue = !emojisEnabled;
+        setEmojisEnabled(newValue);
+        if (user) {
+            await authFetch("/api/users", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ emojisEnabled: newValue }),
+            }).catch(console.error);
+        }
+    };
+
     const completeProfile = async (newUsername: string, newPhotoURL: string | null, newLanguage: string) => {
         if (!user) return;
 
@@ -265,6 +303,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 language,
                 isNewUser,
                 isGuest,
+                soundsEnabled,
+                emojisEnabled,
+                toggleSound,
+                toggleEmoji,
                 signInWithGoogle,
                 signInAsGuest,
                 linkWithGoogle,
