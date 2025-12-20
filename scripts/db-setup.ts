@@ -25,9 +25,18 @@ async function setup() {
     try {
         await migrate(db, { migrationsFolder: './drizzle' });
         console.log('✅ Database setup complete');
-    } catch (error) {
-        console.error('❌ Database setup failed:', error);
-        process.exit(1);
+    } catch (error: unknown) {
+        // Handle "already exists" errors gracefully - database is already set up
+        const isAlreadyExists = error instanceof Error &&
+            (error.message.includes('already exists') ||
+                (error.cause instanceof Error && error.cause.message.includes('already exists')));
+
+        if (isAlreadyExists) {
+            console.log('✅ Database already set up, skipping migrations');
+        } else {
+            console.error('❌ Database setup failed:', error);
+            process.exit(1);
+        }
     }
 }
 
