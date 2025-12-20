@@ -16,6 +16,7 @@ import {
     EmailAuthProvider,
     OAuthProvider,
     AuthError,
+    getAdditionalUserInfo,
 } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { authFetch } from "../lib/authFetch";
@@ -41,6 +42,7 @@ type AuthContextType = {
     signupWithEmail: (email: string, pass: string) => Promise<void>;
     completeProfile: (username: string, photoURL: string | null, language: string) => Promise<void>;
     updateProfile: (username: string, photoURL: string | null, language: string) => Promise<void>;
+    detectedGoogleLang: string | null;
 };
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
@@ -59,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [loading, setLoading] = useState(true);
     const [isNewUser, setIsNewUser] = useState(false);
     const [isGuest, setIsGuest] = useState(false);
+    const [detectedGoogleLang, setDetectedGoogleLang] = useState<string | null>(null);
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (u) => {
@@ -145,7 +148,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const signInWithGoogle = async () => {
         const provider = new GoogleAuthProvider();
-        await signInWithPopup(auth, provider);
+        const result = await signInWithPopup(auth, provider);
+        const additionalUserInfo = getAdditionalUserInfo(result);
+        if (additionalUserInfo?.profile?.locale) {
+            setDetectedGoogleLang(additionalUserInfo.profile.locale as string);
+        }
     };
 
     const signInAsGuest = async () => {
@@ -316,6 +323,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 signupWithEmail,
                 completeProfile,
                 updateProfile,
+                detectedGoogleLang,
             }}
         >
             {children}

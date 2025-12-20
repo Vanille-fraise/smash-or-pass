@@ -13,9 +13,10 @@ type CompleteProfileModalProps = {
 };
 
 import { useLanguage } from "../context/LanguageContext";
+import { i18n } from "../i18n-config";
 
 export default function CompleteProfileModal({ isOpen }: CompleteProfileModalProps) {
-    const { user, completeProfile } = useAuth();
+    const { user, completeProfile, detectedGoogleLang } = useAuth();
     const { lang } = useLanguage();
     const [username, setUsername] = useState("");
     const [image, setImage] = useState<string | null>(null);
@@ -37,7 +38,19 @@ export default function CompleteProfileModal({ isOpen }: CompleteProfileModalPro
                 throw new Error(USERNAME_RULES_MESSAGE);
             }
 
-            await completeProfile(username, image, lang);
+            let finalLang = lang;
+            if (detectedGoogleLang) {
+                let googleLang = detectedGoogleLang;
+                if (googleLang === 'es') googleLang = 'sp';
+
+                if (i18n.locales.includes(googleLang as any)) {
+                    finalLang = googleLang;
+                } else {
+                    finalLang = 'en';
+                }
+            }
+
+            await completeProfile(username, image, finalLang);
         } catch (err: unknown) {
             console.error(err);
             if (err instanceof Error) {
