@@ -14,7 +14,10 @@ export default function NotFound() {
         hasRedirected.current = true;
 
         // Show toast and redirect
-        setShowToast(true);
+        // Small delay to avoid setState during render
+        setTimeout(() => {
+            setShowToast(true);
+        }, 0);
 
         // Small delay to show toast before redirect
         setTimeout(() => {

@@ -3,7 +3,6 @@
 .container {
     @apply flex w-full max-w-3xl flex-col items-center gap-6;
     position: relative;
-    z-index: 10;
 }
 
 .cardArea {

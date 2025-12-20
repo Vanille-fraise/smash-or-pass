@@ -133,7 +133,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
       };
-    }, [disabled, id, isDragging, isAnimatingOut, onSwipe, resetDrag, triggerEmojis, playLikeSound, playNopeSound, playStampSound]);
+    }, [disabled, id, isDragging, isAnimatingOut, onSwipe, resetDrag, triggerEmojis, playLikeSound, playNopeSound, playStampSound, onDrag]);
 
     React.useImperativeHandle(ref, () => ({
       triggerSwipe: (direction: SwipeDirection) => {
