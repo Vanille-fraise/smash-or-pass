@@ -121,7 +121,7 @@
         "rule_no_copyrighted": "No copyrighted content with watermarks",
         "review_in_progress": "List is being reviewed",
         "review_passed": "List verified",
-        "verify_changes": "Verify changes",
+        "verify_changes": "Publish changes",
         "api_error": "Verification failed. Please try again.",
         "cards_removed": "Some items were removed for policy violations",
         "visibility_change_warning": "Before making this list public, all content will be reviewed against our policy:"

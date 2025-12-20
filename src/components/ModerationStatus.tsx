@@ -14,12 +14,12 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
         return (
             <button
                 onClick={onVerify}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 text-sm font-medium hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors cursor-pointer"
+                className="group flex items-center gap-2 text-amber-700 dark:text-amber-300 text-sm font-medium cursor-pointer"
             >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
-                {dictionary?.moderation?.verify_changes || 'Verify changes'}
+                <span className="group-hover:underline">{dictionary?.moderation?.verify_changes || 'Verify changes'}</span>
             </button>
         );
     }
@@ -29,8 +29,6 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
 
     const statusConfig = {
         under_verification: {
-            bgColor: 'bg-blue-50 dark:bg-blue-950/30',
-            borderColor: 'border-blue-200 dark:border-blue-800',
             textColor: 'text-blue-700 dark:text-blue-300',
             icon: (
                 <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -39,10 +37,9 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
                 </svg>
             ),
             text: dictionary?.moderation?.review_in_progress || 'List is being reviewed',
+            className: '',
         },
         verified: {
-            bgColor: 'bg-green-50 dark:bg-green-950/30',
-            borderColor: 'border-green-200 dark:border-green-800',
             textColor: 'text-green-700 dark:text-green-300',
             icon: (
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -50,6 +47,7 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
                 </svg>
             ),
             text: dictionary?.moderation?.review_passed || 'List verified',
+            className: 'opacity-0 transition-opacity group-hover/header:opacity-100',
         },
     };
 
@@ -57,7 +55,7 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
     if (!config) return null;
 
     return (
-        <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${config.bgColor} ${config.borderColor}`}>
+        <div className={`flex items-center gap-2 ${config.className || ''}`}>
             <span className={config.textColor}>{config.icon}</span>
             <span className={`text-sm font-medium ${config.textColor}`}>{config.text}</span>
         </div>
