@@ -9,13 +9,14 @@ import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
+import DynamicBackground from "./DynamicBackground";
 
 interface DeckProps {
   initialListId?: string;
 }
 
 export default function Deck({ initialListId }: DeckProps) {
-  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listVersion, liked, disliked, isLoading } = useDeck();
+  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listVersion, liked, disliked, isLoading } = useDeck();
   const { dictionary, lang } = useLanguage();
   const { user, loading: authLoading, language: preferredLang } = useAuth();
   const router = useRouter();
@@ -26,6 +27,8 @@ export default function Deck({ initialListId }: DeckProps) {
   const [isSaving, setIsSaving] = React.useState(false);
   const [showAuthModal, setShowAuthModal] = React.useState(false);
   const hasSavedReview = useRef(false);
+
+  const [dragVelocity, setDragVelocity] = React.useState(0);
 
   // Load initial list if provided - wait for auth to be ready first
   useEffect(() => {
@@ -160,7 +163,16 @@ export default function Deck({ initialListId }: DeckProps) {
 
             <div className={styles.activeCardContainer}>
               {topCard ? (
-                <SwipeCard key={topCard.id} ref={cardRef} id={topCard.id} name={topCard.name} imageSrc={topCard.imageSrc} onSwipe={onSwipe} priority={true} />
+                <SwipeCard
+                  key={topCard.id}
+                  ref={cardRef}
+                  id={topCard.id}
+                  name={topCard.name}
+                  imageSrc={topCard.imageSrc}
+                  onSwipe={onSwipe}
+                  priority={true}
+                  onDrag={setDragVelocity}
+                />
               ) : authLoading || isLoading ? (
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateContent}>
@@ -213,6 +225,9 @@ export default function Deck({ initialListId }: DeckProps) {
       <div className={styles.stats}>
         {dictionary.deck.smash}: {stats.liked} · {dictionary.deck.pass}: {stats.disliked}
       </div>
+
+      {/* Dynamic Background */}
+      <DynamicBackground colors={listColors} velocity={dragVelocity} />
     </div>
   );
 }

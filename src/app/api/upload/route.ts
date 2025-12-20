@@ -9,20 +9,9 @@ export async function POST(request: Request): Promise<NextResponse> {
             body,
             request,
             onBeforeGenerateToken: async (/* pathname */ /* clientPayload */) => {
-                // Generate a client token for the browser to upload the file
-                // ⚠️ Authenticate and authorize users here, not in the browser
-
-                // Example: only allow image uploads
-                // if (!pathname.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)) {
-                //   throw new Error('Invalid file type');
-                // }
-
                 return {
                     allowedContentTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'],
-                    tokenPayload: JSON.stringify({
-                        // optional, sent to your server on upload completion
-                        // user_id: user.id,
-                    }),
+                    tokenPayload: JSON.stringify({}),
                 };
             },
             onUploadCompleted: async ({ blob /* tokenPayload */ }) => {

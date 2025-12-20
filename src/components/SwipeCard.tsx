@@ -23,7 +23,9 @@ export type SwipeCardProps = {
   imageSrc?: string;
   onSwipe: (direction: SwipeDirection, id: string) => void;
   disabled?: boolean;
+
   priority?: boolean;
+  onDrag?: (intensity: number) => void;
 };
 
 export type SwipeCardHandle = {
@@ -31,7 +33,7 @@ export type SwipeCardHandle = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
@@ -63,8 +65,19 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
       const onPointerMove = (e: PointerEvent) => {
         if (!isDragging) return;
-        setDragDx(e.clientX - startXRef.current);
-        setDragDy(e.clientY - startYRef.current);
+        const dx = e.clientX - startXRef.current;
+        const dy = e.clientY - startYRef.current;
+        setDragDx(dx);
+        setDragDy(dy);
+
+        // Notify parent of drag intensity (simple distance metric normalized roughly)
+        // Assume 200px is "fast/max" intensity for background purposes
+        if (onDrag) {
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          // Normalize 0-1, clamped
+          const intensity = Math.min(distance / 300, 1);
+          onDrag(intensity);
+        }
       };
 
       const onPointerUp = (e: PointerEvent) => {
@@ -83,22 +96,32 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               playLikeSound();
               triggerEmojis("like");
 
-              // Proceed to swipe out
+              // Proceed to swipe out - signal high velocity
               setIsStamping(false);
               setIsAnimatingOut(direction);
-              window.setTimeout(() => onSwipe(direction, id), ANIMATION_DURATION_MS);
+              if (onDrag) onDrag(1); // Max velocity for fly-off
+              window.setTimeout(() => {
+                if (onDrag) onDrag(0); // Reset after animation
+                onSwipe(direction, id);
+              }, ANIMATION_DURATION_MS);
             }, STAMP_DURATION_MS);
           } else {
-            // Normal dislike
+            // Normal dislike - signal high velocity
             setIsAnimatingOut(direction);
+            if (onDrag) onDrag(1); // Max velocity for fly-off
             playNopeSound();
             triggerEmojis("dislike");
-            window.setTimeout(() => onSwipe(direction, id), ANIMATION_DURATION_MS);
+            window.setTimeout(() => {
+              if (onDrag) onDrag(0); // Reset after animation
+              onSwipe(direction, id);
+            }, ANIMATION_DURATION_MS);
           }
         } else {
           resetDrag();
         }
+
         setIsDragging(false);
+        if (onDrag) onDrag(0); // Reset background speed
       };
 
       el.addEventListener("pointerdown", onPointerDown);
@@ -129,17 +152,25 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             playLikeSound();
             triggerEmojis("like");
 
-            // Proceed to swipe out
+            // Proceed to swipe out - signal high velocity for background
             setIsStamping(false);
             setIsAnimatingOut(direction);
-            window.setTimeout(() => onSwipe(direction, id), ANIMATION_DURATION_MS);
+            if (onDrag) onDrag(1); // Max velocity for fly-off
+            window.setTimeout(() => {
+              if (onDrag) onDrag(0); // Reset after animation
+              onSwipe(direction, id);
+            }, ANIMATION_DURATION_MS);
           }, STAMP_DURATION_MS);
         } else {
-          // Normal dislike
+          // Normal dislike - signal high velocity for fly-off
           setIsAnimatingOut(direction);
+          if (onDrag) onDrag(1); // Max velocity for fly-off
           playNopeSound();
           triggerEmojis("dislike");
-          window.setTimeout(() => onSwipe(direction, id), ANIMATION_DURATION_MS);
+          window.setTimeout(() => {
+            if (onDrag) onDrag(0); // Reset after animation
+            onSwipe(direction, id);
+          }, ANIMATION_DURATION_MS);
         }
       }
     }));

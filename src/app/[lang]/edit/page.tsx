@@ -611,20 +611,56 @@ export default function EditSmashListsPage() {
   const [showThumbnailModal, setShowThumbnailModal] = useState(false);
   const [thumbnailToEdit, setThumbnailToEdit] = useState<string | undefined>(undefined);
 
+  // Import color extraction
+  // Note: we need to handle this import actually being at top of file, but replacing block here for context
+  // See top of file modify below.
+
   const handleOpenThumbnailModal = useCallback(() => {
     if (!selectedList) return;
     setThumbnailToEdit(selectedList.thumbnail);
     setShowThumbnailModal(true);
   }, [selectedList]);
 
+  // Lazy load color extraction to avoid heavy initial bundle if possible? 
+  // Probably fine to just import.
+
   const handleSaveThumbnail = useCallback(async (newThumbnail: string | undefined) => {
     if (!selectedId) return;
     try {
-      // Send null if undefined to ensure backend clears the field
+      let finalThumbnailUrl: string | null = null;
+      let colors: string[] | undefined = undefined;
+
+      if (newThumbnail) {
+        // Check if it's a data URL (new upload) or an existing Blob URL
+        if (newThumbnail.startsWith('data:')) {
+          // Convert data URL to Blob and upload
+          const res = await fetch(newThumbnail);
+          const blob = await res.blob();
+          const thumbnailId = crypto.randomUUID();
+
+          const { url } = await processAndUploadImage(blob, {
+            variant: 'portrait',
+            filename: `thumbnail-${thumbnailId}.webp`
+          });
+          finalThumbnailUrl = url;
+        } else {
+          // Already a Blob URL, keep it
+          finalThumbnailUrl = newThumbnail;
+        }
+
+        // Extract colors from the final URL
+        try {
+          const { extractColors } = await import("../../../lib/colorUtils");
+          colors = await extractColors(finalThumbnailUrl);
+        } catch (e) {
+          console.error("Failed to extract colors", e);
+        }
+      }
+
       // @ts-expect-error - forcing null for deletion
-      await updateList(selectedId, { thumbnail: newThumbnail ?? null });
+      await updateList(selectedId, { thumbnail: finalThumbnailUrl, colors: colors ?? (newThumbnail === undefined ? null : undefined) });
       showNotification("Thumbnail updated");
-      loadLists(); // Refresh sidebar thumbnails
+      loadLists();
     } catch (error) {
       console.error("Failed to update thumbnail:", error);
       alert("Failed to update thumbnail.");

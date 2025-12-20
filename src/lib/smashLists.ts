@@ -19,6 +19,7 @@ export type SmashList = {
   privacy: "public" | "private" | "unlisted";
   verified: "not_checked" | "under_verification" | "verified";
   thumbnail?: string;
+  colors?: string[]; // Parsed from JSON
   creatorId: string;
   createdAt: string;
   updatedAt: string;
@@ -70,6 +71,7 @@ function mapDbListToSmashList(dbList: DbList): SmashList {
     privacy: dbList.privacy as SmashList['privacy'],
     verified: (dbList.verified || 'not_checked') as SmashList['verified'],
     thumbnail: dbList.thumbnail || undefined,
+    colors: dbList.colors ? JSON.parse(dbList.colors) : undefined,
     creatorId: dbList.creatorId,
     createdAt: dbList.createdAt.toISOString(),
     updatedAt: dbList.updatedAt.toISOString(),
@@ -276,7 +278,7 @@ export async function createList(name: string, creatorId: string, privacy: Smash
   };
 }
 
-export async function updateListMetadata(id: string, updates: Partial<Pick<SmashList, 'name' | 'privacy' | 'thumbnail' | 'cards'>>): Promise<SmashList | null> {
+export async function updateListMetadata(id: string, updates: Partial<Pick<SmashList, 'name' | 'privacy' | 'thumbnail' | 'cards' | 'colors'>>): Promise<SmashList | null> {
   // Note: 'cards' array update is tricky. The lib interface expects passing the array of IDs.
   // The DB repo expects card entities.
   // If 'cards' is passed, it usually means reordering or adding/removing?
@@ -294,6 +296,7 @@ export async function updateListMetadata(id: string, updates: Partial<Pick<Smash
   if (updates.name !== undefined) fieldsToUpdate.name = updates.name;
   if (updates.privacy !== undefined) fieldsToUpdate.privacy = updates.privacy;
   if (updates.thumbnail !== undefined) fieldsToUpdate.thumbnail = updates.thumbnail;
+  if (updates.colors !== undefined) fieldsToUpdate.colors = JSON.stringify(updates.colors);
 
   // If cards are updated -> we can't easily update the "list of cards" by ID array in a relational DB 
   // without an ordering column or join table.

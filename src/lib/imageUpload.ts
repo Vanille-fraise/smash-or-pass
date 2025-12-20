@@ -64,13 +64,12 @@ export async function processAndUploadImage(
         preserveFormat: analysis.isAnimated
     });
 
-    // Determine final filename
-    let finalName = processedFile.name;
-    if (filename) {
-        const ext = processedFile.name.split('.').pop();
-        const baseName = filename.replace(/\.[^/.]+$/, "");
-        finalName = `${baseName}.${ext}`;
-    }
+    // Determine final filename - ALWAYS use a unique UUID to prevent collisions
+    const uniqueId = crypto.randomUUID();
+    const ext = processedFile.name.split('.').pop() || 'webp';
+    // If a filename base was provided, use it as a prefix; otherwise use 'image'
+    const prefix = filename ? filename.replace(/\\.[^/.]+$/, "") : 'image';
+    const finalName = `${prefix}-${uniqueId}.${ext}`;
 
     if (onProgress) onProgress("Uploading...");
 
