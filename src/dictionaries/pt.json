@@ -104,7 +104,8 @@
         "visibility_updated": "Visibilidade atualizada",
         "visibility_update_failed": "Falha ao atualizar a visibilidade",
         "empty_list_must_be_private": "Listas vazias devem permanecer privadas. Adicione cartões primeiro.",
-        "empty_list_now_private": "A lista está vazia e foi alterada para privada"
+        "empty_list_now_private": "A lista está vazia e foi alterada para privada",
+        "update_card": "Atualizar"
     },
     "sidebar": {
         "copy_link": "Copiar link",

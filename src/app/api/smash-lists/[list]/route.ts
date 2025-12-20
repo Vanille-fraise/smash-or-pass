@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getListWithCards, getListWithVerifiedCards, getList, updateListMetadata, deleteList, createCards, deleteCard } from "@/lib/smashLists";
+import { getListWithCards, getListWithVerifiedCards, getList, updateListMetadata, deleteList, createCards, deleteCard, updateCard, getCard } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 
 // NOTE: [list] param is the list ID.
@@ -76,6 +76,52 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json(updated);
   } catch (error) {
     console.error("Failed to update list:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: NextRequest, { params }: RouteParams) {
+  try {
+    // Verify authentication
+    const authResult = await verifyAuth(request);
+    if (!authResult.authenticated) {
+      return unauthorizedResponse(authResult.error);
+    }
+
+    const { list: listId } = await params;
+
+    // Verify ownership of the list
+    const existingList = await getList(listId);
+    if (!existingList) {
+      return NextResponse.json({ error: "List not found" }, { status: 404 });
+    }
+    if (existingList.creatorId !== authResult.userId) {
+      return NextResponse.json({ error: "You don't own this list" }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const { cardId, name, description, imageURL } = body;
+
+    if (!cardId) {
+      return NextResponse.json({ error: "cardId is required" }, { status: 400 });
+    }
+
+    // Verify the card belongs to this list
+    const existingCard = await getCard(cardId);
+    if (!existingCard || existingCard.listId !== listId) {
+      return NextResponse.json({ error: "Card not found in this list" }, { status: 404 });
+    }
+
+    // Build updates object
+    const updates: { name?: string; description?: string; imageURL?: string } = {};
+    if (name !== undefined) updates.name = name;
+    if (description !== undefined) updates.description = description;
+    if (imageURL !== undefined) updates.imageURL = imageURL;
+
+    const updatedCard = await updateCard(cardId, updates);
+    return NextResponse.json(updatedCard);
+  } catch (error) {
+    console.error("Failed to update card:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

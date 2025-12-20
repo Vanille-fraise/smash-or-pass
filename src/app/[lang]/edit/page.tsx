@@ -103,7 +103,16 @@ function useListsApi() {
     return await res.json();
   }, []);
 
-  return { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList };
+  const updateItem = useCallback(async (listId: string, cardId: string, updates: { name?: string; description?: string; imageURL?: string }) => {
+    const res = await authFetch(`/api/smash-lists/${listId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cardId, ...updates }),
+    });
+    return await res.json();
+  }, []);
+
+  return { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList, updateItem };
 }
 
 function titleCaseFromFilename(filename: string): string {
@@ -143,7 +152,7 @@ export default function EditSmashListsPage() {
   const { dictionary, lang } = useLanguage();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
-  const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList } = useListsApi();
+  const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList, updateItem } = useListsApi();
   const [lists, setLists] = useState<ListSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedList = lists.find(l => l.id === selectedId);
@@ -169,6 +178,10 @@ export default function EditSmashListsPage() {
   const [conflicts, setConflicts] = useState<number>(0);
   const [showConflictChoice, setShowConflictChoice] = useState(false);
   const [isBatchProcessing, setIsBatchProcessing] = useState(false);
+
+  // Editing state
+  const [editingCard, setEditingCard] = useState<Item | null>(null);
+  const [originalValues, setOriginalValues] = useState<{ name: string; description: string; imageURL: string } | null>(null);
 
   const loadLists = useCallback(async () => {
     setLists(await listLists());
@@ -240,6 +253,46 @@ export default function EditSmashListsPage() {
     setNewImage(dataUrl);
   });
 
+  // Computed value for change tracking in edit mode
+  const hasChanges = useMemo(() => {
+    if (!editingCard || !originalValues) return false;
+    return (
+      newName.trim() !== originalValues.name ||
+      (newDesc || '') !== originalValues.description ||
+      (newImage || '') !== originalValues.imageURL
+    );
+  }, [editingCard, originalValues, newName, newDesc, newImage]);
+
+  // Handler for closing the form (resets edit state)
+  const handleCloseForm = useCallback(() => {
+    setShowAddForm(false);
+    setEditingCard(null);
+    setOriginalValues(null);
+    setNewImage(undefined);
+    setNewName("");
+    setNewDesc("");
+  }, []);
+
+  // Handler for clicking on a card to open edit mode (or close if same card)
+  const handleCardClick = useCallback((card: Item) => {
+    // If clicking the same card that's being edited, close the panel
+    if (editingCard && editingCard.id === card.id) {
+      handleCloseForm();
+      return;
+    }
+
+    setEditingCard(card);
+    setOriginalValues({
+      name: card.name,
+      description: card.description || '',
+      imageURL: card.imageURL || '',
+    });
+    setNewName(card.name);
+    setNewDesc(card.description || '');
+    setNewImage(card.imageURL);
+    setShowAddForm(true);
+  }, [editingCard, handleCloseForm]);
+
   /* New unified add function */
   const processAndAddCard = useCallback(async (name: string, description: string | undefined, imageSource: File | string, id?: string) => {
     if (!selectedId) return;
@@ -286,6 +339,61 @@ export default function EditSmashListsPage() {
     if (!name) return;
     if (!newImage) return;
 
+    // Editing mode
+    if (editingCard && originalValues) {
+      // Check if there are actual changes
+      const hasChanges =
+        name !== originalValues.name ||
+        (newDesc || '') !== originalValues.description ||
+        newImage !== originalValues.imageURL;
+
+      if (!hasChanges) return;
+
+      try {
+        let finalUrl = newImage;
+
+        // If image changed and is a new data URL, upload it
+        if (newImage !== originalValues.imageURL && newImage.startsWith('data:')) {
+          const res = await fetch(newImage);
+          const blob = await res.blob();
+          const ext = blob.type.split('/')[1] || 'png';
+          const filename = `clipboard-${crypto.randomUUID()}.${ext}`;
+          const file = new File([blob], filename, { type: blob.type });
+
+          const { url } = await processAndUploadImage(file, {
+            variant: 'portrait',
+            filename: `${editingCard.id}.webp`
+          });
+          finalUrl = url;
+        } else if (newImage !== originalValues.imageURL && !newImage.startsWith('data:') && !newImage.includes('public.blob.vercel-storage.com')) {
+          // It's a File object from ImageUpload, process and upload
+          // This case is handled by ImageUpload returning a data URL, so covered above
+        }
+
+        await updateItem(selectedId, editingCard.id, {
+          name,
+          description: newDesc || undefined,
+          imageURL: finalUrl !== originalValues.imageURL ? finalUrl : undefined,
+        });
+
+        // Reset editing state and form
+        setEditingCard(null);
+        setOriginalValues(null);
+        setNewImage(undefined);
+        setNewName("");
+        setNewDesc("");
+        setShowAddForm(false);
+        await refreshItems(selectedId);
+        await loadLists();
+        showNotification(dictionary.editor?.update_card || "Card updated");
+      } catch (error) {
+        console.error("Failed to update card:", error);
+        alert("Failed to update card. Please try again.");
+      }
+      return;
+    }
+
+    // Add mode
     if (existingNamesLower.has(name.toLowerCase())) {
       alert("Name must be unique in the list.");
       return;
@@ -294,17 +402,17 @@ export default function EditSmashListsPage() {
     try {
       await processAndAddCard(name, newDesc || undefined, newImage, newItemId);
       setNewImage(undefined);
-      setNewName(""); // Clear name too
-      setNewDesc(""); // Clear desc too
-      setNewItemId(crypto.randomUUID()); // Regen ID for next item
+      setNewName("");
+      setNewDesc("");
+      setNewItemId(crypto.randomUUID());
       await refreshItems(selectedId);
-      await loadLists(); // Refresh list to update verified status
+      await loadLists();
       showNotification("1 item added");
     } catch (error) {
       console.error("Failed to add item:", error);
       alert("Failed to add item. Please try again.");
     }
-  }, [existingNamesLower, newDesc, newImage, newName, newItemId, processAndAddCard, refreshItems, selectedId, showNotification, loadLists]);
+  }, [existingNamesLower, newDesc, newImage, newName, newItemId, processAndAddCard, refreshItems, selectedId, showNotification, loadLists, editingCard, originalValues, updateItem, dictionary.editor?.update_card]);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -1003,7 +1111,7 @@ export default function EditSmashListsPage() {
                 >
                   <div className="p-6">
                     <button
-                      onClick={() => setShowAddForm(false)}
+                      onClick={handleCloseForm}
                       className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
                       title={dictionary.editor.close_panel}
                     >
@@ -1039,27 +1147,39 @@ export default function EditSmashListsPage() {
                       <div className="flex flex-col gap-4">
                         <div className="flex-1">
                           <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.image}</Text>
-                          <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel variant="portrait" filename={newItemId} disabled={isBatchProcessing} />
+                          <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel variant="portrait" filename={editingCard?.id || newItemId} disabled={isBatchProcessing} />
                         </div>
-                        <TextButton
-                          onClick={handleAddSingle}
-                          disabled={!newName || !newImage || isBatchProcessing}
-                          className="w-full rounded-md px-6 py-2"
-                        >
-                          {dictionary.editor.add_item}
-                        </TextButton>
-                        <div className="relative flex items-center gap-2">
-                          <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
-                          <span className="text-xs font-medium text-zinc-400">{dictionary.editor.or}</span>
-                          <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
-                        </div>
-                        <button
-                          onClick={handleFolderSelect}
-                          className={`cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900 ${isBatchProcessing ? "opacity-50 pointer-events-none" : ""}`}
-                          disabled={isBatchProcessing}
-                        >
-                          {dictionary.editor.upload_folder}
-                        </button>
+                        {/* Update/Add button - disabled when editing and no changes made */}
+                        {(() => {
+                          const isUpdateButtonDisabled = editingCard
+                            ? (!newName || !newImage || isBatchProcessing || !hasChanges)
+                            : (!newName || !newImage || isBatchProcessing);
+                          return (
+                            <TextButton
+                              onClick={handleAddSingle}
+                              disabled={isUpdateButtonDisabled}
+                              className="w-full rounded-md px-6 py-2"
+                            >
+                              {editingCard ? (dictionary.editor.update_card || "Update Card") : dictionary.editor.add_item}
+                            </TextButton>
+                          );
+                        })()}
+                        {!editingCard && (
+                          <>
+                            <div className="relative flex items-center gap-2">
+                              <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                              <span className="text-xs font-medium text-zinc-400">{dictionary.editor.or}</span>
+                              <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                            </div>
+                            <button
+                              onClick={handleFolderSelect}
+                              className={`cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900 ${isBatchProcessing ? "opacity-50 pointer-events-none" : ""}`}
+                              disabled={isBatchProcessing}
+                            >
+                              {dictionary.editor.upload_folder}
+                            </button>
+                          </>
+                        )}
                         <input
                           ref={fileInputRef}
                           type="file"
@@ -1086,10 +1206,23 @@ export default function EditSmashListsPage() {
                 <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                   <div className="w-full max-w-[180px]">
                     <button
-                      onClick={() => setShowAddForm(!showAddForm)}
+                      onClick={() => {
+                        // If in add mode (form open, no editing card), close
+                        if (showAddForm && !editingCard) {
+                          handleCloseForm();
+                        } else {
+                          // Otherwise switch to add mode (clear edit state and open form)
+                          setEditingCard(null);
+                          setOriginalValues(null);
+                          setNewName("");
+                          setNewDesc("");
+                          setNewImage(undefined);
+                          setShowAddForm(true);
+                        }
+                      }}
                       className="group relative flex w-full aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-transparent text-zinc-400 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-600 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-300"
                     >
-                      {showAddForm ? (
+                      {showAddForm && !editingCard ? (
                         <>
                           <span className="text-2xl mb-1 rotate-45 transform transition-transform duration-300">+</span>
                           <span className="text-sm font-medium">{dictionary.editor.close_panel}</span>
@@ -1124,7 +1257,11 @@ export default function EditSmashListsPage() {
                               <line x1="6" y1="6" x2="18" y2="18"></line>
                             </svg>
                           </button>
-                          <div className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105">
+                          <div
+                            className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105 cursor-pointer"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onClick={() => handleCardClick(it)}
+                          >
                             <SwipeCard
                               id={it.id}
                               name={it.name}

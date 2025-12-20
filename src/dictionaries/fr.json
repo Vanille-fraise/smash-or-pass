@@ -104,7 +104,8 @@
         "visibility_updated": "Visibilité mise à jour",
         "visibility_update_failed": "Échec de la mise à jour de la visibilité",
         "empty_list_must_be_private": "Les listes vides doivent rester privées. Ajoutez d'abord des cartes.",
-        "empty_list_now_private": "La liste est vide et a été mise en privé"
+        "empty_list_now_private": "La liste est vide et a été mise en privé",
+        "update_card": "Mettre à jour"
     },
     "sidebar": {
         "copy_link": "Copier le lien",

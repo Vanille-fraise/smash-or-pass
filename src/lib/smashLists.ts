@@ -396,6 +396,54 @@ export async function getCard(id: string): Promise<SmashCard | null> {
   };
 }
 
+export async function updateCard(
+  id: string,
+  updates: { name?: string; description?: string; imageURL?: string }
+): Promise<SmashCard | null> {
+  // Get current card to check if image changed
+  const currentCard = await listRepo.getCardById(id);
+  if (!currentCard) return null;
+
+  // If image changed, delete old blob
+  if (updates.imageURL && updates.imageURL !== currentCard.imageURL) {
+    if (currentCard.imageURL?.includes('public.blob.vercel-storage.com')) {
+      try {
+        await del(currentCard.imageURL);
+      } catch (error) {
+        console.error("Failed to delete old card image from blob:", error);
+      }
+    }
+  }
+
+  // Build update object with verified set to not_checked (any edit invalidates verification)
+  const updateData: Parameters<typeof listRepo.updateCard>[1] = {
+    verified: 'not_checked',
+  };
+  if (updates.name !== undefined) updateData.name = updates.name;
+  if (updates.description !== undefined) updateData.description = updates.description;
+  if (updates.imageURL !== undefined) updateData.imageURL = updates.imageURL;
+
+  // Update the card
+  const updatedCard = await listRepo.updateCard(id, updateData);
+  if (!updatedCard) return null;
+
+  // Invalidate list verification if list is public/unlisted
+  const list = await listRepo.getListById(updatedCard.listId);
+  if (list && list.privacy !== 'private') {
+    await listRepo.updateListVerified(updatedCard.listId, 'not_checked');
+  }
+
+  return {
+    id: updatedCard.id,
+    name: updatedCard.name,
+    description: updatedCard.description || undefined,
+    imageURL: updatedCard.imageURL,
+    listId: updatedCard.listId,
+    creatorId: updatedCard.creatorId,
+    createdAt: updatedCard.createdAt.toISOString(),
+  };
+}
+
 export async function createCard(listId: string, creatorId: string, data: { name: string; description?: string; imageDataUrl?: string; id?: string }): Promise<SmashCard> {
   // Determine position: append to end
   const list = await listRepo.getListById(listId);

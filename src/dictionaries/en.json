@@ -104,7 +104,8 @@
         "visibility_updated": "Visibility updated",
         "visibility_update_failed": "Failed to update visibility",
         "empty_list_must_be_private": "Empty lists must remain private. Add cards first.",
-        "empty_list_now_private": "List is now empty and has been set to private"
+        "empty_list_now_private": "List is now empty and has been set to private",
+        "update_card": "Update Card"
     },
     "sidebar": {
         "copy_link": "Copy Link",

@@ -118,6 +118,15 @@ export async function deleteCard(id: string): Promise<void> {
     await db.delete(cards).where(eq(cards.id, id));
 }
 
+export async function updateCard(id: string, data: Partial<Pick<typeof cards.$inferInsert, 'name' | 'description' | 'imageURL' | 'verified'>>): Promise<typeof cards.$inferSelect | null> {
+    const result = await db
+        .update(cards)
+        .set(data)
+        .where(eq(cards.id, id))
+        .returning();
+    return result[0] || null;
+}
+
 export async function getCardById(id: string): Promise<typeof cards.$inferSelect | null> {
     const result = await db.select().from(cards).where(eq(cards.id, id));
     return result[0] || null;
