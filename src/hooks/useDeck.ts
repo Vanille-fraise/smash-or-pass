@@ -13,6 +13,7 @@ export function useDeck() {
   const [listColors, setListColors] = useState<string[]>([]);
   const [listVersion, setListVersion] = useState<number>(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [hasAttemptedLoad, setHasAttemptedLoad] = useState(false);
 
   // No global persistence: each load should come from a selected list
 
@@ -103,10 +104,11 @@ export function useDeck() {
       resetWith([]);
     } finally {
       setIsLoading(false);
+      setHasAttemptedLoad(true);
     }
   }, [resetWith]);
 
-  return { deck, topCard, nextCard, preloadCards, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listColors, listVersion, loadFromList, isLoading };
+  return { deck, topCard, nextCard, preloadCards, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listColors, listVersion, loadFromList, isLoading, hasAttemptedLoad };
 }
 
 

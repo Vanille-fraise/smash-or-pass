@@ -16,7 +16,7 @@ interface DeckProps {
 }
 
 export default function Deck({ initialListId }: DeckProps) {
-  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listVersion, liked, disliked, isLoading } = useDeck();
+  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listVersion, liked, disliked, isLoading, hasAttemptedLoad } = useDeck();
   const { dictionary, lang } = useLanguage();
   const { user, loading: authLoading, language: preferredLang } = useAuth();
   const router = useRouter();
@@ -173,7 +173,7 @@ export default function Deck({ initialListId }: DeckProps) {
                   priority={true}
                   onDrag={setDragVelocity}
                 />
-              ) : authLoading || isLoading ? (
+              ) : authLoading || isLoading || (initialListId && !hasAttemptedLoad) ? (
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateContent}>
                     <div className="animate-spin text-4xl">💿</div>
@@ -226,8 +226,8 @@ export default function Deck({ initialListId }: DeckProps) {
         {dictionary.deck.smash}: {stats.liked} · {dictionary.deck.pass}: {stats.disliked}
       </div>
 
-      {/* Dynamic Background */}
-      <DynamicBackground colors={listColors} velocity={dragVelocity} />
+      {/* Dynamic Background - use website colors as fallback */}
+      <DynamicBackground colors={listColors.length > 0 ? listColors : ['#71717a', '#a1a1aa', '#52525b']} velocity={dragVelocity} />
     </div>
   );
 }

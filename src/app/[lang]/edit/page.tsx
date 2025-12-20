@@ -94,7 +94,7 @@ function useListsApi() {
     await authFetch(`/api/smash-lists/${listId}?itemId=${itemId}`, { method: "DELETE" });
   }, []);
 
-  const updateList = useCallback(async (id: string, updates: { thumbnail?: string; cards?: string[]; privacy?: PrivacyLevel }) => {
+  const updateList = useCallback(async (id: string, updates: { thumbnail?: string | null; cards?: string[]; privacy?: PrivacyLevel; colors?: string[] | null }) => {
     const res = await authFetch(`/api/smash-lists/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -568,12 +568,21 @@ export default function EditSmashListsPage() {
     try {
       await deleteItem(selectedId, itemId);
       await refreshItems(selectedId);
-      showNotification("Item deleted");
+
+      // If this was the last card (list now empty), auto-switch to private
+      const currentList = lists.find(l => l.id === selectedId);
+      if (items.length === 1 && currentList && currentList.privacy !== 'private') {
+        await updateList(selectedId, { privacy: 'private' });
+        await loadLists();
+        showNotification(dictionary.editor?.empty_list_now_private || "List is now empty and has been set to private");
+      } else {
+        showNotification("Item deleted");
+      }
     } catch (error) {
       console.error("Failed to delete item:", error);
       alert("Failed to delete item. Please try again.");
     }
-  }, [deleteItem, refreshItems, selectedId, showNotification]);
+  }, [deleteItem, refreshItems, selectedId, showNotification, items.length, lists, updateList, loadLists, dictionary.editor?.empty_list_now_private]);
 
 
   const sensors = useSensors(
@@ -587,23 +596,40 @@ export default function EditSmashListsPage() {
     const { active, over } = event;
 
     if (active.id !== over?.id && selectedId) {
-      setItems((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over?.id);
-        const newItems = arrayMove(items, oldIndex, newIndex);
+      setItems((currentItems) => {
+        const oldIndex = currentItems.findIndex((item) => item.id === active.id);
+        const newIndex = currentItems.findIndex((item) => item.id === over?.id);
+        const newItems = arrayMove(currentItems, oldIndex, newIndex);
 
         // Optimistic update
         const newOrderIds = newItems.map(i => i.id);
-        updateList(selectedId, { cards: newOrderIds }).catch(err => {
-          console.error("Failed to save order", err);
-          // Revert? simpler to just show error.
-          showNotification("Failed to save order", "error");
-        });
+        const firstCardChanged = currentItems[0]?.id !== newItems[0]?.id;
+        const hasNoCustomThumbnail = !selectedList?.thumbnail;
+        const newFirstCardImage = newItems[0]?.imageURL;
+
+        // Update order + colors if first card changed and no custom thumbnail
+        (async () => {
+          try {
+            let colors: string[] | undefined;
+            if (firstCardChanged && hasNoCustomThumbnail && newFirstCardImage) {
+              try {
+                const { extractColors } = await import("../../../lib/colorUtils");
+                colors = await extractColors(newFirstCardImage);
+              } catch (e) {
+                console.error("Failed to extract colors from new first card", e);
+              }
+            }
+            await updateList(selectedId, { cards: newOrderIds, ...(colors && { colors }) });
+          } catch (err) {
+            console.error("Failed to save order", err);
+            showNotification("Failed to save order", "error");
+          }
+        })();
 
         return newItems;
       });
     }
-  }, [selectedId, updateList, showNotification]);
+  }, [selectedId, updateList, showNotification, selectedList?.thumbnail]);
 
 
 
@@ -655,17 +681,27 @@ export default function EditSmashListsPage() {
         } catch (e) {
           console.error("Failed to extract colors", e);
         }
+      } else {
+        // Thumbnail removed - extract colors from first card's image
+        const firstCardImage = items[0]?.imageURL;
+        if (firstCardImage) {
+          try {
+            const { extractColors } = await import("../../../lib/colorUtils");
+            colors = await extractColors(firstCardImage);
+          } catch (e) {
+            console.error("Failed to extract colors from first card", e);
+          }
+        }
       }
 
-      // @ts-expect-error - forcing null for deletion
-      await updateList(selectedId, { thumbnail: finalThumbnailUrl, colors: colors ?? (newThumbnail === undefined ? null : undefined) });
+      await updateList(selectedId, { thumbnail: finalThumbnailUrl, colors: colors ?? null });
       showNotification("Thumbnail updated");
       loadLists();
     } catch (error) {
       console.error("Failed to update thumbnail:", error);
       alert("Failed to update thumbnail.");
     }
-  }, [selectedId, updateList, loadLists, showNotification]);
+  }, [selectedId, updateList, loadLists, showNotification, items]);
 
   /* Visibility Logic */
   const [showVisMenu, setShowVisMenu] = useState(false);
@@ -685,9 +721,16 @@ export default function EditSmashListsPage() {
   const handleVisibilityClick = useCallback((vis: PrivacyLevel) => {
     setShowVisMenu(false);
     if (!selectedList || selectedList.privacy === vis) return;
+
+    // Block visibility changes for empty lists (must stay private)
+    if (items.length === 0 && vis !== 'private') {
+      showNotification(dictionary.editor?.empty_list_must_be_private || "Empty lists must remain private. Add cards first.", "error");
+      return;
+    }
+
     setPendingVis(vis);
     setShowVisConfirm(true);
-  }, [selectedList]);
+  }, [selectedList, items.length, showNotification, dictionary.editor?.empty_list_must_be_private]);
 
   const confirmVisibilityChange = useCallback(async () => {
     if (!selectedId || !pendingVis) return;
