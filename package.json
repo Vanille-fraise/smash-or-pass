@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "npm run db:setup && npx tsx scripts/migrate.ts && next dev",
-    "build": "npx tsx scripts/db-setup.ts && next build",
+    "build": "npx tsx scripts/db-setup.ts && npx tsx scripts/migrate.ts && next build",
     "start": "next start",
     "lint": "eslint",
     "db:push": "drizzle-kit push",
