@@ -6,9 +6,7 @@ import { eq } from 'drizzle-orm';
 // Load env vars FIRST
 config({ path: '.env.local' });
 
-// Dynamic imports to ensure env vars are present
-import { db } from '../src/db/index';
-import { users, lists, cards, reviews, reviewVotes } from '../src/db/schema';
+// Dynamic imports will be used inside the function
 
 const DATA_ROOT = path.resolve(process.cwd(), "data");
 const USERS_DIR = path.join(DATA_ROOT, "users");
@@ -18,6 +16,10 @@ const REVIEWS_DIR = path.join(DATA_ROOT, "list-reviews");
 
 async function migrate() {
     console.log('Starting migration...');
+
+    // Dynamic imports to ensure env vars are present before db connection
+    const { db } = await import('../src/db/index');
+    const { users, lists, cards, reviews, reviewVotes } = await import('../src/db/schema');
 
     // 1. Migrate Users
     console.log('Migrating Users...');
@@ -33,10 +35,19 @@ async function migrate() {
                 email: data.email,
                 photoURL: data.imageURL,
                 language: data.language || 'en',
+                soundsEnabled: data.soundsEnabled ?? true,
+                emojisEnabled: data.emojisEnabled ?? false,
                 createdAt: new Date(data.createdAt || Date.now()),
             }).onConflictDoUpdate({
                 target: users.id,
-                set: { username: data.username, email: data.email, photoURL: data.imageURL, language: data.language || 'en' }
+                set: {
+                    username: data.username,
+                    email: data.email,
+                    photoURL: data.imageURL,
+                    language: data.language || 'en',
+                    soundsEnabled: data.soundsEnabled ?? true,
+                    emojisEnabled: data.emojisEnabled ?? false,
+                }
             });
         }
     } catch (e: unknown) {

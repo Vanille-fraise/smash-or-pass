@@ -15,6 +15,13 @@
       "when": 1766224090673,
       "tag": "0001_melodic_emma_frost",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1766359377064,
+      "tag": "0002_marvelous_kree",
+      "breakpoints": true
     }
   ]
 }
