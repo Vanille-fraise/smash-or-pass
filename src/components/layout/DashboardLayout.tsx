@@ -27,10 +27,8 @@ export default function DashboardLayout({ sidebar, children, notification }: Das
         <SidebarContext.Provider value={{ isMobileOpen: isSidebarOpen, setMobileOpen: setIsSidebarOpen, closeMobileSidebar }}>
             <div className="flex h-dvh w-full overflow-hidden bg-white dark:bg-black">
                 {notification && (
-                    <div className="fixed bottom-6 right-6 z-[60] rounded-md px-4 py-2 text-white shadow-lg transition-opacity duration-300 bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900">
-                        <div className={`${notification.type === "success" ? "bg-green-600" : "bg-red-600"} p-2 rounded`}>
-                            {notification.message}
-                        </div>
+                    <div className={`fixed bottom-6 right-6 z-[60] rounded-md px-4 py-2 text-white shadow-lg transition-opacity duration-300 ${notification.type === "success" ? "bg-green-600" : "bg-red-600"}`}>
+                        {notification.message}
                     </div>
                 )}
 
