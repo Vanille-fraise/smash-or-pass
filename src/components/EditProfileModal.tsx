@@ -126,6 +126,7 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                         onChange={(e) => setUsername(e.target.value)}
                         className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800 placeholder:text-zinc-400"
                         placeholder={currentUsername || dictionary.profile.username}
+                        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     />
                 </div>
 

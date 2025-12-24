@@ -198,20 +198,34 @@ export default function SmashedListsPage() {
             {selectedId && selectedReview ? (
                 <>
                     {/* Header */}
-                    <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
+                    <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-4 md:px-8 py-4 md:py-6 dark:border-zinc-800 dark:bg-black">
                         <div className="flex items-center gap-4">
+                            {/* Desktop: original rectangle style */}
                             <Link
                                 href={`/${navLang}/list-reviews/${selectedReview.id}`}
-                                className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
+                                className="hidden md:flex group relative h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
                             >
                                 <span>Review</span>
                             </Link>
+                            {/* Mobile: circular icon button */}
+                            <Link
+                                href={`/${navLang}/list-reviews/${selectedReview.id}`}
+                                className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
+                            >
+                                {/* Magnifying glass with document icon - Geometrically centered */}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white dark:text-zinc-900">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path d="m21 21-7-7" />
+                                </svg>
+                            </Link>
 
-                            <div className="h-16 w-16 overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+                            <div className="h-10 w-10 md:h-16 md:w-16 overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
                                 <ListThumbnail
                                     list={{ name: selectedReview.listName || "", thumbnail: selectedReview.listThumbnail }}
                                     className="h-full w-full object-cover"
-                                    fallbackClassName="bg-zinc-100 text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                                    fallbackClassName="bg-zinc-100 text-lg md:text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
                                 />
                             </div>
 
@@ -226,15 +240,15 @@ export default function SmashedListsPage() {
                                     <div className="relative">
                                         <button
                                             onClick={(e) => { e.stopPropagation(); setShowVisMenu(!showVisMenu); }}
-                                            className="flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                            className="flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                                         >
                                             {getVisibilityIcon(selectedReview.privacy || 'unlisted')}
 
-                                            <span>{dictionary?.editor?.[`visibility_${selectedReview.privacy || 'unlisted'}`] || selectedReview.privacy}</span>
+                                            <span className="hidden md:inline">{dictionary?.editor?.[`visibility_${selectedReview.privacy || 'unlisted'}`] || selectedReview.privacy}</span>
                                         </button>
 
                                         {showVisMenu && (
-                                            <div className="absolute left-0 mt-2 w-72 origin-top-left rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
+                                            <div className="absolute left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 mt-2 w-72 origin-top rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
                                                 {(["unlisted", "private"] as const).map((v) => (
                                                     <button
                                                         key={v}

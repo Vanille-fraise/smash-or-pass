@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import ImageUpload from "../../../components/ImageUpload";
 import SwipeCard from "../../../components/SwipeCard";
+import Link from "next/link";
 
 import Text from "../../../components/Text";
 import { useClipboardImage } from "../../../hooks/useClipboardImage";
@@ -94,7 +95,7 @@ function useListsApi() {
     await authFetch(`/api/smash-lists/${listId}?itemId=${itemId}`, { method: "DELETE" });
   }, []);
 
-  const updateList = useCallback(async (id: string, updates: { thumbnail?: string | null; cards?: string[]; privacy?: PrivacyLevel; colors?: string[] | null }) => {
+  const updateList = useCallback(async (id: string, updates: { name?: string; thumbnail?: string | null; cards?: string[]; privacy?: PrivacyLevel; colors?: string[] | null }) => {
     const res = await authFetch(`/api/smash-lists/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -758,7 +759,7 @@ export default function EditSmashListsPage() {
   // Lazy load color extraction to avoid heavy initial bundle if possible? 
   // Probably fine to just import.
 
-  const handleSaveThumbnail = useCallback(async (newThumbnail: string | undefined) => {
+  const handleSaveListDetails = useCallback(async (newName: string, newThumbnail: string | undefined) => {
     if (!selectedId) return;
     try {
       let finalThumbnailUrl: string | null = null;
@@ -802,14 +803,14 @@ export default function EditSmashListsPage() {
         }
       }
 
-      await updateList(selectedId, { thumbnail: finalThumbnailUrl, colors: colors ?? null });
-      showNotification("Thumbnail updated");
+      await updateList(selectedId, { name: newName, thumbnail: finalThumbnailUrl, colors: colors ?? null });
+      showNotification(dictionary.profile.save);
       loadLists();
     } catch (error) {
-      console.error("Failed to update thumbnail:", error);
-      alert("Failed to update thumbnail.");
+      console.error("Failed to update list details:", error);
+      alert("Failed to update list details.");
     }
-  }, [selectedId, updateList, loadLists, showNotification, items]);
+  }, [selectedId, updateList, loadLists, showNotification, items, dictionary.profile.save]);
 
   /* Visibility Logic */
   const [showVisMenu, setShowVisMenu] = useState(false);
@@ -980,25 +981,35 @@ export default function EditSmashListsPage() {
       {selectedId && selectedList ? (
         <>
           {/* Header */}
-          <div className="group/header flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
+          <div className="group/header flex items-center justify-between border-b border-zinc-200 bg-white px-4 md:px-8 py-4 md:py-6 dark:border-zinc-800 dark:bg-black">
             <div className="flex items-center gap-4">
+              {/* Desktop: original rectangle style */}
               <TextButton
                 href={`/${navLang}/smash-list/${selectedId}`}
-                className="h-10 w-28"
+                className="hidden md:flex h-10 w-28"
               >
                 <span className="absolute transition-opacity duration-200 group-hover:opacity-0">{dictionary.editor.play}</span>
                 <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">{dictionary.editor.try_list}</span>
               </TextButton>
+              {/* Mobile: circular icon button */}
+              <Link
+                href={`/${navLang}/smash-list/${selectedId}`}
+                className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-white dark:text-zinc-900">
+                  <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+                </svg>
+              </Link>
 
               {/* Thumbnail Editor */}
               <div
-                className="group relative h-16 w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900"
+                className="group relative h-10 w-10 md:h-16 md:w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900"
                 onClick={handleOpenThumbnailModal}
               >
                 <ListThumbnail
                   list={selectedList}
                   className="h-full w-full object-cover"
-                  fallbackClassName="bg-zinc-100 text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                  fallbackClassName="bg-zinc-100 text-lg md:text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
                 />
                 {/* Hover Overlay */}
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
@@ -1018,38 +1029,44 @@ export default function EditSmashListsPage() {
                   <div className="relative">
                     <button
                       onClick={(e) => { e.stopPropagation(); setShowVisMenu(!showVisMenu); }}
-                      className="flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                      className="flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                     >
                       {getVisibilityIcon(selectedList.privacy || 'public')}
 
-                      <span>{dictionary.editor[getVisibilityLabelKey(selectedList.privacy || 'public')]}</span>
+                      <span className="hidden md:inline">{dictionary.editor[getVisibilityLabelKey(selectedList.privacy || 'public')]}</span>
                     </button>
 
                     {showVisMenu && (
-                      <div className="absolute left-0 mt-2 w-72 origin-top-left rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
-                        {(["public", "unlisted", "private"] as const).map((v) => (
-                          <button
-                            key={v}
-                            onClick={() => handleVisibilityClick(v)}
-                            className={`flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm ${selectedList.privacy === v ? "bg-zinc-50 dark:bg-zinc-800" : "hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
-                          >
-                            <span className={`mt-0.5 ${selectedList.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-500 dark:text-zinc-400"}`}>
-                              {getVisibilityIcon(v)}
-                            </span>
-                            <div>
-
-                              <span className={`block font-medium ${selectedList.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-700 dark:text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
-
-                              <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
-                            </div>
-                            {selectedList.privacy === v && (
-                              <div className="ml-auto self-center text-zinc-900 dark:text-white">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      <>
+                        {/* Backdrop for click-outside-to-close */}
+                        <div
+                          className="fixed inset-0 z-40"
+                          onClick={() => setShowVisMenu(false)}
+                        />
+                        {/* Mobile: fixed below header, Desktop: absolute dropdown */}
+                        <div className="fixed inset-x-4 top-24 md:absolute md:inset-auto md:left-0 md:top-full md:mt-2 w-auto md:w-72 origin-top rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
+                          {(["public", "unlisted", "private"] as const).map((v) => (
+                            <button
+                              key={v}
+                              onClick={() => handleVisibilityClick(v)}
+                              className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${selectedList.privacy === v ? "bg-zinc-50 dark:bg-zinc-800" : "hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
+                            >
+                              <span className={`mt-0.5 ${selectedList.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-500 dark:text-zinc-400"}`}>
+                                {getVisibilityIcon(v)}
+                              </span>
+                              <div>
+                                <span className={`block font-medium ${selectedList.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-700 dark:text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
+                                <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
                               </div>
-                            )}
-                          </button>
-                        ))}
-                      </div>
+                              {selectedList.privacy === v && (
+                                <div className="ml-auto self-center text-zinc-900 dark:text-white">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </>
                     )}
                   </div>
 
@@ -1064,7 +1081,7 @@ export default function EditSmashListsPage() {
                   {/* Delete Button */}
                   <button
                     onClick={handleDeleteList}
-                    className="ml-2 rounded-full p-2 text-zinc-400 opacity-0 transition-opacity hover:bg-red-50 hover:text-red-500 group-hover/header:opacity-100 dark:hover:bg-red-900/20"
+                    className="ml-2 rounded-full p-2 text-zinc-400 opacity-100 md:opacity-0 transition-opacity hover:bg-red-50 hover:text-red-500 md:group-hover/header:opacity-100 dark:hover:bg-red-900/20"
                     title="Delete list"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
@@ -1131,6 +1148,7 @@ export default function EditSmashListsPage() {
                             className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
                             placeholder="e.g. Pizza"
                             disabled={isBatchProcessing}
+                            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                           />
                         </div>
                         <div className="flex flex-1 flex-col">
@@ -1283,7 +1301,8 @@ export default function EditSmashListsPage() {
             isOpen={showThumbnailModal}
             onClose={() => setShowThumbnailModal(false)}
             currentThumbnail={thumbnailToEdit}
-            onSave={handleSaveThumbnail}
+            currentName={selectedList.name}
+            onSave={handleSaveListDetails}
           />
 
           <VisibilityChangeModal

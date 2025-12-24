@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from "react";
+import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
 import styles from "./EmojiOverlay.module.css";
 
 type Particle = {
@@ -18,6 +18,7 @@ type Particle = {
 
 type EmojiContextType = {
     triggerEmojis: (type?: 'like' | 'dislike') => void;
+    setAnchorRef: (ref: React.RefObject<HTMLElement | null>) => void;
 };
 
 const EmojiContext = createContext<EmojiContextType | null>(null);
@@ -43,23 +44,34 @@ import { useAuth } from "../context/AuthContext";
 
 export function EmojiProvider({ children }: { children: React.ReactNode }) {
     const [particles, setParticles] = useState<Particle[]>([]);
-    const { emojisEnabled } = useAuth(); // Assuming EmojiProvider is inside AuthProvider
+    const { emojisEnabled } = useAuth();
+    const anchorRefState = useRef<React.RefObject<HTMLElement | null> | null>(null);
+
+    const setAnchorRef = useCallback((ref: React.RefObject<HTMLElement | null>) => {
+        anchorRefState.current = ref;
+    }, []);
 
     const triggerEmojis = useCallback((type?: 'like' | 'dislike') => {
         if (!emojisEnabled) return;
 
-        const count = Math.floor(Math.random() * 5) + 3;
-        const centerX = window.innerWidth / 2;
-        const centerY = window.innerHeight / 2;
+        // Get center from anchor element, fallback to viewport center
+        let centerX = window.innerWidth / 2;
+        let centerY = window.innerHeight / 2;
 
+        if (anchorRefState.current?.current) {
+            const rect = anchorRefState.current.current.getBoundingClientRect();
+            centerX = rect.left + rect.width / 2;
+            centerY = rect.top + rect.height / 2;
+        }
+
+        const count = Math.floor(Math.random() * 5) + 3;
         const sectorSize = (Math.PI * 2) / count;
         const startRotation = Math.random() * Math.PI * 2;
         const now = Date.now();
 
         const newParticles: Particle[] = Array.from({ length: count }).map((_, i) => {
-            // Stratified random angle: distribute evenly across sectors with some jitter
             const angle = startRotation + (i * sectorSize) + (Math.random() * sectorSize);
-            const distance = 230 + Math.random() * 320; // Random distance
+            const distance = 230 + Math.random() * 320;
             const duration = (3 + Math.random() * 3) * 0.6;
 
             let emojiList = ALL_EMOJIS;
@@ -69,7 +81,6 @@ export function EmojiProvider({ children }: { children: React.ReactNode }) {
                 emojiList = NEGATIVE_EMOJIS;
             }
 
-            // 5% chance to pick from OTHER_EMOJIS
             if (type && Math.random() < 0.05) {
                 emojiList = OTHER_EMOJIS;
             }
@@ -78,7 +89,7 @@ export function EmojiProvider({ children }: { children: React.ReactNode }) {
             const fadeDelay = Math.max(0, duration - FADE_DURATION);
 
             return {
-                id: `${now}-${i}-${Math.random().toString(36).substr(2, 9)}`, // Ensure unique ID
+                id: `${now}-${i}-${Math.random().toString(36).substr(2, 9)}`,
                 createdAt: now,
                 emoji: emojiList[Math.floor(Math.random() * emojiList.length)],
                 startX: centerX,
@@ -94,13 +105,10 @@ export function EmojiProvider({ children }: { children: React.ReactNode }) {
         setParticles((prev) => [...prev, ...newParticles]);
     }, [emojisEnabled]);
 
-    // Cleanup particles mechanism
     useEffect(() => {
         const cleanup = () => {
             setParticles(prev => {
                 const now = Date.now();
-                // Remove particles older than 15 seconds (safety net)
-                // The visual removal is handled by CSS animations
                 return prev.filter(p => p.createdAt > (now - 15000));
             });
         }
@@ -110,16 +118,12 @@ export function EmojiProvider({ children }: { children: React.ReactNode }) {
 
 
     return (
-        <EmojiContext.Provider value={{ triggerEmojis }}>
+        <EmojiContext.Provider value={{ triggerEmojis, setAnchorRef }}>
             {children}
             <div className={styles.particleContainer}>
                 {particles.map((p) => {
                     const offsetX = Math.cos(p.angle) * p.distance;
                     const offsetY = Math.sin(p.angle) * p.distance;
-
-                    // We use key={p.id} which is unique
-                    // We rely on CSS animation to hide them after duration
-                    // We rely on the periodic cleanup to remove them from React state
 
                     return (
                         <div
@@ -137,7 +141,6 @@ export function EmojiProvider({ children }: { children: React.ReactNode }) {
                                 } as React.CSSProperties
                             }
                             onAnimationEnd={() => {
-                                // Remove this specific particle when animation ends
                                 setParticles(prev => prev.filter(particle => particle.id !== p.id));
                             }}
                         >
@@ -157,3 +160,4 @@ export function useEmoji() {
     }
     return context;
 }
+

@@ -57,7 +57,7 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
     return (
         <div className={`flex items-center gap-2 ${config.className || ''}`}>
             <span className={config.textColor}>{config.icon}</span>
-            <span className={`text-sm font-medium ${config.textColor}`}>{config.text}</span>
+            <span className={`text-sm font-medium ${config.textColor} hidden md:inline`}>{config.text}</span>
         </div>
     );
 };

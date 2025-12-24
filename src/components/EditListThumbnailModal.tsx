@@ -11,12 +11,14 @@ type EditListThumbnailModalProps = {
     isOpen: boolean;
     onClose: () => void;
     currentThumbnail?: string;
-    onSave: (newThumbnail: string | undefined) => Promise<void>;
+    currentName: string;
+    onSave: (newName: string, newThumbnail: string | undefined) => Promise<void>;
 };
 
-export default function EditListThumbnailModal({ isOpen, onClose, currentThumbnail, onSave }: EditListThumbnailModalProps) {
+export default function EditListThumbnailModal({ isOpen, onClose, currentThumbnail, currentName, onSave }: EditListThumbnailModalProps) {
     const { dictionary } = useLanguage();
     const [image, setImage] = useState<string | undefined>(currentThumbnail);
+    const [name, setName] = useState(currentName);
     const [loading, setLoading] = useState(false);
     const { handlePaste } = useClipboardImage((dataUrl) => {
         setImage(dataUrl);
@@ -25,18 +27,19 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
     useEffect(() => {
         if (isOpen) {
             setImage(currentThumbnail);
+            setName(currentName);
         }
-    }, [isOpen, currentThumbnail]);
+    }, [isOpen, currentThumbnail, currentName]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!name.trim()) return;
         setLoading(true);
         try {
-            await onSave(image);
+            await onSave(name.trim(), image);
             onClose();
         } catch (error) {
-            console.error("Failed to save thumbnail", error);
-            // Could add error state here if needed
+            console.error("Failed to save", error);
         } finally {
             setLoading(false);
         }
@@ -44,11 +47,14 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
 
     return (
         <Modal isOpen={isOpen} onClose={onClose}>
-            <h2 className="mb-6 text-center text-2xl font-bold text-zinc-900 dark:text-white">
-                {dictionary.editor.image}
-            </h2>
-
             <form onSubmit={handleSubmit} className="space-y-6">
+                <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-center text-xl font-bold focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                    placeholder={dictionary.editor.name}
+                />
                 <div className="flex flex-col items-center gap-4">
                     {image ? (
                         <ImagePreview

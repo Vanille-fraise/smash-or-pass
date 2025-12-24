@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
+import { useEmoji } from "./EmojiContext";
 
 interface DeckProps {
   initialListId?: string;
@@ -23,12 +24,19 @@ export default function Deck({ initialListId }: DeckProps) {
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
   const cardRef = useRef<SwipeCardHandle>(null);
+  const cardStackRef = useRef<HTMLDivElement>(null);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [showAuthModal, setShowAuthModal] = React.useState(false);
   const hasSavedReview = useRef(false);
+  const { setAnchorRef } = useEmoji();
 
   const [dragVelocity, setDragVelocity] = React.useState(0);
+
+  // Register the card stack as emoji anchor
+  useEffect(() => {
+    setAnchorRef(cardStackRef);
+  }, [setAnchorRef]);
 
   // Load initial list if provided - wait for auth to be ready first
   useEffect(() => {
@@ -133,7 +141,7 @@ export default function Deck({ initialListId }: DeckProps) {
     <div className={styles.container}>
       <div className={styles.cardArea}>
         <div className={styles.cardWrapper}>
-          <div className={styles.cardStack}>
+          <div ref={cardStackRef} className={styles.cardStack}>
             {/* Preload next 3 cards (hidden, just for image loading) */}
             {preloadCards.slice(1).map((card, index) => (
               <div key={card.id} className={styles.preloadCard} style={{ zIndex: 18 - index }}>

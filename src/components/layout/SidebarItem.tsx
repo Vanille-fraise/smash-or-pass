@@ -3,6 +3,8 @@ import ListThumbnail from "../ListThumbnail";
 import { useLanguage } from "../../context/LanguageContext";
 import { createPortal } from "react-dom";
 
+import { useSidebar } from "../../context/SidebarContext";
+
 interface TooltipProps {
     text: string;
     anchorRef: React.RefObject<HTMLElement | null>;
@@ -63,6 +65,7 @@ export default function SidebarItem({
     children
 }: SidebarItemProps) {
     const { dictionary } = useLanguage();
+    const { closeMobileSidebar } = useSidebar();
     const [copied, setCopied] = useState(false);
     const [showTooltip, setShowTooltip] = useState(false);
     const iconRef = useRef<HTMLDivElement>(null);
@@ -78,6 +81,11 @@ export default function SidebarItem({
         }
     };
 
+    const handleClick = () => {
+        if (onClick) onClick();
+        closeMobileSidebar();
+    };
+
     const tooltipText = privacy === "private"
         ? (dictionary.sidebar?.private_list_lock || "Private list")
         : copied
@@ -86,7 +94,7 @@ export default function SidebarItem({
 
     return (
         <div
-            onClick={onClick}
+            onClick={handleClick}
             className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${isActive
                 ? "bg-zinc-200 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-white"
                 : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/50"

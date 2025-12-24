@@ -173,7 +173,7 @@ export default function DeckRecap({
     }
 
     return (
-        <div className="flex h-full min-h-full w-full flex-1 flex-col items-center justify-start overflow-y-auto pt-10 pb-20">
+        <div className="flex h-full min-h-full w-full flex-1 flex-col items-center justify-start overflow-y-auto pt-20 md:pt-10 pb-20">
             <div className="mb-8 text-center">
                 <h2 className="text-3xl font-bold text-zinc-900 dark:text-white">
                     {dictionary.deck.finished} 🎉

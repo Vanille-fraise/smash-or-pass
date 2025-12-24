@@ -24,11 +24,11 @@ export default function Modal({ isOpen, onClose, closable = true, children }: Mo
 
     return (
         <div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
             onClick={closable ? onClose : undefined}
         >
             <div
-                className="relative w-full max-w-md rounded-xl bg-white p-8 shadow-2xl dark:bg-zinc-900"
+                className="relative w-full max-w-md rounded-xl bg-white p-8 shadow-2xl dark:bg-zinc-900 max-h-[85vh] overflow-y-auto"
                 onClick={e => e.stopPropagation()}
             >
                 {children}

@@ -120,6 +120,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                         onChange={(e) => setEmail(e.target.value)}
                         className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800"
                         placeholder="you@example.com"
+                        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     />
                 </div>
                 <div>
@@ -131,6 +132,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                         onChange={(e) => setPassword(e.target.value)}
                         className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800"
                         placeholder="••••••••"
+                        onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     />
                 </div>
 
