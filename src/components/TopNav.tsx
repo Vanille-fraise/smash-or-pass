@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import logo from "../../public/logo.png";
 
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./TopNav.module.css";
@@ -61,7 +63,10 @@ export default function TopNav() {
   return (
     <>
       <div className={styles.container}>
-        <Link href={`/${navLang}/home`} className={styles.logo}>Smash or pass</Link>
+        <Link href={`/${navLang}/home`} className={styles.logo}>
+          <Image src={logo} alt="Logo" className="h-11 w-11 object-contain" />
+          <span>smashmaker.cards</span>
+        </Link>
 
         <div className={styles.authContainer}>
           {!loading && (

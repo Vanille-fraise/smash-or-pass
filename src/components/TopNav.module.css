@@ -5,7 +5,7 @@
 }
 
 .logo {
-    @apply pointer-events-auto text-sm font-semibold text-foreground;
+    @apply pointer-events-auto flex items-center gap-2 text-sm font-semibold text-foreground;
 }
 
 .menuButton {
