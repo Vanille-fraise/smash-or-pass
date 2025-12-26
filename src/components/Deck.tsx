@@ -231,7 +231,7 @@ export default function Deck({ initialListId }: DeckProps) {
       </div>
 
       <div className={styles.stats}>
-        {dictionary.deck.smash}: {stats.liked} · {dictionary.deck.pass}: {stats.disliked}
+        {dictionary.deck.pass}: {stats.disliked} · {dictionary.deck.smash}: {stats.liked}
       </div>
 
       {/* Dynamic Background - use website colors as fallback */}
