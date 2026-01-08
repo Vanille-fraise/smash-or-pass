@@ -77,7 +77,7 @@ function useListsApi() {
   }, []);
 
   const getItems = useCallback(async (listId: string): Promise<Item[]> => {
-    const res = await authFetch(`/api/smash-lists/${listId}`, { cache: "no-store" });
+    const res = await authFetch(`/api/smash-lists/${listId}?edit=true`, { cache: "no-store" });
     const data = await res.json();
     return data.items ?? [];
   }, []);

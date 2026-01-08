@@ -117,3 +117,132 @@ export async function getCardStatsByListId(listId: string): Promise<Array<{
 
     return result;
 }
+
+// Get card IDs already voted on by a user for a specific list
+export async function getVotedCardIds(listId: string, userId: string): Promise<string[]> {
+    console.log('[DEBUG] getVotedCardIds called:', { listId, userId });
+
+    const review = await db.query.reviews.findFirst({
+        where: and(
+            eq(reviews.listId, listId),
+            eq(reviews.userId, userId)
+        ),
+        with: { votes: true },
+    });
+
+    console.log('[DEBUG] Review found:', review ? { id: review.id, voteCount: review.votes?.length } : null);
+
+    if (!review) return [];
+    return review.votes.map(v => v.cardId);
+}
+
+// Get review ID for a user+list combination (for redirecting to existing review)
+export async function getReviewIdByListAndUser(listId: string, userId: string): Promise<string | null> {
+    const review = await db.query.reviews.findFirst({
+        where: and(
+            eq(reviews.listId, listId),
+            eq(reviews.userId, userId)
+        ),
+    });
+    return review?.id ?? null;
+}
+
+// Clear all votes for a user on a specific list (for replay functionality)
+export async function clearVotes(listId: string, userId: string): Promise<void> {
+    const review = await db.query.reviews.findFirst({
+        where: and(
+            eq(reviews.listId, listId),
+            eq(reviews.userId, userId)
+        ),
+    });
+
+    if (review) {
+        await db.delete(reviewVotes).where(eq(reviewVotes.reviewId, review.id));
+        console.log('[DEBUG] Cleared all votes for review:', review.id);
+    }
+}
+
+// Add or update a single vote for a user on a list
+// Auto-detects replay: if vote count = total cards in list, clears all votes first
+export async function addVote(
+    listId: string,
+    userId: string,
+    cardId: string,
+    smashed: boolean
+): Promise<{ reviewId: string; voteCount: number }> {
+    // Import cards table to count total cards in list
+    const { cards } = await import('../schema');
+
+    // Get total card count for this list
+    const totalCardsResult = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(cards)
+        .where(eq(cards.listId, listId));
+    const totalCardCount = totalCardsResult[0]?.count ?? 0;
+
+    // Find or create review for this user+list
+    let review = await db.query.reviews.findFirst({
+        where: and(
+            eq(reviews.listId, listId),
+            eq(reviews.userId, userId)
+        ),
+        with: { votes: true },
+    });
+
+    if (!review) {
+        const [newReview] = await db.insert(reviews).values({
+            listId,
+            userId,
+            privacy: 'unlisted',
+        }).returning();
+        review = { ...newReview, votes: [] };
+    }
+
+    // Check if this is a replay: existing vote count equals total card count
+    const existingVoteCount = review.votes?.length ?? 0;
+    if (existingVoteCount >= totalCardCount && totalCardCount > 0) {
+        // This is a replay - clear all previous votes
+        await db.delete(reviewVotes).where(eq(reviewVotes.reviewId, review.id));
+        console.log('[DEBUG] Replay detected! Cleared', existingVoteCount, 'votes for review:', review.id);
+    }
+
+    // Insert the new vote (no need to check for existing since we either cleared or it's fresh)
+    await db.insert(reviewVotes).values({
+        reviewId: review.id,
+        cardId,
+        smashed,
+    }).onConflictDoUpdate({
+        target: [reviewVotes.reviewId, reviewVotes.cardId],
+        set: { smashed },
+    }).catch(async () => {
+        // If conflict handling isn't supported, try update
+        const existingVote = await db.query.reviewVotes.findFirst({
+            where: and(
+                eq(reviewVotes.reviewId, review!.id),
+                eq(reviewVotes.cardId, cardId)
+            ),
+        });
+        if (existingVote) {
+            await db.update(reviewVotes)
+                .set({ smashed })
+                .where(eq(reviewVotes.id, existingVote.id));
+        } else {
+            await db.insert(reviewVotes).values({
+                reviewId: review!.id,
+                cardId,
+                smashed,
+            });
+        }
+    });
+
+    // Get updated vote count
+    const voteCountResult = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(reviewVotes)
+        .where(eq(reviewVotes.reviewId, review.id));
+
+    return {
+        reviewId: review.id,
+        voteCount: voteCountResult[0]?.count ?? 0,
+    };
+}

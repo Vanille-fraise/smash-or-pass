@@ -48,7 +48,7 @@ export function useSoundEffects() {
     }, [getAudioContext]);
 
     useEffect(() => {
-        loadSound("/sounds/smash.mp3", "smash");
+        // smash sound is generated algorithmically, only stamp is loaded from file
         loadSound("/sounds/stamp.mp3", "stamp");
     }, [loadSound]);
 

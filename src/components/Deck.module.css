@@ -85,7 +85,11 @@
 }
 
 .stats {
-    @apply mt-2 text-sm text-zinc-600 dark:text-zinc-400;
+    @apply mt-2 flex flex-col items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400;
     position: relative;
     z-index: 20;
+}
+
+.progress {
+    @apply font-semibold text-zinc-800 dark:text-zinc-200;
 }

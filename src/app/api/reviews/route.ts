@@ -1,19 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { saveReview, getReviewsByUser } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
+import { getReviewIdByListAndUser } from "@/db/repositories/reviews";
 
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get("userId");
+    const listId = searchParams.get("listId");
 
-    if (!userId) {
-        return NextResponse.json({ error: "UserId is required" }, { status: 400 });
-    }
-
-    // Security: Verify that the requester is the user whose reviews are being fetched
+    // Verify authentication
     const authResult = await verifyAuth(request);
     if (!authResult.authenticated) {
         return unauthorizedResponse(authResult.error);
+    }
+
+    // If listId provided, get the specific review ID for this user+list
+    if (listId) {
+        // Use authenticated user's ID directly (no need to check against query param)
+        const reviewId = await getReviewIdByListAndUser(listId, authResult.userId!);
+        if (!reviewId) {
+            return NextResponse.json({ error: "Review not found" }, { status: 404 });
+        }
+        return NextResponse.json({ id: reviewId });
+    }
+
+    // Otherwise, fetch all reviews for the user
+    if (!userId) {
+        return NextResponse.json({ error: "UserId is required" }, { status: 400 });
     }
     if (authResult.userId !== userId) {
         return NextResponse.json(

@@ -1,6 +1,6 @@
-import { eq, desc, and, like, inArray } from 'drizzle-orm';
+import { eq, desc, and, like, inArray, notInArray, sql } from 'drizzle-orm';
 import { db } from '../index';
-import { lists, cards, users } from '../schema';
+import { lists, cards, users, reviews } from '../schema';
 
 export type DbList = typeof lists.$inferSelect & {
     cards: (typeof cards.$inferSelect)[];
@@ -69,18 +69,114 @@ export async function getListById(id: string): Promise<DbList | null> {
 }
 
 // Get list with only verified cards (for play page - filters at DB level)
-export async function getListByIdWithVerifiedCards(id: string): Promise<DbList | null> {
+// Optional excludeCardIds parameter filters out already-played cards at DB level
+export async function getListByIdWithVerifiedCards(id: string, excludeCardIds?: string[]): Promise<DbList | null> {
     const result = await db.query.lists.findFirst({
         where: eq(lists.id, id),
         with: {
             cards: {
-                where: (cards, { eq }) => eq(cards.verified, 'verified'),
-                orderBy: (cards, { asc }) => [asc(cards.position)],
+                where: (cardsTable, { eq, and: andOp }) => {
+                    const conditions = [eq(cardsTable.verified, 'verified')];
+                    if (excludeCardIds && excludeCardIds.length > 0) {
+                        conditions.push(notInArray(cardsTable.id, excludeCardIds));
+                    }
+                    return andOp(...conditions);
+                },
+                orderBy: (cardsTable, { asc }) => [asc(cardsTable.position)],
             },
             creator: true,
         },
     });
     return (result as unknown as DbList) || null;
+}
+
+// Get list with all filtering done in SQL:
+// - Filter 1: Hide unverified cards UNLESS userId === creatorId
+// - Filter 2: Hide already-swiped cards UNLESS all playable cards are swiped (replay mode)
+export async function getListByIdWithFilteredCards(
+    id: string,
+    userId: string | null,
+    creatorId: string
+): Promise<{ list: DbList | null; swipedCount: number; totalPlayable: number }> {
+    // Get the list with basic info
+    const listResult = await db.query.lists.findFirst({
+        where: eq(lists.id, id),
+        with: { creator: true },
+    });
+    if (!listResult) return { list: null, swipedCount: 0, totalPlayable: 0 };
+
+    const isCreator = userId === creatorId;
+
+    // Count total playable cards (after filter 1 - verification filter)
+    const totalPlayableResult = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(cards)
+        .where(
+            isCreator
+                ? eq(cards.listId, id)
+                : and(eq(cards.listId, id), eq(cards.verified, 'verified'))
+        );
+    const totalPlayable = totalPlayableResult[0]?.count ?? 0;
+
+    // Get swiped card IDs for this user
+    let swipedCardIds: string[] = [];
+    let swipedCount = 0;
+    if (userId) {
+        const review = await db.query.reviews.findFirst({
+            where: and(eq(reviews.listId, id), eq(reviews.userId, userId)),
+            with: { votes: true },
+        });
+        if (review && review.votes) {
+            swipedCardIds = review.votes.map(v => v.cardId);
+            swipedCount = swipedCardIds.length;
+        }
+    }
+
+    // Determine if this is replay mode (all playable cards are swiped)
+    const isReplayMode = swipedCount >= totalPlayable && totalPlayable > 0;
+
+    // Build conditions for card query
+    const cardConditions = [eq(cards.listId, id)];
+    if (!isCreator) {
+        cardConditions.push(eq(cards.verified, 'verified'));
+    }
+    if (!isReplayMode && swipedCardIds.length > 0) {
+        cardConditions.push(notInArray(cards.id, swipedCardIds));
+    }
+
+    // Fetch cards with all filters applied
+    const filteredCards = await db
+        .select()
+        .from(cards)
+        .where(and(...cardConditions))
+        .orderBy(cards.position);
+
+    const list: DbList = {
+        ...listResult,
+        cards: filteredCards,
+    };
+
+    return { list, swipedCount, totalPlayable };
+}
+
+// Count cards after first filter only (for progress display denominator)
+export async function countPlayableCards(
+    listId: string,
+    userId: string | null,
+    creatorId: string
+): Promise<number> {
+    const isCreator = userId === creatorId;
+
+    const result = await db
+        .select({ count: sql<number>`count(*)::int` })
+        .from(cards)
+        .where(
+            isCreator
+                ? eq(cards.listId, listId)
+                : and(eq(cards.listId, listId), eq(cards.verified, 'verified'))
+        );
+
+    return result[0]?.count ?? 0;
 }
 
 export async function createList(data: typeof lists.$inferInsert): Promise<typeof lists.$inferSelect> {

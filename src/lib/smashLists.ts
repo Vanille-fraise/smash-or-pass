@@ -210,8 +210,9 @@ export async function getListWithCards(id: string): Promise<{ list: PublicSmashL
 }
 
 // Returns list with only verified cards (for play page - unverified cards are filtered at DB level)
-export async function getListWithVerifiedCards(id: string): Promise<{ list: PublicSmashList; items: SmashCard[] } | null> {
-  const dbList = await listRepo.getListByIdWithVerifiedCards(id);
+// Optional excludeCardIds filters out already-played cards at DB level
+export async function getListWithVerifiedCards(id: string, excludeCardIds?: string[]): Promise<{ list: PublicSmashList; items: SmashCard[] } | null> {
+  const dbList = await listRepo.getListByIdWithVerifiedCards(id, excludeCardIds);
   if (!dbList) return null;
 
   const smashList = mapDbListToSmashList(dbList);
@@ -250,6 +251,55 @@ export async function getListWithVerifiedCards(id: string): Promise<{ list: Publ
   }
 
   return { list: publicList, items };
+}
+
+// Returns list with all filtering applied in SQL:
+// - Filter 1: Hide unverified cards UNLESS userId === creatorId
+// - Filter 2: Hide already-swiped cards UNLESS all playable cards are swiped (replay mode)
+export async function getListWithFilteredCards(
+  id: string,
+  userId: string | null,
+  creatorId: string
+): Promise<{ list: PublicSmashList; items: SmashCard[]; totalCards: number; alreadySeen: number } | null> {
+  const { list: dbList, swipedCount, totalPlayable } = await listRepo.getListByIdWithFilteredCards(id, userId, creatorId);
+  if (!dbList) return null;
+
+  const smashList = mapDbListToSmashList(dbList);
+
+  // Fallback Image Logic
+  if (!smashList.thumbnail && dbList.cards.length > 0) {
+    const firstCardWithImage = dbList.cards.find(c => c.imageURL);
+    if (firstCardWithImage) {
+      smashList.thumbnail = firstCardWithImage.imageURL;
+    }
+  }
+
+  // Map cards directly from the already-fetched dbList.cards (already filtered)
+  const items: SmashCard[] = dbList.cards.map(c => ({
+    id: c.id,
+    name: c.name,
+    description: c.description || undefined,
+    imageURL: c.imageURL,
+    listId: c.listId,
+    creatorId: c.creatorId,
+    createdAt: c.createdAt.toISOString(),
+  }));
+
+  let publicList: PublicSmashList;
+  if (dbList.creator) {
+    publicList = {
+      ...smashList,
+      creator: {
+        username: dbList.creator.username,
+        photoURL: dbList.creator.photoURL || undefined,
+        uid: dbList.creator.id
+      }
+    };
+  } else {
+    publicList = await populateCreator(smashList);
+  }
+
+  return { list: publicList, items, totalCards: totalPlayable, alreadySeen: swipedCount };
 }
 
 export async function createList(name: string, creatorId: string, privacy: SmashList['privacy'] = 'private'): Promise<SmashList> {

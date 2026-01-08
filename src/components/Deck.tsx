@@ -17,7 +17,7 @@ interface DeckProps {
 }
 
 export default function Deck({ initialListId }: DeckProps) {
-  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listVersion, liked, disliked, isLoading, hasAttemptedLoad } = useDeck();
+  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, liked, disliked, isLoading, hasAttemptedLoad, waitForPendingVotes } = useDeck();
   const { dictionary, lang } = useLanguage();
   const { user, loading: authLoading, language: preferredLang } = useAuth();
   const router = useRouter();
@@ -88,23 +88,17 @@ export default function Deck({ initialListId }: DeckProps) {
         return;
       }
 
-      const saveListReview = async () => {
+      const fetchExistingReview = async () => {
         setIsSaving(true);
         try {
-          const reviewCards = [
-            ...liked.map(c => ({ cardId: c.id, smashed: true })),
-            ...disliked.map(c => ({ cardId: c.id, smashed: false }))
-          ];
+          // Wait for all pending votes to be saved before redirecting
+          await waitForPendingVotes();
 
-          const res = await fetch("/api/reviews", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              listId: activeList,
-              listVersion: listVersion || 1,
-              userId: user.uid,
-              cards: reviewCards,
-            }),
+          // Votes are already saved via addVote during swiping
+          // Just fetch the existing review ID to redirect to it
+          const token = await user.getIdToken();
+          const res = await fetch(`/api/reviews?listId=${activeList}`, {
+            headers: { 'Authorization': `Bearer ${token}` },
           });
 
           if (res.ok) {
@@ -113,18 +107,18 @@ export default function Deck({ initialListId }: DeckProps) {
             hasSavedReview.current = true;
             router.push(`/${navLang}/list-reviews/${data.id}`);
           } else {
-            console.error("Failed to save review");
+            console.error("Failed to fetch review ID");
           }
         } catch (e) {
-          console.error("Error saving review:", e);
+          console.error("Error fetching review:", e);
         } finally {
           setIsSaving(false);
         }
       };
 
-      saveListReview();
+      fetchExistingReview();
     }
-  }, [isFinished, activeList, listVersion, liked, disliked, user, reviewId, isSaving, navLang, router]);
+  }, [isFinished, activeList, user, reviewId, isSaving, navLang, router, waitForPendingVotes]);
 
   if (isFinished) {
     return (
@@ -231,7 +225,8 @@ export default function Deck({ initialListId }: DeckProps) {
       </div>
 
       <div className={styles.stats}>
-        {dictionary.deck.pass}: {stats.disliked} · {dictionary.deck.smash}: {stats.liked}
+        <span className={styles.progress}>{stats.totalSwiped}/{stats.total}</span>
+        <span>{dictionary.deck.pass}: {stats.disliked} · {dictionary.deck.smash}: {stats.liked}</span>
       </div>
 
       {/* Dynamic Background - use website colors as fallback */}

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getListWithCards, getListWithVerifiedCards, getList, updateListMetadata, deleteList, createCards, deleteCard, updateCard, getCard } from "@/lib/smashLists";
+import { getListWithCards, getListWithFilteredCards, getList, updateListMetadata, deleteList, createCards, deleteCard, updateCard, getCard } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 
 // NOTE: [list] param is the list ID.
@@ -13,39 +13,45 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
     const { list: listId } = await params;
-    const { searchParams } = new URL(request.url);
-    const isPlayMode = searchParams.get('play') === 'true';
 
-    // For play mode on public/unlisted lists, only return verified cards
-    // First get list metadata to check privacy
+    // Get list metadata first to check privacy and get creatorId
     const listMeta = await getList(listId);
     if (!listMeta) {
       return NextResponse.json({ error: "List not found" }, { status: 404 });
     }
 
+    // Get authenticated user if present
+    const authResult = await verifyAuth(request);
+    const userId = authResult.authenticated ? authResult.userId : null;
+
     // Privacy check: private lists are only accessible by creator
     if (listMeta.privacy === "private") {
-      const authResult = await verifyAuth(request);
       if (!authResult.authenticated || authResult.userId !== listMeta.creatorId) {
         return NextResponse.json({ error: "List not found" }, { status: 404 });
       }
-      // For private lists, show all cards (owner sees everything)
+    }
+
+    // For editing (non-authenticated or owner viewing in edit mode), return all cards
+    const { searchParams } = new URL(request.url);
+    const isEditMode = searchParams.get('edit') === 'true';
+
+    if (isEditMode && authResult.authenticated && authResult.userId === listMeta.creatorId) {
       const result = await getListWithCards(listId);
       return NextResponse.json({ ...result!.list, items: result!.items });
     }
 
-    // For public/unlisted lists in play mode, filter to verified cards only
-    if (isPlayMode) {
-      const result = await getListWithVerifiedCards(listId);
-      if (!result) {
-        return NextResponse.json({ error: "List not found" }, { status: 404 });
-      }
-      return NextResponse.json({ ...result.list, items: result.items });
+    // Play mode: use filtered cards (all filtering done in SQL)
+    const result = await getListWithFilteredCards(listId, userId, listMeta.creatorId);
+    if (!result) {
+      return NextResponse.json({ error: "List not found" }, { status: 404 });
     }
 
-    // Default: return all cards (for edit page etc)
-    const result = await getListWithCards(listId);
-    return NextResponse.json({ ...result!.list, items: result!.items });
+    return NextResponse.json({
+      ...result.list,
+      items: result.items,
+      totalCards: result.totalCards,
+      alreadySeen: result.alreadySeen,
+    });
   } catch (error) {
     console.error("Error in GET /api/smash-lists/[list]:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
