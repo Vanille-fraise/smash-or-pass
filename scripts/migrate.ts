@@ -138,6 +138,7 @@ async function migrate() {
                     reviewId: reviewData.id,
                     cardId: vote.cardId,
                     smashed: vote.smashed,
+                    createdAt: new Date(vote.createdAt || reviewData.createdAt || Date.now()),
                 }));
 
                 if (voteValues.length > 0) {

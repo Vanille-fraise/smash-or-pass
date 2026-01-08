@@ -61,14 +61,22 @@ export async function getReviewById(id: string): Promise<DbReview | null> {
 }
 
 export async function getReviewsByUserId(userId: string): Promise<DbReview[]> {
+    // Get reviews with votes, then sort by most recent vote in application
     const results = await db.query.reviews.findMany({
         where: eq(reviews.userId, userId),
-        with: {
-            votes: true,
-        },
-        orderBy: [desc(reviews.createdAt)],
+        with: { votes: true },
     });
-    return results as unknown as DbReview[];
+
+    // Sort by most recent vote timestamp (descending)
+    return (results as unknown as DbReview[]).sort((a, b) => {
+        const aMaxVote = a.votes.length > 0
+            ? Math.max(...a.votes.map(v => new Date(v.createdAt).getTime()))
+            : 0;
+        const bMaxVote = b.votes.length > 0
+            ? Math.max(...b.votes.map(v => new Date(v.createdAt).getTime()))
+            : 0;
+        return bMaxVote - aMaxVote; // Descending order
+    });
 }
 
 export async function getReviewsByListId(listId: string): Promise<DbReview[]> {

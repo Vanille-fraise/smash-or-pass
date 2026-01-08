@@ -66,6 +66,7 @@ export const reviewVotes = pgTable('review_votes', {
     reviewId: text('review_id').references(() => reviews.id, { onDelete: 'cascade' }).notNull(),
     cardId: text('card_id').references(() => cards.id, { onDelete: 'cascade' }).notNull(),
     smashed: boolean('smashed').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
 // --- RELATIONS ---
