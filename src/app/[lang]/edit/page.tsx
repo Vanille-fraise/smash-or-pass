@@ -695,7 +695,11 @@ export default function EditSmashListsPage() {
 
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
@@ -1276,7 +1280,6 @@ export default function EditSmashListsPage() {
                           </button>
                           <div
                             className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105 cursor-pointer"
-                            onPointerDown={(e) => e.stopPropagation()}
                             onClick={() => handleCardClick(it)}
                           >
                             <SwipeCard
