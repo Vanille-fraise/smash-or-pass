@@ -983,14 +983,13 @@ export default function EditSmashListsPage() {
           {/* Header */}
           <div className="group/header flex items-center justify-between border-b border-zinc-200 bg-white px-4 md:px-8 py-4 md:py-6 dark:border-zinc-800 dark:bg-black">
             <div className="flex items-center gap-4">
-              {/* Desktop: original rectangle style */}
-              <TextButton
+              {/* Desktop: styled like Review button */}
+              <Link
                 href={`/${navLang}/smash-list/${selectedId}`}
-                className="hidden md:flex h-10 w-28"
+                className="hidden md:flex group relative h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
               >
-                <span className="absolute transition-opacity duration-200 group-hover:opacity-0">{dictionary.editor.play}</span>
-                <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">{dictionary.editor.try_list}</span>
-              </TextButton>
+                <span>{dictionary.editor.play}</span>
+              </Link>
               {/* Mobile: circular icon button */}
               <Link
                 href={`/${navLang}/smash-list/${selectedId}`}
