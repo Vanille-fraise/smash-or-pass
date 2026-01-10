@@ -67,8 +67,8 @@ export default function SmashedListsPage() {
 
                 const enhanced = data.map(r => ({
                     ...r,
-                    listName: listMap.get(r.listId)?.name || "Unknown List",
-                    listThumbnail: listMap.get(r.listId)?.thumbnail
+                    listName: listMap.get(r.listId)?.verifiedName ?? listMap.get(r.listId)?.name ?? "Unknown List",
+                    listThumbnail: listMap.get(r.listId)?.verifiedThumbnail ?? listMap.get(r.listId)?.thumbnail
                 }));
 
                 setReviews(enhanced);

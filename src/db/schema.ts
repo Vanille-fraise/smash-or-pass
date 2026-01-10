@@ -28,6 +28,8 @@ export const lists = pgTable('lists', {
     description: text('description'),
     privacy: privacyEnum('privacy').default('public').notNull(),
     thumbnail: text('thumbnail'),
+    verifiedName: text('verified_name'),
+    verifiedThumbnail: text('verified_thumbnail'),
     colors: text('colors'), // JSON string of hex codes
     creatorId: text('creator_id').references(() => users.id).notNull(),
     verified: verifiedEnum('verified').default('not_checked').notNull(),

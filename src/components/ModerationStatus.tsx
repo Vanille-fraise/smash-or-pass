@@ -3,14 +3,35 @@ import React from 'react';
 interface ModerationStatusProps {
     status: 'not_checked' | 'under_verification' | 'verified';
     isPublicOrUnlisted?: boolean;
+    hasUnverifiedMetadata?: boolean;
     onVerify?: () => void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     dictionary: any;
 }
 
-const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrUnlisted, onVerify, dictionary }) => {
-    // Show "Verify changes" button for public/unlisted lists with unchecked status
-    if (status === 'not_checked' && isPublicOrUnlisted && onVerify) {
+const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrUnlisted, hasUnverifiedMetadata, onVerify, dictionary }) => {
+    // Priority 1: If under_verification, always show the spinner (don't show verify button)
+    // This is checked first to prevent the verify button appearing during review
+    if (status === 'under_verification') {
+        return (
+            <div className="flex items-center gap-2">
+                <span className="text-blue-700 dark:text-blue-300">
+                    <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                </span>
+                <span className="text-sm font-medium text-blue-700 dark:text-blue-300 hidden md:inline">
+                    {dictionary?.moderation?.review_in_progress || 'List is being reviewed'}
+                </span>
+            </div>
+        );
+    }
+
+    // Priority 2: Show "Verify changes" button for:
+    // 1. Public/unlisted lists with unchecked status
+    // 2. OR when metadata is unverified (name or thumbnail changed since last verification)
+    if ((status === 'not_checked' || hasUnverifiedMetadata) && isPublicOrUnlisted && onVerify) {
         return (
             <button
                 onClick={onVerify}
@@ -24,43 +45,23 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
         );
     }
 
-    // For private lists with not_checked status, show nothing (no moderation needed)
-    if (status === 'not_checked') return null;
+    // Priority 3: Show verified status for public/unlisted lists
+    if (status === 'verified') {
+        return (
+            <div className="flex items-center gap-2 opacity-0 transition-opacity group-hover/header:opacity-100">
+                <span className="text-green-700 dark:text-green-300">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </span>
+                <span className="text-sm font-medium text-green-700 dark:text-green-300 hidden md:inline">
+                    {dictionary?.moderation?.review_passed || 'List verified'}
+                </span>
+            </div>
+        );
+    }
 
-    const statusConfig = {
-        under_verification: {
-            textColor: 'text-blue-700 dark:text-blue-300',
-            icon: (
-                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-            ),
-            text: dictionary?.moderation?.review_in_progress || 'List is being reviewed',
-            className: '',
-        },
-        verified: {
-            textColor: 'text-green-700 dark:text-green-300',
-            icon: (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-            ),
-            text: dictionary?.moderation?.review_passed || 'List verified',
-            className: 'opacity-0 transition-opacity group-hover/header:opacity-100',
-        },
-    };
-
-    const config = statusConfig[status];
-    if (!config) return null;
-
-    return (
-        <div className={`flex items-center gap-2 ${config.className || ''}`}>
-            <span className={config.textColor}>{config.icon}</span>
-            <span className={`text-sm font-medium ${config.textColor} hidden md:inline`}>{config.text}</span>
-        </div>
-    );
+    return null;
 };
 
 export default ModerationStatus;
-

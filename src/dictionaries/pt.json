@@ -124,6 +124,7 @@
         "verify_changes": "Verificar alterações",
         "api_error": "Falha na verificação. Por favor, tente novamente.",
         "cards_removed": "Alguns itens foram removidos por violações de política",
+        "metadata_inappropriate": "O nome ou a miniatura da lista viola a política de conteúdo. Por favor, atualize antes de publicar.",
         "visibility_change_warning": "Antes de tornar esta lista pública, todo o conteúdo será verificado de acordo com nossa política:"
     }
 }

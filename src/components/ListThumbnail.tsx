@@ -8,12 +8,14 @@ type ListThumbnailProps = {
     list: {
         name: string;
         thumbnail?: string | null;
+        verifiedThumbnail?: string | null;
         items?: Array<{ imageSrc?: string; imageURL?: string }>;
     } | null | undefined;
     className?: string; // For the container/image
     fallbackClassName?: string; // Specific for the fallback div (bg color, text color)
     width?: number;
     height?: number;
+    useVerified?: boolean; // true for public display, false for edit page
 };
 
 export default function ListThumbnail({
@@ -21,13 +23,14 @@ export default function ListThumbnail({
     className = "h-full w-full object-cover",
     fallbackClassName = "bg-zinc-200 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400",
     width,
-    height
+    height,
+    useVerified = true
 }: ListThumbnailProps) {
     if (!list) {
         return <div className={`${className} ${fallbackClassName} flex items-center justify-center`}>?</div>;
     }
 
-    const url = getListThumbnailUrl(list);
+    const url = getListThumbnailUrl(list, useVerified);
 
     if (url) {
         if (width && height) {

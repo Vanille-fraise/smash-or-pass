@@ -124,6 +124,7 @@
         "verify_changes": "Publish changes",
         "api_error": "Verification failed. Please try again.",
         "cards_removed": "Some items were removed for policy violations",
+        "metadata_inappropriate": "List name or thumbnail violates content policy. Please update before publishing.",
         "visibility_change_warning": "Before making this list public, all content will be reviewed against our policy:"
     }
 }

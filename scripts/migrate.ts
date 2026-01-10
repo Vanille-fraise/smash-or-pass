@@ -81,6 +81,8 @@ async function migrate() {
                 description: listData.description,
                 privacy: listData.privacy || 'public',
                 thumbnail: listData.thumbnail,
+                verifiedName: listData.name, // Initialize as verified for existing lists
+                verifiedThumbnail: listData.thumbnail, // Initialize as verified for existing lists
                 creatorId: listData.creatorId || defaultUserId,
                 createdAt: new Date(listData.createdAt || Date.now()),
                 updatedAt: new Date(listData.updatedAt || Date.now()),

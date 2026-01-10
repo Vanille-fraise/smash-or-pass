@@ -269,3 +269,19 @@ export async function getCardsForModeration(listId: string): Promise<(typeof car
 export async function getAllCardsForList(listId: string): Promise<(typeof cards.$inferSelect)[]> {
     return await db.select().from(cards).where(eq(cards.listId, listId));
 }
+
+// Update list verified metadata (name and/or thumbnail)
+export async function updateListVerifiedMetadata(listId: string, data: { verifiedName?: string; verifiedThumbnail?: string | null }): Promise<void> {
+    await db.update(lists).set({ ...data, updatedAt: new Date() }).where(eq(lists.id, listId));
+}
+
+// Get first verified card for a list (for auto-thumbnail)
+export async function getFirstVerifiedCard(listId: string): Promise<typeof cards.$inferSelect | null> {
+    const result = await db.select().from(cards).where(
+        and(
+            eq(cards.listId, listId),
+            eq(cards.verified, 'verified')
+        )
+    ).orderBy(cards.position).limit(1);
+    return result[0] || null;
+}

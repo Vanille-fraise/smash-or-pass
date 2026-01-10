@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
-import { getListById, getCardsForModeration, getAllCardsForList, updateCardVerified, updateListVerified, deleteCard } from '@/db/repositories/lists';
+import { getListById, getCardsForModeration, getAllCardsForList, updateCardVerified, updateListVerified, deleteCard, updateListVerifiedMetadata, getFirstVerifiedCard } from '@/db/repositories/lists';
 import { incrementInappropriateAttempts } from '@/db/repositories/users';
-import { checkCardContent } from '@/lib/gemini';
+import { checkCardContent, checkListMetadata } from '@/lib/gemini';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,62 +28,94 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
         }
 
-        // Get only cards that need moderation (not_checked status)
-        const cardsToCheck = await getCardsForModeration(listId);
-        // Also get all cards to determine if list has any cards at all
-        const allCards = await getAllCardsForList(listId);
-
-        if (allCards.length === 0) {
-            await updateListVerified(listId, 'verified');
-            return NextResponse.json({ status: 'verified', cardsRemoved: false });
-        }
-
-        // If no cards need checking, list is already verified
-        if (cardsToCheck.length === 0) {
-            await updateListVerified(listId, 'verified');
-            return NextResponse.json({ status: 'verified', cardsRemoved: false, alreadyVerified: true });
-        }
-
-        // Set list to under_verification state at start (persists across page reloads)
+        // Set list to under_verification state at start
         await updateListVerified(listId, 'under_verification');
 
-        let cardsRemoved = false;
         let hasErrors = false;
+        let cardsRemoved = false;
+        let nameVerified = list.verifiedName === list.name;
+        let thumbnailVerified = !list.thumbnail || list.verifiedThumbnail === list.thumbnail;
 
-        // Check only unchecked cards in parallel
-        const moderationPromises = cardsToCheck.map(async (card) => {
-            const result = await checkCardContent(card.imageURL, card.name, card.description || undefined);
+        // Step 1: Check list metadata if name or thumbnail changed
+        const needsNameCheck = list.name !== list.verifiedName;
+        const needsThumbnailCheck = list.thumbnail && list.thumbnail !== list.verifiedThumbnail;
 
-            if (result.error) {
-                // API error - don't update card status, keep as not_checked
-                return { error: true, removed: false };
-            }
+        if (needsNameCheck || needsThumbnailCheck) {
+            const metadataResult = await checkListMetadata(list.name, list.thumbnail || undefined);
 
-            if (result.appropriate) {
-                // Card passes moderation - mark as verified
-                await updateCardVerified(card.id, 'verified');
-                return { error: false, removed: false };
+            if (metadataResult.error) {
+                hasErrors = true;
+            } else if (metadataResult.appropriate) {
+                // Metadata passes - update verified fields
+                const updates: { verifiedName?: string; verifiedThumbnail?: string | null } = {};
+                if (needsNameCheck) {
+                    updates.verifiedName = list.name;
+                    nameVerified = true;
+                }
+                if (needsThumbnailCheck) {
+                    updates.verifiedThumbnail = list.thumbnail;
+                    thumbnailVerified = true;
+                }
+                await updateListVerifiedMetadata(listId, updates);
             } else {
-                // Card fails moderation - shadow delete and increment counter
-                await deleteCard(card.id);
-                await incrementInappropriateAttempts(card.creatorId);
-                return { error: false, removed: true };
+                // Metadata fails - keep unverified, increment counter
+                await incrementInappropriateAttempts(list.creatorId);
             }
-        });
+        }
 
-        const results = await Promise.all(moderationPromises);
+        // Step 2: Check cards
+        const cardsToCheck = await getCardsForModeration(listId);
+        const allCards = await getAllCardsForList(listId);
 
-        // Check for API errors and removed cards
-        hasErrors = results.some(r => r.error);
-        cardsRemoved = results.some(r => r.removed);
+        if (cardsToCheck.length > 0) {
+            const moderationPromises = cardsToCheck.map(async (card) => {
+                const result = await checkCardContent(card.imageURL, card.name, card.description || undefined);
 
-        // Determine final list status
+                if (result.error) {
+                    return { error: true, removed: false };
+                }
+
+                if (result.appropriate) {
+                    await updateCardVerified(card.id, 'verified');
+                    return { error: false, removed: false };
+                } else {
+                    await deleteCard(card.id);
+                    await incrementInappropriateAttempts(card.creatorId);
+                    return { error: false, removed: true };
+                }
+            });
+
+            const results = await Promise.all(moderationPromises);
+            hasErrors = hasErrors || results.some(r => r.error);
+            cardsRemoved = results.some(r => r.removed);
+        }
+
+        // Step 3: Handle auto-thumbnail verification
+        // If no custom thumbnail, verified thumbnail = first verified card's image (if any)
+        if (!list.thumbnail) {
+            const firstVerified = await getFirstVerifiedCard(listId);
+            // No custom thumbnail = always considered verified (uses auto from verified cards)
+            thumbnailVerified = true;
+            if (firstVerified) {
+                await updateListVerifiedMetadata(listId, { verifiedThumbnail: firstVerified.imageURL });
+            } else {
+                await updateListVerifiedMetadata(listId, { verifiedThumbnail: null });
+            }
+        }
+
+        // Determine final status
+        const metadataFullyVerified = nameVerified && thumbnailVerified;
         let listStatus: 'verified' | 'not_checked';
+
         if (hasErrors) {
-            // Some cards couldn't be checked - set to not_checked so user can retry
             listStatus = 'not_checked';
-        } else {
+        } else if (metadataFullyVerified && allCards.length === 0) {
+            // Empty list with verified metadata
             listStatus = 'verified';
+        } else if (metadataFullyVerified) {
+            listStatus = 'verified';
+        } else {
+            listStatus = 'not_checked';
         }
 
         await updateListVerified(listId, listStatus);
@@ -93,6 +125,9 @@ export async function POST(request: NextRequest) {
             status: listStatus,
             cardsRemoved,
             hasErrors,
+            nameVerified,
+            thumbnailVerified,
+            metadataFullyVerified,
         });
     } catch (error) {
         console.error('Moderation check-list error:', error);
@@ -121,9 +156,15 @@ export async function GET(request: NextRequest) {
             status: c.verified,
         }));
 
+        // Check if metadata is verified
+        const nameVerified = list.verifiedName === list.name;
+        const thumbnailVerified = !list.thumbnail || list.verifiedThumbnail === list.thumbnail;
+
         return NextResponse.json({
             listId,
             listStatus: list.verified,
+            nameVerified,
+            thumbnailVerified,
             cards: cardStatuses,
         });
     } catch (error) {
@@ -131,4 +172,3 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
     }
 }
-

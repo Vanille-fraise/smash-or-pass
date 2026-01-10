@@ -115,7 +115,7 @@ export default function HomePage() {
 
                                 {/* Info */}
                                 <div className="absolute inset-x-0 bottom-0 z-10 bg-white/95 p-4 backdrop-blur-sm dark:bg-zinc-900/95">
-                                    <Text variant="h3" className="truncate">{list.name}</Text>
+                                    <Text variant="h3" className="truncate">{list.verifiedName ?? list.name}</Text>
                                     <div className="mt-2 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             <UserAvatar

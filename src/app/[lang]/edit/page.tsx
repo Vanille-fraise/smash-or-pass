@@ -46,7 +46,15 @@ import { processAndUploadImage } from "../../../lib/imageUpload";
 
 type PrivacyLevel = "public" | "private" | "unlisted";
 type VerifiedStatus = "not_checked" | "under_verification" | "verified";
-type ListSummary = { id: string; name: string; thumbnail?: string; privacy: PrivacyLevel; verified?: VerifiedStatus };
+type ListSummary = {
+  id: string;
+  name: string;
+  verifiedName?: string;
+  thumbnail?: string;
+  verifiedThumbnail?: string;
+  privacy: PrivacyLevel;
+  verified?: VerifiedStatus
+};
 type Item = { id: string; name: string; description?: string; imageURL?: string };
 import { authFetch } from "../../../lib/authFetch";
 
@@ -809,6 +817,8 @@ export default function EditSmashListsPage() {
 
       await updateList(selectedId, { name: newName, thumbnail: finalThumbnailUrl, colors: colors ?? null });
       showNotification(dictionary.profile.save);
+      // Reset moderation status since metadata changed requires re-verification
+      setModerationStatus('not_checked');
       loadLists();
     } catch (error) {
       console.error("Failed to update list details:", error);
@@ -930,6 +940,11 @@ export default function EditSmashListsPage() {
         } else {
           showNotification(dictionary.moderation?.review_passed || 'List verified');
         }
+      } else if (!result.metadataFullyVerified) {
+        // Metadata failed verification
+        setModerationStatus('not_checked');
+        await loadLists();
+        showNotification(dictionary.moderation?.metadata_inappropriate || 'List name or thumbnail violates content policy. Please update before publishing.', 'error');
       }
     } catch (error) {
       console.error('Failed to verify:', error);
@@ -1004,18 +1019,22 @@ export default function EditSmashListsPage() {
                 </svg>
               </Link>
 
-              {/* Thumbnail Editor */}
+              {/* Thumbnail Editor - uses group/title-hover for shared hover effect */}
               <div
-                className="group relative h-10 w-10 md:h-16 md:w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900"
+                className={`group/thumb relative h-10 w-10 md:h-16 md:w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-100 dark:bg-zinc-900 ${selectedList.thumbnail && selectedList.thumbnail !== selectedList.verifiedThumbnail
+                  ? 'border-amber-500'
+                  : 'border-zinc-200 dark:border-zinc-800'
+                  }`}
                 onClick={handleOpenThumbnailModal}
               >
                 <ListThumbnail
                   list={selectedList}
                   className="h-full w-full object-cover"
                   fallbackClassName="bg-zinc-100 text-lg md:text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                  useVerified={false}
                 />
-                {/* Hover Overlay */}
-                <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                {/* Hover Overlay - shows on thumb hover OR title hover via peer */}
+                <div id="thumb-edit-overlay" className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover/thumb:opacity-100">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M12 20h9"></path>
                     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -1024,14 +1043,28 @@ export default function EditSmashListsPage() {
               </div>
 
               <div>
-                <Text variant="h2">{selectedList.name}</Text>
+                {/* Title - clickable, triggers modal, shows red when unverified */}
+                <div className="flex items-center gap-2">
+                  {selectedList.name !== selectedList.verifiedName && (
+                    <div className="h-2 w-2 rounded-full bg-amber-500" />
+                  )}
+                  <Text
+                    variant="h2"
+                    className={`cursor-pointer ${selectedList.name !== selectedList.verifiedName ? '!text-zinc-500 dark:!text-zinc-400' : ''}`}
+                    onClick={handleOpenThumbnailModal}
+                    onMouseEnter={() => document.getElementById('thumb-edit-overlay')?.classList.add('opacity-100')}
+                    onMouseLeave={() => document.getElementById('thumb-edit-overlay')?.classList.remove('opacity-100')}
+                  >
+                    {selectedList.name}
+                  </Text>
+                </div>
                 <div className="flex items-center gap-3">
                   <Text variant="small">{items.length} {dictionary.home.items}</Text>
 
                   {/* Visibility Badge */}
                   <div className="relative">
                     <button
-                      onClick={(e) => { e.stopPropagation(); setShowVisMenu(!showVisMenu); }}
+                      onClick={() => setShowVisMenu(!showVisMenu)}
                       className="flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                     >
                       {getVisibilityIcon(selectedList.privacy || 'public')}
@@ -1078,6 +1111,10 @@ export default function EditSmashListsPage() {
                     status={moderationStatus}
                     dictionary={dictionary}
                     isPublicOrUnlisted={selectedList.privacy !== 'private'}
+                    hasUnverifiedMetadata={
+                      (selectedList.name !== selectedList.verifiedName) ||
+                      (selectedList.thumbnail && selectedList.thumbnail !== selectedList.verifiedThumbnail) || false
+                    }
                     onVerify={handleVerifyChanges}
                   />
 
@@ -1323,7 +1360,8 @@ export default function EditSmashListsPage() {
           <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">{dictionary.editor.select_list}</h2>
           <p className="mt-2 max-w-xs text-center text-sm">{dictionary.editor.select_list_desc}</p>
         </div>
-      )}
+      )
+      }
     </DashboardLayout >
   );
 }

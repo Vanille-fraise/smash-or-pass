@@ -14,11 +14,13 @@ import { updateCardPositions } from "../db/repositories/lists";
 export type SmashList = {
   id: string;
   name: string;
+  verifiedName?: string;
   description?: string;
   cards: string[]; // Array of Card IDs
   privacy: "public" | "private" | "unlisted";
   verified: "not_checked" | "under_verification" | "verified";
   thumbnail?: string;
+  verifiedThumbnail?: string;
   colors?: string[]; // Parsed from JSON
   creatorId: string;
   createdAt: string;
@@ -66,11 +68,13 @@ function mapDbListToSmashList(dbList: DbList): SmashList {
   return {
     id: dbList.id,
     name: dbList.name,
+    verifiedName: dbList.verifiedName || undefined,
     description: dbList.description || "",
     cards: dbList.cards.map(c => c.id),
     privacy: dbList.privacy as SmashList['privacy'],
     verified: (dbList.verified || 'not_checked') as SmashList['verified'],
     thumbnail: dbList.thumbnail || undefined,
+    verifiedThumbnail: dbList.verifiedThumbnail || undefined,
     colors: dbList.colors ? JSON.parse(dbList.colors) : undefined,
     creatorId: dbList.creatorId,
     createdAt: dbList.createdAt.toISOString(),
@@ -110,12 +114,13 @@ export async function getLists(options: GetListsOptions = {}): Promise<PublicSma
   for (const dbList of dbLists) {
     const smashList = mapDbListToSmashList(dbList);
 
-    // Fallback Image Logic (from cards) if no thumbnail
+    // Fallback Image Logic (from verified cards) if no thumbnail
     if (!smashList.thumbnail && dbList.cards.length > 0) {
-      // dbList.cards is already populated
-      const firstCardWithImage = dbList.cards.find(c => c.imageURL);
-      if (firstCardWithImage) {
-        smashList.thumbnail = firstCardWithImage.imageURL;
+      // Use first verified card's image for auto-thumbnail
+      const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
+      if (firstVerifiedCard) {
+        smashList.thumbnail = firstVerifiedCard.imageURL;
+        smashList.verifiedThumbnail = firstVerifiedCard.imageURL;
       }
     }
 
@@ -144,11 +149,12 @@ export async function getList(id: string): Promise<PublicSmashList | null> {
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Fallback Image Logic
+  // Fallback Image Logic (from verified cards)
   if (!smashList.thumbnail && dbList.cards.length > 0) {
-    const firstCardWithImage = dbList.cards.find(c => c.imageURL);
-    if (firstCardWithImage) {
-      smashList.thumbnail = firstCardWithImage.imageURL;
+    const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
+    if (firstVerifiedCard) {
+      smashList.thumbnail = firstVerifiedCard.imageURL;
+      smashList.verifiedThumbnail = firstVerifiedCard.imageURL;
     }
   }
 
@@ -173,11 +179,12 @@ export async function getListWithCards(id: string): Promise<{ list: PublicSmashL
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Fallback Image Logic
+  // Fallback Image Logic (from verified cards)
   if (!smashList.thumbnail && dbList.cards.length > 0) {
-    const firstCardWithImage = dbList.cards.find(c => c.imageURL);
-    if (firstCardWithImage) {
-      smashList.thumbnail = firstCardWithImage.imageURL;
+    const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
+    if (firstVerifiedCard) {
+      smashList.thumbnail = firstVerifiedCard.imageURL;
+      smashList.verifiedThumbnail = firstVerifiedCard.imageURL;
     }
   }
 
@@ -217,11 +224,12 @@ export async function getListWithVerifiedCards(id: string, excludeCardIds?: stri
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Fallback Image Logic
+  // Fallback Image Logic (cards already verified in this function)
   if (!smashList.thumbnail && dbList.cards.length > 0) {
     const firstCardWithImage = dbList.cards.find(c => c.imageURL);
     if (firstCardWithImage) {
       smashList.thumbnail = firstCardWithImage.imageURL;
+      smashList.verifiedThumbnail = firstCardWithImage.imageURL;
     }
   }
 
@@ -266,11 +274,12 @@ export async function getListWithFilteredCards(
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Fallback Image Logic
+  // Fallback Image Logic (from verified cards)
   if (!smashList.thumbnail && dbList.cards.length > 0) {
-    const firstCardWithImage = dbList.cards.find(c => c.imageURL);
-    if (firstCardWithImage) {
-      smashList.thumbnail = firstCardWithImage.imageURL;
+    const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
+    if (firstVerifiedCard) {
+      smashList.thumbnail = firstVerifiedCard.imageURL;
+      smashList.verifiedThumbnail = firstVerifiedCard.imageURL;
     }
   }
 
@@ -316,11 +325,13 @@ export async function createList(name: string, creatorId: string, privacy: Smash
   return {
     id: newList.id,
     name: newList.name,
+    verifiedName: newList.verifiedName || undefined,
     description: newList.description || "",
     cards: [],
     privacy: newList.privacy as SmashList['privacy'],
     verified: (newList.verified || 'not_checked') as SmashList['verified'],
     thumbnail: newList.thumbnail || undefined,
+    verifiedThumbnail: newList.verifiedThumbnail || undefined,
     creatorId: newList.creatorId,
     createdAt: newList.createdAt.toISOString(),
     updatedAt: newList.updatedAt.toISOString(),
@@ -343,9 +354,17 @@ export async function updateListMetadata(id: string, updates: Partial<Pick<Smash
   // Updates to 'name', 'privacy', 'thumbnail' are easy.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fieldsToUpdate: any = {};
-  if (updates.name !== undefined) fieldsToUpdate.name = updates.name;
+  let metadataChanged = false;
+
+  if (updates.name !== undefined) {
+    fieldsToUpdate.name = updates.name;
+    metadataChanged = true;
+  }
   if (updates.privacy !== undefined) fieldsToUpdate.privacy = updates.privacy;
-  if (updates.thumbnail !== undefined) fieldsToUpdate.thumbnail = updates.thumbnail;
+  if (updates.thumbnail !== undefined) {
+    fieldsToUpdate.thumbnail = updates.thumbnail;
+    metadataChanged = true;
+  }
   if (updates.colors !== undefined) fieldsToUpdate.colors = JSON.stringify(updates.colors);
 
   // If cards are updated -> we can't easily update the "list of cards" by ID array in a relational DB 
@@ -371,6 +390,11 @@ export async function updateListMetadata(id: string, updates: Partial<Pick<Smash
       position: index,
     }));
     await updateCardPositions(positionUpdates);
+  }
+
+  // If metadata (name/thumbnail) changed, reset list status to not_checked for re-verification
+  if (metadataChanged) {
+    fieldsToUpdate.verified = 'not_checked';
   }
 
   // Update other metadata fields
