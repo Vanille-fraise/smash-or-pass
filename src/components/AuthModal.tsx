@@ -10,9 +10,10 @@ import Modal from "./Modal";
 type AuthModalProps = {
     isOpen: boolean;
     onClose: () => void;
+    onAuthenticated?: () => void;
 };
 
-export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
+export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) {
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -42,6 +43,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 }
             }
             onClose();
+            onAuthenticated?.();
         } catch (err: unknown) {
             console.error(err);
             if (err instanceof Error) {
@@ -63,6 +65,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 await signInWithGoogle();
             }
             onClose();
+            onAuthenticated?.();
         } catch (err: unknown) {
             console.error(err);
             if (err instanceof Error) {
@@ -78,6 +81,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         try {
             await signInAsGuest();
             onClose();
+            onAuthenticated?.();
         } catch (err: unknown) {
             console.error(err);
             if (err instanceof Error) {
@@ -198,9 +202,8 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
             <button
                 onClick={handleGuest}
-                disabled={isGuest}
                 className={`mt-4 w-full rounded-md border border-zinc-300 bg-transparent py-2 font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-400 ${isGuest
-                    ? "cursor-not-allowed opacity-50"
+                    ? "bg-zinc-50 dark:bg-zinc-800/60"
                     : "hover:bg-zinc-50 dark:hover:bg-zinc-800"
                     }`}
             >
@@ -238,4 +241,3 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         </Modal>
     );
 }
-

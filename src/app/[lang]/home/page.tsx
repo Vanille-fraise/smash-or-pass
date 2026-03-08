@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import UserAvatar from "../../../components/UserAvatar";
 import ListThumbnail from "../../../components/ListThumbnail";
 import Badge from "../../../components/Badge";
+import PlayListLink from "../../../components/PlayListLink";
 import { type PublicSmashList } from "../../../lib/smashLists";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useAuth } from "../../../context/AuthContext";
@@ -103,7 +103,7 @@ export default function HomePage() {
                 ) : lists.length > 0 ? (
                     <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
                         {lists.map((list) => (
-                            <Link key={list.id} href={`/${navLang}/smash-list/${list.id}`} className="group relative block aspect-square overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-all dark:border-zinc-800 dark:bg-zinc-900">
+                            <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} className="group relative block aspect-square overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-all dark:border-zinc-800 dark:bg-zinc-900">
                                 {/* Thumbnail */}
                                 <div className="absolute inset-0 h-full w-full">
                                     <ListThumbnail
@@ -131,7 +131,7 @@ export default function HomePage() {
                                         </Badge>
                                     </div>
                                 </div>
-                            </Link>
+                            </PlayListLink>
                         ))}
                     </div>
                 ) : (

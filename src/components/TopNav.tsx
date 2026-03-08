@@ -26,14 +26,6 @@ export default function TopNav() {
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
 
-  // Auto-open auth modal when not logged in
-  useEffect(() => {
-    if (!loading && !user) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setAuthModalOpen(true);
-    }
-  }, [loading, user]);
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -198,6 +190,5 @@ export default function TopNav() {
     </>
   );
 }
-
 
 

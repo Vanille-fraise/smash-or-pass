@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import ImageUpload from "../../../components/ImageUpload";
 import SwipeCard from "../../../components/SwipeCard";
-import Link from "next/link";
 
 import Text from "../../../components/Text";
 import { useClipboardImage } from "../../../hooks/useClipboardImage";
@@ -11,8 +10,11 @@ import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import EditListThumbnailModal from "../../../components/EditListThumbnailModal";
 import ModerationStatus from "../../../components/ModerationStatus";
 import ListThumbnail from "../../../components/ListThumbnail";
+import PlayListLink from "../../../components/PlayListLink";
+import AuthModal from "../../../components/AuthModal";
 import { getVisibilityIcon, getVisibilityLabelKey, getVisibilityDescKey } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
+import { useAuthPrompt } from "../../../hooks/useAuthPrompt";
 import DashboardLayout from "../../../components/layout/DashboardLayout";
 import Sidebar from "../../../components/layout/Sidebar";
 import SidebarItem from "../../../components/layout/SidebarItem";
@@ -40,6 +42,7 @@ const ANIMATION_DURATION = 0.5;
 
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
+import { CREATE_LIST_AUTH_PROMPT } from "../../../lib/authPrompts";
 import { processAndUploadImage } from "../../../lib/imageUpload";
 
 
@@ -168,7 +171,9 @@ export default function EditSmashListsPage() {
   const [items, setItems] = useState<Item[]>([]);
   const [, startTransition] = useTransition();
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showCreateListAuthModal, setShowCreateListAuthModal] = useState(false);
   const { notification, showNotification } = useNotification();
+  const { hasPromptBeenSeen: hasSeenCreateListPrompt, markPromptSeen: markCreateListPromptSeen } = useAuthPrompt(CREATE_LIST_AUTH_PROMPT);
 
   const [newListName, setNewListName] = useState("");
 
@@ -228,11 +233,16 @@ export default function EditSmashListsPage() {
   const handleCreateList = useCallback(async () => {
     const name = newListName.trim();
     if (!name) return;
-    if (!user) {
-      showNotification(dictionary.auth.guest_cannot_create_list || "You must be logged in to create a list.", "error");
+
+    const requiresRegisteredAccount = !user || isGuest;
+
+    if (requiresRegisteredAccount && !hasSeenCreateListPrompt) {
+      markCreateListPromptSeen();
+      setShowCreateListAuthModal(true);
       return;
     }
-    if (isGuest) {
+
+    if (requiresRegisteredAccount) {
       showNotification(dictionary.auth.guest_cannot_create_list || "Guests cannot create lists. Please log in.", "error");
       return;
     }
@@ -244,7 +254,17 @@ export default function EditSmashListsPage() {
       // API returns guest_cannot_create_list error for guests
       showNotification(dictionary.auth.guest_cannot_create_list || "Failed to create list.", "error");
     }
-  }, [createList, loadLists, newListName, user, isGuest, showNotification, dictionary.auth.guest_cannot_create_list]);
+  }, [
+    createList,
+    dictionary.auth.guest_cannot_create_list,
+    hasSeenCreateListPrompt,
+    isGuest,
+    loadLists,
+    markCreateListPromptSeen,
+    newListName,
+    showNotification,
+    user,
+  ]);
 
   const handleDeleteList = useCallback(async () => {
     if (!selectedId || !selectedList) return;
@@ -997,27 +1017,28 @@ export default function EditSmashListsPage() {
 
   return (
     <DashboardLayout sidebar={sidebarContent} notification={notification}>
+      <AuthModal isOpen={showCreateListAuthModal} onClose={() => setShowCreateListAuthModal(false)} />
       {selectedId && selectedList ? (
         <>
           {/* Header */}
           <div className="group/header flex items-center justify-between border-b border-zinc-200 bg-white px-4 md:px-8 py-4 md:py-6 dark:border-zinc-800 dark:bg-black">
             <div className="flex items-center gap-4">
               {/* Desktop: styled like Review button */}
-              <Link
+              <PlayListLink
                 href={`/${navLang}/smash-list/${selectedId}`}
                 className="hidden md:flex group relative h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
               >
                 <span>{dictionary.editor.play}</span>
-              </Link>
+              </PlayListLink>
               {/* Mobile: circular icon button */}
-              <Link
+              <PlayListLink
                 href={`/${navLang}/smash-list/${selectedId}`}
                 className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-white dark:text-zinc-900">
                   <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
                 </svg>
-              </Link>
+              </PlayListLink>
 
               {/* Thumbnail Editor - uses group/title-hover for shared hover effect */}
               <div
@@ -1365,5 +1386,3 @@ export default function EditSmashListsPage() {
     </DashboardLayout >
   );
 }
-
-

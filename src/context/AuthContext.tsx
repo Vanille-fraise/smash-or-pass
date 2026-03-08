@@ -223,6 +223,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 resetProfileState();
                 setIsNewUser(false);
                 setIsGuest(false);
+
+                try {
+                    await signInAsGuest();
+                    return;
+                } catch (error) {
+                    console.error("Failed to create guest session", error);
+                }
             }
             setLoading(false);
         });
@@ -239,6 +246,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const signInAsGuest = async () => {
+        if (auth.currentUser?.isAnonymous) {
+            return;
+        }
+
         await signInAnonymously(auth);
     };
 
