@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import {
+    UserCredential,
     User,
     onAuthStateChanged,
     signInWithPopup,
@@ -20,6 +21,10 @@ import {
 } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { authFetch } from "../lib/authFetch";
+import {
+    buildGuestUsername,
+    requiresProfileCompletion,
+} from "../lib/userIdentity";
 
 type AuthContextType = {
     user: User | null;
@@ -63,31 +68,119 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [isGuest, setIsGuest] = useState(false);
     const [detectedGoogleLang, setDetectedGoogleLang] = useState<string | null>(null);
 
+    const resetProfileState = () => {
+        setUsernameState(null);
+        setPhotoURLState(null);
+        setLanguageState(null);
+        setSoundsEnabled(true);
+        setEmojisEnabled(true);
+    };
+
+    const applyProfileState = (data: {
+        username: string | null;
+        imageURL: string | null;
+        language: string | null;
+        soundsEnabled?: boolean;
+        emojisEnabled?: boolean;
+        isGuest?: boolean;
+    }) => {
+        setUsernameState(data.username);
+        setPhotoURLState(data.imageURL);
+        setLanguageState(data.language);
+        setSoundsEnabled(data.soundsEnabled ?? true);
+        setEmojisEnabled(data.emojisEnabled ?? true);
+    };
+
+    const ensureSuccessfulResponse = async (response: Response, fallbackMessage: string) => {
+        if (response.ok) {
+            return response;
+        }
+
+        let errorMessage = fallbackMessage;
+
+        try {
+            const errorBody = await response.json();
+            if (typeof errorBody.error === "string" && errorBody.error) {
+                errorMessage = errorBody.error;
+            }
+        } catch {
+            // Ignore JSON parsing failures and use the fallback message.
+        }
+
+        throw new Error(errorMessage);
+    };
+
+    const updateGuestFlag = async (value: boolean) => {
+        const response = await authFetch("/api/users", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ isGuest: value }),
+        });
+
+        await ensureSuccessfulResponse(
+            response,
+            value ? "Failed to mark account as guest" : "Failed to mark account as registered"
+        );
+    };
+
+    const refreshCurrentUserProfile = async (currentUser: User) => {
+        const response = await fetch(`/api/users/${currentUser.uid}`);
+
+        if (!response.ok) {
+            return response;
+        }
+
+        const data = await response.json();
+        applyProfileState(data);
+        setIsGuest(false);
+        setIsNewUser(requiresProfileCompletion(data.username, false));
+
+        if (data.isGuest) {
+            updateGuestFlag(false).catch(console.error);
+        }
+
+        return response;
+    };
+
+    const mergeGuestIntoCurrentAccount = async (
+        sourceUserId: string,
+        credentialUser: UserCredential["user"]
+    ) => {
+        const response = await authFetch("/api/users/merge-guest", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                sourceUserId,
+                email: credentialUser.email,
+                photoURL: credentialUser.photoURL,
+            }),
+        });
+
+        await ensureSuccessfulResponse(response, "Failed to transfer guest data");
+        const result = await response.json() as { profileCompletionRequired?: boolean };
+        setIsGuest(false);
+        setIsNewUser(Boolean(result.profileCompletionRequired));
+
+        if (auth.currentUser) {
+            await refreshCurrentUserProfile(auth.currentUser);
+        }
+    };
+
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (u) => {
             setUser(u);
-            if (u) {
-                // Check if anonymous user
-                if (u.isAnonymous) {
-                    setIsGuest(true);
-                }
+            const isFirebaseGuest = u?.isAnonymous ?? false;
+            setIsGuest(isFirebaseGuest);
 
+            if (u) {
                 try {
                     const res = await fetch(`/api/users/${u.uid}`);
                     if (res.ok) {
                         const data = await res.json();
-                        setUsernameState(data.username);
-                        setPhotoURLState(data.imageURL);
-                        setLanguageState(data.language);
-                        setSoundsEnabled(data.soundsEnabled ?? true);
-                        setEmojisEnabled(data.emojisEnabled ?? true);
-
-                        // If user is not anonymous in Firebase, they are NOT a guest.
-                        // We prioritize Firebase auth state over DB state here to fix "stuck as guest" issues.
-                        const isFirebaseGuest = u.isAnonymous;
+                        applyProfileState(data);
                         setIsGuest(isFirebaseGuest);
+                        setIsNewUser(requiresProfileCompletion(data.username, isFirebaseGuest));
 
-                        // Lazy fix for DB inconsistency
                         if (!isFirebaseGuest && data.isGuest) {
                             authFetch("/api/users", {
                                 method: "PUT",
@@ -95,8 +188,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                                 body: JSON.stringify({ isGuest: false }),
                             }).catch(console.error);
                         }
-
-                        setIsNewUser(false);
                     } else if (res.status === 404) {
                         // User doesn't exist in DB yet
                         if (u.isAnonymous) {
@@ -105,39 +196,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                                 method: "POST",
                                 headers: { "Content-Type": "application/json" },
                                 body: JSON.stringify({
-                                    username: `guest-${u.uid}`,
+                                    username: buildGuestUsername(u.uid),
                                     isGuest: true,
                                 }),
                             });
-                            if (createRes.ok) {
-                                const data = await createRes.json();
-                                setUsernameState(data.username);
-                                setPhotoURLState(data.imageURL);
-                                setLanguageState(data.language);
-                                setSoundsEnabled(true);
-                                setEmojisEnabled(true);
-                                setIsGuest(true);
-                                setIsNewUser(false);
-                            }
+                            await ensureSuccessfulResponse(createRes, "Failed to create guest profile");
+                            const data = await createRes.json();
+                            applyProfileState(data);
+                            setIsGuest(true);
+                            setIsNewUser(false);
                         } else {
-                            setUsernameState(null);
-                            setPhotoURLState(null);
-                            setLanguageState(null);
-                            setSoundsEnabled(true);
-                            setEmojisEnabled(true);
+                            resetProfileState();
                             setIsNewUser(true);
                             setIsGuest(false);
                         }
+                    } else {
+                        throw new Error(`Failed to fetch user profile: ${res.status}`);
                     }
                 } catch (error) {
                     console.error("Failed to fetch user profile", error);
+                    resetProfileState();
+                    setIsNewUser(false);
+                    setIsGuest(isFirebaseGuest);
                 }
             } else {
-                setUsernameState(null);
-                setPhotoURLState(null);
-                setLanguageState(null);
-                setSoundsEnabled(true);
-                setEmojisEnabled(true);
+                resetProfileState();
                 setIsNewUser(false);
                 setIsGuest(false);
             }
@@ -162,15 +245,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const linkWithGoogle = async () => {
         if (!user) return;
         const provider = new GoogleAuthProvider();
+        const guestUserId = user.uid;
         try {
-            await linkWithPopup(user, provider);
+            const result = await linkWithPopup(user, provider);
+
+            const additionalUserInfo = getAdditionalUserInfo(result);
+            if (additionalUserInfo?.profile?.locale) {
+                setDetectedGoogleLang(additionalUserInfo.profile.locale as string);
+            }
 
             // Update DB to mark user as no longer a guest
-            await authFetch("/api/users", {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ isGuest: false }),
-            });
+            await updateGuestFlag(false);
             setIsGuest(false);
             setIsNewUser(true); // Trigger profile completion
         } catch (error: unknown) {
@@ -179,7 +264,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 // Credential is already linked to another account - sign in directly to that account
                 const credential = OAuthProvider.credentialFromError(error as AuthError);
                 if (credential) {
-                    await signInWithCredential(auth, credential);
+                    const result = await signInWithCredential(auth, credential);
+                    await mergeGuestIntoCurrentAccount(guestUserId, result.user);
                     return;
                 }
             }
@@ -190,22 +276,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const linkWithEmail = async (email: string, password: string) => {
         if (!user) return;
         const credential = EmailAuthProvider.credential(email, password);
+        const guestUserId = user.uid;
         try {
             await linkWithCredential(user, credential);
 
             // Update DB to mark user as no longer a guest
-            await authFetch("/api/users", {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ isGuest: false }),
-            });
+            await updateGuestFlag(false);
             setIsGuest(false);
             setIsNewUser(true); // Trigger profile completion
         } catch (error: unknown) {
             const firebaseError = error as { code?: string };
             if (firebaseError.code === 'auth/credential-already-in-use') {
                 // If credential already in use, just sign in with it (effectively switching accounts)
-                await signInWithEmailAndPassword(auth, email, password);
+                const result = await signInWithEmailAndPassword(auth, email, password);
+                await mergeGuestIntoCurrentAccount(guestUserId, result.user);
                 return;
             }
             throw error;

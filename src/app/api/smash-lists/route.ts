@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getLists, createList, deleteList } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
-import { getUser } from "@/lib/users";
 
 export const dynamic = "force-dynamic";
 
@@ -38,9 +37,7 @@ export async function POST(request: NextRequest) {
       return unauthorizedResponse(authResult.error);
     }
 
-    // Check if user is a guest
-    const user = await getUser(authResult.userId);
-    if (user?.isGuest) {
+    if (authResult.isAnonymous) {
       return NextResponse.json(
         { error: "guest_cannot_create_list" },
         { status: 403 }

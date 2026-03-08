@@ -2,7 +2,13 @@ import { NextRequest } from 'next/server';
 import { getFirebaseAdmin } from './firebaseAdmin';
 
 export type AuthResult =
-    | { authenticated: true; userId: string }
+    | {
+        authenticated: true;
+        userId: string;
+        email: string | null;
+        isAnonymous: boolean;
+        signInProvider: string | null;
+    }
     | { authenticated: false; error: string };
 
 /**
@@ -25,7 +31,14 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
 
     try {
         const decodedToken = await auth.verifyIdToken(token);
-        return { authenticated: true, userId: decodedToken.uid };
+        const signInProvider = decodedToken.firebase?.sign_in_provider ?? null;
+        return {
+            authenticated: true,
+            userId: decodedToken.uid,
+            email: decodedToken.email ?? null,
+            isAnonymous: signInProvider === 'anonymous',
+            signInProvider,
+        };
     } catch (error) {
         console.error('Token verification failed:', error);
         return { authenticated: false, error: 'Invalid or expired token' };
