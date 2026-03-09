@@ -223,13 +223,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 resetProfileState();
                 setIsNewUser(false);
                 setIsGuest(false);
-
-                try {
-                    await signInAsGuest();
-                    return;
-                } catch (error) {
-                    console.error("Failed to create guest session", error);
-                }
             }
             setLoading(false);
         });
@@ -237,6 +230,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     const signInWithGoogle = async () => {
+        const currentUser = user ?? auth.currentUser;
+
+        if (currentUser?.isAnonymous) {
+            await linkWithGoogle();
+            return;
+        }
+
         const provider = new GoogleAuthProvider();
         const result = await signInWithPopup(auth, provider);
         const additionalUserInfo = getAdditionalUserInfo(result);
@@ -246,19 +246,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const signInAsGuest = async () => {
-        if (auth.currentUser?.isAnonymous) {
+        const currentUser = auth.currentUser;
+
+        if (currentUser?.isAnonymous) {
             return;
+        }
+
+        if (currentUser) {
+            throw new Error("Cannot continue as guest while already logged in");
         }
 
         await signInAnonymously(auth);
     };
 
     const linkWithGoogle = async () => {
-        if (!user) return;
+        const currentUser = user ?? auth.currentUser;
+        if (!currentUser) return;
         const provider = new GoogleAuthProvider();
-        const guestUserId = user.uid;
+        const guestUserId = currentUser.uid;
         try {
-            const result = await linkWithPopup(user, provider);
+            const result = await linkWithPopup(currentUser, provider);
 
             const additionalUserInfo = getAdditionalUserInfo(result);
             if (additionalUserInfo?.profile?.locale) {
@@ -285,11 +292,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const linkWithEmail = async (email: string, password: string) => {
-        if (!user) return;
+        const currentUser = user ?? auth.currentUser;
+        if (!currentUser) return;
         const credential = EmailAuthProvider.credential(email, password);
-        const guestUserId = user.uid;
+        const guestUserId = currentUser.uid;
         try {
-            await linkWithCredential(user, credential);
+            await linkWithCredential(currentUser, credential);
 
             // Update DB to mark user as no longer a guest
             await updateGuestFlag(false);
@@ -308,10 +316,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
 
     const loginWithEmail = async (email: string, pass: string) => {
+        const currentUser = user ?? auth.currentUser;
+
+        if (currentUser?.isAnonymous) {
+            await linkWithEmail(email, pass);
+            return;
+        }
+
         await signInWithEmailAndPassword(auth, email, pass);
     };
 
     const signupWithEmail = async (email: string, pass: string) => {
+        const currentUser = user ?? auth.currentUser;
+
+        if (currentUser?.isAnonymous) {
+            await linkWithEmail(email, pass);
+            return;
+        }
+
         await createUserWithEmailAndPassword(auth, email, pass);
     };
 

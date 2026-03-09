@@ -32,8 +32,8 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
         setLoading(true);
 
         try {
-            if (isGuest && !isLogin) {
-                // If guest is signing up, try to link with email
+            if (isGuest) {
+                // Guests always upgrade through the merge-preserving path.
                 await linkWithEmail(email, password);
             } else {
                 if (isLogin) {
