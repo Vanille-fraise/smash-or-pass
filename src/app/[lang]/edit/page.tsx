@@ -979,13 +979,10 @@ export default function EditSmashListsPage() {
   const sidebarContent = (
     <>
       <Sidebar title={dictionary.editor.my_lists} footer={
-        <div className="rounded-2xl border border-zinc-200 bg-zinc-50/80 p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/70">
+        <div className="rounded-2xl border border-sky-200/80 bg-sky-50/70 p-3 shadow-sm dark:border-sky-900/40 dark:bg-sky-950/20">
           <div className="mb-3">
             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
               {dictionary.editor.create_list_title || "Create a new list"}
-            </p>
-            <p className="mt-1 text-xs leading-5 text-zinc-500 dark:text-zinc-400">
-              {dictionary.editor.create_list_description || "Start with a name, then add cards and make it yours."}
             </p>
           </div>
 
@@ -995,7 +992,7 @@ export default function EditSmashListsPage() {
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
               placeholder={dictionary.editor.new_list_placeholder}
-              className="min-w-0 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-zinc-500 dark:focus:ring-zinc-800"
+              className="min-w-0 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 shadow-sm focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-zinc-100"
               onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
             />
             <TextButton
