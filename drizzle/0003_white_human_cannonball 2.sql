@@ -1,1 +1,0 @@
-ALTER TABLE "review_votes" ADD COLUMN "created_at" timestamp DEFAULT now() NOT NULL;
