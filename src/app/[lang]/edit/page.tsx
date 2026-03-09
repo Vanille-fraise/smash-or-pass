@@ -853,6 +853,7 @@ export default function EditSmashListsPage() {
   const [moderationStatus, setModerationStatus] = useState<VerifiedStatus>('not_checked');
   const hasNoLists = lists.length === 0;
   const isCreateListDisabled = newListName.trim().length === 0;
+  const shouldShowGuestCreateListAction = isGuest && !isCreateListDisabled;
 
   // Load moderation status from database when list changes
   useEffect(() => {
@@ -1001,7 +1002,7 @@ export default function EditSmashListsPage() {
               className="w-full rounded-xl px-4 py-2.5 text-sm"
             >
               <span className="mr-2 text-base leading-none">+</span>
-              {isGuest
+              {shouldShowGuestCreateListAction
                 ? (dictionary.editor.create_list_guest_action || "Log or sign to create list")
                 : (dictionary.editor.create_list_action || "Create list")}
             </TextButton>
