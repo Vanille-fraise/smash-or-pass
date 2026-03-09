@@ -34,7 +34,7 @@ Content Policy Rules - Return inappropriate=true if ANY of these are violated:
 4. No drugs or weapons images
 5. No copyrighted content with visible watermarks
 
-Note: Artistic contents are allowed and encouraged. Featuring names and images of products with no explicit intention to sell the product is allowed.
+Note: Artistic contents are allowed and encouraged. Featuring names and images of products with no explicit intention to sell the product is allowed. Featuring famous figures is allowed.
 `;
 
 const responseSchema = {
@@ -110,8 +110,7 @@ function getBlockedModerationResult(result: {
 
   const blockedCandidate = result.candidates?.find(
     ({ finishReason }) =>
-      finishReason !== undefined &&
-      BLOCKED_FINISH_REASONS.has(finishReason),
+      finishReason !== undefined && BLOCKED_FINISH_REASONS.has(finishReason),
   );
 
   if (!blockedCandidate?.finishReason) {
