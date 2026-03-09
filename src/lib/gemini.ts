@@ -1,10 +1,21 @@
-import { GoogleGenAI, Type } from "@google/genai";
+import { BlockedReason, FinishReason, GoogleGenAI, Type } from "@google/genai";
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 const MODERATION_MODEL = "gemini-2.5-flash-lite";
 const JSON_RESPONSE_MIME_TYPE = "application/json";
 const DEFAULT_IMAGE_MIME_TYPE = "image/webp";
 const BLOCKED_CONTENT_REASON = "Content blocked by model";
+const BLOCKED_FINISH_REASONS = new Set<FinishReason>([
+  FinishReason.SAFETY,
+  FinishReason.BLOCKLIST,
+  FinishReason.PROHIBITED_CONTENT,
+  FinishReason.IMAGE_SAFETY,
+]);
+const BLOCKED_PROMPT_REASONS = new Set<BlockedReason>([
+  BlockedReason.SAFETY,
+  BlockedReason.BLOCKLIST,
+  BlockedReason.PROHIBITED_CONTENT,
+]);
 
 const SUPPORTED_MIME_TYPES = [
   "image/jpeg",
@@ -46,6 +57,10 @@ export interface ModerationResult {
   error?: boolean;
 }
 
+type ModerationContentPart =
+  | { text: string }
+  | { inlineData: { mimeType: string; data: string } };
+
 function parseModerationResponse(text: string): ModerationResult {
   const normalizedText = text.trim();
 
@@ -60,6 +75,66 @@ function parseModerationResponse(text: string): ModerationResult {
   }
 
   return JSON.parse(extractedJson) as ModerationResult;
+}
+
+function getBlockedModerationResult(result: {
+  promptFeedback?: {
+    blockReason?: BlockedReason;
+    blockReasonMessage?: string;
+  };
+  candidates?: Array<{
+    finishReason?: FinishReason;
+    finishMessage?: string;
+  }>;
+}): ModerationResult | null {
+  const promptBlockReason = result.promptFeedback?.blockReason;
+
+  if (promptBlockReason && BLOCKED_PROMPT_REASONS.has(promptBlockReason)) {
+    return {
+      appropriate: false,
+      reason:
+        result.promptFeedback?.blockReasonMessage ||
+        `${BLOCKED_CONTENT_REASON}: ${promptBlockReason}`,
+    };
+  }
+
+  const blockedCandidate = result.candidates?.find(
+    ({ finishReason }) =>
+      finishReason !== undefined &&
+      BLOCKED_FINISH_REASONS.has(finishReason),
+  );
+
+  if (!blockedCandidate?.finishReason) {
+    return null;
+  }
+
+  return {
+    appropriate: false,
+    reason:
+      blockedCandidate.finishMessage ||
+      `${BLOCKED_CONTENT_REASON}: ${blockedCandidate.finishReason}`,
+  };
+}
+
+async function generateModerationResult(
+  contents: ModerationContentPart[],
+): Promise<ModerationResult> {
+  const result = await ai.models.generateContent({
+    model: MODERATION_MODEL,
+    contents,
+    config: {
+      responseMimeType: JSON_RESPONSE_MIME_TYPE,
+      responseSchema,
+    },
+  });
+
+  const blockedResult = getBlockedModerationResult(result);
+
+  if (blockedResult) {
+    return blockedResult;
+  }
+
+  return parseModerationResponse(result.text ?? "");
 }
 
 export async function checkCardContent(
@@ -90,21 +165,10 @@ Evaluate if this content violates any of the policy rules. Return JSON with "app
       };
     }
 
-    const result = await ai.models.generateContent({
-      model: MODERATION_MODEL,
-      contents: [
-        { text: prompt },
-        { inlineData: { mimeType, data: base64Image } },
-      ],
-      config: {
-        responseMimeType: JSON_RESPONSE_MIME_TYPE,
-        responseSchema,
-      },
-    });
-
-    const text = result.text ?? "";
-    const parsed = parseModerationResponse(text);
-    return parsed;
+    return await generateModerationResult([
+      { text: prompt },
+      { inlineData: { mimeType, data: base64Image } },
+    ]);
   } catch (error) {
     console.error("Gemini moderation error:", error);
     return {
@@ -143,20 +207,10 @@ Analyze this list metadata:
 
 Evaluate if this content violates any of the policy rules. Return JSON with "appropriate" (boolean) and optionally "reason" if inappropriate.`;
 
-      const result = await ai.models.generateContent({
-        model: MODERATION_MODEL,
-        contents: [
-          { text: prompt },
-          { inlineData: { mimeType, data: base64Image } },
-        ],
-        config: {
-          responseMimeType: JSON_RESPONSE_MIME_TYPE,
-          responseSchema,
-        },
-      });
-
-      const text = result.text ?? "";
-      return parseModerationResponse(text);
+      return await generateModerationResult([
+        { text: prompt },
+        { inlineData: { mimeType, data: base64Image } },
+      ]);
     } else {
       // Text-only check on name
       const prompt = `${MODERATION_POLICY}
@@ -166,17 +220,7 @@ Analyze this list name:
 
 Evaluate if this name violates any of the policy rules (offensive language, slurs, inappropriate references). Return JSON with "appropriate" (boolean) and optionally "reason" if inappropriate.`;
 
-      const result = await ai.models.generateContent({
-        model: MODERATION_MODEL,
-        contents: [{ text: prompt }],
-        config: {
-          responseMimeType: JSON_RESPONSE_MIME_TYPE,
-          responseSchema,
-        },
-      });
-
-      const text = result.text ?? "";
-      return parseModerationResponse(text);
+      return await generateModerationResult([{ text: prompt }]);
     }
   } catch (error) {
     console.error("Gemini list metadata moderation error:", error);
