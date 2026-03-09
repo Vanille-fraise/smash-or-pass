@@ -22,7 +22,7 @@
         "language_redirected": "Redirected to your preferred language"
     },
     "auth": {
-        "login": "Login",
+        "login": "Log In",
         "signup": "Sign Up",
         "email": "Email",
         "password": "Password",
@@ -34,7 +34,7 @@
         "logged_as_guest": "Currently logged as Guest",
         "guest_cannot_create_list": "Guests cannot create lists. Please log in to create your own lists.",
         "login_to_continue": "Log in to unlock all features",
-        "login_with_email": "Login with Email",
+        "login_with_email": "Log In with Email",
         "guest_display_name": "Guest",
         "errors": {
             "generic": "Authentication failed. Please try again.",
@@ -81,7 +81,7 @@
         "create_list_title": "Create a new list",
         "create_list_description": "Start with a name, then add cards and make it yours.",
         "create_list_action": "Create list",
-        "create_list_guest_action": "Log or sign to create list",
+        "create_list_guest_action": "Log in to create list",
         "new_list_placeholder": "New list name...",
         "no_lists_yet": "No lists created yet. Create one below to get started.",
         "play": "Play",
