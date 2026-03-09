@@ -166,6 +166,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
+    const ensureGuestSession = async () => {
+        const currentUser = auth.currentUser;
+
+        if (currentUser) {
+            return;
+        }
+
+        await signInAnonymously(auth);
+    };
+
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (u) => {
             setUser(u);
@@ -223,6 +233,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 resetProfileState();
                 setIsNewUser(false);
                 setIsGuest(false);
+
+                try {
+                    await ensureGuestSession();
+                    return;
+                } catch (error) {
+                    console.error("Failed to create guest session", error);
+                }
             }
             setLoading(false);
         });
