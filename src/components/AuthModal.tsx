@@ -21,7 +21,7 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
 
-    const { user, loginWithEmail, signupWithEmail, signInWithGoogle, signInAsGuest, isGuest, linkWithGoogle, linkWithEmail } = useAuth();
+    const { user, loginWithEmail, signupWithEmail, signInWithGoogle, signInAsGuest, isGuest, linkWithGoogle } = useAuth();
     const { dictionary, lang } = useLanguage();
     const { showNotification } = useGlobalNotification();
     const router = useRouter();
@@ -33,15 +33,10 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
         setLoading(true);
 
         try {
-            if (isGuest) {
-                // Guests always upgrade through the merge-preserving path.
-                await linkWithEmail(email, password);
+            if (isLogin) {
+                await loginWithEmail(email, password);
             } else {
-                if (isLogin) {
-                    await loginWithEmail(email, password);
-                } else {
-                    await signupWithEmail(email, password);
-                }
+                await signupWithEmail(email, password);
             }
             onClose();
             onAuthenticated?.();

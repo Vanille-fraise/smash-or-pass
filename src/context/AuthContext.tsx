@@ -336,7 +336,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const currentUser = user ?? auth.currentUser;
 
         if (currentUser?.isAnonymous) {
-            await linkWithEmail(email, pass);
+            const guestUserId = currentUser.uid;
+            const result = await signInWithEmailAndPassword(auth, email, pass);
+            await mergeGuestIntoCurrentAccount(guestUserId, result.user);
             return;
         }
 
