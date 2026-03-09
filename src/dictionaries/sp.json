@@ -65,7 +65,11 @@
     },
     "editor": {
         "my_lists": "Mis Listas",
+        "create_list_title": "Crea una nueva lista",
+        "create_list_description": "Empieza con un nombre y luego añade tarjetas para personalizarla.",
+        "create_list_action": "Crear lista",
         "new_list_placeholder": "Nueva lista...",
+        "no_lists_yet": "Aún no hay listas creadas. Crea una abajo para empezar.",
         "play": "Jugar",
         "try_list": "Prueba la lista",
         "conflicts_found": "conflictos de nombre encontrados.",
