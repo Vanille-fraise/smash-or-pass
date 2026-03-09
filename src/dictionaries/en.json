@@ -35,7 +35,20 @@
         "guest_cannot_create_list": "Guests cannot create lists. Please log in to create your own lists.",
         "login_to_continue": "Log in to unlock all features",
         "login_with_email": "Login with Email",
-        "guest_display_name": "Guest"
+        "guest_display_name": "Guest",
+        "errors": {
+            "generic": "Authentication failed. Please try again.",
+            "invalid_credentials": "Incorrect email or password.",
+            "invalid_email": "Please enter a valid email address.",
+            "user_disabled": "This account has been disabled.",
+            "too_many_requests": "Too many attempts. Please wait and try again.",
+            "network_failed": "Network error. Check your connection and try again.",
+            "popup_closed": "Sign-in was canceled before completion.",
+            "popup_blocked": "Sign-in pop-up was blocked. Please allow pop-ups and try again.",
+            "email_already_in_use": "This email is already in use.",
+            "weak_password": "Password is too weak. Please use at least 6 characters.",
+            "account_exists_with_different_credential": "An account already exists with a different sign-in method."
+        }
     },
     "profile": {
         "edit": "Edit Profile",
@@ -68,7 +81,7 @@
         "create_list_title": "Create a new list",
         "create_list_description": "Start with a name, then add cards and make it yours.",
         "create_list_action": "Create list",
-        "new_list_placeholder": "New list...",
+        "new_list_placeholder": "New list name...",
         "no_lists_yet": "No lists created yet. Create one below to get started.",
         "play": "Play",
         "try_list": "Try the list",

@@ -35,7 +35,20 @@
         "guest_cannot_create_list": "Les invités ne peuvent pas créer de listes. Veuillez vous connecter pour créer vos propres listes.",
         "login_to_continue": "Connectez-vous pour débloquer toutes les fonctionnalités",
         "login_with_email": "Se connecter avec Email",
-        "guest_display_name": "Invité"
+        "guest_display_name": "Invité",
+        "errors": {
+            "generic": "Échec de l'authentification. Veuillez réessayer.",
+            "invalid_credentials": "Email ou mot de passe incorrect.",
+            "invalid_email": "Veuillez saisir une adresse email valide.",
+            "user_disabled": "Ce compte a été désactivé.",
+            "too_many_requests": "Trop de tentatives. Veuillez patienter avant de réessayer.",
+            "network_failed": "Erreur réseau. Vérifiez votre connexion puis réessayez.",
+            "popup_closed": "La connexion a été annulée avant d'être terminée.",
+            "popup_blocked": "La fenêtre de connexion a été bloquée. Autorisez les pop-ups puis réessayez.",
+            "email_already_in_use": "Cet email est déjà utilisé.",
+            "weak_password": "Le mot de passe est trop faible. Utilisez au moins 6 caractères.",
+            "account_exists_with_different_credential": "Un compte existe déjà avec une autre méthode de connexion."
+        }
     },
     "profile": {
         "edit": "Modifier le profil",

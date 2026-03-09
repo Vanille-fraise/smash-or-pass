@@ -35,7 +35,20 @@
         "guest_cannot_create_list": "Los invitados no pueden crear listas. Por favor, inicie sesión para crear sus propias listas.",
         "login_to_continue": "Inicie sesión para desbloquear todas las funciones",
         "login_with_email": "Iniciar sesión con Email",
-        "guest_display_name": "Invitado"
+        "guest_display_name": "Invitado",
+        "errors": {
+            "generic": "La autenticación falló. Inténtalo de nuevo.",
+            "invalid_credentials": "Correo o contraseña incorrectos.",
+            "invalid_email": "Introduce un correo electrónico válido.",
+            "user_disabled": "Esta cuenta ha sido desactivada.",
+            "too_many_requests": "Demasiados intentos. Espera un momento y vuelve a intentarlo.",
+            "network_failed": "Error de red. Revisa tu conexión e inténtalo de nuevo.",
+            "popup_closed": "El inicio de sesión se canceló antes de completarse.",
+            "popup_blocked": "La ventana emergente de inicio de sesión fue bloqueada. Permite las ventanas emergentes e inténtalo de nuevo.",
+            "email_already_in_use": "Este correo ya está en uso.",
+            "weak_password": "La contraseña es demasiado débil. Usa al menos 6 caracteres.",
+            "account_exists_with_different_credential": "Ya existe una cuenta con otro método de inicio de sesión."
+        }
     },
     "profile": {
         "edit": "Editar Perfil",

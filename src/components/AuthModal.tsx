@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import { useGlobalNotification } from "../context/NotificationContext";
 import { i18n } from "../i18n-config";
+import { getFirebaseAuthErrorMessage } from "../lib/firebaseAuthErrorMessage";
 import { useRouter } from "next/navigation";
 import Modal from "./Modal";
 
@@ -17,18 +19,17 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
 
     const { user, loginWithEmail, signupWithEmail, signInWithGoogle, signInAsGuest, isGuest, linkWithGoogle, linkWithEmail } = useAuth();
     const { dictionary, lang } = useLanguage();
+    const { showNotification } = useGlobalNotification();
     const router = useRouter();
 
     if (!isOpen) return null;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError(null);
         setLoading(true);
 
         try {
@@ -46,18 +47,13 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
             onAuthenticated?.();
         } catch (err: unknown) {
             console.error(err);
-            if (err instanceof Error) {
-                setError(err.message);
-            } else {
-                setError("An error occurred");
-            }
+            showNotification(getFirebaseAuthErrorMessage(err, dictionary.auth), "error");
         } finally {
             setLoading(false);
         }
     };
 
     const handleGoogle = async () => {
-        setError(null);
         try {
             if (isGuest) {
                 await linkWithGoogle();
@@ -68,27 +64,18 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
             onAuthenticated?.();
         } catch (err: unknown) {
             console.error(err);
-            if (err instanceof Error) {
-                setError(err.message);
-            } else {
-                setError("Google Sign In Failed");
-            }
+            showNotification(getFirebaseAuthErrorMessage(err, dictionary.auth), "error");
         }
     };
 
     const handleGuest = async () => {
-        setError(null);
         try {
             await signInAsGuest();
             onClose();
             onAuthenticated?.();
         } catch (err: unknown) {
             console.error(err);
-            if (err instanceof Error) {
-                setError(err.message);
-            } else {
-                setError("Guest Sign In Failed");
-            }
+            showNotification(getFirebaseAuthErrorMessage(err, dictionary.auth), "error");
         }
     };
 
@@ -107,12 +94,6 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
             <h2 className="mb-6 text-center text-2xl font-bold text-zinc-900 dark:text-white">
                 {isLogin ? dictionary.auth.login : dictionary.auth.signup}
             </h2>
-
-            {error && (
-                <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
-                    {error}
-                </div>
-            )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>

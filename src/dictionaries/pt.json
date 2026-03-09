@@ -35,7 +35,20 @@
         "guest_cannot_create_list": "Convidados não podem criar listas. Por favor, faça login para criar suas próprias listas.",
         "login_to_continue": "Faça login para desbloquear todos os recursos",
         "login_with_email": "Entrar com Email",
-        "guest_display_name": "Convidado"
+        "guest_display_name": "Convidado",
+        "errors": {
+            "generic": "Falha na autenticação. Tente novamente.",
+            "invalid_credentials": "Email ou senha incorretos.",
+            "invalid_email": "Digite um endereço de email válido.",
+            "user_disabled": "Esta conta foi desativada.",
+            "too_many_requests": "Muitas tentativas. Aguarde um momento e tente novamente.",
+            "network_failed": "Erro de rede. Verifique sua conexão e tente novamente.",
+            "popup_closed": "O login foi cancelado antes de ser concluído.",
+            "popup_blocked": "A janela de login foi bloqueada. Permita pop-ups e tente novamente.",
+            "email_already_in_use": "Este email já está em uso.",
+            "weak_password": "A senha é muito fraca. Use pelo menos 6 caracteres.",
+            "account_exists_with_different_credential": "Já existe uma conta com outro método de login."
+        }
     },
     "profile": {
         "edit": "Editar Perfil",
