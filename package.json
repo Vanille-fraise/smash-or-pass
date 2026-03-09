@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "npm run db:setup && npx drizzle-kit push && npx tsx scripts/migrate.ts && next dev",
+    "dev": "npm run db:setup && npx tsx scripts/migrate.ts && next dev",
     "build": "npx tsx scripts/db-setup.ts && npx tsx scripts/migrate.ts && next build",
     "start": "next start",
     "lint": "eslint",
