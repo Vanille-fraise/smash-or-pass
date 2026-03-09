@@ -4,6 +4,7 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 const MODERATION_MODEL = "gemini-2.5-flash-lite";
 const JSON_RESPONSE_MIME_TYPE = "application/json";
 const DEFAULT_IMAGE_MIME_TYPE = "image/webp";
+const BLOCKED_CONTENT_REASON = "Content blocked by model";
 
 const SUPPORTED_MIME_TYPES = [
   "image/jpeg",
@@ -45,61 +46,14 @@ export interface ModerationResult {
   error?: boolean;
 }
 
-function extractJsonObject(text: string): string | null {
-  let depth = 0;
-  let startIndex = -1;
-  let inString = false;
-  let isEscaped = false;
-
-  for (let index = 0; index < text.length; index += 1) {
-    const character = text[index];
-
-    if (isEscaped) {
-      isEscaped = false;
-      continue;
-    }
-
-    if (character === "\\") {
-      isEscaped = true;
-      continue;
-    }
-
-    if (character === '"') {
-      inString = !inString;
-      continue;
-    }
-
-    if (inString) {
-      continue;
-    }
-
-    if (character === "{") {
-      if (depth === 0) {
-        startIndex = index;
-      }
-      depth += 1;
-      continue;
-    }
-
-    if (character === "}" && depth > 0) {
-      depth -= 1;
-      if (depth === 0 && startIndex >= 0) {
-        return text.slice(startIndex, index + 1);
-      }
-    }
-  }
-
-  return null;
-}
-
 function parseModerationResponse(text: string): ModerationResult {
-  const directJson = text.trim();
+  const normalizedText = text.trim();
 
-  if (directJson.startsWith("{") && directJson.endsWith("}")) {
-    return JSON.parse(directJson) as ModerationResult;
+  if (normalizedText.toLowerCase().includes("content blocked")) {
+    return { appropriate: false, reason: BLOCKED_CONTENT_REASON };
   }
 
-  const extractedJson = extractJsonObject(text);
+  const extractedJson = normalizedText.match(/\{[\s\S]*\}/)?.[0];
 
   if (!extractedJson) {
     throw new Error("No JSON object found in Gemini response");
