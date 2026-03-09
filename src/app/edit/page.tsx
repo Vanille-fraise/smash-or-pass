@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from "react";
 import ImageUpload from "../../components/ImageUpload";
 import SwipeCard from "../../components/SwipeCard";
 import Link from "next/link";
@@ -13,16 +19,16 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
-  DragEndEvent
-} from '@dnd-kit/core';
+  DragEndEvent,
+} from "@dnd-kit/core";
 import {
   arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   rectSortingStrategy,
-  useSortable
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
+  useSortable,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { AnimatePresence, motion } from "framer-motion";
 
 const ANIMATION_DURATION = 1.0;
@@ -30,7 +36,12 @@ const ANIMATION_DURATION = 1.0;
 import { useAuth } from "../../context/AuthContext";
 
 type ListSummary = { id: string; name: string; thumbnail?: string };
-type Item = { id: string; name: string; description?: string; imageURL?: string };
+type Item = {
+  id: string;
+  name: string;
+  description?: string;
+  imageURL?: string;
+};
 
 function useListsApi() {
   const listLists = useCallback(async (): Promise<ListSummary[]> => {
@@ -43,7 +54,7 @@ function useListsApi() {
     await fetch("/api/smash-lists", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, creatorId })
+      body: JSON.stringify({ name, creatorId }),
     });
   }, []);
 
@@ -52,34 +63,59 @@ function useListsApi() {
   }, []);
 
   const getItems = useCallback(async (listId: string): Promise<Item[]> => {
-    const res = await fetch(`/api/smash-lists/${listId}`, { cache: "no-store" });
+    const res = await fetch(`/api/smash-lists/${listId}`, {
+      cache: "no-store",
+    });
     const data = await res.json();
     return data.items ?? [];
   }, []);
 
-  const addItems = useCallback(async (listId: string, items: Array<{ name: string; description?: string; imageDataUrl?: string }>) => {
-    const res = await fetch(`/api/smash-lists/${listId}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(items),
-    });
-    return await res.json();
-  }, []);
+  const addItems = useCallback(
+    async (
+      listId: string,
+      items: Array<{
+        name: string;
+        description?: string;
+        imageDataUrl?: string;
+      }>,
+    ) => {
+      const res = await fetch(`/api/smash-lists/${listId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(items),
+      });
+      return await res.json();
+    },
+    [],
+  );
 
   const deleteItem = useCallback(async (listId: string, itemId: string) => {
-    await fetch(`/api/smash-lists/${listId}?itemId=${itemId}`, { method: "DELETE" });
-  }, []);
-
-  const updateList = useCallback(async (id: string, updates: { thumbnail?: string; cards?: string[] }) => {
-    const res = await fetch(`/api/smash-lists/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(updates),
+    await fetch(`/api/smash-lists/${listId}?itemId=${itemId}`, {
+      method: "DELETE",
     });
-    return await res.json();
   }, []);
 
-  return { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList };
+  const updateList = useCallback(
+    async (id: string, updates: { thumbnail?: string; cards?: string[] }) => {
+      const res = await fetch(`/api/smash-lists/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+      return await res.json();
+    },
+    [],
+  );
+
+  return {
+    listLists,
+    createList,
+    deleteList,
+    getItems,
+    addItems,
+    deleteItem,
+    updateList,
+  };
 }
 
 function titleCaseFromFilename(filename: string): string {
@@ -97,7 +133,7 @@ function SortableItem(props: { id: string; children: React.ReactNode }) {
     setNodeRef,
     transform,
     transition,
-    isDragging
+    isDragging,
   } = useSortable({ id: props.id });
 
   const style = {
@@ -108,7 +144,13 @@ function SortableItem(props: { id: string; children: React.ReactNode }) {
   };
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="touch-none">
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className="touch-none"
+    >
       {props.children}
     </div>
   );
@@ -116,12 +158,23 @@ function SortableItem(props: { id: string; children: React.ReactNode }) {
 
 export default function EditSmashListsPage() {
   const { user } = useAuth();
-  const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList } = useListsApi();
+  const {
+    listLists,
+    createList,
+    deleteList,
+    getItems,
+    addItems,
+    deleteItem,
+    updateList,
+  } = useListsApi();
   const [lists, setLists] = useState<ListSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [, startTransition] = useTransition();
-  const [notification, setNotification] = useState<{ message: string; type: "success" | "error" } | null>(null);
+  const [notification, setNotification] = useState<{
+    message: string;
+    type: "success" | "error";
+  } | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
 
   useEffect(() => {
@@ -131,9 +184,12 @@ export default function EditSmashListsPage() {
     }
   }, [notification]);
 
-  const showNotification = useCallback((message: string, type: "success" | "error" = "success") => {
-    setNotification({ message, type });
-  }, []);
+  const showNotification = useCallback(
+    (message: string, type: "success" | "error" = "success") => {
+      setNotification({ message, type });
+    },
+    [],
+  );
 
   const [newListName, setNewListName] = useState("");
 
@@ -142,7 +198,9 @@ export default function EditSmashListsPage() {
   const [newImage, setNewImage] = useState<string | undefined>(undefined);
 
   // Batch upload state
-  const [pendingBatch, setPendingBatch] = useState<Array<{ name: string; description?: string; imageDataUrl: string }>>([]);
+  const [pendingBatch, setPendingBatch] = useState<
+    Array<{ name: string; description?: string; imageDataUrl: string }>
+  >([]);
   const [conflicts, setConflicts] = useState<number>(0);
   const [showConflictChoice, setShowConflictChoice] = useState(false);
 
@@ -151,7 +209,9 @@ export default function EditSmashListsPage() {
   }, [listLists]);
 
   useEffect(() => {
-    startTransition(() => { loadLists(); });
+    startTransition(() => {
+      loadLists();
+    });
   }, [loadLists]);
 
   const refreshItems = useCallback(
@@ -163,7 +223,7 @@ export default function EditSmashListsPage() {
       const fetched = await getItems(id);
       setItems(fetched || []);
     },
-    [getItems]
+    [getItems],
   );
 
   useEffect(() => {
@@ -175,7 +235,10 @@ export default function EditSmashListsPage() {
     }
   }, [selectedId, refreshItems]);
 
-  const existingNamesLower = useMemo(() => new Set(items.map((i) => i.name.toLowerCase())), [items]);
+  const existingNamesLower = useMemo(
+    () => new Set(items.map((i) => i.name.toLowerCase())),
+    [items],
+  );
 
   const handleCreateList = useCallback(async () => {
     const name = newListName.trim();
@@ -190,13 +253,21 @@ export default function EditSmashListsPage() {
     // Ideally select the new list, but we need its ID. For now just reload.
   }, [createList, loadLists, newListName, user]);
 
-  const handleDeleteList = useCallback(async (id: string, name: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!confirm(`Are you sure you want to delete the list "${name}"? This cannot be undone.`)) return;
-    await deleteList(id);
-    await loadLists();
-    setSelectedId((prev) => (prev === id ? null : prev));
-  }, [deleteList, loadLists]);
+  const handleDeleteList = useCallback(
+    async (id: string, name: string, e: React.MouseEvent) => {
+      e.stopPropagation();
+      if (
+        !confirm(
+          `Are you sure you want to delete the list "${name}"? This cannot be undone.`,
+        )
+      )
+        return;
+      await deleteList(id);
+      await loadLists();
+      setSelectedId((prev) => (prev === id ? null : prev));
+    },
+    [deleteList, loadLists],
+  );
 
   const handleImageChange = useCallback((dataUrl: string | undefined) => {
     setNewImage(dataUrl);
@@ -218,14 +289,25 @@ export default function EditSmashListsPage() {
       return;
     }
 
-    const payload = [{ name, description: newDesc || undefined, imageDataUrl: newImage }];
+    const payload = [
+      { name, description: newDesc || undefined, imageDataUrl: newImage },
+    ];
     await addItems(selectedId, payload);
     setNewName("");
     setNewDesc("");
     setNewImage(undefined);
     await refreshItems(selectedId);
     showNotification("1 item added");
-  }, [addItems, existingNamesLower, newDesc, newImage, newName, refreshItems, selectedId, showNotification]);
+  }, [
+    addItems,
+    existingNamesLower,
+    newDesc,
+    newImage,
+    newName,
+    refreshItems,
+    selectedId,
+    showNotification,
+  ]);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -233,11 +315,16 @@ export default function EditSmashListsPage() {
     async (files: File[]) => {
       if (!files.length) return;
 
-      const results: Array<{ name: string; description?: string; imageDataUrl: string }> = [];
+      const results: Array<{
+        name: string;
+        description?: string;
+        imageDataUrl: string;
+      }> = [];
       const imageExtensions = /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i;
 
       for (const f of files) {
-        if (!f.type.startsWith("image/") && !imageExtensions.test(f.name)) continue;
+        if (!f.type.startsWith("image/") && !imageExtensions.test(f.name))
+          continue;
 
         const name = titleCaseFromFilename(f.name);
         const dataUrl: string = await new Promise((res) => {
@@ -248,7 +335,9 @@ export default function EditSmashListsPage() {
         results.push({ name, imageDataUrl: dataUrl });
       }
 
-      const conflictCount = results.filter((r) => existingNamesLower.has(r.name.toLowerCase())).length;
+      const conflictCount = results.filter((r) =>
+        existingNamesLower.has(r.name.toLowerCase()),
+      ).length;
       setPendingBatch(results);
       setConflicts(conflictCount);
       setShowConflictChoice(conflictCount > 0);
@@ -264,7 +353,7 @@ export default function EditSmashListsPage() {
         }
       }
     },
-    [addItems, existingNamesLower, refreshItems, selectedId, showNotification]
+    [addItems, existingNamesLower, refreshItems, selectedId, showNotification],
   );
 
   const handleFolderSelect = useCallback(async () => {
@@ -279,7 +368,10 @@ export default function EditSmashListsPage() {
         for await (const entry of dirHandle.values()) {
           if (entry.kind === "file") {
             const file = await entry.getFile();
-            if (file.type.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file.name)) {
+            if (
+              file.type.startsWith("image/") ||
+              /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file.name)
+            ) {
               files.push(file);
             }
           }
@@ -300,7 +392,8 @@ export default function EditSmashListsPage() {
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const allFiles = Array.from(e.target.files ?? []);
       const files = allFiles.filter((f) => {
-        const relPath = (f as File & { webkitRelativePath?: string }).webkitRelativePath;
+        const relPath = (f as File & { webkitRelativePath?: string })
+          .webkitRelativePath;
         if (!relPath) return true;
         const segments = relPath.split("/");
         return segments.length === 2;
@@ -309,7 +402,7 @@ export default function EditSmashListsPage() {
       await processFiles(files);
       e.currentTarget.value = "";
     },
-    [processFiles]
+    [processFiles],
   );
 
   const resolveConflicts = useCallback(
@@ -318,7 +411,9 @@ export default function EditSmashListsPage() {
       let toSend = pendingBatch;
       try {
         if (action === "ignore") {
-          toSend = pendingBatch.filter((r) => !existingNamesLower.has(r.name.toLowerCase()));
+          toSend = pendingBatch.filter(
+            (r) => !existingNamesLower.has(r.name.toLowerCase()),
+          );
           if (toSend.length > 0) {
             await addItems(selectedId, toSend);
             showNotification(`${toSend.length} items added`);
@@ -328,7 +423,9 @@ export default function EditSmashListsPage() {
           // For simplicity in this refactor, let's treat "replace" as "delete old, add new" or just "add new" if we don't enforce uniqueness by ID.
           // Since we enforce uniqueness by NAME in this UI, we can find the item with the same name, delete it, then add new.
 
-          const itemsToDelete = items.filter(i => toSend.some(n => n.name.toLowerCase() === i.name.toLowerCase()));
+          const itemsToDelete = items.filter((i) =>
+            toSend.some((n) => n.name.toLowerCase() === i.name.toLowerCase()),
+          );
           for (const item of itemsToDelete) {
             await deleteItem(selectedId, item.id);
           }
@@ -363,22 +460,33 @@ export default function EditSmashListsPage() {
         alert("Failed to add items. Please try again.");
       }
     },
-    [addItems, existingNamesLower, items, pendingBatch, refreshItems, selectedId, showNotification, deleteItem]
+    [
+      addItems,
+      existingNamesLower,
+      items,
+      pendingBatch,
+      refreshItems,
+      selectedId,
+      showNotification,
+      deleteItem,
+    ],
   );
 
-  const handleDeleteItem = useCallback(async (itemId: string, itemName: string) => {
-    if (!selectedId) return;
-    if (!confirm(`Are you sure you want to delete "${itemName}"?`)) return;
-    try {
-      await deleteItem(selectedId, itemId);
-      await refreshItems(selectedId);
-      showNotification("Item deleted");
-    } catch (error) {
-      console.error("Failed to delete item:", error);
-      alert("Failed to delete item. Please try again.");
-    }
-  }, [deleteItem, refreshItems, selectedId, showNotification]);
-
+  const handleDeleteItem = useCallback(
+    async (itemId: string, itemName: string) => {
+      if (!selectedId) return;
+      if (!confirm(`Are you sure you want to delete "${itemName}"?`)) return;
+      try {
+        await deleteItem(selectedId, itemId);
+        await refreshItems(selectedId);
+        showNotification("Item deleted");
+      } catch (error) {
+        console.error("Failed to delete item:", error);
+        alert("Failed to delete item. Please try again.");
+      }
+    },
+    [deleteItem, refreshItems, selectedId, showNotification],
+  );
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -388,37 +496,42 @@ export default function EditSmashListsPage() {
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
-  const handleDragEnd = useCallback(async (event: DragEndEvent) => {
-    const { active, over } = event;
+  const handleDragEnd = useCallback(
+    async (event: DragEndEvent) => {
+      const { active, over } = event;
 
-    if (active.id !== over?.id && selectedId) {
-      setItems((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id);
-        const newIndex = items.findIndex((item) => item.id === over?.id);
-        const newItems = arrayMove(items, oldIndex, newIndex);
+      if (active.id !== over?.id && selectedId) {
+        setItems((items) => {
+          const oldIndex = items.findIndex((item) => item.id === active.id);
+          const newIndex = items.findIndex((item) => item.id === over?.id);
+          const newItems = arrayMove(items, oldIndex, newIndex);
 
-        // Optimistic update
-        const newOrderIds = newItems.map(i => i.id);
-        updateList(selectedId, { cards: newOrderIds }).catch(err => {
-          console.error("Failed to save order", err);
-          // Revert? simpler to just show error.
-          showNotification("Failed to save order", "error");
+          // Optimistic update
+          const newOrderIds = newItems.map((i) => i.id);
+          updateList(selectedId, { cards: newOrderIds }).catch((err) => {
+            console.error("Failed to save order", err);
+            // Revert? simpler to just show error.
+            showNotification("Failed to save order", "error");
+          });
+
+          return newItems;
         });
+      }
+    },
+    [selectedId, updateList, showNotification],
+  );
 
-        return newItems;
-      });
-    }
-  }, [selectedId, updateList, showNotification]);
-
-  const selectedList = lists.find(l => l.id === selectedId);
+  const selectedList = lists.find((l) => l.id === selectedId);
 
   return (
     <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-white dark:bg-black">
       {notification && (
-        <div className={`fixed bottom-6 right-6 z-50 rounded-md px-4 py-2 text-white shadow-lg transition-opacity duration-300 ${notification.type === "success" ? "bg-green-600" : "bg-red-600"}`}>
+        <div
+          className={`fixed bottom-6 right-6 z-50 rounded-md px-4 py-2 text-white shadow-lg transition-opacity duration-300 ${notification.type === "success" ? "bg-green-600" : "bg-red-600"}`}
+        >
           {notification.message}
         </div>
       )}
@@ -426,21 +539,30 @@ export default function EditSmashListsPage() {
       {/* Sidebar */}
       <div className="flex w-72 flex-col border-r border-zinc-200 bg-zinc-50 pt-12 dark:border-zinc-800 dark:bg-zinc-900/50">
         <div className="p-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">My Lists</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            My Lists
+          </h2>
         </div>
         <div className="flex-1 overflow-y-auto px-2">
           {lists.map((ls) => (
             <div
               key={ls.id}
               onClick={() => setSelectedId(ls.id)}
-              className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${selectedId === ls.id
-                ? "bg-zinc-200 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-white"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/50"
-                }`}
+              className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
+                selectedId === ls.id
+                  ? "bg-zinc-200 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-white"
+                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/50"
+              }`}
             >
               <div className="flex items-center overflow-hidden">
                 {ls.thumbnail && (
-                  <Image src={ls.thumbnail} alt="" width={24} height={24} className="mr-2 rounded-sm object-cover" />
+                  <Image
+                    src={ls.thumbnail}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="mr-2 rounded-sm object-cover"
+                  />
                 )}
                 <span className="truncate">{ls.name}</span>
               </div>
@@ -449,7 +571,17 @@ export default function EditSmashListsPage() {
                 className="hidden rounded p-1 text-zinc-400 hover:bg-red-100 hover:text-red-500 group-hover:block dark:hover:bg-red-900/30"
                 title="Delete list"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <polyline points="3 6 5 6 21 6"></polyline>
                   <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                 </svg>
@@ -463,7 +595,7 @@ export default function EditSmashListsPage() {
               type="text"
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
-              placeholder="New list..."
+              placeholder="New list name..."
               className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
               onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
             />
@@ -489,12 +621,20 @@ export default function EditSmashListsPage() {
                   target="_blank"
                   className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
                 >
-                  <span className="absolute transition-opacity duration-200 group-hover:opacity-0">Play</span>
-                  <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">Try the list</span>
+                  <span className="absolute transition-opacity duration-200 group-hover:opacity-0">
+                    Play
+                  </span>
+                  <span className="absolute opacity-0 transition-opacity duration-200 group-hover:opacity-100 whitespace-nowrap">
+                    Try the list
+                  </span>
                 </Link>
                 <div>
-                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">{selectedList.name}</h1>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400">{items.length} items</p>
+                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
+                    {selectedList.name}
+                  </h1>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    {items.length} items
+                  </p>
                 </div>
               </div>
             </div>
@@ -506,16 +646,28 @@ export default function EditSmashListsPage() {
                 <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
                   <div className="flex items-center justify-between">
                     <div className="text-sm text-amber-900 dark:text-amber-200">
-                      <span className="font-semibold">{conflicts} name conflicts found.</span> How would you like to proceed?
+                      <span className="font-semibold">
+                        {conflicts} name conflicts found.
+                      </span>{" "}
+                      How would you like to proceed?
                     </div>
                     <div className="flex gap-2">
-                      <button className="cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-50 dark:bg-amber-900 dark:text-amber-100" onClick={() => resolveConflicts("keep")}>
+                      <button
+                        className="cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-50 dark:bg-amber-900 dark:text-amber-100"
+                        onClick={() => resolveConflicts("keep")}
+                      >
                         Keep Both
                       </button>
-                      <button className="cursor-pointer rounded bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700" onClick={() => resolveConflicts("replace")}>
+                      <button
+                        className="cursor-pointer rounded bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700"
+                        onClick={() => resolveConflicts("replace")}
+                      >
                         Replace
                       </button>
-                      <button className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium text-amber-700 hover:text-amber-900 dark:text-amber-400" onClick={() => resolveConflicts("ignore")}>
+                      <button
+                        className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium text-amber-700 hover:text-amber-900 dark:text-amber-400"
+                        onClick={() => resolveConflicts("ignore")}
+                      >
                         Ignore
                       </button>
                     </div>
@@ -532,21 +684,33 @@ export default function EditSmashListsPage() {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
+                    transition={{
+                      duration: ANIMATION_DURATION,
+                      ease: "easeInOut",
+                    }}
                     className="group mb-8 relative rounded-xl border border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/20 overflow-hidden"
                   >
                     <div className="p-6">
                       <div
                         onClick={() => setShowAddForm(false)}
                         className="cursor-pointer absolute top-4 right-4 opacity-0 transition-opacity hover:opacity-100 p-2 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 peer-hover:opacity-100"
-                      >
-                      </div>
+                      ></div>
                       <button
                         onClick={() => setShowAddForm(false)}
                         className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
                         title="Close panel"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
                           <line x1="18" y1="6" x2="6" y2="18"></line>
                           <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
@@ -554,7 +718,9 @@ export default function EditSmashListsPage() {
                       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                         <div className="flex flex-col gap-4">
                           <div>
-                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Name</label>
+                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">
+                              Name
+                            </label>
                             <input
                               type="text"
                               value={newName}
@@ -564,7 +730,9 @@ export default function EditSmashListsPage() {
                             />
                           </div>
                           <div className="flex flex-1 flex-col">
-                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Description</label>
+                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">
+                              Description
+                            </label>
                             <textarea
                               value={newDesc}
                               onChange={(e) => setNewDesc(e.target.value)}
@@ -575,8 +743,15 @@ export default function EditSmashListsPage() {
                         </div>
                         <div className="flex flex-col gap-4">
                           <div className="flex-1">
-                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">Image</label>
-                            <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel />
+                            <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-500">
+                              Image
+                            </label>
+                            <ImageUpload
+                              value={newImage}
+                              onChange={handleImageChange}
+                              onPasteClick={handlePasteClick}
+                              hideLabel
+                            />
                           </div>
                           <button
                             onClick={handleAddSingle}
@@ -587,7 +762,9 @@ export default function EditSmashListsPage() {
                           </button>
                           <div className="relative flex items-center gap-2">
                             <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
-                            <span className="text-xs font-medium text-zinc-400">OR</span>
+                            <span className="text-xs font-medium text-zinc-400">
+                              OR
+                            </span>
                             <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
                           </div>
                           <button
@@ -627,22 +804,26 @@ export default function EditSmashListsPage() {
                       >
                         {showAddForm ? (
                           <>
-                            <span className="text-2xl mb-1 rotate-45 transform transition-transform duration-300">+</span>
-                            <span className="text-sm font-medium">Close panel</span>
+                            <span className="text-2xl mb-1 rotate-45 transform transition-transform duration-300">
+                              +
+                            </span>
+                            <span className="text-sm font-medium">
+                              Close panel
+                            </span>
                           </>
                         ) : (
                           <>
                             <span className="text-2xl mb-1">+</span>
-                            <span className="text-sm font-medium">Add card</span>
+                            <span className="text-sm font-medium">
+                              Add card
+                            </span>
                           </>
                         )}
-
-
                       </button>
                     </div>
 
                     <SortableContext
-                      items={items.map(i => i.id)}
+                      items={items.map((i) => i.id)}
                       strategy={rectSortingStrategy}
                     >
                       {items.map((it) => (
@@ -652,12 +833,22 @@ export default function EditSmashListsPage() {
                               onPointerDown={(e) => e.stopPropagation()} // Prevent drag start on delete button
                               onClick={(e) => {
                                 e.stopPropagation(); // Prevent drag
-                                handleDeleteItem(it.id, it.name)
+                                handleDeleteItem(it.id, it.name);
                               }}
                               className="cursor-pointer absolute -right-2 -top-2 z-20 hidden rounded-full bg-red-500 p-1.5 text-white shadow-md hover:bg-red-600 group-hover:block"
                               title="Delete item"
                             >
-                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
                                 <line x1="18" y1="6" x2="6" y2="18"></line>
                                 <line x1="6" y1="6" x2="18" y2="18"></line>
                               </svg>
@@ -667,7 +858,7 @@ export default function EditSmashListsPage() {
                                 id={it.id}
                                 name={it.name}
                                 imageSrc={it.imageURL}
-                                onSwipe={() => { }}
+                                onSwipe={() => {}}
                                 disabled={true}
                               />
                             </div>
@@ -683,13 +874,16 @@ export default function EditSmashListsPage() {
         ) : (
           <div className="flex h-full flex-col items-center justify-center text-zinc-400">
             <div className="mb-4 text-6xl">📝</div>
-            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">Select a list</h2>
-            <p className="mt-2 max-w-xs text-center text-sm">Choose a list from the sidebar to start editing or create a new one.</p>
+            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">
+              Select a list
+            </h2>
+            <p className="mt-2 max-w-xs text-center text-sm">
+              Choose a list from the sidebar to start editing or create a new
+              one.
+            </p>
           </div>
         )}
       </div>
-    </div >
+    </div>
   );
 }
-
-
