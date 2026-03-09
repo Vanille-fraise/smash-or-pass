@@ -1001,7 +1001,9 @@ export default function EditSmashListsPage() {
               className="w-full rounded-xl px-4 py-2.5 text-sm"
             >
               <span className="mr-2 text-base leading-none">+</span>
-              {dictionary.editor.create_list_action || "Create list"}
+              {isGuest
+                ? (dictionary.editor.create_list_guest_action || "Log or sign to create list")
+                : (dictionary.editor.create_list_action || "Create list")}
             </TextButton>
           </div>
         </div>

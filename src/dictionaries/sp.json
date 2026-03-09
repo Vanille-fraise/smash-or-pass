@@ -81,6 +81,7 @@
         "create_list_title": "Crea una nueva lista",
         "create_list_description": "Empieza con un nombre y luego añade tarjetas para personalizarla.",
         "create_list_action": "Crear lista",
+        "create_list_guest_action": "Inicia sesión o regístrate para crear una lista",
         "new_list_placeholder": "Nueva lista...",
         "no_lists_yet": "Aún no hay listas creadas. Crea una abajo para empezar.",
         "play": "Jugar",
