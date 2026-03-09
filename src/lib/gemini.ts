@@ -5,6 +5,7 @@ const MODERATION_MODEL = "gemini-2.5-flash-lite";
 const JSON_RESPONSE_MIME_TYPE = "application/json";
 const DEFAULT_IMAGE_MIME_TYPE = "image/webp";
 const BLOCKED_CONTENT_REASON = "Content blocked by model";
+const INVALID_MODERATION_RESPONSE_REASON = "Invalid moderation response";
 const BLOCKED_FINISH_REASONS = new Set<FinishReason>([
   FinishReason.SAFETY,
   FinishReason.BLOCKLIST,
@@ -71,10 +72,19 @@ function parseModerationResponse(text: string): ModerationResult {
   const extractedJson = normalizedText.match(/\{[\s\S]*\}/)?.[0];
 
   if (!extractedJson) {
-    throw new Error("No JSON object found in Gemini response");
+    return { appropriate: false, reason: INVALID_MODERATION_RESPONSE_REASON };
   }
 
-  return JSON.parse(extractedJson) as ModerationResult;
+  const parsed = JSON.parse(extractedJson) as Partial<ModerationResult>;
+
+  if (typeof parsed.appropriate !== "boolean") {
+    return { appropriate: false, reason: INVALID_MODERATION_RESPONSE_REASON };
+  }
+
+  return {
+    appropriate: parsed.appropriate,
+    reason: parsed.reason,
+  };
 }
 
 function getBlockedModerationResult(result: {
