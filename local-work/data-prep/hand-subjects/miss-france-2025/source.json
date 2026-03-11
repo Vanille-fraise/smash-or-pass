@@ -1,0 +1,159 @@
+{
+  "itemCount": 30,
+  "items": [
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/55Usuk3iHt5of6LMTKNiyQH5dRk=/421x630/smart/eb8555580c1b4ecd92b8bf176e611efd/ccmcms-jdf/40004695.jpg",
+      "name": "Miss Bourgogne",
+      "fileName": "Miss Bourgogne.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/zwzXGrCQBr2uVIkZvm3Rp91GaH4=/421x630/smart/382be3e161d94e9d8a83cd730fad01b7/ccmcms-jdf/40004801.jpg",
+      "name": "Miss Picardie",
+      "fileName": "Miss Picardie.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/2Ad1E5WHJj8SLciZ6YTh2daW4NI=/421x630/smart/4b7de9528f0e4f55a868f13fd7853668/ccmcms-jdf/40004696.jpg",
+      "name": "Miss Languedoc",
+      "fileName": "Miss Languedoc.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/97VJByD48Ct-JiUuDuE7066Uyks=/421x630/smart/6c43b140cec7407ead0617aabdf19a71/ccmcms-jdf/40004709.jpg",
+      "name": "Miss Alsace",
+      "fileName": "Miss Alsace.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/UKuDty8pTAoEDmtOZHDyci0Hfzg=/421x630/smart/cf0af82c569c4690a197c3e06f4096d4/ccmcms-jdf/40004697.jpg",
+      "name": "Miss Guadeloupe",
+      "fileName": "Miss Guadeloupe.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/ZVGAkxVkbVEsPJD3ta4woNrLDuU=/421x630/smart/6bac88b5f0db417c80dee3d4305edf9c/ccmcms-jdf/40004698.jpg",
+      "name": "Miss Tahiti",
+      "fileName": "Miss Tahiti.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/mCOza20pkNSB8F9hxs1ITSXh8TU=/421x630/smart/f8f8be1d18da4e02bb707742b3473b10/ccmcms-jdf/40004699.jpg",
+      "name": "Miss Roussillon",
+      "fileName": "Miss Roussillon.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/niZrimT4WZVgb2l4hamp88YPGYU=/421x630/smart/05107994db104f0db5425f8d5682a1ca/ccmcms-jdf/40004700.jpg",
+      "name": "Miss St-Martin-St-Barthélémy",
+      "fileName": "Miss St-Martin-St-Barthélémy.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/mr2z8UZBtRt8P9rUpCdEoj8jpdM=/421x630/smart/37a6dcf4428c421bbb6333506a42d36a/ccmcms-jdf/40004701.jpg",
+      "name": "Miss Limousin",
+      "fileName": "Miss Limousin.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/o-26Lrx0PUTCap2ygP269Ac_Sxc=/421x630/smart/14ca6d9beef5460cbe245543a5c6025e/ccmcms-jdf/40004702.jpg",
+      "name": "Miss Nord-Pas-de-Calais",
+      "fileName": "Miss Nord-Pas-de-Calais.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/NejVt6bZXlxVH6aelki_F5wbQac=/421x630/smart/2159068a1cb34e3a902816ad701ae569/ccmcms-jdf/40004703.jpg",
+      "name": "Miss Centre-Val de Loire",
+      "fileName": "Miss Centre-Val de Loire.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/j2aZoVX669j-C_ydDNbUaMT61DQ=/421x630/smart/7c9d73c9cdf3444293932c1bd4ab2a58/ccmcms-jdf/40004704.jpg",
+      "name": "Miss Côte d'Azur",
+      "fileName": "Miss Côte d'Azur.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/cOco4OYqj_95tn9D53bbgAKZaXw=/421x630/smart/40a9543bfbb84d56b6dde4726ff91ab4/ccmcms-jdf/40004705.jpg",
+      "name": "Miss Réunion",
+      "fileName": "Miss Réunion.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/KZZqmfQ08wLSyAwLjrCNe5ma3xI=/421x630/smart/58daefcb6ebf468da2e1abe4f4b5d034/ccmcms-jdf/40004707.jpg",
+      "name": "Miss Aquitaine",
+      "fileName": "Miss Aquitaine.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/AFBkJVh9Dy4F8VvcIb2OTVzu2L0=/421x630/smart/55b2b0e0f23145b5aa250b092562d7f4/ccmcms-jdf/40004711.jpg",
+      "name": "Miss Ile-de-France",
+      "fileName": "Miss Ile-de-France.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/x3q1OqycpighZuSBSNuCbtueHtw=/421x630/smart/c924b0378f424515b0608235d7c4ed28/ccmcms-jdf/40004713.jpg",
+      "name": "Miss Midi-Pyrénées",
+      "fileName": "Miss Midi-Pyrénées.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/Vjson4PeLiHHCWq_ReapTHhFL74=/421x630/smart/a0acfed863654898aa04ceb99f103991/ccmcms-jdf/40004714.jpg",
+      "name": "Miss Mayotte",
+      "fileName": "Miss Mayotte.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/NH9TlQOxkdvtnhfCSTwY372jiKQ=/421x630/smart/51fa88d2fb224de8936b7aadd69373ec/ccmcms-jdf/40004715.jpg",
+      "name": "Miss Bretagne",
+      "fileName": "Miss Bretagne.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/s2VDDsw-fUTGrlQWTcDhQRKhRWs=/421x630/smart/b506f983cb08455d9aa909c5cd8ca6f6/ccmcms-jdf/40004716.jpg",
+      "name": "Miss Provence",
+      "fileName": "Miss Provence.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/oCtNxhEsC6EAEFRNK3W6ZnML4KI=/421x630/smart/c9ae0438f3c74309b93969e592a9afde/ccmcms-jdf/40004718.jpg",
+      "name": "Miss Normandie",
+      "fileName": "Miss Normandie.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/IovGThZWXXTgOGe601pWW68KDms=/421x630/smart/847d9e55066f423a91cc08b563849ad4/ccmcms-jdf/40004719.jpg",
+      "name": "Miss Martinique",
+      "fileName": "Miss Martinique.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/9z4Rf_X6kmuMelaUw8zRKwjoI40=/421x630/smart/498312cec8ec4c23ba6e28430842a36d/ccmcms-jdf/40004720.jpg",
+      "name": "Miss Poitou-Charentes",
+      "fileName": "Miss Poitou-Charentes.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/MNonfDB_qwRzfI7b09Rf1O_2LwI=/421x630/smart/89d78e3b9362459cb15c6ffb976d40d5/ccmcms-jdf/40004722.jpg",
+      "name": "Miss Lorraine",
+      "fileName": "Miss Lorraine.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/T-j1qOIe3AwVMBvDytwMnQPPhKA=/421x630/smart/458ac8614cb740268c051dc220075b4f/ccmcms-jdf/40004723.jpg",
+      "name": "Miss Corse",
+      "fileName": "Miss Corse.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/MmO_ICvdCWiLA1O537USWLYfP-A=/421x630/smart/f8c6e92a9cff49f986c5739ca1bf4ae9/ccmcms-jdf/40004724.jpg",
+      "name": "Miss Champagne-Ardenne",
+      "fileName": "Miss Champagne-Ardenne.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/0jXg7ax2_FfN5SBPpxHeC-V8gJ4=/421x630/smart/64f671eb4927410798a23118792295c7/ccmcms-jdf/40004779.jpg",
+      "name": "Miss Auvergne",
+      "fileName": "Miss Auvergne.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/OE5QurTEzp9K_WljZF6FnBuYNW8=/421x630/smart/6a1bba09108d4160b299663277363818/ccmcms-jdf/40004784.jpg",
+      "name": "Miss Guyane",
+      "fileName": "Miss Guyane.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/m3mJ6JGcAhhk75IAksPweA671PM=/421x630/smart/6c55de70acfa4a03bd3b0a4c93818fa4/ccmcms-jdf/40004785.jpg",
+      "name": "Miss Rhône-Alpes",
+      "fileName": "Miss Rhône-Alpes.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/XyKpQ9AFLL8bCHVlga0EVqlbKUY=/421x630/smart/d748a9c6feb9479a8e4a26a8476e5aae/ccmcms-jdf/40004799.jpg",
+      "name": "Miss Pays de la Loire",
+      "fileName": "Miss Pays de la Loire.jpg"
+    },
+    {
+      "imageUrl": "https://img-3.journaldesfemmes.fr/DjwSROBKId-wZw5fvMPz6DJWmMA=/421x630/smart/4f547f90206c411e882e7a0bcc303d10/ccmcms-jdf/40004800.jpg",
+      "name": "Miss Franche-Comté 2024",
+      "fileName": "Miss Franche-Comté 2024.jpg"
+    }
+  ],
+  "label": "Miss France 2025",
+  "scrapedAt": "2026-03-11T16:10:54.360Z",
+  "sourceTitle": "Miss France 2025 : Voici toutes les photos officielles des 30 candidates en maillot de bain",
+  "sourceUrl": "https://www.journaldesfemmes.fr/people/evenements/3207688-candidates-miss-france-2025-photos-maillot-de-bain/"
+}

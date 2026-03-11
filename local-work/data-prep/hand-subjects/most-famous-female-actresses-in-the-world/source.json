@@ -1,0 +1,34 @@
+{
+  "itemCount": 5,
+  "items": [
+    {
+      "imageUrl": "https://www.thefamouspeople.com/listimages/og-emma-watson-476216.jpg",
+      "name": "1. Emma Watson",
+      "fileName": "1. Emma Watson.jpg"
+    },
+    {
+      "imageUrl": "https://www.thefamouspeople.com/listimages/og-scarlett-johansson-411916.jpg",
+      "name": "2. Scarlett Johansson",
+      "fileName": "2. Scarlett Johansson.jpg"
+    },
+    {
+      "imageUrl": "https://www.thefamouspeople.com/listimages/og-jennifer-lawrence-2982116.jpg",
+      "name": "3. Jennifer Lawrence",
+      "fileName": "3. Jennifer Lawrence.jpg"
+    },
+    {
+      "imageUrl": "https://www.thefamouspeople.com/listimages/og-jennifer-aniston-179816.jpg",
+      "name": "4. Jennifer Aniston",
+      "fileName": "4. Jennifer Aniston.jpg"
+    },
+    {
+      "imageUrl": "https://www.thefamouspeople.com/listimages/og-zendaya-maree-stoermer-coleman-799216.jpg",
+      "name": "5. Zendaya Maree Stoermer Coleman",
+      "fileName": "5. Zendaya Maree Stoermer Coleman.jpg"
+    }
+  ],
+  "label": "Most famous female actress in the world",
+  "scrapedAt": "2026-03-11T16:05:54.742Z",
+  "sourceTitle": "Who Is The Most Famous Actress In The World Right Now?",
+  "sourceUrl": "https://lists.thefamouspeople.com/who-is-the-most-famous-actress-in-the-world-right-now.php"
+}

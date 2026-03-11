@@ -1,0 +1,59 @@
+{
+  "itemCount": 10,
+  "items": [
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64f44651b31af272728b4097/692a8a3f1eeb18336a5500fb_680fd188ac16ac7f4883ce9f_AD_4nXcC0EtFW3b9g7-ZYr1oVNFGDXpjHihgfxsJZRDELoIi9s5-5I30MPIp43x7B-XtHyzhMIQDXgbPmMlGIK49uaxNB0VhrCEHwluiGy7pFQKeRehkShQ4qwhGE4vjdV15K378nuR1DQ.png",
+      "name": "1. Paris-Brest (France)",
+      "fileName": "1. Paris-Brest (France).png"
+    },
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64f44651b31af272728b4097/692a8a3e1eeb18336a5500e0_680fd188b73d2ed56e78223f_AD_4nXea-P5dEqNo6ygdsOnUcs0M0GLKUGPxLCfbtJr6QMsEndSKI4Qr6aW_S1lXr3qoXT-tAbqrkC_0G55bPogVMPUosRsHCt6oJBoac4Rcbl-Aa9fQFwSC9Wf5Kr-01eZ2LHCtRX7glQ.png",
+      "name": "2. Tiramisu (Italy)",
+      "fileName": "2. Tiramisu (Italy).png"
+    },
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64f44651b31af272728b4097/692a8a3f1eeb18336a5500ec_680fd187168eeb0d560066ab_AD_4nXfwOeDkodwVGDV1L0P-vpDbAkZ_W6i-XdjTn47NDXGhFQxxQPG766PjRojObEx-NB2kaX60Cdc3m8FIAX9nMzEZGZJsYbOaFqYglotmCmyHqZNBPjC75VwsHJafXXJXzlXuaTyVbA.png",
+      "name": "3. Pastel de Nata (Portugal)",
+      "fileName": "3. Pastel de Nata (Portugal).png"
+    },
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64f44651b31af272728b4097/692a8a3f1eeb18336a5500e9_680fd18822a45f982ac9a3c7_AD_4nXdrD3jgxE6DiiO7ADxjv6XkO5yykIkfiqZBr8AK82bznuZw1lFuP3YIrBMNvh_r00ngfdE0RmfOxWI0xwYYerToOWhAnIpYgRg985eskp9z_QxW_dCdlisWWVGAmXaKVqmN4inw.png",
+      "name": "4. Baklava (Turkey & Middle East)",
+      "fileName": "4. Baklava (Turkey & Middle East).png"
+    },
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64f44651b31af272728b4097/692a8a3f1eeb18336a5500ff_680fd1881be52730d6a4ddcc_AD_4nXcVLP2i8S8EyqCmY_98ymB0oaOQrJ5LvLTvBigrh6cmUcqFddVIDisU5KuGE51r9XsImJm0Yu02w6kKsWLSdcdYU9xmB4jRX7yp_B9OLQQMRbBJkJhiRQ1k6bQyKpfSnaAJXaxJiA.png",
+      "name": "5. Mochi (Japan)",
+      "fileName": "5. Mochi (Japan).png"
+    },
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64f44651b31af272728b4097/692a8a3f1eeb18336a5500f5_680fd187987c93b1773ec740_AD_4nXf6FJuY2n4DrlMny2AuxQDUuIPEYBIzh8x5gmQVx7x7ERoRlBZGw15yZoZIiFPbBbGn-p2UcWXK72VDdF4R6PzU5OEsD98u3xlUZ4oIfhpsx_EuO8mWIXNTsPXru3XwKjFCE5NZxg.png",
+      "name": "6. Sachertorte (Austria)",
+      "fileName": "6. Sachertorte (Austria).png"
+    },
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64f44651b31af272728b4097/692a8a3f1eeb18336a5500f2_680fd187b54860f4cd1d2b13_AD_4nXc_2hDrtHAU-i6b0JzxzSVO_kxYo4xuASrjIcF3wmQmHDDYcLW5moa3uXKg2eiaBgwKM7KggWo4XwNZqLX_WEpqjT6t9jKs0srzs-H3T87ZYwCBZIHSKO0Ht7DlSzANkRmXL-SI1g.png",
+      "name": "7. Cheesecake (United States)",
+      "fileName": "7. Cheesecake (United States).png"
+    },
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64f44651b31af272728b4097/692a8a3f1eeb18336a5500ef_680fd188dc0a349c9090142e_AD_4nXdW0Uwo-B_tKeYTYj05931YGiHwWiDioIVixpQUoZUPC0QUwyyxDY5P_JiCMSj7z2KnyVOKayaJSFQKeGrnMEEIBvLLhWDo_MxAz9fvpUvF47DlYU6Yt7QPAaefJYsn_Zu3qeWCTw.png",
+      "name": "8. Mille-Feuille (France)",
+      "fileName": "8. Mille-Feuille (France).png"
+    },
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64f44651b31af272728b4097/692a8a3f1eeb18336a5500f8_680fd188e23215635439a789_AD_4nXdaU8rDB6hNBvFWKJvWL92oNrY7SGVIhg2kqDsmExadZt_40XMsFJPo9IjGED5luPj9uc0f223O40gd0LEiOZGxH3Xjio0CBwqjb7LRqRgTtZaA7UkhjNfIlqyuh5EEkTIp6ssLZA.png",
+      "name": "9. Churros (Spain & Latin America)",
+      "fileName": "9. Churros (Spain & Latin America).png"
+    },
+    {
+      "imageUrl": "https://cdn.prod.website-files.com/64db4dfbfdb6981bcdebaf29/65bd3124fd46c052fff72d6e_Note%20Trustpilot%20VoilaChef.webp",
+      "name": "10. Apple Strudel (Germany & Austria)",
+      "fileName": "10. Apple Strudel (Germany & Austria).webp"
+    }
+  ],
+  "label": "Best pastry in the world",
+  "scrapedAt": "2026-03-11T16:03:45.611Z",
+  "sourceTitle": "Top 10 Most Iconic Pastries in the World",
+  "sourceUrl": "https://voilachef.com/en/blogs/top-10-world-pastries"
+}

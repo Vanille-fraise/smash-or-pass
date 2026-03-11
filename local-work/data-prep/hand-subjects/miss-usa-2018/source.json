@@ -1,0 +1,269 @@
+{
+  "itemCount": 52,
+  "items": [
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/Miss-USA-2018-feature-image-1.jpg",
+      "name": "Miss USA 2018 Sarah Rose Summers",
+      "fileName": "Miss USA 2018 Sarah Rose Summers.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Alabama-USA-2018-feature-image.jpg",
+      "name": "Miss Alabama USA 2018 Hannah Brown",
+      "fileName": "Miss Alabama USA 2018 Hannah Brown.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Alaska-USA-2018-feature-image.jpg",
+      "name": "Miss Alaska USA 2018 Brooke Johnson",
+      "fileName": "Miss Alaska USA 2018 Brooke Johnson.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Arizona-USA-2018-feature-image-2.jpg",
+      "name": "Miss Arizona USA 2018 Nicole Smith",
+      "fileName": "Miss Arizona USA 2018 Nicole Smith.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Arkansas-USA-2018-feature-image-2.jpg",
+      "name": "Miss Arkansas USA 2018 Lauren Weaver",
+      "fileName": "Miss Arkansas USA 2018 Lauren Weaver.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/California-USA-2018-feature-image.jpeg",
+      "name": "Miss California USA 2018 Kelley Johnson",
+      "fileName": "Miss California USA 2018 Kelley Johnson.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Colorado-USA-2018-feature-image.jpeg",
+      "name": "Miss Colorado USA 2018 Chloe Brown",
+      "fileName": "Miss Colorado USA 2018 Chloe Brown.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Connecticut-USA-2018-feature-image.jpg",
+      "name": "Miss Connecticut USA 2018 Jamie Hughes",
+      "fileName": "Miss Connecticut USA 2018 Jamie Hughes.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Delaware-USA-2018-feature-image.jpg",
+      "name": "Miss Delaware USA 2018 Sierra Wright",
+      "fileName": "Miss Delaware USA 2018 Sierra Wright.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Dist-of-Columbia-USA-2018-feature-image.jpg",
+      "name": "Miss District of Columbia USA 2018 Bryce Armstrong",
+      "fileName": "Miss District of Columbia USA 2018 Bryce Armstrong.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Florida-USA-2018-feature-image.jpg",
+      "name": "Miss Florida USA 2018 Génesis Dávila",
+      "fileName": "Miss Florida USA 2018 Génesis Dávila.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Georgia-USA-2018-feature-image.jpg",
+      "name": "Miss Georgia USA 2018 Marianny Egurrola",
+      "fileName": "Miss Georgia USA 2018 Marianny Egurrola.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Hawaii-USA-2018-feature-image.jpg",
+      "name": "Miss Hawaii USA 2018 Julianne Chu",
+      "fileName": "Miss Hawaii USA 2018 Julianne Chu.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Idaho-USA-2018-feature-image.jpg",
+      "name": "Miss Idaho USA 2018 Téa Draganovic",
+      "fileName": "Miss Idaho USA 2018 Téa Draganovic.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Illinois-USA-2018-feature-image.jpg",
+      "name": "Miss Illinois USA 2018 Karolina Jasko",
+      "fileName": "Miss Illinois USA 2018 Karolina Jasko.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Indiana-USA-2018-feature-image.jpg",
+      "name": "Miss Indiana USA 2018 Darrian Arch",
+      "fileName": "Miss Indiana USA 2018 Darrian Arch.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Iowa-USA-2018-feature-image.jpeg",
+      "name": "Miss Iowa USA 2018 Jenny Valliere",
+      "fileName": "Miss Iowa USA 2018 Jenny Valliere.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Kansas-USA-2018-feature-image.jpg",
+      "name": "Miss Kansas USA 2018 Melanie Shaner",
+      "fileName": "Miss Kansas USA 2018 Melanie Shaner.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Kentucky-USA-2018-feature-image.jpg",
+      "name": "Miss Kentucky USA 2018 Braea Tilford",
+      "fileName": "Miss Kentucky USA 2018 Braea Tilford.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Louisiana-USA-2018-feature-image.jpg",
+      "name": "Miss Louisiana USA 2018 Lauren Vizza",
+      "fileName": "Miss Louisiana USA 2018 Lauren Vizza.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Maine-USA-2018-feature-image-1.jpeg",
+      "name": "Miss Maine USA 2018 Marina Gray",
+      "fileName": "Miss Maine USA 2018 Marina Gray.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Maryland-USA-2018-feature-image.jpg",
+      "name": "Miss Maryland USA 2018 Brittinay Nicolette",
+      "fileName": "Miss Maryland USA 2018 Brittinay Nicolette.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Massachusetts-USA-2018-feature-image.jpg",
+      "name": "Miss Massachusetts USA 2018 Allissa Latham",
+      "fileName": "Miss Massachusetts USA 2018 Allissa Latham.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Michigan-USA-2018-feature-image.jpg",
+      "name": "Miss Michigan USA 2018 Liz Johnson",
+      "fileName": "Miss Michigan USA 2018 Liz Johnson.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Minnesota-USA-2018-feature-image.jpeg",
+      "name": "Miss Minnesota USA 2018 Kalie Wright",
+      "fileName": "Miss Minnesota USA 2018 Kalie Wright.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Mississippi-USA-2018-feature-image.jpeg",
+      "name": "Miss Mississippi USA 2018 Laine Mansour",
+      "fileName": "Miss Mississippi USA 2018 Laine Mansour.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Missouri-USA-2018-feature-image.jpg",
+      "name": "Miss Missouri USA 2018 Tori Kruse",
+      "fileName": "Miss Missouri USA 2018 Tori Kruse.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Montana-USA-2018-feature-image.jpg",
+      "name": "Miss Montana USA 2018 Dani Walker",
+      "fileName": "Miss Montana USA 2018 Dani Walker.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Nebraska-USA-2018-feature-image-Bree.jpeg",
+      "name": "Miss Nebraska USA 2018 Bree Coffey",
+      "fileName": "Miss Nebraska USA 2018 Bree Coffey.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Nevada-USA-2018-feature-image.jpg",
+      "name": "Miss Nevada USA 2018 Carolina Urrea",
+      "fileName": "Miss Nevada USA 2018 Carolina Urrea.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/New-Hampshire-USA-2018-feature-image.jpg",
+      "name": "Miss New Hampshire USA 2018 Michelle McEwan",
+      "fileName": "Miss New Hampshire USA 2018 Michelle McEwan.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/New-Jersey-USA-2018-feature-image.jpg",
+      "name": "Miss New Jersey USA 2018 Alexa Noone",
+      "fileName": "Miss New Jersey USA 2018 Alexa Noone.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/New-Mexico-USA-2018-feature-image.jpeg",
+      "name": "Miss New Mexico USA 2018 Kristen Leyva",
+      "fileName": "Miss New Mexico USA 2018 Kristen Leyva.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/New-York-USA-2018-feature-image.jpg",
+      "name": "Miss New York USA 2018 Genesis Suero",
+      "fileName": "Miss New York USA 2018 Genesis Suero.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/North-Carolina-USA-2018-feature-image.jpg",
+      "name": "Miss North Carolina USA 2018 Caelynn Miller-Keyes",
+      "fileName": "Miss North Carolina USA 2018 Caelynn Miller-Keyes.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/North-Dakota-USA-2018-feature-image.jpg",
+      "name": "Miss North Dakota USA 2018 Abigail Pogatshnik",
+      "fileName": "Miss North Dakota USA 2018 Abigail Pogatshnik.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Ohio-USA-2018-feature-image.jpg",
+      "name": "Miss Ohio USA 2018 Deneen Penn",
+      "fileName": "Miss Ohio USA 2018 Deneen Penn.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Oklahoma-USA-2018-feature-image.jpg",
+      "name": "Miss Oklahoma USA 2018 Cheyene Darling",
+      "fileName": "Miss Oklahoma USA 2018 Cheyene Darling.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Oregon-USA-2018-feature-image-1.jpg",
+      "name": "Miss Oregon USA 2018 Toneata Morgan",
+      "fileName": "Miss Oregon USA 2018 Toneata Morgan.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Pennsylvania-USA-2018-feature-image.jpg",
+      "name": "Miss Pennsylvania USA 2018 Olivia Suchko",
+      "fileName": "Miss Pennsylvania USA 2018 Olivia Suchko.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Rhode-Island-USA-2018-feature-image.jpg",
+      "name": "Miss Rhode Island USA 2018 Daescia DeMoranville",
+      "fileName": "Miss Rhode Island USA 2018 Daescia DeMoranville.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/South-Carolina-USA-2018-feature-image.jpg",
+      "name": "Miss South Carolina USA 2018 Tori Sizemore",
+      "fileName": "Miss South Carolina USA 2018 Tori Sizemore.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/South-Dakota-USA-2018-feature-image.jpeg",
+      "name": "Miss South Dakota USA 2018 Madison Nipe",
+      "fileName": "Miss South Dakota USA 2018 Madison Nipe.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Tennessee-USA-2018-feature-image.jpg",
+      "name": "Miss Tennessee USA 2018 Alexandra Harper",
+      "fileName": "Miss Tennessee USA 2018 Alexandra Harper.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Texas-USA-2018-feature-image.jpg",
+      "name": "Miss Texas USA 2018 Logan Lester",
+      "fileName": "Miss Texas USA 2018 Logan Lester.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Utah-USA-2018-feature-image.jpg",
+      "name": "Miss Utah USA 2018 Narine Ishhanov",
+      "fileName": "Miss Utah USA 2018 Narine Ishhanov.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Vermont-USA-2018-feature-image.jpg",
+      "name": "Miss Vermont USA 2018 Maia-Jena Allo",
+      "fileName": "Miss Vermont USA 2018 Maia-Jena Allo.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Virginia-USA-2018-feature-image.jpg",
+      "name": "Miss Virginia USA 2018 Ashley Vollrath",
+      "fileName": "Miss Virginia USA 2018 Ashley Vollrath.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Washington-USA-2018-feature-image.jpg",
+      "name": "Miss Washington USA 2018 Abigail Hill",
+      "fileName": "Miss Washington USA 2018 Abigail Hill.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/West-Virginia-USA-2018-feature-image.jpg",
+      "name": "Miss West Virginia USA 2018 Casey Lassiter",
+      "fileName": "Miss West Virginia USA 2018 Casey Lassiter.jpg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Wisconsin-USA-2018-feature-image.jpeg",
+      "name": "Miss Wisconsin USA 2018 Regina Gray",
+      "fileName": "Miss Wisconsin USA 2018 Regina Gray.jpeg"
+    },
+    {
+      "imageUrl": "https://www.pageantupdate.info/wp-content/uploads/2022/12/Wyoming-USA-2018-feature-image.jpeg",
+      "name": "Miss Wyoming USA 2018 Callie Bishop",
+      "fileName": "Miss Wyoming USA 2018 Callie Bishop.jpeg"
+    }
+  ],
+  "label": "Miss USA 2018",
+  "scrapedAt": "2026-03-11T15:55:49.901Z",
+  "sourceTitle": "Miss USA 2018 - State Titleholder Profiles",
+  "sourceUrl": "https://www.pageantupdate.info/coverage/miss-usa-2018/profiles/"
+}

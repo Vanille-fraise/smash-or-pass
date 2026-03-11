@@ -1,0 +1,59 @@
+{
+  "itemCount": 10,
+  "items": [
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/mooncakes-in-a-wooden-tray.jpg",
+      "name": "Mooncakes",
+      "fileName": "Mooncakes.jpg"
+    },
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/Turkish-Baklava-with-Pistachio-on-white-background.jpg",
+      "name": "Baklava",
+      "fileName": "Baklava.jpg"
+    },
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/Buttered-pineapple-bun-in-dish.jpg",
+      "name": "Pineapple Buns",
+      "fileName": "Pineapple Buns.jpg"
+    },
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/Bungeoppang-Taiyaki-Fish-Shaped-Korean-Japanese-Street-Food-Bread-with-Red-Bean-Filling.jpg",
+      "name": "Korean Bungeoppang",
+      "fileName": "Korean Bungeoppang.jpg"
+    },
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/Korean-food-rice-cake-Ttok-on-wooden-plate.jpg",
+      "name": "Korean Rice Cakes (Tteok)",
+      "fileName": "Korean Rice Cakes (Tteok).jpg"
+    },
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/japanese-mochi-stacked-on-a-wooden-tray.jpg",
+      "name": "Japanese Mochi",
+      "fileName": "Japanese Mochi.jpg"
+    },
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/Thai-Coconut-Pancake-kanom-babin-popular-dessert-in-street-food.jpg",
+      "name": "Thai Coconut Pancakes (Khanom Krok)",
+      "fileName": "Thai Coconut Pancakes (Khanom Krok).jpg"
+    },
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/Bibingka-commonly-refers-to-a-type-of-baked-rice-cake-from-the-Philippines-in-a-wooden-round-tray.jpg",
+      "name": "Filipino Bibingka",
+      "fileName": "Filipino Bibingka.jpg"
+    },
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/Malaysia-popular-assorted-sweet-dessert-or-simply-known-as-kuih.jpg",
+      "name": "Malaysian Kuih",
+      "fileName": "Malaysian Kuih.jpg"
+    },
+    {
+      "imageUrl": "https://dessertshive.com/wp-content/uploads/2024/10/Dorayaki-Japanese-bean-paste-pancake-on-a-wooden-background.jpg",
+      "name": "Japanese Dorayaki",
+      "fileName": "Japanese Dorayaki.jpg"
+    }
+  ],
+  "label": "Best ASIAN pastry",
+  "scrapedAt": "2026-03-11T16:03:53.341Z",
+  "sourceTitle": "10 Asian Pastries To Fall In Love With",
+  "sourceUrl": "https://dessertshive.com/asian-pastries/"
+}
