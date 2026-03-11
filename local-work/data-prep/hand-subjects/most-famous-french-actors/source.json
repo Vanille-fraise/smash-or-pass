@@ -2,17 +2,17 @@
   "itemCount": 75,
   "items": [
     {
-      "imageUrl": "https://www.thefamouspeople.com/profiles/thumbs/jean-reno-1.jpg",
+      "imageUrl": "https://www.thefamouspeople.com/profiles/images/og-jean-reno-8374.jpg",
       "name": "Jean Reno",
       "fileName": "Jean Reno.jpg"
     },
     {
-      "imageUrl": "https://www.thefamouspeople.com/profiles/thumbs/max-von-sydow-2.jpg",
+      "imageUrl": "https://www.thefamouspeople.com/profiles/images/og-max-von-sydow-2326.jpg",
       "name": "Max von Sydow",
       "fileName": "Max von Sydow.jpg"
     },
     {
-      "imageUrl": "https://www.thefamouspeople.com/profiles/thumbs/herv-villechaize-4.jpg",
+      "imageUrl": "https://www.thefamouspeople.com/profiles/images/og-herv-villechaize-8543.jpg",
       "name": "Hervé Villechaize",
       "fileName": "Hervé Villechaize.jpg"
     },
@@ -22,7 +22,7 @@
       "fileName": "Donald Pleasence.jpg"
     },
     {
-      "imageUrl": "https://www.thefamouspeople.com/profiles/thumbs/olivier-martinez-1.jpg",
+      "imageUrl": "https://www.thefamouspeople.com/profiles/images/og-olivier-martinez-10991.jpg",
       "name": "Olivier Martinez",
       "fileName": "Olivier Martinez.jpg"
     },
@@ -32,7 +32,7 @@
       "fileName": "Vincent Cassel.jpg"
     },
     {
-      "imageUrl": "https://www.thefamouspeople.com/profiles/thumbs/christopher-lambert-1.jpg",
+      "imageUrl": "https://www.thefamouspeople.com/profiles/images/og-christopher-lambert-8399.jpg",
       "name": "Christopher Lambert",
       "fileName": "Christopher Lambert.jpg"
     },
@@ -67,7 +67,7 @@
       "fileName": "Robert Clary.jpg"
     },
     {
-      "imageUrl": "https://www.thefamouspeople.com/profiles/thumbs/tchky-karyo-4.jpg",
+      "imageUrl": "https://www.thefamouspeople.com/profiles/images/og-tchky-karyo-6077.jpg",
       "name": "Tchéky Karyo",
       "fileName": "Tchéky Karyo.jpg"
     },
@@ -97,7 +97,7 @@
       "fileName": "Sebastian Roché.jpg"
     },
     {
-      "imageUrl": "https://www.thefamouspeople.com/profiles/thumbs/charles-boyer-1.jpg",
+      "imageUrl": "https://www.thefamouspeople.com/profiles/images/og-charles-boyer-5353.jpg",
       "name": "Charles Boyer",
       "fileName": "Charles Boyer.jpg"
     },
@@ -142,7 +142,7 @@
       "fileName": "Tahar Rahim.jpg"
     },
     {
-      "imageUrl": "https://www.thefamouspeople.com/profiles/thumbs/jean-renoir-7645-1.jpg",
+      "imageUrl": "https://www.thefamouspeople.com/profiles/images/og-jean-renoir-7645.jpg",
       "name": "Jean Renoir",
       "fileName": "Jean Renoir.jpg"
     },
@@ -152,7 +152,7 @@
       "fileName": "Michael Lonsdale.jpg"
     },
     {
-      "imageUrl": "https://www.thefamouspeople.com/profiles/thumbs/gilles-marini-1.jpg",
+      "imageUrl": "https://www.thefamouspeople.com/profiles/images/og-gilles-marini-15323.jpg",
       "name": "Gilles Marini",
       "fileName": "Gilles Marini.jpg"
     },
@@ -378,7 +378,7 @@
     }
   ],
   "label": "Most famous Fench actors",
-  "scrapedAt": "2026-03-11T16:04:41.513Z",
+  "scrapedAt": "2026-03-11T16:31:29.437Z",
   "sourceTitle": "Famous French Actors",
   "sourceUrl": "https://www.thefamouspeople.com/french-actors.php"
 }

@@ -213,10 +213,9 @@ export const HAND_SUBJECT_SOURCES: HandSubjectSource[] = [
   {
     slug: "most-famous-female-actresses-in-the-world",
     label: "Most famous female actress in the world",
-    parser: "the-famous-people-list",
-    sourceUrl:
-      "https://lists.thefamouspeople.com/who-is-the-most-famous-actress-in-the-world-right-now.php",
-    minimumItemCount: 5,
+    parser: "the-famous-people-category",
+    sourceUrl: "https://www.thefamouspeople.com/women-film-theater-personalities.php",
+    minimumItemCount: 20,
   },
   {
     slug: "most-famous-male-actors-in-the-world",

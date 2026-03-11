@@ -1,0 +1,58 @@
+{
+  "itemCount": 10,
+  "items": [
+    {
+      "fileName": "Ariana Grande - Christmas & Chill - EP.jpg",
+      "name": "Ariana Grande - Christmas & Chill - EP",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Ariana Grande/Christmas & Chill - EP.jpg"
+    },
+    {
+      "fileName": "Backstreet Boys - A Very Backstreet Christmas.jpg",
+      "name": "Backstreet Boys - A Very Backstreet Christmas",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Backstreet Boys/A Very Backstreet Christmas.jpg"
+    },
+    {
+      "fileName": "Barbra Streisand - A Christmas Album (2024 Remaster).jpg",
+      "name": "Barbra Streisand - A Christmas Album (2024 Remaster)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Barbra Streisand/A Christmas Album (2024 Remaster).jpg"
+    },
+    {
+      "fileName": "Christina Aguilera - My Kind Of Christmas.jpg",
+      "name": "Christina Aguilera - My Kind Of Christmas",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Christina Aguilera/My Kind Of Christmas.jpg"
+    },
+    {
+      "fileName": "Elvis Presley - Elvis' Christmas Album.jpg",
+      "name": "Elvis Presley - Elvis' Christmas Album",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Elvis Presley/Elvis' Christmas Album.jpg"
+    },
+    {
+      "fileName": "Frank Sinatra - A Jolly Christmas from Frank Sinatra (50th Anniversary Edition).jpg",
+      "name": "Frank Sinatra - A Jolly Christmas from Frank Sinatra (50th Anniversary Edition)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Frank Sinatra/A Jolly Christmas from Frank Sinatra (50th Anniversary Edition).jpg"
+    },
+    {
+      "fileName": "George Strait - Merry Christmas Strait to You.jpg",
+      "name": "George Strait - Merry Christmas Strait to You",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/George Strait/Merry Christmas Strait to You.jpg"
+    },
+    {
+      "fileName": "Kenny Rogers - Christmas In America.jpg",
+      "name": "Kenny Rogers - Christmas In America",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Kenny Rogers/Christmas In America.jpg"
+    },
+    {
+      "fileName": "Mariah Carey - Merry Christmas.jpg",
+      "name": "Mariah Carey - Merry Christmas",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Mariah Carey/Merry Christmas.jpg"
+    },
+    {
+      "fileName": "Whitney Houston - One Wish (The Holiday Album) [Deluxe Version].jpg",
+      "name": "Whitney Houston - One Wish (The Holiday Album) [Deluxe Version]",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Whitney Houston/One Wish (The Holiday Album) [Deluxe Version].jpg"
+    }
+  ],
+  "label": "Winter Pop and Holiday Albums",
+  "sourceRoot": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music",
+  "sourceType": "local-music-copy"
+}

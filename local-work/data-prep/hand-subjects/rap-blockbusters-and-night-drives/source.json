@@ -1,0 +1,63 @@
+{
+  "itemCount": 11,
+  "items": [
+    {
+      "fileName": "2Pac - All Eyez On Me.jpg",
+      "name": "2Pac - All Eyez On Me",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/2Pac/All Eyez On Me.jpg"
+    },
+    {
+      "fileName": "50 Cent - Get Rich or Die Tryin' (Bonus Track Version).jpg",
+      "name": "50 Cent - Get Rich or Die Tryin' (Bonus Track Version)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/50 Cent/Get Rich or Die Tryin' (Bonus Track Version).jpg"
+    },
+    {
+      "fileName": "Eminem - The Eminem Show.jpg",
+      "name": "Eminem - The Eminem Show",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Eminem/The Eminem Show.jpg"
+    },
+    {
+      "fileName": "Drake - Views.jpg",
+      "name": "Drake - Views",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Drake/Views.jpg"
+    },
+    {
+      "fileName": "Lil Wayne - Tha Carter III.jpg",
+      "name": "Lil Wayne - Tha Carter III",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Lil Wayne/Tha Carter III.jpg"
+    },
+    {
+      "fileName": "Jay-Z - The Blueprint.jpg",
+      "name": "Jay-Z - The Blueprint",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Jay-Z/The Blueprint.jpg"
+    },
+    {
+      "fileName": "Kanye West - 808s & Heartbreak.jpg",
+      "name": "Kanye West - 808s & Heartbreak",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Kanye West/808s & Heartbreak.jpg"
+    },
+    {
+      "fileName": "Kendrick Lamar - good kid, m.A.A.d city (Deluxe Version).jpg",
+      "name": "Kendrick Lamar - good kid, m.A.A.d city (Deluxe Version)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Kendrick Lamar/good kid, m.A.A.d city (Deluxe Version).jpg"
+    },
+    {
+      "fileName": "Snoop Dogg - R&G (Rhythm & Gangsta) - The Masterpiece.jpg",
+      "name": "Snoop Dogg - R&G (Rhythm & Gangsta) - The Masterpiece",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Snoop Dogg/R&G (Rhythm & Gangsta) - The Masterpiece.jpg"
+    },
+    {
+      "fileName": "The Notorious B.I.G. - Ready To Die the Remaster.jpg",
+      "name": "The Notorious B.I.G. - Ready To Die the Remaster",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/The Notorious B.I.G./Ready To Die the Remaster.jpg"
+    },
+    {
+      "fileName": "Post Malone - Hollywood's Bleeding.jpg",
+      "name": "Post Malone - Hollywood's Bleeding",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Post Malone/Hollywood's Bleeding.jpg"
+    }
+  ],
+  "label": "Rap Blockbusters and Night Drives",
+  "sourceRoot": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music",
+  "sourceType": "local-music-copy"
+}

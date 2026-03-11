@@ -1,0 +1,78 @@
+{
+  "itemCount": 14,
+  "items": [
+    {
+      "fileName": "Taylor Swift - Lover.jpg",
+      "name": "Taylor Swift - Lover",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Taylor Swift/Lover.jpg"
+    },
+    {
+      "fileName": "Billie Eilish - HIT ME HARD AND SOFT.jpg",
+      "name": "Billie Eilish - HIT ME HARD AND SOFT",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Billie Eilish/HIT ME HARD AND SOFT.jpg"
+    },
+    {
+      "fileName": "Dua Lipa - Dua Lipa (Deluxe).jpg",
+      "name": "Dua Lipa - Dua Lipa (Deluxe)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Dua Lipa/Dua Lipa (Deluxe).jpg"
+    },
+    {
+      "fileName": "Ariana Grande - thank u, next.jpg",
+      "name": "Ariana Grande - thank u, next",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Ariana Grande/thank u, next.jpg"
+    },
+    {
+      "fileName": "Beyoncé - I AM...SASHA FIERCE (Deluxe Version).jpg",
+      "name": "Beyoncé - I AM...SASHA FIERCE (Deluxe Version)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Beyoncé/I AM...SASHA FIERCE (Deluxe Version).jpg"
+    },
+    {
+      "fileName": "Lady Gaga - Chromatica.jpg",
+      "name": "Lady Gaga - Chromatica",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Lady Gaga/Chromatica.jpg"
+    },
+    {
+      "fileName": "Rihanna - Good Girl Gone Bad Reloaded.jpg",
+      "name": "Rihanna - Good Girl Gone Bad Reloaded",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Rihanna/Good Girl Gone Bad Reloaded.jpg"
+    },
+    {
+      "fileName": "Miley Cyrus - Something Beautiful.jpg",
+      "name": "Miley Cyrus - Something Beautiful",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Miley Cyrus/Something Beautiful.jpg"
+    },
+    {
+      "fileName": "Adele - 30.jpg",
+      "name": "Adele - 30",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Adele/30.jpg"
+    },
+    {
+      "fileName": "Britney Spears - In the Zone.jpg",
+      "name": "Britney Spears - In the Zone",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Britney Spears/In the Zone.jpg"
+    },
+    {
+      "fileName": "Katy Perry - PRISM (Deluxe Version).jpg",
+      "name": "Katy Perry - PRISM (Deluxe Version)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Katy Perry/PRISM (Deluxe Version).jpg"
+    },
+    {
+      "fileName": "Selena Gomez - Stars Dance (Bonus Track Version).jpg",
+      "name": "Selena Gomez - Stars Dance (Bonus Track Version)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Selena Gomez/Stars Dance (Bonus Track Version).jpg"
+    },
+    {
+      "fileName": "P!nk - Can't Take Me Home (Expanded Edition).jpg",
+      "name": "P!nk - Can't Take Me Home (Expanded Edition)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/P!nk/Can't Take Me Home (Expanded Edition).jpg"
+    },
+    {
+      "fileName": "Madonna - Confessions on a Dance Floor.jpg",
+      "name": "Madonna - Confessions on a Dance Floor",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Madonna/Confessions on a Dance Floor.jpg"
+    }
+  ],
+  "label": "Women Who Owned Modern Pop",
+  "sourceRoot": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music",
+  "sourceType": "local-music-copy"
+}

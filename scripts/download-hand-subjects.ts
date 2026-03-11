@@ -301,25 +301,42 @@ function parsePageantUpdateProfiles(
   return items;
 }
 
-function parseTheFamousPeopleCategory(
+async function parseTheFamousPeopleCategory(
   html: string,
   source: HandSubjectSource,
-): ScrapedItem[] {
+): Promise<ScrapedItem[]> {
   const $ = load(html);
-  const items: ScrapedItem[] = [];
+  const rawItems = $("img.combi-profile-img")
+    .toArray()
+    .map((image) => {
+      const imageElement = $(image);
+      const linkUrl = resolveUrl(
+        source.sourceUrl,
+        imageElement.parent("a").attr("href"),
+      );
 
-  $("img.combi-profile-img").each((_, image) => {
-    const name = normalizeText($(image).attr("alt"));
-    const imageUrl = readElementImageUrl($, $(image), source.sourceUrl);
+      return {
+        imageUrl: readElementImageUrl($, imageElement, source.sourceUrl),
+        linkUrl,
+        name: normalizeText(imageElement.attr("alt")),
+      };
+    })
+    .filter((item) => Boolean(item.name && item.imageUrl));
 
-    if (!name || !imageUrl) {
-      return;
-    }
+  const items = await Promise.all(
+    rawItems.map(async (item) => {
+      const upgradedImageUrl = item.linkUrl
+        ? await extractTheFamousPeopleProfileImageUrl(item.linkUrl)
+        : undefined;
 
-    items.push({ imageUrl, name });
-  });
+      return {
+        imageUrl: upgradedImageUrl ?? item.imageUrl!,
+        name: item.name,
+      };
+    }),
+  );
 
-  return items;
+  return items.filter((item) => Boolean(item.name && item.imageUrl));
 }
 
 function parseTheFamousPeopleList(
@@ -573,9 +590,10 @@ async function saveItems(
   const savedItems: SavedItem[] = [];
 
   for (const item of items) {
+    const normalizedName = cleanGeneratedName(item.name);
     const extension = await resolveImageExtension(item.imageUrl);
     const fileName = ensureUniqueFileName(
-      `${sanitizePathSegment(item.name)}${extension}`,
+      `${sanitizePathSegment(normalizedName)}${extension}`,
       usedFileNames,
     );
     const imagePath = path.join(subjectDirectory, fileName);
@@ -585,6 +603,7 @@ async function saveItems(
 
     savedItems.push({
       ...item,
+      name: normalizedName,
       fileName,
     });
   }
@@ -660,6 +679,29 @@ async function fetchBinary(url: string): Promise<Buffer> {
   return Buffer.from(arrayBuffer);
 }
 
+async function extractTheFamousPeopleProfileImageUrl(
+  profileUrl: string,
+): Promise<string | undefined> {
+  try {
+    const html = await fetchText(profileUrl);
+    const $ = load(html);
+    const imageUrl = resolveUrl(
+      profileUrl,
+      $('meta[property="og:image"]').attr("content"),
+    );
+    if (
+      !imageUrl ||
+      !/\/profiles\/images\/og-[^/]+\.(jpg|jpeg|png|webp)$/i.test(imageUrl)
+    ) {
+      return undefined;
+    }
+
+    return imageUrl;
+  } catch {
+    return undefined;
+  }
+}
+
 async function fetchWithRetry(
   url: string,
   init: RequestInit = {},
@@ -705,6 +747,10 @@ function normalizeText(value: string | undefined | null): string {
     .replace(/\u00a0/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function cleanGeneratedName(name: string): string {
+  return normalizeText(name).replace(/^\d+\.\s+/, "");
 }
 
 function firstNonEmptyText(values: Array<string | undefined | null>): string {

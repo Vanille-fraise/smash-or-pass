@@ -1,0 +1,58 @@
+{
+  "itemCount": 10,
+  "items": [
+    {
+      "fileName": "Justin Timberlake - FutureSexLoveSounds (Deluxe Edition).jpg",
+      "name": "Justin Timberlake - FutureSexLoveSounds (Deluxe Edition)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Justin Timberlake/FutureSexLoveSounds (Deluxe Edition).jpg"
+    },
+    {
+      "fileName": "Britney Spears - Oops!...I Did It Again.jpg",
+      "name": "Britney Spears - Oops!...I Did It Again",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Britney Spears/Oops!...I Did It Again.jpg"
+    },
+    {
+      "fileName": "Christina Aguilera - Stripped.jpg",
+      "name": "Christina Aguilera - Stripped",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Christina Aguilera/Stripped.jpg"
+    },
+    {
+      "fileName": "Beyoncé - Dangerously in Love.jpg",
+      "name": "Beyoncé - Dangerously in Love",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Beyoncé/Dangerously in Love.jpg"
+    },
+    {
+      "fileName": "Usher - Confessions (Expanded Edition).jpg",
+      "name": "Usher - Confessions (Expanded Edition)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Usher/Confessions (Expanded Edition).jpg"
+    },
+    {
+      "fileName": "Jennifer Lopez - This Is Me...Then.jpg",
+      "name": "Jennifer Lopez - This Is Me...Then",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Jennifer Lopez/This Is Me...Then.jpg"
+    },
+    {
+      "fileName": "Alicia Keys - The Diary of Alicia Keys.jpg",
+      "name": "Alicia Keys - The Diary of Alicia Keys",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Alicia Keys/The Diary of Alicia Keys.jpg"
+    },
+    {
+      "fileName": "Bruno Mars - Unorthodox Jukebox.jpg",
+      "name": "Bruno Mars - Unorthodox Jukebox",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Bruno Mars/Unorthodox Jukebox.jpg"
+    },
+    {
+      "fileName": "Rihanna - Unapologetic (Deluxe Version).jpg",
+      "name": "Rihanna - Unapologetic (Deluxe Version)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Rihanna/Unapologetic (Deluxe Version).jpg"
+    },
+    {
+      "fileName": "Janet Jackson - janet. (Deluxe Edition).jpg",
+      "name": "Janet Jackson - janet. (Deluxe Edition)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Janet Jackson/janet. (Deluxe Edition).jpg"
+    }
+  ],
+  "label": "Millennial RnB and Pop Crossover",
+  "sourceRoot": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music",
+  "sourceType": "local-music-copy"
+}

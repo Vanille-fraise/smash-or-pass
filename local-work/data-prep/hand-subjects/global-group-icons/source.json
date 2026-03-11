@@ -1,0 +1,58 @@
+{
+  "itemCount": 10,
+  "items": [
+    {
+      "fileName": "ABBA - Arrival (Bonus Track Version).jpg",
+      "name": "ABBA - Arrival (Bonus Track Version)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/ABBA/Arrival (Bonus Track Version).jpg"
+    },
+    {
+      "fileName": "Bee Gees - Spirits Having Flown.jpg",
+      "name": "Bee Gees - Spirits Having Flown",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Bee Gees/Spirits Having Flown.jpg"
+    },
+    {
+      "fileName": "Black Eyed Peas - TRANSLATION.jpg",
+      "name": "Black Eyed Peas - TRANSLATION",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Black Eyed Peas/TRANSLATION.jpg"
+    },
+    {
+      "fileName": "Boyz II Men - II.jpg",
+      "name": "Boyz II Men - II",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Boyz II Men/II.jpg"
+    },
+    {
+      "fileName": "Coldplay - Viva La Vida or Death and All His Friends.jpg",
+      "name": "Coldplay - Viva La Vida or Death and All His Friends",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Coldplay/Viva La Vida or Death and All His Friends.jpg"
+    },
+    {
+      "fileName": "Maroon 5 - V (Deluxe).jpg",
+      "name": "Maroon 5 - V (Deluxe)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Maroon 5/V (Deluxe).jpg"
+    },
+    {
+      "fileName": "One Direction - Midnight Memories (Deluxe Edition).jpg",
+      "name": "One Direction - Midnight Memories (Deluxe Edition)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/One Direction/Midnight Memories (Deluxe Edition).jpg"
+    },
+    {
+      "fileName": "The Beatles - Abbey Road (Remastered).jpg",
+      "name": "The Beatles - Abbey Road (Remastered)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/The Beatles/Abbey Road (Remastered).jpg"
+    },
+    {
+      "fileName": "The Rolling Stones - Sticky Fingers (2015 Remaster).jpg",
+      "name": "The Rolling Stones - Sticky Fingers (2015 Remaster)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/The Rolling Stones/Sticky Fingers (2015 Remaster).jpg"
+    },
+    {
+      "fileName": "U2 - The Joshua Tree.jpg",
+      "name": "U2 - The Joshua Tree",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/U2/The Joshua Tree.jpg"
+    }
+  ],
+  "label": "Global Group Icons",
+  "sourceRoot": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music",
+  "sourceType": "local-music-copy"
+}

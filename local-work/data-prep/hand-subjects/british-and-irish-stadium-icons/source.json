@@ -1,0 +1,58 @@
+{
+  "itemCount": 10,
+  "items": [
+    {
+      "fileName": "Adele - 21.jpg",
+      "name": "Adele - 21",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Adele/21.jpg"
+    },
+    {
+      "fileName": "Coldplay - Parachutes.jpg",
+      "name": "Coldplay - Parachutes",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Coldplay/Parachutes.jpg"
+    },
+    {
+      "fileName": "David Bowie - Hunky Dory (2015 Remaster).jpg",
+      "name": "David Bowie - Hunky Dory (2015 Remaster)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/David Bowie/Hunky Dory (2015 Remaster).jpg"
+    },
+    {
+      "fileName": "Elton John - Goodbye Yellow Brick Road (2014 Remaster).jpg",
+      "name": "Elton John - Goodbye Yellow Brick Road (2014 Remaster)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Elton John/Goodbye Yellow Brick Road (2014 Remaster).jpg"
+    },
+    {
+      "fileName": "George Michael - Faith (2010 Remastered).jpg",
+      "name": "George Michael - Faith (2010 Remastered)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/George Michael/Faith (2010 Remastered).jpg"
+    },
+    {
+      "fileName": "One Direction - FOUR (The Ultimate Edition).jpg",
+      "name": "One Direction - FOUR (The Ultimate Edition)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/One Direction/FOUR (The Ultimate Edition).jpg"
+    },
+    {
+      "fileName": "Pink Floyd - The Wall.jpg",
+      "name": "Pink Floyd - The Wall",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Pink Floyd/The Wall.jpg"
+    },
+    {
+      "fileName": "Queen - A Night at the Opera.jpg",
+      "name": "Queen - A Night at the Opera",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Queen/A Night at the Opera.jpg"
+    },
+    {
+      "fileName": "The Beatles - Sgt. Pepper's Lonely Hearts Club Band (2017 Mix).jpg",
+      "name": "The Beatles - Sgt. Pepper's Lonely Hearts Club Band (2017 Mix)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/The Beatles/Sgt. Pepper's Lonely Hearts Club Band (2017 Mix).jpg"
+    },
+    {
+      "fileName": "U2 - Achtung Baby.jpg",
+      "name": "U2 - Achtung Baby",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/U2/Achtung Baby.jpg"
+    }
+  ],
+  "label": "British and Irish Stadium Icons",
+  "sourceRoot": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music",
+  "sourceType": "local-music-copy"
+}

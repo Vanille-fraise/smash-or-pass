@@ -1,0 +1,48 @@
+{
+  "itemCount": 8,
+  "items": [
+    {
+      "fileName": "Bruce Springsteen - Born In the U.S.A..jpg",
+      "name": "Bruce Springsteen - Born In the U.S.A.",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Bruce Springsteen/Born In the U.S.A..jpg"
+    },
+    {
+      "fileName": "Eagles - Hotel California.jpg",
+      "name": "Eagles - Hotel California",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Eagles/Hotel California.jpg"
+    },
+    {
+      "fileName": "George Strait - Strait Country.jpg",
+      "name": "George Strait - Strait Country",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/George Strait/Strait Country.jpg"
+    },
+    {
+      "fileName": "Kenny Rogers - The Best of Kenny Rogers.jpg",
+      "name": "Kenny Rogers - The Best of Kenny Rogers",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Kenny Rogers/The Best of Kenny Rogers.jpg"
+    },
+    {
+      "fileName": "Shania Twain - Come On Over.jpg",
+      "name": "Shania Twain - Come On Over",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Shania Twain/Come On Over.jpg"
+    },
+    {
+      "fileName": "Taylor Swift - Taylor Swift (Bonus Track Version).jpg",
+      "name": "Taylor Swift - Taylor Swift (Bonus Track Version)",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Taylor Swift/Taylor Swift (Bonus Track Version).jpg"
+    },
+    {
+      "fileName": "Tim McGraw - Everywhere.jpg",
+      "name": "Tim McGraw - Everywhere",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Tim McGraw/Everywhere.jpg"
+    },
+    {
+      "fileName": "Tom Petty - Full Moon Fever.jpg",
+      "name": "Tom Petty - Full Moon Fever",
+      "originalPath": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music/Tom Petty/Full Moon Fever.jpg"
+    }
+  ],
+  "label": "Americana Roadtrip Albums",
+  "sourceRoot": "/Users/doud/Documents/Projects/Code/smash-or-pass/local-work/data-prep/music",
+  "sourceType": "local-music-copy"
+}
