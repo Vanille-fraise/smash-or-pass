@@ -201,7 +201,7 @@ export const HAND_SUBJECT_SOURCES: HandSubjectSource[] = [
     label: "Most famous Fench actors",
     parser: "the-famous-people-category",
     sourceUrl: "https://www.thefamouspeople.com/french-actors.php",
-    minimumItemCount: 20,
+    minimumItemCount: 9,
   },
   {
     slug: "most-famous-actors-in-the-world",

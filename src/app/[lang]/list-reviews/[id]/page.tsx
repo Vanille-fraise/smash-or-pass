@@ -14,7 +14,7 @@ export default function ListReviewPage({ params }: { params: Promise<{ id: strin
     // It also handles loading state.
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
+        <div className="flex min-h-screen items-center justify-center font-sans">
             <main className="flex min-h-screen w-full max-w-5xl flex-col items-center justify-center px-6 py-10">
                 <DeckRecap
                     reviewId={id}

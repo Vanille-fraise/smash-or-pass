@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
 import { useEmoji } from "./EmojiContext";
+import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 
 interface DeckProps {
   initialListId?: string;
@@ -32,11 +33,27 @@ export default function Deck({ initialListId }: DeckProps) {
   const { setAnchorRef } = useEmoji();
 
   const [dragVelocity, setDragVelocity] = React.useState(0);
+  const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
 
   // Register the card stack as emoji anchor
   useEffect(() => {
     setAnchorRef(cardStackRef);
   }, [setAnchorRef]);
+
+  useEffect(() => {
+    const viewportQuery = window.matchMedia(`(max-width: ${PHONE_SWIPE_MAX_WIDTH_PX}px)`);
+
+    const updateViewportMode = (event?: MediaQueryListEvent) => {
+      setIsPhoneViewport(event?.matches ?? viewportQuery.matches);
+    };
+
+    updateViewportMode();
+    viewportQuery.addEventListener("change", updateViewportMode);
+
+    return () => {
+      viewportQuery.removeEventListener("change", updateViewportMode);
+    };
+  }, []);
 
   // Load initial list if provided - wait for auth to be ready first
   useEffect(() => {
@@ -134,8 +151,13 @@ export default function Deck({ initialListId }: DeckProps) {
   return (
     <div className={styles.container}>
       <div className={styles.cardArea}>
-        <div className={styles.cardWrapper}>
-          <div ref={cardStackRef} className={styles.cardStack}>
+        <div className={`${styles.cardWrapper} flex-col gap-3`}>
+          {isPhoneViewport && (
+            <div className="z-20 text-sm font-medium text-zinc-600 dark:text-zinc-400 font-sans">
+              {stats.totalSwiped}/{stats.total}
+            </div>
+          )}
+          <div ref={cardStackRef} className={`${styles.cardStack} max-h-full`}>
             {/* Preload next 3 cards (hidden, just for image loading) */}
             {preloadCards.slice(1).map((card, index) => (
               <div key={card.id} className={styles.preloadCard} style={{ zIndex: 18 - index }}>
@@ -224,10 +246,12 @@ export default function Deck({ initialListId }: DeckProps) {
         </button>
       </div>
 
-      <div className={styles.stats}>
-        <span className={styles.progress}>{stats.totalSwiped}/{stats.total}</span>
-        <span>{dictionary.deck.pass}: {stats.disliked} · {dictionary.deck.smash}: {stats.liked}</span>
-      </div>
+      {!isPhoneViewport && (
+        <div className={styles.stats}>
+          <span className={styles.progress}>{stats.totalSwiped}/{stats.total}</span>
+          <span>{dictionary.deck.pass}: {stats.disliked} · {dictionary.deck.smash}: {stats.liked}</span>
+        </div>
+      )}
 
       {/* Dynamic Background - use website colors as fallback */}
       <DynamicBackground colors={listColors.length > 0 ? listColors : ['#71717a', '#a1a1aa', '#52525b']} velocity={dragVelocity} />

@@ -38,6 +38,27 @@ export default function TopNav() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, profileOpen, editProfileOpen]);
 
+  // Dynamically compute exact TopNav height for pages that need to sit flush beneath it
+  useEffect(() => {
+    if (!panelRef.current?.parentElement) return;
+    const navContainer = panelRef.current.parentElement;
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (let entry of entries) {
+        if (entry.target === navContainer) {
+          document.documentElement.style.setProperty(
+            "--navbar-height",
+            `${entry.contentRect.height}px`
+          );
+        }
+      }
+    });
+
+    resizeObserver.observe(navContainer);
+
+    return () => resizeObserver.disconnect();
+  }, []);
+
   // Close profile dropdown when clicking outside
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {

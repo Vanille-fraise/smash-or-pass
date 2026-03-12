@@ -1042,7 +1042,7 @@ export default function EditSmashListsPage() {
       {selectedId && selectedList ? (
         <>
           {/* Header */}
-          <div className="group/header flex items-center justify-between border-b border-zinc-200 bg-white px-4 md:px-8 py-4 md:py-6 dark:border-zinc-800 dark:bg-black">
+          <div className="group/header flex items-center justify-between border-b border-zinc-200/50 bg-white/80 px-4 md:px-8 py-4 md:py-6 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
             <div className="flex items-center gap-4">
               {/* Desktop: styled like Review button */}
               <PlayListLink

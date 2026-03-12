@@ -1,7 +1,8 @@
 import * as fs from "node:fs/promises";
 import path from "node:path";
 
-import { load } from "cheerio";
+import { load, type Cheerio } from "cheerio";
+import type { Element } from "domhandler";
 
 import {
   HAND_SUBJECT_SOURCES,
@@ -57,6 +58,10 @@ const VALID_IMAGE_EXTENSIONS = new Set([
 
 const LOVE_GALLERY_INTRO_SKIP_COUNT = 1;
 const NUMBERED_TITLE_PATTERN = /^\d+\.\s+/;
+const FAMOUS_FRENCH_ACTORS_SLUG = "most-famous-french-actors";
+const JOURNAL_DES_FEMMES_HD_WIDTH_SEGMENT = "/1240x/";
+const WORDPRESS_IMAGE_SIZE_PATTERN =
+  /-\d+x\d+(?=\.(?:avif|gif|jpe?g|png|webp)(?:$|\?))/i;
 
 const parserMap: Record<ParserId, Parser> = {
   "desserts-hive-pastries": parseDessertsHivePastries,
@@ -322,9 +327,13 @@ async function parseTheFamousPeopleCategory(
       };
     })
     .filter((item) => Boolean(item.name && item.imageUrl));
+  const eligibleItems =
+    source.slug === FAMOUS_FRENCH_ACTORS_SLUG
+      ? rawItems.filter((item) => Boolean(item.linkUrl))
+      : rawItems;
 
   const items = await Promise.all(
-    rawItems.map(async (item) => {
+    eligibleItems.map(async (item) => {
       const upgradedImageUrl = item.linkUrl
         ? await extractTheFamousPeopleProfileImageUrl(item.linkUrl)
         : undefined;
@@ -336,7 +345,12 @@ async function parseTheFamousPeopleCategory(
     }),
   );
 
-  return items.filter((item) => Boolean(item.name && item.imageUrl));
+  return items.filter(
+    (item) =>
+      Boolean(item.name && item.imageUrl) &&
+      !item.imageUrl.includes("/profiles/thumbs/") &&
+      !item.imageUrl.includes("/no_image."),
+  );
 }
 
 function parseTheFamousPeopleList(
@@ -371,7 +385,7 @@ function parseTpmumUniverse2025(
   html: string,
   source: HandSubjectSource,
 ): ScrapedItem[] {
-  const $ = load(html, { decodeEntities: false });
+  const $ = load(html);
   const items: ScrapedItem[] = [];
 
   $("table").each((_, table) => {
@@ -505,7 +519,7 @@ function zipHeadingsAndImages(
 
 function findImageAfterHeading(
   $: ReturnType<typeof load>,
-  heading: cheerio.Element,
+  heading: Element,
   pageUrl: string,
   headingSelector: string,
 ): string | undefined {
@@ -533,7 +547,7 @@ function findImageAfterHeading(
 
 function readElementImageUrl(
   $: ReturnType<typeof load>,
-  element: cheerio.Cheerio,
+  element: Cheerio<Element>,
   pageUrl: string,
 ): string | undefined {
   if (element.length === 0) {
@@ -541,11 +555,12 @@ function readElementImageUrl(
   }
 
   const rawValue =
+    bestSourceFromSet(element.attr("data-srcset")) ??
+    bestSourceFromSet(element.attr("srcset")) ??
     element.attr("data-src") ??
     element.attr("data-lazy-src") ??
     element.attr("data-jpibfi-src") ??
-    element.attr("src") ??
-    firstSourceFromSet(element.attr("srcset"));
+    element.attr("src");
 
   if (!rawValue || rawValue.startsWith("data:image")) {
     return undefined;
@@ -554,13 +569,30 @@ function readElementImageUrl(
   return resolveUrl(pageUrl, rawValue);
 }
 
-function firstSourceFromSet(srcset: string | undefined): string | undefined {
+function bestSourceFromSet(srcset: string | undefined): string | undefined {
   if (!srcset) {
     return undefined;
   }
 
-  const [firstSource] = srcset.split(",");
-  return firstSource?.trim().split(/\s+/)[0];
+  const candidates = srcset
+    .split(",")
+    .map((entry) => entry.trim())
+    .map((entry) => {
+      const [url = "", descriptor = ""] = entry.split(/\s+/, 2);
+      const size =
+        Number.parseInt(descriptor.replace(/[^\d]/g, ""), 10) || 0;
+
+      return { size, url };
+    })
+    .filter((candidate) => Boolean(candidate.url));
+
+  if (candidates.length === 0) {
+    return undefined;
+  }
+
+  candidates.sort((left, right) => right.size - left.size);
+
+  return candidates[0]?.url;
 }
 
 function uniqueItemsByName(items: ScrapedItem[]): ScrapedItem[] {
@@ -591,18 +623,20 @@ async function saveItems(
 
   for (const item of items) {
     const normalizedName = cleanGeneratedName(item.name);
-    const extension = await resolveImageExtension(item.imageUrl);
+    const { extension, imageBuffer, imageUrl } = await downloadImageAsset(
+      item.imageUrl,
+    );
     const fileName = ensureUniqueFileName(
       `${sanitizePathSegment(normalizedName)}${extension}`,
       usedFileNames,
     );
     const imagePath = path.join(subjectDirectory, fileName);
-    const imageBuffer = await fetchBinary(item.imageUrl);
 
     await fs.writeFile(imagePath, imageBuffer);
 
     savedItems.push({
       ...item,
+      imageUrl,
       name: normalizedName,
       fileName,
     });
@@ -662,6 +696,30 @@ async function resolveImageExtension(imageUrl: string): Promise<string> {
   return VALID_IMAGE_EXTENSIONS.has(extension) ? extension : ".jpg";
 }
 
+async function downloadImageAsset(
+  originalImageUrl: string,
+): Promise<{ extension: string; imageBuffer: Buffer; imageUrl: string }> {
+  const candidateImageUrls = [
+    upgradeImageUrlForHd(originalImageUrl),
+    originalImageUrl,
+  ].filter((imageUrl, index, values) => values.indexOf(imageUrl) === index);
+
+  let lastError: unknown;
+
+  for (const imageUrl of candidateImageUrls) {
+    try {
+      const extension = await resolveImageExtension(imageUrl);
+      const imageBuffer = await fetchBinary(imageUrl);
+
+      return { extension, imageBuffer, imageUrl };
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error(String(lastError));
+}
+
 async function fetchContentType(url: string): Promise<string | undefined> {
   const response = await fetchWithRetry(url, { method: "HEAD" });
   return response.headers.get("content-type") ?? undefined;
@@ -685,6 +743,16 @@ async function extractTheFamousPeopleProfileImageUrl(
   try {
     const html = await fetchText(profileUrl);
     const $ = load(html);
+    const carouselImageUrl = resolveUrl(
+      profileUrl,
+      $('.carousel-inner a.fancybox-effects-a[href*="/profiles/images/"]')
+        .first()
+        .attr("href"),
+    );
+    if (carouselImageUrl) {
+      return carouselImageUrl;
+    }
+
     const imageUrl = resolveUrl(
       profileUrl,
       $('meta[property="og:image"]').attr("content"),
@@ -786,26 +854,42 @@ function extractJournalDesFemmesImageUrl(
   $: ReturnType<typeof load>,
   pageUrl: string,
 ): string | undefined {
-  const preferredImage = $("img")
-    .toArray()
-    .map((image) => readElementImageUrl($, $(image), pageUrl))
-    .find((imageUrl) => {
-      if (!imageUrl) {
-        return false;
-      }
-
-      return (
-        imageUrl.includes("journaldesfemmes.fr/") &&
-        !imageUrl.includes("/auth-avatar/") &&
-        !imageUrl.includes("logo-jdf") &&
-        !imageUrl.includes("newsletter") &&
-        !imageUrl.endsWith("/alpha.png")
-      );
-    });
+  const preferredImage =
+    findJournalDesFemmesImageInSelection($, $("figure.current img"), pageUrl) ??
+    findJournalDesFemmesImageInSelection($, $("figure img"), pageUrl) ??
+    findJournalDesFemmesImageInSelection($, $(".jSlider img"), pageUrl) ??
+    findJournalDesFemmesImageInSelection($, $("img"), pageUrl);
 
   return (
     preferredImage ??
     resolveUrl(pageUrl, $('meta[property="og:image"]').attr("content"))
+  );
+}
+
+function findJournalDesFemmesImageInSelection(
+  $: ReturnType<typeof load>,
+  elements: Cheerio<Element>,
+  pageUrl: string,
+): string | undefined {
+  return elements
+    .toArray()
+    .map((image: Element) => readElementImageUrl($, $(image), pageUrl))
+    .find((imageUrl) => isValidJournalDesFemmesImageUrl(imageUrl));
+}
+
+function isValidJournalDesFemmesImageUrl(
+  imageUrl: string | undefined,
+): imageUrl is string {
+  if (!imageUrl) {
+    return false;
+  }
+
+  return (
+    imageUrl.includes("journaldesfemmes.fr/") &&
+    !imageUrl.includes("/auth-avatar/") &&
+    !imageUrl.includes("logo-jdf") &&
+    !imageUrl.includes("newsletter") &&
+    !imageUrl.endsWith("/alpha.png")
   );
 }
 
@@ -857,6 +941,26 @@ function resolveUrl(
   } catch {
     return undefined;
   }
+}
+
+function upgradeImageUrlForHd(imageUrl: string): string {
+  return upgradeJournalDesFemmesImageUrl(upgradeWordPressImageUrl(imageUrl));
+}
+
+function upgradeJournalDesFemmesImageUrl(imageUrl: string): string {
+  if (!imageUrl.includes("journaldesfemmes.fr/")) {
+    return imageUrl;
+  }
+
+  return imageUrl.replace(/\/\d+x\d+\//, JOURNAL_DES_FEMMES_HD_WIDTH_SEGMENT);
+}
+
+function upgradeWordPressImageUrl(imageUrl: string): string {
+  if (!imageUrl.includes("/wp-content/uploads/")) {
+    return imageUrl;
+  }
+
+  return imageUrl.replace(WORDPRESS_IMAGE_SIZE_PATTERN, "");
 }
 
 function sanitizePathSegment(name: string): string {

@@ -25,7 +25,7 @@ export default function DashboardLayout({ sidebar, children, notification }: Das
 
     return (
         <SidebarContext.Provider value={{ isMobileOpen: isSidebarOpen, setMobileOpen: setIsSidebarOpen, closeMobileSidebar }}>
-            <div className="flex h-dvh w-full overflow-hidden bg-white dark:bg-black">
+            <div className="flex h-dvh w-full overflow-hidden bg-transparent">
                 {notification && (
                     <div className={`fixed bottom-6 right-6 z-[60] rounded-md px-4 py-2 text-white shadow-lg transition-opacity duration-300 ${notification.type === "success" ? "bg-green-600" : "bg-red-600"}`}>
                         {notification.message}
@@ -39,7 +39,7 @@ export default function DashboardLayout({ sidebar, children, notification }: Das
                         ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}
                     `}
                 >
-                    <div className="h-full bg-zinc-50 dark:bg-[#0c0c0e] shadow-xl md:shadow-none border-r border-zinc-200 dark:border-zinc-800">
+                    <div className="h-full bg-zinc-50/80 dark:bg-[#0c0c0e]/80 backdrop-blur-md shadow-xl md:shadow-none border-r border-zinc-200/50 dark:border-zinc-800/50">
                         {sidebar}
                     </div>
 
@@ -47,7 +47,7 @@ export default function DashboardLayout({ sidebar, children, notification }: Das
                     <div className="absolute top-1/2 -translate-y-1/2 -right-6 md:hidden">
                         <button
                             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                            className="flex h-12 w-6 items-center justify-center rounded-r-md border-y border-r border-zinc-200 bg-zinc-50 shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+                            className="flex h-12 w-6 items-center justify-center rounded-r-md border-y border-r border-zinc-200/50 bg-zinc-50/80 backdrop-blur-md shadow-md dark:border-zinc-800/50 dark:bg-zinc-950/80"
                             aria-label="Toggle Sidebar"
                         >
                             <svg

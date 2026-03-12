@@ -47,7 +47,6 @@ export default function DynamicBackground({ colors, velocity }: DynamicBackgroun
 
     return (
         <div className="fixed inset-0 overflow-hidden pointer-events-none z-[1]">
-            <div className="absolute inset-0 bg-zinc-50 dark:bg-black" />
             <div
                 ref={meshRef}
                 className="absolute animate-mesh-drift"

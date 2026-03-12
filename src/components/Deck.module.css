@@ -1,12 +1,16 @@
 @reference "../app/globals.css";
 
 .container {
-    @apply flex w-full max-w-3xl flex-col items-center gap-6;
+    @apply flex w-full h-full max-w-3xl flex-col items-center justify-center gap-2 py-2;
     position: relative;
 }
 
 .cardArea {
-    @apply relative flex h-[70vh] w-full items-center justify-center;
+    --max-card-height: calc(100dvh - var(--navbar-height, 68px) - 160px);
+    --card-width-from-height: calc(var(--max-card-height) * 0.75);
+    --actual-card-width: min(var(--card-width), var(--card-width-from-height));
+    
+    @apply relative flex flex-1 min-h-[0px] w-full items-center justify-center;
 }
 
 .cardWrapper {
@@ -20,21 +24,20 @@
 /* Hidden cards for image preloading */
 .preloadCard {
     @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4] opacity-0;
-    width: var(--card-width);
+    width: var(--actual-card-width);
 }
 
 /* Visible stacked card behind the active card */
 .stackedCard {
     @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4];
-    width: var(--card-width);
+    width: var(--actual-card-width);
     z-index: 19;
 }
 
 .activeCardContainer {
     /* prettier-ignore */
-    @apply mx-auto;
-    width: var(--card-width);
-    position: relative;
+    @apply mx-auto relative;
+    width: var(--actual-card-width);
     z-index: 20;
 }
 
@@ -70,6 +73,7 @@
     @apply flex items-center gap-4;
     position: relative;
     z-index: 20;
+    margin-bottom: max(env(safe-area-inset-bottom), 1rem);
 }
 
 .button {
@@ -85,7 +89,7 @@
 }
 
 .stats {
-    @apply mt-2 flex flex-col items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400;
+    @apply flex flex-col items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400 mt-0;
     position: relative;
     z-index: 20;
 }

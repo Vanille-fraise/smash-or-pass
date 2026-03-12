@@ -39,12 +39,11 @@ button {
 }
 
 @media (hover: none) and (pointer: coarse) {
+
   /* Prevent iOS Safari from auto-zooming focused form controls on touch devices. */
-  :where(
-      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
-      textarea,
-      select
-    ) {
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    textarea,
+    select) {
     font-size: var(--mobile-form-control-font-size);
     line-height: var(--mobile-form-control-line-height);
   }
