@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "data:hand-subjects": "npx tsx scripts/download-hand-subjects.ts",
+    "data:import-hand-subjects": "npx tsx scripts/import-hand-subjects-to-db.ts",
     "data:music-hand-subjects": "npx tsx scripts/build-music-hand-subjects.ts",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",

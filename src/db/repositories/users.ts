@@ -10,6 +10,11 @@ export async function getUserById(id: string): Promise<DbUser | null> {
     return result[0] || null;
 }
 
+export async function getUserByEmail(email: string): Promise<DbUser | null> {
+    const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    return result[0] || null;
+}
+
 export async function upsertUser(user: DbUserInsert): Promise<DbUser> {
     const result = await db
         .insert(users)
@@ -36,4 +41,3 @@ export async function incrementInappropriateAttempts(userId: string): Promise<vo
         })
         .where(eq(users.id, userId));
 }
-

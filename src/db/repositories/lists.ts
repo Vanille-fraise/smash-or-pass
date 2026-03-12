@@ -68,6 +68,20 @@ export async function getListById(id: string): Promise<DbList | null> {
     return (result as unknown as DbList) || null;
 }
 
+export async function getListByCreatorAndName(creatorId: string, name: string): Promise<DbList | null> {
+    const result = await db.query.lists.findFirst({
+        where: and(eq(lists.creatorId, creatorId), eq(lists.name, name)),
+        with: {
+            cards: {
+                orderBy: (cardsTable, { asc }) => [asc(cardsTable.position)],
+            },
+            creator: true,
+        },
+    });
+
+    return (result as unknown as DbList) || null;
+}
+
 // Get list with only verified cards (for play page - filters at DB level)
 // Optional excludeCardIds parameter filters out already-played cards at DB level
 export async function getListByIdWithVerifiedCards(id: string, excludeCardIds?: string[]): Promise<DbList | null> {
