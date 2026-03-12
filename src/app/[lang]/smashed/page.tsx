@@ -11,7 +11,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 
 /* Types for Review Data */
-import { ListReview, PublicSmashList } from "../../../lib/smashLists";
+import { ListReview, PublicSmashListPreview } from "../../../lib/smashLists";
 import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
@@ -62,7 +62,7 @@ export default function SmashedListsPage() {
                 // Let's fetch all lists map since we likely want to show names.
 
                 const listRes = await fetch("/api/smash-lists");
-                const allLists: PublicSmashList[] = await listRes.json();
+                const allLists: PublicSmashListPreview[] = await listRes.json();
                 const listMap = new Map(allLists.map(l => [l.id, l]));
 
                 const enhanced = data.map(r => ({

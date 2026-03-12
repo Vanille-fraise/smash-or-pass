@@ -2,7 +2,7 @@
 import { getUser as getServiceUser } from "./users"; // Use the service we just refactored
 import * as listRepo from "../db/repositories/lists";
 import * as reviewRepo from "../db/repositories/reviews";
-import { DbList, ListPrivacy } from "../db/repositories/lists";
+import { DbList, DbOwnedListSummary, DbPublicListPreview, ListPrivacy, PUBLIC_LIST_PREVIEW_LIMIT } from "../db/repositories/lists";
 import { del } from '@vercel/blob';
 
 // Re-export this for use in other files if needed, or keep internal
@@ -36,6 +36,32 @@ export type PublicSmashList = Omit<SmashList, "creatorId"> & {
     photoURL?: string;
     uid?: string;
   };
+};
+
+export type PublicSmashListPreview = {
+  id: string;
+  name: string;
+  verifiedName?: string;
+  thumbnail?: string;
+  verifiedThumbnail?: string;
+  creatorId: string;
+  creator: {
+    username: string;
+    photoURL?: string;
+    uid: string;
+  };
+  itemCount: number;
+  playCount: number;
+};
+
+export type OwnedSmashListSummary = {
+  id: string;
+  name: string;
+  verifiedName?: string;
+  thumbnail?: string;
+  verifiedThumbnail?: string;
+  privacy: "public" | "private" | "unlisted";
+  verified?: "not_checked" | "under_verification" | "verified";
 };
 
 export type SmashCard = {
@@ -95,52 +121,47 @@ async function populateCreator(list: SmashList): Promise<PublicSmashList> {
   };
 }
 
-// --- Public API ---
-interface GetListsOptions {
-  scope?: "public" | "all";
-  query?: string;
-  ownerId?: string;
+function mapDbPublicListPreview(dbList: DbPublicListPreview): PublicSmashListPreview {
+  return {
+    id: dbList.id,
+    name: dbList.name,
+    verifiedName: dbList.verifiedName || undefined,
+    thumbnail: dbList.thumbnail || undefined,
+    verifiedThumbnail: dbList.verifiedThumbnail || undefined,
+    creatorId: dbList.creatorId,
+    creator: {
+      username: dbList.creatorUsername,
+      photoURL: dbList.creatorPhotoURL || undefined,
+      uid: dbList.creatorId,
+    },
+    itemCount: dbList.itemCount,
+    playCount: dbList.playCount,
+  };
 }
 
-export async function getLists(options: GetListsOptions = {}): Promise<PublicSmashList[]> {
-  const dbLists = await listRepo.getLists({
-    scope: options.scope,
-    query: options.query,
-    ownerId: options.ownerId
-  });
+function mapDbOwnedListSummary(dbList: DbOwnedListSummary): OwnedSmashListSummary {
+  return {
+    id: dbList.id,
+    name: dbList.name,
+    verifiedName: dbList.verifiedName || undefined,
+    thumbnail: dbList.thumbnail || undefined,
+    verifiedThumbnail: dbList.verifiedThumbnail || undefined,
+    privacy: dbList.privacy,
+    verified: dbList.verified,
+  };
+}
 
-  const publicLists: PublicSmashList[] = [];
+// --- Public API ---
+export { PUBLIC_LIST_PREVIEW_LIMIT };
 
-  for (const dbList of dbLists) {
-    const smashList = mapDbListToSmashList(dbList);
+export async function getPublicListPreviews(query?: string, limit?: number): Promise<PublicSmashListPreview[]> {
+  const dbLists = await listRepo.getPublicListPreviews({ query, limit });
+  return dbLists.map(mapDbPublicListPreview);
+}
 
-    // Fallback Image Logic (from verified cards) if no thumbnail
-    if (!smashList.thumbnail && dbList.cards.length > 0) {
-      // Use first verified card's image for auto-thumbnail
-      const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
-      if (firstVerifiedCard) {
-        smashList.thumbnail = firstVerifiedCard.imageURL;
-        smashList.verifiedThumbnail = firstVerifiedCard.imageURL;
-      }
-    }
-
-    // Creator is already fetched in repo, but we need to map it or use populateCreator
-    // Repo returns creator object.
-    if (dbList.creator) {
-      publicLists.push({
-        ...smashList,
-        creator: {
-          username: dbList.creator.username,
-          photoURL: dbList.creator.photoURL || undefined,
-          uid: dbList.creator.id
-        }
-      });
-    } else {
-      publicLists.push(await populateCreator(smashList));
-    }
-  }
-
-  return publicLists;
+export async function getOwnedListSummaries(ownerId: string): Promise<OwnedSmashListSummary[]> {
+  const dbLists = await listRepo.getOwnedListSummaries(ownerId);
+  return dbLists.map(mapDbOwnedListSummary);
 }
 
 export async function getList(id: string): Promise<PublicSmashList | null> {

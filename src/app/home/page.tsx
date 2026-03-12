@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { type PublicSmashList } from "../../lib/smashLists";
+import { type PublicSmashListPreview } from "../../lib/smashLists";
 
 // We need a partial type for what the API returns if it differs, but SmashList should match.
 // Note: Since `loading` states and client-side fetching are simple here, we use basic fetch.
 
 export default function HomePage() {
-    const [lists, setLists] = useState<PublicSmashList[]>([]);
+    const [lists, setLists] = useState<PublicSmashListPreview[]>([]);
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [loading, setLoading] = useState(true);
@@ -122,7 +122,7 @@ export default function HomePage() {
                                             </span>
                                         </div>
                                         <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
-                                            {list.cards.length} items
+                                            {list.itemCount} items
                                         </span>
                                     </div>
                                 </div>

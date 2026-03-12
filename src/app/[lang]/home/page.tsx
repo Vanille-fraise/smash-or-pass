@@ -5,7 +5,7 @@ import UserAvatar from "../../../components/UserAvatar";
 import ListThumbnail from "../../../components/ListThumbnail";
 import Badge from "../../../components/Badge";
 import PlayListLink from "../../../components/PlayListLink";
-import { type PublicSmashList } from "../../../lib/smashLists";
+import { type PublicSmashListPreview } from "../../../lib/smashLists";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useAuth } from "../../../context/AuthContext";
 import Text from "../../../components/Text";
@@ -18,7 +18,7 @@ export default function HomePage() {
     const { language: preferredLang } = useAuth();
     // Use user's preferred language for navigation if available, otherwise fall back to URL lang
     const navLang = preferredLang || lang;
-    const [lists, setLists] = useState<PublicSmashList[]>([]);
+    const [lists, setLists] = useState<PublicSmashListPreview[]>([]);
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [loading, setLoading] = useState(true);
@@ -127,7 +127,7 @@ export default function HomePage() {
                                             </Text>
                                         </div>
                                         <Badge>
-                                            {list.cards.length} {dictionary.home.items}
+                                            {list.itemCount} {dictionary.home.items}
                                         </Badge>
                                     </div>
                                 </div>

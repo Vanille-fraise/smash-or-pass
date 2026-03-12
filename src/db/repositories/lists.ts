@@ -1,4 +1,4 @@
-import { eq, desc, and, like, inArray, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, notInArray, or, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { lists, cards, users, reviews } from '../schema';
 
@@ -9,50 +9,144 @@ export type DbList = typeof lists.$inferSelect & {
 
 export type ListPrivacy = 'public' | 'private' | 'unlisted';
 
-export async function getLists(options: {
-    scope?: 'public' | 'all';
+export type DbPublicListPreview = {
+    id: string;
+    name: string;
+    verifiedName: string | null;
+    thumbnail: string | null;
+    verifiedThumbnail: string | null;
+    creatorId: string;
+    creatorUsername: string;
+    creatorPhotoURL: string | null;
+    itemCount: number;
+    playCount: number;
+};
+
+export type DbOwnedListSummary = {
+    id: string;
+    name: string;
+    verifiedName: string | null;
+    thumbnail: string | null;
+    verifiedThumbnail: string | null;
+    privacy: ListPrivacy;
+    verified: 'not_checked' | 'under_verification' | 'verified';
+};
+
+export const PUBLIC_LIST_PREVIEW_LIMIT = 20;
+const SEARCH_TERM_SEPARATOR = /\s+/;
+
+function buildPublicListSearchCondition(query?: string) {
+    const normalizedQuery = query?.trim();
+    if (!normalizedQuery) {
+        return undefined;
+    }
+
+    const baseCondition = or(
+        ilike(lists.name, `%${normalizedQuery}%`),
+        ilike(users.username, `%${normalizedQuery}%`)
+    );
+    const searchTerms = normalizedQuery.split(SEARCH_TERM_SEPARATOR).filter(Boolean);
+
+    if (searchTerms.length < 2) {
+        return baseCondition;
+    }
+
+    const firstTerm = searchTerms[0];
+    const secondTerm = searchTerms.slice(1).join(' ');
+
+    return or(
+        baseCondition,
+        and(
+            ilike(lists.name, `%${firstTerm}%`),
+            ilike(users.username, `%${secondTerm}%`)
+        ),
+        and(
+            ilike(lists.name, `%${secondTerm}%`),
+            ilike(users.username, `%${firstTerm}%`)
+        )
+    );
+}
+
+export async function getPublicListPreviews(options: {
     query?: string;
-    ownerId?: string;
-}): Promise<DbList[]> {
-    const conditions = [];
+    limit?: number;
+} = {}): Promise<DbPublicListPreview[]> {
+    const cardCounts = db
+        .select({
+            listId: cards.listId,
+            itemCount: sql<number>`count(*)::int`,
+        })
+        .from(cards)
+        .groupBy(cards.listId)
+        .as('card_counts');
 
-    if (options.scope === 'public') {
-        conditions.push(eq(lists.privacy, 'public'));
+    const playCounts = db
+        .select({
+            listId: reviews.listId,
+            playCount: sql<number>`count(*)::int`,
+        })
+        .from(reviews)
+        .groupBy(reviews.listId)
+        .as('play_counts');
+
+    const firstVerifiedCardThumbnail = sql<string | null>`(
+        select ${cards.imageURL}
+        from ${cards}
+        where ${cards.listId} = ${lists.id}
+          and ${cards.verified} = 'verified'
+        order by ${cards.position} asc
+        limit 1
+    )`;
+
+    const searchCondition = buildPublicListSearchCondition(options.query);
+    const whereCondition = searchCondition
+        ? and(eq(lists.privacy, 'public'), searchCondition)
+        : eq(lists.privacy, 'public');
+
+    const queryBuilder = db
+        .select({
+            id: lists.id,
+            name: lists.name,
+            verifiedName: lists.verifiedName,
+            thumbnail: sql<string | null>`coalesce(${lists.thumbnail}, ${firstVerifiedCardThumbnail})`,
+            verifiedThumbnail: sql<string | null>`coalesce(${lists.verifiedThumbnail}, ${lists.thumbnail}, ${firstVerifiedCardThumbnail})`,
+            creatorId: lists.creatorId,
+            creatorUsername: users.username,
+            creatorPhotoURL: users.photoURL,
+            itemCount: sql<number>`coalesce(${cardCounts.itemCount}, 0)::int`,
+            playCount: sql<number>`coalesce(${playCounts.playCount}, 0)::int`,
+        })
+        .from(lists)
+        .innerJoin(users, eq(lists.creatorId, users.id))
+        .leftJoin(cardCounts, eq(cardCounts.listId, lists.id))
+        .leftJoin(playCounts, eq(playCounts.listId, lists.id))
+        .where(whereCondition)
+        .orderBy(
+            desc(sql`coalesce(${playCounts.playCount}, 0)`),
+            desc(lists.createdAt)
+        );
+
+    if (options.limit === undefined) {
+        return await queryBuilder;
     }
 
-    if (options.ownerId) {
-        if (options.scope === 'public') {
-            // If public scope + owner, logic might be specific, but usually owner checks are for "my lists"
-            // But if we want "public lists by user X", this works.
-            conditions.push(eq(lists.creatorId, options.ownerId));
-        } else {
-            // If not strictly public scope, we assume we want all lists for this owner? 
-            // Or we should handle privacy? 
-            // For "My Lists", we want everything where creatorId == ownerId
-            conditions.push(eq(lists.creatorId, options.ownerId));
-        }
-    }
+    return await queryBuilder.limit(options.limit);
+}
 
-    if (options.query) {
-        conditions.push(like(lists.name, `%${options.query}%`));
-    }
-
-    // Construct the query
-    const query = db.query.lists.findMany({
-        where: conditions.length > 0 ? and(...conditions) : undefined,
-        with: {
-            cards: {
-                orderBy: (cards, { asc }) => [asc(cards.position)],
-            },
-            creator: true,
-        },
-        orderBy: [desc(lists.createdAt)],
-    });
-
-    const results = await query;
-    // db.query.lists.findMany automatically nests relations, but type might need adjustment if strict.
-    // Drizzle relational query returns the structure we want.
-    return results as unknown as DbList[];
+export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedListSummary[]> {
+    return await db
+        .select({
+            id: lists.id,
+            name: lists.name,
+            verifiedName: lists.verifiedName,
+            thumbnail: lists.thumbnail,
+            verifiedThumbnail: lists.verifiedThumbnail,
+            privacy: lists.privacy,
+            verified: lists.verified,
+        })
+        .from(lists)
+        .where(eq(lists.creatorId, ownerId))
+        .orderBy(desc(lists.createdAt));
 }
 
 export async function getListById(id: string): Promise<DbList | null> {

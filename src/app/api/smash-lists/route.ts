@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getLists, createList, deleteList } from "@/lib/smashLists";
+import { createList, deleteList, getOwnedListSummaries, getPublicListPreviews, PUBLIC_LIST_PREVIEW_LIMIT } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const scope = (searchParams.get("scope") as "public" | "all") || undefined;
-  const query = searchParams.get("query") || undefined;
+  const query = searchParams.get("query")?.trim() || undefined;
   const ownerId = searchParams.get("ownerId") || undefined;
 
   // Security: If ownerId is provided, verify that the requester is that user
@@ -23,9 +23,23 @@ export async function GET(request: NextRequest) {
         { status: 403 }
       );
     }
+
+    const lists = await getOwnedListSummaries(ownerId);
+    return NextResponse.json(lists);
   }
 
-  const lists = await getLists({ scope, query, ownerId });
+  if (scope === "all") {
+    return NextResponse.json(
+      { error: "scope=all requires ownerId" },
+      { status: 400 }
+    );
+  }
+
+  const shouldLimitResults = scope === "public" || Boolean(query);
+  const lists = await getPublicListPreviews(
+    query,
+    shouldLimitResults ? PUBLIC_LIST_PREVIEW_LIMIT : undefined
+  );
   return NextResponse.json(lists);
 }
 
