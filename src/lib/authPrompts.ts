@@ -3,7 +3,7 @@ import { safeGetLocalStorageItem, safeSetLocalStorageItem } from "../utils/stora
 const AUTH_PROMPT_STORAGE_KEY = "smashmaker.auth.prompts";
 export const DEFAULT_AUTH_PROMPT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
-export const CREATE_LIST_AUTH_PROMPT = "create-list";
+export const GUEST_AUTH_MODAL_PROMPT = "guest-auth-modal";
 
 type AuthPromptState = Record<string, number>;
 

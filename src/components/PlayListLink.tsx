@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useAuthPrompt } from "../hooks/useAuthPrompt";
+import { GUEST_AUTH_MODAL_PROMPT } from "../lib/authPrompts";
 import AuthModal from "./AuthModal";
 
 type PlayListLinkProps = {
@@ -16,6 +18,9 @@ export default function PlayListLink({ children, className, href }: PlayListLink
   const router = useRouter();
   const { isGuest, loading } = useAuth();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const { canShowPrompt: canShowGuestAuthPrompt, markPromptShown: markGuestAuthPromptShown } = useAuthPrompt(
+    GUEST_AUTH_MODAL_PROMPT
+  );
 
   const navigateToList = useCallback(() => {
     router.push(href);
@@ -32,8 +37,14 @@ export default function PlayListLink({ children, className, href }: PlayListLink
     }
 
     event.preventDefault();
+    if (!canShowGuestAuthPrompt()) {
+      navigateToList();
+      return;
+    }
+
+    markGuestAuthPromptShown();
     setIsAuthModalOpen(true);
-  }, [isGuest, loading]);
+  }, [canShowGuestAuthPrompt, isGuest, loading, markGuestAuthPromptShown, navigateToList]);
 
   return (
     <>

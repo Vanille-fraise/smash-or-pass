@@ -42,7 +42,7 @@ const ANIMATION_DURATION = 0.5;
 
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
-import { CREATE_LIST_AUTH_PROMPT } from "../../../lib/authPrompts";
+import { GUEST_AUTH_MODAL_PROMPT } from "../../../lib/authPrompts";
 import { processAndUploadImage } from "../../../lib/imageUpload";
 import { generateUuid } from "../../../lib/uuid";
 
@@ -174,7 +174,7 @@ export default function EditSmashListsPage() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [showCreateListAuthModal, setShowCreateListAuthModal] = useState(false);
   const { notification, showNotification } = useNotification();
-  const { canShowPrompt: canShowCreateListPrompt, markPromptShown: markCreateListPromptShown } = useAuthPrompt(CREATE_LIST_AUTH_PROMPT);
+  const { canShowPrompt: canShowGuestAuthPrompt, markPromptShown: markGuestAuthPromptShown } = useAuthPrompt(GUEST_AUTH_MODAL_PROMPT);
 
   const [newListName, setNewListName] = useState("");
 
@@ -237,8 +237,8 @@ export default function EditSmashListsPage() {
 
     const requiresRegisteredAccount = !user || isGuest;
 
-    if (requiresRegisteredAccount && canShowCreateListPrompt()) {
-      markCreateListPromptShown();
+    if (requiresRegisteredAccount && canShowGuestAuthPrompt()) {
+      markGuestAuthPromptShown();
       setShowCreateListAuthModal(true);
       return;
     }
@@ -260,8 +260,8 @@ export default function EditSmashListsPage() {
     dictionary.auth.guest_cannot_create_list,
     isGuest,
     loadLists,
-    canShowCreateListPrompt,
-    markCreateListPromptShown,
+    canShowGuestAuthPrompt,
+    markGuestAuthPromptShown,
     newListName,
     showNotification,
     user,
