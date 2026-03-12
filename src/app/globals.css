@@ -4,6 +4,8 @@
   --background: #ffffff;
   --foreground: #171717;
   --card-width: min(90vw, 24rem);
+  --mobile-form-control-font-size: 16px;
+  --mobile-form-control-line-height: 1.5;
 }
 
 @theme inline {
@@ -34,6 +36,18 @@ body {
 
 button {
   cursor: pointer;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  /* Prevent iOS Safari from auto-zooming focused form controls on touch devices. */
+  :where(
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+      textarea,
+      select
+    ) {
+    font-size: var(--mobile-form-control-font-size);
+    line-height: var(--mobile-form-control-line-height);
+  }
 }
 
 /* Dynamic mesh gradient animation */
