@@ -72,6 +72,12 @@
     z-index: 20;
 }
 
+.mobileProgress {
+    @apply w-full text-center;
+    position: relative;
+    z-index: 20;
+}
+
 .button {
     @apply h-12 w-12 rounded-full text-white text-xl leading-none disabled:opacity-40;
 }
@@ -85,9 +91,13 @@
 }
 
 .stats {
-    @apply mt-2 flex flex-col items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400;
+    @apply mt-2 flex flex-col items-center gap-1;
     position: relative;
     z-index: 20;
+}
+
+.statsText {
+    @apply text-sm text-zinc-600 dark:text-zinc-400;
 }
 
 .progress {

@@ -11,10 +11,13 @@ import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
 import { useEmoji } from "./EmojiContext";
+import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 
 interface DeckProps {
   initialListId?: string;
 }
+
+const DYNAMIC_BACKGROUND_FALLBACK_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
 
 export default function Deck({ initialListId }: DeckProps) {
   const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, liked, disliked, isLoading, hasAttemptedLoad, waitForPendingVotes } = useDeck();
@@ -28,6 +31,7 @@ export default function Deck({ initialListId }: DeckProps) {
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [showAuthModal, setShowAuthModal] = React.useState(false);
+  const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
   const hasSavedReview = useRef(false);
   const { setAnchorRef } = useEmoji();
 
@@ -44,6 +48,21 @@ export default function Deck({ initialListId }: DeckProps) {
       loadFromList(initialListId);
     }
   }, [initialListId, loadFromList, authLoading]);
+
+  useEffect(() => {
+    const viewportQuery = window.matchMedia(`(max-width: ${PHONE_SWIPE_MAX_WIDTH_PX}px)`);
+
+    const updateViewportMode = (event?: MediaQueryListEvent) => {
+      setIsPhoneViewport(event?.matches ?? viewportQuery.matches);
+    };
+
+    updateViewportMode();
+    viewportQuery.addEventListener("change", updateViewportMode);
+
+    return () => {
+      viewportQuery.removeEventListener("change", updateViewportMode);
+    };
+  }, []);
 
   const onSwipe = useCallback(
     (direction: SwipeDirection) => {
@@ -79,6 +98,8 @@ export default function Deck({ initialListId }: DeckProps) {
 
   const disabled = !topCard;
   const isFinished = activeList && !topCard && (liked.length > 0 || disliked.length > 0);
+  const progressLabel = `${stats.totalSwiped}/${stats.total}`;
+  const scoreLabel = `${dictionary.deck.pass}: ${stats.disliked} · ${dictionary.deck.smash}: ${stats.liked}`;
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
@@ -133,6 +154,12 @@ export default function Deck({ initialListId }: DeckProps) {
 
   return (
     <div className={styles.container}>
+      {isPhoneViewport && stats.total > 0 && (
+        <div className={styles.mobileProgress}>
+          <span className={styles.statsText}>{progressLabel}</span>
+        </div>
+      )}
+
       <div className={styles.cardArea}>
         <div className={styles.cardWrapper}>
           <div ref={cardStackRef} className={styles.cardStack}>
@@ -224,13 +251,18 @@ export default function Deck({ initialListId }: DeckProps) {
         </button>
       </div>
 
-      <div className={styles.stats}>
-        <span className={styles.progress}>{stats.totalSwiped}/{stats.total}</span>
-        <span>{dictionary.deck.pass}: {stats.disliked} · {dictionary.deck.smash}: {stats.liked}</span>
-      </div>
+      {!isPhoneViewport && (
+        <div className={styles.stats}>
+          <span className={styles.progress}>{progressLabel}</span>
+          <span className={styles.statsText}>{scoreLabel}</span>
+        </div>
+      )}
 
       {/* Dynamic Background - use website colors as fallback */}
-      <DynamicBackground colors={listColors.length > 0 ? listColors : ['#71717a', '#a1a1aa', '#52525b']} velocity={dragVelocity} />
+      <DynamicBackground
+        colors={listColors.length > 0 ? listColors : DYNAMIC_BACKGROUND_FALLBACK_COLORS}
+        velocity={dragVelocity}
+      />
     </div>
   );
 }
