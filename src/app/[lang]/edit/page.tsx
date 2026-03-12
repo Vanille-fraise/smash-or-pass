@@ -44,6 +44,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { CREATE_LIST_AUTH_PROMPT } from "../../../lib/authPrompts";
 import { processAndUploadImage } from "../../../lib/imageUpload";
+import { generateUuid } from "../../../lib/uuid";
 
 
 
@@ -180,7 +181,7 @@ export default function EditSmashListsPage() {
   // UUID for the new item to ensure image filename matches item ID
   const [newItemId, setNewItemId] = useState("");
   useEffect(() => {
-    setNewItemId(crypto.randomUUID());
+    setNewItemId(generateUuid());
   }, []);
 
   const [newName, setNewName] = useState("");
@@ -334,7 +335,7 @@ export default function EditSmashListsPage() {
         const res = await fetch(imageSource);
         const blob = await res.blob();
         const ext = blob.type.split('/')[1] || 'png';
-        const filename = `clipboard-${crypto.randomUUID()}.${ext}`;
+        const filename = `clipboard-${generateUuid()}.${ext}`;
         imageSource = new File([blob], filename, { type: blob.type });
       } catch (err) {
         console.error("Failed to convert clipboard image to file:", err);
@@ -386,7 +387,7 @@ export default function EditSmashListsPage() {
           const res = await fetch(newImage);
           const blob = await res.blob();
           const ext = blob.type.split('/')[1] || 'png';
-          const filename = `clipboard-${crypto.randomUUID()}.${ext}`;
+          const filename = `clipboard-${generateUuid()}.${ext}`;
           const file = new File([blob], filename, { type: blob.type });
 
           const { url } = await processAndUploadImage(file, {
@@ -433,7 +434,7 @@ export default function EditSmashListsPage() {
       setNewImage(undefined);
       setNewName("");
       setNewDesc("");
-      setNewItemId(crypto.randomUUID());
+      setNewItemId(generateUuid());
       await refreshItems(selectedId);
       await loadLists();
       showNotification("1 item added");
@@ -465,7 +466,7 @@ export default function EditSmashListsPage() {
         results.push({ name, file: f });
       }
 
-      const resultsWithIds = results.map(r => ({ ...r, id: crypto.randomUUID() }));
+      const resultsWithIds = results.map(r => ({ ...r, id: generateUuid() }));
 
       const conflictCount = resultsWithIds.filter((r) => existingNamesLower.has(r.name.toLowerCase())).length;
       setPendingBatch(resultsWithIds);
@@ -803,7 +804,7 @@ export default function EditSmashListsPage() {
           // Convert data URL to Blob and upload
           const res = await fetch(newThumbnail);
           const blob = await res.blob();
-          const thumbnailId = crypto.randomUUID();
+          const thumbnailId = generateUuid();
 
           const { url } = await processAndUploadImage(blob, {
             variant: 'portrait',

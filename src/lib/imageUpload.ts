@@ -1,5 +1,6 @@
 import { upload } from "@vercel/blob/client";
 import { processImage, analyzeImage, type ImageVariant } from "./imageProcessing";
+import { generateUuid } from "./uuid";
 
 export interface UploadOptions {
     variant: ImageVariant;
@@ -25,7 +26,7 @@ export async function processAndUploadImage(
     if (file instanceof File) {
         fileToProcess = file;
     } else {
-        fileToProcess = new File([file], filename || `image-${crypto.randomUUID()}.png`, { type: file.type || 'image/png' });
+        fileToProcess = new File([file], filename || `image-${generateUuid()}.png`, { type: file.type || 'image/png' });
     }
 
     if (!fileToProcess.type.startsWith('image/')) {
@@ -65,7 +66,7 @@ export async function processAndUploadImage(
     });
 
     // Determine final filename - ALWAYS use a unique UUID to prevent collisions
-    const uniqueId = crypto.randomUUID();
+    const uniqueId = generateUuid();
     const ext = processedFile.name.split('.').pop() || 'webp';
     // If a filename base was provided, use it as a prefix; otherwise use 'image'
     const prefix = filename ? filename.replace(/\\.[^/.]+$/, "") : 'image';
@@ -80,4 +81,3 @@ export async function processAndUploadImage(
 
     return { url: newBlob.url, filename: finalName };
 }
-
