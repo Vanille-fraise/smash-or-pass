@@ -20,6 +20,7 @@ import {
   ROTATION_REFERENCE_DISTANCE_PX,
   DRAG_INTENSITY_REFERENCE_DISTANCE_PX,
   DRAG_VELOCITY_MAX_PX_PER_MS,
+  SWIPE_CARD_IMAGE_SIZES,
 } from "../lib/constants";
 
 export type SwipeDirection = "left" | "right";
@@ -419,7 +420,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 className={styles.image}
                 draggable="false"
                 fill
-                sizes="(max-width: 768px) 100vw, 384px"
+                sizes={SWIPE_CARD_IMAGE_SIZES}
                 priority={priority}
               />
             ) : (

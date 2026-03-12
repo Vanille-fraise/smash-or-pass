@@ -137,7 +137,7 @@ export default function Deck({ initialListId }: DeckProps) {
 
   return (
     <div className={styles.container}>
-      <div className={styles.mobileProgress}>
+      <div className={`${styles.mobileProgress} md:hidden`}>
         <span className={styles.statsText}>{progressLabel}</span>
       </div>
 
@@ -232,7 +232,7 @@ export default function Deck({ initialListId }: DeckProps) {
         </button>
       </div>
 
-      <div className={styles.stats}>
+      <div className={`${styles.stats} hidden md:flex`}>
         <span className={styles.progress}>{progressLabel}</span>
         <span className={styles.statsText}>{scoreLabel}</span>
       </div>

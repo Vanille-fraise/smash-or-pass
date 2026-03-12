@@ -73,7 +73,7 @@
 }
 
 .mobileProgress {
-    @apply block w-full text-center md:hidden;
+    @apply w-full text-center;
     position: relative;
     z-index: 20;
 }
@@ -91,7 +91,7 @@
 }
 
 .stats {
-    @apply mt-2 hidden flex-col items-center gap-1 md:flex;
+    @apply mt-2 flex-col items-center gap-1;
     position: relative;
     z-index: 20;
 }
