@@ -1,30 +1,48 @@
 import { safeGetLocalStorageItem, safeSetLocalStorageItem } from "../utils/storage";
 
 const AUTH_PROMPT_STORAGE_KEY = "smashmaker.auth.prompts";
+export const DEFAULT_AUTH_PROMPT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
 export const CREATE_LIST_AUTH_PROMPT = "create-list";
 
-type AuthPromptState = Record<string, boolean>;
+type AuthPromptState = Record<string, number>;
 
 const DEFAULT_AUTH_PROMPT_STATE: AuthPromptState = {};
 
 function getAuthPromptState(): AuthPromptState {
-  return safeGetLocalStorageItem<AuthPromptState>(AUTH_PROMPT_STORAGE_KEY, DEFAULT_AUTH_PROMPT_STATE);
+  const storedState = safeGetLocalStorageItem<Record<string, unknown>>(
+    AUTH_PROMPT_STORAGE_KEY,
+    DEFAULT_AUTH_PROMPT_STATE
+  );
+
+  return Object.entries(storedState).reduce<AuthPromptState>((promptState, [promptId, value]) => {
+    if (typeof value === "number") {
+      promptState[promptId] = value;
+    }
+
+    return promptState;
+  }, {});
 }
 
-export function hasSeenAuthPrompt(promptId: string): boolean {
-  return Boolean(getAuthPromptState()[promptId]);
-}
+export function shouldShowAuthPrompt(
+  promptId: string,
+  cooldownMs: number = DEFAULT_AUTH_PROMPT_COOLDOWN_MS
+): boolean {
+  const lastPromptAt = getAuthPromptState()[promptId];
 
-export function markAuthPromptAsSeen(promptId: string): void {
-  const currentState = getAuthPromptState();
-
-  if (currentState[promptId]) {
-    return;
+  if (lastPromptAt === undefined) {
+    return true;
   }
+
+  return Date.now() - lastPromptAt >= cooldownMs;
+}
+
+export function markAuthPromptAsShown(promptId: string): void {
+  const currentState = getAuthPromptState();
+  const promptShownAt = Date.now();
 
   safeSetLocalStorageItem<AuthPromptState>(AUTH_PROMPT_STORAGE_KEY, {
     ...currentState,
-    [promptId]: true,
+    [promptId]: promptShownAt,
   });
 }

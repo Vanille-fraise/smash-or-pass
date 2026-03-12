@@ -174,7 +174,7 @@ export default function EditSmashListsPage() {
   const [showAddForm, setShowAddForm] = useState(false);
   const [showCreateListAuthModal, setShowCreateListAuthModal] = useState(false);
   const { notification, showNotification } = useNotification();
-  const { hasPromptBeenSeen: hasSeenCreateListPrompt, markPromptSeen: markCreateListPromptSeen } = useAuthPrompt(CREATE_LIST_AUTH_PROMPT);
+  const { canShowPrompt: canShowCreateListPrompt, markPromptShown: markCreateListPromptShown } = useAuthPrompt(CREATE_LIST_AUTH_PROMPT);
 
   const [newListName, setNewListName] = useState("");
 
@@ -237,8 +237,8 @@ export default function EditSmashListsPage() {
 
     const requiresRegisteredAccount = !user || isGuest;
 
-    if (requiresRegisteredAccount && !hasSeenCreateListPrompt) {
-      markCreateListPromptSeen();
+    if (requiresRegisteredAccount && canShowCreateListPrompt()) {
+      markCreateListPromptShown();
       setShowCreateListAuthModal(true);
       return;
     }
@@ -258,10 +258,10 @@ export default function EditSmashListsPage() {
   }, [
     createList,
     dictionary.auth.guest_cannot_create_list,
-    hasSeenCreateListPrompt,
     isGuest,
     loadLists,
-    markCreateListPromptSeen,
+    canShowCreateListPrompt,
+    markCreateListPromptShown,
     newListName,
     showNotification,
     user,

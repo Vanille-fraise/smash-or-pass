@@ -1,15 +1,16 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { hasSeenAuthPrompt, markAuthPromptAsSeen } from "../lib/authPrompts";
+import { useCallback } from "react";
+import { markAuthPromptAsShown, shouldShowAuthPrompt } from "../lib/authPrompts";
 
 export function useAuthPrompt(promptId: string) {
-  const [hasPromptBeenSeen, setHasPromptBeenSeen] = useState(() => hasSeenAuthPrompt(promptId));
-
-  const markPromptSeen = useCallback(() => {
-    markAuthPromptAsSeen(promptId);
-    setHasPromptBeenSeen(true);
+  const canShowPrompt = useCallback(() => {
+    return shouldShowAuthPrompt(promptId);
   }, [promptId]);
 
-  return { hasPromptBeenSeen, markPromptSeen };
+  const markPromptShown = useCallback(() => {
+    markAuthPromptAsShown(promptId);
+  }, [promptId]);
+
+  return { canShowPrompt, markPromptShown };
 }
