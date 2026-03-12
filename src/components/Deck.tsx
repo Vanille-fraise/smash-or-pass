@@ -11,7 +11,6 @@ import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
 import { useEmoji } from "./EmojiContext";
-import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 
 interface DeckProps {
   initialListId?: string;
@@ -31,7 +30,6 @@ export default function Deck({ initialListId }: DeckProps) {
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [showAuthModal, setShowAuthModal] = React.useState(false);
-  const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
   const hasSavedReview = useRef(false);
   const { setAnchorRef } = useEmoji();
 
@@ -48,21 +46,6 @@ export default function Deck({ initialListId }: DeckProps) {
       loadFromList(initialListId);
     }
   }, [initialListId, loadFromList, authLoading]);
-
-  useEffect(() => {
-    const viewportQuery = window.matchMedia(`(max-width: ${PHONE_SWIPE_MAX_WIDTH_PX}px)`);
-
-    const updateViewportMode = (event?: MediaQueryListEvent) => {
-      setIsPhoneViewport(event?.matches ?? viewportQuery.matches);
-    };
-
-    updateViewportMode();
-    viewportQuery.addEventListener("change", updateViewportMode);
-
-    return () => {
-      viewportQuery.removeEventListener("change", updateViewportMode);
-    };
-  }, []);
 
   const onSwipe = useCallback(
     (direction: SwipeDirection) => {
@@ -154,11 +137,9 @@ export default function Deck({ initialListId }: DeckProps) {
 
   return (
     <div className={styles.container}>
-      {isPhoneViewport && stats.total > 0 && (
-        <div className={styles.mobileProgress}>
-          <span className={styles.statsText}>{progressLabel}</span>
-        </div>
-      )}
+      <div className={styles.mobileProgress}>
+        <span className={styles.statsText}>{progressLabel}</span>
+      </div>
 
       <div className={styles.cardArea}>
         <div className={styles.cardWrapper}>
@@ -251,12 +232,10 @@ export default function Deck({ initialListId }: DeckProps) {
         </button>
       </div>
 
-      {!isPhoneViewport && (
-        <div className={styles.stats}>
-          <span className={styles.progress}>{progressLabel}</span>
-          <span className={styles.statsText}>{scoreLabel}</span>
-        </div>
-      )}
+      <div className={styles.stats}>
+        <span className={styles.progress}>{progressLabel}</span>
+        <span className={styles.statsText}>{scoreLabel}</span>
+      </div>
 
       {/* Dynamic Background - use website colors as fallback */}
       <DynamicBackground
