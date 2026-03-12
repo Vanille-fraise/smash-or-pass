@@ -3,7 +3,6 @@
 import React from "react";
 import Image from "next/image";
 import { getListThumbnailUrl, getListInitials } from "../utils/listUtils";
-import { LIST_THUMBNAIL_IMAGE_SIZES } from "../lib/constants";
 
 type ListThumbnailProps = {
     list: {
@@ -53,7 +52,7 @@ export default function ListThumbnail({
                     alt={list.name}
                     fill
                     className="object-cover"
-                    sizes={LIST_THUMBNAIL_IMAGE_SIZES}
+                    sizes="(max-width: 768px) 100vw, 300px"
                 />
             </div>
         );

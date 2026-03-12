@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { SidebarContext } from "../../context/SidebarContext";
-import { MD_BREAKPOINT_PX } from "../../lib/constants";
 
 interface DashboardLayoutProps {
     sidebar: React.ReactNode;
@@ -14,7 +13,7 @@ export default function DashboardLayout({ sidebar, children, notification }: Das
     // Auto-close on resize to avoid stuck state
     useEffect(() => {
         const handleResize = () => {
-            if (window.innerWidth >= MD_BREAKPOINT_PX) {
+            if (window.innerWidth >= 768) {
                 setIsSidebarOpen(false);
             }
         };

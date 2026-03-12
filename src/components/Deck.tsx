@@ -16,8 +16,6 @@ interface DeckProps {
   initialListId?: string;
 }
 
-const DYNAMIC_BACKGROUND_FALLBACK_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
-
 export default function Deck({ initialListId }: DeckProps) {
   const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, liked, disliked, isLoading, hasAttemptedLoad, waitForPendingVotes } = useDeck();
   const { dictionary, lang } = useLanguage();
@@ -81,8 +79,6 @@ export default function Deck({ initialListId }: DeckProps) {
 
   const disabled = !topCard;
   const isFinished = activeList && !topCard && (liked.length > 0 || disliked.length > 0);
-  const progressLabel = `${stats.totalSwiped}/${stats.total}`;
-  const scoreLabel = `${dictionary.deck.pass}: ${stats.disliked} · ${dictionary.deck.smash}: ${stats.liked}`;
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
@@ -137,10 +133,6 @@ export default function Deck({ initialListId }: DeckProps) {
 
   return (
     <div className={styles.container}>
-      <div className={`${styles.mobileProgress} md:hidden`}>
-        <span className={styles.statsText}>{progressLabel}</span>
-      </div>
-
       <div className={styles.cardArea}>
         <div className={styles.cardWrapper}>
           <div ref={cardStackRef} className={styles.cardStack}>
@@ -232,16 +224,13 @@ export default function Deck({ initialListId }: DeckProps) {
         </button>
       </div>
 
-      <div className={`${styles.stats} hidden md:flex`}>
-        <span className={styles.progress}>{progressLabel}</span>
-        <span className={styles.statsText}>{scoreLabel}</span>
+      <div className={styles.stats}>
+        <span className={styles.progress}>{stats.totalSwiped}/{stats.total}</span>
+        <span>{dictionary.deck.pass}: {stats.disliked} · {dictionary.deck.smash}: {stats.liked}</span>
       </div>
 
       {/* Dynamic Background - use website colors as fallback */}
-      <DynamicBackground
-        colors={listColors.length > 0 ? listColors : DYNAMIC_BACKGROUND_FALLBACK_COLORS}
-        velocity={dragVelocity}
-      />
+      <DynamicBackground colors={listColors.length > 0 ? listColors : ['#71717a', '#a1a1aa', '#52525b']} velocity={dragVelocity} />
     </div>
   );
 }
