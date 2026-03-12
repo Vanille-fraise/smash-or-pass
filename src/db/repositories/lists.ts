@@ -74,7 +74,7 @@ export async function getPublicListPreviews(options: {
     const cardCounts = db
         .select({
             listId: cards.listId,
-            itemCount: sql<number>`count(*)::int`,
+            itemCount: sql<number>`count(*)::int`.as('item_count'),
         })
         .from(cards)
         .groupBy(cards.listId)
@@ -83,7 +83,7 @@ export async function getPublicListPreviews(options: {
     const playCounts = db
         .select({
             listId: reviews.listId,
-            playCount: sql<number>`count(*)::int`,
+            playCount: sql<number>`count(*)::int`.as('play_count'),
         })
         .from(reviews)
         .groupBy(reviews.listId)
