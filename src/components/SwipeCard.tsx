@@ -7,15 +7,18 @@ import { useEmoji } from "./EmojiContext";
 import {
   SWIPE_THRESHOLD_PX,
   SWIPE_THRESHOLD_CARD_WIDTH_RATIO,
+  PHONE_SWIPE_MAX_WIDTH_PX,
   ROTATION_MAX_DEG,
   ANIMATION_DURATION_MS,
   SWIPE_ANIMATION_MIN_DURATION_MS,
   SWIPE_ANIMATION_MAX_DURATION_MS,
   SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS,
   SWIPE_EXIT_PADDING_RATIO,
+  SWIPE_ANIMATION_DISTANCE,
   STAMP_DURATION_MS,
   STAMP_OFFSET_PX,
   ROTATION_REFERENCE_DISTANCE_PX,
+  DRAG_INTENSITY_REFERENCE_DISTANCE_PX,
   DRAG_VELOCITY_MAX_PX_PER_MS,
 } from "../lib/constants";
 
@@ -42,6 +45,7 @@ type SwipeAnimation = {
   targetX: number;
   targetY: number;
   durationMs: number;
+  timingFunction: "ease" | "linear";
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
@@ -57,6 +61,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const [dragDx, setDragDx] = useState(0);
     const [dragDy, setDragDy] = useState(0);
     const [cardWidth, setCardWidth] = useState(0);
+    const [isPhoneViewport, setIsPhoneViewport] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
     const [swipeAnimation, setSwipeAnimation] = useState<SwipeAnimation | null>(null);
     const [isStamping, setIsStamping] = useState(false);
@@ -100,8 +105,23 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       };
     }, []);
 
+    useEffect(() => {
+      const viewportQuery = window.matchMedia(`(max-width: ${PHONE_SWIPE_MAX_WIDTH_PX}px)`);
+
+      const updateViewportMode = (event?: MediaQueryListEvent) => {
+        setIsPhoneViewport(event?.matches ?? viewportQuery.matches);
+      };
+
+      updateViewportMode();
+      viewportQuery.addEventListener("change", updateViewportMode);
+
+      return () => {
+        viewportQuery.removeEventListener("change", updateViewportMode);
+      };
+    }, []);
+
     const swipeThreshold =
-      cardWidth > 0
+      isPhoneViewport && cardWidth > 0
         ? Math.min(SWIPE_THRESHOLD_PX, cardWidth * SWIPE_THRESHOLD_CARD_WIDTH_RATIO)
         : SWIPE_THRESHOLD_PX;
 
@@ -113,6 +133,18 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       return Math.min(dragSpeed / DRAG_VELOCITY_MAX_PX_PER_MS, 1);
     }, []);
 
+    const getDragFeedbackIntensity = useCallback(
+      (dx: number, dy: number, velocityX: number, velocityY: number) => {
+        if (isPhoneViewport) {
+          return getNormalizedVelocity(velocityX, velocityY);
+        }
+
+        const distance = Math.hypot(dx, dy);
+        return Math.min(distance / DRAG_INTENSITY_REFERENCE_DISTANCE_PX, 1);
+      },
+      [getNormalizedVelocity, isPhoneViewport]
+    );
+
     const createSwipeAnimation = useCallback(
       (
         direction: SwipeDirection,
@@ -121,6 +153,15 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         velocityX: number,
         velocityY: number
       ): SwipeAnimation => {
+        if (!isPhoneViewport) {
+          return {
+            targetX: direction === "right" ? SWIPE_ANIMATION_DISTANCE : -SWIPE_ANIMATION_DISTANCE,
+            targetY: currentDy,
+            durationMs: ANIMATION_DURATION_MS,
+            timingFunction: "ease",
+          };
+        }
+
         const cardRect = cardRef.current?.getBoundingClientRect();
         const cardWidth = cardRect?.width ?? cardRef.current?.offsetWidth ?? SWIPE_THRESHOLD_PX;
         const exitPadding = cardWidth * SWIPE_EXIT_PADDING_RATIO;
@@ -146,15 +187,27 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           targetX,
           targetY: currentDy + velocityY * durationMs,
           durationMs,
+          timingFunction: "linear",
         };
       },
-      []
+      [isPhoneViewport]
     );
 
     const completeSwipeAfterAnimation = useCallback(
-      (direction: SwipeDirection, durationMs: number, velocityX: number, velocityY: number) => {
+      (
+        direction: SwipeDirection,
+        durationMs: number,
+        currentDx: number,
+        currentDy: number,
+        velocityX: number,
+        velocityY: number
+      ) => {
         if (onDrag) {
-          onDrag(getNormalizedVelocity(velocityX, velocityY));
+          onDrag(
+            isPhoneViewport
+              ? getDragFeedbackIntensity(currentDx, currentDy, velocityX, velocityY)
+              : 1
+          );
         }
 
         window.setTimeout(() => {
@@ -162,7 +215,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           onSwipe(direction, id);
         }, durationMs);
       },
-      [getNormalizedVelocity, id, onDrag, onSwipe]
+      [getDragFeedbackIntensity, id, isPhoneViewport, onDrag, onSwipe]
     );
 
     const animateSwipeOut = useCallback(
@@ -177,7 +230,14 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
         setSwipeAnimation(animation);
         setIsDragging(false);
-        completeSwipeAfterAnimation(direction, animation.durationMs, velocityX, velocityY);
+        completeSwipeAfterAnimation(
+          direction,
+          animation.durationMs,
+          currentDx,
+          currentDy,
+          velocityX,
+          velocityY
+        );
       },
       [completeSwipeAfterAnimation, createSwipeAnimation]
     );
@@ -247,7 +307,14 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         setDragDy(dy);
 
         if (onDrag) {
-          onDrag(getNormalizedVelocity(dragVelocityXRef.current, dragVelocityYRef.current));
+          onDrag(
+            getDragFeedbackIntensity(
+              dx,
+              dy,
+              dragVelocityXRef.current,
+              dragVelocityYRef.current
+            )
+          );
         }
       };
 
@@ -284,7 +351,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     }, [
       beginSwipe,
       disabled,
-      getNormalizedVelocity,
+      getDragFeedbackIntensity,
       getSwipeThreshold,
       isDragging,
       onDrag,
@@ -338,7 +405,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               transition: isDragging
                 ? "none"
                 : swipeAnimation
-                  ? `transform ${swipeAnimation.durationMs}ms linear, opacity ${swipeAnimation.durationMs}ms linear`
+                  ? `transform ${swipeAnimation.durationMs}ms ${swipeAnimation.timingFunction}, opacity ${swipeAnimation.durationMs}ms ${swipeAnimation.timingFunction}`
                   : `transform ${ANIMATION_DURATION_MS}ms ease, opacity ${ANIMATION_DURATION_MS}ms ease`,
             } as React.CSSProperties
           }
