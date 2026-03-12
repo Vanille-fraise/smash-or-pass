@@ -6,11 +6,17 @@ import styles from "./SwipeCard.module.css";
 import { useEmoji } from "./EmojiContext";
 import {
   SWIPE_THRESHOLD_PX,
+  SWIPE_THRESHOLD_CARD_WIDTH_RATIO,
   ROTATION_MAX_DEG,
   ANIMATION_DURATION_MS,
-  SWIPE_ANIMATION_DISTANCE,
+  SWIPE_ANIMATION_MIN_DURATION_MS,
+  SWIPE_ANIMATION_MAX_DURATION_MS,
+  SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS,
+  SWIPE_EXIT_PADDING_RATIO,
   STAMP_DURATION_MS,
   STAMP_OFFSET_PX,
+  ROTATION_REFERENCE_DISTANCE_PX,
+  DRAG_VELOCITY_MAX_PX_PER_MS,
 } from "../lib/constants";
 
 export type SwipeDirection = "left" | "right";
@@ -32,34 +38,193 @@ export type SwipeCardHandle = {
   triggerSwipe: (direction: SwipeDirection) => void;
 };
 
+type SwipeAnimation = {
+  targetX: number;
+  targetY: number;
+  durationMs: number;
+};
+
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
   ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
+    const lastDragDxRef = useRef<number>(0);
+    const lastDragDyRef = useRef<number>(0);
+    const lastMoveTimestampRef = useRef<number>(0);
+    const dragVelocityXRef = useRef<number>(0);
+    const dragVelocityYRef = useRef<number>(0);
     const [dragDx, setDragDx] = useState(0);
     const [dragDy, setDragDy] = useState(0);
+    const [cardWidth, setCardWidth] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
-    const [isAnimatingOut, setIsAnimatingOut] = useState<SwipeDirection | null>(null);
+    const [swipeAnimation, setSwipeAnimation] = useState<SwipeAnimation | null>(null);
     const [isStamping, setIsStamping] = useState(false);
     const { triggerEmojis } = useEmoji();
     const { playLikeSound, playNopeSound, playStampSound } = useSoundEffects();
+
+    const resetVelocityTracking = useCallback(() => {
+      lastDragDxRef.current = 0;
+      lastDragDyRef.current = 0;
+      lastMoveTimestampRef.current = 0;
+      dragVelocityXRef.current = 0;
+      dragVelocityYRef.current = 0;
+    }, []);
 
     const resetDrag = useCallback(() => {
       setDragDx(0);
       setDragDy(0);
       setIsDragging(false);
+      setSwipeAnimation(null);
+      resetVelocityTracking();
+    }, [resetVelocityTracking]);
+
+    useEffect(() => {
+      const cardElement = cardRef.current;
+
+      if (!cardElement) {
+        return;
+      }
+
+      const updateCardWidth = () => {
+        setCardWidth(cardElement.offsetWidth);
+      };
+
+      updateCardWidth();
+
+      const resizeObserver = new ResizeObserver(updateCardWidth);
+      resizeObserver.observe(cardElement);
+
+      return () => {
+        resizeObserver.disconnect();
+      };
     }, []);
+
+    const swipeThreshold =
+      cardWidth > 0
+        ? Math.min(SWIPE_THRESHOLD_PX, cardWidth * SWIPE_THRESHOLD_CARD_WIDTH_RATIO)
+        : SWIPE_THRESHOLD_PX;
+
+    const getSwipeThreshold = useCallback(() => swipeThreshold, [swipeThreshold]);
+
+    const getNormalizedVelocity = useCallback((velocityX: number, velocityY: number) => {
+      const dragSpeed = Math.hypot(velocityX, velocityY);
+
+      return Math.min(dragSpeed / DRAG_VELOCITY_MAX_PX_PER_MS, 1);
+    }, []);
+
+    const createSwipeAnimation = useCallback(
+      (
+        direction: SwipeDirection,
+        currentDx: number,
+        currentDy: number,
+        velocityX: number,
+        velocityY: number
+      ): SwipeAnimation => {
+        const cardRect = cardRef.current?.getBoundingClientRect();
+        const cardWidth = cardRect?.width ?? cardRef.current?.offsetWidth ?? SWIPE_THRESHOLD_PX;
+        const exitPadding = cardWidth * SWIPE_EXIT_PADDING_RATIO;
+
+        const targetX =
+          direction === "right"
+            ? currentDx + (window.innerWidth - (cardRect?.left ?? 0)) + exitPadding
+            : currentDx - ((cardRect?.right ?? cardWidth) + exitPadding);
+        const remainingDistance = Math.abs(targetX - currentDx);
+        const releaseSpeed = Math.max(
+          Math.abs(velocityX),
+          SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS
+        );
+        const rawDuration = remainingDistance / releaseSpeed;
+        const durationMs = Math.round(
+          Math.max(
+            SWIPE_ANIMATION_MIN_DURATION_MS,
+            Math.min(SWIPE_ANIMATION_MAX_DURATION_MS, rawDuration)
+          )
+        );
+
+        return {
+          targetX,
+          targetY: currentDy + velocityY * durationMs,
+          durationMs,
+        };
+      },
+      []
+    );
+
+    const completeSwipeAfterAnimation = useCallback(
+      (direction: SwipeDirection, durationMs: number, velocityX: number, velocityY: number) => {
+        if (onDrag) {
+          onDrag(getNormalizedVelocity(velocityX, velocityY));
+        }
+
+        window.setTimeout(() => {
+          if (onDrag) onDrag(0);
+          onSwipe(direction, id);
+        }, durationMs);
+      },
+      [getNormalizedVelocity, id, onDrag, onSwipe]
+    );
+
+    const animateSwipeOut = useCallback(
+      (
+        direction: SwipeDirection,
+        currentDx: number,
+        currentDy: number,
+        velocityX: number,
+        velocityY: number
+      ) => {
+        const animation = createSwipeAnimation(direction, currentDx, currentDy, velocityX, velocityY);
+
+        setSwipeAnimation(animation);
+        setIsDragging(false);
+        completeSwipeAfterAnimation(direction, animation.durationMs, velocityX, velocityY);
+      },
+      [completeSwipeAfterAnimation, createSwipeAnimation]
+    );
+
+    const beginSwipe = useCallback(
+      (
+        direction: SwipeDirection,
+        currentDx: number,
+        currentDy: number,
+        velocityX: number,
+        velocityY: number
+      ) => {
+        if (direction === "right") {
+          setIsStamping(true);
+
+          window.setTimeout(() => {
+            playStampSound();
+            playLikeSound();
+            triggerEmojis("like");
+            setIsStamping(false);
+            animateSwipeOut(direction, currentDx, currentDy, velocityX, velocityY);
+          }, STAMP_DURATION_MS);
+
+          return;
+        }
+
+        playNopeSound();
+        triggerEmojis("dislike");
+        animateSwipeOut(direction, currentDx, currentDy, velocityX, velocityY);
+      },
+      [animateSwipeOut, playLikeSound, playNopeSound, playStampSound, triggerEmojis]
+    );
 
     useEffect(() => {
       const el = cardRef.current;
       if (!el || disabled) return;
 
       const onPointerDown = (e: PointerEvent) => {
-        if (isAnimatingOut) return;
+        if (swipeAnimation) return;
         setIsDragging(true);
         startXRef.current = e.clientX;
         startYRef.current = e.clientY;
+        lastMoveTimestampRef.current = performance.now();
+        lastDragDxRef.current = 0;
+        lastDragDyRef.current = 0;
+        dragVelocityXRef.current = 0;
+        dragVelocityYRef.current = 0;
         el.setPointerCapture(e.pointerId);
       };
 
@@ -67,61 +232,44 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         if (!isDragging) return;
         const dx = e.clientX - startXRef.current;
         const dy = e.clientY - startYRef.current;
+        const now = performance.now();
+        const elapsedMs = now - lastMoveTimestampRef.current;
+
+        if (elapsedMs > 0) {
+          dragVelocityXRef.current = (dx - lastDragDxRef.current) / elapsedMs;
+          dragVelocityYRef.current = (dy - lastDragDyRef.current) / elapsedMs;
+        }
+
+        lastMoveTimestampRef.current = now;
+        lastDragDxRef.current = dx;
+        lastDragDyRef.current = dy;
         setDragDx(dx);
         setDragDy(dy);
 
-        // Notify parent of drag intensity (simple distance metric normalized roughly)
-        // Assume 200px is "fast/max" intensity for background purposes
         if (onDrag) {
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          // Normalize 0-1, clamped
-          const intensity = Math.min(distance / 300, 1);
-          onDrag(intensity);
+          onDrag(getNormalizedVelocity(dragVelocityXRef.current, dragVelocityYRef.current));
         }
       };
 
       const onPointerUp = (e: PointerEvent) => {
         if (!isDragging) return;
         const dx = e.clientX - startXRef.current;
+        const dy = e.clientY - startYRef.current;
+        const swipeThreshold = getSwipeThreshold();
         const direction: SwipeDirection | null =
-          Math.abs(dx) > SWIPE_THRESHOLD_PX ? (dx > 0 ? "right" : "left") : null;
+          Math.abs(dx) > swipeThreshold ? (dx > 0 ? "right" : "left") : null;
+
+        const velocityX = dragVelocityXRef.current;
+        const velocityY = dragVelocityYRef.current;
+
         if (direction) {
-          if (direction === "right") {
-            // Stamp effect
-            setIsStamping(true);
-
-            // Wait for stamp animation
-            window.setTimeout(() => {
-              playStampSound();
-              playLikeSound();
-              triggerEmojis("like");
-
-              // Proceed to swipe out - signal high velocity
-              setIsStamping(false);
-              setIsAnimatingOut(direction);
-              if (onDrag) onDrag(1); // Max velocity for fly-off
-              window.setTimeout(() => {
-                if (onDrag) onDrag(0); // Reset after animation
-                onSwipe(direction, id);
-              }, ANIMATION_DURATION_MS);
-            }, STAMP_DURATION_MS);
-          } else {
-            // Normal dislike - signal high velocity
-            setIsAnimatingOut(direction);
-            if (onDrag) onDrag(1); // Max velocity for fly-off
-            playNopeSound();
-            triggerEmojis("dislike");
-            window.setTimeout(() => {
-              if (onDrag) onDrag(0); // Reset after animation
-              onSwipe(direction, id);
-            }, ANIMATION_DURATION_MS);
-          }
+          beginSwipe(direction, dx, dy, velocityX, velocityY);
         } else {
           resetDrag();
         }
 
         setIsDragging(false);
-        if (onDrag) onDrag(0); // Reset background speed
+        if (!direction && onDrag) onDrag(0);
       };
 
       el.addEventListener("pointerdown", onPointerDown);
@@ -133,61 +281,45 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
       };
-    }, [disabled, id, isDragging, isAnimatingOut, onSwipe, resetDrag, triggerEmojis, playLikeSound, playNopeSound, playStampSound, onDrag]);
+    }, [
+      beginSwipe,
+      disabled,
+      getNormalizedVelocity,
+      getSwipeThreshold,
+      isDragging,
+      onDrag,
+      resetDrag,
+      swipeAnimation,
+    ]);
 
     React.useImperativeHandle(ref, () => ({
       triggerSwipe: (direction: SwipeDirection) => {
-        if (isAnimatingOut || isStamping) return;
+        if (swipeAnimation || isStamping) return;
+
+        const swipeThreshold = getSwipeThreshold();
+        const stampedDragDx = swipeThreshold + STAMP_OFFSET_PX;
 
         if (direction === "right") {
-          // Stamp effect
-          setIsStamping(true);
-          // Move to "mid-air" position for the stamp
-          setDragDx(SWIPE_THRESHOLD_PX + STAMP_OFFSET_PX);
+          setDragDx(stampedDragDx);
           setDragDy(0);
-
-          // Wait for stamp animation
-          window.setTimeout(() => {
-            playStampSound();
-            playLikeSound();
-            triggerEmojis("like");
-
-            // Proceed to swipe out - signal high velocity for background
-            setIsStamping(false);
-            setIsAnimatingOut(direction);
-            if (onDrag) onDrag(1); // Max velocity for fly-off
-            window.setTimeout(() => {
-              if (onDrag) onDrag(0); // Reset after animation
-              onSwipe(direction, id);
-            }, ANIMATION_DURATION_MS);
-          }, STAMP_DURATION_MS);
+          beginSwipe(direction, stampedDragDx, 0, SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS, 0);
         } else {
-          // Normal dislike - signal high velocity for fly-off
-          setIsAnimatingOut(direction);
-          if (onDrag) onDrag(1); // Max velocity for fly-off
-          playNopeSound();
-          triggerEmojis("dislike");
-          window.setTimeout(() => {
-            if (onDrag) onDrag(0); // Reset after animation
-            onSwipe(direction, id);
-          }, ANIMATION_DURATION_MS);
+          beginSwipe(direction, dragDx, dragDy, SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS, 0);
         }
       }
-    }));
+    }), [beginSwipe, dragDx, dragDy, getSwipeThreshold, isStamping, swipeAnimation]);
 
     const rotate = Math.max(
       -ROTATION_MAX_DEG,
-      Math.min(ROTATION_MAX_DEG, (dragDx / 200) * ROTATION_MAX_DEG)
+      Math.min(ROTATION_MAX_DEG, (dragDx / ROTATION_REFERENCE_DISTANCE_PX) * ROTATION_MAX_DEG)
     );
-    const translateX = isAnimatingOut
-      ? isAnimatingOut === "right"
-        ? SWIPE_ANIMATION_DISTANCE
-        : -SWIPE_ANIMATION_DISTANCE
+    const translateX = swipeAnimation
+      ? swipeAnimation.targetX
       : dragDx;
-    const translateY = isAnimatingOut ? dragDy : dragDy * 0.7;
-    const opacity = isAnimatingOut ? 0 : 1;
+    const translateY = swipeAnimation ? swipeAnimation.targetY : dragDy * 0.7;
+    const opacity = swipeAnimation ? 0 : 1;
 
-    const labelOpacity = isStamping ? 1 : Math.min(1, Math.abs(dragDx) / SWIPE_THRESHOLD_PX);
+    const labelOpacity = isStamping ? 1 : Math.min(1, Math.abs(dragDx) / swipeThreshold);
     const likeActive = dragDx > 0 || isStamping;
 
     return (
@@ -203,6 +335,11 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               "--opacity": opacity,
               transform: `translate3d(var(--translate-x), var(--translate-y), 0) rotate(var(--rotate))`,
               opacity: `var(--opacity)`,
+              transition: isDragging
+                ? "none"
+                : swipeAnimation
+                  ? `transform ${swipeAnimation.durationMs}ms linear, opacity ${swipeAnimation.durationMs}ms linear`
+                  : `transform ${ANIMATION_DURATION_MS}ms ease, opacity ${ANIMATION_DURATION_MS}ms ease`,
             } as React.CSSProperties
           }
           aria-disabled={disabled}
