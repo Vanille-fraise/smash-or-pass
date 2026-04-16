@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local-work
 local-work/*
+
+# local scripts
+scripts/
