@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { SidebarContext } from "../../context/SidebarContext";
+import { PHONE_SWIPE_MAX_WIDTH_PX } from "../../lib/constants";
 
-const MOBILE_BREAKPOINT_PX = 768;
 const MOBILE_SIDEBAR_AUTO_OPEN_DELAY_MS = 180;
 
 interface DashboardLayoutProps {
@@ -19,11 +19,13 @@ export default function DashboardLayout({
 }: DashboardLayoutProps) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const hasAutoOpenedSidebar = useRef(false);
+    const isMobileViewport = () =>
+        window.matchMedia(`(max-width: ${PHONE_SWIPE_MAX_WIDTH_PX}px)`).matches;
 
     // Auto-close on resize to avoid stuck state
     useEffect(() => {
         const handleResize = () => {
-            if (window.innerWidth >= MOBILE_BREAKPOINT_PX) {
+            if (!isMobileViewport()) {
                 setIsSidebarOpen(false);
             }
         };
@@ -39,7 +41,7 @@ export default function DashboardLayout({
         let openTimer: ReturnType<typeof window.setTimeout> | null = null;
 
         const openSidebarAfterLoad = () => {
-            if (hasAutoOpenedSidebar.current || window.innerWidth >= MOBILE_BREAKPOINT_PX) {
+            if (hasAutoOpenedSidebar.current || !isMobileViewport()) {
                 return;
             }
 
