@@ -42,6 +42,7 @@ const ANIMATION_DURATION = 0.5;
 
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
+import { useTopNav } from "../../../context/TopNavContext";
 import { GUEST_AUTH_MODAL_PROMPT } from "../../../lib/authPrompts";
 import { processAndUploadImage } from "../../../lib/imageUpload";
 import { generateUuid } from "../../../lib/uuid";
@@ -163,6 +164,7 @@ function SortableItem(props: { id: string; children: React.ReactNode }) {
 export default function EditSmashListsPage() {
   const { user, isGuest, language: preferredLang } = useAuth();
   const { dictionary, lang } = useLanguage();
+  const { setCompactBrandOnMobile } = useTopNav();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
   const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList, updateItem } = useListsApi();
@@ -864,6 +866,14 @@ export default function EditSmashListsPage() {
       setModerationStatus('not_checked');
     }
   }, [selectedList?.verified, selectedId]);
+
+  useEffect(() => {
+    setCompactBrandOnMobile(moderationStatus === "under_verification");
+
+    return () => {
+      setCompactBrandOnMobile(false);
+    };
+  }, [moderationStatus, setCompactBrandOnMobile]);
 
   const handleVisibilityClick = useCallback((vis: PrivacyLevel) => {
     setShowVisMenu(false);

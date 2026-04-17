@@ -3,6 +3,7 @@ import { getDictionary } from '../../get-dictionary';
 import { LanguageProvider } from '../../context/LanguageContext';
 import { AuthProvider } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
+import { TopNavProvider } from '../../context/TopNavContext';
 import { EmojiProvider } from '../../components/EmojiContext';
 import TopNav from '../../components/TopNav';
 import LanguageRedirectGuard from '../../components/LanguageRedirectGuard';
@@ -26,11 +27,13 @@ export default async function LocalizedLayout({
         <NotificationProvider>
             <LanguageProvider dictionary={dictionary} lang={lang}>
                 <AuthProvider>
-                    <EmojiProvider>
-                        <LanguageRedirectGuard />
-                        <TopNav />
-                        {children}
-                    </EmojiProvider>
+                    <TopNavProvider>
+                        <EmojiProvider>
+                            <LanguageRedirectGuard />
+                            <TopNav />
+                            {children}
+                        </EmojiProvider>
+                    </TopNavProvider>
                 </AuthProvider>
             </LanguageProvider>
         </NotificationProvider>

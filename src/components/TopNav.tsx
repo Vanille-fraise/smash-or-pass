@@ -8,10 +8,13 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "./TopNav.module.css";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import { useTopNav } from "../context/TopNavContext";
 import AuthModal from "./AuthModal";
 import CompleteProfileModal from "./CompleteProfileModal";
 import EditProfileModal from "./EditProfileModal";
 import UserAvatar from "./UserAvatar";
+
+const BRAND_NAME = "smashmaker.cards";
 
 export default function TopNav() {
   const [open, setOpen] = useState(false);
@@ -23,6 +26,7 @@ export default function TopNav() {
 
   const { user, username, photoURL, logout, loading, isNewUser, isGuest, language: preferredLang, soundsEnabled, emojisEnabled, toggleSound, toggleEmoji } = useAuth();
   const { dictionary, lang } = useLanguage();
+  const { compactBrandOnMobile } = useTopNav();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
 
@@ -44,7 +48,7 @@ export default function TopNav() {
     const navContainer = panelRef.current.parentElement;
 
     const resizeObserver = new ResizeObserver((entries) => {
-      for (let entry of entries) {
+      for (const entry of entries) {
         if (entry.target === navContainer) {
           document.documentElement.style.setProperty(
             "--navbar-height",
@@ -78,7 +82,7 @@ export default function TopNav() {
       <div className={styles.container}>
         <Link href={`/${navLang}/home`} className={styles.logo}>
           <Image src={logo} alt="Logo" className="h-11 w-11 object-contain" />
-          <span>smashmaker.cards</span>
+          <span className={compactBrandOnMobile ? "max-sm:hidden" : undefined}>{BRAND_NAME}</span>
         </Link>
 
         <div className={styles.authContainer}>
@@ -211,5 +215,3 @@ export default function TopNav() {
     </>
   );
 }
-
-
