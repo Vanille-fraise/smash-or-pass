@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import ImageUpload from "../../../components/ImageUpload";
 import SwipeCard from "../../../components/SwipeCard";
 
@@ -856,6 +856,7 @@ export default function EditSmashListsPage() {
   const [showVisMenu, setShowVisMenu] = useState(false);
   const [showVisConfirm, setShowVisConfirm] = useState(false);
   const [pendingVis, setPendingVis] = useState<PrivacyLevel | null>(null);
+  const visibilityMenuRef = useRef<HTMLDivElement | null>(null);
   const [moderationStatus, setModerationStatus] = useState<VerifiedStatus>('not_checked');
   const hasNoLists = lists.length === 0;
   const isCreateListDisabled = newListName.trim().length === 0;
@@ -883,6 +884,19 @@ export default function EditSmashListsPage() {
     setPendingVis(vis);
     setShowVisConfirm(true);
   }, [selectedList, items.length, showNotification, dictionary.editor?.empty_list_must_be_private]);
+
+  useEffect(() => {
+    if (!showVisMenu) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!visibilityMenuRef.current?.contains(event.target as Node)) {
+        setShowVisMenu(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [showVisMenu]);
 
   const confirmVisibilityChange = useCallback(async () => {
     if (!selectedId || !pendingVis) return;
@@ -1067,7 +1081,6 @@ export default function EditSmashListsPage() {
               </PlayListLink>
 
               <div className="group/editable flex items-center gap-4">
-                {/* Thumbnail Editor - uses shared hover state with the title block */}
                 <div
                   className={`relative h-10 w-10 md:h-16 md:w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-100 dark:bg-zinc-900 ${selectedList.thumbnail && selectedList.thumbnail !== selectedList.verifiedThumbnail
                     ? 'border-amber-500'
@@ -1081,7 +1094,7 @@ export default function EditSmashListsPage() {
                     fallbackClassName="bg-zinc-100 text-lg md:text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
                     useVerified={false}
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover/editable:opacity-100">
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover/editable:opacity-100">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M12 20h9"></path>
                       <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -1107,7 +1120,7 @@ export default function EditSmashListsPage() {
                   <Text variant="small">{items.length} {dictionary.home.items}</Text>
 
                   {/* Visibility Badge */}
-                  <div className="relative">
+                  <div ref={visibilityMenuRef} className="relative">
                     <button
                       onClick={() => setShowVisMenu(!showVisMenu)}
                       className="flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
@@ -1118,13 +1131,6 @@ export default function EditSmashListsPage() {
                     </button>
 
                     {showVisMenu && (
-                      <>
-                        {/* Backdrop for click-outside-to-close */}
-                        <div
-                          className="fixed inset-0 z-40"
-                          onClick={() => setShowVisMenu(false)}
-                        />
-                        {/* Mobile: fixed below header, Desktop: absolute dropdown */}
                         <div className="fixed inset-x-4 top-24 md:absolute md:inset-auto md:left-0 md:top-full md:mt-2 w-auto md:w-72 origin-top rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
                           {(["public", "unlisted", "private"] as const).map((v) => (
                             <button
@@ -1147,7 +1153,6 @@ export default function EditSmashListsPage() {
                             </button>
                           ))}
                         </div>
-                      </>
                     )}
                   </div>
 
@@ -1155,7 +1160,7 @@ export default function EditSmashListsPage() {
                     <CopyLinkButton
                       onClick={() => copyListLink(selectedList.id)}
                       label={dictionary?.sidebar?.copy_link || "Copy Link"}
-                      className="bg-zinc-100 dark:bg-zinc-800"
+                      variant="header"
                     />
                   )}
 
@@ -1174,7 +1179,7 @@ export default function EditSmashListsPage() {
                   {/* Delete Button */}
                   <button
                     onClick={handleDeleteList}
-                    className="ml-2 rounded-full p-2 text-zinc-400 opacity-100 md:opacity-0 transition-opacity hover:bg-red-50 hover:text-red-500 md:group-hover/header:opacity-100 dark:hover:bg-red-900/20"
+                    className="ml-2 rounded-full p-2 text-zinc-400 opacity-100 md:opacity-0 hover:bg-red-50 hover:text-red-500 md:group-hover/header:opacity-100 dark:hover:bg-red-900/20"
                     title="Delete list"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
