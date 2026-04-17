@@ -16,10 +16,7 @@ import { useLanguage } from "../../../context/LanguageContext";
 import { ListReview, PublicSmashListPreview } from "../../../lib/smashLists";
 import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import CopyLinkButton from "../../../components/CopyLinkButton";
-import {
-    HEADER_ACTION_BUTTON_HEIGHT_CLASS_NAME,
-    HEADER_ACTION_BUTTON_LABEL_PADDING_CLASS_NAME,
-} from "../../../components/CopyLinkButton";
+import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLinkButton";
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
@@ -228,7 +225,7 @@ export default function SmashedListsPage() {
             {selectedId && selectedReview ? (
                 <>
                     {/* Header */}
-                    <div className="relative z-10 flex items-center justify-between border-b border-zinc-200/50 bg-white/80 px-4 md:px-8 py-4 md:py-6 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
+                    <div className="relative z-30 flex items-center justify-between border-b border-zinc-200/50 bg-white/80 px-4 md:px-8 py-4 md:py-6 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
                         <div className="flex items-center gap-4">
                             {/* Desktop: original rectangle style */}
                             <Link
@@ -270,7 +267,7 @@ export default function SmashedListsPage() {
                                     <div ref={visibilityMenuRef} className="relative">
                                         <button
                                             onClick={(e) => { e.stopPropagation(); setShowVisMenu(!showVisMenu); }}
-                                            className={`flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 w-8 ${HEADER_ACTION_BUTTON_HEIGHT_CLASS_NAME} ${HEADER_ACTION_BUTTON_LABEL_PADDING_CLASS_NAME} text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700`}
+                                            className={`flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700`}
                                         >
                                             {getVisibilityIcon(selectedReview.privacy || 'unlisted')}
 
