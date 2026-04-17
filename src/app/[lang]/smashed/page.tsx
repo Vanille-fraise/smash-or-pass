@@ -33,7 +33,7 @@ type ReviewCardItem = {
     status: "smash" | "pass";
 };
 
-const MOBILE_REVIEW_ICON_PATH = "/magnifying-glass.png";
+const MOBILE_REVIEW_ICON_PATH = "/magnifiying-glass.png";
 const MOBILE_REVIEW_ICON_SIZE = 18;
 
 export default function SmashedListsPage() {
