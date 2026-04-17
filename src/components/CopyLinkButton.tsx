@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useRef, useState } from "react";
+import Tooltip from "./Tooltip";
 
 type CopyLinkButtonProps = {
     onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -25,23 +26,34 @@ export default function CopyLinkButton({
     className = "",
     variant = "default"
 }: CopyLinkButtonProps) {
+    const buttonRef = useRef<HTMLButtonElement>(null);
+    const [showTooltip, setShowTooltip] = useState(false);
     const variantClassName = variant === "header" ? HEADER_VARIANT_CLASS_NAME : DEFAULT_VARIANT_CLASS_NAME;
     const colorClassName = copied ? COPIED_CLASS_NAME : (variant === "header" ? HEADER_CLASS_NAME : DEFAULT_CLASS_NAME);
     const iconSize = variant === "header" ? HEADER_ICON_SIZE : DEFAULT_ICON_SIZE;
+    const shouldShowHeaderTooltip = variant === "header";
 
     return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-label={label}
-            title={label}
-            className={`${BASE_CLASS_NAME} ${variantClassName} ${colorClassName} ${className}`.trim()}
-        >
-            {copied ? (
-                <svg xmlns="http://www.w3.org/2000/svg" width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        <>
+            <button
+                ref={buttonRef}
+                type="button"
+                onClick={onClick}
+                aria-label={label}
+                title={label}
+                onMouseEnter={shouldShowHeaderTooltip ? () => setShowTooltip(true) : undefined}
+                onMouseLeave={shouldShowHeaderTooltip ? () => setShowTooltip(false) : undefined}
+                className={`${BASE_CLASS_NAME} ${variantClassName} ${colorClassName} ${className}`.trim()}
+            >
+                {copied ? (
+                    <svg xmlns="http://www.w3.org/2000/svg" width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                ) : (
+                    <svg xmlns="http://www.w3.org/2000/svg" width={iconSize} height={iconSize} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                )}
+            </button>
+            {shouldShowHeaderTooltip && (
+                <Tooltip text={label} anchorRef={buttonRef} show={showTooltip} />
             )}
-        </button>
+        </>
     );
 }
