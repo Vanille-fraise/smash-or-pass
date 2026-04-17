@@ -16,6 +16,7 @@ import { useLanguage } from "../../../context/LanguageContext";
 import { ListReview, PublicSmashListPreview } from "../../../lib/smashLists";
 import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import CopyLinkButton from "../../../components/CopyLinkButton";
+import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLinkButton";
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
@@ -266,7 +267,7 @@ export default function SmashedListsPage() {
                                     <div ref={visibilityMenuRef} className="relative">
                                         <button
                                             onClick={(e) => { e.stopPropagation(); setShowVisMenu(!showVisMenu); }}
-                                            className="flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                                            className={`flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700`}
                                         >
                                             {getVisibilityIcon(selectedReview.privacy || 'unlisted')}
 
