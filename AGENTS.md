@@ -1,5 +1,4 @@
 # AGENTS.md
-
 Database change workflow:
 
 - Never rely on `drizzle-kit push` as part of normal development startup. Local development must use committed migrations, the same as production.
@@ -8,3 +7,11 @@ Database change workflow:
 - Keep Drizzle artifacts clean. Do not leave duplicate snapshot or migration files in the repo.
 - Before finishing a DB-related task, verify that `npm run dev` and production deployment both work from committed migrations only.
 - `db:push` is for exceptional local-only recovery or prototyping, never as a substitute for generating and committing migrations.
+
+* Do not use gradients in styling anywhere in the app, including the popup UI, injected page UI, selection UI, or any generated outputs refreshed by the build.
+* For UI work, always reuse colors already present in the app to keep the interface consistent and good-looking.
+* Make every UI change with great care. If removing parameters or elements fixes the issue, always prioritize removing unnecessary variables or UI pieces over adding new ones.
+* Never change any UI unless the prompt explicitly asks for a UI change.
+* Every aspect and detail of the app UI has been thought through thoroughly and must be preserved unless an explicit UI request requires otherwise.
+* If the UI is not satisfactory, keep working and re-test it.
+* If the task includes multiple UI sub-tasks, verify each one individually.
