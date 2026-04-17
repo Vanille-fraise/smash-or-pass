@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useTransition } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import ListThumbnail from "../../../components/ListThumbnail";
 import DashboardLayout from "../../../components/layout/DashboardLayout";
@@ -31,6 +32,9 @@ type ReviewCardItem = {
     imageURL: string;
     status: "smash" | "pass";
 };
+
+const MOBILE_REVIEW_ICON_PATH = "/magnifying-glass.png";
+const MOBILE_REVIEW_ICON_SIZE = 18;
 
 export default function SmashedListsPage() {
     const { user, language: preferredLang } = useAuth();
@@ -216,13 +220,13 @@ export default function SmashedListsPage() {
                                 href={`/${navLang}/list-reviews/${selectedReview.id}`}
                                 className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
                             >
-                                {/* Magnifying glass with document icon - Geometrically centered */}
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white dark:text-zinc-900">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                    <polyline points="14 2 14 8 20 8" />
-                                    <circle cx="12" cy="12" r="3" />
-                                    <path d="m21 21-7-7" />
-                                </svg>
+                                <Image
+                                    src={MOBILE_REVIEW_ICON_PATH}
+                                    alt="Review"
+                                    width={MOBILE_REVIEW_ICON_SIZE}
+                                    height={MOBILE_REVIEW_ICON_SIZE}
+                                    className="h-[18px] w-[18px] object-contain invert dark:invert-0"
+                                />
                             </Link>
 
                             <div className="h-10 w-10 md:h-16 md:w-16 overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
