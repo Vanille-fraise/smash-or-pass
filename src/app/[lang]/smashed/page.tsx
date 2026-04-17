@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import magnifyingGlassIcon from "../../../../public/magnifying-glass.png";
 import ListThumbnail from "../../../components/ListThumbnail";
 import DashboardLayout from "../../../components/layout/DashboardLayout";
 import Sidebar from "../../../components/layout/Sidebar";
@@ -33,7 +34,6 @@ type ReviewCardItem = {
     status: "smash" | "pass";
 };
 
-const MOBILE_REVIEW_ICON_PATH = "/magnifiying-glass.png";
 const MOBILE_REVIEW_ICON_SIZE = 18;
 
 export default function SmashedListsPage() {
@@ -221,7 +221,7 @@ export default function SmashedListsPage() {
                                 className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
                             >
                                 <Image
-                                    src={MOBILE_REVIEW_ICON_PATH}
+                                    src={magnifyingGlassIcon}
                                     alt="Review"
                                     width={MOBILE_REVIEW_ICON_SIZE}
                                     height={MOBILE_REVIEW_ICON_SIZE}

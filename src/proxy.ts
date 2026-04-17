@@ -46,6 +46,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-    // Matcher ignoring `/_next/` and `/api/`
-    matcher: ['/((?!api|_next/static|_next/image|favicon.ico|sounds).*)'],
+    // Ignore API, Next internals, and file requests from /public.
+    matcher: ['/((?!api|_next/static|_next/image|favicon.ico|sounds|.*\\..*).*)'],
 };
