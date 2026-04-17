@@ -1,5 +1,5 @@
 import { upload } from "@vercel/blob/client";
-import { processImage, analyzeImage, type ImageVariant } from "./imageProcessing";
+import { optimizeImageFile, analyzeImage, type ImageVariant } from "./imageProcessing";
 import { generateUuid } from "./uuid";
 
 export interface UploadOptions {
@@ -58,11 +58,11 @@ export async function processAndUploadImage(
     // Animated: preserve format (canvas loses animation)
     // Transparent: output PNG (preserve alpha)
     // Normal: output WebP (best compression)
-    const processedFile = await processImage(fileToProcess, {
+    const processedFile = await optimizeImageFile(fileToProcess, {
         variant,
         maxSizeKB,
         outputFormat,
-        preserveFormat: analysis.isAnimated
+        preserveFormat: analysis.isAnimated,
     });
 
     // Determine final filename - ALWAYS use a unique UUID to prevent collisions

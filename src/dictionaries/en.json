@@ -56,7 +56,34 @@
         "language": "Language",
         "save": "Save Changes",
         "cancel": "Cancel",
-        "saving": "Saving..."
+        "saving": "Saving...",
+        "report_bug": {
+            "open": "Report a bug",
+            "title": "Report a bug",
+            "description": "Tell me what happened and attach screenshots if they help explain the issue.",
+            "topic": "Reason for contact",
+            "topic_placeholder": "Short summary of the issue",
+            "message": "Message",
+            "message_placeholder": "Describe the bug, what you expected, and what happened instead.",
+            "attachments": "Images",
+            "attachments_hint": "Up to {count} images. Large files are compressed automatically.",
+            "reporter": "Reporter:",
+            "submit": "Validate",
+            "submitting": "Sending...",
+            "optimizing": "Optimizing images",
+            "success": "Your report was sent.",
+            "errors": {
+                "topic_required": "Please provide a reason for contact.",
+                "message_required": "Please provide a message.",
+                "attachment_limit": "You can add up to {count} images.",
+                "invalid_file_type": "Only PNG, JPG, GIF, and WebP images are allowed.",
+                "processing_failed": "Failed to prepare one of the images.",
+                "clipboard_empty": "No image was found in your clipboard.",
+                "clipboard_failed": "Failed to read the clipboard image.",
+                "payload_too_large": "Attachments are still too large to send by email. Remove some images or use smaller ones.",
+                "send_failed": "Failed to send your report."
+            }
+        }
     },
     "deck": {
         "smash": "Smash",

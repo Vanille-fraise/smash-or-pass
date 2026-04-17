@@ -1,32 +1,56 @@
 import { useCallback } from "react";
+import { generateUuid } from "../lib/uuid";
+
+const CLIPBOARD_FILE_PREFIX = "clipboard";
+
+function getClipboardExtension(mimeType: string): string {
+    const rawExtension = mimeType.split("/")[1] || "png";
+    return rawExtension === "jpeg" ? "jpg" : rawExtension;
+}
+
+export async function readClipboardImageFiles(): Promise<File[]> {
+    if (!navigator.clipboard?.read) {
+        console.log("Clipboard API or read() method not available");
+        return [];
+    }
+
+    const items = await navigator.clipboard.read();
+    const files: File[] = [];
+
+    for (const item of items) {
+        const imageTypes = item.types.filter((type) => type.startsWith("image/"));
+
+        for (const imageType of imageTypes) {
+            const blob = await item.getType(imageType);
+            const extension = getClipboardExtension(imageType);
+            const filename = `${CLIPBOARD_FILE_PREFIX}-${generateUuid()}.${extension}`;
+            files.push(new File([blob], filename, { type: imageType }));
+        }
+    }
+
+    return files;
+}
 
 export function useClipboardImage(onImageFound: (dataUrl: string) => void) {
     const handlePaste = useCallback(async () => {
         try {
-            if (!navigator.clipboard?.read) {
-                console.log("Clipboard API or read() method not available");
+            const files = await readClipboardImageFiles();
+            const firstFile = files[0];
+
+            if (firstFile) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    if (typeof reader.result === "string") {
+                        onImageFound(reader.result);
+                    }
+                };
+                reader.readAsDataURL(firstFile);
                 return;
             }
-            const items = await navigator.clipboard.read();
-            for (const item of items) {
-                const imageTypes = item.types.filter((t) => t.startsWith("image/"));
-                if (imageTypes.length > 0) {
-                    const blob = await item.getType(imageTypes[0]);
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                        if (typeof reader.result === "string") {
-                            onImageFound(reader.result);
-                        }
-                    };
-                    reader.readAsDataURL(blob);
-                    return;
-                }
-            }
-            // Silent return or optional UI feedback if no image is found, instead of alert
+
             console.log("No image found in clipboard");
         } catch (err) {
             console.error("Failed to read clipboard:", err);
-            // Swallowed the error to prevent interruption, maybe show a toast in a real app
         }
     }, [onImageFound]);
 

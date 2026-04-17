@@ -314,3 +314,20 @@ export async function processImage(
         return new File([blob], newFilename, { type: 'image/webp' });
     }
 }
+
+/**
+ * Analyze and optimize an image without uploading it.
+ * Useful for flows that need compressed local files, such as email attachments.
+ */
+export async function optimizeImageFile(
+    file: File,
+    options: ImageProcessingOptions
+): Promise<File> {
+    const analysis = await analyzeImage(file);
+
+    return processImage(file, {
+        ...options,
+        preserveFormat: options.preserveFormat ?? analysis.isAnimated,
+        outputFormat: options.outputFormat ?? (analysis.hasTransparency ? 'png' : 'webp'),
+    });
+}

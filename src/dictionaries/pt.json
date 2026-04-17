@@ -56,7 +56,34 @@
         "language": "Idioma",
         "save": "Salvar alterações",
         "cancel": "Cancelar",
-        "saving": "Salvando..."
+        "saving": "Salvando...",
+        "report_bug": {
+            "open": "Reportar bug",
+            "title": "Reportar bug",
+            "description": "Conte o que aconteceu e anexe capturas se elas ajudarem a explicar o problema.",
+            "topic": "Motivo do contato",
+            "topic_placeholder": "Resumo curto do problema",
+            "message": "Mensagem",
+            "message_placeholder": "Descreva o bug, o que você esperava e o que aconteceu.",
+            "attachments": "Imagens",
+            "attachments_hint": "Até {count} imagens. Arquivos grandes são comprimidos automaticamente.",
+            "reporter": "Remetente:",
+            "submit": "Validar",
+            "submitting": "Enviando...",
+            "optimizing": "Comprimindo imagens",
+            "success": "Seu relato foi enviado.",
+            "errors": {
+                "topic_required": "Informe o motivo do contato.",
+                "message_required": "Informe uma mensagem.",
+                "attachment_limit": "Você pode adicionar até {count} imagens.",
+                "invalid_file_type": "Apenas imagens PNG, JPG, GIF e WebP são permitidas.",
+                "processing_failed": "Não foi possível preparar uma das imagens.",
+                "clipboard_empty": "Nenhuma imagem foi encontrada na área de transferência.",
+                "clipboard_failed": "Não foi possível ler a imagem da área de transferência.",
+                "payload_too_large": "Os anexos ainda estão grandes demais para envio por email. Remova algumas imagens ou use arquivos menores.",
+                "send_failed": "Não foi possível enviar seu relato."
+            }
+        }
     },
     "deck": {
         "smash": "Smash",

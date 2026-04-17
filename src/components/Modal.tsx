@@ -6,10 +6,16 @@ type ModalProps = {
     isOpen: boolean;
     onClose?: () => void;
     closable?: boolean;
+    size?: "default" | "wide";
     children: React.ReactNode;
 };
 
-export default function Modal({ isOpen, onClose, closable = true, children }: ModalProps) {
+const MODAL_SIZE_CLASSNAMES = {
+    default: "max-w-md",
+    wide: "max-w-3xl",
+} as const;
+
+export default function Modal({ isOpen, onClose, closable = true, size = "default", children }: ModalProps) {
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape" && onClose && closable) {
@@ -28,7 +34,7 @@ export default function Modal({ isOpen, onClose, closable = true, children }: Mo
             onClick={closable ? onClose : undefined}
         >
             <div
-                className="relative w-full max-w-md rounded-xl bg-white p-8 shadow-2xl dark:bg-zinc-900 max-h-[85vh] overflow-y-auto"
+                className={`relative w-full ${MODAL_SIZE_CLASSNAMES[size]} max-h-[85vh] overflow-y-auto rounded-xl bg-white p-8 shadow-2xl dark:bg-zinc-900`}
                 onClick={e => e.stopPropagation()}
             >
                 {children}

@@ -56,7 +56,34 @@
         "language": "Idioma",
         "save": "Guardar cambios",
         "cancel": "Cancelar",
-        "saving": "Guardando..."
+        "saving": "Guardando...",
+        "report_bug": {
+            "open": "Reportar un error",
+            "title": "Reportar un error",
+            "description": "Cuéntame qué pasó y añade capturas si ayudan a entender el problema.",
+            "topic": "Motivo del contacto",
+            "topic_placeholder": "Resumen corto del problema",
+            "message": "Mensaje",
+            "message_placeholder": "Describe el error, lo que esperabas y lo que ocurrió.",
+            "attachments": "Imágenes",
+            "attachments_hint": "Hasta {count} imágenes. Los archivos grandes se comprimen automáticamente.",
+            "reporter": "Remitente:",
+            "submit": "Validar",
+            "submitting": "Enviando...",
+            "optimizing": "Comprimiendo imágenes",
+            "success": "Tu reporte fue enviado.",
+            "errors": {
+                "topic_required": "Indica el motivo del contacto.",
+                "message_required": "Escribe un mensaje.",
+                "attachment_limit": "Puedes añadir hasta {count} imágenes.",
+                "invalid_file_type": "Solo se permiten imágenes PNG, JPG, GIF y WebP.",
+                "processing_failed": "No se pudo preparar una de las imágenes.",
+                "clipboard_empty": "No se encontró ninguna imagen en el portapapeles.",
+                "clipboard_failed": "No se pudo leer la imagen del portapapeles.",
+                "payload_too_large": "Los archivos adjuntos siguen siendo demasiado grandes para enviarlos por correo. Elimina algunas imágenes o usa archivos más ligeros.",
+                "send_failed": "No se pudo enviar tu reporte."
+            }
+        }
     },
     "deck": {
         "smash": "Smash",

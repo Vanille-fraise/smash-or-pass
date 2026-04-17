@@ -11,6 +11,7 @@ type ImagePreviewProps = {
 
 export default function ImagePreview({ src, onRemove, alt = "Preview", variant = "square", allowRemove = true }: ImagePreviewProps) {
     const isCircle = variant === "circle";
+    const isLocalPreview = src.startsWith("blob:") || src.startsWith("data:");
     const containerClasses = isCircle
         ? "h-24 w-24 rounded-full"
         : "h-32 w-32 rounded-md aspect-square";
@@ -18,7 +19,7 @@ export default function ImagePreview({ src, onRemove, alt = "Preview", variant =
     return (
         <div className={`group relative flex-shrink-0 overflow-hidden border-2 border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 ${containerClasses}`}>
             {isCircle ? (
-                <Image src={src} alt={alt} className="h-full w-full object-cover" width={96} height={96} />
+                <Image src={src} alt={alt} className="h-full w-full object-cover" width={96} height={96} unoptimized={isLocalPreview} />
             ) : (
                 <Image
                     src={src}
@@ -26,6 +27,7 @@ export default function ImagePreview({ src, onRemove, alt = "Preview", variant =
                     className="h-full w-full object-cover aspect-square"
                     width={128}
                     height={128}
+                    unoptimized={isLocalPreview}
                 />
             )}
 

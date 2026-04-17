@@ -56,7 +56,34 @@
         "language": "Langue",
         "save": "Enregistrer",
         "cancel": "Annuler",
-        "saving": "Enregistrement..."
+        "saving": "Enregistrement...",
+        "report_bug": {
+            "open": "Signaler un bug",
+            "title": "Signaler un bug",
+            "description": "Expliquez ce qu'il s'est passé et ajoutez des captures si elles aident à comprendre le problème.",
+            "topic": "Raison du contact",
+            "topic_placeholder": "Résumé rapide du problème",
+            "message": "Message",
+            "message_placeholder": "Décrivez le bug, ce que vous attendiez et ce qu'il s'est passé.",
+            "attachments": "Images",
+            "attachments_hint": "Jusqu'à {count} images. Les gros fichiers sont compressés automatiquement.",
+            "reporter": "Expéditeur :",
+            "submit": "Valider",
+            "submitting": "Envoi...",
+            "optimizing": "Compression des images",
+            "success": "Votre signalement a été envoyé.",
+            "errors": {
+                "topic_required": "Veuillez renseigner la raison du contact.",
+                "message_required": "Veuillez renseigner un message.",
+                "attachment_limit": "Vous pouvez ajouter jusqu'à {count} images.",
+                "invalid_file_type": "Seules les images PNG, JPG, GIF et WebP sont autorisées.",
+                "processing_failed": "Impossible de préparer l'une des images.",
+                "clipboard_empty": "Aucune image n'a été trouvée dans le presse-papiers.",
+                "clipboard_failed": "Impossible de lire l'image du presse-papiers.",
+                "payload_too_large": "Les pièces jointes sont encore trop volumineuses pour un envoi par email. Supprimez des images ou utilisez des fichiers plus légers.",
+                "send_failed": "Impossible d'envoyer votre signalement."
+            }
+        }
     },
     "deck": {
         "smash": "Smash",
