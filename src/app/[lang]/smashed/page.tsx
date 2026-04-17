@@ -260,30 +260,36 @@ export default function SmashedListsPage() {
                                         </button>
 
                                         {showVisMenu && (
-                                            <div className="absolute left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 mt-2 w-72 origin-top rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
-                                                {(["unlisted", "private"] as const).map((v) => (
-                                                    <button
-                                                        key={v}
-                                                        onClick={() => handleVisibilityClick(v)}
-                                                        className={`flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm ${selectedReview.privacy === v ? "bg-zinc-50 dark:bg-zinc-800" : "hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
-                                                    >
-                                                        <span className={`mt-0.5 ${selectedReview.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-500 dark:text-zinc-400"}`}>
-                                                            {getVisibilityIcon(v)}
-                                                        </span>
-                                                        <div>
+                                            <>
+                                                <div
+                                                    className="fixed inset-0 z-40"
+                                                    onClick={() => setShowVisMenu(false)}
+                                                />
+                                                <div className="absolute left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 mt-2 w-72 origin-top rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
+                                                    {(["unlisted", "private"] as const).map((v) => (
+                                                        <button
+                                                            key={v}
+                                                            onClick={() => handleVisibilityClick(v)}
+                                                            className={`flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm ${selectedReview.privacy === v ? "bg-zinc-50 dark:bg-zinc-800" : "hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
+                                                        >
+                                                            <span className={`mt-0.5 ${selectedReview.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-500 dark:text-zinc-400"}`}>
+                                                                {getVisibilityIcon(v)}
+                                                            </span>
+                                                            <div>
 
-                                                            <span className={`block font-medium ${selectedReview.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-700 dark:text-zinc-200"}`}>{dictionary?.editor?.[`visibility_${v}`] || v}</span>
+                                                                <span className={`block font-medium ${selectedReview.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-700 dark:text-zinc-200"}`}>{dictionary?.editor?.[`visibility_${v}`] || v}</span>
 
-                                                            <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary?.editor?.[`visibility_${v}_desc`] || ""}</span>
-                                                        </div>
-                                                        {selectedReview.privacy === v && (
-                                                            <div className="ml-auto self-center text-zinc-900 dark:text-white">
-                                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                                                <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary?.editor?.[`visibility_${v}_desc`] || ""}</span>
                                                             </div>
-                                                        )}
-                                                    </button>
-                                                ))}
-                                            </div>
+                                                            {selectedReview.privacy === v && (
+                                                                <div className="ml-auto self-center text-zinc-900 dark:text-white">
+                                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                                                </div>
+                                                            )}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </>
                                         )}
                                     </div>
 
@@ -291,6 +297,7 @@ export default function SmashedListsPage() {
                                         <CopyLinkButton
                                             onClick={() => copyReviewLink(selectedReview.id)}
                                             label={dictionary?.sidebar?.copy_link || "Copy Link"}
+                                            className="bg-zinc-100 dark:bg-zinc-800"
                                         />
                                     )}
                                 </div>

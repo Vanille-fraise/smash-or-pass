@@ -7,7 +7,7 @@ type CopyLinkButtonProps = {
     className?: string;
 };
 
-const BASE_CLASS_NAME = "rounded p-1 transition-all";
+const BASE_CLASS_NAME = "rounded-full p-1 transition-all";
 const DEFAULT_CLASS_NAME = "text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-300";
 const COPIED_CLASS_NAME = "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400";
 

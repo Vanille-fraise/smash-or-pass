@@ -1066,30 +1066,30 @@ export default function EditSmashListsPage() {
                 </svg>
               </PlayListLink>
 
-              {/* Thumbnail Editor - uses group/title-hover for shared hover effect */}
-              <div
-                className={`group/thumb relative h-10 w-10 md:h-16 md:w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-100 dark:bg-zinc-900 ${selectedList.thumbnail && selectedList.thumbnail !== selectedList.verifiedThumbnail
-                  ? 'border-amber-500'
-                  : 'border-zinc-200 dark:border-zinc-800'
-                  }`}
-                onClick={handleOpenThumbnailModal}
-              >
-                <ListThumbnail
-                  list={selectedList}
-                  className="h-full w-full object-cover"
-                  fallbackClassName="bg-zinc-100 text-lg md:text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
-                  useVerified={false}
-                />
-                {/* Hover Overlay - shows on thumb hover OR title hover via peer */}
-                <div id="thumb-edit-overlay" className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover/thumb:opacity-100">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 20h9"></path>
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                  </svg>
+              <div className="group/editable flex items-center gap-4">
+                {/* Thumbnail Editor - uses shared hover state with the title block */}
+                <div
+                  className={`relative h-10 w-10 md:h-16 md:w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-100 dark:bg-zinc-900 ${selectedList.thumbnail && selectedList.thumbnail !== selectedList.verifiedThumbnail
+                    ? 'border-amber-500'
+                    : 'border-zinc-200 dark:border-zinc-800'
+                    }`}
+                  onClick={handleOpenThumbnailModal}
+                >
+                  <ListThumbnail
+                    list={selectedList}
+                    className="h-full w-full object-cover"
+                    fallbackClassName="bg-zinc-100 text-lg md:text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                    useVerified={false}
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover/editable:opacity-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                  </div>
                 </div>
-              </div>
 
-              <div>
+                <div>
                 {/* Title - clickable, triggers modal, shows red when unverified */}
                 <div className="flex items-center gap-2">
                   {selectedList.name !== selectedList.verifiedName && (
@@ -1099,8 +1099,6 @@ export default function EditSmashListsPage() {
                     variant="h2"
                     className={`cursor-pointer ${selectedList.name !== selectedList.verifiedName ? '!text-zinc-500 dark:!text-zinc-400' : ''}`}
                     onClick={handleOpenThumbnailModal}
-                    onMouseEnter={() => document.getElementById('thumb-edit-overlay')?.classList.add('opacity-100')}
-                    onMouseLeave={() => document.getElementById('thumb-edit-overlay')?.classList.remove('opacity-100')}
                   >
                     {selectedList.name}
                   </Text>
@@ -1157,6 +1155,7 @@ export default function EditSmashListsPage() {
                     <CopyLinkButton
                       onClick={() => copyListLink(selectedList.id)}
                       label={dictionary?.sidebar?.copy_link || "Copy Link"}
+                      className="bg-zinc-100 dark:bg-zinc-800"
                     />
                   )}
 
@@ -1181,6 +1180,7 @@ export default function EditSmashListsPage() {
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                   </button>
                 </div>
+              </div>
               </div>
             </div>
           </div>
