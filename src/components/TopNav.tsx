@@ -8,7 +8,7 @@ import React, { useEffect, useRef, useState } from "react";
 import styles from "./TopNav.module.css";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
-import { useTopNav } from "../context/TopNavContext";
+import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 import AuthModal from "./AuthModal";
 import CompleteProfileModal from "./CompleteProfileModal";
 import EditProfileModal from "./EditProfileModal";
@@ -21,14 +21,28 @@ export default function TopNav() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [isMobileFormat, setIsMobileFormat] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
 
   const { user, username, photoURL, logout, loading, isNewUser, isGuest, language: preferredLang, soundsEnabled, emojisEnabled, toggleSound, toggleEmoji } = useAuth();
   const { dictionary, lang } = useLanguage();
-  const { compactBrandOnMobile } = useTopNav();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
+
+  useEffect(() => {
+    const mobileQuery = window.matchMedia(`(max-width: ${PHONE_SWIPE_MAX_WIDTH_PX}px)`);
+    const updateMobileFormat = (event?: MediaQueryListEvent) => {
+      setIsMobileFormat(event ? event.matches : mobileQuery.matches);
+    };
+
+    updateMobileFormat();
+    mobileQuery.addEventListener("change", updateMobileFormat);
+
+    return () => {
+      mobileQuery.removeEventListener("change", updateMobileFormat);
+    };
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -82,7 +96,7 @@ export default function TopNav() {
       <div className={styles.container}>
         <Link href={`/${navLang}/home`} className={styles.logo}>
           <Image src={logo} alt="Logo" className="h-11 w-11 object-contain" />
-          <span className={compactBrandOnMobile ? "max-sm:hidden" : undefined}>{BRAND_NAME}</span>
+          {!isMobileFormat ? <span>{BRAND_NAME}</span> : null}
         </Link>
 
         <div className={styles.authContainer}>
