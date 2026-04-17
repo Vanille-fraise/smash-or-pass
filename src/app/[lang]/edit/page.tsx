@@ -12,6 +12,7 @@ import ModerationStatus from "../../../components/ModerationStatus";
 import ListThumbnail from "../../../components/ListThumbnail";
 import PlayListLink from "../../../components/PlayListLink";
 import AuthModal from "../../../components/AuthModal";
+import CopyLinkButton from "../../../components/CopyLinkButton";
 import { getVisibilityIcon, getVisibilityLabelKey, getVisibilityDescKey } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { useAuthPrompt } from "../../../hooks/useAuthPrompt";
@@ -37,16 +38,15 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { AnimatePresence, motion } from "framer-motion";
-
-const ANIMATION_DURATION = 0.5;
-
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { GUEST_AUTH_MODAL_PROMPT } from "../../../lib/authPrompts";
+import { authFetch } from "../../../lib/authFetch";
 import { processAndUploadImage } from "../../../lib/imageUpload";
 import { generateUuid } from "../../../lib/uuid";
 
-
+const ANIMATION_DURATION = 0.5;
+const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
 
 type PrivacyLevel = "public" | "private" | "unlisted";
 type VerifiedStatus = "not_checked" | "under_verification" | "verified";
@@ -60,7 +60,6 @@ type ListSummary = {
   verified?: VerifiedStatus
 };
 type Item = { id: string; name: string; description?: string; imageURL?: string };
-import { authFetch } from "../../../lib/authFetch";
 
 function useListsApi() {
   const { user } = useAuth();
@@ -230,6 +229,12 @@ export default function EditSmashListsPage() {
   }, [selectedId, refreshItems, loadLists]);
 
   const existingNamesLower = useMemo(() => new Set(items.map((i) => i.name.toLowerCase())), [items]);
+
+  const copyListLink = useCallback((listId: string) => {
+    const url = `${window.location.origin}/${navLang}/smash-list/${listId}`;
+    navigator.clipboard.writeText(url);
+    showNotification(dictionary?.sidebar?.link_copied || LINK_COPIED_NOTIFICATION_FALLBACK);
+  }, [dictionary?.sidebar?.link_copied, navLang, showNotification]);
 
   const handleCreateList = useCallback(async () => {
     const name = newListName.trim();
@@ -1025,11 +1030,7 @@ export default function EditSmashListsPage() {
             onClick={() => setSelectedId(ls.id)}
 
             privacy={ls.privacy}
-            onCopyLink={() => {
-              const url = `${window.location.origin}/${navLang}/smash-list/${ls.id}`;
-              navigator.clipboard.writeText(url);
-              showNotification("Link copied to clipboard");
-            }}
+            onCopyLink={() => copyListLink(ls.id)}
           />
         ))}
       </Sidebar>
@@ -1046,7 +1047,7 @@ export default function EditSmashListsPage() {
       {selectedId && selectedList ? (
         <>
           {/* Header */}
-          <div className="group/header flex items-center justify-between border-b border-zinc-200/50 bg-white/80 px-4 md:px-8 py-4 md:py-6 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
+          <div className="group/header relative z-10 flex items-center justify-between border-b border-zinc-200/50 bg-white/80 px-4 md:px-8 py-4 md:py-6 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
             <div className="flex items-center gap-4">
               {/* Desktop: styled like Review button */}
               <PlayListLink
@@ -1151,6 +1152,13 @@ export default function EditSmashListsPage() {
                       </>
                     )}
                   </div>
+
+                  {selectedList.privacy !== "private" && (
+                    <CopyLinkButton
+                      onClick={() => copyListLink(selectedList.id)}
+                      label={dictionary?.sidebar?.copy_link || "Copy Link"}
+                    />
+                  )}
 
                   {/* Moderation Status */}
                   <ModerationStatus

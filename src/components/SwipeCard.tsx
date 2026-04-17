@@ -402,6 +402,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               "--opacity": opacity,
               transform: `translate3d(var(--translate-x), var(--translate-y), 0) rotate(var(--rotate))`,
               opacity: `var(--opacity)`,
+              touchAction: disabled ? "pan-y" : "none",
               transition: isDragging
                 ? "none"
                 : swipeAnimation

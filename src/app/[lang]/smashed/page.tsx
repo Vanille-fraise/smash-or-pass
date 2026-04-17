@@ -15,6 +15,7 @@ import { useLanguage } from "../../../context/LanguageContext";
 /* Types for Review Data */
 import { ListReview, PublicSmashListPreview } from "../../../lib/smashLists";
 import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
+import CopyLinkButton from "../../../components/CopyLinkButton";
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
@@ -35,6 +36,7 @@ type ReviewCardItem = {
 };
 
 const MOBILE_REVIEW_ICON_SIZE = 18;
+const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
 
 export default function SmashedListsPage() {
     const { user, language: preferredLang } = useAuth();
@@ -122,6 +124,12 @@ export default function SmashedListsPage() {
 
     const selectedReview = reviews.find(r => r.id === selectedId);
 
+    const copyReviewLink = React.useCallback((reviewId: string) => {
+        const url = `${window.location.origin}/${navLang}/list-reviews/${reviewId}`;
+        navigator.clipboard.writeText(url);
+        showNotification(dictionary?.sidebar?.link_copied || LINK_COPIED_NOTIFICATION_FALLBACK);
+    }, [dictionary?.sidebar?.link_copied, navLang, showNotification]);
+
     const sidebarContent = (
         <Sidebar title="Smashed Lists">
             {reviews.map((r) => (
@@ -133,11 +141,7 @@ export default function SmashedListsPage() {
                     isActive={selectedId === r.id}
                     onClick={() => setSelectedId(r.id)}
                     privacy={r.privacy}
-                    onCopyLink={() => {
-                        const url = `${window.location.origin}/${navLang}/list-reviews/${r.id}`;
-                        navigator.clipboard.writeText(url);
-                        showNotification("Link copied to clipboard");
-                    }}
+                    onCopyLink={() => copyReviewLink(r.id)}
                 />
             ))}
             {reviews.length === 0 && (
@@ -206,7 +210,7 @@ export default function SmashedListsPage() {
             {selectedId && selectedReview ? (
                 <>
                     {/* Header */}
-                    <div className="flex items-center justify-between border-b border-zinc-200/50 bg-white/80 px-4 md:px-8 py-4 md:py-6 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
+                    <div className="relative z-10 flex items-center justify-between border-b border-zinc-200/50 bg-white/80 px-4 md:px-8 py-4 md:py-6 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
                         <div className="flex items-center gap-4">
                             {/* Desktop: original rectangle style */}
                             <Link
@@ -282,6 +286,13 @@ export default function SmashedListsPage() {
                                             </div>
                                         )}
                                     </div>
+
+                                    {selectedReview.privacy !== "private" && (
+                                        <CopyLinkButton
+                                            onClick={() => copyReviewLink(selectedReview.id)}
+                                            label={dictionary?.sidebar?.copy_link || "Copy Link"}
+                                        />
+                                    )}
                                 </div>
                             </div>
                         </div>
