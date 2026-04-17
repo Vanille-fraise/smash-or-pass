@@ -71,7 +71,7 @@
             "submit": "Validate",
             "submitting": "Sending...",
             "optimizing": "Optimizing images",
-            "success": "Your report was sent.",
+            "success": "Your message has been sent.",
             "errors": {
                 "topic_required": "Please provide a reason for contact.",
                 "message_required": "Please provide a message.",

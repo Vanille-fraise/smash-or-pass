@@ -71,7 +71,7 @@
             "submit": "Valider",
             "submitting": "Envoi...",
             "optimizing": "Compression des images",
-            "success": "Votre signalement a été envoyé.",
+            "success": "Votre message a été envoyé.",
             "errors": {
                 "topic_required": "Veuillez renseigner la raison du contact.",
                 "message_required": "Veuillez renseigner un message.",

@@ -71,7 +71,7 @@
             "submit": "Validar",
             "submitting": "Enviando...",
             "optimizing": "Comprimindo imagens",
-            "success": "Seu relato foi enviado.",
+            "success": "Sua mensagem foi enviada.",
             "errors": {
                 "topic_required": "Informe o motivo do contato.",
                 "message_required": "Informe uma mensagem.",
