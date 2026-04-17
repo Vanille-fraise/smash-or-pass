@@ -185,7 +185,11 @@ export default function SmashedListsPage() {
 
 
     return (
-        <DashboardLayout sidebar={sidebarContent} notification={notification}>
+        <DashboardLayout
+            sidebar={sidebarContent}
+            notification={notification}
+            autoOpenSidebarOnMobile
+        >
             {/* Confirmation Modal */}
             <VisibilityChangeModal
                 isOpen={showVisConfirm}

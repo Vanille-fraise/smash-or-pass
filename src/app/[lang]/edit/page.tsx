@@ -1037,7 +1037,11 @@ export default function EditSmashListsPage() {
   );
 
   return (
-    <DashboardLayout sidebar={sidebarContent} notification={notification}>
+    <DashboardLayout
+      sidebar={sidebarContent}
+      notification={notification}
+      autoOpenSidebarOnMobile
+    >
       <AuthModal isOpen={showCreateListAuthModal} onClose={() => setShowCreateListAuthModal(false)} />
       {selectedId && selectedList ? (
         <>

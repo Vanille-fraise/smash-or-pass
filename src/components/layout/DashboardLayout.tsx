@@ -1,25 +1,68 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { SidebarContext } from "../../context/SidebarContext";
+
+const MOBILE_BREAKPOINT_PX = 768;
+const MOBILE_SIDEBAR_AUTO_OPEN_DELAY_MS = 180;
 
 interface DashboardLayoutProps {
     sidebar: React.ReactNode;
     children: React.ReactNode;
     notification?: { message: string; type: "success" | "error" } | null;
+    autoOpenSidebarOnMobile?: boolean;
 }
 
-export default function DashboardLayout({ sidebar, children, notification }: DashboardLayoutProps) {
+export default function DashboardLayout({
+    sidebar,
+    children,
+    notification,
+    autoOpenSidebarOnMobile = false,
+}: DashboardLayoutProps) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const hasAutoOpenedSidebar = useRef(false);
 
     // Auto-close on resize to avoid stuck state
     useEffect(() => {
         const handleResize = () => {
-            if (window.innerWidth >= 768) {
+            if (window.innerWidth >= MOBILE_BREAKPOINT_PX) {
                 setIsSidebarOpen(false);
             }
         };
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, []);
+
+    useEffect(() => {
+        if (!autoOpenSidebarOnMobile || hasAutoOpenedSidebar.current) {
+            return;
+        }
+
+        let openTimer: ReturnType<typeof window.setTimeout> | null = null;
+
+        const openSidebarAfterLoad = () => {
+            if (hasAutoOpenedSidebar.current || window.innerWidth >= MOBILE_BREAKPOINT_PX) {
+                return;
+            }
+
+            openTimer = window.setTimeout(() => {
+                setIsSidebarOpen(true);
+                hasAutoOpenedSidebar.current = true;
+            }, MOBILE_SIDEBAR_AUTO_OPEN_DELAY_MS);
+        };
+
+        if (document.readyState === "complete") {
+            openSidebarAfterLoad();
+        } else {
+            window.addEventListener("load", openSidebarAfterLoad, { once: true });
+        }
+
+        return () => {
+            window.removeEventListener("load", openSidebarAfterLoad);
+
+            if (openTimer !== null) {
+                window.clearTimeout(openTimer);
+            }
+        };
+    }, [autoOpenSidebarOnMobile]);
 
     const closeMobileSidebar = () => setIsSidebarOpen(false);
 
