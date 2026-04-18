@@ -4,6 +4,7 @@ import React from "react";
 import { type Dictionary } from "../get-dictionary";
 import { optionalAuthFetch } from "../lib/authFetch";
 import { useAuth } from "../context/AuthContext";
+import { SortIcon, type SortMode } from "./SortIcon";
 
 const POPULARITY_PERCENT_BASE = 100;
 const POPULARITY_NEUTRAL_PERCENT = 50;
@@ -14,11 +15,6 @@ const SORT_MODE = {
 } as const;
 const SORT_MODE_CYCLE = [SORT_MODE.DEFAULT, SORT_MODE.LIKED_DESC, SORT_MODE.LIKED_ASC] as const;
 const DEFAULT_SORT_ICON_SIZE = 18;
-const SORT_MODE_ICON_SRC = {
-    [SORT_MODE.DEFAULT]: "/no_sort.svg",
-    [SORT_MODE.LIKED_DESC]: "/sort_desc.svg",
-    [SORT_MODE.LIKED_ASC]: "/sort_asc.svg",
-} as const;
 const RECAP_BUTTON_BASE_CLASS = "cursor-pointer flex items-center justify-center h-10 border-2 border-zinc-900 text-sm font-bold transition-all disabled:opacity-50 dark:border-zinc-100";
 const RECAP_BUTTON_INACTIVE_CLASS = "bg-zinc-900 text-white hover:border-zinc-200 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:border-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 const RECAP_BUTTON_ACTIVE_CLASS = "border-zinc-200 bg-zinc-200 text-zinc-900 hover:brightness-95 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:brightness-110";
@@ -35,8 +31,6 @@ type CardStats = {
     passes: number;
     total: number;
 };
-
-type SortMode = (typeof SORT_MODE_CYCLE)[number];
 
 interface DeckRecapProps {
     reviewId: string;
@@ -288,17 +282,7 @@ export default function DeckRecap({
                             title={dictionary.deck.sort_by_popularity}
                             aria-pressed={sortMode !== SORT_MODE.DEFAULT}
                         >
-                            <span
-                                aria-hidden="true"
-                                className="block"
-                                style={{
-                                    width: DEFAULT_SORT_ICON_SIZE,
-                                    height: DEFAULT_SORT_ICON_SIZE,
-                                    backgroundColor: "currentColor",
-                                    mask: `center / ${DEFAULT_SORT_ICON_SIZE}px ${DEFAULT_SORT_ICON_SIZE}px no-repeat url(${SORT_MODE_ICON_SRC[sortMode]})`,
-                                    WebkitMask: `center / ${DEFAULT_SORT_ICON_SIZE}px ${DEFAULT_SORT_ICON_SIZE}px no-repeat url(${SORT_MODE_ICON_SRC[sortMode]})`,
-                                }}
-                            />
+                            <SortIcon sortMode={sortMode as SortMode} size={DEFAULT_SORT_ICON_SIZE} />
                         </button>
                     )}
                 </div>
