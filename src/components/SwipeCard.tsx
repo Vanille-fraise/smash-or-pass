@@ -171,15 +171,17 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             ? currentDx + (window.innerWidth - (cardRect?.left ?? 0)) + exitPadding
             : currentDx - ((cardRect?.right ?? cardWidth) + exitPadding);
         const remainingDistance = Math.abs(targetX - currentDx);
+        const distanceAdjustedMinimumDurationMs =
+          (SWIPE_ANIMATION_MIN_DURATION_MS * remainingDistance) / SWIPE_ANIMATION_DISTANCE;
         const releaseSpeed = Math.max(
           Math.abs(velocityX),
           SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS
         );
         const rawDuration = remainingDistance / releaseSpeed;
         const durationMs = Math.round(
-          Math.max(
-            SWIPE_ANIMATION_MIN_DURATION_MS,
-            Math.min(SWIPE_ANIMATION_MAX_DURATION_MS, rawDuration)
+          Math.min(
+            SWIPE_ANIMATION_MAX_DURATION_MS,
+            Math.max(distanceAdjustedMinimumDurationMs, rawDuration)
           )
         );
 
