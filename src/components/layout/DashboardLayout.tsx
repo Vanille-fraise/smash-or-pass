@@ -3,6 +3,7 @@ import { SidebarContext } from "../../context/SidebarContext";
 import { PHONE_SWIPE_MAX_WIDTH_PX } from "../../lib/constants";
 
 const MOBILE_SIDEBAR_AUTO_OPEN_DELAY_MS = 180;
+type BrowserTimerId = number;
 
 interface DashboardLayoutProps {
     sidebar: React.ReactNode;
@@ -38,7 +39,7 @@ export default function DashboardLayout({
             return;
         }
 
-        let openTimer: ReturnType<typeof window.setTimeout> | null = null;
+        let openTimer: BrowserTimerId | null = null;
 
         const openSidebarAfterLoad = () => {
             if (hasAutoOpenedSidebar.current || !isMobileViewport()) {
