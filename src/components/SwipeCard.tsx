@@ -10,9 +10,8 @@ import {
   PHONE_SWIPE_MAX_WIDTH_PX,
   ROTATION_MAX_DEG,
   ANIMATION_DURATION_MS,
-  SWIPE_ANIMATION_MIN_DURATION_MS,
   SWIPE_ANIMATION_MAX_DURATION_MS,
-  SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS,
+  SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS,
   SWIPE_EXIT_PADDING_RATIO,
   SWIPE_ANIMATION_DISTANCE,
   STAMP_DURATION_MS,
@@ -171,19 +170,12 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             ? currentDx + (window.innerWidth - (cardRect?.left ?? 0)) + exitPadding
             : currentDx - ((cardRect?.right ?? cardWidth) + exitPadding);
         const remainingDistance = Math.abs(targetX - currentDx);
-        const distanceAdjustedMinimumDurationMs =
-          (SWIPE_ANIMATION_MIN_DURATION_MS * remainingDistance) / SWIPE_ANIMATION_DISTANCE;
         const releaseSpeed = Math.max(
           Math.abs(velocityX),
-          SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS
+          SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS
         );
         const rawDuration = remainingDistance / releaseSpeed;
-        const durationMs = Math.round(
-          Math.min(
-            SWIPE_ANIMATION_MAX_DURATION_MS,
-            Math.max(distanceAdjustedMinimumDurationMs, rawDuration)
-          )
-        );
+        const durationMs = Math.round(Math.min(SWIPE_ANIMATION_MAX_DURATION_MS, rawDuration));
 
         return {
           targetX,
@@ -371,9 +363,9 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         if (direction === "right") {
           setDragDx(stampedDragDx);
           setDragDy(0);
-          beginSwipe(direction, stampedDragDx, 0, SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS, 0);
+          beginSwipe(direction, stampedDragDx, 0, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0);
         } else {
-          beginSwipe(direction, dragDx, dragDy, SWIPE_ANIMATION_FALLBACK_SPEED_PX_PER_MS, 0);
+          beginSwipe(direction, dragDx, dragDy, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0);
         }
       }
     }), [beginSwipe, dragDx, dragDy, getSwipeThreshold, isStamping, swipeAnimation]);
