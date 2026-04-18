@@ -129,6 +129,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const getNormalizedVelocity = useCallback((velocityX: number, velocityY: number) => {
       const dragSpeed = Math.hypot(velocityX, velocityY);
 
+      if (!Number.isFinite(dragSpeed)) {
+        return 0;
+      }
+
       return Math.min(dragSpeed / DRAG_VELOCITY_MAX_PX_PER_MS, 1);
     }, []);
 
@@ -139,6 +143,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         }
 
         const distance = Math.hypot(dx, dy);
+        if (!Number.isFinite(distance)) {
+          return 0;
+        }
+
         return Math.min(distance / DRAG_INTENSITY_REFERENCE_DISTANCE_PX, 1);
       },
       [getNormalizedVelocity, isPhoneViewport]

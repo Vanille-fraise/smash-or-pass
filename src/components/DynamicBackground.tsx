@@ -13,8 +13,17 @@ const BLUR = 15;
 const GRADIENT_SIZE = 160;
 const FADE_STOP = 35;
 const ELLIPSE_SIZE = 120;
+const DEFAULT_PLAYBACK_RATE = 1;
+const MAX_PLAYBACK_RATE = 3;
 
-const getPlaybackRate = (velocity: number): number => 1 + velocity * 2;
+const getPlaybackRate = (velocity: number): number => {
+    if (!Number.isFinite(velocity)) {
+        return DEFAULT_PLAYBACK_RATE;
+    }
+
+    const normalizedVelocity = Math.min(Math.max(velocity, 0), 1);
+    return Math.min(DEFAULT_PLAYBACK_RATE + normalizedVelocity * 2, MAX_PLAYBACK_RATE);
+};
 
 export default function DynamicBackground({ colors, velocity }: DynamicBackgroundProps) {
     const meshRef = useRef<HTMLDivElement>(null);
