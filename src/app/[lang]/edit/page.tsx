@@ -13,10 +13,7 @@ import ListThumbnail from "../../../components/ListThumbnail";
 import PlayListLink from "../../../components/PlayListLink";
 import AuthModal from "../../../components/AuthModal";
 import CopyLinkButton from "../../../components/CopyLinkButton";
-import {
-  HEADER_ACTION_BUTTON_HEIGHT_CLASS_NAME,
-  HEADER_ACTION_BUTTON_LABEL_PADDING_CLASS_NAME,
-} from "../../../components/CopyLinkButton";
+import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLinkButton";
 import { getVisibilityIcon, getVisibilityLabelKey, getVisibilityDescKey } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { useAuthPrompt } from "../../../hooks/useAuthPrompt";
@@ -1127,7 +1124,7 @@ export default function EditSmashListsPage() {
                   <div ref={visibilityMenuRef} className="relative">
                     <button
                       onClick={() => setShowVisMenu(!showVisMenu)}
-                      className={`flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 w-8 ${HEADER_ACTION_BUTTON_HEIGHT_CLASS_NAME} ${HEADER_ACTION_BUTTON_LABEL_PADDING_CLASS_NAME} text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700`}
+                      className={`flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700`}
                     >
                       {getVisibilityIcon(selectedList.privacy || 'public')}
 

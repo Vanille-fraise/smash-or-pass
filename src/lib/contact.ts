@@ -1,6 +1,6 @@
 import { type ImageVariant } from "./imageProcessing";
 
-export const CONTACT_EMAIL_SUBJECT_PREFIX = "[smashmkr - contact]";
+export const CONTACT_EMAIL_SUBJECT_PREFIX = "[smashmaker - contact]";
 
 export const CONTACT_FORM_TOPIC_FIELD = "topic";
 export const CONTACT_FORM_MESSAGE_FIELD = "message";

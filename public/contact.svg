@@ -1,0 +1,8 @@
+<svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- Bubble mathematically edge-to-edge containing the 1.25px stroke -->
+  <path d="M 0.625 2.625 A 2 2 0 0 1 2.625 0.625 H 13.375 A 2 2 0 0 1 15.375 2.625 V 10.375 A 2 2 0 0 1 13.375 12.375 H 7.0 L 4.0 15.375 V 12.375 H 2.625 A 2 2 0 0 1 0.625 10.375 Z" stroke="#666" stroke-width="1.25" stroke-linejoin="round"/>
+  
+  <!-- Precisely, mathematically centered bug -->
+  <rect x="6" y="4.375" width="4" height="5.5" rx="2" stroke="#666" stroke-width="1.25"/>
+  <path d="M 6 6.375 H 10 M 8 6.375 V 9.875 M 7 4.625 L 6 3.125 M 9 4.625 L 10 3.125" stroke="#666" stroke-width="1.25" stroke-linecap="round"/>
+</svg>

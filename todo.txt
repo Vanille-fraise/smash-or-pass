@@ -1,7 +1,2 @@
-* Mobile:
- - display only the logo and not the full logo + smashmaker.cards
- - Fix the review icon which looks like crap on mobile.
-* Add a copy link button directly next to the Public on unlisted visibility for better UX. And for the review as well.
-* Fix a clipping issue with the visibility change
 * Fix a scrolling issue on the smash review page which makes it not scroll when we grab an image.
-* Add a "report bug" button.
+* Improve the sliding cards physics.
