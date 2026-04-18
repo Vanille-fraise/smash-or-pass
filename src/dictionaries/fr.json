@@ -59,7 +59,7 @@
         "saving": "Enregistrement...",
         "report_bug": {
             "open": "Signaler un bug",
-            "title": "Signaler un bug",
+            "title": "Nous contacter ou signaler un bug",
             "description": "Expliquez ce qu'il s'est passé et ajoutez des captures si elles aident à comprendre le problème.",
             "topic": "Raison du contact",
             "topic_placeholder": "Résumé rapide du problème",

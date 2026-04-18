@@ -59,7 +59,7 @@
         "saving": "Saving...",
         "report_bug": {
             "open": "Report a bug",
-            "title": "Report a bug",
+            "title": "Contact us or report a bug",
             "description": "Tell me what happened and attach screenshots if they help explain the issue.",
             "topic": "Reason for contact",
             "topic_placeholder": "Short summary of the issue",
