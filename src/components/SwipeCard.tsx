@@ -33,6 +33,7 @@ export type SwipeCardProps = {
   imageSrc?: string;
   onSwipe: (direction: SwipeDirection, id: string) => void;
   disabled?: boolean;
+  mobileSpeedMaxSlowdownRatio?: number;
 
   priority?: boolean;
   onDrag?: (intensity: number) => void;
@@ -50,7 +51,19 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag }, ref) => {
+  (
+    {
+      id,
+      name,
+      imageSrc,
+      onSwipe,
+      disabled,
+      mobileSpeedMaxSlowdownRatio = SWIPE_SPEED_MAX_SLOWDOWN_RATIO,
+      priority = false,
+      onDrag,
+    },
+    ref
+  ) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
@@ -160,10 +173,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         1
       );
       const slowdownRatio =
-        (1 - normalizedViewportWidth) * SWIPE_SPEED_MAX_SLOWDOWN_RATIO;
+        (1 - normalizedViewportWidth) * mobileSpeedMaxSlowdownRatio;
 
       return 1 - slowdownRatio;
-    }, []);
+    }, [mobileSpeedMaxSlowdownRatio]);
 
     const createSwipeAnimation = useCallback(
       (
