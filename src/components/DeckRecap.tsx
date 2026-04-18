@@ -14,7 +14,6 @@ const SORT_MODE = {
 } as const;
 const SORT_MODE_CYCLE = [SORT_MODE.DEFAULT, SORT_MODE.LIKED_DESC, SORT_MODE.LIKED_ASC] as const;
 const DEFAULT_SORT_ICON_SIZE = 18;
-const SORT_ICON_MASK_SIZE = `${DEFAULT_SORT_ICON_SIZE}px`;
 const SORT_MODE_ICON_SRC = {
     [SORT_MODE.DEFAULT]: "/no_sort.svg",
     [SORT_MODE.LIKED_DESC]: "/sort_desc.svg",
@@ -209,23 +208,6 @@ export default function DeckRecap({
 
     const unpopularOpinionsButtonClassName = `${RECAP_BUTTON_BASE_CLASS} rounded-full px-6 ${statsLoaded && unpopularOpinions ? RECAP_BUTTON_ACTIVE_CLASS : RECAP_BUTTON_INACTIVE_CLASS}`;
     const sortButtonClassName = `${RECAP_BUTTON_BASE_CLASS} w-10 rounded-full ${sortMode === SORT_MODE.DEFAULT ? RECAP_BUTTON_INACTIVE_CLASS : RECAP_BUTTON_ACTIVE_CLASS}`;
-    const sortIconStyle = React.useMemo(() => {
-        const iconSource = `url(${SORT_MODE_ICON_SRC[sortMode]})`;
-
-        return {
-            width: DEFAULT_SORT_ICON_SIZE,
-            height: DEFAULT_SORT_ICON_SIZE,
-            backgroundColor: "currentColor",
-            maskImage: iconSource,
-            maskRepeat: "no-repeat",
-            maskPosition: "center",
-            maskSize: SORT_ICON_MASK_SIZE,
-            WebkitMaskImage: iconSource,
-            WebkitMaskRepeat: "no-repeat",
-            WebkitMaskPosition: "center",
-            WebkitMaskSize: SORT_ICON_MASK_SIZE,
-        } as const;
-    }, [sortMode]);
 
     const getHoverStats = (cardId: string) => {
         if (!stats || !stats[cardId]) return null;
@@ -309,7 +291,13 @@ export default function DeckRecap({
                             <span
                                 aria-hidden="true"
                                 className="block"
-                                style={sortIconStyle}
+                                style={{
+                                    width: DEFAULT_SORT_ICON_SIZE,
+                                    height: DEFAULT_SORT_ICON_SIZE,
+                                    backgroundColor: "currentColor",
+                                    mask: `center / ${DEFAULT_SORT_ICON_SIZE}px ${DEFAULT_SORT_ICON_SIZE}px no-repeat url(${SORT_MODE_ICON_SRC[sortMode]})`,
+                                    WebkitMask: `center / ${DEFAULT_SORT_ICON_SIZE}px ${DEFAULT_SORT_ICON_SIZE}px no-repeat url(${SORT_MODE_ICON_SRC[sortMode]})`,
+                                }}
                             />
                         </button>
                     )}
