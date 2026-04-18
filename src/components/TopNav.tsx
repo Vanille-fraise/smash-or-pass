@@ -12,6 +12,7 @@ import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 import AuthModal from "./AuthModal";
 import CompleteProfileModal from "./CompleteProfileModal";
 import EditProfileModal from "./EditProfileModal";
+import ReportBugModal from "./ReportBugModal";
 import UserAvatar from "./UserAvatar";
 
 const BRAND_NAME = "smashmaker.cards";
@@ -21,6 +22,7 @@ export default function TopNav() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
+  const [reportBugOpen, setReportBugOpen] = useState(false);
   const [isMobileFormat, setIsMobileFormat] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
@@ -50,11 +52,12 @@ export default function TopNav() {
         setOpen(false);
         setProfileOpen(false);
         setEditProfileOpen(false);
+        setReportBugOpen(false);
       }
     };
-    if (open || profileOpen || editProfileOpen) document.addEventListener("keydown", onKey);
+    if (open || profileOpen || editProfileOpen || reportBugOpen) document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, profileOpen, editProfileOpen]);
+  }, [open, profileOpen, editProfileOpen, reportBugOpen]);
 
   // Dynamically compute exact TopNav height for pages that need to sit flush beneath it
   useEffect(() => {
@@ -117,8 +120,30 @@ export default function TopNav() {
 
                   {profileOpen && !isGuest && (
                     <div className="absolute right-0 top-12 w-64 rounded-xl border border-white/20 bg-white/30 p-2 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-black/80">
-                      <div className="px-3 py-2 text-xs text-zinc-500 dark:text-zinc-400">
-                        {user.email}
+                      <div className="flex items-start justify-between gap-2 px-3 py-2">
+                        <div className="min-w-0 text-xs text-zinc-500 dark:text-zinc-400">
+                          {user.email}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReportBugOpen(true);
+                            setProfileOpen(false);
+                          }}
+                          className={styles.settingButton}
+                          title={dictionary.profile.report_bug.open}
+                          aria-label={dictionary.profile.report_bug.open}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M8 2h8"></path>
+                            <path d="M9 2v2.5"></path>
+                            <path d="M15 2v2.5"></path>
+                            <path d="M7 7h10"></path>
+                            <path d="M6 10.5A5.5 5.5 0 0 1 11.5 5h1A5.5 5.5 0 0 1 18 10.5V14a2 2 0 0 0 .6 1.4l.8.8A1 1 0 0 1 18.7 18H16l-1 4h-2l-1-4h-2l-1 4H7l-1-4H5.3a1 1 0 0 1-.7-1.7l.8-.8A2 2 0 0 0 6 14z"></path>
+                            <circle cx="9" cy="11" r="1"></circle>
+                            <circle cx="15" cy="11" r="1"></circle>
+                          </svg>
+                        </button>
                       </div>
                       <button
                         onClick={() => {
@@ -226,6 +251,7 @@ export default function TopNav() {
       <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
       <CompleteProfileModal isOpen={isNewUser && !isGuest} />
       <EditProfileModal isOpen={editProfileOpen} onClose={() => setEditProfileOpen(false)} />
+      <ReportBugModal isOpen={reportBugOpen} onClose={() => setReportBugOpen(false)} />
     </>
   );
 }

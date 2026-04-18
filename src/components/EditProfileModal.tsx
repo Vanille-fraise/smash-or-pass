@@ -6,7 +6,6 @@ import { useAuth } from "../context/AuthContext";
 import ImageUpload from "./ImageUpload";
 import ImagePreview from "./ImagePreview";
 import Modal from "./Modal";
-import ReportBugModal from "./ReportBugModal";
 import { useClipboardImage } from "../hooks/useClipboardImage";
 import { isValidUsername, USERNAME_RULES_MESSAGE } from "../lib/validators";
 
@@ -29,7 +28,6 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
     const [selectedLang, setSelectedLang] = useState(lang);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
-    const [isReportBugOpen, setIsReportBugOpen] = useState(false);
     const { handlePaste } = useClipboardImage((dataUrl) => {
         setImage(dataUrl);
     });
@@ -86,26 +84,7 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
     };
 
     return (
-        <>
-            <Modal isOpen={isOpen} onClose={onClose}>
-                <button
-                    type="button"
-                    onClick={() => setIsReportBugOpen(true)}
-                    className="absolute right-8 top-8 flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 text-zinc-700 transition hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
-                    title={dictionary.profile.report_bug.open}
-                    aria-label={dictionary.profile.report_bug.open}
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M8 2h8"></path>
-                        <path d="M9 2v2.5"></path>
-                        <path d="M15 2v2.5"></path>
-                        <path d="M7 7h10"></path>
-                        <path d="M6 10.5A5.5 5.5 0 0 1 11.5 5h1A5.5 5.5 0 0 1 18 10.5V14a2 2 0 0 0 .6 1.4l.8.8A1 1 0 0 1 18.7 18H16l-1 4h-2l-1-4h-2l-1 4H7l-1-4H5.3a1 1 0 0 1-.7-1.7l.8-.8A2 2 0 0 0 6 14z"></path>
-                            <circle cx="9" cy="11" r="1"></circle>
-                            <circle cx="15" cy="11" r="1"></circle>
-                    </svg>
-                </button>
-
+        <Modal isOpen={isOpen} onClose={onClose}>
                 <h2 className="mb-6 text-center text-2xl font-bold text-zinc-900 dark:text-white">
                     {dictionary.profile.edit}
                 </h2>
@@ -183,12 +162,6 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                         </button>
                     </div>
                 </form>
-            </Modal>
-
-            <ReportBugModal
-                isOpen={isReportBugOpen}
-                onClose={() => setIsReportBugOpen(false)}
-            />
-        </>
+        </Modal>
     );
 }
