@@ -14,6 +14,11 @@ const SORT_MODE = {
 } as const;
 const SORT_MODE_CYCLE = [SORT_MODE.DEFAULT, SORT_MODE.LIKED_DESC, SORT_MODE.LIKED_ASC] as const;
 const DEFAULT_SORT_ICON_SIZE = 18;
+const SORT_MODE_ICON_SRC = {
+    [SORT_MODE.DEFAULT]: "/no_sort.svg",
+    [SORT_MODE.LIKED_DESC]: "/sort_desc.svg",
+    [SORT_MODE.LIKED_ASC]: "/sort_asc.svg",
+} as const;
 const RECAP_BUTTON_BASE_CLASS = "cursor-pointer flex items-center justify-center h-10 border-2 border-zinc-900 text-sm font-bold transition-all disabled:opacity-50 dark:border-zinc-100";
 const RECAP_BUTTON_INACTIVE_CLASS = "bg-zinc-900 text-white hover:border-zinc-200 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:border-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
 const RECAP_BUTTON_ACTIVE_CLASS = "border-zinc-200 bg-zinc-200 text-zinc-900 hover:brightness-95 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:brightness-110";
@@ -283,67 +288,15 @@ export default function DeckRecap({
                             title={dictionary.deck.sort_by_popularity}
                             aria-pressed={sortMode !== SORT_MODE.DEFAULT}
                         >
-                            {sortMode === SORT_MODE.LIKED_DESC ? (
-                                <svg
-                                    aria-hidden="true"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width={DEFAULT_SORT_ICON_SIZE}
-                                    height={DEFAULT_SORT_ICON_SIZE}
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M11 5h10" />
-                                    <path d="M11 9h7" />
-                                    <path d="M11 13h4" />
-                                    <path d="m6 19 3-3" />
-                                    <path d="m9 16-3-3" />
-                                    <path d="M9 16V5" />
-                                </svg>
-                            ) : sortMode === SORT_MODE.LIKED_ASC ? (
-                                <svg
-                                    aria-hidden="true"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width={DEFAULT_SORT_ICON_SIZE}
-                                    height={DEFAULT_SORT_ICON_SIZE}
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M11 5h4" />
-                                    <path d="M11 9h7" />
-                                    <path d="M11 13h10" />
-                                    <path d="m6 8 3 3" />
-                                    <path d="m9 11-3 3" />
-                                    <path d="M9 19V8" />
-                                </svg>
-                            ) : (
-                                <svg
-                                    aria-hidden="true"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width={DEFAULT_SORT_ICON_SIZE}
-                                    height={DEFAULT_SORT_ICON_SIZE}
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M11 5h10" />
-                                    <path d="M11 9h7" />
-                                    <path d="M11 13h4" />
-                                    <path d="m6 8 3-3 3 3" />
-                                    <path d="m6 16 3 3 3-3" />
-                                    <path d="M9 6v12" />
-                                </svg>
-                            )}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                                src={SORT_MODE_ICON_SRC[sortMode]}
+                                alt=""
+                                aria-hidden="true"
+                                width={DEFAULT_SORT_ICON_SIZE}
+                                height={DEFAULT_SORT_ICON_SIZE}
+                                className="h-[18px] w-[18px]"
+                            />
                         </button>
                     )}
                 </div>
