@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Modal from "./Modal";
 import MultiImageUpload, { type ContactAttachment, revokeAttachmentPreviews } from "./MultiImageUpload";
 import Text from "./Text";
+import TextButton from "./TextButton";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useGlobalNotification } from "../context/NotificationContext";
@@ -212,18 +213,18 @@ export default function ReportBugModal({ isOpen, onClose }: ReportBugModalProps)
                             <button
                                 type="button"
                                 onClick={handleClose}
-                                className="flex-1 rounded-md border border-zinc-300 py-2 font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                                className="cursor-pointer flex-1 rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900"
                                 disabled={loading}
                             >
                                 {dictionary.profile.cancel}
                             </button>
-                            <button
+                            <TextButton
                                 type="submit"
                                 disabled={loading}
-                                className="flex-1 rounded-md bg-zinc-900 py-2 font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                                className="flex-1 rounded-md px-6 py-2"
                             >
                                 {loading ? dictionary.profile.report_bug.submitting : dictionary.profile.report_bug.submit}
-                            </button>
+                            </TextButton>
                         </div>
                     </form>
                 </div>
