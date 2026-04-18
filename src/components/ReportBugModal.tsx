@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Modal from "./Modal";
 import MultiImageUpload, { type ContactAttachment, revokeAttachmentPreviews } from "./MultiImageUpload";
+import Text from "./Text";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useGlobalNotification } from "../context/NotificationContext";
@@ -170,27 +171,27 @@ export default function ReportBugModal({ isOpen, onClose }: ReportBugModalProps)
 
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div>
-                            <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                            <Text variant="label" as="label" className="mb-1.5 block">
                                 {dictionary.profile.report_bug.topic}
-                            </label>
+                            </Text>
                             <input
                                 type="text"
                                 value={topic}
                                 onChange={(event) => setTopic(event.target.value)}
-                                className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800 placeholder:text-zinc-400"
+                                className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
                                 placeholder={dictionary.profile.report_bug.topic_placeholder}
                                 disabled={loading}
                             />
                         </div>
 
                         <div>
-                            <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                            <Text variant="label" as="label" className="mb-1.5 block">
                                 {dictionary.profile.report_bug.message}
-                            </label>
+                            </Text>
                             <textarea
                                 value={message}
                                 onChange={(event) => setMessage(event.target.value)}
-                                className="min-h-40 w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800 placeholder:text-zinc-400"
+                                className="min-h-40 w-full resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
                                 placeholder={dictionary.profile.report_bug.message_placeholder}
                                 disabled={loading}
                             />
