@@ -12,6 +12,8 @@ import {
   ANIMATION_DURATION_MS,
   SWIPE_ANIMATION_MAX_DURATION_MS,
   SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS,
+  SWIPE_SPEED_MAX_SLOWDOWN_RATIO,
+  SWIPE_SPEED_REFERENCE_SCREEN_WIDTH_PX,
   SWIPE_EXIT_PADDING_RATIO,
   SWIPE_ANIMATION_DISTANCE,
   STAMP_DURATION_MS,
@@ -152,6 +154,17 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       [getNormalizedVelocity, isPhoneViewport]
     );
 
+    const getViewportWidthSpeedMultiplier = useCallback(() => {
+      const normalizedViewportWidth = Math.min(
+        Math.max(window.innerWidth / SWIPE_SPEED_REFERENCE_SCREEN_WIDTH_PX, 0),
+        1
+      );
+      const slowdownRatio =
+        (1 - normalizedViewportWidth) * SWIPE_SPEED_MAX_SLOWDOWN_RATIO;
+
+      return 1 - slowdownRatio;
+    }, []);
+
     const createSwipeAnimation = useCallback(
       (
         direction: SwipeDirection,
@@ -178,10 +191,11 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             ? currentDx + (window.innerWidth - (cardRect?.left ?? 0)) + exitPadding
             : currentDx - ((cardRect?.right ?? cardWidth) + exitPadding);
         const remainingDistance = Math.abs(targetX - currentDx);
+        const viewportWidthSpeedMultiplier = getViewportWidthSpeedMultiplier();
         const releaseSpeed = Math.max(
           Math.abs(velocityX),
           SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS
-        );
+        ) * viewportWidthSpeedMultiplier;
         const rawDuration = remainingDistance / releaseSpeed;
         const durationMs = Math.round(Math.min(SWIPE_ANIMATION_MAX_DURATION_MS, rawDuration));
 
@@ -189,10 +203,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           targetX,
           targetY: currentDy + velocityY * durationMs,
           durationMs,
-          timingFunction: "linear",
+          timingFunction: "ease",
         };
       },
-      [isPhoneViewport]
+      [getViewportWidthSpeedMultiplier, isPhoneViewport]
     );
 
     const completeSwipeAfterAnimation = useCallback(
