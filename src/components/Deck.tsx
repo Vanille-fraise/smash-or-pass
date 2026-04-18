@@ -11,20 +11,11 @@ import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
 import { useEmoji } from "./EmojiContext";
-import {
-  PHONE_SWIPE_MAX_WIDTH_PX,
-  SWIPE_SPEED_MAX_SLOWDOWN_RATIO,
-  SWIPE_SPEED_TEST_MAX_SLOWDOWN_PERCENT,
-  SWIPE_SPEED_TEST_MIN_SLOWDOWN_PERCENT,
-} from "../lib/constants";
+import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 
 interface DeckProps {
   initialListId?: string;
 }
-
-const DEFAULT_MOBILE_SLOWDOWN_PERCENT = Math.round(
-  SWIPE_SPEED_MAX_SLOWDOWN_RATIO * 100
-);
 
 export default function Deck({ initialListId }: DeckProps) {
   const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, liked, disliked, isLoading, hasAttemptedLoad, waitForPendingVotes } = useDeck();
@@ -43,11 +34,6 @@ export default function Deck({ initialListId }: DeckProps) {
 
   const [dragVelocity, setDragVelocity] = React.useState(0);
   const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
-  const [mobileSlowdownPercent, setMobileSlowdownPercent] = React.useState(
-    DEFAULT_MOBILE_SLOWDOWN_PERCENT
-  );
-
-  const mobileSpeedMaxSlowdownRatio = mobileSlowdownPercent / 100;
 
   // Register the card stack as emoji anchor
   useEffect(() => {
@@ -164,23 +150,6 @@ export default function Deck({ initialListId }: DeckProps) {
 
   return (
     <div className={styles.container}>
-      <div className="absolute left-1/2 top-2 z-30 flex w-[min(24rem,calc(100%-1rem))] -translate-x-1/2 flex-col gap-2 rounded-xl border border-zinc-200 bg-white/90 px-3 py-2 text-zinc-900 shadow-sm dark:border-zinc-800 dark:bg-zinc-950/90 dark:text-zinc-100">
-        <div className="flex items-center justify-between gap-3 text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-          <span>Temporary Slowdown Test</span>
-          <span>{mobileSlowdownPercent}% slow at 0px</span>
-        </div>
-        <input
-          type="range"
-          min={SWIPE_SPEED_TEST_MIN_SLOWDOWN_PERCENT}
-          max={SWIPE_SPEED_TEST_MAX_SLOWDOWN_PERCENT}
-          value={mobileSlowdownPercent}
-          onChange={(event) => {
-            setMobileSlowdownPercent(Number(event.target.value));
-          }}
-          className="w-full accent-zinc-900 dark:accent-zinc-100"
-          aria-label="Mobile swipe slowdown ratio"
-        />
-      </div>
       <div className={styles.cardArea}>
         <div className={`${styles.cardWrapper} flex-col gap-3`}>
           {isPhoneViewport && (
@@ -227,7 +196,6 @@ export default function Deck({ initialListId }: DeckProps) {
                   onSwipe={onSwipe}
                   priority={true}
                   onDrag={setDragVelocity}
-                  mobileSpeedMaxSlowdownRatio={mobileSpeedMaxSlowdownRatio}
                 />
               ) : authLoading || isLoading || (initialListId && !hasAttemptedLoad) ? (
                 <div className={styles.emptyState}>
