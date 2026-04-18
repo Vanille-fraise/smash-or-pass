@@ -130,19 +130,11 @@ export default function TopNav() {
                             setReportBugOpen(true);
                             setProfileOpen(false);
                           }}
-                          className={styles.settingButton}
+                          className={`${styles.settingButton} bg-transparent hover:bg-white/30 dark:bg-transparent dark:hover:bg-white/20`}
                           title={dictionary.profile.report_bug.open}
                           aria-label={dictionary.profile.report_bug.open}
                         >
-                          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M8 2h8"></path>
-                            <path d="M9 2v2.5"></path>
-                            <path d="M15 2v2.5"></path>
-                            <path d="M7 7h10"></path>
-                            <path d="M6 10.5A5.5 5.5 0 0 1 11.5 5h1A5.5 5.5 0 0 1 18 10.5V14a2 2 0 0 0 .6 1.4l.8.8A1 1 0 0 1 18.7 18H16l-1 4h-2l-1-4h-2l-1 4H7l-1-4H5.3a1 1 0 0 1-.7-1.7l.8-.8A2 2 0 0 0 6 14z"></path>
-                            <circle cx="9" cy="11" r="1"></circle>
-                            <circle cx="15" cy="11" r="1"></circle>
-                          </svg>
+                          <Image src="/contact.svg" alt="" width={18} height={18} aria-hidden="true" />
                         </button>
                       </div>
                       <button
