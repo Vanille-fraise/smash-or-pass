@@ -130,11 +130,24 @@ export default function TopNav() {
                             setReportBugOpen(true);
                             setProfileOpen(false);
                           }}
-                          className={`${styles.settingButton} bg-transparent hover:bg-white/30 dark:bg-transparent dark:hover:bg-white/20`}
+                          className={`${styles.settingButton} !bg-transparent hover:!bg-white/30 dark:!bg-transparent dark:hover:!bg-white/20`}
                           title={dictionary.profile.report_bug.open}
                           aria-label={dictionary.profile.report_bug.open}
                         >
-                          <Image src="/contact.svg" alt="" width={18} height={18} aria-hidden="true" />
+                          <span
+                            aria-hidden="true"
+                            className="h-[18px] w-[18px] bg-current"
+                            style={{
+                              WebkitMaskImage: "url('/contact.svg')",
+                              maskImage: "url('/contact.svg')",
+                              WebkitMaskRepeat: "no-repeat",
+                              maskRepeat: "no-repeat",
+                              WebkitMaskPosition: "center",
+                              maskPosition: "center",
+                              WebkitMaskSize: "contain",
+                              maskSize: "contain",
+                            }}
+                          />
                         </button>
                       </div>
                       <button
