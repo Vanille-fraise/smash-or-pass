@@ -98,6 +98,7 @@
         "show_stats": "Show Stats",
         "computing": "Computing...",
         "unpopular_opinions": "Unpopular opinions",
+        "sort_by_popularity": "Sort by popularity",
         "show_all": "Show All",
         "loading": "Loading",
         "list_not_found": "List not found",

@@ -5,12 +5,33 @@ import { type Dictionary } from "../get-dictionary";
 import { optionalAuthFetch } from "../lib/authFetch";
 import { useAuth } from "../context/AuthContext";
 
+const POPULARITY_PERCENT_BASE = 100;
+const POPULARITY_NEUTRAL_PERCENT = 50;
+const SORT_MODE = {
+    DEFAULT: "default",
+    LIKED_DESC: "liked_desc",
+    LIKED_ASC: "liked_asc",
+} as const;
+const SORT_MODE_CYCLE = [SORT_MODE.DEFAULT, SORT_MODE.LIKED_DESC, SORT_MODE.LIKED_ASC] as const;
+const DEFAULT_SORT_ICON_SIZE = 18;
+const RECAP_BUTTON_BASE_CLASS = "cursor-pointer flex items-center justify-center h-10 border-2 border-zinc-900 text-sm font-bold transition-all disabled:opacity-50 dark:border-zinc-100";
+const RECAP_BUTTON_INACTIVE_CLASS = "bg-zinc-900 text-white hover:border-zinc-200 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:border-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
+const RECAP_BUTTON_ACTIVE_CLASS = "border-zinc-200 bg-zinc-200 text-zinc-900 hover:brightness-95 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:brightness-110";
+
 type Card = {
     id: string;
     name: string;
     imageSrc?: string;
     status?: "smash" | "pass";
 };
+
+type CardStats = {
+    smashes: number;
+    passes: number;
+    total: number;
+};
+
+type SortMode = (typeof SORT_MODE_CYCLE)[number];
 
 interface DeckRecapProps {
     reviewId: string;
@@ -29,14 +50,20 @@ export default function DeckRecap({
     const [disliked, setDisliked] = React.useState<Card[]>([]);
     const [allCards, setAllCards] = React.useState<Card[]>([]);
     const [loading, setLoading] = React.useState(true);
-    const [stats, setStats] = React.useState<Record<string, { smashes: number; passes: number; total: number }>>();
+    const [stats, setStats] = React.useState<Record<string, CardStats>>();
     const [computing, setComputing] = React.useState(false);
     const [showStats, setShowStats] = React.useState(false);
     const [statsLoaded, setStatsLoaded] = React.useState(false);
     const [unpopularOpinions, setUnpopularOpinions] = React.useState(false);
+    const [sortMode, setSortMode] = React.useState<SortMode>(SORT_MODE.DEFAULT);
     const [listId, setListId] = React.useState<string>();
 
     const [notAccessible, setNotAccessible] = React.useState(false);
+
+    const cardOrderById = React.useMemo(
+        () => new Map(allCards.map((card, index) => [card.id, index])),
+        [allCards]
+    );
 
     React.useEffect(() => {
         // Wait for auth to finish loading before fetching
@@ -115,38 +142,79 @@ export default function DeckRecap({
         }
     };
 
+    const getSmashPercentage = React.useCallback((cardId: string) => {
+        const cardStats = stats?.[cardId];
+        if (!cardStats || cardStats.total <= 0) {
+            return 0;
+        }
+
+        return (cardStats.smashes / cardStats.total) * POPULARITY_PERCENT_BASE;
+    }, [stats]);
+
+    const getCardOrder = React.useCallback((cardId: string) => {
+        return cardOrderById.get(cardId) ?? Number.MAX_SAFE_INTEGER;
+    }, [cardOrderById]);
+
+    const getNextSortMode = React.useCallback(() => {
+        const currentIndex = SORT_MODE_CYCLE.indexOf(sortMode);
+        return SORT_MODE_CYCLE[(currentIndex + 1) % SORT_MODE_CYCLE.length];
+    }, [sortMode]);
+
     const statsCounts = {
         liked: liked.length,
         disliked: disliked.length
     };
 
-    const filteredCards = unpopularOpinions
-        ? allCards.filter(card => {
+    const filteredCards = React.useMemo(() => {
+        if (!unpopularOpinions) {
+            return allCards;
+        }
+
+        return allCards.filter((card) => {
             if (!stats || !stats[card.id]) return false;
-            const cardStats = stats[card.id];
-            const smashPercent = (cardStats.smashes / cardStats.total) * 100;
+            const smashPercent = getSmashPercentage(card.id);
 
             // Unpopular opinion:
             // Smashed but < 50% likes
             // Passed but > 50% likes
-            if (card.status === "smash" && smashPercent < 50) return true;
-            if (card.status === "pass" && smashPercent > 50) return true;
+            if (card.status === "smash" && smashPercent < POPULARITY_NEUTRAL_PERCENT) return true;
+            if (card.status === "pass" && smashPercent > POPULARITY_NEUTRAL_PERCENT) return true;
             return false;
-        })
-        : allCards;
+        });
+    }, [allCards, getSmashPercentage, stats, unpopularOpinions]);
+
+    const visibleCards = React.useMemo(() => {
+        if (sortMode === SORT_MODE.DEFAULT) {
+            return filteredCards;
+        }
+
+        const sortedCards = [...filteredCards];
+        sortedCards.sort((leftCard, rightCard) => {
+            const percentageDelta = getSmashPercentage(leftCard.id) - getSmashPercentage(rightCard.id);
+
+            if (percentageDelta !== 0) {
+                return sortMode === SORT_MODE.LIKED_ASC ? percentageDelta : -percentageDelta;
+            }
+
+            return getCardOrder(leftCard.id) - getCardOrder(rightCard.id);
+        });
+        return sortedCards;
+    }, [filteredCards, getCardOrder, getSmashPercentage, sortMode]);
+
+    const unpopularOpinionsButtonClassName = `${RECAP_BUTTON_BASE_CLASS} rounded-full px-6 ${statsLoaded && unpopularOpinions ? RECAP_BUTTON_ACTIVE_CLASS : RECAP_BUTTON_INACTIVE_CLASS}`;
+    const sortButtonClassName = `${RECAP_BUTTON_BASE_CLASS} w-10 rounded-full ${sortMode === SORT_MODE.DEFAULT ? RECAP_BUTTON_INACTIVE_CLASS : RECAP_BUTTON_ACTIVE_CLASS}`;
 
     const getHoverStats = (cardId: string) => {
         if (!stats || !stats[cardId]) return null;
-        const s = stats[cardId];
-        const smashPercent = (s.smashes / s.total) * 100;
+        const smashPercent = getSmashPercentage(cardId);
 
-        if (smashPercent > 50) {
+        if (smashPercent > POPULARITY_NEUTRAL_PERCENT) {
             return `👍 ${smashPercent.toFixed(1)}%`;
-        } else if (smashPercent < 50) {
+        } else if (smashPercent < POPULARITY_NEUTRAL_PERCENT) {
             // Display pass percentage for disliked
-            return `👎 ${(100 - smashPercent).toFixed(1)}%`;
+            return `👎 ${(POPULARITY_PERCENT_BASE - smashPercent).toFixed(1)}%`;
         } else {
-            return "👽 50%";
+            return `👽 ${POPULARITY_NEUTRAL_PERCENT}%`;
         }
     };
 
@@ -193,10 +261,7 @@ export default function DeckRecap({
                     <button
                         onClick={handleShowStats}
                         disabled={computing}
-                        className={`cursor-pointer flex items-center justify-center h-10 rounded-full border-2 border-zinc-900 px-6 text-sm font-bold transition-all disabled:opacity-50 dark:border-zinc-100 ${statsLoaded && unpopularOpinions
-                            ? "border-zinc-200 bg-zinc-200 text-zinc-900 hover:brightness-95 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:brightness-110"
-                            : "bg-zinc-900 text-white hover:border-zinc-200 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:border-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                            }`}
+                        className={unpopularOpinionsButtonClassName}
                     >
                         {computing ? (
                             <div className="flex items-center gap-2">
@@ -209,11 +274,83 @@ export default function DeckRecap({
                             dictionary.deck.show_stats
                         )}
                     </button>
+                    {statsLoaded && showStats && (
+                        <button
+                            type="button"
+                            onClick={() => setSortMode(getNextSortMode())}
+                            className={sortButtonClassName}
+                            aria-label={dictionary.deck.sort_by_popularity}
+                            title={dictionary.deck.sort_by_popularity}
+                            aria-pressed={sortMode !== SORT_MODE.DEFAULT}
+                        >
+                            {sortMode === SORT_MODE.LIKED_DESC ? (
+                                <svg
+                                    aria-hidden="true"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width={DEFAULT_SORT_ICON_SIZE}
+                                    height={DEFAULT_SORT_ICON_SIZE}
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M11 5h10" />
+                                    <path d="M11 9h7" />
+                                    <path d="M11 13h4" />
+                                    <path d="m6 19 3-3" />
+                                    <path d="m9 16-3-3" />
+                                    <path d="M9 16V5" />
+                                </svg>
+                            ) : sortMode === SORT_MODE.LIKED_ASC ? (
+                                <svg
+                                    aria-hidden="true"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width={DEFAULT_SORT_ICON_SIZE}
+                                    height={DEFAULT_SORT_ICON_SIZE}
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M11 5h4" />
+                                    <path d="M11 9h7" />
+                                    <path d="M11 13h10" />
+                                    <path d="m6 8 3 3" />
+                                    <path d="m9 11-3 3" />
+                                    <path d="M9 19V8" />
+                                </svg>
+                            ) : (
+                                <svg
+                                    aria-hidden="true"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width={DEFAULT_SORT_ICON_SIZE}
+                                    height={DEFAULT_SORT_ICON_SIZE}
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M11 5h10" />
+                                    <path d="M11 9h7" />
+                                    <path d="M11 13h4" />
+                                    <path d="m6 8 3-3 3 3" />
+                                    <path d="m6 16 3 3 3-3" />
+                                    <path d="M9 6v12" />
+                                </svg>
+                            )}
+                        </button>
+                    )}
                 </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {filteredCards.map((card) => (
+                {visibleCards.map((card) => (
                     <div
                         key={card.id}
                         className="group relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
@@ -281,4 +418,3 @@ export default function DeckRecap({
         </div>
     );
 }
-
