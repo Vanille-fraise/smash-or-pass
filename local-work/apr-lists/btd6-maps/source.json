@@ -1,0 +1,369 @@
+{
+  "itemCount": 48,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e2/MonkeyMeadow_No_UI.png/revision/latest?cb=20200519013103&path-prefix=bloons",
+      "name": "Monkey Meadow",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Meadow",
+      "sourceTitle": "Monkey Meadow",
+      "fileName": "Monkey Meadow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/d/d3/InTheLoop_No_UI.png/revision/latest?cb=20200519013102&path-prefix=bloons",
+      "name": "In The Loop",
+      "sourcePage": "https://bloons.fandom.com/wiki/In_The_Loop",
+      "sourceTitle": "In The Loop",
+      "fileName": "In The Loop.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f0/MiddleOfTheRoad_No_UI.png/revision/latest?cb=20230216084927&path-prefix=bloons",
+      "name": "Middle of the Road",
+      "sourcePage": "https://bloons.fandom.com/wiki/Middle_of_the_Road",
+      "sourceTitle": "Middle of the Road",
+      "fileName": "Middle of the Road.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/00/SpaPits_No_UI.png/revision/latest?cb=20250402071846&path-prefix=bloons",
+      "name": "Spa Pits",
+      "sourcePage": "https://bloons.fandom.com/wiki/Spa_Pits",
+      "sourceTitle": "Spa Pits",
+      "fileName": "Spa Pits.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/a/af/Tinkerton_No_UI.png/revision/latest?cb=20240529062923&path-prefix=bloons",
+      "name": "Tinkerton",
+      "sourcePage": "https://bloons.fandom.com/wiki/Tinkerton",
+      "sourceTitle": "Tinkerton",
+      "fileName": "Tinkerton.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/b/b4/TreeStump_No_UI.png/revision/latest?cb=20200519013110&path-prefix=bloons",
+      "name": "Tree Stump",
+      "sourcePage": "https://bloons.fandom.com/wiki/Tree_Stump",
+      "sourceTitle": "Tree Stump",
+      "fileName": "Tree Stump.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/89/TownCenter_No_UI.png/revision/latest?cb=20200519013110&path-prefix=bloons",
+      "name": "Town Center",
+      "sourcePage": "https://bloons.fandom.com/wiki/Town_Center",
+      "sourceTitle": "Town Center",
+      "fileName": "Town Center.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/0b/OneTwoTree_No_UI.png/revision/latest?cb=20221208131615&path-prefix=bloons",
+      "name": "One Two Tree",
+      "sourcePage": "https://bloons.fandom.com/wiki/One_Two_Tree",
+      "sourceTitle": "One Two Tree",
+      "fileName": "One Two Tree.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/c/c4/Scrapyard_No_UI.png/revision/latest?cb=20220413173158&path-prefix=bloons",
+      "name": "Scrapyard",
+      "sourcePage": "https://bloons.fandom.com/wiki/Scrapyard",
+      "sourceTitle": "Scrapyard",
+      "fileName": "Scrapyard.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/b/b3/TheCabin_No_UI.png/revision/latest?cb=20211022045656&path-prefix=bloons",
+      "name": "The Cabin",
+      "sourcePage": "https://bloons.fandom.com/wiki/The_Cabin",
+      "sourceTitle": "The Cabin",
+      "fileName": "The Cabin.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/3/38/Resort_No_UI.png/revision/latest?cb=20210930053044&path-prefix=bloons",
+      "name": "Resort",
+      "sourcePage": "https://bloons.fandom.com/wiki/Resort",
+      "sourceTitle": "Resort",
+      "fileName": "Resort.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/5/58/MapSelectSkatesButton.png/revision/latest?cb=20201203035953&path-prefix=bloons",
+      "name": "Skates",
+      "sourcePage": "https://bloons.fandom.com/wiki/Skates",
+      "sourceTitle": "Skates",
+      "fileName": "Skates.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/9e/LotusIsland_No_UI.png/revision/latest?cb=20211008000755&path-prefix=bloons",
+      "name": "Lotus Island",
+      "sourcePage": "https://bloons.fandom.com/wiki/Lotus_Island",
+      "sourceTitle": "Lotus Island",
+      "fileName": "Lotus Island.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/8e/CandyFalls_No_UI.png/revision/latest?cb=20200519012907&path-prefix=bloons",
+      "name": "Candy Falls",
+      "sourcePage": "https://bloons.fandom.com/wiki/Candy_Falls",
+      "sourceTitle": "Candy Falls",
+      "fileName": "Candy Falls.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/6/69/WinterPark_No_UI.png/revision/latest?cb=20200519013125&path-prefix=bloons",
+      "name": "Winter Park",
+      "sourcePage": "https://bloons.fandom.com/wiki/Winter_Park",
+      "sourceTitle": "Winter Park",
+      "fileName": "Winter Park.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e9/Carved_No_UI.png/revision/latest?cb=20200519012908&path-prefix=bloons",
+      "name": "Carved",
+      "sourcePage": "https://bloons.fandom.com/wiki/Carved",
+      "sourceTitle": "Carved",
+      "fileName": "Carved.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/d/d8/ParkPath_No_UI.png/revision/latest?cb=20200519013106&path-prefix=bloons",
+      "name": "Park Path",
+      "sourcePage": "https://bloons.fandom.com/wiki/Park_Path_(BTD6)",
+      "sourceTitle": "Park Path (BTD6)",
+      "fileName": "Park Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/07/AlpineRun_No_UI.png/revision/latest?cb=20200519012905&path-prefix=bloons",
+      "name": "Alpine Run",
+      "sourcePage": "https://bloons.fandom.com/wiki/Alpine_Run",
+      "sourceTitle": "Alpine Run",
+      "fileName": "Alpine Run.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/00/FrozenOver_No_UI.png/revision/latest?cb=20200519012914&path-prefix=bloons",
+      "name": "Frozen Over",
+      "sourcePage": "https://bloons.fandom.com/wiki/Frozen_Over",
+      "sourceTitle": "Frozen Over",
+      "fileName": "Frozen Over.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e6/Cubism_No_UI.png/revision/latest?cb=20200519012910&path-prefix=bloons",
+      "name": "Cubism",
+      "sourcePage": "https://bloons.fandom.com/wiki/Cubism",
+      "sourceTitle": "Cubism",
+      "fileName": "Cubism.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/ff/FourCircles_No_UI.png/revision/latest?cb=20200519012913&path-prefix=bloons",
+      "name": "Four Circles",
+      "sourcePage": "https://bloons.fandom.com/wiki/Four_Circles",
+      "sourceTitle": "Four Circles",
+      "fileName": "Four Circles.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/c/cd/Hedge_No_UI.png/revision/latest?cb=20200519012916&path-prefix=bloons",
+      "name": "Hedge",
+      "sourcePage": "https://bloons.fandom.com/wiki/Hedge",
+      "sourceTitle": "Hedge",
+      "fileName": "Hedge.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e1/EndoftheRoad_No_UI.png/revision/latest?cb=20200519012912&path-prefix=bloons",
+      "name": "End of the Road",
+      "sourcePage": "https://bloons.fandom.com/wiki/End_of_the_Road",
+      "sourceTitle": "End of the Road",
+      "fileName": "End of the Road.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/5/5d/Logs_No_UI.png/revision/latest?cb=20200519013103&path-prefix=bloons",
+      "name": "Logs",
+      "sourcePage": "https://bloons.fandom.com/wiki/Logs",
+      "sourceTitle": "Logs",
+      "fileName": "Logs.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/07/LostCrevasse_No_UI.png/revision/latest?cb=20250827072050&path-prefix=bloons",
+      "name": "Lost Crevasse",
+      "sourcePage": "https://bloons.fandom.com/wiki/Lost_Crevasse",
+      "sourceTitle": "Lost Crevasse",
+      "fileName": "Lost Crevasse.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/01/LuminousCove_No_UI.png/revision/latest?cb=20240801065346&path-prefix=bloons",
+      "name": "Luminous Cove",
+      "sourcePage": "https://bloons.fandom.com/wiki/Luminous_Cove",
+      "sourceTitle": "Luminous Cove",
+      "fileName": "Luminous Cove.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/1/1c/Sulfur_Springs_No_UI.png/revision/latest?cb=20240207064930&path-prefix=bloons",
+      "name": "Sulfur Springs",
+      "sourcePage": "https://bloons.fandom.com/wiki/Sulfur_Springs",
+      "sourceTitle": "Sulfur Springs",
+      "fileName": "Sulfur Springs.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/4/46/WaterPark_No_UI.png/revision/latest?cb=20230726125928&path-prefix=bloons",
+      "name": "Water Park",
+      "sourcePage": "https://bloons.fandom.com/wiki/Water_Park",
+      "sourceTitle": "Water Park",
+      "fileName": "Water Park.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/2/2c/Polyphemus_No_UI.png/revision/latest?cb=20230404070617&path-prefix=bloons",
+      "name": "Polyphemus",
+      "sourcePage": "https://bloons.fandom.com/wiki/Polyphemus",
+      "sourceTitle": "Polyphemus",
+      "fileName": "Polyphemus.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/d/d0/CoveredGarden_No_UI.png/revision/latest?cb=20221012204437&path-prefix=bloons",
+      "name": "Covered Garden",
+      "sourcePage": "https://bloons.fandom.com/wiki/Covered_Garden",
+      "sourceTitle": "Covered Garden",
+      "fileName": "Covered Garden.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/5/53/Quarry_No_UI.png/revision/latest?cb=20221008184912&path-prefix=bloons",
+      "name": "Quarry",
+      "sourcePage": "https://bloons.fandom.com/wiki/Quarry",
+      "sourceTitle": "Quarry",
+      "fileName": "Quarry.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/4/4e/QuietStreet_No_UI.png/revision/latest?cb=20211209004434&path-prefix=bloons",
+      "name": "Quiet Street",
+      "sourcePage": "https://bloons.fandom.com/wiki/Quiet_Street",
+      "sourceTitle": "Quiet Street",
+      "fileName": "Quiet Street.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/97/BloonariusPrime_No_UI.png/revision/latest?cb=20210816054741&path-prefix=bloons",
+      "name": "Bloonarius Prime",
+      "sourcePage": "https://bloons.fandom.com/wiki/Bloonarius_Prime",
+      "sourceTitle": "Bloonarius Prime",
+      "fileName": "Bloonarius Prime.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/5/5a/Balance_No_UI.png/revision/latest?cb=20211112153122&path-prefix=bloons",
+      "name": "Balance",
+      "sourcePage": "https://bloons.fandom.com/wiki/Balance",
+      "sourceTitle": "Balance",
+      "fileName": "Balance.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e5/MapSelectEncryptedButton.png/revision/latest?cb=20201016000424&path-prefix=bloons",
+      "name": "Encrypted",
+      "sourcePage": "https://bloons.fandom.com/wiki/Encrypted",
+      "sourceTitle": "Encrypted",
+      "fileName": "Encrypted.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/a/a4/Bazaar_No_UI.PNG/revision/latest?cb=20201113035009&path-prefix=bloons",
+      "name": "Bazaar",
+      "sourcePage": "https://bloons.fandom.com/wiki/Bazaar",
+      "sourceTitle": "Bazaar",
+      "fileName": "Bazaar.PNG"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/0a/AdorasTemple_No_UI.png/revision/latest?cb=20200519012904&path-prefix=bloons",
+      "name": "Adora's Temple",
+      "sourcePage": "https://bloons.fandom.com/wiki/Adora's_Temple",
+      "sourceTitle": "Adora's Temple",
+      "fileName": "Adora's Temple.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/1/1c/SpringSpring_No_UI.png/revision/latest?cb=20200519013109&path-prefix=bloons",
+      "name": "Spring Spring",
+      "sourcePage": "https://bloons.fandom.com/wiki/Spring_Spring",
+      "sourceTitle": "Spring Spring",
+      "fileName": "Spring Spring.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e6/KartsNDarts_No_UI.png/revision/latest?cb=20200519013102&path-prefix=bloons",
+      "name": "KartsNDarts",
+      "sourcePage": "https://bloons.fandom.com/wiki/KartsNDarts",
+      "sourceTitle": "KartsNDarts",
+      "fileName": "KartsNDarts.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f8/MoonLanding_No_UI.png/revision/latest?cb=20200519013104&path-prefix=bloons",
+      "name": "Moon Landing",
+      "sourcePage": "https://bloons.fandom.com/wiki/Moon_Landing",
+      "sourceTitle": "Moon Landing",
+      "fileName": "Moon Landing.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e8/Haunted_No_UI.png/revision/latest?cb=20200519012915&path-prefix=bloons",
+      "name": "Haunted",
+      "sourcePage": "https://bloons.fandom.com/wiki/Haunted",
+      "sourceTitle": "Haunted",
+      "fileName": "Haunted.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/1/18/Downstream_No_UI.png/revision/latest?cb=20200519012911&path-prefix=bloons",
+      "name": "Downstream",
+      "sourcePage": "https://bloons.fandom.com/wiki/Downstream_(BTD6)",
+      "sourceTitle": "Downstream (BTD6)",
+      "fileName": "Downstream.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/4/42/FiringRange_No_UI.png/revision/latest?cb=20240701035311&path-prefix=bloons",
+      "name": "Firing Range",
+      "sourcePage": "https://bloons.fandom.com/wiki/Firing_Range",
+      "sourceTitle": "Firing Range",
+      "fileName": "Firing Range.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/3/3e/Cracked_No_UI.png/revision/latest?cb=20200519012909&path-prefix=bloons",
+      "name": "Cracked",
+      "sourcePage": "https://bloons.fandom.com/wiki/Cracked",
+      "sourceTitle": "Cracked",
+      "fileName": "Cracked.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e7/Streambed_No_UI.png/revision/latest?cb=20200519013109&path-prefix=bloons",
+      "name": "Streambed",
+      "sourcePage": "https://bloons.fandom.com/wiki/Streambed",
+      "sourceTitle": "Streambed",
+      "fileName": "Streambed.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/d/d3/Chutes_No_UI.png/revision/latest?cb=20200519012908&path-prefix=bloons",
+      "name": "Chutes",
+      "sourcePage": "https://bloons.fandom.com/wiki/Chutes",
+      "sourceTitle": "Chutes",
+      "fileName": "Chutes.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/2/23/Rake_No_UI.png/revision/latest?cb=20200519013107&path-prefix=bloons",
+      "name": "Rake",
+      "sourcePage": "https://bloons.fandom.com/wiki/Rake",
+      "sourceTitle": "Rake",
+      "fileName": "Rake.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/4/45/SpiceIslands_No_UI.png/revision/latest?cb=20200519013108&path-prefix=bloons",
+      "name": "Spice Islands",
+      "sourcePage": "https://bloons.fandom.com/wiki/Spice_Islands",
+      "sourceTitle": "Spice Islands",
+      "fileName": "Spice Islands.png"
+    }
+  ],
+  "label": "BTD6 Maps",
+  "scrapedAt": "2026-04-20T21:23:11.363Z",
+  "sources": [
+    {
+      "title": "Bloons Wiki - Heroes (BTD6)",
+      "url": "https://bloons.fandom.com/wiki/Heroes_(BTD6)"
+    },
+    {
+      "title": "Bloons Wiki - Towers",
+      "url": "https://bloons.fandom.com/wiki/Towers"
+    },
+    {
+      "title": "Bloons Wiki - Beginner Difficulty",
+      "url": "https://bloons.fandom.com/wiki/Beginner_Difficulty"
+    },
+    {
+      "title": "Bloons Wiki - Intermediate Difficulty",
+      "url": "https://bloons.fandom.com/wiki/Intermediate_Difficulty"
+    },
+    {
+      "title": "Bloons Wiki - Advanced Difficulty",
+      "url": "https://bloons.fandom.com/wiki/Advanced_Difficulty"
+    },
+    {
+      "title": "Bloons Wiki - Expert Difficulty",
+      "url": "https://bloons.fandom.com/wiki/Expert_Difficulty"
+    }
+  ]
+}

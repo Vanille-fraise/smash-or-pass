@@ -1,0 +1,940 @@
+{
+  "itemCount": 129,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/c8/Classic_Outfit_Icon.png/revision/latest?cb=20201223151430",
+      "name": "Classic Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Classic_Outfit",
+      "sourceTitle": "Classic Outfit",
+      "fileName": "Classic Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d5/Golden_Outfit_Icon.png/revision/latest?cb=20190331070634",
+      "name": "Golden Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Golden_Outfit",
+      "sourceTitle": "Golden Outfit",
+      "fileName": "Golden Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/93/Legendary_Warrior%27s_Outfit_Icon.png/revision/latest?cb=20190331070648",
+      "name": "Legendary Warrior's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Legendary_Warrior's_Outfit",
+      "sourceTitle": "Legendary Warrior's Outfit",
+      "fileName": "Legendary Warrior's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/22/Ninja_Outfit_Icon.png/revision/latest?cb=20190331070701",
+      "name": "Ninja Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ninja_Outfit",
+      "sourceTitle": "Ninja Outfit",
+      "fileName": "Ninja Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b9/Ghost_Outfit_Icon.png/revision/latest?cb=20190331073056",
+      "name": "Ghost Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ghost_Outfit",
+      "sourceTitle": "Ghost Outfit",
+      "fileName": "Ghost Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/4a/Donatello_Outfit_Icon.png/revision/latest?cb=20190331073107",
+      "name": "Donatello Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Donatello_Outfit",
+      "sourceTitle": "Donatello Outfit",
+      "fileName": "Donatello Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/c1/Festive_Outfit_Icon.png/revision/latest?cb=20190331071202",
+      "name": "Festive Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Festive_Outfit",
+      "sourceTitle": "Festive Outfit",
+      "fileName": "Festive Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/cc/Fisherman%27s_Outfit_Icon.png/revision/latest?cb=20190331073114",
+      "name": "Fisherman's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Fisherman's_Outfit",
+      "sourceTitle": "Fisherman's Outfit",
+      "fileName": "Fisherman's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/42/Skeleton_Outfit_Icon.png/revision/latest?cb=20190331073123",
+      "name": "Skeleton Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Skeleton_Outfit",
+      "sourceTitle": "Skeleton Outfit",
+      "fileName": "Skeleton Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/fa/Carduus_Outfit_Icon.png/revision/latest?cb=20190331073132",
+      "name": "Carduus Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Carduus_Outfit",
+      "sourceTitle": "Carduus Outfit",
+      "fileName": "Carduus Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/91/Aphrodite_Outfit_Icon.png/revision/latest?cb=20190331073142",
+      "name": "Aphrodite Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Aphrodite_Outfit",
+      "sourceTitle": "Aphrodite Outfit",
+      "fileName": "Aphrodite Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/39/Shaman_Outfit_Icon.png/revision/latest?cb=20190331073154",
+      "name": "Shaman Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Shaman_Outfit",
+      "sourceTitle": "Shaman Outfit",
+      "fileName": "Shaman Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a2/Cloud_Outfit_Icon.png/revision/latest?cb=20190331073201",
+      "name": "Cloud Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Cloud_Outfit",
+      "sourceTitle": "Cloud Outfit",
+      "fileName": "Cloud Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b7/Drifter_Outfit_Icon.png/revision/latest?cb=20190331073213",
+      "name": "Drifter Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Drifter_Outfit",
+      "sourceTitle": "Drifter Outfit",
+      "fileName": "Drifter Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/50/A_Thousand_and_One_Nights_Outfit_Icon.png/revision/latest?cb=20190331075728",
+      "name": "A Thousand and One Nights Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/A_Thousand_and_One_Nights_Outfit",
+      "sourceTitle": "A Thousand and One Nights Outfit",
+      "fileName": "A Thousand and One Nights Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/bd/Dictator_Outfit_Icon.png/revision/latest?cb=20190331075737",
+      "name": "Dictator Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Dictator_Outfit",
+      "sourceTitle": "Dictator Outfit",
+      "fileName": "Dictator Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/56/Warrior_Outfit_Icon.png/revision/latest?cb=20190331075744",
+      "name": "Warrior Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Warrior_Outfit",
+      "sourceTitle": "Warrior Outfit",
+      "fileName": "Warrior Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/18/Mage_Outfit_Icon.png/revision/latest?cb=20190331075752",
+      "name": "Mage Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Mage_Outfit",
+      "sourceTitle": "Mage Outfit",
+      "fileName": "Mage Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/bf/Neon_Outfit_Icon.png/revision/latest?cb=20190331075801",
+      "name": "Neon Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Neon_Outfit",
+      "sourceTitle": "Neon Outfit",
+      "fileName": "Neon Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/fa/Bobby_Outfit_Icon.png/revision/latest?cb=20190331075831",
+      "name": "Bobby Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Bobby_Outfit",
+      "sourceTitle": "Bobby Outfit",
+      "fileName": "Bobby Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/8a/Demon_Outfit_Icon.png/revision/latest?cb=20190331075907",
+      "name": "Demon Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Demon_Outfit",
+      "sourceTitle": "Demon Outfit",
+      "fileName": "Demon Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/9e/Robin_Hood_Outfit_Icon.png/revision/latest?cb=20190331075915",
+      "name": "Robin Hood Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Robin_Hood_Outfit",
+      "sourceTitle": "Robin Hood Outfit",
+      "fileName": "Robin Hood Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/07/Desert_Dweller_Outfit_Icon.png/revision/latest?cb=20190331075924",
+      "name": "Desert Dweller Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Desert_Dweller_Outfit",
+      "sourceTitle": "Desert Dweller Outfit",
+      "fileName": "Desert Dweller Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/19/Galaxy_Outfit_Icon.png/revision/latest?cb=20190722080850",
+      "name": "Galaxy Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Galaxy_Outfit",
+      "sourceTitle": "Galaxy Outfit",
+      "fileName": "Galaxy Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/dc/Baguette_Outfit_Icon.png/revision/latest?cb=20190722081146",
+      "name": "Baguette Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Baguette_Outfit",
+      "sourceTitle": "Baguette Outfit",
+      "fileName": "Baguette Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b4/Flying_Alcoholic_Outfit_Icon.png/revision/latest?cb=20191227154151",
+      "name": "Flying Alcoholic Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flying_Alcoholic_Outfit",
+      "sourceTitle": "Flying Alcoholic Outfit",
+      "fileName": "Flying Alcoholic Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/30/Gardener%27s_Outfit_Icon.png/revision/latest?cb=20200214200424",
+      "name": "Gardener's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Gardener's_Outfit",
+      "sourceTitle": "Gardener's Outfit",
+      "fileName": "Gardener's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d5/Mushroom_Boi%27s_Outfit_Icon.png/revision/latest?cb=20200214200543",
+      "name": "Mushroom Boi's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Mushroom_Boi's_Outfit",
+      "sourceTitle": "Mushroom Boi's Outfit",
+      "fileName": "Mushroom Boi's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/22/Mushroom_King_Outfit_Icon.png/revision/latest?cb=20200214200625",
+      "name": "Mushroom King Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Mushroom_King_Outfit",
+      "sourceTitle": "Mushroom King Outfit",
+      "fileName": "Mushroom King Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/c6/Banished%27s_Outfit_Icon.png/revision/latest?cb=20200214200725",
+      "name": "Banished's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Banished's_Outfit",
+      "sourceTitle": "Banished's Outfit",
+      "fileName": "Banished's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/32/Blowgunner%27s_Outfit_Icon.png/revision/latest?cb=20200214200902",
+      "name": "Blowgunner's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Blowgunner's_Outfit",
+      "sourceTitle": "Blowgunner's Outfit",
+      "fileName": "Blowgunner's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/26/Tick_Trainer%27s_Outfit_Icon.png/revision/latest?cb=20200214200939",
+      "name": "Tick Trainer's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Tick_Trainer's_Outfit",
+      "sourceTitle": "Tick Trainer's Outfit",
+      "fileName": "Tick Trainer's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/06/The_Royal_Gardener%27s_Outfit_Icon.png/revision/latest?cb=20200214195304",
+      "name": "The Royal Gardener's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/The_Royal_Gardener's_Outfit",
+      "sourceTitle": "The Royal Gardener's Outfit",
+      "fileName": "The Royal Gardener's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/58/Retro_Outfit_Icon.png/revision/latest?cb=20200813063000",
+      "name": "Retro Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Retro_Outfit",
+      "sourceTitle": "Retro Outfit",
+      "fileName": "Retro Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/47/HEV_Outfit_Icon.png/revision/latest?cb=20200509194740",
+      "name": "HEV Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/HEV_Outfit",
+      "sourceTitle": "HEV Outfit",
+      "fileName": "HEV Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/92/Kamikaze_Outfit_Icon.png/revision/latest?cb=20201221150624",
+      "name": "Kamikaze Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Kamikaze_Outfit",
+      "sourceTitle": "Kamikaze Outfit",
+      "fileName": "Kamikaze Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/50/Arbalester%27s_Outfit_Icon.png/revision/latest?cb=20201221150956",
+      "name": "Arbalester's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Arbalester's_Outfit",
+      "sourceTitle": "Arbalester's Outfit",
+      "fileName": "Arbalester's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/56/Blade_Master%27s_Outfit_Icon.png/revision/latest?cb=20201221151152",
+      "name": "Blade Master's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Blade_Master's_Outfit",
+      "sourceTitle": "Blade Master's Outfit",
+      "fileName": "Blade Master's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/09/Reverse_Burglar%27s_Outfit_Icon.png/revision/latest?cb=20201221151616",
+      "name": "Reverse Burglar's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Reverse_Burglar's_Outfit",
+      "sourceTitle": "Reverse Burglar's Outfit",
+      "fileName": "Reverse Burglar's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/00/Winter_Outfit_Icon.png/revision/latest?cb=20201221151725",
+      "name": "Winter Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Winter_Outfit",
+      "sourceTitle": "Winter Outfit",
+      "fileName": "Winter Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/07/Lizard_Outfit_Icon.png/revision/latest?cb=20210127161312",
+      "name": "Lizard Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Lizard_Outfit",
+      "sourceTitle": "Lizard Outfit",
+      "fileName": "Lizard Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/5b/Apostate_Outfit_Icon.png/revision/latest?cb=20210127161224",
+      "name": "Apostate Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Apostate_Outfit",
+      "sourceTitle": "Apostate Outfit",
+      "fileName": "Apostate Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/71/Almost-Yourself_Outfit_Icon.png/revision/latest?cb=20210127161101",
+      "name": "Almost-Yourself Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Almost-Yourself_Outfit",
+      "sourceTitle": "Almost-Yourself Outfit",
+      "fileName": "Almost-Yourself Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/6b/Cultist_Outfit_Icon.png/revision/latest?cb=20210126164313",
+      "name": "Cultist Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Cultist_Outfit",
+      "sourceTitle": "Cultist Outfit",
+      "fileName": "Cultist Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/0a/Rocky_Outfit_Icon.png/revision/latest?cb=20210127160411",
+      "name": "Rocky Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Rocky_Outfit",
+      "sourceTitle": "Rocky Outfit",
+      "fileName": "Rocky Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/75/Vessel%27s_Outfit_Icon.png/revision/latest?cb=20211123142210",
+      "name": "Vessel's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Vessel's_Outfit",
+      "sourceTitle": "Vessel's Outfit",
+      "fileName": "Vessel's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/96/Penitent%27s_Outfit_Icon.png/revision/latest?cb=20211123142212",
+      "name": "Penitent's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Penitent's_Outfit",
+      "sourceTitle": "Penitent's Outfit",
+      "fileName": "Penitent's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/eb/Luchador%27s_Outfit_Icon.png/revision/latest?cb=20211123142216",
+      "name": "Luchador's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Luchador's_Outfit",
+      "sourceTitle": "Luchador's Outfit",
+      "fileName": "Luchador's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/cb/Little_Bone%27s_Outfit_Icon.png/revision/latest?cb=20211123142213",
+      "name": "Little Bone's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Little_Bone's_Outfit",
+      "sourceTitle": "Little Bone's Outfit",
+      "fileName": "Little Bone's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/f3/The_Magician%27s_Outfit_Icon.png/revision/latest?cb=20211123142215",
+      "name": "The Magician's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/The_Magician's_Outfit",
+      "sourceTitle": "The Magician's Outfit",
+      "fileName": "The Magician's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/69/Explorer%27s_Outfit_Icon.png/revision/latest?cb=20211123142218",
+      "name": "Explorer's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Explorer's_Outfit",
+      "sourceTitle": "Explorer's Outfit",
+      "fileName": "Explorer's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e1/Knight%27s_Outfit_Icon.png/revision/latest?cb=20220719164911",
+      "name": "Knight's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Knight's_Outfit",
+      "sourceTitle": "Knight's Outfit",
+      "fileName": "Knight's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/39/Commando_Outfit_Icon.png/revision/latest?cb=20221107165809",
+      "name": "Commando Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Commando_Outfit",
+      "sourceTitle": "Commando Outfit",
+      "fileName": "Commando Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/63/Familiar_Outfit_Icon.png/revision/latest?cb=20221107165816",
+      "name": "Familiar Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Familiar_Outfit",
+      "sourceTitle": "Familiar Outfit",
+      "fileName": "Familiar Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/6a/Ironclad_Outfit_Icon.png/revision/latest?cb=20221107165817",
+      "name": "Ironclad Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ironclad_Outfit",
+      "sourceTitle": "Ironclad Outfit",
+      "fileName": "Ironclad Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/29/Modernized_Bomber_Outfit_Icon.png/revision/latest?cb=20221107173003",
+      "name": "Modernized Bomber Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Modernized_Bomber_Outfit",
+      "sourceTitle": "Modernized Bomber Outfit",
+      "fileName": "Modernized Bomber Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/ec/Zero_Outfit_Icon.png/revision/latest?cb=20221107165828",
+      "name": "Zero Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Zero_Outfit",
+      "sourceTitle": "Zero Outfit",
+      "fileName": "Zero Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/54/Shovel_Knight_Outfit_Icon.png/revision/latest?cb=20221107165824",
+      "name": "Shovel Knight Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Shovel_Knight_Outfit",
+      "sourceTitle": "Shovel Knight Outfit",
+      "fileName": "Shovel Knight Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/f9/Armored_Shrimp_Carcass_Outfit_Icon.png/revision/latest?cb=20220106165956",
+      "name": "Armored Shrimp Carcass Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Armored_Shrimp_Carcass_Outfit",
+      "sourceTitle": "Armored Shrimp Carcass Outfit",
+      "fileName": "Armored Shrimp Carcass Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/7d/Mutineer_Outfit_Icon.png/revision/latest?cb=20220106170007",
+      "name": "Mutineer Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Mutineer_Outfit",
+      "sourceTitle": "Mutineer Outfit",
+      "fileName": "Mutineer Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/7b/Delayed_Hedgehog_Outfit_Icon.png/revision/latest?cb=20220106183842",
+      "name": "Delayed Hedgehog Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Delayed_Hedgehog_Outfit",
+      "sourceTitle": "Delayed Hedgehog Outfit",
+      "fileName": "Delayed Hedgehog Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/5b/Gentleman%27s_Outfit_Icon.png/revision/latest?cb=20220210084426",
+      "name": "Gentleman's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Gentleman's_Outfit",
+      "sourceTitle": "Gentleman's Outfit",
+      "fileName": "Gentleman's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/4c/Robber_Outfit_Icon.png/revision/latest?cb=20220210084401",
+      "name": "Robber Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Robber_Outfit",
+      "sourceTitle": "Robber Outfit",
+      "fileName": "Robber Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/0e/Boss_Knight_Outfit_Icon.png/revision/latest?cb=20221012161428",
+      "name": "Boss Knight Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Boss_Knight_Outfit",
+      "sourceTitle": "Boss Knight Outfit",
+      "fileName": "Boss Knight Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/83/Barbarian_Boss_Knight_Outfit_Icon.png/revision/latest?cb=20221012161426",
+      "name": "Barbarian Boss Knight Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Barbarian_Boss_Knight_Outfit",
+      "sourceTitle": "Barbarian Boss Knight Outfit",
+      "fileName": "Barbarian Boss Knight Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/8f/Triumphant_Boss_Knight_Outfit_Icon.png/revision/latest?cb=20221012161434",
+      "name": "Triumphant Boss Knight Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Triumphant_Boss_Knight_Outfit",
+      "sourceTitle": "Triumphant Boss Knight Outfit",
+      "fileName": "Triumphant Boss Knight Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/3c/Luminous_Boss_Knight_Outfit_Icon.png/revision/latest?cb=20221012161429",
+      "name": "Luminous Boss Knight Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Luminous_Boss_Knight_Outfit",
+      "sourceTitle": "Luminous Boss Knight Outfit",
+      "fileName": "Luminous Boss Knight Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/2f/Triumph_Outfit_Icon.png/revision/latest?cb=20221012161433",
+      "name": "Triumph Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Triumph_Outfit",
+      "sourceTitle": "Triumph Outfit",
+      "fileName": "Triumph Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/3b/Bisonnica_Triumph_Outfit_Icon.png/revision/latest?cb=20221012161427",
+      "name": "Bisonnica Triumph Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Bisonnica_Triumph_Outfit",
+      "sourceTitle": "Bisonnica Triumph Outfit",
+      "fileName": "Bisonnica Triumph Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/53/Mentoral_Triumph_Outfit_Icon.png/revision/latest?cb=20221012161431",
+      "name": "Mentoral Triumph Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Mentoral_Triumph_Outfit",
+      "sourceTitle": "Mentoral Triumph Outfit",
+      "fileName": "Mentoral Triumph Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e8/Radiant_Triumph_Outfit_Icon.png/revision/latest?cb=20221012161432",
+      "name": "Radiant Triumph Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Radiant_Triumph_Outfit",
+      "sourceTitle": "Radiant Triumph Outfit",
+      "fileName": "Radiant Triumph Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/54/Classic_Concierge_Outfit_Icon.png/revision/latest?cb=20190331085145",
+      "name": "Classic Concierge Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Classic_Concierge_Outfit",
+      "sourceTitle": "Classic Concierge Outfit",
+      "fileName": "Classic Concierge Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/16/Piccolo_Concierge_Outfit_Icon.png/revision/latest?cb=20190331085155",
+      "name": "Piccolo Concierge Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Piccolo_Concierge_Outfit",
+      "sourceTitle": "Piccolo Concierge Outfit",
+      "fileName": "Piccolo Concierge Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/92/Misunderstood_Concierge_Outfit_Icon.png/revision/latest?cb=20190331085204",
+      "name": "Misunderstood Concierge Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Misunderstood_Concierge_Outfit",
+      "sourceTitle": "Misunderstood Concierge Outfit",
+      "fileName": "Misunderstood Concierge Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/be/Ascended_Concierge_Outfit_Icon.png/revision/latest?cb=20190331085215",
+      "name": "Ascended Concierge Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ascended_Concierge_Outfit",
+      "sourceTitle": "Ascended Concierge Outfit",
+      "fileName": "Ascended Concierge Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/14/Ultimate_Concierge_Outfit_Icon.png/revision/latest?cb=20190331085220",
+      "name": "Ultimate Concierge Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ultimate_Concierge_Outfit",
+      "sourceTitle": "Ultimate Concierge Outfit",
+      "fileName": "Ultimate Concierge Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/6b/Flawless_Concierge_Outfit_Icon.png/revision/latest?cb=20210818224402",
+      "name": "Flawless Concierge Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless_Concierge_Outfit",
+      "sourceTitle": "Flawless Concierge Outfit",
+      "fileName": "Flawless Concierge Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/00/Classic_Conjunctivius_Outfit_Icon.png/revision/latest?cb=20190331085228",
+      "name": "Classic Conjunctivius Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Classic_Conjunctivius_Outfit",
+      "sourceTitle": "Classic Conjunctivius Outfit",
+      "fileName": "Classic Conjunctivius Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/57/Starved_Conjunctivius_Outfit_Icon.png/revision/latest?cb=20190331085236",
+      "name": "Starved Conjunctivius Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Starved_Conjunctivius_Outfit",
+      "sourceTitle": "Starved Conjunctivius Outfit",
+      "fileName": "Starved Conjunctivius Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/0b/Enraged_Conjunctivius_Outfit_Icon.png/revision/latest?cb=20190331085244",
+      "name": "Enraged Conjunctivius Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Enraged_Conjunctivius_Outfit",
+      "sourceTitle": "Enraged Conjunctivius Outfit",
+      "fileName": "Enraged Conjunctivius Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/5b/Revolted_Conjunctivius_Outfit_Icon.png/revision/latest?cb=20190331085254",
+      "name": "Revolted Conjunctivius Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Revolted_Conjunctivius_Outfit",
+      "sourceTitle": "Revolted Conjunctivius Outfit",
+      "fileName": "Revolted Conjunctivius Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a0/Legendary_Conjunctivius_Outfit_Icon.png/revision/latest?cb=20190331085301",
+      "name": "Legendary Conjunctivius Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Legendary_Conjunctivius_Outfit",
+      "sourceTitle": "Legendary Conjunctivius Outfit",
+      "fileName": "Legendary Conjunctivius Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/9a/Flawless_Conjunctivius_Outfit_Icon.png/revision/latest?cb=20210818224404",
+      "name": "Flawless Conjunctivius Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless_Conjunctivius_Outfit",
+      "sourceTitle": "Flawless Conjunctivius Outfit",
+      "fileName": "Flawless Conjunctivius Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/16/Giant_Tick_Outfit_Icon.png/revision/latest?cb=20200214182322",
+      "name": "Giant Tick Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Giant_Tick_Outfit",
+      "sourceTitle": "Giant Tick Outfit",
+      "fileName": "Giant Tick Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/04/Annoyed_Tick_Outfit_Icon.png/revision/latest?cb=20200214182533",
+      "name": "Annoyed Tick Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Annoyed_Tick_Outfit",
+      "sourceTitle": "Annoyed Tick Outfit",
+      "fileName": "Annoyed Tick Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/80/Irritated_Tick_Outfit_Icon.png/revision/latest?cb=20200214182631",
+      "name": "Irritated Tick Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Irritated_Tick_Outfit",
+      "sourceTitle": "Irritated Tick Outfit",
+      "fileName": "Irritated Tick Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/8a/Mad_Tick_Outfit_Icon.png/revision/latest?cb=20200214182744",
+      "name": "Mad Tick Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Mad_Tick_Outfit",
+      "sourceTitle": "Mad Tick Outfit",
+      "fileName": "Mad Tick Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/0e/Furious_Tick_Outfit_Icon.png/revision/latest?cb=20200214182849",
+      "name": "Furious Tick Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Furious_Tick_Outfit",
+      "sourceTitle": "Furious Tick Outfit",
+      "fileName": "Furious Tick Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a0/Sacrificial_Tick_Outfit_Icon.png/revision/latest?cb=20200509194600",
+      "name": "Sacrificial Tick Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Sacrificial_Tick_Outfit",
+      "sourceTitle": "Sacrificial Tick Outfit",
+      "fileName": "Sacrificial Tick Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b3/Flawless_Tick_Outfit_Icon.png/revision/latest?cb=20210818224413",
+      "name": "Flawless Tick Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless_Tick_Outfit",
+      "sourceTitle": "Flawless Tick Outfit",
+      "fileName": "Flawless Tick Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d9/Classic_Temporal_Outfit_Icon.png/revision/latest?cb=20190331085355",
+      "name": "Classic Temporal Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Classic_Temporal_Outfit",
+      "sourceTitle": "Classic Temporal Outfit",
+      "fileName": "Classic Temporal Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/82/Desert_Temporal_Outfit_Icon.png/revision/latest?cb=20190331085405",
+      "name": "Desert Temporal Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Desert_Temporal_Outfit",
+      "sourceTitle": "Desert Temporal Outfit",
+      "fileName": "Desert Temporal Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/78/Volcanic_Temporal_Outfit_Icon.png/revision/latest?cb=20190331085412",
+      "name": "Volcanic Temporal Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Volcanic_Temporal_Outfit",
+      "sourceTitle": "Volcanic Temporal Outfit",
+      "fileName": "Volcanic Temporal Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/6d/Hunter%27s_Temporal_Outfit_Icon.png/revision/latest?cb=20190331085429",
+      "name": "Hunter's Temporal Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Hunter's_Temporal_Outfit",
+      "sourceTitle": "Hunter's Temporal Outfit",
+      "fileName": "Hunter's Temporal Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/8a/Collector%27s_Temporal_Outfit_Icon.png/revision/latest?cb=20190331085435",
+      "name": "Collector's Temporal Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Collector's_Temporal_Outfit",
+      "sourceTitle": "Collector's Temporal Outfit",
+      "fileName": "Collector's Temporal Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/6a/Flawless_Temporal_Outfit_Icon.png/revision/latest?cb=20210818224359",
+      "name": "Flawless Temporal Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless_Temporal_Outfit",
+      "sourceTitle": "Flawless Temporal Outfit",
+      "fileName": "Flawless Temporal Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/3b/Classic_Giant_Outfit_Icon.png/revision/latest?cb=20190331091015",
+      "name": "Classic Giant Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Classic_Giant_Outfit",
+      "sourceTitle": "Classic Giant Outfit",
+      "fileName": "Classic Giant Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/00/Disappointed_Giant%27s_Outfit_Icon.png/revision/latest?cb=20190331091024",
+      "name": "Disappointed Giant's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Disappointed_Giant's_Outfit",
+      "sourceTitle": "Disappointed Giant's Outfit",
+      "fileName": "Disappointed Giant's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/1e/Cursed_Giant%27s_Outfit_Icon.png/revision/latest?cb=20190331091034",
+      "name": "Cursed Giant's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Cursed_Giant's_Outfit",
+      "sourceTitle": "Cursed Giant's Outfit",
+      "fileName": "Cursed Giant's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/98/Misunderstood_Giant%27s_Outfit_Icon.png/revision/latest?cb=20190331091049",
+      "name": "Misunderstood Giant's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Misunderstood_Giant's_Outfit",
+      "sourceTitle": "Misunderstood Giant's Outfit",
+      "fileName": "Misunderstood Giant's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/06/Frustrated_Giant%27s_Outfit_Icon.png/revision/latest?cb=20190331091054",
+      "name": "Frustrated Giant's Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Frustrated_Giant's_Outfit",
+      "sourceTitle": "Frustrated Giant's Outfit",
+      "fileName": "Frustrated Giant's Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/fa/Flawless_Giant_Outfit_Icon.png/revision/latest?cb=20210818224406",
+      "name": "Flawless Giant Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless_Giant_Outfit",
+      "sourceTitle": "Flawless Giant Outfit",
+      "fileName": "Flawless Giant Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/4b/Classic_Scarecrow_Outfit_Icon.png/revision/latest?cb=20210126164337",
+      "name": "Classic Scarecrow Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Classic_Scarecrow_Outfit",
+      "sourceTitle": "Classic Scarecrow Outfit",
+      "fileName": "Classic Scarecrow Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/75/Green_Thumb_Scarecrow_Outfit_Icon.png/revision/latest?cb=20210126164355",
+      "name": "Green Thumb Scarecrow Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Green_Thumb_Scarecrow_Outfit",
+      "sourceTitle": "Green Thumb Scarecrow Outfit",
+      "fileName": "Green Thumb Scarecrow Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/61/Wicked_Scarecrow_of_the_West_Outfit_Icon.png/revision/latest?cb=20210126164419",
+      "name": "Wicked Scarecrow of the West Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Wicked_Scarecrow_of_the_West_Outfit",
+      "sourceTitle": "Wicked Scarecrow of the West Outfit",
+      "fileName": "Wicked Scarecrow of the West Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/3a/Cutecrow_Outfit_Icon.png/revision/latest?cb=20210126164437",
+      "name": "Cutecrow Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Cutecrow_Outfit",
+      "sourceTitle": "Cutecrow Outfit",
+      "fileName": "Cutecrow Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/79/Gothic_Scarecrow_Outfit_Icon.png/revision/latest?cb=20210126164457",
+      "name": "Gothic Scarecrow Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Gothic_Scarecrow_Outfit",
+      "sourceTitle": "Gothic Scarecrow Outfit",
+      "fileName": "Gothic Scarecrow Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/76/Flawless_Scarecrow_Outfit_Icon.png/revision/latest?cb=20210818224409",
+      "name": "Flawless Scarecrow Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless_Scarecrow_Outfit",
+      "sourceTitle": "Flawless Scarecrow Outfit",
+      "fileName": "Flawless Scarecrow Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/10/The_Hand_of_the_King_Outfit_Icon.png/revision/latest?cb=20190331091127",
+      "name": "The Hand of the King Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/The_Hand_of_the_King_Outfit",
+      "sourceTitle": "The Hand of the King Outfit",
+      "fileName": "The Hand of the King Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/6f/Loyal_Hand_of_the_King_Outfit_Icon.png/revision/latest?cb=20190331091137",
+      "name": "Loyal Hand of the King Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Loyal_Hand_of_the_King_Outfit",
+      "sourceTitle": "Loyal Hand of the King Outfit",
+      "fileName": "Loyal Hand of the King Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/fd/Incorruptible_Hand_of_the_King_Outfit_Icon.png/revision/latest?cb=20190331091149",
+      "name": "Incorruptible Hand of the King Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Incorruptible_Hand_of_the_King_Outfit",
+      "sourceTitle": "Incorruptible Hand of the King Outfit",
+      "fileName": "Incorruptible Hand of the King Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a6/Faithful_Hand_of_the_King_Outfit_Icon.png/revision/latest?cb=20190331091201",
+      "name": "Faithful Hand of the King Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Faithful_Hand_of_the_King_Outfit",
+      "sourceTitle": "Faithful Hand of the King Outfit",
+      "fileName": "Faithful Hand of the King Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/14/Devoted_Hand_of_the_King_Outfit_Icon.png/revision/latest?cb=20190331091209",
+      "name": "Devoted Hand of the King Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Devoted_Hand_of_the_King_Outfit",
+      "sourceTitle": "Devoted Hand of the King Outfit",
+      "fileName": "Devoted Hand of the King Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/48/Flawless_Hand_of_the_King_Outfit_Icon.png/revision/latest?cb=20210818224411",
+      "name": "Flawless Hand of the King Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless_Hand_of_the_King_Outfit",
+      "sourceTitle": "Flawless Hand of the King Outfit",
+      "fileName": "Flawless Hand of the King Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/68/Servant_Outfit_Icon.png/revision/latest?cb=20220106170022",
+      "name": "Servant Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Servant_Outfit",
+      "sourceTitle": "Servant Outfit",
+      "fileName": "Servant Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/21/Toxic_Servant_Outfit_Icon.png/revision/latest?cb=20220106170017",
+      "name": "Toxic Servant Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Toxic_Servant_Outfit",
+      "sourceTitle": "Toxic Servant Outfit",
+      "fileName": "Toxic Servant Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/9c/Silver_Servant_Outfit_Icon.png/revision/latest?cb=20220106170018",
+      "name": "Silver Servant Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Silver_Servant_Outfit",
+      "sourceTitle": "Silver Servant Outfit",
+      "fileName": "Silver Servant Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/60/Aurora_Servant_Outfit_Icon.png/revision/latest?cb=20220106170019",
+      "name": "Aurora Servant Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Aurora_Servant_Outfit",
+      "sourceTitle": "Aurora Servant Outfit",
+      "fileName": "Aurora Servant Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/62/King%27s_Servant_Outfit_Icon.png/revision/latest?cb=20220106170021",
+      "name": "King's Servant Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/King's_Servant_Outfit",
+      "sourceTitle": "King's Servant Outfit",
+      "fileName": "King's Servant Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e8/Flawless_Servant_Outfit_Icon.png/revision/latest?cb=20220106170023",
+      "name": "Flawless Servant Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless_Servant_Outfit",
+      "sourceTitle": "Flawless Servant Outfit",
+      "fileName": "Flawless Servant Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/2a/Queen_Outfit_Icon.png/revision/latest?cb=20220106170013",
+      "name": "Queen Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Queen_Outfit",
+      "sourceTitle": "Queen Outfit",
+      "fileName": "Queen Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a8/White_Gold_Queen_Outfit_Icon.png/revision/latest?cb=20220106170008",
+      "name": "White Gold Queen Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/White_Gold_Queen_Outfit",
+      "sourceTitle": "White Gold Queen Outfit",
+      "fileName": "White Gold Queen Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a4/Cherry_Blossom_Queen_Outfit_Icon.png/revision/latest?cb=20220106170009",
+      "name": "Cherry Blossom Queen Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Cherry_Blossom_Queen_Outfit",
+      "sourceTitle": "Cherry Blossom Queen Outfit",
+      "fileName": "Cherry Blossom Queen Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/ef/Frozen_Queen_Outfit_Icon.png/revision/latest?cb=20220106170012",
+      "name": "Frozen Queen Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Frozen_Queen_Outfit",
+      "sourceTitle": "Frozen Queen Outfit",
+      "fileName": "Frozen Queen Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e6/Spicy_Queen_Outfit_Icon.png/revision/latest?cb=20220106170010",
+      "name": "Spicy Queen Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Spicy_Queen_Outfit",
+      "sourceTitle": "Spicy Queen Outfit",
+      "fileName": "Spicy Queen Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e1/Flawless_Queen_Outfit_Icon.png/revision/latest?cb=20220106170014",
+      "name": "Flawless Queen Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless_Queen_Outfit",
+      "sourceTitle": "Flawless Queen Outfit",
+      "fileName": "Flawless Queen Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/2f/King_Outfit_Icon.png/revision/latest?cb=20190331090510",
+      "name": "King Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/King_Outfit",
+      "sourceTitle": "King Outfit",
+      "fileName": "King Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/ee/White_King_Outfit_Icon.png/revision/latest?cb=20200509185955",
+      "name": "White King Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/White_King_Outfit",
+      "sourceTitle": "White King Outfit",
+      "fileName": "White King Outfit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/fe/Fallen_Collector_Outfit_Icon.png/revision/latest?cb=20190331091217",
+      "name": "Fallen Collector Outfit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Fallen_Collector_Outfit",
+      "sourceTitle": "Fallen Collector Outfit",
+      "fileName": "Fallen Collector Outfit.png"
+    }
+  ],
+  "label": "Dead Cells Skins",
+  "scrapedAt": "2026-04-20T21:30:53.340Z",
+  "sources": [
+    {
+      "title": "Dead Cells Wiki - Melee items",
+      "url": "https://deadcells.fandom.com/wiki/Melee_items"
+    },
+    {
+      "title": "Dead Cells Wiki - Ranged Weapons",
+      "url": "https://deadcells.fandom.com/wiki/Ranged_Weapons"
+    },
+    {
+      "title": "Dead Cells Wiki - Shields",
+      "url": "https://deadcells.fandom.com/wiki/Shields"
+    },
+    {
+      "title": "Dead Cells Wiki - Outfits",
+      "url": "https://deadcells.fandom.com/wiki/Outfits"
+    },
+    {
+      "title": "Dead Cells Wiki - Biomes",
+      "url": "https://deadcells.fandom.com/wiki/Biomes"
+    },
+    {
+      "title": "Dead Cells Wiki - Bosses",
+      "url": "https://deadcells.fandom.com/wiki/Bosses"
+    },
+    {
+      "title": "Official Dead Cells Wiki - Bosses",
+      "url": "https://deadcells.wiki.gg/wiki/Bosses"
+    }
+  ]
+}

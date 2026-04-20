@@ -1,0 +1,508 @@
+{
+  "itemCount": 69,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/5c/PeaShooter.png/revision/latest?cb=20250528055740",
+      "name": "Peashooter",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Peashooter.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/8/81/Sunflower.png/revision/latest?cb=20250203082025",
+      "name": "Sunflower",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Sunflower.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/2/2d/Cherry_Bomb.webp/revision/latest?cb=20250629061605",
+      "name": "Cherry Bomb",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Cherry Bomb.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/0f/Wall-nut.png/revision/latest?cb=20250203081802",
+      "name": "Wall-nut",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Wall-nut.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/c5/Potato_Mine.png/revision/latest?cb=20250208130432",
+      "name": "Potato Mine",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Potato Mine.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f0/Chomper.png/revision/latest?cb=20250128213902",
+      "name": "Chomper",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Chomper.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/1/18/Surprise-box.png/revision/latest?cb=20250203081632",
+      "name": "Surprise-box",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Surprise-box.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/49/Tall-nut.png/revision/latest?cb=20250203081737",
+      "name": "Tall-nut",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Tall-nut.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/0b/Puff-shroom.png/revision/latest?cb=20250127193311",
+      "name": "Puff-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Puff-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/6a/Fume-shroom.png/revision/latest?cb=20250203080450",
+      "name": "Fume-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Fume-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/cd/Hypno-shroom.png/revision/latest?cb=20250203080421",
+      "name": "Hypno-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Hypno-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/9/94/Scaredy-shroom.png/revision/latest?cb=20250203081711",
+      "name": "Scaredy-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Scaredy-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/9/94/Ice-shroom.png/revision/latest?cb=20250129060004",
+      "name": "Ice-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Ice-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/55/Doom-shroom.png/revision/latest?cb=20250208132049",
+      "name": "Doom-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Doom-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/9/9d/Zombie-gift.png/revision/latest?cb=20250208132046",
+      "name": "Zombie-box",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Zombie-box.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/3/3e/Gloom-shroom.png/revision/latest?cb=20250227124132",
+      "name": "Gloom-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Gloom-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/43/Lily_Pad.png/revision/latest?cb=20250208132043",
+      "name": "Lily Pad",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Lily Pad.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/2/23/Squash.png/revision/latest?cb=20250203081406",
+      "name": "Squash",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Squash.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/c5/Threepeater.png/revision/latest?cb=20250203081321",
+      "name": "Threepeater",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Threepeater.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/b/bd/Tangle_Kelp.png/revision/latest?cb=20250203080218",
+      "name": "Tangle Kelp",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Tangle Kelp.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/6d/Jalapeno.png/revision/latest?cb=20250203081301",
+      "name": "Jalapeno",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Jalapeno.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/04/Spikeweed.png/revision/latest?cb=20250203081232",
+      "name": "Spikeweed",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Spikeweed.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d5/Torchwood.png/revision/latest?cb=20250203081133",
+      "name": "Torchwood",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Torchwood.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/9/97/Spikerock.png/revision/latest?cb=20250203081108",
+      "name": "Spikerock",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Spikerock.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/5a/Sea-shroom.png/revision/latest?cb=20250208132041",
+      "name": "Sea-Shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Sea-Shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/3/3c/Plantern.png/revision/latest?cb=20250208131952",
+      "name": "Plantern",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Plantern.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/a/a6/Cactus.png/revision/latest?cb=20250203081009",
+      "name": "Cactus",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Cactus.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/52/Blover.png/revision/latest?cb=20250203080949",
+      "name": "Blover",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Blover.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/db/Starfruit.png/revision/latest?cb=20250208131949",
+      "name": "Starfruit",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Starfruit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/64/Pumpkin.png/revision/latest?cb=20250203080918",
+      "name": "Pumpkin",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Pumpkin.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/2/2a/Magnet-shroom.png/revision/latest?cb=20250208131941",
+      "name": "Magnet-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Magnet-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/0b/Cattail.png/revision/latest?cb=20250129074746",
+      "name": "Cattail",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Cattail.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/3/3f/Cabbage-pult.png/revision/latest?cb=20250203080659",
+      "name": "Cabbage-pult",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Cabbage-pult.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/cc/Flower_Pot.png/revision/latest?cb=20250208131939",
+      "name": "Flower Pot",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Flower Pot.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/4a/Kernel-pult.png/revision/latest?cb=20250203080624",
+      "name": "Kernel-pult",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Kernel-pult.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/cc/Garlic.png/revision/latest?cb=20250208131934",
+      "name": "Garlic",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Garlic.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/3/3a/Umbrella_Leaf.png/revision/latest?cb=20250208131937",
+      "name": "Umbrella Leaf",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Umbrella Leaf.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/3/3c/Marigold.png/revision/latest?cb=20250208131930",
+      "name": "Marigold",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Marigold.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/b/b1/Melon-pult.png/revision/latest?cb=20250203080840",
+      "name": "Melon-pult",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Melon-pult.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/70/Cob_Cannon.png/revision/latest?cb=20250203081428",
+      "name": "Cob Cannon",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Cob Cannon.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/64/Endoflame.png/revision/latest?cb=20250130121911",
+      "name": "Endoflame",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Endoflame.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/7c/Grave_Buster.png/revision/latest?cb=20250327163818",
+      "name": "Grave Buster",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Grave Buster.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/df/Barley.png/revision/latest?cb=20250203081450",
+      "name": "Barley",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Barley.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/62/Imitater.png/revision/latest?cb=20250227124131",
+      "name": "Imitater",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Imitater.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/3/32/Jicamagicker.png/revision/latest?cb=20250130064843",
+      "name": "Jicamagicker",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Jicamagicker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d3/Obsidian_Barley.png/revision/latest?cb=20250411151657",
+      "name": "Obsidian Barley",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Obsidian Barley.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/02/Cattail_Girl.png/revision/latest?cb=20250128154234",
+      "name": "Cattail Girl",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Cattail Girl.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/3/39/Swordmastar.png/revision/latest?cb=20250203091110",
+      "name": "Swordmastar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Swordmastar.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/5f/Squalour.png/revision/latest?cb=20250119102749",
+      "name": "Squalour",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Squalour.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/e/e0/Burger-shooter.png/revision/latest?cb=20250404054314",
+      "name": "Burger-shooter",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Burger-shooter.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/da/Queen_Endoflame.png/revision/latest?cb=20250227124130",
+      "name": "Queen Endoflame",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Queen Endoflame.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d7/Lightning_Onion.png/revision/latest?cb=20250301183819",
+      "name": "Lightning Onion",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Lightning Onion.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/1/19/Ice_Bean.png/revision/latest?cb=20250301183223",
+      "name": "Ice Bean",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Ice Bean.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/b/b7/Snipea.png/revision/latest?cb=20250509171552",
+      "name": "Snipea",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Snipea.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/8/86/Firefly-shroom_3.png/revision/latest?cb=20260130042031",
+      "name": "Firefly-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Firefly-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/b/be/Lucky_Clover.png/revision/latest?cb=20251024044315",
+      "name": "Lucky Clover",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Lucky Clover.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/3/38/NecroFlame.png/revision/latest?cb=20251117011713",
+      "name": "Necroflame",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Necroflame.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/dd/DiamondImitater.png/revision/latest?cb=20251116185139",
+      "name": "Diamond Imitater",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Diamond Imitater.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/9/92/Hearty_Apple.png/revision/latest?cb=20260130040715",
+      "name": "Hearty Apple",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Hearty Apple.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/a/ab/Diamond_Mine-nut.png/revision/latest?cb=20250530162447",
+      "name": "Diamond Mine-nut",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Diamond Mine-nut.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/58/XXS_Pot.png/revision/latest?cb=20260130040750",
+      "name": "XXS Pot",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "XXS Pot.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/a/ad/Bamblock.png/revision/latest?cb=20250705121537",
+      "name": "Bamblock",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Bamblock.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/dd/Frozen_Giftbox.png/revision/latest?cb=20250705122835",
+      "name": "Frozen Giftbox",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Frozen Giftbox.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/78/Spruce_Ballista.png/revision/latest?cb=20250705122312",
+      "name": "Spruce Ballista",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Spruce Ballista.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/e/e8/40_-_Parswhip.png/revision/latest?cb=20250630123234",
+      "name": "Parswhip",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Parswhip.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/e/e7/Persimmon.png/revision/latest?cb=20260130040258",
+      "name": "Persimmon",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Persimmon.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/b/b6/Vine_Current.png/revision/latest?cb=20260130040309",
+      "name": "Vine Current",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Vine Current.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/1/15/Pitcher_Mortar.png/revision/latest?cb=20250808171038",
+      "name": "Pitcher Mortar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Pitcher Mortar.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/50/Abyss_Swordmastar.png/revision/latest?cb=20250412010014",
+      "name": "Abyss Swordmastar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plants",
+      "sourceTitle": "PVZ: Fusion Wiki - Plants",
+      "fileName": "Abyss Swordmastar.png"
+    }
+  ],
+  "label": "PVZ Fusion Base Plants",
+  "scrapedAt": "2026-04-20T21:36:53.572Z",
+  "sources": [
+    {
+      "title": "PVZ: Fusion Wiki - Plants",
+      "url": "https://pvz-fusion.fandom.com/wiki/Plants"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Zombies",
+      "url": "https://pvz-fusion.fandom.com/wiki/Zombies"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Fusions",
+      "url": "https://pvz-fusion.fandom.com/wiki/Fusions"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Odyssey",
+      "url": "https://pvz-fusion.fandom.com/wiki/Odyssey"
+    }
+  ]
+}

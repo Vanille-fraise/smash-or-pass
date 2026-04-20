@@ -1,0 +1,134 @@
+{
+  "itemCount": 15,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/d/de/Abandoned_Deck.png/revision/latest?cb=20240313231634",
+      "name": "Abandoned Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Abandoned_Deck",
+      "sourceTitle": "Abandoned Deck",
+      "fileName": "Abandoned Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/a/ac/Anaglyph_Deck.png/revision/latest?cb=20240313231811",
+      "name": "Anaglyph Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Anaglyph_Deck",
+      "sourceTitle": "Anaglyph Deck",
+      "fileName": "Anaglyph Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/2/20/Black_Deck.png/revision/latest?cb=20240313231449",
+      "name": "Black Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Black_Deck",
+      "sourceTitle": "Black Deck",
+      "fileName": "Black Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/2/24/Blue_Deck.png/revision/latest?cb=20240313231327",
+      "name": "Blue Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Blue_Deck",
+      "sourceTitle": "Blue Deck",
+      "fileName": "Blue Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/a/a8/Checkered_Deck.png/revision/latest?cb=20240313231701",
+      "name": "Checkered Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Checkered_Deck",
+      "sourceTitle": "Checkered Deck",
+      "fileName": "Checkered Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/1/17/Erratic_Deck.png/revision/latest?cb=20240313231921",
+      "name": "Erratic Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Erratic_Deck",
+      "sourceTitle": "Erratic Deck",
+      "fileName": "Erratic Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/a/a1/Ghost_Deck.png/revision/latest?cb=20240313231607",
+      "name": "Ghost Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Ghost_Deck",
+      "sourceTitle": "Ghost Deck",
+      "fileName": "Ghost Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/1/12/Green_Deck.png/revision/latest?cb=20240313231426",
+      "name": "Green Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Green_Deck",
+      "sourceTitle": "Green Deck",
+      "fileName": "Green Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/c/c3/Magic_Deck.png/revision/latest?cb=20240313231514",
+      "name": "Magic Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Magic_Deck",
+      "sourceTitle": "Magic Deck",
+      "fileName": "Magic Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/1/12/Nebula_Deck.png/revision/latest?cb=20240313231539",
+      "name": "Nebula Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Nebula_Deck",
+      "sourceTitle": "Nebula Deck",
+      "fileName": "Nebula Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/8/8a/Painted_Deck.png/revision/latest?cb=20240313231748",
+      "name": "Painted Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Painted_Deck",
+      "sourceTitle": "Painted Deck",
+      "fileName": "Painted Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/3/3c/Plasma_Deck.png/revision/latest?cb=20240313231845",
+      "name": "Plasma Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Plasma_Deck",
+      "sourceTitle": "Plasma Deck",
+      "fileName": "Plasma Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/2/24/Red_Deck.png/revision/latest?cb=20240313231252",
+      "name": "Red Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Red_Deck",
+      "sourceTitle": "Red Deck",
+      "fileName": "Red Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/d/d7/Yellow_Deck.png/revision/latest?cb=20240313231403",
+      "name": "Yellow Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Yellow_Deck",
+      "sourceTitle": "Yellow Deck",
+      "fileName": "Yellow Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/2/20/Zodiac_Deck.png/revision/latest?cb=20240313231726",
+      "name": "Zodiac Deck",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Zodiac_Deck",
+      "sourceTitle": "Zodiac Deck",
+      "fileName": "Zodiac Deck.png"
+    }
+  ],
+  "label": "Balatro Decks",
+  "scrapedAt": "2026-04-20T21:27:44.239Z",
+  "sources": [
+    {
+      "title": "Balatro Wiki - Category: Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Jokers"
+    },
+    {
+      "title": "Balatro Wiki - Category: Decks",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Decks"
+    },
+    {
+      "title": "Balatro Wiki - Category: Common Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Common_Jokers"
+    },
+    {
+      "title": "Balatro Wiki - Category: Rare Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Rare_Jokers"
+    },
+    {
+      "title": "Balatro Wiki - Category: Legendary Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Legendary_Jokers"
+    }
+  ]
+}

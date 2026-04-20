@@ -1,0 +1,102 @@
+{
+  "itemCount": 11,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/66/Cherry-bomber.png/revision/latest?cb=20241205052454",
+      "name": "Cherry-bomber",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Cherry-bomber.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/6c/Chewzilla.png/revision/latest?cb=20250118082825",
+      "name": "Chewzilla",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Chewzilla.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/4c/Charm-shroom.png/revision/latest?cb=20241205052331",
+      "name": "Charm-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Charm-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/58/Doomicle-shroom.png/revision/latest?cb=20241205052314",
+      "name": "Doomicle-shroom",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Doomicle-shroom.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d0/Infernowood.png/revision/latest?cb=20241205051423",
+      "name": "Infernowood",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Infernowood.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/c1/Stygian_Kelp.png/revision/latest?cb=20241205052250",
+      "name": "Stygian Kelp",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Stygian Kelp.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/e/e9/Meteofruit.png/revision/latest?cb=20241205051353",
+      "name": "Meteofruit",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Meteofruit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/7e/Pumpkarrier.png/revision/latest?cb=20241205051317",
+      "name": "Pumpkarrier",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Pumpkarrier.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/0a/Salad-pult.png/revision/latest?cb=20241201042540",
+      "name": "Salad-pult",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Salad-pult.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d1/Diamond_Leaf.png/revision/latest?cb=20241205050605",
+      "name": "Diamond Leaf",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Diamond Leaf.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/e/ed/Spruce_Supershooter.png/revision/latest?cb=20250429182415",
+      "name": "Spruce Supershooter",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Fusions",
+      "sourceTitle": "PVZ: Fusion Wiki - Fusions",
+      "fileName": "Spruce Supershooter.png"
+    }
+  ],
+  "label": "PVZ Fusion Advanced Fusions",
+  "scrapedAt": "2026-04-20T21:36:50.312Z",
+  "sources": [
+    {
+      "title": "PVZ: Fusion Wiki - Plants",
+      "url": "https://pvz-fusion.fandom.com/wiki/Plants"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Zombies",
+      "url": "https://pvz-fusion.fandom.com/wiki/Zombies"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Fusions",
+      "url": "https://pvz-fusion.fandom.com/wiki/Fusions"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Odyssey",
+      "url": "https://pvz-fusion.fandom.com/wiki/Odyssey"
+    }
+  ]
+}

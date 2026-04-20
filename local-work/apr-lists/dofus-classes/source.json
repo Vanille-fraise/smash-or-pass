@@ -1,0 +1,299 @@
+{
+  "itemCount": 38,
+  "items": [
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_10.png",
+      "name": "Féca Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Féca Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_11.png",
+      "name": "Féca Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Féca Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_20.png",
+      "name": "Osamodas Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Osamodas Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_21.png",
+      "name": "Osamodas Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Osamodas Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_30.png",
+      "name": "Enutrof Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Enutrof Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_31.png",
+      "name": "Enutrof Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Enutrof Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_40.png",
+      "name": "Sram Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Sram Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_41.png",
+      "name": "Sram Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Sram Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_50.png",
+      "name": "Xélor Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Xélor Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_51.png",
+      "name": "Xélor Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Xélor Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_60.png",
+      "name": "Ecaflip Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Ecaflip Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_61.png",
+      "name": "Ecaflip Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Ecaflip Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_70.png",
+      "name": "Eniripsa Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Eniripsa Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_71.png",
+      "name": "Eniripsa Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Eniripsa Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_80.png",
+      "name": "Iop Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Iop Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_81.png",
+      "name": "Iop Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Iop Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_90.png",
+      "name": "Crâ Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Crâ Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_91.png",
+      "name": "Crâ Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Crâ Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_100.png",
+      "name": "Sadida Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Sadida Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_101.png",
+      "name": "Sadida Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Sadida Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_110.png",
+      "name": "Sacrieur Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Sacrieur Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_111.png",
+      "name": "Sacrieur Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Sacrieur Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_120.png",
+      "name": "Pandawa Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Pandawa Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_121.png",
+      "name": "Pandawa Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Pandawa Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_130.png",
+      "name": "Roublard Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Roublard Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_131.png",
+      "name": "Roublard Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Roublard Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_140.png",
+      "name": "Zobal Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Zobal Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_141.png",
+      "name": "Zobal Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Zobal Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_150.png",
+      "name": "Steamer Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Steamer Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_151.png",
+      "name": "Steamer Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Steamer Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_160.png",
+      "name": "Eliotrope Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Eliotrope Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_161.png",
+      "name": "Eliotrope Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Eliotrope Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_170.png",
+      "name": "Huppermage Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Huppermage Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_171.png",
+      "name": "Huppermage Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Huppermage Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_180.png",
+      "name": "Ouginak Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Ouginak Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_181.png",
+      "name": "Ouginak Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Ouginak Femme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_200.png",
+      "name": "Forgelance Homme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Forgelance Homme.png"
+    },
+    {
+      "imageUrl": "https://api.beta.dofusdb.fr/img/heads/SmallHead_201.png",
+      "name": "Forgelance Femme",
+      "sourcePage": "https://dofusdb.fr/fr/database/breeds",
+      "sourceTitle": "DofusDB Breeds",
+      "fileName": "Forgelance Femme.png"
+    }
+  ],
+  "label": "Dofus Classes",
+  "scrapedAt": "2026-04-20T21:23:23.274Z",
+  "sources": [
+    {
+      "title": "DofusDB - Items",
+      "url": "https://dofusdb.fr/fr/database/items"
+    },
+    {
+      "title": "DofusDB - Item Sets",
+      "url": "https://dofusdb.fr/fr/database/item-sets"
+    },
+    {
+      "title": "DofusDB - Dungeons",
+      "url": "https://dofusdb.fr/fr/database/dungeons"
+    },
+    {
+      "title": "Dofus Wiki - Class",
+      "url": "https://dofuswiki.fandom.com/wiki/Class"
+    },
+    {
+      "title": "Dofus Wiki - Dungeon",
+      "url": "https://dofuswiki.fandom.com/wiki/Dungeon"
+    },
+    {
+      "title": "Dofus Wiki - Set",
+      "url": "https://dofuswiki.fandom.com/wiki/Set"
+    }
+  ]
+}

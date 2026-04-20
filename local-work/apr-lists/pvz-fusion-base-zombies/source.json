@@ -1,0 +1,207 @@
+{
+  "itemCount": 26,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f7/Zombie.webp/revision/latest?cb=20250320233923",
+      "name": "Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Zombie.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/06/Flagzombie.png/revision/latest?cb=20251114231512",
+      "name": "Flag Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Flag Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/5d/Conehead_Zombie.png/revision/latest?cb=20250327160823",
+      "name": "Conehead Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Conehead Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/fb/Buckethead_Zombie.png/revision/latest?cb=20250327160630",
+      "name": "Buckethead Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Buckethead Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/09/Pole_Vaulting_Zombie.png/revision/latest?cb=20250420193346",
+      "name": "Pole Vaulting Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Pole Vaulting Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/7a/Newspaper_zombie_.webp/revision/latest?cb=20250321022026",
+      "name": "Newspaper Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Newspaper Zombie.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/0b/ScreendoorZombie.png/revision/latest?cb=20250420192613",
+      "name": "Screen-door Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Screen-door Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/3/3e/Allstar.webp/revision/latest?cb=20250322003140",
+      "name": "Football Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Football Zombie.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/cb/Snorkel_Zombie.png/revision/latest?cb=20250624141238",
+      "name": "Snorkel Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Snorkel Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/0b/Zomboni.webp/revision/latest?cb=20250624141657",
+      "name": "Zomboni",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Zomboni.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/8/87/Dolphin_Rider_Zombie.webp/revision/latest?cb=20250629061813",
+      "name": "Dolphin Rider Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Dolphin Rider Zombie.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/49/Jack-in-the-Box-Zombie.png/revision/latest?cb=20250624142327",
+      "name": "Jack-in-the-Box Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Jack-in-the-Box Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/1/1f/Balloon_Zombie_.webp/revision/latest?cb=20250322001501",
+      "name": "Balloon Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Balloon Zombie.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/1/13/DiggerZombie.png/revision/latest?cb=20250420192919",
+      "name": "Digger Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Digger Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/2/2d/Pogo_Zombie.webp/revision/latest?cb=20250629150410",
+      "name": "Pogo Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Pogo Zombie.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d0/Zombie_Yeti.png/revision/latest?cb=20250327163225",
+      "name": "Yeti Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Yeti Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/8/89/BungeeZombie.png/revision/latest?cb=20250420193020",
+      "name": "Bungee Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Bungee Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/9/92/LadderZombie.png/revision/latest?cb=20250420193044",
+      "name": "Ladder Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Ladder Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/6c/Catapult_Zombie.png/revision/latest?cb=20250327160657",
+      "name": "Catapult Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Catapult Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/b/be/Imp_Zombie.webp/revision/latest?cb=20250624111833",
+      "name": "Imp",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Imp.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/fd/Gargantuar.webp/revision/latest?cb=20250624141326",
+      "name": "Gargantuar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Gargantuar.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/a/a9/Dr._Zomboss.png/revision/latest?cb=20250327163139",
+      "name": "Dr. Zomboss",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Dr. Zomboss.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f7/Giga_Gargantuar.webp/revision/latest?cb=20250624142812",
+      "name": "Giga Gargantuar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Giga Gargantuar.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/41/Duck_Zombie.png/revision/latest?cb=20250328050538",
+      "name": "Ducky Tube Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Ducky Tube Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/58/Duck_Cone_Zombie.png/revision/latest?cb=20250328050523",
+      "name": "Ducky Tube Conehead Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Ducky Tube Conehead Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/c9/Duck_Bucket_Zombie.png/revision/latest?cb=20250328050514",
+      "name": "Ducky Tube Buckethead Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Zombies",
+      "sourceTitle": "PVZ: Fusion Wiki - Zombies",
+      "fileName": "Ducky Tube Buckethead Zombie.png"
+    }
+  ],
+  "label": "PVZ Fusion Base Zombies",
+  "scrapedAt": "2026-04-20T21:37:04.812Z",
+  "sources": [
+    {
+      "title": "PVZ: Fusion Wiki - Plants",
+      "url": "https://pvz-fusion.fandom.com/wiki/Plants"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Zombies",
+      "url": "https://pvz-fusion.fandom.com/wiki/Zombies"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Fusions",
+      "url": "https://pvz-fusion.fandom.com/wiki/Fusions"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Odyssey",
+      "url": "https://pvz-fusion.fandom.com/wiki/Odyssey"
+    }
+  ]
+}

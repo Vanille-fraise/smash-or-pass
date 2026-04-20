@@ -1,0 +1,480 @@
+{
+  "itemCount": 65,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/53/ObsidianInp-resources.assets-1258.png/revision/latest?cb=20250418081309",
+      "name": "Abyssal Imp",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Abyssal_Imp",
+      "sourceTitle": "Abyssal Imp",
+      "fileName": "Abyssal Imp.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/4c/Alpha_Zombie_Squad.png/revision/latest?cb=20250411153945",
+      "name": "Alpha Assassin Squad",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Alpha_Assassin_Squad",
+      "sourceTitle": "Alpha Assassin Squad",
+      "fileName": "Alpha Assassin Squad.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f4/Gladiantuar_sprite.png/revision/latest?cb=20250409183824",
+      "name": "Armored Gargantuar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Armored_Gargantuar",
+      "sourceTitle": "Armored Gargantuar",
+      "fileName": "Armored Gargantuar.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f4/Light_Armored_Michael_Jackson_Zomboni.png/revision/latest?cb=20250707200718",
+      "name": "Armored Michael Zomboni",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Armored_Michael_Zomboni",
+      "sourceTitle": "Armored Michael Zomboni",
+      "fileName": "Armored Michael Zomboni.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/47/Placeholder.png/revision/latest?cb=20251103024446",
+      "name": "Blue Armored Gargantuar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Blue_Armored_Gargantuar",
+      "sourceTitle": "Blue Armored Gargantuar",
+      "fileName": "Blue Armored Gargantuar.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/09/Double_Missile_Sharkmarine.png/revision/latest?cb=20250707200930",
+      "name": "Boomer Sharkmarine",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Boomer_Sharkmarine",
+      "sourceTitle": "Boomer Sharkmarine",
+      "fileName": "Boomer Sharkmarine.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/e/e7/Charging_Sharkmarine_Zombie.png/revision/latest?cb=20250707201142",
+      "name": "Charger Sharkmarine",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Charger_Sharkmarine",
+      "sourceTitle": "Charger Sharkmarine",
+      "fileName": "Charger Sharkmarine.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/cb/Pogo_Terrifier_Zombie.png/revision/latest?cb=20250503191359",
+      "name": "Clown-on-the-Pogo Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Clown-on-the-Pogo_Zombie",
+      "sourceTitle": "Clown-on-the-Pogo Zombie",
+      "fileName": "Clown-on-the-Pogo Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/7f/Armored_Michael_Jackson_Zomboni.png/revision/latest?cb=20250707200803",
+      "name": "Colossus Michael Zomboni",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Colossus_Michael_Zomboni",
+      "sourceTitle": "Colossus Michael Zomboni",
+      "fileName": "Colossus Michael Zomboni.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d0/Superstar_Zombie.png/revision/latest?cb=20250620174731",
+      "name": "Commander Michael Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Commander_Michael_Zombie",
+      "sourceTitle": "Commander Michael Zombie",
+      "fileName": "Commander Michael Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/9/98/Missile_Sharkmarine_Zombie.png/revision/latest?cb=20250707200849",
+      "name": "Destroyer Sharkmarine",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Destroyer_Sharkmarine",
+      "sourceTitle": "Destroyer Sharkmarine",
+      "fileName": "Destroyer Sharkmarine.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d6/Doll_Diamond.png/revision/latest?cb=20250503185128",
+      "name": "Diamond Mystery-box Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Diamond_Mystery-box_Zombie",
+      "sourceTitle": "Diamond Mystery-box Zombie",
+      "fileName": "Diamond Mystery-box Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/02/Placeholder2.webp/revision/latest?cb=20251103103801",
+      "name": "Dismounted Archduke",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Dismounted_Archduke",
+      "sourceTitle": "Dismounted Archduke",
+      "fileName": "Dismounted Archduke.webp"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/7a/253_-_Giga_Pogo_Clown.png/revision/latest?cb=20250705131804",
+      "name": "Emperor Clown-on-the-Pogo Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Emperor_Clown-on-the-Pogo_Zombie",
+      "sourceTitle": "Emperor Clown-on-the-Pogo Zombie",
+      "fileName": "Emperor Clown-on-the-Pogo Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/b/bd/Decamillenium_Jiangshi.png/revision/latest?cb=20250705234257",
+      "name": "Eternal Wraith",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Eternal_Wraith",
+      "sourceTitle": "Eternal Wraith",
+      "fileName": "Eternal Wraith.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/c3/Ice_Claw_Zombie.png/revision/latest?cb=20250502162515",
+      "name": "Frost Tall-nut Sentinel Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Frost_Tall-nut_Sentinel_Zombie",
+      "sourceTitle": "Frost Tall-nut Sentinel Zombie",
+      "fileName": "Frost Tall-nut Sentinel Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d3/Mega_Gatling_Cherry_Zombie.png/revision/latest?cb=20250705180832",
+      "name": "Gatling Cherry Bachelor Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Gatling_Cherry_Bachelor_Zombie",
+      "sourceTitle": "Gatling Cherry Bachelor Zombie",
+      "fileName": "Gatling Cherry Bachelor Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/9/9b/Ultra_Gatling_Cherry_Zombie.png/revision/latest?cb=20250705180902",
+      "name": "Gatling Cherry Doctor Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Gatling_Cherry_Doctor_Zombie",
+      "sourceTitle": "Gatling Cherry Doctor Zombie",
+      "fileName": "Gatling Cherry Doctor Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f5/Gatling_Newspaper.png/revision/latest?cb=20250124090629",
+      "name": "Gatling Cherry Newspaper Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Gatling_Cherry_Newspaper_Zombie",
+      "sourceTitle": "Gatling Cherry Newspaper Zombie",
+      "fileName": "Gatling Cherry Newspaper Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f5/Gatling_Newspaper.png/revision/latest?cb=20250124090629",
+      "name": "Gatling Cherry Scholar Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Gatling_Cherry_Scholar_Zombie",
+      "sourceTitle": "Gatling Cherry Scholar Zombie",
+      "fileName": "Gatling Cherry Scholar Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/de/Gatling_Dolphin_Rider.png/revision/latest?cb=20250624111024",
+      "name": "Gatling Explod-o-rider Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Gatling_Explod-o-rider_Zombie",
+      "sourceTitle": "Gatling Explod-o-rider Zombie",
+      "fileName": "Gatling Explod-o-rider Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/a/a0/Legion_Superstar_Zombie.png/revision/latest?cb=20250706035720",
+      "name": "General Michael Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/General_Michael_Zombie",
+      "sourceTitle": "General Michael Zombie",
+      "fileName": "General Michael Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/61/Commander_Storm_Gatling_Zombie.png/revision/latest?cb=20250705153757",
+      "name": "Giga Buckshot Commando Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Buckshot_Commando_Zombie",
+      "sourceTitle": "Giga Buckshot Commando Zombie",
+      "fileName": "Giga Buckshot Commando Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/61/Commander_Storm_Gatling_Zombie.png/revision/latest?cb=20250705153757",
+      "name": "Giga Buckshot Leader Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Buckshot_Leader_Zombie",
+      "sourceTitle": "Giga Buckshot Leader Zombie",
+      "fileName": "Giga Buckshot Leader Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/fe/232_-_Giga_Rugby_Zombie.png/revision/latest?cb=20250705140850",
+      "name": "Giga Football Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Football_Zombie",
+      "sourceTitle": "Giga Football Zombie",
+      "fileName": "Giga Football Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/63/Gigarugby-nut.png/revision/latest?cb=20250620174131",
+      "name": "Giga Football-nut Elite Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Football-nut_Elite_Zombie",
+      "sourceTitle": "Giga Football-nut Elite Zombie",
+      "fileName": "Giga Football-nut Elite Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/41/234_-_Giga_Rugby_Tall-Nut_Zombie.png/revision/latest?cb=20250707200507",
+      "name": "Giga Football-nut Leader Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Football-nut_Leader_Zombie",
+      "sourceTitle": "Giga Football-nut Leader Zombie",
+      "fileName": "Giga Football-nut Leader Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/63/Gigarugby-nut.png/revision/latest?cb=20250620174131",
+      "name": "Giga Football-nut Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Football-nut_Zombie",
+      "sourceTitle": "Giga Football-nut Zombie",
+      "fileName": "Giga Football-nut Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/2/23/Giga_Bowling_Mecha_Nut.png/revision/latest?cb=20250503192024",
+      "name": "Giga Mecha-nut Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Mecha-nut_Zombie",
+      "sourceTitle": "Giga Mecha-nut Zombie",
+      "fileName": "Giga Mecha-nut Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d0/243_-_Rugby_Trident.png/revision/latest?cb=20250705131904",
+      "name": "Giga Trident Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Trident_Zombie",
+      "sourceTitle": "Giga Trident Zombie",
+      "fileName": "Giga Trident Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/9/94/Atlantis_Trident_Zombie.png/revision/latest?cb=20250705204454",
+      "name": "Giga Trident-nut Captain Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Trident-nut_Captain_Zombie",
+      "sourceTitle": "Giga Trident-nut Captain Zombie",
+      "fileName": "Giga Trident-nut Captain Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/2/2e/Giga-trident.png/revision/latest?cb=20250409184328",
+      "name": "Giga Trident-nut Firstmate Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Trident-nut_Firstmate_Zombie",
+      "sourceTitle": "Giga Trident-nut Firstmate Zombie",
+      "fileName": "Giga Trident-nut Firstmate Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/2/2e/Giga-trident.png/revision/latest?cb=20250409184328",
+      "name": "Giga Trident-nut Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Trident-nut_Zombie",
+      "sourceTitle": "Giga Trident-nut Zombie",
+      "fileName": "Giga Trident-nut Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/47/Placeholder.png/revision/latest?cb=20251103024446",
+      "name": "Green Armored Gargantuar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Green_Armored_Gargantuar",
+      "sourceTitle": "Green Armored Gargantuar",
+      "fileName": "Green Armored Gargantuar.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/4a/UndyingWraithV1.png/revision/latest?cb=20250624113121",
+      "name": "Immortal Wraith",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Immortal_Wraith",
+      "sourceTitle": "Immortal Wraith",
+      "fileName": "Immortal Wraith.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/47/Placeholder.png/revision/latest?cb=20251103024446",
+      "name": "Imp King",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Imp_King",
+      "sourceTitle": "Imp King",
+      "fileName": "Imp King.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/cb/Pogo_Terrifier_Zombie.png/revision/latest?cb=20250503191359",
+      "name": "King Clown-on-the-Pogo Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/King_Clown-on-the-Pogo_Zombie",
+      "sourceTitle": "King Clown-on-the-Pogo Zombie",
+      "fileName": "King Clown-on-the-Pogo Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/40/Kirov_Airship.png/revision/latest?cb=20250705191913",
+      "name": "Kirov Bomber",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Kirov_Bomber",
+      "sourceTitle": "Kirov Bomber",
+      "fileName": "Kirov Bomber.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f7/Kirov_Drone.png/revision/latest?cb=20250418080841",
+      "name": "Kirov Drone",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Kirov_Drone",
+      "sourceTitle": "Kirov Drone",
+      "fileName": "Kirov Drone.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/72/Commander_Kirov_Zomppelin.png/revision/latest?cb=20250706003223",
+      "name": "Kirov Flagship",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Kirov_Flagship",
+      "sourceTitle": "Kirov Flagship",
+      "fileName": "Kirov Flagship.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/71/Kirov_Zeppelin.png/revision/latest?cb=20250510021225",
+      "name": "Kirov Mothership",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Kirov_Mothership",
+      "sourceTitle": "Kirov Mothership",
+      "fileName": "Kirov Mothership.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/71/Kirov_Zeppelin.png/revision/latest?cb=20250510021225",
+      "name": "Kirov Zomppelin",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Kirov_Zomppelin",
+      "sourceTitle": "Kirov Zomppelin",
+      "fileName": "Kirov Zomppelin.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/cb/251_-_Pogo_Regular_Clown.png/revision/latest?cb=20250620170311",
+      "name": "Knight Clown-on-the-Pogo Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Knight_Clown-on-the-Pogo_Zombie",
+      "sourceTitle": "Knight Clown-on-the-Pogo Zombie",
+      "fileName": "Knight Clown-on-the-Pogo Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/47/Placeholder.png/revision/latest?cb=20251103024446",
+      "name": "Mecha Cherry Whale",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Mecha_Cherry_Whale",
+      "sourceTitle": "Mecha Cherry Whale",
+      "fileName": "Mecha Cherry Whale.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/7a/MichaelZomboni.png/revision/latest?cb=20250213124500",
+      "name": "Michael Zomboni",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Michael_Zomboni",
+      "sourceTitle": "Michael Zomboni",
+      "fileName": "Michael Zomboni.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/4e/Armored_Sharkmarine_Zombie.png/revision/latest?cb=20250707201053",
+      "name": "Narwhalmarine",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Narwhalmarine",
+      "sourceTitle": "Narwhalmarine",
+      "fileName": "Narwhalmarine.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/65/Netherite_Drill_Zombie.png/revision/latest?cb=20250706131927",
+      "name": "Netherite Driller Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Netherite_Driller_Zombie",
+      "sourceTitle": "Netherite Driller Zombie",
+      "fileName": "Netherite Driller Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/62/Netherite_Drill_Mask_Zonbie.png/revision/latest?cb=20250706131839",
+      "name": "Netherite Excavator Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Netherite_Excavator_Zombie",
+      "sourceTitle": "Netherite Excavator Zombie",
+      "fileName": "Netherite Excavator Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/b/b5/Netherite_Miner_Zombie.png/revision/latest?cb=20250705223825",
+      "name": "Netherite Miner Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Netherite_Miner_Zombie",
+      "sourceTitle": "Netherite Miner Zombie",
+      "fileName": "Netherite Miner Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/7a/MichaelZomboni.png/revision/latest?cb=20250213124500",
+      "name": "Plated Michael Zomboni",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Plated_Michael_Zomboni",
+      "sourceTitle": "Plated Michael Zomboni",
+      "fileName": "Plated Michael Zomboni.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/47/Placeholder.png/revision/latest?cb=20251103024446",
+      "name": "Red Armored Gargantuar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Red_Armored_Gargantuar",
+      "sourceTitle": "Red Armored Gargantuar",
+      "fileName": "Red Armored Gargantuar.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/8/82/Millenium_Jiangshi.png/revision/latest?cb=20250705234335",
+      "name": "Restless Wraith",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Restless_Wraith",
+      "sourceTitle": "Restless Wraith",
+      "fileName": "Restless Wraith.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/02/235_-_Regular_Superstar_Jackson.png/revision/latest?cb=20250620170235",
+      "name": "Sergeant Michael Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Sergeant_Michael_Zombie",
+      "sourceTitle": "Sergeant Michael Zombie",
+      "fileName": "Sergeant Michael Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/03/Jiyu-resources.assets-1417.png/revision/latest?cb=20250418081102",
+      "name": "Sharkmarine",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Sharkmarine",
+      "sourceTitle": "Sharkmarine",
+      "fileName": "Sharkmarine.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/03/Jiyu-resources.assets-1417.png/revision/latest?cb=20250418081102",
+      "name": "Sharkmarine-X",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Sharkmarine-X",
+      "sourceTitle": "Sharkmarine-X",
+      "fileName": "Sharkmarine-X.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/47/Placeholder.png/revision/latest?cb=20251103024446",
+      "name": "Snow Bison Rider",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Snow_Bison_Rider",
+      "sourceTitle": "Snow Bison Rider",
+      "fileName": "Snow Bison Rider.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/a/aa/White_Pole_Vaulting_Zombie.png/revision/latest?cb=20250327124939",
+      "name": "Super Dancing Pole Vaulter",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Super_Dancing_Pole_Vaulter",
+      "sourceTitle": "Super Dancing Pole Vaulter",
+      "fileName": "Super Dancing Pole Vaulter.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/d/d0/Superstar_Zombie.png/revision/latest?cb=20250620174731",
+      "name": "Superstar Zombie",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Superstar_Zombie",
+      "sourceTitle": "Superstar Zombie",
+      "fileName": "Superstar Zombie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/7/7c/Giga_Hwacha_Trident_Car_Zombie.png/revision/latest?cb=20250706031442",
+      "name": "Trident Heavy Hwacha",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Trident_Heavy_Hwacha",
+      "sourceTitle": "Trident Heavy Hwacha",
+      "fileName": "Trident Heavy Hwacha.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/5c/Trident_Hwacha.png/revision/latest?cb=20250327161331",
+      "name": "Trident Hwacha",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Trident_Hwacha",
+      "sourceTitle": "Trident Hwacha",
+      "fileName": "Trident Hwacha.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/6d/Wagon_Trident_Car_Zombie.png/revision/latest?cb=20250706002121",
+      "name": "Trident Light Hwacha",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Trident_Light_Hwacha",
+      "sourceTitle": "Trident Light Hwacha",
+      "fileName": "Trident Light Hwacha.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/5c/Trident_Hwacha.png/revision/latest?cb=20250327161331",
+      "name": "Trident Medium Hwacha",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Trident_Medium_Hwacha",
+      "sourceTitle": "Trident Medium Hwacha",
+      "fileName": "Trident Medium Hwacha.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/47/Placeholder.png/revision/latest?cb=20251103024446",
+      "name": "Ultimate Floating Disc",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Ultimate_Floating_Disc",
+      "sourceTitle": "Ultimate Floating Disc",
+      "fileName": "Ultimate Floating Disc.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/4a/UndyingWraithV1.png/revision/latest?cb=20250624113121",
+      "name": "Undying Wraith",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Undying_Wraith",
+      "sourceTitle": "Undying Wraith",
+      "fileName": "Undying Wraith.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/47/Placeholder.png/revision/latest?cb=20251103024446",
+      "name": "Yellow Armored Gargantuar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Yellow_Armored_Gargantuar",
+      "sourceTitle": "Yellow Armored Gargantuar",
+      "fileName": "Yellow Armored Gargantuar.png"
+    }
+  ],
+  "label": "PVZ Fusion Odyssey Zombies",
+  "scrapedAt": "2026-04-20T21:35:42.247Z",
+  "sources": [
+    {
+      "title": "PVZ: Fusion Wiki - Plants",
+      "url": "https://pvz-fusion.fandom.com/wiki/Plants"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Zombies",
+      "url": "https://pvz-fusion.fandom.com/wiki/Zombies"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Fusions",
+      "url": "https://pvz-fusion.fandom.com/wiki/Fusions"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Odyssey",
+      "url": "https://pvz-fusion.fandom.com/wiki/Odyssey"
+    }
+  ]
+}

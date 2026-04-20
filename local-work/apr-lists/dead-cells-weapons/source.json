@@ -1,0 +1,828 @@
+{
+  "itemCount": 113,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/83/Whip_Sword_Icon.png/revision/latest?cb=20230518082951",
+      "name": "Whip Sword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Whip_Sword",
+      "sourceTitle": "Whip Sword",
+      "fileName": "Whip Sword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/26/Rusty_Sword_Icon.png/revision/latest?cb=20210806162628",
+      "name": "Rusty Sword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Rusty_Sword",
+      "sourceTitle": "Rusty Sword",
+      "fileName": "Rusty Sword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a4/Balanced_Blade_Icon.png/revision/latest?cb=20210806162423",
+      "name": "Balanced Blade",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Balanced_Blade",
+      "sourceTitle": "Balanced Blade",
+      "fileName": "Balanced Blade.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/03/Assassin%27s_Dagger_Icon.png/revision/latest?cb=20210806162910",
+      "name": "Assassin's Dagger",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Assassin's_Dagger",
+      "sourceTitle": "Assassin's Dagger",
+      "fileName": "Assassin's Dagger.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/01/Spite_Sword_Icon.png/revision/latest?cb=20210806163026",
+      "name": "Spite Sword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Spite_Sword",
+      "sourceTitle": "Spite Sword",
+      "fileName": "Spite Sword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/cf/Blood_Sword_Icon.png/revision/latest?cb=20210806163230",
+      "name": "Blood Sword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Blood_Sword",
+      "sourceTitle": "Blood Sword",
+      "fileName": "Blood Sword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b5/Twin_Daggers_Icon.png/revision/latest?cb=20210806163326",
+      "name": "Twin Daggers",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Twin_Daggers",
+      "sourceTitle": "Twin Daggers",
+      "fileName": "Twin Daggers.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/3b/Broadsword_Icon.png/revision/latest?cb=20210806163455",
+      "name": "Broadsword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Broadsword",
+      "sourceTitle": "Broadsword",
+      "fileName": "Broadsword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/28/Shovel_Icon.png/revision/latest?cb=20210806163545",
+      "name": "Shovel",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Shovel",
+      "sourceTitle": "Shovel",
+      "fileName": "Shovel.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e8/Cursed_Sword_Icon.png/revision/latest?cb=20210806163634",
+      "name": "Cursed Sword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Cursed_Sword",
+      "sourceTitle": "Cursed Sword",
+      "fileName": "Cursed Sword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d3/Sadist%27s_Stiletto_Icon.png/revision/latest?cb=20210806163728",
+      "name": "Sadist's Stiletto",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Sadist's_Stiletto",
+      "sourceTitle": "Sadist's Stiletto",
+      "fileName": "Sadist's Stiletto.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/7d/Swift_Sword_Icon.png/revision/latest?cb=20210806163924",
+      "name": "Swift Sword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Swift_Sword",
+      "sourceTitle": "Swift Sword",
+      "fileName": "Swift Sword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/75/Giantkiller_Icon.png/revision/latest?cb=20210806164014",
+      "name": "Giantkiller",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Giantkiller",
+      "sourceTitle": "Giantkiller",
+      "fileName": "Giantkiller.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/f3/Shrapnel_Axes_Icon.png/revision/latest?cb=20210806164135",
+      "name": "Shrapnel Axes",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Shrapnel_Axes",
+      "sourceTitle": "Shrapnel Axes",
+      "fileName": "Shrapnel Axes.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d4/Seismic_Strike_Icon.png/revision/latest?cb=20210806164321",
+      "name": "Seismic Strike",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Seismic_Strike",
+      "sourceTitle": "Seismic Strike",
+      "fileName": "Seismic Strike.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/70/War_Spear_Icon.png/revision/latest?cb=20210806164400",
+      "name": "War Spear",
+      "sourcePage": "https://deadcells.fandom.com/wiki/War_Spear",
+      "sourceTitle": "War Spear",
+      "fileName": "War Spear.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e4/Impaler_%28Weapon%29_Icon.png/revision/latest?cb=20210806164445",
+      "name": "Impaler (Weapon)",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Impaler_(Weapon)",
+      "sourceTitle": "Impaler (Weapon)",
+      "fileName": "Impaler (Weapon).png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/09/Symmetrical_Lance_Icon.png/revision/latest?cb=20210806164528",
+      "name": "Symmetrical Lance",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Symmetrical_Lance",
+      "sourceTitle": "Symmetrical Lance",
+      "fileName": "Symmetrical Lance.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/91/Rapier_Icon.png/revision/latest?cb=20210806164602",
+      "name": "Rapier",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Rapier",
+      "sourceTitle": "Rapier",
+      "fileName": "Rapier.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/ad/Meat_Skewer_Icon.png/revision/latest?cb=20210806164644",
+      "name": "Meat Skewer",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Meat_Skewer",
+      "sourceTitle": "Meat Skewer",
+      "fileName": "Meat Skewer.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/52/Nutcracker_Icon.png/revision/latest?cb=20210806165002",
+      "name": "Nutcracker",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Nutcracker",
+      "sourceTitle": "Nutcracker",
+      "fileName": "Nutcracker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a3/Spartan_Sandals_Icon.png/revision/latest?cb=20210806165033",
+      "name": "Spartan Sandals",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Spartan_Sandals",
+      "sourceTitle": "Spartan Sandals",
+      "fileName": "Spartan Sandals.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e8/Spiked_Boots_Icon.png/revision/latest?cb=20210806165104",
+      "name": "Spiked Boots",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Spiked_Boots",
+      "sourceTitle": "Spiked Boots",
+      "fileName": "Spiked Boots.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a7/Hayabusa_Boots_Icon.png/revision/latest?cb=20210806165142",
+      "name": "Hayabusa Boots",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Hayabusa_Boots",
+      "sourceTitle": "Hayabusa Boots",
+      "fileName": "Hayabusa Boots.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b2/Hayabusa_Gauntlets_Icon.png/revision/latest?cb=20210806165215",
+      "name": "Hayabusa Gauntlets",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Hayabusa_Gauntlets",
+      "sourceTitle": "Hayabusa Gauntlets",
+      "fileName": "Hayabusa Gauntlets.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/fb/Valmont%27s_Whip_Icon.png/revision/latest?cb=20210806165247",
+      "name": "Valmont's Whip",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Valmont's_Whip",
+      "sourceTitle": "Valmont's Whip",
+      "fileName": "Valmont's Whip.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/68/Wrenching_Whip_Icon.png/revision/latest?cb=20210806165326",
+      "name": "Wrenching Whip",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Wrenching_Whip",
+      "sourceTitle": "Wrenching Whip",
+      "fileName": "Wrenching Whip.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/6b/Oiled_Sword_Icon.png/revision/latest?cb=20210806165401",
+      "name": "Oiled Sword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Oiled_Sword",
+      "sourceTitle": "Oiled Sword",
+      "fileName": "Oiled Sword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/71/Torch_Icon.png/revision/latest?cb=20210806165442",
+      "name": "Torch",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Torch",
+      "sourceTitle": "Torch",
+      "fileName": "Torch.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/2f/Frantic_Sword_Icon.png/revision/latest?cb=20210806165544",
+      "name": "Frantic Sword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Frantic_Sword",
+      "sourceTitle": "Frantic Sword",
+      "fileName": "Frantic Sword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/88/Flawless_Icon.png/revision/latest?cb=20210806165620",
+      "name": "Flawless",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flawless",
+      "sourceTitle": "Flawless",
+      "fileName": "Flawless.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/47/Flint_Icon.png/revision/latest?cb=20231003234021",
+      "name": "Flint",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flint",
+      "sourceTitle": "Flint",
+      "fileName": "Flint.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b7/Tentacle_Icon.png/revision/latest?cb=20210806165728",
+      "name": "Tentacle",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Tentacle",
+      "sourceTitle": "Tentacle",
+      "fileName": "Tentacle.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/8d/Vorpan_Icon.png/revision/latest?cb=20210806165839",
+      "name": "Vorpan",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Vorpan",
+      "sourceTitle": "Vorpan",
+      "fileName": "Vorpan.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d3/Flashing_Fans_Icon.png/revision/latest?cb=20210806165917",
+      "name": "Flashing Fans",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Flashing_Fans",
+      "sourceTitle": "Flashing Fans",
+      "fileName": "Flashing Fans.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/c0/Scythe_Claw_Icon.png/revision/latest?cb=20210806170010",
+      "name": "Scythe Claw",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Scythe_Claw",
+      "sourceTitle": "Scythe Claw",
+      "fileName": "Scythe Claw.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/40/Rhythm_n%27_Bouzouki_Icon.png/revision/latest?cb=20210806170123",
+      "name": "Rhythm n' Bouzouki",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Rhythm_n'_Bouzouki",
+      "sourceTitle": "Rhythm n' Bouzouki",
+      "fileName": "Rhythm n' Bouzouki.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a9/Crowbar_Icon.png/revision/latest?cb=20210806170201",
+      "name": "Crowbar",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Crowbar",
+      "sourceTitle": "Crowbar",
+      "fileName": "Crowbar.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d7/Snake_Fangs_Icon.png/revision/latest?cb=20210806170232",
+      "name": "Snake Fangs",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Snake_Fangs",
+      "sourceTitle": "Snake Fangs",
+      "fileName": "Snake Fangs.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/25/Iron_Staff_Icon.png/revision/latest?cb=20210126164008",
+      "name": "Iron Staff",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Iron_Staff",
+      "sourceTitle": "Iron Staff",
+      "fileName": "Iron Staff.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/60/Ferryman%27s_Lantern_Icon.png/revision/latest?cb=20210126163926",
+      "name": "Ferryman's Lantern",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ferryman's_Lantern",
+      "sourceTitle": "Ferryman's Lantern",
+      "fileName": "Ferryman's Lantern.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b0/Hattori%27s_Katana_Icon.png/revision/latest?cb=20201217210300",
+      "name": "Hattori's Katana",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Hattori's_Katana",
+      "sourceTitle": "Hattori's Katana",
+      "fileName": "Hattori's Katana.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a6/Tombstone_Icon.png/revision/latest?cb=20210308184418",
+      "name": "Tombstone",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Tombstone",
+      "sourceTitle": "Tombstone",
+      "fileName": "Tombstone.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/31/Oven_Axe_Icon.png/revision/latest?cb=20210308184559",
+      "name": "Oven Axe",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Oven_Axe",
+      "sourceTitle": "Oven Axe",
+      "fileName": "Oven Axe.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/94/Toothpick_Icon.png/revision/latest?cb=20210308184817",
+      "name": "Toothpick",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Toothpick",
+      "sourceTitle": "Toothpick",
+      "fileName": "Toothpick.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/f7/Machete_and_Pistol_Icon.png/revision/latest?cb=20211123142625",
+      "name": "Machete and Pistol",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Machete_and_Pistol",
+      "sourceTitle": "Machete and Pistol",
+      "fileName": "Machete and Pistol.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/71/Hard_Light_Sword_Icon.png/revision/latest?cb=20211124091606",
+      "name": "Hard Light Sword",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Hard_Light_Sword",
+      "sourceTitle": "Hard Light Sword",
+      "fileName": "Hard Light Sword.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/ca/Pure_Nail_Icon.png/revision/latest?cb=20211123142628",
+      "name": "Pure Nail",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Pure_Nail",
+      "sourceTitle": "Pure Nail",
+      "fileName": "Pure Nail.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/21/Bone_Icon.png/revision/latest?cb=20211123142626",
+      "name": "Bone",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Bone",
+      "sourceTitle": "Bone",
+      "fileName": "Bone.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/8d/Abyssal_Trident_Icon.png/revision/latest?cb=20220106165955",
+      "name": "Abyssal Trident",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Abyssal_Trident",
+      "sourceTitle": "Abyssal Trident",
+      "fileName": "Abyssal Trident.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/7e/Hand_Hook_Icon.png/revision/latest?cb=20220106174702",
+      "name": "Hand Hook",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Hand_Hook",
+      "sourceTitle": "Hand Hook",
+      "fileName": "Hand Hook.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/49/Maw_of_the_Deep_Icon.png/revision/latest?cb=20220106170006",
+      "name": "Maw of the Deep",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Maw_of_the_Deep",
+      "sourceTitle": "Maw of the Deep",
+      "fileName": "Maw of the Deep.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/11/Bladed_Tonfas_Icon.png/revision/latest?cb=20220106165959",
+      "name": "Bladed Tonfas",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Bladed_Tonfas",
+      "sourceTitle": "Bladed Tonfas",
+      "fileName": "Bladed Tonfas.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/bc/Wrecking_Ball_Icon.png/revision/latest?cb=20220106170024",
+      "name": "Wrecking Ball",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Wrecking_Ball",
+      "sourceTitle": "Wrecking Ball",
+      "fileName": "Wrecking Ball.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e2/Queen%27s_Rapier_Icon.png/revision/latest?cb=20220106170015",
+      "name": "Queen's Rapier",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Queen's_Rapier",
+      "sourceTitle": "Queen's Rapier",
+      "fileName": "Queen's Rapier.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/97/Dagger_of_Profit_Icon.png/revision/latest?cb=20220210084719",
+      "name": "Dagger of Profit",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Dagger_of_Profit",
+      "sourceTitle": "Dagger of Profit",
+      "fileName": "Dagger of Profit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e0/Gold_Digger_Icon.png/revision/latest?cb=20220210084848",
+      "name": "Gold Digger",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Gold_Digger",
+      "sourceTitle": "Gold Digger",
+      "fileName": "Gold Digger.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/5c/Panchaku_Icon.png/revision/latest?cb=20220813155807",
+      "name": "Panchaku",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Panchaku",
+      "sourceTitle": "Panchaku",
+      "fileName": "Panchaku.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b9/King_Scepter_Icon.png/revision/latest?cb=20221107165818",
+      "name": "King Scepter",
+      "sourcePage": "https://deadcells.fandom.com/wiki/King_Scepter",
+      "sourceTitle": "King Scepter",
+      "fileName": "King Scepter.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/ec/Baseball_Bat_Icon.png/revision/latest?cb=20221107165807",
+      "name": "Baseball Bat",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Baseball_Bat",
+      "sourceTitle": "Baseball Bat",
+      "fileName": "Baseball Bat.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/46/Starfury_Icon.png/revision/latest?cb=20221107165825",
+      "name": "Starfury",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Starfury",
+      "sourceTitle": "Starfury",
+      "fileName": "Starfury.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/cf/Vampire_Killer_Icon.png/revision/latest?cb=20240106065506",
+      "name": "Vampire Killer",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Vampire_Killer",
+      "sourceTitle": "Vampire Killer",
+      "fileName": "Vampire Killer.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/f0/Beginner%27s_Bow_Icon.png/revision/latest?cb=20210806170418",
+      "name": "Beginner's Bow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Beginner's_Bow",
+      "sourceTitle": "Beginner's Bow",
+      "fileName": "Beginner's Bow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/18/Multiple-nocks_Bow_Icon.png/revision/latest?cb=20210806170636",
+      "name": "Multiple-nocks Bow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Multiple-nocks_Bow",
+      "sourceTitle": "Multiple-nocks Bow",
+      "fileName": "Multiple-nocks Bow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/1a/Bow_and_Endless_Quiver_Icon.png/revision/latest?cb=20210806170711",
+      "name": "Bow and Endless Quiver",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Bow_and_Endless_Quiver",
+      "sourceTitle": "Bow and Endless Quiver",
+      "fileName": "Bow and Endless Quiver.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e1/Marksman%27s_Bow_Icon.png/revision/latest?cb=20210806170743",
+      "name": "Marksman's Bow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Marksman's_Bow",
+      "sourceTitle": "Marksman's Bow",
+      "fileName": "Marksman's Bow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/20/Sonic_Carbine_Icon.png/revision/latest?cb=20210806170813",
+      "name": "Sonic Carbine",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Sonic_Carbine",
+      "sourceTitle": "Sonic Carbine",
+      "fileName": "Sonic Carbine.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a5/Infantry_Bow_Icon.png/revision/latest?cb=20210806170849",
+      "name": "Infantry Bow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Infantry_Bow",
+      "sourceTitle": "Infantry Bow",
+      "fileName": "Infantry Bow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/f1/Quick_Bow_Icon.png/revision/latest?cb=20210806170923",
+      "name": "Quick Bow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Quick_Bow",
+      "sourceTitle": "Quick Bow",
+      "fileName": "Quick Bow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/89/Ice_Bow_Icon.png/revision/latest?cb=20210806170959",
+      "name": "Ice Bow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ice_Bow",
+      "sourceTitle": "Ice Bow",
+      "fileName": "Ice Bow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/35/Heavy_Crossbow_Icon.png/revision/latest?cb=20210806171032",
+      "name": "Heavy Crossbow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Heavy_Crossbow",
+      "sourceTitle": "Heavy Crossbow",
+      "fileName": "Heavy Crossbow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/2f/Repeater_Crossbow_Icon.png/revision/latest?cb=20210806171159",
+      "name": "Repeater Crossbow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Repeater_Crossbow",
+      "sourceTitle": "Repeater Crossbow",
+      "fileName": "Repeater Crossbow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d3/Ice_Crossbow_Icon.png/revision/latest?cb=20210806171315",
+      "name": "Ice Crossbow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ice_Crossbow",
+      "sourceTitle": "Ice Crossbow",
+      "fileName": "Ice Crossbow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/4b/Explosive_Crossbow_Icon.png/revision/latest?cb=20201222093015",
+      "name": "Explosive Crossbow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Explosive_Crossbow",
+      "sourceTitle": "Explosive Crossbow",
+      "fileName": "Explosive Crossbow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b9/Alchemic_Carbine_Icon.png/revision/latest?cb=20210806171540",
+      "name": "Alchemic Carbine",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Alchemic_Carbine",
+      "sourceTitle": "Alchemic Carbine",
+      "fileName": "Alchemic Carbine.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/55/Boomerang_Icon.png/revision/latest?cb=20210806171611",
+      "name": "Boomerang",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Boomerang",
+      "sourceTitle": "Boomerang",
+      "fileName": "Boomerang.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a8/Hemorrhage_Icon.png/revision/latest?cb=20210806171650",
+      "name": "Hemorrhage",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Hemorrhage",
+      "sourceTitle": "Hemorrhage",
+      "fileName": "Hemorrhage.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/dd/The_Boy%27s_Axe_Icon.png/revision/latest?cb=20210806171721",
+      "name": "The Boy's Axe",
+      "sourcePage": "https://deadcells.fandom.com/wiki/The_Boy's_Axe",
+      "sourceTitle": "The Boy's Axe",
+      "fileName": "The Boy's Axe.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/5a/War_Javelin_Icon.png/revision/latest?cb=20210806171755",
+      "name": "War Javelin",
+      "sourcePage": "https://deadcells.fandom.com/wiki/War_Javelin",
+      "sourceTitle": "War Javelin",
+      "fileName": "War Javelin.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/f7/Hokuto%27s_Bow_Icon.png/revision/latest?cb=20210806171828",
+      "name": "Hokuto's Bow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Hokuto's_Bow",
+      "sourceTitle": "Hokuto's Bow",
+      "fileName": "Hokuto's Bow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/17/Nerves_of_Steel_Icon.png/revision/latest?cb=20210806171926",
+      "name": "Nerves of Steel",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Nerves_of_Steel",
+      "sourceTitle": "Nerves of Steel",
+      "fileName": "Nerves of Steel.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/fa/Throwing_Knife_Icon.png/revision/latest?cb=20210806171957",
+      "name": "Throwing Knife",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Throwing_Knife",
+      "sourceTitle": "Throwing Knife",
+      "fileName": "Throwing Knife.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/13/Electric_Whip_Icon.png/revision/latest?cb=20210806172043",
+      "name": "Electric Whip",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Electric_Whip",
+      "sourceTitle": "Electric Whip",
+      "fileName": "Electric Whip.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/0d/Firebrands_Icon.png/revision/latest?cb=20210806172139",
+      "name": "Firebrands",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Firebrands",
+      "sourceTitle": "Firebrands",
+      "fileName": "Firebrands.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/20/Ice_Shards_Icon.png/revision/latest?cb=20210806172211",
+      "name": "Ice Shards",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ice_Shards",
+      "sourceTitle": "Ice Shards",
+      "fileName": "Ice Shards.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a5/Pyrotechnics_Icon.png/revision/latest?cb=20210806172248",
+      "name": "Pyrotechnics",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Pyrotechnics",
+      "sourceTitle": "Pyrotechnics",
+      "fileName": "Pyrotechnics.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/6b/Lightning_Bolt_Icon.png/revision/latest?cb=20210806172335",
+      "name": "Lightning Bolt",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Lightning_Bolt",
+      "sourceTitle": "Lightning Bolt",
+      "fileName": "Lightning Bolt.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/98/Fire_Blast_Icon.png/revision/latest?cb=20210806172412",
+      "name": "Fire Blast",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Fire_Blast",
+      "sourceTitle": "Fire Blast",
+      "fileName": "Fire Blast.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/0d/Frost_Blast_Icon.png/revision/latest?cb=20210806172457",
+      "name": "Frost Blast",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Frost_Blast",
+      "sourceTitle": "Frost Blast",
+      "fileName": "Frost Blast.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/45/Magic_Missiles_Icon.png/revision/latest?cb=20210806172536",
+      "name": "Magic Missiles",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Magic_Missiles",
+      "sourceTitle": "Magic Missiles",
+      "fileName": "Magic Missiles.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/1/14/Blowgun_Icon.png/revision/latest?cb=20210806172614",
+      "name": "Blowgun",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Blowgun",
+      "sourceTitle": "Blowgun",
+      "fileName": "Blowgun.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/2f/Barrel_Launcher_Icon.png/revision/latest?cb=20210806172648",
+      "name": "Barrel Launcher",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Barrel_Launcher",
+      "sourceTitle": "Barrel Launcher",
+      "fileName": "Barrel Launcher.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/63/Killing_Deck_Icon.png/revision/latest?cb=20220106170003",
+      "name": "Killing Deck",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Killing_Deck",
+      "sourceTitle": "Killing Deck",
+      "fileName": "Killing Deck.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e8/Gilded_Yumi_Icon.png/revision/latest?cb=20220106170000",
+      "name": "Gilded Yumi",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Gilded_Yumi",
+      "sourceTitle": "Gilded Yumi",
+      "fileName": "Gilded Yumi.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e1/Money_Shooter_Icon.png/revision/latest?cb=20220210084643",
+      "name": "Money Shooter",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Money_Shooter",
+      "sourceTitle": "Money Shooter",
+      "fileName": "Money Shooter.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/c3/Magic_Bow_Icon.png/revision/latest?cb=20220719171245",
+      "name": "Magic Bow",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Magic_Bow",
+      "sourceTitle": "Magic Bow",
+      "fileName": "Magic Bow.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b5/Peril_Glyphs_Icon.png/revision/latest?cb=20220923102655",
+      "name": "Peril Glyphs",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Peril_Glyphs",
+      "sourceTitle": "Peril Glyphs",
+      "fileName": "Peril Glyphs.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/2/29/Throwable_Objects_Icon.png/revision/latest?cb=20221107165827",
+      "name": "Throwable Objects",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Throwable_Objects",
+      "sourceTitle": "Throwable Objects",
+      "fileName": "Throwable Objects.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d5/Laser_Glaive_Icon.png/revision/latest?cb=20221107165820",
+      "name": "Laser Glaive",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Laser_Glaive",
+      "sourceTitle": "Laser Glaive",
+      "fileName": "Laser Glaive.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/37/Old_Wooden_Shield_Icon.png/revision/latest?cb=20210806173342",
+      "name": "Old Wooden Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Old_Wooden_Shield",
+      "sourceTitle": "Old Wooden Shield",
+      "fileName": "Old Wooden Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/8c/Front_Line_Shield_Icon.png/revision/latest?cb=20210806173641",
+      "name": "Front Line Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Front_Line_Shield",
+      "sourceTitle": "Front Line Shield",
+      "fileName": "Front Line Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/dd/Cudgel_Icon.png/revision/latest?cb=20210806173718",
+      "name": "Cudgel",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Cudgel",
+      "sourceTitle": "Cudgel",
+      "fileName": "Cudgel.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/84/Punishment_Icon.png/revision/latest?cb=20210806173754",
+      "name": "Punishment",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Punishment",
+      "sourceTitle": "Punishment",
+      "fileName": "Punishment.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/47/Knockback_Shield_Icon.png/revision/latest?cb=20210806173835",
+      "name": "Knockback Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Knockback_Shield",
+      "sourceTitle": "Knockback Shield",
+      "fileName": "Knockback Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/77/Rampart_Icon.png/revision/latest?cb=20210806173908",
+      "name": "Rampart",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Rampart",
+      "sourceTitle": "Rampart",
+      "fileName": "Rampart.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/d/d4/Assault_Shield_Icon.png/revision/latest?cb=20210806173939",
+      "name": "Assault Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Assault_Shield",
+      "sourceTitle": "Assault Shield",
+      "fileName": "Assault Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a5/Bloodthirsty_Shield_Icon.png/revision/latest?cb=20210806174020",
+      "name": "Bloodthirsty Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Bloodthirsty_Shield",
+      "sourceTitle": "Bloodthirsty Shield",
+      "fileName": "Bloodthirsty Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/0a/Greed_Shield_Icon.png/revision/latest?cb=20210806174055",
+      "name": "Greed Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Greed_Shield",
+      "sourceTitle": "Greed Shield",
+      "fileName": "Greed Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/7b/Spiked_Shield_Icon.png/revision/latest?cb=20210806174129",
+      "name": "Spiked Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Spiked_Shield",
+      "sourceTitle": "Spiked Shield",
+      "fileName": "Spiked Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/8/89/Parry_Shield_Icon.png/revision/latest?cb=20210811183147",
+      "name": "Parry Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Parry_Shield",
+      "sourceTitle": "Parry Shield",
+      "fileName": "Parry Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/97/Force_Shield_Icon.png/revision/latest?cb=20210806174237",
+      "name": "Force Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Force_Shield",
+      "sourceTitle": "Force Shield",
+      "fileName": "Force Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/a/a6/Thunder_Shield_Icon.png/revision/latest?cb=20210806174309",
+      "name": "Thunder Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Thunder_Shield",
+      "sourceTitle": "Thunder Shield",
+      "fileName": "Thunder Shield.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/7/75/Ice_Shield_Icon.png/revision/latest?cb=20210806174338",
+      "name": "Ice Shield",
+      "sourcePage": "https://deadcells.fandom.com/wiki/Ice_Shield",
+      "sourceTitle": "Ice Shield",
+      "fileName": "Ice Shield.png"
+    }
+  ],
+  "label": "Dead Cells Weapons",
+  "scrapedAt": "2026-04-20T21:19:06.405Z",
+  "sources": [
+    {
+      "title": "Dead Cells Wiki - Melee items",
+      "url": "https://deadcells.fandom.com/wiki/Melee_items"
+    },
+    {
+      "title": "Dead Cells Wiki - Ranged Weapons",
+      "url": "https://deadcells.fandom.com/wiki/Ranged_Weapons"
+    },
+    {
+      "title": "Dead Cells Wiki - Shields",
+      "url": "https://deadcells.fandom.com/wiki/Shields"
+    },
+    {
+      "title": "Dead Cells Wiki - Outfits",
+      "url": "https://deadcells.fandom.com/wiki/Outfits"
+    },
+    {
+      "title": "Dead Cells Wiki - Biomes",
+      "url": "https://deadcells.fandom.com/wiki/Biomes"
+    },
+    {
+      "title": "Dead Cells Wiki - Bosses",
+      "url": "https://deadcells.fandom.com/wiki/Bosses"
+    },
+    {
+      "title": "Official Dead Cells Wiki - Bosses",
+      "url": "https://deadcells.wiki.gg/wiki/Bosses"
+    }
+  ]
+}

@@ -1,0 +1,585 @@
+{
+  "itemCount": 69,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/c/cb/000-BananaFarm.png/revision/latest?cb=20190522014608&path-prefix=bloons",
+      "name": "Banana Farm Top Path",
+      "notes": "Representative image uses the Banana Farm tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Banana_Farm_(BTD6)",
+      "sourceTitle": "Banana Farm (BTD6)",
+      "fileName": "Banana Farm Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/c/cb/000-BananaFarm.png/revision/latest?cb=20190522014608&path-prefix=bloons",
+      "name": "Banana Farm Middle Path",
+      "notes": "Representative image uses the Banana Farm tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Banana_Farm_(BTD6)",
+      "sourceTitle": "Banana Farm (BTD6)",
+      "fileName": "Banana Farm Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/c/cb/000-BananaFarm.png/revision/latest?cb=20190522014608&path-prefix=bloons",
+      "name": "Banana Farm Bottom Path",
+      "notes": "Representative image uses the Banana Farm tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Banana_Farm_(BTD6)",
+      "sourceTitle": "Banana Farm (BTD6)",
+      "fileName": "Banana Farm Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e1/Bomb_Shooter.png/revision/latest?cb=20180616145810&path-prefix=bloons",
+      "name": "Bomb Shooter Top Path",
+      "notes": "Representative image uses the Bomb Shooter tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Bomb_Shooter_(BTD6)",
+      "sourceTitle": "Bomb Shooter (BTD6)",
+      "fileName": "Bomb Shooter Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e1/Bomb_Shooter.png/revision/latest?cb=20180616145810&path-prefix=bloons",
+      "name": "Bomb Shooter Middle Path",
+      "notes": "Representative image uses the Bomb Shooter tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Bomb_Shooter_(BTD6)",
+      "sourceTitle": "Bomb Shooter (BTD6)",
+      "fileName": "Bomb Shooter Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e1/Bomb_Shooter.png/revision/latest?cb=20180616145810&path-prefix=bloons",
+      "name": "Bomb Shooter Bottom Path",
+      "notes": "Representative image uses the Bomb Shooter tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Bomb_Shooter_(BTD6)",
+      "sourceTitle": "Bomb Shooter (BTD6)",
+      "fileName": "Bomb Shooter Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/5/51/BTD6_Boomerang_Monkey.png/revision/latest?cb=20180616145853&path-prefix=bloons",
+      "name": "Boomerang Monkey Top Path",
+      "notes": "Representative image uses the Boomerang Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Boomerang_Monkey_(BTD6)",
+      "sourceTitle": "Boomerang Monkey (BTD6)",
+      "fileName": "Boomerang Monkey Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/5/51/BTD6_Boomerang_Monkey.png/revision/latest?cb=20180616145853&path-prefix=bloons",
+      "name": "Boomerang Monkey Middle Path",
+      "notes": "Representative image uses the Boomerang Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Boomerang_Monkey_(BTD6)",
+      "sourceTitle": "Boomerang Monkey (BTD6)",
+      "fileName": "Boomerang Monkey Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/5/51/BTD6_Boomerang_Monkey.png/revision/latest?cb=20180616145853&path-prefix=bloons",
+      "name": "Boomerang Monkey Bottom Path",
+      "notes": "Representative image uses the Boomerang Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Boomerang_Monkey_(BTD6)",
+      "sourceTitle": "Boomerang Monkey (BTD6)",
+      "fileName": "Boomerang Monkey Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/b/b2/000-DartMonkey.png/revision/latest?cb=20190522014750&path-prefix=bloons",
+      "name": "Dart Monkey Top Path",
+      "notes": "Representative image uses the Dart Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Dart_Monkey_(BTD6)",
+      "sourceTitle": "Dart Monkey (BTD6)",
+      "fileName": "Dart Monkey Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/b/b2/000-DartMonkey.png/revision/latest?cb=20190522014750&path-prefix=bloons",
+      "name": "Dart Monkey Middle Path",
+      "notes": "Representative image uses the Dart Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Dart_Monkey_(BTD6)",
+      "sourceTitle": "Dart Monkey (BTD6)",
+      "fileName": "Dart Monkey Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/b/b2/000-DartMonkey.png/revision/latest?cb=20190522014750&path-prefix=bloons",
+      "name": "Dart Monkey Bottom Path",
+      "notes": "Representative image uses the Dart Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Dart_Monkey_(BTD6)",
+      "sourceTitle": "Dart Monkey (BTD6)",
+      "fileName": "Dart Monkey Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f3/000-DartlingGunner.png/revision/latest?cb=20201203034034&path-prefix=bloons",
+      "name": "Dartling Gunner Top Path",
+      "notes": "Representative image uses the Dartling Gunner tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Dartling_Gunner_(BTD6)",
+      "sourceTitle": "Dartling Gunner (BTD6)",
+      "fileName": "Dartling Gunner Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f3/000-DartlingGunner.png/revision/latest?cb=20201203034034&path-prefix=bloons",
+      "name": "Dartling Gunner Middle Path",
+      "notes": "Representative image uses the Dartling Gunner tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Dartling_Gunner_(BTD6)",
+      "sourceTitle": "Dartling Gunner (BTD6)",
+      "fileName": "Dartling Gunner Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f3/000-DartlingGunner.png/revision/latest?cb=20201203034034&path-prefix=bloons",
+      "name": "Dartling Gunner Bottom Path",
+      "notes": "Representative image uses the Dartling Gunner tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Dartling_Gunner_(BTD6)",
+      "sourceTitle": "Dartling Gunner (BTD6)",
+      "fileName": "Dartling Gunner Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/98/000-EngineerMonkey.png/revision/latest?cb=20190921173225&path-prefix=bloons",
+      "name": "Engineer Monkey Top Path",
+      "notes": "Representative image uses the Engineer Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Engineer_Monkey_(BTD6)",
+      "sourceTitle": "Engineer Monkey (BTD6)",
+      "fileName": "Engineer Monkey Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/98/000-EngineerMonkey.png/revision/latest?cb=20190921173225&path-prefix=bloons",
+      "name": "Engineer Monkey Middle Path",
+      "notes": "Representative image uses the Engineer Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Engineer_Monkey_(BTD6)",
+      "sourceTitle": "Engineer Monkey (BTD6)",
+      "fileName": "Engineer Monkey Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/98/000-EngineerMonkey.png/revision/latest?cb=20190921173225&path-prefix=bloons",
+      "name": "Engineer Monkey Bottom Path",
+      "notes": "Representative image uses the Engineer Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Engineer_Monkey_(BTD6)",
+      "sourceTitle": "Engineer Monkey (BTD6)",
+      "fileName": "Engineer Monkey Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/3/37/000-GlueGunner.png/revision/latest?cb=20190522014752&path-prefix=bloons",
+      "name": "Glue Gunner Top Path",
+      "notes": "Representative image uses the Glue Gunner tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Glue_Gunner_(BTD6)",
+      "sourceTitle": "Glue Gunner (BTD6)",
+      "fileName": "Glue Gunner Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/3/37/000-GlueGunner.png/revision/latest?cb=20190522014752&path-prefix=bloons",
+      "name": "Glue Gunner Middle Path",
+      "notes": "Representative image uses the Glue Gunner tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Glue_Gunner_(BTD6)",
+      "sourceTitle": "Glue Gunner (BTD6)",
+      "fileName": "Glue Gunner Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/3/37/000-GlueGunner.png/revision/latest?cb=20190522014752&path-prefix=bloons",
+      "name": "Glue Gunner Bottom Path",
+      "notes": "Representative image uses the Glue Gunner tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Glue_Gunner_(BTD6)",
+      "sourceTitle": "Glue Gunner (BTD6)",
+      "fileName": "Glue Gunner Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e7/BTD6_Heli_Pilot.png/revision/latest?cb=20180616145943&path-prefix=bloons",
+      "name": "Heli Pilot Top Path",
+      "notes": "Representative image uses the Heli Pilot tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Heli_Pilot_(BTD6)",
+      "sourceTitle": "Heli Pilot (BTD6)",
+      "fileName": "Heli Pilot Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e7/BTD6_Heli_Pilot.png/revision/latest?cb=20180616145943&path-prefix=bloons",
+      "name": "Heli Pilot Middle Path",
+      "notes": "Representative image uses the Heli Pilot tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Heli_Pilot_(BTD6)",
+      "sourceTitle": "Heli Pilot (BTD6)",
+      "fileName": "Heli Pilot Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e7/BTD6_Heli_Pilot.png/revision/latest?cb=20180616145943&path-prefix=bloons",
+      "name": "Heli Pilot Bottom Path",
+      "notes": "Representative image uses the Heli Pilot tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Heli_Pilot_(BTD6)",
+      "sourceTitle": "Heli Pilot (BTD6)",
+      "fileName": "Heli Pilot Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/fb/Ice_Monkey.png/revision/latest?cb=20180616145956&path-prefix=bloons",
+      "name": "Ice Monkey Top Path",
+      "notes": "Representative image uses the Ice Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Ice_Monkey_(BTD6)",
+      "sourceTitle": "Ice Monkey (BTD6)",
+      "fileName": "Ice Monkey Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/fb/Ice_Monkey.png/revision/latest?cb=20180616145956&path-prefix=bloons",
+      "name": "Ice Monkey Middle Path",
+      "notes": "Representative image uses the Ice Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Ice_Monkey_(BTD6)",
+      "sourceTitle": "Ice Monkey (BTD6)",
+      "fileName": "Ice Monkey Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/fb/Ice_Monkey.png/revision/latest?cb=20180616145956&path-prefix=bloons",
+      "name": "Ice Monkey Bottom Path",
+      "notes": "Representative image uses the Ice Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Ice_Monkey_(BTD6)",
+      "sourceTitle": "Ice Monkey (BTD6)",
+      "fileName": "Ice Monkey Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/a/a9/001-MonkeyAcademy.png/revision/latest?cb=20230413060121&path-prefix=bloons",
+      "name": "Monkey Academy Top Path",
+      "notes": "Representative image uses the Monkey Academy tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Academy_(BTD6)",
+      "sourceTitle": "Monkey Academy (BTD6)",
+      "fileName": "Monkey Academy Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/a/a9/001-MonkeyAcademy.png/revision/latest?cb=20230413060121&path-prefix=bloons",
+      "name": "Monkey Academy Middle Path",
+      "notes": "Representative image uses the Monkey Academy tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Academy_(BTD6)",
+      "sourceTitle": "Monkey Academy (BTD6)",
+      "fileName": "Monkey Academy Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/a/a9/001-MonkeyAcademy.png/revision/latest?cb=20230413060121&path-prefix=bloons",
+      "name": "Monkey Academy Bottom Path",
+      "notes": "Representative image uses the Monkey Academy tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Academy_(BTD6)",
+      "sourceTitle": "Monkey Academy (BTD6)",
+      "fileName": "Monkey Academy Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/04/BTD6_Monkey_Ace.png/revision/latest?cb=20180616150015&path-prefix=bloons",
+      "name": "Monkey Ace Top Path",
+      "notes": "Representative image uses the Monkey Ace tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Ace_(BTD6)",
+      "sourceTitle": "Monkey Ace (BTD6)",
+      "fileName": "Monkey Ace Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/04/BTD6_Monkey_Ace.png/revision/latest?cb=20180616150015&path-prefix=bloons",
+      "name": "Monkey Ace Middle Path",
+      "notes": "Representative image uses the Monkey Ace tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Ace_(BTD6)",
+      "sourceTitle": "Monkey Ace (BTD6)",
+      "fileName": "Monkey Ace Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/0/04/BTD6_Monkey_Ace.png/revision/latest?cb=20180616150015&path-prefix=bloons",
+      "name": "Monkey Ace Bottom Path",
+      "notes": "Representative image uses the Monkey Ace tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Ace_(BTD6)",
+      "sourceTitle": "Monkey Ace (BTD6)",
+      "fileName": "Monkey Ace Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/87/BTD6_Monkey_Buccaneer.png/revision/latest?cb=20180616150146&path-prefix=bloons",
+      "name": "Monkey Buccaneer Top Path",
+      "notes": "Representative image uses the Monkey Buccaneer tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Buccaneer_(BTD6)",
+      "sourceTitle": "Monkey Buccaneer (BTD6)",
+      "fileName": "Monkey Buccaneer Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/87/BTD6_Monkey_Buccaneer.png/revision/latest?cb=20180616150146&path-prefix=bloons",
+      "name": "Monkey Buccaneer Middle Path",
+      "notes": "Representative image uses the Monkey Buccaneer tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Buccaneer_(BTD6)",
+      "sourceTitle": "Monkey Buccaneer (BTD6)",
+      "fileName": "Monkey Buccaneer Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/87/BTD6_Monkey_Buccaneer.png/revision/latest?cb=20180616150146&path-prefix=bloons",
+      "name": "Monkey Buccaneer Bottom Path",
+      "notes": "Representative image uses the Monkey Buccaneer tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Buccaneer_(BTD6)",
+      "sourceTitle": "Monkey Buccaneer (BTD6)",
+      "fileName": "Monkey Buccaneer Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e9/BTD6_Monkey_Sub.png/revision/latest?cb=20180616150211&path-prefix=bloons",
+      "name": "Monkey Sub Top Path",
+      "notes": "Representative image uses the Monkey Sub tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Sub_(BTD6)",
+      "sourceTitle": "Monkey Sub (BTD6)",
+      "fileName": "Monkey Sub Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e9/BTD6_Monkey_Sub.png/revision/latest?cb=20180616150211&path-prefix=bloons",
+      "name": "Monkey Sub Middle Path",
+      "notes": "Representative image uses the Monkey Sub tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Sub_(BTD6)",
+      "sourceTitle": "Monkey Sub (BTD6)",
+      "fileName": "Monkey Sub Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/e/e9/BTD6_Monkey_Sub.png/revision/latest?cb=20180616150211&path-prefix=bloons",
+      "name": "Monkey Sub Bottom Path",
+      "notes": "Representative image uses the Monkey Sub tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Sub_(BTD6)",
+      "sourceTitle": "Monkey Sub (BTD6)",
+      "fileName": "Monkey Sub Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/8b/000-MonkeyVillage.png/revision/latest?cb=20190522015009&path-prefix=bloons",
+      "name": "Monkey Village Top Path",
+      "notes": "Representative image uses the Monkey Village tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Village_(BTD6)",
+      "sourceTitle": "Monkey Village (BTD6)",
+      "fileName": "Monkey Village Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/8b/000-MonkeyVillage.png/revision/latest?cb=20190522015009&path-prefix=bloons",
+      "name": "Monkey Village Middle Path",
+      "notes": "Representative image uses the Monkey Village tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Village_(BTD6)",
+      "sourceTitle": "Monkey Village (BTD6)",
+      "fileName": "Monkey Village Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/8b/000-MonkeyVillage.png/revision/latest?cb=20190522015009&path-prefix=bloons",
+      "name": "Monkey Village Bottom Path",
+      "notes": "Representative image uses the Monkey Village tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Monkey_Village_(BTD6)",
+      "sourceTitle": "Monkey Village (BTD6)",
+      "fileName": "Monkey Village Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/8d/000-MortarMonkey.png/revision/latest?cb=20190522015009&path-prefix=bloons",
+      "name": "Mortar Monkey Top Path",
+      "notes": "Representative image uses the Mortar Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Mortar_Monkey_(BTD6)",
+      "sourceTitle": "Mortar Monkey (BTD6)",
+      "fileName": "Mortar Monkey Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/8d/000-MortarMonkey.png/revision/latest?cb=20190522015009&path-prefix=bloons",
+      "name": "Mortar Monkey Middle Path",
+      "notes": "Representative image uses the Mortar Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Mortar_Monkey_(BTD6)",
+      "sourceTitle": "Mortar Monkey (BTD6)",
+      "fileName": "Mortar Monkey Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/8/8d/000-MortarMonkey.png/revision/latest?cb=20190522015009&path-prefix=bloons",
+      "name": "Mortar Monkey Bottom Path",
+      "notes": "Representative image uses the Mortar Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Mortar_Monkey_(BTD6)",
+      "sourceTitle": "Mortar Monkey (BTD6)",
+      "fileName": "Mortar Monkey Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/2/28/000-NinjaMonkey.png/revision/latest?cb=20190522015010&path-prefix=bloons",
+      "name": "Ninja Monkey Top Path",
+      "notes": "Representative image uses the Ninja Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Ninja_Monkey_(BTD6)",
+      "sourceTitle": "Ninja Monkey (BTD6)",
+      "fileName": "Ninja Monkey Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/2/28/000-NinjaMonkey.png/revision/latest?cb=20190522015010&path-prefix=bloons",
+      "name": "Ninja Monkey Middle Path",
+      "notes": "Representative image uses the Ninja Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Ninja_Monkey_(BTD6)",
+      "sourceTitle": "Ninja Monkey (BTD6)",
+      "fileName": "Ninja Monkey Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/2/28/000-NinjaMonkey.png/revision/latest?cb=20190522015010&path-prefix=bloons",
+      "name": "Ninja Monkey Bottom Path",
+      "notes": "Representative image uses the Ninja Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Ninja_Monkey_(BTD6)",
+      "sourceTitle": "Ninja Monkey (BTD6)",
+      "fileName": "Ninja Monkey Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/96/Screenshot_20190204-221959.png/revision/latest?cb=20190205053049&path-prefix=bloons",
+      "name": "Pontoon Top Path",
+      "notes": "Representative image uses the Pontoon tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Pontoon_(BTD6)",
+      "sourceTitle": "Pontoon (BTD6)",
+      "fileName": "Pontoon Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/96/Screenshot_20190204-221959.png/revision/latest?cb=20190205053049&path-prefix=bloons",
+      "name": "Pontoon Middle Path",
+      "notes": "Representative image uses the Pontoon tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Pontoon_(BTD6)",
+      "sourceTitle": "Pontoon (BTD6)",
+      "fileName": "Pontoon Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/96/Screenshot_20190204-221959.png/revision/latest?cb=20190205053049&path-prefix=bloons",
+      "name": "Pontoon Bottom Path",
+      "notes": "Representative image uses the Pontoon tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Pontoon_(BTD6)",
+      "sourceTitle": "Pontoon (BTD6)",
+      "fileName": "Pontoon Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f6/BTD6_Portable_Lake_sticker.png/revision/latest?cb=20220901003712&path-prefix=bloons",
+      "name": "Portable Lake Top Path",
+      "notes": "Representative image uses the Portable Lake tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Portable_Lake_(BTD6)",
+      "sourceTitle": "Portable Lake (BTD6)",
+      "fileName": "Portable Lake Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f6/BTD6_Portable_Lake_sticker.png/revision/latest?cb=20220901003712&path-prefix=bloons",
+      "name": "Portable Lake Middle Path",
+      "notes": "Representative image uses the Portable Lake tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Portable_Lake_(BTD6)",
+      "sourceTitle": "Portable Lake (BTD6)",
+      "fileName": "Portable Lake Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f6/BTD6_Portable_Lake_sticker.png/revision/latest?cb=20220901003712&path-prefix=bloons",
+      "name": "Portable Lake Bottom Path",
+      "notes": "Representative image uses the Portable Lake tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Portable_Lake_(BTD6)",
+      "sourceTitle": "Portable Lake (BTD6)",
+      "fileName": "Portable Lake Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/ff/BTD6_Sniper_Monkey.png/revision/latest?cb=20180616150336&path-prefix=bloons",
+      "name": "Sniper Monkey Top Path",
+      "notes": "Representative image uses the Sniper Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Sniper_Monkey_(BTD6)",
+      "sourceTitle": "Sniper Monkey (BTD6)",
+      "fileName": "Sniper Monkey Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/ff/BTD6_Sniper_Monkey.png/revision/latest?cb=20180616150336&path-prefix=bloons",
+      "name": "Sniper Monkey Middle Path",
+      "notes": "Representative image uses the Sniper Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Sniper_Monkey_(BTD6)",
+      "sourceTitle": "Sniper Monkey (BTD6)",
+      "fileName": "Sniper Monkey Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/ff/BTD6_Sniper_Monkey.png/revision/latest?cb=20180616150336&path-prefix=bloons",
+      "name": "Sniper Monkey Bottom Path",
+      "notes": "Representative image uses the Sniper Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Sniper_Monkey_(BTD6)",
+      "sourceTitle": "Sniper Monkey (BTD6)",
+      "fileName": "Sniper Monkey Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f6/000-SpikeFactory.png/revision/latest?cb=20190522015011&path-prefix=bloons",
+      "name": "Spike Factory Top Path",
+      "notes": "Representative image uses the Spike Factory tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Spike_Factory_(BTD6)",
+      "sourceTitle": "Spike Factory (BTD6)",
+      "fileName": "Spike Factory Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f6/000-SpikeFactory.png/revision/latest?cb=20190522015011&path-prefix=bloons",
+      "name": "Spike Factory Middle Path",
+      "notes": "Representative image uses the Spike Factory tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Spike_Factory_(BTD6)",
+      "sourceTitle": "Spike Factory (BTD6)",
+      "fileName": "Spike Factory Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/f/f6/000-SpikeFactory.png/revision/latest?cb=20190522015011&path-prefix=bloons",
+      "name": "Spike Factory Bottom Path",
+      "notes": "Representative image uses the Spike Factory tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Spike_Factory_(BTD6)",
+      "sourceTitle": "Spike Factory (BTD6)",
+      "fileName": "Spike Factory Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/3/3d/000-SuperMonkey.png/revision/latest?cb=20190522015101&path-prefix=bloons",
+      "name": "Super Monkey Top Path",
+      "notes": "Representative image uses the Super Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Super_Monkey_(BTD6)",
+      "sourceTitle": "Super Monkey (BTD6)",
+      "fileName": "Super Monkey Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/3/3d/000-SuperMonkey.png/revision/latest?cb=20190522015101&path-prefix=bloons",
+      "name": "Super Monkey Middle Path",
+      "notes": "Representative image uses the Super Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Super_Monkey_(BTD6)",
+      "sourceTitle": "Super Monkey (BTD6)",
+      "fileName": "Super Monkey Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/3/3d/000-SuperMonkey.png/revision/latest?cb=20190522015101&path-prefix=bloons",
+      "name": "Super Monkey Bottom Path",
+      "notes": "Representative image uses the Super Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Super_Monkey_(BTD6)",
+      "sourceTitle": "Super Monkey (BTD6)",
+      "fileName": "Super Monkey Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/1/15/BTD6_Tack_Shooter.png/revision/latest?cb=20180616150423&path-prefix=bloons",
+      "name": "Tack Shooter Top Path",
+      "notes": "Representative image uses the Tack Shooter tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Tack_Shooter_(BTD6)",
+      "sourceTitle": "Tack Shooter (BTD6)",
+      "fileName": "Tack Shooter Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/1/15/BTD6_Tack_Shooter.png/revision/latest?cb=20180616150423&path-prefix=bloons",
+      "name": "Tack Shooter Middle Path",
+      "notes": "Representative image uses the Tack Shooter tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Tack_Shooter_(BTD6)",
+      "sourceTitle": "Tack Shooter (BTD6)",
+      "fileName": "Tack Shooter Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/1/15/BTD6_Tack_Shooter.png/revision/latest?cb=20180616150423&path-prefix=bloons",
+      "name": "Tack Shooter Bottom Path",
+      "notes": "Representative image uses the Tack Shooter tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Tack_Shooter_(BTD6)",
+      "sourceTitle": "Tack Shooter (BTD6)",
+      "fileName": "Tack Shooter Bottom Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/99/000-WizardMonkey.png/revision/latest?cb=20190522015102&path-prefix=bloons",
+      "name": "Wizard Monkey Top Path",
+      "notes": "Representative image uses the Wizard Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Wizard_Monkey_(BTD6)",
+      "sourceTitle": "Wizard Monkey (BTD6)",
+      "fileName": "Wizard Monkey Top Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/99/000-WizardMonkey.png/revision/latest?cb=20190522015102&path-prefix=bloons",
+      "name": "Wizard Monkey Middle Path",
+      "notes": "Representative image uses the Wizard Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Wizard_Monkey_(BTD6)",
+      "sourceTitle": "Wizard Monkey (BTD6)",
+      "fileName": "Wizard Monkey Middle Path.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/b__/images/9/99/000-WizardMonkey.png/revision/latest?cb=20190522015102&path-prefix=bloons",
+      "name": "Wizard Monkey Bottom Path",
+      "notes": "Representative image uses the Wizard Monkey tower portrait.",
+      "sourcePage": "https://bloons.fandom.com/wiki/Wizard_Monkey_(BTD6)",
+      "sourceTitle": "Wizard Monkey (BTD6)",
+      "fileName": "Wizard Monkey Bottom Path.png"
+    }
+  ],
+  "label": "BTD6 Tower Paths",
+  "scrapedAt": "2026-04-20T21:23:15.234Z",
+  "sources": [
+    {
+      "title": "Bloons Wiki - Heroes (BTD6)",
+      "url": "https://bloons.fandom.com/wiki/Heroes_(BTD6)"
+    },
+    {
+      "title": "Bloons Wiki - Towers",
+      "url": "https://bloons.fandom.com/wiki/Towers"
+    },
+    {
+      "title": "Bloons Wiki - Beginner Difficulty",
+      "url": "https://bloons.fandom.com/wiki/Beginner_Difficulty"
+    },
+    {
+      "title": "Bloons Wiki - Intermediate Difficulty",
+      "url": "https://bloons.fandom.com/wiki/Intermediate_Difficulty"
+    },
+    {
+      "title": "Bloons Wiki - Advanced Difficulty",
+      "url": "https://bloons.fandom.com/wiki/Advanced_Difficulty"
+    },
+    {
+      "title": "Bloons Wiki - Expert Difficulty",
+      "url": "https://bloons.fandom.com/wiki/Expert_Difficulty"
+    }
+  ]
+}

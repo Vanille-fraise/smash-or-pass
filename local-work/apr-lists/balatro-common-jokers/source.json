@@ -1,0 +1,456 @@
+{
+  "itemCount": 61,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/e/ef/8_Ball.png/revision/latest?cb=20240501195704",
+      "name": "8 Ball",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/8_Ball",
+      "sourceTitle": "8 Ball",
+      "fileName": "8 Ball.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/c/ca/Abstract_Joker.png/revision/latest?cb=20230925013704",
+      "name": "Abstract Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Abstract_Joker",
+      "sourceTitle": "Abstract Joker",
+      "fileName": "Abstract Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/8/87/Banner.png/revision/latest?cb=20250328234052",
+      "name": "Banner",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Banner",
+      "sourceTitle": "Banner",
+      "fileName": "Banner.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/e/ed/Blue_Joker.png/revision/latest?cb=20240502124050",
+      "name": "Blue Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Blue_Joker",
+      "sourceTitle": "Blue Joker",
+      "fileName": "Blue Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/1/16/Business_Card.png/revision/latest?cb=20230925021530",
+      "name": "Business Card",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Business_Card",
+      "sourceTitle": "Business Card",
+      "fileName": "Business Card.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/1/13/Cavendish.png/revision/latest?cb=20240320232317",
+      "name": "Cavendish",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Cavendish",
+      "sourceTitle": "Cavendish",
+      "fileName": "Cavendish.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/0/02/Chaos_the_Clown.png/revision/latest?cb=20230925003955",
+      "name": "Chaos the Clown",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Chaos_the_Clown",
+      "sourceTitle": "Chaos the Clown",
+      "fileName": "Chaos the Clown.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/6/6a/Clever_Joker.png/revision/latest?cb=20240502162603",
+      "name": "Clever Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Clever_Joker",
+      "sourceTitle": "Clever Joker",
+      "fileName": "Clever Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/7/7f/Crafty_Joker.png/revision/latest?cb=20240320232258",
+      "name": "Crafty Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Crafty_Joker",
+      "sourceTitle": "Crafty Joker",
+      "fileName": "Crafty Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/4/4d/Crazy_Joker.png/revision/latest?cb=20240320232255",
+      "name": "Crazy Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Crazy_Joker",
+      "sourceTitle": "Crazy Joker",
+      "fileName": "Crazy Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/a/aa/Credit_Card.png/revision/latest?cb=20230925010140",
+      "name": "Credit Card",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Credit_Card",
+      "sourceTitle": "Credit Card",
+      "fileName": "Credit Card.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/c/c3/Delayed_Gratification.png/revision/latest?cb=20230925013747",
+      "name": "Delayed Gratification",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Delayed_Gratification",
+      "sourceTitle": "Delayed Gratification",
+      "fileName": "Delayed Gratification.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/4/4a/Devious_Joker.png/revision/latest?cb=20240502162850",
+      "name": "Devious Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Devious_Joker",
+      "sourceTitle": "Devious Joker",
+      "fileName": "Devious Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/9/9c/Droll_Joker.png/revision/latest?cb=20240320232533",
+      "name": "Droll Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Droll_Joker",
+      "sourceTitle": "Droll Joker",
+      "fileName": "Droll Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/4/48/Drunkard.png/revision/latest?cb=20230925005733",
+      "name": "Drunkard",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Drunkard",
+      "sourceTitle": "Drunkard",
+      "fileName": "Drunkard.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/2/26/Egg.png/revision/latest?cb=20230925034821",
+      "name": "Egg",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Egg",
+      "sourceTitle": "Egg",
+      "fileName": "Egg.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/2/20/Even_Steven.png/revision/latest?cb=20230925021257",
+      "name": "Even Steven",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Even_Steven",
+      "sourceTitle": "Even Steven",
+      "fileName": "Even Steven.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/8/8f/Faceless_Joker.png/revision/latest?cb=20240320232316",
+      "name": "Faceless Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Faceless_Joker",
+      "sourceTitle": "Faceless Joker",
+      "fileName": "Faceless Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/8/8b/Fortune_Teller.png/revision/latest?cb=20230925030949",
+      "name": "Fortune Teller",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Fortune_Teller",
+      "sourceTitle": "Fortune Teller",
+      "fileName": "Fortune Teller.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/a/ac/Gluttonous_Joker.png/revision/latest?cb=20240320232233",
+      "name": "Gluttonous Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Gluttonous_Joker",
+      "sourceTitle": "Gluttonous Joker",
+      "fileName": "Gluttonous Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/9/9a/Golden_Joker.png/revision/latest?cb=20230925013018",
+      "name": "Golden Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Golden_Joker",
+      "sourceTitle": "Golden Joker",
+      "fileName": "Golden Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/c/cf/Golden_Ticket.png/revision/latest?cb=20230925020945",
+      "name": "Golden Ticket",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Golden_Ticket",
+      "sourceTitle": "Golden Ticket",
+      "fileName": "Golden Ticket.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/4/43/Greedy_Joker.png/revision/latest?cb=20240320232231",
+      "name": "Greedy Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Greedy_Joker",
+      "sourceTitle": "Greedy Joker",
+      "fileName": "Greedy Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/6/6c/Green_Joker.png/revision/latest?cb=20240320232316",
+      "name": "Green Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Green_Joker",
+      "sourceTitle": "Green Joker",
+      "fileName": "Green Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/6/6f/Gros_Michel.png/revision/latest?cb=20230925031850",
+      "name": "Gros Michel",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Gros_Michel",
+      "sourceTitle": "Gros Michel",
+      "fileName": "Gros Michel.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/a/a0/Half_Joker.png/revision/latest?cb=20240502193610",
+      "name": "Half Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Half_Joker",
+      "sourceTitle": "Half Joker",
+      "fileName": "Half Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/b/bc/Hallucination.png/revision/latest?cb=20240320232327",
+      "name": "Hallucination",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Hallucination",
+      "sourceTitle": "Hallucination",
+      "fileName": "Hallucination.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/1/15/Hanging_Chad.png/revision/latest?cb=20230925032056",
+      "name": "Hanging Chad",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Hanging_Chad",
+      "sourceTitle": "Hanging Chad",
+      "fileName": "Hanging Chad.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/5/5d/Ice_Cream.png/revision/latest?cb=20230925035153",
+      "name": "Ice Cream",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Ice_Cream",
+      "sourceTitle": "Ice Cream",
+      "fileName": "Ice Cream.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/e/ef/Joker.png/revision/latest?cb=20250619163211",
+      "name": "Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Joker",
+      "sourceTitle": "Joker",
+      "fileName": "Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/4/40/Jolly_Joker.png/revision/latest?cb=20240320232234",
+      "name": "Jolly Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Jolly_Joker",
+      "sourceTitle": "Jolly Joker",
+      "fileName": "Jolly Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/b/be/Juggler.png/revision/latest?cb=20230925005642",
+      "name": "Juggler",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Juggler",
+      "sourceTitle": "Juggler",
+      "fileName": "Juggler.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/f/fd/Lusty_Joker.png/revision/latest?cb=20240320232232",
+      "name": "Lusty Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Lusty_Joker",
+      "sourceTitle": "Lusty Joker",
+      "fileName": "Lusty Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/6/6d/Mad_Joker.png/revision/latest?cb=20240502163420",
+      "name": "Mad Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Mad_Joker",
+      "sourceTitle": "Mad Joker",
+      "fileName": "Mad Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/3/3d/Mail-In_Rebate.png/revision/latest?cb=20240320232326",
+      "name": "Mail-In Rebate",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Mail-In_Rebate",
+      "sourceTitle": "Mail-In Rebate",
+      "fileName": "Mail-In Rebate.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/e/e1/Misprint.png/revision/latest?cb=20230925011346",
+      "name": "Misprint",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Misprint",
+      "sourceTitle": "Misprint",
+      "fileName": "Misprint.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/a/a4/Mystic_Summit.png/revision/latest?cb=20230925010736",
+      "name": "Mystic Summit",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Mystic_Summit",
+      "sourceTitle": "Mystic Summit",
+      "fileName": "Mystic Summit.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/1/17/Odd_Todd.png/revision/latest?cb=20230925021342",
+      "name": "Odd Todd",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Odd_Todd",
+      "sourceTitle": "Odd Todd",
+      "fileName": "Odd Todd.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/0/06/Photograph.png/revision/latest?cb=20240320232957",
+      "name": "Photograph",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Photograph",
+      "sourceTitle": "Photograph",
+      "fileName": "Photograph.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/8/85/Popcorn.png/revision/latest?cb=20240320232401",
+      "name": "Popcorn",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Popcorn",
+      "sourceTitle": "Popcorn",
+      "fileName": "Popcorn.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/3/37/Raised_Fist.png/revision/latest?cb=20230925012830",
+      "name": "Raised Fist",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Raised_Fist",
+      "sourceTitle": "Raised Fist",
+      "fileName": "Raised Fist.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/9/93/Red_Card.png/revision/latest?cb=20240320232317",
+      "name": "Red Card",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Red_Card",
+      "sourceTitle": "Red Card",
+      "fileName": "Red Card.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/c/c2/Reserved_Parking.png/revision/latest?cb=20240320232325",
+      "name": "Reserved Parking",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Reserved_Parking",
+      "sourceTitle": "Reserved Parking",
+      "fileName": "Reserved Parking.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/3/34/Ride_the_Bus.png/revision/latest?cb=20230925031327",
+      "name": "Ride the Bus",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Ride_the_Bus",
+      "sourceTitle": "Ride the Bus",
+      "fileName": "Ride the Bus.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/d/d2/Riff-Raff.png/revision/latest?cb=20240502123959",
+      "name": "Riff-Raff",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Riff-Raff",
+      "sourceTitle": "Riff-Raff",
+      "fileName": "Riff-Raff.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/1/14/Runner.png/revision/latest?cb=20230925035057",
+      "name": "Runner",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Runner",
+      "sourceTitle": "Runner",
+      "fileName": "Runner.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/c/c8/Scary_Face.png/revision/latest?cb=20240320232259",
+      "name": "Scary Face",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Scary_Face",
+      "sourceTitle": "Scary Face",
+      "fileName": "Scary Face.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/c/c5/Scholar.png/revision/latest?cb=20230925021359",
+      "name": "Scholar",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Scholar",
+      "sourceTitle": "Scholar",
+      "fileName": "Scholar.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/5/57/Shoot_the_Moon.png/revision/latest?cb=20240502123936",
+      "name": "Shoot the Moon",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Shoot_the_Moon",
+      "sourceTitle": "Shoot the Moon",
+      "fileName": "Shoot the Moon.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/4/4e/Sly_Joker.png/revision/latest?cb=20240502162932",
+      "name": "Sly Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Sly_Joker",
+      "sourceTitle": "Sly Joker",
+      "fileName": "Sly Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/6/6f/Smiley_Face.png/revision/latest?cb=20240320232405",
+      "name": "Smiley Face",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Smiley_Face",
+      "sourceTitle": "Smiley Face",
+      "fileName": "Smiley Face.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/0/01/Splash.png/revision/latest?cb=20230925035324",
+      "name": "Splash",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Splash",
+      "sourceTitle": "Splash",
+      "fileName": "Splash.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/5/53/Square_Joker.png/revision/latest?cb=20240502193704",
+      "name": "Square Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Square_Joker",
+      "sourceTitle": "Square Joker",
+      "fileName": "Square Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/3/30/Supernova.png/revision/latest?cb=20230925021716",
+      "name": "Supernova",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Supernova",
+      "sourceTitle": "Supernova",
+      "fileName": "Supernova.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/6/68/Superposition.png/revision/latest?cb=20230925035625",
+      "name": "Superposition",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Superposition",
+      "sourceTitle": "Superposition",
+      "fileName": "Superposition.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/8/88/Swashbuckler.png/revision/latest?cb=20230925031133",
+      "name": "Swashbuckler",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Swashbuckler",
+      "sourceTitle": "Swashbuckler",
+      "fileName": "Swashbuckler.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/2/2c/To_Do_List.png/revision/latest?cb=20230925035709",
+      "name": "To Do List",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/To_Do_List",
+      "sourceTitle": "To Do List",
+      "fileName": "To Do List.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/a/a3/Walkie_Talkie.png/revision/latest?cb=20240320232403",
+      "name": "Walkie Talkie",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Walkie_Talkie",
+      "sourceTitle": "Walkie Talkie",
+      "fileName": "Walkie Talkie.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/4/4d/Wily_Joker.png/revision/latest?cb=20240320232256",
+      "name": "Wily Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Wily_Joker",
+      "sourceTitle": "Wily Joker",
+      "fileName": "Wily Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/7/7b/Wrathful_Joker.png/revision/latest?cb=20240320232232",
+      "name": "Wrathful Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Wrathful_Joker",
+      "sourceTitle": "Wrathful Joker",
+      "fileName": "Wrathful Joker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/4/45/Zany_Joker.png/revision/latest?cb=20240320232235",
+      "name": "Zany Joker",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Zany_Joker",
+      "sourceTitle": "Zany Joker",
+      "fileName": "Zany Joker.png"
+    }
+  ],
+  "label": "Balatro Common Jokers",
+  "scrapedAt": "2026-04-20T21:32:47.851Z",
+  "sources": [
+    {
+      "title": "Balatro Wiki - Category: Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Jokers"
+    },
+    {
+      "title": "Balatro Wiki - Category: Decks",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Decks"
+    },
+    {
+      "title": "Balatro Wiki - Category: Common Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Common_Jokers"
+    },
+    {
+      "title": "Balatro Wiki - Category: Rare Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Rare_Jokers"
+    },
+    {
+      "title": "Balatro Wiki - Category: Legendary Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Legendary_Jokers"
+    }
+  ]
+}

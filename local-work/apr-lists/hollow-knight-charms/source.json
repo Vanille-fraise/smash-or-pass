@@ -1,0 +1,336 @@
+{
+  "itemCount": 45,
+  "items": [
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/2/21/Baldur_Shell.png",
+      "name": "Baldur Shell",
+      "sourcePage": "https://hollowknight.wiki/w/Baldur_Shell",
+      "sourceTitle": "Baldur Shell",
+      "fileName": "Baldur Shell.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/c/c4/Carefree_Melody.png",
+      "name": "Carefree Melody",
+      "sourcePage": "https://hollowknight.wiki/w/Carefree_Melody",
+      "sourceTitle": "Carefree Melody",
+      "fileName": "Carefree Melody.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/7/70/Dashmaster.png",
+      "name": "Dashmaster",
+      "sourcePage": "https://hollowknight.wiki/w/Dashmaster",
+      "sourceTitle": "Dashmaster",
+      "fileName": "Dashmaster.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/e/ea/Deep_Focus.png",
+      "name": "Deep Focus",
+      "sourcePage": "https://hollowknight.wiki/w/Deep_Focus",
+      "sourceTitle": "Deep Focus",
+      "fileName": "Deep Focus.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/5/56/Defender%27s_Crest.png",
+      "name": "Defender's Crest",
+      "sourcePage": "https://hollowknight.wiki/w/Defender's_Crest",
+      "sourceTitle": "Defender's Crest",
+      "fileName": "Defender's Crest.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/9/94/Dream_Wielder.png",
+      "name": "Dream Wielder",
+      "sourcePage": "https://hollowknight.wiki/w/Dream_Wielder",
+      "sourceTitle": "Dream Wielder",
+      "fileName": "Dream Wielder.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/4/47/Dreamshield.png",
+      "name": "Dreamshield",
+      "sourcePage": "https://hollowknight.wiki/w/Dreamshield",
+      "sourceTitle": "Dreamshield",
+      "fileName": "Dreamshield.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/7/79/Flukenest.png",
+      "name": "Flukenest",
+      "sourcePage": "https://hollowknight.wiki/w/Flukenest",
+      "sourceTitle": "Flukenest",
+      "fileName": "Flukenest.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/b/b6/Fragile_Greed.png",
+      "name": "Fragile Greed",
+      "sourcePage": "https://hollowknight.wiki/w/Fragile_Greed",
+      "sourceTitle": "Fragile Greed",
+      "fileName": "Fragile Greed.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/1/13/Fragile_Heart.png",
+      "name": "Fragile Heart",
+      "sourcePage": "https://hollowknight.wiki/w/Fragile_Heart",
+      "sourceTitle": "Fragile Heart",
+      "fileName": "Fragile Heart.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/7/7b/Fragile_Strength.png",
+      "name": "Fragile Strength",
+      "sourcePage": "https://hollowknight.wiki/w/Fragile_Strength",
+      "sourceTitle": "Fragile Strength",
+      "fileName": "Fragile Strength.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/4/4f/Fury_of_the_Fallen.png",
+      "name": "Fury of the Fallen",
+      "sourcePage": "https://hollowknight.wiki/w/Fury_of_the_Fallen",
+      "sourceTitle": "Fury of the Fallen",
+      "fileName": "Fury of the Fallen.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/8/8a/Gathering_Swarm.png",
+      "name": "Gathering Swarm",
+      "sourcePage": "https://hollowknight.wiki/w/Gathering_Swarm",
+      "sourceTitle": "Gathering Swarm",
+      "fileName": "Gathering Swarm.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/c/c6/Glowing_Womb.png",
+      "name": "Glowing Womb",
+      "sourcePage": "https://hollowknight.wiki/w/Glowing_Womb",
+      "sourceTitle": "Glowing Womb",
+      "fileName": "Glowing Womb.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/6/6a/Grimmchild01.png",
+      "name": "Grimmchild",
+      "sourcePage": "https://hollowknight.wiki/w/Grimmchild",
+      "sourceTitle": "Grimmchild",
+      "fileName": "Grimmchild.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/b/bd/Grubberfly%27s_Elegy.png",
+      "name": "Grubberfly's Elegy",
+      "sourcePage": "https://hollowknight.wiki/w/Grubberfly's_Elegy",
+      "sourceTitle": "Grubberfly's Elegy",
+      "fileName": "Grubberfly's Elegy.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/7/78/Grubsong.png",
+      "name": "Grubsong",
+      "sourcePage": "https://hollowknight.wiki/w/Grubsong",
+      "sourceTitle": "Grubsong",
+      "fileName": "Grubsong.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/f/f6/Heavy_Blow.png",
+      "name": "Heavy Blow",
+      "sourcePage": "https://hollowknight.wiki/w/Heavy_Blow",
+      "sourceTitle": "Heavy Blow",
+      "fileName": "Heavy Blow.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/e/eb/Hiveblood.png",
+      "name": "Hiveblood",
+      "sourcePage": "https://hollowknight.wiki/w/Hiveblood",
+      "sourceTitle": "Hiveblood",
+      "fileName": "Hiveblood.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/6/67/Joni%27s_Blessing.png",
+      "name": "Joni's Blessing",
+      "sourcePage": "https://hollowknight.wiki/w/Joni's_Blessing",
+      "sourceTitle": "Joni's Blessing",
+      "fileName": "Joni's Blessing.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/3/34/Kingsoul.png",
+      "name": "Kingsoul",
+      "sourcePage": "https://hollowknight.wiki/w/Kingsoul",
+      "sourceTitle": "Kingsoul",
+      "fileName": "Kingsoul.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/8/81/Lifeblood_Core.png",
+      "name": "Lifeblood Core",
+      "sourcePage": "https://hollowknight.wiki/w/Lifeblood_Core",
+      "sourceTitle": "Lifeblood Core",
+      "fileName": "Lifeblood Core.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/7/7c/Lifeblood_Heart.png",
+      "name": "Lifeblood Heart",
+      "sourcePage": "https://hollowknight.wiki/w/Lifeblood_Heart",
+      "sourceTitle": "Lifeblood Heart",
+      "fileName": "Lifeblood Heart.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/d/d1/Longnail.png",
+      "name": "Longnail",
+      "sourcePage": "https://hollowknight.wiki/w/Longnail",
+      "sourceTitle": "Longnail",
+      "fileName": "Longnail.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/6/69/Mark_of_Pride.png",
+      "name": "Mark of Pride",
+      "sourcePage": "https://hollowknight.wiki/w/Mark_of_Pride",
+      "sourceTitle": "Mark of Pride",
+      "fileName": "Mark of Pride.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/0/0f/Nailmaster%27s_Glory.png",
+      "name": "Nailmaster's Glory",
+      "sourcePage": "https://hollowknight.wiki/w/Nailmaster's_Glory",
+      "sourceTitle": "Nailmaster's Glory",
+      "fileName": "Nailmaster's Glory.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/6/6a/Quick_Focus.png",
+      "name": "Quick Focus",
+      "sourcePage": "https://hollowknight.wiki/w/Quick_Focus",
+      "sourceTitle": "Quick Focus",
+      "fileName": "Quick Focus.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/5/5f/Quick_Slash.png",
+      "name": "Quick Slash",
+      "sourcePage": "https://hollowknight.wiki/w/Quick_Slash",
+      "sourceTitle": "Quick Slash",
+      "fileName": "Quick Slash.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/5/5e/Shaman_Stone.png",
+      "name": "Shaman Stone",
+      "sourcePage": "https://hollowknight.wiki/w/Shaman_Stone",
+      "sourceTitle": "Shaman Stone",
+      "fileName": "Shaman Stone.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/b/b4/Shape_of_Unn.png",
+      "name": "Shape of Unn",
+      "sourcePage": "https://hollowknight.wiki/w/Shape_of_Unn",
+      "sourceTitle": "Shape of Unn",
+      "fileName": "Shape of Unn.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/1/13/Sharp_Shadow.png",
+      "name": "Sharp Shadow",
+      "sourcePage": "https://hollowknight.wiki/w/Sharp_Shadow",
+      "sourceTitle": "Sharp Shadow",
+      "fileName": "Sharp Shadow.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/c/ca/Soul_Catcher.png",
+      "name": "Soul Catcher",
+      "sourcePage": "https://hollowknight.wiki/w/Soul_Catcher",
+      "sourceTitle": "Soul Catcher",
+      "fileName": "Soul Catcher.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/6/6c/Soul_Eater.png",
+      "name": "Soul Eater",
+      "sourcePage": "https://hollowknight.wiki/w/Soul_Eater",
+      "sourceTitle": "Soul Eater",
+      "fileName": "Soul Eater.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/3/33/Spell_Twister.png",
+      "name": "Spell Twister",
+      "sourcePage": "https://hollowknight.wiki/w/Spell_Twister",
+      "sourceTitle": "Spell Twister",
+      "fileName": "Spell Twister.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/7/78/Spore_Shroom.png",
+      "name": "Spore Shroom",
+      "sourcePage": "https://hollowknight.wiki/w/Spore_Shroom",
+      "sourceTitle": "Spore Shroom",
+      "fileName": "Spore Shroom.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/e/e9/Sprintmaster.png",
+      "name": "Sprintmaster",
+      "sourcePage": "https://hollowknight.wiki/w/Sprintmaster",
+      "sourceTitle": "Sprintmaster",
+      "fileName": "Sprintmaster.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/f/f2/Stalwart_Shell.png",
+      "name": "Stalwart Shell",
+      "sourcePage": "https://hollowknight.wiki/w/Stalwart_Shell",
+      "sourceTitle": "Stalwart Shell",
+      "fileName": "Stalwart Shell.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/f/f5/Steady_Body.png",
+      "name": "Steady Body",
+      "sourcePage": "https://hollowknight.wiki/w/Steady_Body",
+      "sourceTitle": "Steady Body",
+      "fileName": "Steady Body.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/8/8f/Thorns_of_Agony.png",
+      "name": "Thorns of Agony",
+      "sourcePage": "https://hollowknight.wiki/w/Thorns_of_Agony",
+      "sourceTitle": "Thorns of Agony",
+      "fileName": "Thorns of Agony.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/b/b6/Fragile_Greed.png",
+      "name": "Unbreakable Greed",
+      "sourcePage": "https://hollowknight.wiki/w/Unbreakable_Greed",
+      "sourceTitle": "Unbreakable Greed",
+      "fileName": "Unbreakable Greed.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/1/13/Fragile_Heart.png",
+      "name": "Unbreakable Heart",
+      "sourcePage": "https://hollowknight.wiki/w/Unbreakable_Heart",
+      "sourceTitle": "Unbreakable Heart",
+      "fileName": "Unbreakable Heart.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/7/7b/Fragile_Strength.png",
+      "name": "Unbreakable Strength",
+      "sourcePage": "https://hollowknight.wiki/w/Unbreakable_Strength",
+      "sourceTitle": "Unbreakable Strength",
+      "fileName": "Unbreakable Strength.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/b/bb/Void_Heart.png",
+      "name": "Void Heart",
+      "sourcePage": "https://hollowknight.wiki/w/Void_Heart",
+      "sourceTitle": "Void Heart",
+      "fileName": "Void Heart.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/7/7d/Wayward_Compass.png",
+      "name": "Wayward Compass",
+      "sourcePage": "https://hollowknight.wiki/w/Wayward_Compass",
+      "sourceTitle": "Wayward Compass",
+      "fileName": "Wayward Compass.png"
+    },
+    {
+      "imageUrl": "https://cdn.wikimg.net/en/hkwiki/images/2/26/Weaversong.png",
+      "name": "Weaversong",
+      "sourcePage": "https://hollowknight.wiki/w/Weaversong",
+      "sourceTitle": "Weaversong",
+      "fileName": "Weaversong.png"
+    }
+  ],
+  "label": "Hollow Knight Charms",
+  "scrapedAt": "2026-04-20T21:27:54.621Z",
+  "sources": [
+    {
+      "title": "Hollow Knight Wiki - Charms",
+      "url": "https://hollowknight.wiki/w/Charms"
+    },
+    {
+      "title": "Hollow Knight Wiki - Category: Bosses (Hollow Knight)",
+      "url": "https://hollowknight.wiki/w/Category:Bosses_(Hollow_Knight)"
+    },
+    {
+      "title": "Hollow Knight Wiki - Category: Areas (Hollow Knight)",
+      "url": "https://hollowknight.wiki/w/Category:Areas_(Hollow_Knight)"
+    }
+  ]
+}

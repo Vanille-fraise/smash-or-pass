@@ -1,0 +1,113 @@
+{
+  "itemCount": 10,
+  "items": [
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/946.png",
+      "name": "Cour du Bouftou Royal",
+      "notes": "Representative image uses boss art: Bouftou Noir.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Cour du Bouftou Royal.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1580.png",
+      "name": "Grange du Tournesol Affamé",
+      "notes": "Representative image uses boss art: Gardienne Champêtre.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Grange du Tournesol Affamé.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/513.png",
+      "name": "Château Ensablé",
+      "notes": "Representative image uses boss art: Mob l'Éponge.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Château Ensablé.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/353.png",
+      "name": "Maison Fantôme",
+      "notes": "Representative image uses boss art: Boostache Prépubère.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Maison Fantôme.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/444.png",
+      "name": "Donjon des Scarafeuilles",
+      "notes": "Representative image uses boss art: Scarafeuille Immature.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Donjon des Scarafeuilles.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/917.png",
+      "name": "Donjon des Squelettes",
+      "notes": "Representative image uses boss art: Chafer Primitif.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Donjon des Squelettes.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/448.png",
+      "name": "Donjon des Tofus",
+      "notes": "Representative image uses boss art: Tofoune Agressive.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Donjon des Tofus.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1245.png",
+      "name": "Cache de Kankreblath",
+      "notes": "Representative image uses boss art: Kankreblath.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Cache de Kankreblath.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1287.png",
+      "name": "Crypte de Kardorim",
+      "notes": "Representative image uses boss art: Kardorim.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Crypte de Kardorim.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/2279.png",
+      "name": "Akadémie des Gobs",
+      "notes": "Representative image uses boss art: Directeur Grunob.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Akadémie des Gobs.png"
+    }
+  ],
+  "label": "Dofus Boss Dungeons Lvl 1-49",
+  "scrapedAt": "2026-04-20T21:33:24.807Z",
+  "sources": [
+    {
+      "title": "DofusDB - Items",
+      "url": "https://dofusdb.fr/fr/database/items"
+    },
+    {
+      "title": "DofusDB - Item Sets",
+      "url": "https://dofusdb.fr/fr/database/item-sets"
+    },
+    {
+      "title": "DofusDB - Dungeons",
+      "url": "https://dofusdb.fr/fr/database/dungeons"
+    },
+    {
+      "title": "Dofus Wiki - Class",
+      "url": "https://dofuswiki.fandom.com/wiki/Class"
+    },
+    {
+      "title": "Dofus Wiki - Dungeon",
+      "url": "https://dofuswiki.fandom.com/wiki/Dungeon"
+    },
+    {
+      "title": "Dofus Wiki - Set",
+      "url": "https://dofuswiki.fandom.com/wiki/Set"
+    }
+  ]
+}

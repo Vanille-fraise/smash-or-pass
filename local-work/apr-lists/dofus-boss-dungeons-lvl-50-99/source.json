@@ -1,0 +1,209 @@
+{
+  "itemCount": 22,
+  "items": [
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/505.png",
+      "name": "Domaine Ancestral",
+      "notes": "Representative image uses boss art: Araknotron.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Domaine Ancestral.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/648.png",
+      "name": "Clos des Blops",
+      "notes": "Representative image uses boss art: Blop Reinette Royal.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Clos des Blops.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/269.png",
+      "name": "Donjon des Bworks",
+      "notes": "Representative image uses boss art: Kreuvète la Bwork Ingénue.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Donjon des Bworks.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1018.png",
+      "name": "Terrier du Wa Wabbit",
+      "notes": "Representative image uses boss art: Tiwobot.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Terrier du Wa Wabbit.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1472.png",
+      "name": "Pitons Rocheux des Craqueleurs",
+      "notes": "Representative image uses boss art: Craquelope.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Pitons Rocheux des Craqueleurs.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/98.png",
+      "name": "Donjon des Forgerons",
+      "notes": "Representative image uses boss art: Coffre des Forgerons.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Donjon des Forgerons.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/232.png",
+      "name": "Gelaxième Dimension",
+      "notes": "Representative image uses boss art: Gelée Royale Citron.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Gelaxième Dimension.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/591.png",
+      "name": "Grotte Hesque",
+      "notes": "Representative image uses boss art: Palmifleur Morito.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Grotte Hesque.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1322.png",
+      "name": "Village Kanniboul",
+      "notes": "Representative image uses boss art: Kanniboul Tam.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Village Kanniboul.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/155.png",
+      "name": "Nid du Kwakwa",
+      "notes": "Representative image uses boss art: Bwak de Terre.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Nid du Kwakwa.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/544.png",
+      "name": "Donjon des Larves",
+      "notes": "Representative image uses boss art: Larve Bleue Solitaire.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Donjon des Larves.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/856.png",
+      "name": "Laboratoire de Brumen Tinctorias",
+      "notes": "Representative image uses boss art: Nelween.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Laboratoire de Brumen Tinctorias.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/476.png",
+      "name": "Donjon de Nowel",
+      "notes": "Representative image uses boss art: Sapik.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Donjon de Nowel.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/575.png",
+      "name": "Cale de l'Arche d'Otomaï",
+      "notes": "Representative image uses boss art: Gourlo le Terrible.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Cale de l'Arche d'Otomaï.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/101.png",
+      "name": "Château du Wa Wabbit",
+      "notes": "Representative image uses boss art: Wa Wabbit.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Château du Wa Wabbit.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1267.png",
+      "name": "Antre de la Reine Nyée",
+      "notes": "Representative image uses boss art: Reine Nyée.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Antre de la Reine Nyée.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1324.png",
+      "name": "Bateau du Chouque",
+      "notes": "Representative image uses boss art: Ivremor.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Bateau du Chouque.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1495.png",
+      "name": "Cimetière des Mastodontes",
+      "notes": "Representative image uses boss art: Mantiscore.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Cimetière des Mastodontes.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1590.png",
+      "name": "Chapiteau des Magik Riktus",
+      "notes": "Representative image uses boss art: Graboule.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Chapiteau des Magik Riktus.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1870.png",
+      "name": "Fonderie des Waddicts",
+      "notes": "Representative image uses boss art: Wadulant.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Fonderie des Waddicts.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1915.png",
+      "name": "Épreuve de Draegnerys",
+      "notes": "Representative image uses boss art: Draegnerys.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Épreuve de Draegnerys.png"
+    },
+    {
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/2319.png",
+      "name": "Refuge sylvestre",
+      "notes": "Representative image uses boss art: Rakoopeur.",
+      "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
+      "sourceTitle": "DofusDB Dungeons",
+      "fileName": "Refuge sylvestre.png"
+    }
+  ],
+  "label": "Dofus Boss Dungeons Lvl 50-99",
+  "scrapedAt": "2026-04-20T21:33:25.219Z",
+  "sources": [
+    {
+      "title": "DofusDB - Items",
+      "url": "https://dofusdb.fr/fr/database/items"
+    },
+    {
+      "title": "DofusDB - Item Sets",
+      "url": "https://dofusdb.fr/fr/database/item-sets"
+    },
+    {
+      "title": "DofusDB - Dungeons",
+      "url": "https://dofusdb.fr/fr/database/dungeons"
+    },
+    {
+      "title": "Dofus Wiki - Class",
+      "url": "https://dofuswiki.fandom.com/wiki/Class"
+    },
+    {
+      "title": "Dofus Wiki - Dungeon",
+      "url": "https://dofuswiki.fandom.com/wiki/Dungeon"
+    },
+    {
+      "title": "Dofus Wiki - Set",
+      "url": "https://dofuswiki.fandom.com/wiki/Set"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "itemCount": 5,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/7/75/Canio.png/revision/latest?cb=20250619173544",
+      "name": "Canio",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Canio",
+      "sourceTitle": "Canio",
+      "fileName": "Canio.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/8/8e/Chicot.png/revision/latest?cb=20250619162619",
+      "name": "Chicot",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Chicot",
+      "sourceTitle": "Chicot",
+      "fileName": "Chicot.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/6/60/Perkeo.png/revision/latest?cb=20250712102236",
+      "name": "Perkeo",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Perkeo",
+      "sourceTitle": "Perkeo",
+      "fileName": "Perkeo.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/9/9f/Triboulet.png/revision/latest?cb=20250712101531",
+      "name": "Triboulet",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Triboulet",
+      "sourceTitle": "Triboulet",
+      "fileName": "Triboulet.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/balatrogame/images/a/ad/Yorick.png/revision/latest?cb=20250712101456",
+      "name": "Yorick",
+      "sourcePage": "https://balatrogame.fandom.com/wiki/Yorick",
+      "sourceTitle": "Yorick",
+      "fileName": "Yorick.png"
+    }
+  ],
+  "label": "Balatro Legendary Jokers",
+  "scrapedAt": "2026-04-20T21:18:32.513Z",
+  "sources": [
+    {
+      "title": "Balatro Wiki - Category: Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Jokers"
+    },
+    {
+      "title": "Balatro Wiki - Category: Decks",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Decks"
+    },
+    {
+      "title": "Balatro Wiki - Category: Common Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Common_Jokers"
+    },
+    {
+      "title": "Balatro Wiki - Category: Rare Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Rare_Jokers"
+    },
+    {
+      "title": "Balatro Wiki - Category: Legendary Jokers",
+      "url": "https://balatrogame.fandom.com/wiki/Category:Legendary_Jokers"
+    }
+  ]
+}
