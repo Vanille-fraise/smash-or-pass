@@ -12,6 +12,8 @@ import {
   ANIMATION_DURATION_MS,
   SWIPE_ANIMATION_MAX_DURATION_MS,
   SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS,
+  SWIPE_SPEED_BASE_MULTIPLIER,
+  SWIPE_SPEED_MAX_SLOWDOWN_HEIGHT_WIDTH_RATIO,
   SWIPE_SPEED_MAX_SLOWDOWN_RATIO,
   SWIPE_SPEED_REFERENCE_SCREEN_WIDTH_PX,
   SWIPE_EXIT_PADDING_RATIO,
@@ -155,14 +157,24 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     );
 
     const getViewportWidthSpeedMultiplier = useCallback(() => {
-      const normalizedViewportWidth = Math.min(
-        Math.max(window.innerWidth / SWIPE_SPEED_REFERENCE_SCREEN_WIDTH_PX, 0),
-        1
-      );
-      const slowdownRatio =
-        (1 - normalizedViewportWidth) * SWIPE_SPEED_MAX_SLOWDOWN_RATIO;
+      if (window.innerWidth >= SWIPE_SPEED_REFERENCE_SCREEN_WIDTH_PX) {
+        return SWIPE_SPEED_BASE_MULTIPLIER;
+      }
 
-      return 1 - slowdownRatio;
+      const fullSlowdownWidthThreshold =
+        window.innerHeight / SWIPE_SPEED_MAX_SLOWDOWN_HEIGHT_WIDTH_RATIO;
+
+      if (window.innerWidth <= fullSlowdownWidthThreshold) {
+        return SWIPE_SPEED_BASE_MULTIPLIER - SWIPE_SPEED_MAX_SLOWDOWN_RATIO;
+      }
+
+      const slowdownProgress =
+        (SWIPE_SPEED_REFERENCE_SCREEN_WIDTH_PX - window.innerWidth) /
+        (SWIPE_SPEED_REFERENCE_SCREEN_WIDTH_PX - fullSlowdownWidthThreshold);
+      const slowdownRatio =
+        slowdownProgress * SWIPE_SPEED_MAX_SLOWDOWN_RATIO;
+
+      return SWIPE_SPEED_BASE_MULTIPLIER - slowdownRatio;
     }, []);
 
     const createSwipeAnimation = useCallback(
