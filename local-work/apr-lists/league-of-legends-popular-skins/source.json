@@ -1,0 +1,151 @@
+{
+  "itemCount": 20,
+  "items": [
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/seraphine/skins/skin01/images/seraphine_splash_centered_1.jpg",
+      "name": "All Out K/DA Seraphine",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "All Out K DA Seraphine.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/jhin/skins/skin05/images/jhin_splash_centered_5.jpg",
+      "name": "Dark Cosmic Jhin",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Dark Cosmic Jhin.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/renekton/skins/skin33/images/renekton_splash_centered_33.jpg",
+      "name": "Dawnbringer Renekton",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Dawnbringer Renekton.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/soraka/skins/skin15/images/soraka_splash_centered_15.jpg",
+      "name": "Dawnbringer Soraka",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Dawnbringer Soraka.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/sona/skins/skin06/images/sona_splash_centered_6.jpg",
+      "name": "DJ Sona",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "DJ Sona.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/darius/skins/skin04/images/darius_splash_centered_4.jpg",
+      "name": "Dunkmaster Darius",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Dunkmaster Darius.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/lux/skins/skin07/images/lux_splash_centered_7.jpg",
+      "name": "Elementalist Lux",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Elementalist Lux.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/janna/skins/skin05/images/janna_splash_centered_5.jpg",
+      "name": "Forecast Janna",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Forecast Janna.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/leesin/skins/skin11/images/leesin_splash_centered_11.jpg",
+      "name": "God Fist Lee Sin",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "God Fist Lee Sin.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/garen/skins/skin13/images/garen_splash_centered_13.jpg",
+      "name": "God-King Garen",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "God-King Garen.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/missfortune/skins/skin16/images/missfortune_splash_centered_16.jpg",
+      "name": "Gun Goddess Miss Fortune",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Gun Goddess Miss Fortune.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/malphite/skins/skin37/images/malphite_splash_centered_37.jpg",
+      "name": "Lunar Guardian Malphite",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Lunar Guardian Malphite.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/orianna/skins/skin20/images/orianna_splash_centered_20.jpg",
+      "name": "Orbeeanna",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Orbeeanna.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/katarina/skins/skin48/images/katarina_splash_centered_48.jpg",
+      "name": "Prestige Faerie Court Katarina",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Prestige Faerie Court Katarina.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/kindred/skins/skin03/images/kindred_splash_centered_3.jpg",
+      "name": "Spirit Blossom Kindred",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Spirit Blossom Kindred.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/udyr/skins/skin03/images/udyr_splash_centered_3.jpg",
+      "name": "Spirit Guard Udyr",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Spirit Guard Udyr.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/jinx/skins/skin04/images/jinx_splash_centered_4.jpg",
+      "name": "Star Guardian Jinx",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Star Guardian Jinx.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/morgana/skins/skin50/images/morgana_splash_centered_50.jpg",
+      "name": "Star Nemesis Morgana",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Star Nemesis Morgana.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/aurelionsol/skins/skin11/images/aurelionsol_splash_centered_11.jpg",
+      "name": "Storm Dragon Aurelion Sol",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Storm Dragon Aurelion Sol.jpg"
+    },
+    {
+      "imageUrl": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/assets/characters/yasuo/skins/skin54/images/yasuo_splash_centered_54.jpg",
+      "name": "Truth Dragon Yasuo",
+      "sourcePage": "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json",
+      "sourceTitle": "CommunityDragon skin splash data",
+      "fileName": "Truth Dragon Yasuo.jpg"
+    }
+  ],
+  "label": "League of Legends Popular Skins",
+  "scrapedAt": "2026-04-21T20:28:44.271Z",
+  "sources": [
+    "https://turbosmurfs.gg/article/the-top-20-league-of-legends-skins",
+    "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/skins.json"
+  ]
+}

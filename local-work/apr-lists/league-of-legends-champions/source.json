@@ -1,0 +1,1215 @@
+{
+  "itemCount": 172,
+  "items": [
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Aatrox_0.jpg",
+      "name": "Aatrox",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Aatrox.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_0.jpg",
+      "name": "Ahri",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Ahri.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Akali_0.jpg",
+      "name": "Akali",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Akali.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Akshan_0.jpg",
+      "name": "Akshan",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Akshan.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Alistar_0.jpg",
+      "name": "Alistar",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Alistar.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ambessa_0.jpg",
+      "name": "Ambessa",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Ambessa.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Amumu_0.jpg",
+      "name": "Amumu",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Amumu.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Anivia_0.jpg",
+      "name": "Anivia",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Anivia.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Annie_0.jpg",
+      "name": "Annie",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Annie.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Aphelios_0.jpg",
+      "name": "Aphelios",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Aphelios.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ashe_0.jpg",
+      "name": "Ashe",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Ashe.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/AurelionSol_0.jpg",
+      "name": "Aurelion Sol",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Aurelion Sol.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Aurora_0.jpg",
+      "name": "Aurora",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Aurora.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Azir_0.jpg",
+      "name": "Azir",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Azir.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Bard_0.jpg",
+      "name": "Bard",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Bard.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Belveth_0.jpg",
+      "name": "Bel'Veth",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Bel'Veth.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Blitzcrank_0.jpg",
+      "name": "Blitzcrank",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Blitzcrank.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Brand_0.jpg",
+      "name": "Brand",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Brand.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Braum_0.jpg",
+      "name": "Braum",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Braum.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Briar_0.jpg",
+      "name": "Briar",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Briar.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Caitlyn_0.jpg",
+      "name": "Caitlyn",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Caitlyn.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Camille_0.jpg",
+      "name": "Camille",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Camille.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Cassiopeia_0.jpg",
+      "name": "Cassiopeia",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Cassiopeia.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Chogath_0.jpg",
+      "name": "Cho'Gath",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Cho'Gath.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Corki_0.jpg",
+      "name": "Corki",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Corki.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Darius_0.jpg",
+      "name": "Darius",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Darius.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Diana_0.jpg",
+      "name": "Diana",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Diana.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/DrMundo_0.jpg",
+      "name": "Dr. Mundo",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Dr. Mundo.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Draven_0.jpg",
+      "name": "Draven",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Draven.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ekko_0.jpg",
+      "name": "Ekko",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Ekko.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Elise_0.jpg",
+      "name": "Elise",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Elise.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Evelynn_0.jpg",
+      "name": "Evelynn",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Evelynn.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ezreal_0.jpg",
+      "name": "Ezreal",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Ezreal.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fiddlesticks_0.jpg",
+      "name": "Fiddlesticks",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Fiddlesticks.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fiora_0.jpg",
+      "name": "Fiora",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Fiora.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Fizz_0.jpg",
+      "name": "Fizz",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Fizz.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Galio_0.jpg",
+      "name": "Galio",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Galio.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gangplank_0.jpg",
+      "name": "Gangplank",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Gangplank.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Garen_0.jpg",
+      "name": "Garen",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Garen.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gnar_0.jpg",
+      "name": "Gnar",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Gnar.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gragas_0.jpg",
+      "name": "Gragas",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Gragas.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Graves_0.jpg",
+      "name": "Graves",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Graves.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Gwen_0.jpg",
+      "name": "Gwen",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Gwen.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Hecarim_0.jpg",
+      "name": "Hecarim",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Hecarim.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Heimerdinger_0.jpg",
+      "name": "Heimerdinger",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Heimerdinger.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Hwei_0.jpg",
+      "name": "Hwei",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Hwei.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Illaoi_0.jpg",
+      "name": "Illaoi",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Illaoi.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Irelia_0.jpg",
+      "name": "Irelia",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Irelia.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ivern_0.jpg",
+      "name": "Ivern",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Ivern.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Janna_0.jpg",
+      "name": "Janna",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Janna.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/JarvanIV_0.jpg",
+      "name": "Jarvan IV",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Jarvan IV.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jax_0.jpg",
+      "name": "Jax",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Jax.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jayce_0.jpg",
+      "name": "Jayce",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Jayce.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jhin_0.jpg",
+      "name": "Jhin",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Jhin.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_0.jpg",
+      "name": "Jinx",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Jinx.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/KSante_0.jpg",
+      "name": "K'Sante",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "K'Sante.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kaisa_0.jpg",
+      "name": "Kai'Sa",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kai'Sa.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kalista_0.jpg",
+      "name": "Kalista",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kalista.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Karma_0.jpg",
+      "name": "Karma",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Karma.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Karthus_0.jpg",
+      "name": "Karthus",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Karthus.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kassadin_0.jpg",
+      "name": "Kassadin",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kassadin.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Katarina_0.jpg",
+      "name": "Katarina",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Katarina.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kayle_0.jpg",
+      "name": "Kayle",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kayle.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kayn_0.jpg",
+      "name": "Kayn",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kayn.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kennen_0.jpg",
+      "name": "Kennen",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kennen.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Khazix_0.jpg",
+      "name": "Kha'Zix",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kha'Zix.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kindred_0.jpg",
+      "name": "Kindred",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kindred.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kled_0.jpg",
+      "name": "Kled",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kled.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/KogMaw_0.jpg",
+      "name": "Kog'Maw",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Kog'Maw.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Leblanc_0.jpg",
+      "name": "LeBlanc",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "LeBlanc.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/LeeSin_0.jpg",
+      "name": "Lee Sin",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Lee Sin.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Leona_0.jpg",
+      "name": "Leona",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Leona.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lillia_0.jpg",
+      "name": "Lillia",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Lillia.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lissandra_0.jpg",
+      "name": "Lissandra",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Lissandra.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lucian_0.jpg",
+      "name": "Lucian",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Lucian.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lulu_0.jpg",
+      "name": "Lulu",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Lulu.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lux_0.jpg",
+      "name": "Lux",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Lux.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Malphite_0.jpg",
+      "name": "Malphite",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Malphite.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Malzahar_0.jpg",
+      "name": "Malzahar",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Malzahar.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Maokai_0.jpg",
+      "name": "Maokai",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Maokai.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/MasterYi_0.jpg",
+      "name": "Master Yi",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Master Yi.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Mel_0.jpg",
+      "name": "Mel",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Mel.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Milio_0.jpg",
+      "name": "Milio",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Milio.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/MissFortune_0.jpg",
+      "name": "Miss Fortune",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Miss Fortune.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Mordekaiser_0.jpg",
+      "name": "Mordekaiser",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Mordekaiser.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Morgana_0.jpg",
+      "name": "Morgana",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Morgana.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Naafiri_0.jpg",
+      "name": "Naafiri",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Naafiri.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Nami_0.jpg",
+      "name": "Nami",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Nami.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Nasus_0.jpg",
+      "name": "Nasus",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Nasus.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Nautilus_0.jpg",
+      "name": "Nautilus",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Nautilus.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Neeko_0.jpg",
+      "name": "Neeko",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Neeko.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Nidalee_0.jpg",
+      "name": "Nidalee",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Nidalee.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Nilah_0.jpg",
+      "name": "Nilah",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Nilah.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Nocturne_0.jpg",
+      "name": "Nocturne",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Nocturne.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Nunu_0.jpg",
+      "name": "Nunu & Willump",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Nunu & Willump.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Olaf_0.jpg",
+      "name": "Olaf",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Olaf.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Orianna_0.jpg",
+      "name": "Orianna",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Orianna.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ornn_0.jpg",
+      "name": "Ornn",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Ornn.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Pantheon_0.jpg",
+      "name": "Pantheon",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Pantheon.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Poppy_0.jpg",
+      "name": "Poppy",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Poppy.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Pyke_0.jpg",
+      "name": "Pyke",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Pyke.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Qiyana_0.jpg",
+      "name": "Qiyana",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Qiyana.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Quinn_0.jpg",
+      "name": "Quinn",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Quinn.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Rakan_0.jpg",
+      "name": "Rakan",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Rakan.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Rammus_0.jpg",
+      "name": "Rammus",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Rammus.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/RekSai_0.jpg",
+      "name": "Rek'Sai",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Rek'Sai.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Rell_0.jpg",
+      "name": "Rell",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Rell.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Renata_0.jpg",
+      "name": "Renata Glasc",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Renata Glasc.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Renekton_0.jpg",
+      "name": "Renekton",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Renekton.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Rengar_0.jpg",
+      "name": "Rengar",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Rengar.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Riven_0.jpg",
+      "name": "Riven",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Riven.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Rumble_0.jpg",
+      "name": "Rumble",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Rumble.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ryze_0.jpg",
+      "name": "Ryze",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Ryze.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Samira_0.jpg",
+      "name": "Samira",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Samira.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sejuani_0.jpg",
+      "name": "Sejuani",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Sejuani.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Senna_0.jpg",
+      "name": "Senna",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Senna.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Seraphine_0.jpg",
+      "name": "Seraphine",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Seraphine.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sett_0.jpg",
+      "name": "Sett",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Sett.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Shaco_0.jpg",
+      "name": "Shaco",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Shaco.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Shen_0.jpg",
+      "name": "Shen",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Shen.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Shyvana_0.jpg",
+      "name": "Shyvana",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Shyvana.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Singed_0.jpg",
+      "name": "Singed",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Singed.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sion_0.jpg",
+      "name": "Sion",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Sion.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sivir_0.jpg",
+      "name": "Sivir",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Sivir.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Skarner_0.jpg",
+      "name": "Skarner",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Skarner.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Smolder_0.jpg",
+      "name": "Smolder",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Smolder.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sona_0.jpg",
+      "name": "Sona",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Sona.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Soraka_0.jpg",
+      "name": "Soraka",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Soraka.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Swain_0.jpg",
+      "name": "Swain",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Swain.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Sylas_0.jpg",
+      "name": "Sylas",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Sylas.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Syndra_0.jpg",
+      "name": "Syndra",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Syndra.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/TahmKench_0.jpg",
+      "name": "Tahm Kench",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Tahm Kench.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Taliyah_0.jpg",
+      "name": "Taliyah",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Taliyah.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Talon_0.jpg",
+      "name": "Talon",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Talon.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Taric_0.jpg",
+      "name": "Taric",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Taric.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Teemo_0.jpg",
+      "name": "Teemo",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Teemo.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Thresh_0.jpg",
+      "name": "Thresh",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Thresh.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Tristana_0.jpg",
+      "name": "Tristana",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Tristana.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Trundle_0.jpg",
+      "name": "Trundle",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Trundle.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Tryndamere_0.jpg",
+      "name": "Tryndamere",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Tryndamere.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/TwistedFate_0.jpg",
+      "name": "Twisted Fate",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Twisted Fate.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Twitch_0.jpg",
+      "name": "Twitch",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Twitch.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Udyr_0.jpg",
+      "name": "Udyr",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Udyr.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Urgot_0.jpg",
+      "name": "Urgot",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Urgot.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Varus_0.jpg",
+      "name": "Varus",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Varus.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Vayne_0.jpg",
+      "name": "Vayne",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Vayne.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Veigar_0.jpg",
+      "name": "Veigar",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Veigar.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Velkoz_0.jpg",
+      "name": "Vel'Koz",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Vel'Koz.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Vex_0.jpg",
+      "name": "Vex",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Vex.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Vi_0.jpg",
+      "name": "Vi",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Vi.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Viego_0.jpg",
+      "name": "Viego",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Viego.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Viktor_0.jpg",
+      "name": "Viktor",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Viktor.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Vladimir_0.jpg",
+      "name": "Vladimir",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Vladimir.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Volibear_0.jpg",
+      "name": "Volibear",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Volibear.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Warwick_0.jpg",
+      "name": "Warwick",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Warwick.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/MonkeyKing_0.jpg",
+      "name": "Wukong",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Wukong.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Xayah_0.jpg",
+      "name": "Xayah",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Xayah.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Xerath_0.jpg",
+      "name": "Xerath",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Xerath.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/XinZhao_0.jpg",
+      "name": "Xin Zhao",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Xin Zhao.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yasuo_0.jpg",
+      "name": "Yasuo",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Yasuo.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yone_0.jpg",
+      "name": "Yone",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Yone.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yorick_0.jpg",
+      "name": "Yorick",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Yorick.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yunara_0.jpg",
+      "name": "Yunara",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Yunara.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yuumi_0.jpg",
+      "name": "Yuumi",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Yuumi.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Zaahen_0.jpg",
+      "name": "Zaahen",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Zaahen.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Zac_0.jpg",
+      "name": "Zac",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Zac.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Zed_0.jpg",
+      "name": "Zed",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Zed.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Zeri_0.jpg",
+      "name": "Zeri",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Zeri.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ziggs_0.jpg",
+      "name": "Ziggs",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Ziggs.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Zilean_0.jpg",
+      "name": "Zilean",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Zilean.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Zoe_0.jpg",
+      "name": "Zoe",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Zoe.jpg"
+    },
+    {
+      "imageUrl": "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Zyra_0.jpg",
+      "name": "Zyra",
+      "sourcePage": "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+      "sourceTitle": "Riot Data Dragon champion data",
+      "fileName": "Zyra.jpg"
+    }
+  ],
+  "label": "League of Legends Champions",
+  "scrapedAt": "2026-04-21T20:28:25.465Z",
+  "sources": [
+    "https://ddragon.leagueoflegends.com/cdn/16.8.1/data/en_US/champion.json",
+    "https://ddragon.leagueoflegends.com/cdn/img/champion/splash/"
+  ]
+}
