@@ -1,0 +1,116 @@
+{
+  "itemCount": 13,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f3/Abyssal_Gladiantuar_sprite.png/revision/latest?cb=20250409183933",
+      "name": "Abyssal Gargantuar",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Abyssal_Gargantuar",
+      "sourceTitle": "Abyssal Gargantuar",
+      "fileName": "Abyssal Gargantuar.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/4/4c/Alpha_Zombie_Squad.png/revision/latest?cb=20250411153945",
+      "name": "Alpha Assassin Squad",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Alpha_Assassin_Squad",
+      "sourceTitle": "Alpha Assassin Squad",
+      "fileName": "Alpha Assassin Squad.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/2/23/Imperator%27s_Ark_of_the_Duck.png/revision/latest?cb=20251215162521",
+      "name": "Chicken Jockey King",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Chicken_Jockey_King",
+      "sourceTitle": "Chicken Jockey King",
+      "fileName": "Chicken Jockey King.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/a/a9/Dr._Zomboss.png/revision/latest?cb=20250327163139",
+      "name": "Dr. Zomboss",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Dr._Zomboss",
+      "sourceTitle": "Dr. Zomboss",
+      "fileName": "Dr. Zomboss.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/6/67/Vengeful_Archduke.png/revision/latest?cb=20251215162633",
+      "name": "Giga Football Archduke",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Football_Archduke",
+      "sourceTitle": "Giga Football Archduke",
+      "fileName": "Giga Football Archduke.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/8/81/Ultimatefootballnut_idle.png/revision/latest?cb=20250130123818",
+      "name": "Giga Football Striker",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Giga_Football_Striker",
+      "sourceTitle": "Giga Football Striker",
+      "fileName": "Giga Football Striker.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/b/b7/Yuki-onna.png/revision/latest?cb=20250607133535",
+      "name": "Ice-borg Executrix Mk. Alpha",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Ice-borg_Executrix_Mk._Alpha",
+      "sourceTitle": "Ice-borg Executrix Mk. Alpha",
+      "fileName": "Ice-borg Executrix Mk. Alpha.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/2/2a/Superstar_Concert_Car.png/revision/latest?cb=20250720105014",
+      "name": "Jackson Worldwide",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Jackson_Worldwide",
+      "sourceTitle": "Jackson Worldwide",
+      "fileName": "Jackson Worldwide.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/c3/Dentabyss_Tall-nut_Leader.png/revision/latest?cb=20250303152231",
+      "name": "Pozeidon",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Pozeidon",
+      "sourceTitle": "Pozeidon",
+      "fileName": "Pozeidon.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/0/0a/Professor_Cherry-Z.png/revision/latest?cb=20250126081527",
+      "name": "Professor Cherry-Z",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Professor_Cherry-Z",
+      "sourceTitle": "Professor Cherry-Z",
+      "fileName": "Professor Cherry-Z.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/5/54/Clown_Queen.png/revision/latest?cb=20250303152240",
+      "name": "Queen Jill-in-the-Box",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Queen_Jill-in-the-Box",
+      "sourceTitle": "Queen Jill-in-the-Box",
+      "fileName": "Queen Jill-in-the-Box.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/f/f2/Giga_Fishtron-inator.png/revision/latest?cb=20250303152237",
+      "name": "Skystrider Mecha",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Skystrider_Mecha",
+      "sourceTitle": "Skystrider Mecha",
+      "fileName": "Skystrider Mecha.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/pvz-fusion/images/c/c5/Giant_Giga_Bowling_Zombie.png/revision/latest?cb=20250424161635",
+      "name": "Ultra Mecha-nut",
+      "sourcePage": "https://pvz-fusion.fandom.com/wiki/Ultra_Mecha-nut",
+      "sourceTitle": "Ultra Mecha-nut",
+      "fileName": "Ultra Mecha-nut.png"
+    }
+  ],
+  "label": "PVZ Fusion Bosses",
+  "scrapedAt": "2026-04-21T11:59:20.655Z",
+  "sources": [
+    {
+      "title": "PVZ: Fusion Wiki - Plants",
+      "url": "https://pvz-fusion.fandom.com/wiki/Plants"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Zombies",
+      "url": "https://pvz-fusion.fandom.com/wiki/Zombies"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Fusions",
+      "url": "https://pvz-fusion.fandom.com/wiki/Fusions"
+    },
+    {
+      "title": "PVZ: Fusion Wiki - Odyssey",
+      "url": "https://pvz-fusion.fandom.com/wiki/Odyssey"
+    }
+  ]
+}

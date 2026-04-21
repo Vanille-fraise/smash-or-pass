@@ -70,6 +70,7 @@ type DofusDbDungeon = {
 type DofusDbMonster = {
   id: number;
   img?: string;
+  isBoss?: boolean;
   name: DofusDbName;
 };
 
@@ -85,6 +86,41 @@ type PvzTemplateEntry = {
   fileName: string | null;
   name: string | null;
   stage: string | null;
+};
+
+type MediaWikiGalleryEntry = {
+  caption: string;
+  fileName: string;
+};
+
+type MediaWikiCategoryResponse = {
+  continue?: { cmcontinue?: string };
+  query?: { categorymembers?: MediaWikiCategoryMember[] };
+};
+
+type MediaWikiRevisionPage = {
+  missing?: string;
+  revisions?: Array<{
+    "*": string;
+    slots?: {
+      main?: {
+        "*": string;
+      };
+    };
+  }>;
+  title: string;
+};
+
+type MediaWikiPageImagePage = {
+  missing?: string;
+  original?: { source?: string };
+  title: string;
+};
+
+type MediaWikiFilePage = {
+  imageinfo?: Array<{ url?: string }>;
+  missing?: string;
+  title: string;
 };
 
 const ACCEPT_LANGUAGE_HEADER = "en-US,en;q=0.9";
@@ -106,13 +142,41 @@ const BTD6_SOURCES: SourceReference[] = [
   { title: "Bloons Wiki - Expert Difficulty", url: "https://bloons.fandom.com/wiki/Expert_Difficulty" },
 ];
 const BLOONS_API = "https://bloons.fandom.com/api.php";
-const DEAD_CELLS_BOSS_MANUAL_IMAGES: Record<string, string> = {
-  Death: "DeathAch.jpg",
-  Dracula: "DraculaAch.jpg",
-  "Dracula - Final Form": "Dracula2ndAch.jpg",
-  "The Scarecrow": "The Scarecrow.png",
-  "The Servants": "ServantsAch.png",
+const BTD6_HERO_SKIN_HEADING_OVERRIDES: Record<string, string> = {
+  "Benjammin DJ": "DJ Benjammin'",
+  "Book Wyrm Etienne": "Book Wyrm",
+  "Gentlemonkey Gadgeteer": "Gadgeteer",
+  "Joan of Arc Adora": "Joan of Arc",
+  "Scientist Gwendolin": "Scientist Gwen",
+  "Sushi Bento": "Sushi Bento Portraits",
 };
+const BTD6_TOWER_PATH_UPGRADES: Record<string, readonly [string, string, string]> = {
+  Alchemist: ["Permanent Brew", "Total Transformation", "Bloon Master Alchemist"],
+  "Banana Farm": ["Banana Central", "Monkey-Nomics", "Monkey Wall Street"],
+  "Beast Handler": ["Megalodon", "Giganotosaurus", "Pouākai"],
+  "Bomb Shooter": ["Bloon Crush", "MOAB Eliminator", "Bomb Blitz"],
+  "Boomerang Monkey": ["Glaive Lord", "Perma Charge", "MOAB Domination"],
+  "Dart Monkey": ["Ultra-Juggernaut", "Plasma Monkey Fan Club (BTD6)", "Crossbow Master"],
+  "Dartling Gunner": ["Ray of Doom", "M.A.D", "Bloon Exclusion Zone"],
+  Druid: ["Superstorm", "Spirit of the Forest", "Avatar of Wrath"],
+  "Engineer Monkey": ["Sentry Champion", "Ultraboost", "XXXL Trap"],
+  "Glue Gunner": ["The Bloon Solver", "Glue Storm", "Super Glue"],
+  "Heli Pilot": ["Apache Prime", "Special Poperations", "Comanche Commander"],
+  "Ice Monkey": ["Super Brittle", "Absolute Zero", "Icicle Impale"],
+  Mermonkey: ["Lord of the Abyss", "Popseidon", "The Final Harmonic"],
+  "Monkey Ace": ["Sky Shredder", "Tsar Bomba", "Flying Fortress"],
+  "Monkey Buccaneer": ["Carrier Flagship", "Pirate Lord", "Trade Empire"],
+  "Monkey Sub": ["Energizer", "Pre-Emptive Strike", "Sub Commander"],
+  "Monkey Village": ["Primary Expertise", "Homeland Defense", "Monkeyopolis"],
+  "Mortar Monkey": ["The Biggest One", "Pop and Awe", "Blooncineration"],
+  "Ninja Monkey": ["Grandmaster Ninja", "Grand Saboteur", "Master Bomber"],
+  "Sniper Monkey": ["Cripple MOAB", "Elite Sniper", "Elite Defender"],
+  "Spike Factory": ["Super Mines", "Carpet of Spikes", "Perma-Spike"],
+  "Super Monkey": ["True Sun God", "The Anti-Bloon", "Legend of the Night"],
+  "Tack Shooter": ["Inferno Ring", "Super Maelstrom", "The Tack Zone"],
+  "Wizard Monkey": ["Archmage", "Wizard Lord Phoenix", "Prince of Darkness"],
+};
+const DEAD_CELLS_OFFICIAL_API = "https://deadcells.wiki.gg/api.php";
 const DEAD_CELLS_PAGE_IMAGE_URL_OVERRIDES: Record<string, string> = {
   "Castle's Outskirts": "https://deadcells.wiki.gg/images/Castle%27s_Outskirts.png?62a32b",
 };
@@ -129,10 +193,12 @@ const DEAD_CELLS_SOURCES: SourceReference[] = [
   { title: "Dead Cells Wiki - Outfits", url: "https://deadcells.fandom.com/wiki/Outfits" },
   { title: "Dead Cells Wiki - Biomes", url: "https://deadcells.fandom.com/wiki/Biomes" },
   { title: "Dead Cells Wiki - Bosses", url: "https://deadcells.fandom.com/wiki/Bosses" },
+  { title: "Official Dead Cells Wiki - Outfits", url: "https://deadcells.wiki.gg/wiki/Outfits" },
   { title: "Official Dead Cells Wiki - Bosses", url: "https://deadcells.wiki.gg/wiki/Bosses" },
 ];
 const DEADCELLS_API = "https://deadcells.fandom.com/api.php";
 const DOFUS_API = "https://api.dofusdb.fr";
+const DOFUS_WIKI_API = "https://dofuswiki.fandom.com/api.php";
 const DOFUS_ITEM_SET_LEVEL = 200;
 const DOFUS_LANG = "fr";
 const DOFUS_SOURCES: SourceReference[] = [
@@ -162,6 +228,9 @@ const REQUEST_HEADERS = {
   "user-agent":
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
 };
+const REQUEST_RETRY_DELAY_MS = 10_000;
+const REQUEST_RETRY_LIMIT = 4;
+const REQUEST_RETRY_STATUS_CODES = new Set([429, 503]);
 const REQUEST_TIMEOUT_MS = 30_000;
 const PVZ_FUSION_API = "https://pvz-fusion.fandom.com/api.php";
 const PVZ_FUSION_SOURCES: SourceReference[] = [
@@ -342,6 +411,12 @@ async function getAprListDefinitions(): Promise<AprListDefinition[]> {
       slug: "pvz-fusion-odyssey-modifiers",
       sources: PVZ_FUSION_SOURCES,
       resolveItems: () => getPvzOdysseyModifierItems(),
+    },
+    {
+      label: "PVZ Fusion Bosses",
+      slug: "pvz-fusion-bosses",
+      sources: PVZ_FUSION_SOURCES,
+      resolveItems: () => getPvzBossItems(),
     },
     {
       label: "Dead Cells Weapons",
@@ -553,34 +628,38 @@ async function getBtd6HeroSkinItems(): Promise<AprListItem[]> {
 async function getBtd6HeroSkinImageUrl(hero: string, skin: string): Promise<string> {
   const galleryTitle = await resolveBtd6HeroGalleryPage(hero);
   const galleryWikitext = await getMediaWikiWikitext(BLOONS_API, galleryTitle);
-  const section = extractHeroGallerySection(galleryWikitext, skin);
+  const portraitFileName = extractBtd6HeroSkinPortraitFile(galleryWikitext, skin);
 
+  if (portraitFileName) {
+    return requireMediaWikiFile(BLOONS_API, portraitFileName);
+  }
+
+  const fallbackUrl = await getMediaWikiPageImageUrl(BLOONS_API, skin);
+  if (fallbackUrl) {
+    return fallbackUrl;
+  }
+
+  const heroImageUrl = await getMediaWikiPageImageUrl(BLOONS_API, `${hero} (BTD6)`);
+  if (!heroImageUrl) {
+    throw new Error(`No official hero skin portrait found for ${skin}`);
+  }
+  return heroImageUrl;
+}
+
+function extractBtd6HeroSkinPortraitFile(wikitext: string, skin: string): string | null {
+  const portraitSection = sliceAfter(wikitext, "==Portraits and icons==");
+  const heading = BTD6_HERO_SKIN_HEADING_OVERRIDES[skin] ?? skin;
+  const section = extractHeadingSection(portraitSection, heading);
   if (!section) {
-    const fallbackUrl = await getMediaWikiPageImageUrl(BLOONS_API, skin);
-    if (fallbackUrl) {
-      return fallbackUrl;
-    }
-
-    const heroImageUrl = await getMediaWikiPageImageUrl(BLOONS_API, `${hero} (BTD6)`);
-    if (!heroImageUrl) {
-      throw new Error(`No hero skin image found for ${skin}`);
-    }
-    return heroImageUrl;
+    return null;
   }
 
-  const sectionFileMatches = [...section.matchAll(/(?:^|\n)(?:File:)?([^\n|]+?\.(?:gif|jpe?g|png|svg|webp))/gi)];
-  if (sectionFileMatches.length === 0) {
-    throw new Error(`Could not find gallery file for ${skin} on ${galleryTitle}`);
-  }
-
-  for (const match of sectionFileMatches) {
-    const fileUrl = await getMediaWikiFileUrl(BLOONS_API, match[1].trim());
-    if (fileUrl) {
-      return fileUrl;
-    }
-  }
-
-  throw new Error(`Could not resolve gallery file for ${skin} on ${galleryTitle}`);
+  const galleryEntries = extractGalleryFileEntries(section);
+  return (
+    galleryEntries.find((entry) => /level\s*1/i.test(entry.caption) && !/icon/i.test(entry.caption))?.fileName ??
+    galleryEntries.find((entry) => !/icon/i.test(entry.caption))?.fileName ??
+    null
+  );
 }
 
 async function resolveBtd6HeroGalleryPage(hero: string): Promise<string> {
@@ -599,32 +678,6 @@ async function resolveBtd6HeroGalleryPage(hero: string): Promise<string> {
   }
 
   return galleryTitle;
-}
-
-function extractHeroGallerySection(wikitext: string, skin: string): string | null {
-  const headings = [...wikitext.matchAll(/^===([^=]+)===$/gm)].map((match) => ({
-    heading: match[1].trim(),
-    index: match.index ?? 0,
-  }));
-  const searchTokens = toWordTokens(skin);
-  const matchingHeadings = headings.filter((entry) =>
-    searchTokens.every((token) => toWordTokens(entry.heading).includes(token)),
-  );
-
-  for (const matchingHeading of matchingHeadings) {
-    const nextHeading = headings.find((entry) => entry.index > matchingHeading.index);
-    const heroSection = wikitext.slice(matchingHeading.index, nextHeading?.index ?? wikitext.length);
-    const appearancesMatch = heroSection.match(/====[^=\n]*Appearances[^=\n]*====([\s\S]*?)(?=\n===|\n====|$)/i);
-    if (appearancesMatch && /(?:^|\n)(?:File:)?[^\n|]+?\.(?:gif|jpe?g|png|svg|webp)/i.test(appearancesMatch[1])) {
-      return appearancesMatch[1];
-    }
-
-    if (/(?:^|\n)(?:File:)?[^\n|]+?\.(?:gif|jpe?g|png|svg|webp)/i.test(heroSection)) {
-      return heroSection;
-    }
-  }
-
-  return null;
 }
 
 async function getBtd6TowerItems(): Promise<AprListItem[]> {
@@ -682,15 +735,22 @@ async function getBtd6MapItems(): Promise<AprListItem[]> {
 }
 
 async function getBtd6TowerPathItems(towers: AprListItem[]): Promise<AprListItem[]> {
-  return towers.flatMap((tower) =>
-    BTD6_PATH_LABELS.map((pathLabel) => ({
-      imageUrl: tower.imageUrl,
-      name: `${tower.name} ${pathLabel.value}`,
-      notes: `Representative image uses the ${tower.name} tower portrait.`,
-      sourcePage: tower.sourcePage,
-      sourceTitle: tower.sourceTitle,
-    })),
-  );
+  void towers;
+
+  const items: AprListItem[] = [];
+  for (const [towerName, upgradeTitles] of Object.entries(BTD6_TOWER_PATH_UPGRADES)) {
+    for (const [index, pathLabel] of BTD6_PATH_LABELS.entries()) {
+      const upgradeTitle = upgradeTitles[index];
+      items.push({
+        imageUrl: await getMediaWikiPageArtwork(BLOONS_API, upgradeTitle),
+        name: `${towerName} ${pathLabel.value}`,
+        notes: `Representative image uses the tier 5 ${upgradeTitle.replace(/ \(BTD6\)$/, "")} upgrade art.`,
+        sourcePage: `https://bloons.fandom.com/wiki/${encodeURIComponent(upgradeTitle.replaceAll(" ", "_"))}`,
+        sourceTitle: upgradeTitle,
+      });
+    }
+  }
+  return items;
 }
 
 async function getDofusLegendaryItemItems(): Promise<AprListItem[]> {
@@ -738,11 +798,10 @@ async function buildDofusDungeonItems(
 ): Promise<AprListItem[]> {
   return Promise.all(
     dungeons.map(async (dungeon) => {
-      const bossId = getDofusDungeonBossId(dungeon, allDungeons);
-      if (!bossId) {
+      const boss = await getDofusDungeonBoss(dungeon, allDungeons);
+      if (!boss) {
         throw new Error(`Could not resolve a representative boss image for "${dungeon.name.fr}"`);
       }
-      const boss = await getDofusMonster(bossId);
       return {
         imageUrl: requireValue(boss.img, `Missing Dofus dungeon boss image for ${dungeon.name.fr}`),
         name: requireDofusFrenchName(dungeon.name),
@@ -754,13 +813,13 @@ async function buildDofusDungeonItems(
   );
 }
 
-function getDofusDungeonBossId(
+async function getDofusDungeonBoss(
   dungeon: DofusDbDungeon,
   allDungeons: DofusDbDungeon[],
-): number | null {
-  const directBossId = dungeon.monsters[dungeon.monsters.length - 1];
-  if (directBossId) {
-    return directBossId;
+): Promise<DofusDbMonster | null> {
+  const directBoss = await findDofusBossMonster(dungeon.monsters);
+  if (directBoss) {
+    return directBoss;
   }
 
   const expeditionBaseName = requireDofusFrenchName(dungeon.name).replace(/^Expédition(?: [^-]+)? - /, "").trim();
@@ -775,7 +834,16 @@ function getDofusDungeonBossId(
       candidate.monsters.length > 0,
   );
 
-  return relatedDungeon?.monsters[relatedDungeon.monsters.length - 1] ?? null;
+  return relatedDungeon ? findDofusBossMonster(relatedDungeon.monsters) : null;
+}
+
+async function findDofusBossMonster(monsterIds: number[]): Promise<DofusDbMonster | null> {
+  if (monsterIds.length === 0) {
+    return null;
+  }
+
+  const monsters = await Promise.all(monsterIds.map((monsterId) => getDofusMonster(monsterId)));
+  return monsters.find((monster) => monster.isBoss) ?? monsters[monsters.length - 1] ?? null;
 }
 
 async function getDofusMonster(monsterId: number): Promise<DofusDbMonster> {
@@ -795,23 +863,24 @@ async function getDofusBreedItems(): Promise<AprListItem[]> {
     lang: DOFUS_LANG,
   });
 
-  return breeds.flatMap((breed) => {
+  return (await Promise.all(breeds.map(async (breed) => {
     const breedName = requireDofusFrenchName(breed.shortName);
+    const wikiName = requireValue(breed.shortName.en, `Missing English Dofus class name for ${breedName}`);
     return [
       {
-        imageUrl: normalizeDofusAssetUrl(requireValue(breed.heads.male, `Missing male image for ${breedName}`)),
+        imageUrl: await requireMediaWikiFile(DOFUS_WIKI_API, `${wikiName} Male.png`),
         name: `${breedName} Homme`,
-        sourcePage: "https://dofusdb.fr/fr/database/breeds",
-        sourceTitle: "DofusDB Breeds",
+        sourcePage: `https://dofuswiki.fandom.com/wiki/${encodeURIComponent(wikiName.replaceAll(" ", "_"))}`,
+        sourceTitle: `${wikiName} Male`,
       },
       {
-        imageUrl: normalizeDofusAssetUrl(requireValue(breed.heads.female, `Missing female image for ${breedName}`)),
+        imageUrl: await requireMediaWikiFile(DOFUS_WIKI_API, `${wikiName} Female.png`),
         name: `${breedName} Femme`,
-        sourcePage: "https://dofusdb.fr/fr/database/breeds",
-        sourceTitle: "DofusDB Breeds",
+        sourcePage: `https://dofuswiki.fandom.com/wiki/${encodeURIComponent(wikiName.replaceAll(" ", "_"))}`,
+        sourceTitle: `${wikiName} Female`,
       },
     ];
-  });
+  }))).flat();
 }
 
 async function getPvzBasePlantItems(): Promise<AprListItem[]> {
@@ -931,6 +1000,33 @@ async function getPvzOdysseyModifierItems(): Promise<AprListItem[]> {
   return items;
 }
 
+async function getPvzBossItems(): Promise<AprListItem[]> {
+  const zombieTitles = (await getMediaWikiCategoryMembers(PVZ_FUSION_API, "Category:Zombies"))
+    .filter((member) => member.ns === 0)
+    .map((member) => member.title);
+  const bossTitles: string[] = [];
+
+  for (const title of zombieTitles) {
+    const wikitext = await getMediaWikiWikitext(PVZ_FUSION_API, title);
+    const bossDescriptor = extractPvzBossDescriptor(wikitext);
+    if (!bossDescriptor) {
+      continue;
+    }
+
+    bossTitles.push(title);
+  }
+
+  return Promise.all(
+    uniqueByLookupKey(bossTitles.sort((left, right) => left.localeCompare(right)), (title) => normalizeLookupKey(title))
+      .map(async (title) => ({
+        imageUrl: await getPvzPageImage(title),
+        name: title,
+        sourcePage: `https://pvz-fusion.fandom.com/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`,
+        sourceTitle: title,
+      })),
+  );
+}
+
 async function getPvzCategoryItems(categoryTitle: string): Promise<AprListItem[]> {
   const titles = (await getMediaWikiCategoryMembers(PVZ_FUSION_API, categoryTitle))
     .filter((member) => member.ns === 0)
@@ -1014,7 +1110,7 @@ async function getDeadCellsTableNames(pageTitle: string): Promise<string[]> {
 }
 
 async function getDeadCellsOutfitItems(): Promise<AprListItem[]> {
-  const wikitext = await getMediaWikiWikitext(DEADCELLS_API, DEAD_CELLS_PARSE_PAGES.outfits);
+  const wikitext = await getMediaWikiWikitext(DEAD_CELLS_OFFICIAL_API, DEAD_CELLS_PARSE_PAGES.outfits);
   const outfitMatches = [...wikitext.matchAll(/\{\{OutfitTable([\s\S]*?)\n\}\}/g)];
   const outfitNames = outfitMatches
     .map((match) => extractTemplateParameter(match[1], "name"))
@@ -1022,9 +1118,9 @@ async function getDeadCellsOutfitItems(): Promise<AprListItem[]> {
 
   return Promise.all(
     uniqueByLookupKey(outfitNames, (name) => normalizeLookupKey(name)).map(async (name) => ({
-      imageUrl: await requireMediaWikiFile(DEADCELLS_API, `${name} Icon.png`),
+      imageUrl: await getDeadCellsOfficialArtwork(name, `${name}.png`),
       name,
-      sourcePage: `https://deadcells.fandom.com/wiki/${encodeURIComponent(name.replaceAll(" ", "_"))}`,
+      sourcePage: `https://deadcells.wiki.gg/wiki/${encodeURIComponent(name.replaceAll(" ", "_"))}`,
       sourceTitle: name,
     })),
   );
@@ -1047,20 +1143,19 @@ async function getDeadCellsBiomeItems(): Promise<AprListItem[]> {
 }
 
 async function getDeadCellsBossItems(): Promise<AprListItem[]> {
-  const categoryTitles = (await getMediaWikiCategoryMembers(DEADCELLS_API, "Category:Bosses"))
+  const categoryTitles = (await getMediaWikiCategoryMembers(DEAD_CELLS_OFFICIAL_API, "Category:Bosses"))
     .map((member) => member.title)
-    .filter((title) => title !== "Bosses");
-  const bossTitles = [...categoryTitles, "Death", "Dracula", "Dracula - Final Form"];
+    .filter((title) => !["Bosses", "Bosses/fr"].includes(title));
 
   return Promise.all(
-    uniqueByLookupKey(bossTitles, (title) => normalizeLookupKey(title)).map(async (title) => {
-      const imageUrl = await getDeadCellsPageImage(title);
+    uniqueByLookupKey(categoryTitles, (title) => normalizeLookupKey(title)).map(async (title) => {
+      const imageUrl = await getDeadCellsOfficialArtwork(title);
       const displayName = title === "The Collector/5 BSC" ? "The Collector" : title;
 
       return {
         imageUrl,
         name: displayName,
-        sourcePage: `https://deadcells.fandom.com/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`,
+        sourcePage: `https://deadcells.wiki.gg/wiki/${encodeURIComponent(title.replaceAll(" ", "_"))}`,
         sourceTitle: title,
       };
     }),
@@ -1073,12 +1168,23 @@ async function getDeadCellsPageImage(title: string): Promise<string> {
     return manualImageUrl;
   }
 
-  const manualFileName = DEAD_CELLS_BOSS_MANUAL_IMAGES[title];
-  if (manualFileName) {
-    return requireMediaWikiFile(DEADCELLS_API, manualFileName);
+  return requireMediaWikiPageImage(DEADCELLS_API, title);
+}
+
+async function getDeadCellsOfficialArtwork(title: string, fallbackFileName?: string): Promise<string> {
+  if (fallbackFileName) {
+    const fileUrl = await getMediaWikiFileUrl(DEAD_CELLS_OFFICIAL_API, fallbackFileName);
+    if (fileUrl) {
+      return fileUrl;
+    }
   }
 
-  return requireMediaWikiPageImage(DEADCELLS_API, title);
+  const infoboxArtworkUrl = await getMediaWikiWikitextArtworkUrl(DEAD_CELLS_OFFICIAL_API, title);
+  if (infoboxArtworkUrl) {
+    return infoboxArtworkUrl;
+  }
+
+  return getMediaWikiPageArtwork(DEAD_CELLS_OFFICIAL_API, title);
 }
 
 async function getHollowKnightCharmItems(): Promise<AprListItem[]> {
@@ -1199,15 +1305,21 @@ async function getMediaWikiCategoryMembers(
     return cachedMembers;
   }
 
-  const response = await fetchMediaWikiJson<{
-    query?: { categorymembers?: MediaWikiCategoryMember[] };
-  }>(apiUrl, {
-    action: "query",
-    cmlimit: "max",
-    cmtitle: categoryTitle,
-    list: "categorymembers",
-  });
-  const members = response.query?.categorymembers ?? [];
+  const members: MediaWikiCategoryMember[] = [];
+  let continueToken: string | null = null;
+
+  do {
+    const categoryResponse: MediaWikiCategoryResponse = await fetchMediaWikiJson<MediaWikiCategoryResponse>(apiUrl, {
+      action: "query",
+      cmlimit: "max",
+      cmtitle: categoryTitle,
+      list: "categorymembers",
+      ...(continueToken ? { cmcontinue: continueToken } : {}),
+    });
+    members.push(...(categoryResponse.query?.categorymembers ?? []));
+    continueToken = categoryResponse.continue?.cmcontinue ?? null;
+  } while (continueToken);
+
   mediaWikiCategoryCache.set(cacheKey, members);
   return members;
 }
@@ -1243,14 +1355,7 @@ async function getMediaWikiWikitext(apiUrl: string, pageTitle: string): Promise<
 
   const response = await fetchMediaWikiJson<{
     query?: {
-      pages?: Record<
-        string,
-        {
-          missing?: string;
-          revisions?: Array<{ "*": string }>;
-          title: string;
-        }
-      >;
+      pages?: Record<string, MediaWikiRevisionPage>;
     };
   }>(apiUrl, {
     action: "query",
@@ -1260,12 +1365,13 @@ async function getMediaWikiWikitext(apiUrl: string, pageTitle: string): Promise<
     rvprop: "content",
     titles: pageTitle,
   });
-  const page = getFirstMediaWikiPage(response);
+  const page = getFirstMediaWikiPage(response) as MediaWikiRevisionPage | null;
   if (!page || "missing" in page) {
     throw new Error(`MediaWiki page not found: ${pageTitle}`);
   }
 
-  const wikitext = page.revisions?.[0]?.["*"] ?? "";
+  const revision = page.revisions?.[0];
+  const wikitext = revision?.["*"] ?? revision?.slots?.main?.["*"] ?? "";
   mediaWikiWikitextCache.set(cacheKey, wikitext);
   return wikitext;
 }
@@ -1286,14 +1392,7 @@ async function getMediaWikiPageImageUrl(apiUrl: string, pageTitle: string): Prom
 
   const response = await fetchMediaWikiJson<{
     query?: {
-      pages?: Record<
-        string,
-        {
-          missing?: string;
-          original?: { source?: string };
-          title: string;
-        }
-      >;
+      pages?: Record<string, MediaWikiPageImagePage>;
     };
   }>(apiUrl, {
     action: "query",
@@ -1303,7 +1402,7 @@ async function getMediaWikiPageImageUrl(apiUrl: string, pageTitle: string): Prom
     redirects: "1",
     titles: pageTitle,
   });
-  const page = getFirstMediaWikiPage(response);
+  const page = getFirstMediaWikiPage(response) as MediaWikiPageImagePage | null;
   const imageUrl = page && !("missing" in page) ? page.original?.source ?? null : null;
   mediaWikiPageImageCache.set(cacheKey, imageUrl);
   return imageUrl;
@@ -1318,6 +1417,31 @@ async function getMediaWikiSearchImageUrl(apiUrl: string, query: string): Promis
     }
   }
   return null;
+}
+
+async function getMediaWikiPageArtwork(apiUrl: string, pageTitle: string): Promise<string> {
+  const pageImageUrl = await getMediaWikiPageImageUrl(apiUrl, pageTitle);
+  if (pageImageUrl) {
+    return pageImageUrl;
+  }
+
+  const wikitextArtworkUrl = await getMediaWikiWikitextArtworkUrl(apiUrl, pageTitle);
+  if (wikitextArtworkUrl) {
+    return wikitextArtworkUrl;
+  }
+
+  const searchImageUrl = await getMediaWikiSearchImageUrl(apiUrl, pageTitle);
+  if (searchImageUrl) {
+    return searchImageUrl;
+  }
+
+  throw new Error(`No artwork found for "${pageTitle}" on ${apiUrl}`);
+}
+
+async function getMediaWikiWikitextArtworkUrl(apiUrl: string, pageTitle: string): Promise<string | null> {
+  const wikitext = await getMediaWikiWikitext(apiUrl, pageTitle);
+  const fileName = extractFirstMediaWikiFileName(wikitext);
+  return fileName ? getMediaWikiFileUrl(apiUrl, fileName) : null;
 }
 
 async function requireMediaWikiFile(apiUrl: string, fileName: string): Promise<string> {
@@ -1337,14 +1461,7 @@ async function getMediaWikiFileUrl(apiUrl: string, fileName: string): Promise<st
 
   const response = await fetchMediaWikiJson<{
     query?: {
-      pages?: Record<
-        string,
-        {
-          imageinfo?: Array<{ url?: string }>;
-          missing?: string;
-          title: string;
-        }
-      >;
+      pages?: Record<string, MediaWikiFilePage>;
     };
   }>(apiUrl, {
     action: "query",
@@ -1353,7 +1470,7 @@ async function getMediaWikiFileUrl(apiUrl: string, fileName: string): Promise<st
     prop: "imageinfo",
     titles: `File:${normalizedFileName}`,
   });
-  const page = getFirstMediaWikiPage(response);
+  const page = getFirstMediaWikiPage(response) as MediaWikiFilePage | null;
   const fileUrl = page && !("missing" in page) ? page.imageinfo?.[0]?.url ?? null : null;
   mediaWikiFileUrlCache.set(cacheKey, fileUrl);
   return fileUrl;
@@ -1451,19 +1568,31 @@ async function getDofusDbCollection<T>(endpoint: string, params: Record<string, 
 }
 
 async function fetchJson<T>(url: string): Promise<T> {
-  const response = await fetchWithTimeout(url);
-  if (!response.ok) {
-    throw new Error(`Request failed for ${url}: ${response.status}`);
+  let lastStatus: number | null = null;
+
+  for (let attempt = 0; attempt <= REQUEST_RETRY_LIMIT; attempt += 1) {
+    const response = await fetchWithTimeout(url);
+    if (response.ok) {
+      const text = await response.text();
+      try {
+        return JSON.parse(text) as T;
+      } catch (error) {
+        throw new Error(
+          `Failed to parse JSON from ${url}: ${error instanceof Error ? error.message : String(error)}\n` +
+            `Response preview: ${text.slice(0, 200)}`,
+        );
+      }
+    }
+
+    lastStatus = response.status;
+    if (!REQUEST_RETRY_STATUS_CODES.has(response.status) || attempt === REQUEST_RETRY_LIMIT) {
+      throw new Error(`Request failed for ${url}: ${response.status}`);
+    }
+
+    await sleep(getRetryDelayMs(response));
   }
-  const text = await response.text();
-  try {
-    return JSON.parse(text) as T;
-  } catch (error) {
-    throw new Error(
-      `Failed to parse JSON from ${url}: ${error instanceof Error ? error.message : String(error)}\n` +
-        `Response preview: ${text.slice(0, 200)}`,
-    );
-  }
+
+  throw new Error(`Request failed for ${url}: ${lastStatus ?? "unknown status"}`);
 }
 
 async function fetchWithTimeout(url: string): Promise<Response> {
@@ -1512,6 +1641,51 @@ function sliceAfter(value: string, startMarker: string): string {
   return startIndex === -1 ? value : value.slice(startIndex + startMarker.length);
 }
 
+function extractHeadingSection(wikitext: string, heading: string): string | null {
+  const headingPattern = new RegExp(`^([=]{2,6})\\s*${escapeRegExp(heading)}\\s*\\1\\s*$`, "im");
+  const headingMatch = wikitext.match(headingPattern);
+  if (!headingMatch || headingMatch.index === undefined) {
+    return null;
+  }
+
+  const headingLevel = headingMatch[1].length;
+  const sectionStart = headingMatch.index + headingMatch[0].length;
+  const rest = wikitext.slice(sectionStart);
+  const nextHeadingPattern = new RegExp(`^={2,${headingLevel}}\\s*[^=].*?\\s*={2,${headingLevel}}\\s*$`, "m");
+  const nextHeadingMatch = rest.match(nextHeadingPattern);
+  return rest.slice(0, nextHeadingMatch?.index ?? rest.length);
+}
+
+function extractGalleryFileEntries(wikitext: string): MediaWikiGalleryEntry[] {
+  const galleryBlocks = [...wikitext.matchAll(/<gallery[^>]*>([\s\S]*?)<\/gallery>/gi)].map((match) => match[1]);
+  const galleryText = galleryBlocks.length > 0 ? galleryBlocks.join("\n") : wikitext;
+
+  return galleryText
+    .split("\n")
+    .map((line) => line.trim())
+    .map((line) => line.match(/^(?:File:)?([^|\][]+\.(?:gif|jpe?g|png|svg|webp))(?:\|(.+))?$/i))
+    .filter((match): match is RegExpMatchArray => Boolean(match))
+    .map((match) => ({
+      caption: stripWikiMarkup(match[2] ?? ""),
+      fileName: match[1].trim(),
+    }));
+}
+
+function extractFirstMediaWikiFileName(wikitext: string): string | null {
+  const imageParameterMatch = wikitext.match(/^\|\s*(?:image|file|portrait|icon)\s*=\s*(?:\[\[)?(?:File:)?([^|\]\n]+\.(?:gif|jpe?g|png|svg|webp))/im);
+  if (imageParameterMatch) {
+    return imageParameterMatch[1].trim();
+  }
+
+  const galleryEntry = extractGalleryFileEntries(wikitext)[0];
+  if (galleryEntry) {
+    return galleryEntry.fileName;
+  }
+
+  const fileLinkMatch = wikitext.match(/\[\[(?:File|Image):([^|\]\n]+\.(?:gif|jpe?g|png|svg|webp))/i);
+  return fileLinkMatch?.[1]?.trim() ?? null;
+}
+
 function toWordTokens(value: string): string[] {
   return value
     .toLowerCase()
@@ -1542,6 +1716,18 @@ function extractTemplateParameter(templateBody: string, parameterName: string): 
 function extractPvzPageImageFileName(wikitext: string): string | null {
   const match = wikitext.match(/\|\s*(?:ZImage|image|file)\s*=\s*([^\n|]+)/i);
   return match?.[1]?.trim() ?? null;
+}
+
+function extractPvzBossDescriptor(wikitext: string): string | null {
+  const descriptorMatches = wikitext.matchAll(/(?:^|[|{])\s*(?:range|traits)\s*:?=\s*([^|}\n]+)/gi);
+  for (const descriptorMatch of descriptorMatches) {
+    const descriptor = stripWikiMarkup(descriptorMatch[1] ?? "");
+    if (/\b(?:main\s+boss|mini[-\s]?boss|boss)\b/i.test(descriptor)) {
+      return descriptor;
+    }
+  }
+
+  return null;
 }
 
 function extractTabSection(wikitext: string, tabName: string): string {
@@ -1587,6 +1773,19 @@ function requireValue<T>(value: T | null | undefined, errorMessage: string): T {
     throw new Error(errorMessage);
   }
   return value;
+}
+
+function getRetryDelayMs(response: Response): number {
+  const retryAfterSeconds = Number(response.headers.get("retry-after"));
+  return Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+    ? retryAfterSeconds * 1_000
+    : REQUEST_RETRY_DELAY_MS;
+}
+
+function sleep(delayMs: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, delayMs);
+  });
 }
 
 function requireDofusFrenchName(name: DofusDbName): string {

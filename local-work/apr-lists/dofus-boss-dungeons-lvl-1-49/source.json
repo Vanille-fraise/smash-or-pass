@@ -2,17 +2,17 @@
   "itemCount": 10,
   "items": [
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/946.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/74.png",
       "name": "Cour du Bouftou Royal",
-      "notes": "Representative image uses boss art: Bouftou Noir.",
+      "notes": "Representative image uses boss art: Bouftou Royal.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Cour du Bouftou Royal.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1580.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/445.png",
       "name": "Grange du Tournesol Affamé",
-      "notes": "Representative image uses boss art: Gardienne Champêtre.",
+      "notes": "Representative image uses boss art: Tournesol Affamé.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Grange du Tournesol Affamé.png"
@@ -26,33 +26,33 @@
       "fileName": "Château Ensablé.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/353.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/846.png",
       "name": "Maison Fantôme",
-      "notes": "Representative image uses boss art: Boostache Prépubère.",
+      "notes": "Representative image uses boss art: Boostache.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Maison Fantôme.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/444.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/443.png",
       "name": "Donjon des Scarafeuilles",
-      "notes": "Representative image uses boss art: Scarafeuille Immature.",
+      "notes": "Representative image uses boss art: Scarabosse Doré.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Donjon des Scarafeuilles.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/917.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/916.png",
       "name": "Donjon des Squelettes",
-      "notes": "Representative image uses boss art: Chafer Primitif.",
+      "notes": "Representative image uses boss art: Chafer Rōnin.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Donjon des Squelettes.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/448.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/446.png",
       "name": "Donjon des Tofus",
-      "notes": "Representative image uses boss art: Tofoune Agressive.",
+      "notes": "Representative image uses boss art: Batofu.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Donjon des Tofus.png"
@@ -83,7 +83,7 @@
     }
   ],
   "label": "Dofus Boss Dungeons Lvl 1-49",
-  "scrapedAt": "2026-04-20T21:33:24.807Z",
+  "scrapedAt": "2026-04-21T11:55:04.939Z",
   "sources": [
     {
       "title": "DofusDB - Items",

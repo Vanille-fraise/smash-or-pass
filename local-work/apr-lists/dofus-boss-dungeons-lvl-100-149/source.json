@@ -2,65 +2,65 @@
   "itemCount": 33,
   "items": [
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/456.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/177.png",
       "name": "Bibliothèque du Maître Corbac",
-      "notes": "Representative image uses boss art: Corbac Dressé.",
+      "notes": "Representative image uses boss art: Maître Corbac.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Bibliothèque du Maître Corbac.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1155.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/67.png",
       "name": "Centre du Labyrinthe du Minotoror",
-      "notes": "Representative image uses boss art: Minogolem séculaire.",
+      "notes": "Representative image uses boss art: Minotoror.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Centre du Labyrinthe du Minotoror.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/68.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/60.png",
       "name": "Antre du Dragon Cochon",
-      "notes": "Representative image uses boss art: Porsalu.",
+      "notes": "Representative image uses boss art: Dragon Cochon.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Antre du Dragon Cochon.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1902.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/479.png",
       "name": "Antre de Crocabulia",
-      "notes": "Representative image uses boss art: Dragmatique.",
+      "notes": "Representative image uses boss art: Crocabulia.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Antre de Crocabulia.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/346.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/147.png",
       "name": "Clairière du Chêne Mou",
-      "notes": "Representative image uses boss art: Abrakne Sombre Irascible.",
+      "notes": "Representative image uses boss art: Chêne Mou.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Clairière du Chêne Mou.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1594.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/128.png",
       "name": "Tanière du Meulou",
-      "notes": "Representative image uses boss art: Mergranlou.",
+      "notes": "Representative image uses boss art: Meulou.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Tanière du Meulou.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/434.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/358.png",
       "name": "Caverne du Koulosse",
-      "notes": "Representative image uses boss art: Piralak.",
+      "notes": "Representative image uses boss art: Koulosse.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Caverne du Koulosse.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/187.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/487.png",
       "name": "Caverne de Nowel",
-      "notes": "Representative image uses boss art: Croc gland de Nowel.",
+      "notes": "Representative image uses boss art: Papa Nowel.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Caverne de Nowel.png"
@@ -74,41 +74,41 @@
       "fileName": "Goulet du Rasboul.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/2218.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/520.png",
       "name": "Garde-manger du Rat Blanc",
-      "notes": "Representative image uses boss art: Aloevée Rate.",
+      "notes": "Representative image uses boss art: Rat Blanc.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Garde-manger du Rat Blanc.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/2216.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/519.png",
       "name": "Sousouricière du Rat Noir",
-      "notes": "Representative image uses boss art: Rate Iboisée.",
+      "notes": "Representative image uses boss art: Rat Noir.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Sousouricière du Rat Noir.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/433.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/431.png",
       "name": "Repaire de Skeunk",
-      "notes": "Representative image uses boss art: Fauchalak.",
+      "notes": "Representative image uses boss art: Skeunk.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Repaire de Skeunk.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/649.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/645.png",
       "name": "Antre du Blop Multicolore Royal",
-      "notes": "Representative image uses boss art: Blop Multicolore Royal.",
+      "notes": "Representative image uses boss art: Blop Coco Royal.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Antre du Blop Multicolore Royal.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/934.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/204.png",
       "name": "Tofulailler Royal",
-      "notes": "Representative image uses boss art: Tofubine Agressive.",
+      "notes": "Representative image uses boss art: Tofu Royal.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Tofulailler Royal.png"
@@ -116,7 +116,7 @@
     {
       "imageUrl": "https://api.dofusdb.fr/img/monsters/596.png",
       "name": "Laboratoire du Tynril",
-      "notes": "Representative image uses boss art: Tynril Ahuri.",
+      "notes": "Representative image uses boss art: Tynril Consterné.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Laboratoire du Tynril.png"
@@ -130,41 +130,41 @@
       "fileName": "Serre du Royalmouth.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/779.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/769.png",
       "name": "Excavation du Mansot Royal",
-      "notes": "Representative image uses boss art: Fu Mansot.",
+      "notes": "Representative image uses boss art: Mansot Royal.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Excavation du Mansot Royal.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/942.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/937.png",
       "name": "Potager d'Halouine",
-      "notes": "Representative image uses boss art: Chauffe-Soutrille.",
+      "notes": "Representative image uses boss art: Halouine.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Potager d'Halouine.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1029.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1019.png",
       "name": "Théâtre de Dramak",
-      "notes": "Representative image uses boss art: Bouledogre.",
+      "notes": "Representative image uses boss art: Maître des Pantins.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Théâtre de Dramak.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1124.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1109.png",
       "name": "Fabrique de Malléfisk",
-      "notes": "Representative image uses boss art: Précieux.",
+      "notes": "Representative image uses boss art: Malléfisk.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Fabrique de Malléfisk.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1100.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1096.png",
       "name": "Volière de la Haute Truche",
-      "notes": "Representative image uses boss art: Truchon.",
+      "notes": "Representative image uses boss art: Haute Truche.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Volière de la Haute Truche.png"
@@ -178,25 +178,25 @@
       "fileName": "Ring du Capitaine Ekarlatte.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1229.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1224.png",
       "name": "Mégalithe de Fraktale",
-      "notes": "Representative image uses boss art: Segmantid.",
+      "notes": "Representative image uses boss art: Fraktale.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Mégalithe de Fraktale.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1326.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/123.png",
       "name": "Arbre de Moon",
-      "notes": "Representative image uses boss art: Domoizelle.",
+      "notes": "Representative image uses boss art: Moon.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Arbre de Moon.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1366.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1351.png",
       "name": "Miausolée du Pounicheur",
-      "notes": "Representative image uses boss art: Grath.",
+      "notes": "Representative image uses boss art: Pounicheur.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Miausolée du Pounicheur.png"
@@ -210,25 +210,25 @@
       "fileName": "Caverne d'El Piko.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1859.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1844.png",
       "name": "Croquanterie",
-      "notes": "Representative image uses boss art: Kwakao.",
+      "notes": "Representative image uses boss art: Croqueleur.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Croquanterie.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1912.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1911.png",
       "name": "Repaire du Kharnozor",
-      "notes": "Representative image uses boss art: Dragoss Protéiforme.",
+      "notes": "Representative image uses boss art: Kharnozor.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Repaire du Kharnozor.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/669.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/2036.png",
       "name": "Dojo du Vent",
-      "notes": "Representative image uses boss art: Lichangoro.",
+      "notes": "Representative image uses boss art: Shihan.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Dojo du Vent.png"
@@ -242,9 +242,9 @@
       "fileName": "Vallée de la Dame des eaux.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/2054.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/2052.png",
       "name": "Fabrique de foux d'artifice",
-      "notes": "Representative image uses boss art: Founamboul.",
+      "notes": "Representative image uses boss art: Founoroshi.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Fabrique de foux d'artifice.png"
@@ -258,16 +258,16 @@
       "fileName": "Bambusaie de Damadrya.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/672.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/2040.png",
       "name": "Atelier du Tanukouï San",
-      "notes": "Representative image uses boss art: Lolojiki.",
+      "notes": "Representative image uses boss art: Tanukouï San.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Atelier du Tanukouï San.png"
     }
   ],
   "label": "Dofus Boss Dungeons Lvl 100-149",
-  "scrapedAt": "2026-04-20T21:35:22.347Z",
+  "scrapedAt": "2026-04-21T11:55:09.699Z",
   "sources": [
     {
       "title": "DofusDB - Items",

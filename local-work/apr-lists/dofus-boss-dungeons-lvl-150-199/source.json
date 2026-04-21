@@ -2,65 +2,65 @@
   "itemCount": 44,
   "items": [
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/266.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/264.png",
       "name": "Grotte du Bworker",
-      "notes": "Representative image uses boss art: Cybwork.",
+      "notes": "Representative image uses boss art: Bworker.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Grotte du Bworker.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/347.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/640.png",
       "name": "Temple du Grand Ougah",
-      "notes": "Representative image uses boss art: Champa Explosif.",
+      "notes": "Representative image uses boss art: Ougah.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Temple du Grand Ougah.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/571.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/569.png",
       "name": "Canopée du Kimbo",
-      "notes": "Representative image uses boss art: Abrakleur Clair.",
+      "notes": "Representative image uses boss art: Kimbo.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Canopée du Kimbo.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/279.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/227.png",
       "name": "Antre du Kralamoure Géant",
-      "notes": "Representative image uses boss art: Le Ouassingue Entourbé.",
+      "notes": "Representative image uses boss art: Kralamoure Géant.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Antre du Kralamoure Géant.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/860.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/651.png",
       "name": "Maison du Papa Nowel",
-      "notes": "Representative image uses boss art: Peluche wabbit.",
+      "notes": "Representative image uses boss art: Père Fwetar.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Maison du Papa Nowel.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/953.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/519.png",
       "name": "Repaire de Sphincter Cell",
-      "notes": "Representative image uses boss art: Rat Botteur.",
+      "notes": "Representative image uses boss art: Rat Noir.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Repaire de Sphincter Cell.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1155.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/67.png",
       "name": "Salle du Minotot",
-      "notes": "Representative image uses boss art: Minogolem séculaire.",
+      "notes": "Representative image uses boss art: Minotoror.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Salle du Minotot.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/797.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/794.png",
       "name": "Épave du Grolandais violent",
-      "notes": "Representative image uses boss art: Fantimonier.",
+      "notes": "Representative image uses boss art: Ben le Ripate.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Épave du Grolandais violent.png"
@@ -74,9 +74,9 @@
       "fileName": "Hypogée de l'Obsidiantre.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/843.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/840.png",
       "name": "Tanière Givrefoux",
-      "notes": "Representative image uses boss art: Fuji Givrefoux Nourricière.",
+      "notes": "Representative image uses boss art: Tengu Givrefoux.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Tanière Givrefoux.png"
@@ -90,17 +90,17 @@
       "fileName": "Antre du Korriandre.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/853.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/849.png",
       "name": "Cavernes du Kolosso",
-      "notes": "Representative image uses boss art: Professeur Xa.",
+      "notes": "Representative image uses boss art: Kolosso.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Cavernes du Kolosso.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/852.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/785.png",
       "name": "Antichambre des Gloursons",
-      "notes": "Representative image uses boss art: Meliglours.",
+      "notes": "Representative image uses boss art: Glourséleste.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Antichambre des Gloursons.png"
@@ -114,25 +114,25 @@
       "fileName": "Donjon de la mine de Sakaï.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1073.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1002.png",
       "name": "Pyramide d'Ombre",
-      "notes": "Representative image uses boss art: Sombléro.",
+      "notes": "Representative image uses boss art: Ombre.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Pyramide d'Ombre.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/686.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1066.png",
       "name": "Grotte de Kanigroula",
-      "notes": "Representative image uses boss art: Orfélin.",
+      "notes": "Representative image uses boss art: Kanigroula.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Grotte de Kanigroula.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1119.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1108.png",
       "name": "Galerie du Phossile",
-      "notes": "Representative image uses boss art: Mère Veilleuse.",
+      "notes": "Representative image uses boss art: Phossile.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Galerie du Phossile.png"
@@ -154,9 +154,9 @@
       "fileName": "Horologium de XLII.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1371.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1346.png",
       "name": "Plateau de Ush",
-      "notes": "Representative image uses boss art: Chakaroze.",
+      "notes": "Representative image uses boss art: Ush Galesh.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Plateau de Ush.png"
@@ -170,17 +170,17 @@
       "fileName": "Temple Maudit d'Araknas.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1538.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1533.png",
       "name": "Boyau du Père Ver",
-      "notes": "Representative image uses boss art: Cycloporth.",
+      "notes": "Representative image uses boss art: Père Ver.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Boyau du Père Ver.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1570.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1565.png",
       "name": "Camp du Comte Razof",
-      "notes": "Representative image uses boss art: Crâmbo.",
+      "notes": "Representative image uses boss art: Comte Razof.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Camp du Comte Razof.png"
@@ -202,9 +202,9 @@
       "fileName": "Tombe du Shogun Tofugawa.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/2263.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/55.png",
       "name": "Tertre du long sommeil",
-      "notes": "Representative image uses boss art: Malbois.",
+      "notes": "Representative image uses boss art: Hell Mina.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Tertre du long sommeil.png"
@@ -226,17 +226,17 @@
       "fileName": "Poste de contrôle du Supervizœuf.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/266.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/264.png",
       "name": "Expédition de l'Audace - Grotte du Bworker",
-      "notes": "Representative image uses boss art: Cybwork.",
+      "notes": "Representative image uses boss art: Bworker.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de l'Audace - Grotte du Bworker.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/464.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/67.png",
       "name": "Expédition de l'Audace - Salle du Minotot",
-      "notes": "Representative image uses boss art: Déminoboule.",
+      "notes": "Representative image uses boss art: Minotoror.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de l'Audace - Salle du Minotot.png"
@@ -250,25 +250,25 @@
       "fileName": "Expédition de l'Audace - Donjon de la mine de Sakaï.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1073.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1002.png",
       "name": "Expédition de l'Audace - Pyramide d'Ombre",
-      "notes": "Representative image uses boss art: Sombléro.",
+      "notes": "Representative image uses boss art: Ombre.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de l'Audace - Pyramide d'Ombre.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/686.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1066.png",
       "name": "Expédition de l'Audace - Grotte de Kanigroula",
-      "notes": "Representative image uses boss art: Orfélin.",
+      "notes": "Representative image uses boss art: Kanigroula.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de l'Audace - Grotte de Kanigroula.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1119.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1108.png",
       "name": "Expédition de l'Audace - Galerie du Phossile",
-      "notes": "Representative image uses boss art: Mère Veilleuse.",
+      "notes": "Representative image uses boss art: Phossile.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de l'Audace - Galerie du Phossile.png"
@@ -290,9 +290,9 @@
       "fileName": "Expédition de l'Audace - Horologium de XLII.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/266.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/264.png",
       "name": "Expédition de la Bravoure - Grotte du Bworker",
-      "notes": "Representative image uses boss art: Cybwork.",
+      "notes": "Representative image uses boss art: Bworker.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de la Bravoure - Grotte du Bworker.png"
@@ -314,25 +314,25 @@
       "fileName": "Expédition de la Bravoure - Cave du Toxoliath.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1119.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1108.png",
       "name": "Expédition de la Bravoure - Galerie du Phossile",
-      "notes": "Representative image uses boss art: Mère Veilleuse.",
+      "notes": "Representative image uses boss art: Phossile.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de la Bravoure - Galerie du Phossile.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/686.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1066.png",
       "name": "Expédition de la Bravoure - Grotte de Kanigroula",
-      "notes": "Representative image uses boss art: Orfélin.",
+      "notes": "Representative image uses boss art: Kanigroula.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de la Bravoure - Grotte de Kanigroula.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1073.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1002.png",
       "name": "Expédition de la Bravoure - Pyramide d'Ombre",
-      "notes": "Representative image uses boss art: Sombléro.",
+      "notes": "Representative image uses boss art: Ombre.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de la Bravoure - Pyramide d'Ombre.png"
@@ -346,16 +346,16 @@
       "fileName": "Expédition de la Bravoure - Donjon de la mine de Sakaï.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/464.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/67.png",
       "name": "Expédition de la Bravoure - Salle du Minotot",
-      "notes": "Representative image uses boss art: Déminoboule.",
+      "notes": "Representative image uses boss art: Minotoror.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Expédition de la Bravoure - Salle du Minotot.png"
     }
   ],
   "label": "Dofus Boss Dungeons Lvl 150-199",
-  "scrapedAt": "2026-04-20T21:35:22.732Z",
+  "scrapedAt": "2026-04-21T11:55:13.085Z",
   "sources": [
     {
       "title": "DofusDB - Items",

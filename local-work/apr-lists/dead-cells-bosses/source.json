@@ -2,99 +2,99 @@
   "itemCount": 13,
   "items": [
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/6/68/Conjunctivius.png/revision/latest?cb=20181106045827",
+      "imageUrl": "https://deadcells.wiki.gg/images/Conjunctivius.png?7c6d3e",
       "name": "Conjunctivius",
-      "sourcePage": "https://deadcells.fandom.com/wiki/Conjunctivius",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/Conjunctivius",
       "sourceTitle": "Conjunctivius",
       "fileName": "Conjunctivius.png"
     },
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/4a/Mama_Tick.png/revision/latest?cb=20200813175922",
+      "imageUrl": "https://deadcells.wiki.gg/images/Death.png?8f31da",
+      "name": "Death",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/Death",
+      "sourceTitle": "Death",
+      "fileName": "Death.png"
+    },
+    {
+      "imageUrl": "https://deadcells.wiki.gg/images/Dracula.png?7f2484",
+      "name": "Dracula",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/Dracula",
+      "sourceTitle": "Dracula",
+      "fileName": "Dracula.png"
+    },
+    {
+      "imageUrl": "https://deadcells.wiki.gg/images/Dracula_-_Final_Form.png?78dd8c",
+      "name": "Dracula - Final Form",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/Dracula_-_Final_Form",
+      "sourceTitle": "Dracula - Final Form",
+      "fileName": "Dracula - Final Form.png"
+    },
+    {
+      "imageUrl": "https://deadcells.wiki.gg/images/Mama_Tick.png?9d7839",
       "name": "Mama Tick",
-      "sourcePage": "https://deadcells.fandom.com/wiki/Mama_Tick",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/Mama_Tick",
       "sourceTitle": "Mama Tick",
       "fileName": "Mama Tick.png"
     },
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/9/98/The_Fallen_Collector.png/revision/latest?cb=20190406070934",
+      "imageUrl": "https://deadcells.wiki.gg/images/The_Collector_%28Boss%29.png?ff3ff1",
       "name": "The Collector",
-      "sourcePage": "https://deadcells.fandom.com/wiki/The_Collector%2F5_BSC",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/The_Collector%2F5_BSC",
       "sourceTitle": "The Collector/5 BSC",
       "fileName": "The Collector.png"
     },
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/3/3e/ConciergePunchTutorial.gif/revision/latest?cb=20210125050126",
+      "imageUrl": "https://deadcells.wiki.gg/images/The_Concierge.png?e6d70c",
       "name": "The Concierge",
-      "sourcePage": "https://deadcells.fandom.com/wiki/The_Concierge",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/The_Concierge",
       "sourceTitle": "The Concierge",
-      "fileName": "The Concierge.gif"
+      "fileName": "The Concierge.png"
     },
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/f2/The_Giant.png/revision/latest?cb=20210209135845",
+      "imageUrl": "https://deadcells.wiki.gg/images/The_Giant.png?a46542",
       "name": "The Giant",
-      "sourcePage": "https://deadcells.fandom.com/wiki/The_Giant",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/The_Giant",
       "sourceTitle": "The Giant",
       "fileName": "The Giant.png"
     },
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/5/50/The_Hand_of_the_King_Update_Titlecard.png/revision/latest?cb=20201221094052",
+      "imageUrl": "https://deadcells.wiki.gg/images/The_Hand_of_the_King.png?d0f255",
       "name": "The Hand of the King",
-      "sourcePage": "https://deadcells.fandom.com/wiki/The_Hand_of_the_King",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/The_Hand_of_the_King",
       "sourceTitle": "The Hand of the King",
       "fileName": "The Hand of the King.png"
     },
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/0/04/TheCrownArena.png/revision/latest?cb=20220207000655",
+      "imageUrl": "https://deadcells.wiki.gg/images/The_Queen.png?d23d6b",
       "name": "The Queen",
-      "sourcePage": "https://deadcells.fandom.com/wiki/The_Queen",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/The_Queen",
       "sourceTitle": "The Queen",
       "fileName": "The Queen.png"
     },
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b1/The_Scarecrow.png/revision/latest?cb=20211027080144",
+      "imageUrl": "https://deadcells.wiki.gg/images/The_Scarecrow.png?86375c",
       "name": "The Scarecrow",
-      "sourcePage": "https://deadcells.fandom.com/wiki/The_Scarecrow",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/The_Scarecrow",
       "sourceTitle": "The Scarecrow",
       "fileName": "The Scarecrow.png"
     },
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/4/4a/ServantsAch.png/revision/latest?cb=20220106191608",
+      "imageUrl": "https://deadcells.wiki.gg/images/Calliope.png?40e59b",
       "name": "The Servants",
-      "sourcePage": "https://deadcells.fandom.com/wiki/The_Servants",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/The_Servants",
       "sourceTitle": "The Servants",
       "fileName": "The Servants.png"
     },
     {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/b/b4/The_Time_Keeper.png/revision/latest?cb=20200813210016",
+      "imageUrl": "https://deadcells.wiki.gg/images/The_Time_Keeper.png?c48f17",
       "name": "The Time Keeper",
-      "sourcePage": "https://deadcells.fandom.com/wiki/The_Time_Keeper",
+      "sourcePage": "https://deadcells.wiki.gg/wiki/The_Time_Keeper",
       "sourceTitle": "The Time Keeper",
       "fileName": "The Time Keeper.png"
-    },
-    {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/f/f1/DeathAch.jpg/revision/latest?cb=20240521193701",
-      "name": "Death",
-      "sourcePage": "https://deadcells.fandom.com/wiki/Death",
-      "sourceTitle": "Death",
-      "fileName": "Death.jpg"
-    },
-    {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/c/c5/DraculaAch.jpg/revision/latest?cb=20240521193658",
-      "name": "Dracula",
-      "sourcePage": "https://deadcells.fandom.com/wiki/Dracula",
-      "sourceTitle": "Dracula",
-      "fileName": "Dracula.jpg"
-    },
-    {
-      "imageUrl": "https://static.wikia.nocookie.net/deadcells_gamepedia_en/images/e/e3/Dracula2ndAch.jpg/revision/latest?cb=20240521193655",
-      "name": "Dracula - Final Form",
-      "sourcePage": "https://deadcells.fandom.com/wiki/Dracula_-_Final_Form",
-      "sourceTitle": "Dracula - Final Form",
-      "fileName": "Dracula - Final Form.jpg"
     }
   ],
   "label": "Dead Cells Bosses",
-  "scrapedAt": "2026-04-20T21:32:25.858Z",
+  "scrapedAt": "2026-04-21T12:00:51.732Z",
   "sources": [
     {
       "title": "Dead Cells Wiki - Melee items",
@@ -119,6 +119,10 @@
     {
       "title": "Dead Cells Wiki - Bosses",
       "url": "https://deadcells.fandom.com/wiki/Bosses"
+    },
+    {
+      "title": "Official Dead Cells Wiki - Outfits",
+      "url": "https://deadcells.wiki.gg/wiki/Outfits"
     },
     {
       "title": "Official Dead Cells Wiki - Bosses",

@@ -2,41 +2,41 @@
   "itemCount": 22,
   "items": [
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/505.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/97.png",
       "name": "Domaine Ancestral",
-      "notes": "Representative image uses boss art: Araknotron.",
+      "notes": "Representative image uses boss art: Abraknyde Ancestral.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Domaine Ancestral.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/648.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/645.png",
       "name": "Clos des Blops",
-      "notes": "Representative image uses boss art: Blop Reinette Royal.",
+      "notes": "Representative image uses boss art: Blop Coco Royal.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Clos des Blops.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/269.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/265.png",
       "name": "Donjon des Bworks",
-      "notes": "Representative image uses boss art: Kreuvète la Bwork Ingénue.",
+      "notes": "Representative image uses boss art: Bworkette.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Donjon des Bworks.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1018.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1006.png",
       "name": "Terrier du Wa Wabbit",
-      "notes": "Representative image uses boss art: Tiwobot.",
+      "notes": "Representative image uses boss art: Wa Wobot.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Terrier du Wa Wabbit.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1472.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/183.png",
       "name": "Pitons Rocheux des Craqueleurs",
-      "notes": "Representative image uses boss art: Craquelope.",
+      "notes": "Representative image uses boss art: Craqueleur Légendaire.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Pitons Rocheux des Craqueleurs.png"
@@ -50,41 +50,41 @@
       "fileName": "Donjon des Forgerons.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/232.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/20.png",
       "name": "Gelaxième Dimension",
-      "notes": "Representative image uses boss art: Gelée Royale Citron.",
+      "notes": "Representative image uses boss art: Gelée Royale Bleuet.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Gelaxième Dimension.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/591.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/563.png",
       "name": "Grotte Hesque",
-      "notes": "Representative image uses boss art: Palmifleur Morito.",
+      "notes": "Representative image uses boss art: Corailleur Magistral.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Grotte Hesque.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1322.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/837.png",
       "name": "Village Kanniboul",
-      "notes": "Representative image uses boss art: Kanniboul Tam.",
+      "notes": "Representative image uses boss art: Kanniboul Ebil.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Village Kanniboul.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/155.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/854.png",
       "name": "Nid du Kwakwa",
-      "notes": "Representative image uses boss art: Bwak de Terre.",
+      "notes": "Representative image uses boss art: Kwakwa.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Nid du Kwakwa.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/544.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/248.png",
       "name": "Donjon des Larves",
-      "notes": "Representative image uses boss art: Larve Bleue Solitaire.",
+      "notes": "Representative image uses boss art: Shin Larve.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Donjon des Larves.png"
@@ -130,9 +130,9 @@
       "fileName": "Antre de la Reine Nyée.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1324.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/126.png",
       "name": "Bateau du Chouque",
-      "notes": "Representative image uses boss art: Ivremor.",
+      "notes": "Representative image uses boss art: Le Chouque.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Bateau du Chouque.png"
@@ -146,17 +146,17 @@
       "fileName": "Cimetière des Mastodontes.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1590.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1585.png",
       "name": "Chapiteau des Magik Riktus",
-      "notes": "Representative image uses boss art: Graboule.",
+      "notes": "Representative image uses boss art: Choudini.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Chapiteau des Magik Riktus.png"
     },
     {
-      "imageUrl": "https://api.dofusdb.fr/img/monsters/1870.png",
+      "imageUrl": "https://api.dofusdb.fr/img/monsters/1841.png",
       "name": "Fonderie des Waddicts",
-      "notes": "Representative image uses boss art: Wadulant.",
+      "notes": "Representative image uses boss art: Mawabouaino.",
       "sourcePage": "https://dofusdb.fr/fr/database/dungeons",
       "sourceTitle": "DofusDB Dungeons",
       "fileName": "Fonderie des Waddicts.png"
@@ -179,7 +179,7 @@
     }
   ],
   "label": "Dofus Boss Dungeons Lvl 50-99",
-  "scrapedAt": "2026-04-20T21:33:25.219Z",
+  "scrapedAt": "2026-04-21T11:55:06.726Z",
   "sources": [
     {
       "title": "DofusDB - Items",
