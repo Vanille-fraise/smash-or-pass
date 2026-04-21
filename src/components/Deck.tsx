@@ -11,7 +11,13 @@ import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
 import { useEmoji } from "./EmojiContext";
-import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
+import {
+  PHONE_SWIPE_MAX_WIDTH_PX,
+  STACKED_CARD_FULL_SCALE,
+  STACKED_CARD_REST_SCALE,
+  SWIPE_PROGRESS_MAX,
+  SWIPE_PROGRESS_MIN,
+} from "../lib/constants";
 
 interface DeckProps {
   initialListId?: string;
@@ -33,6 +39,7 @@ export default function Deck({ initialListId }: DeckProps) {
   const { setAnchorRef } = useEmoji();
 
   const [dragVelocity, setDragVelocity] = React.useState(0);
+  const [activeCardSwipeProgress, setActiveCardSwipeProgress] = React.useState(SWIPE_PROGRESS_MIN);
   const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
 
   // Register the card stack as emoji anchor
@@ -69,6 +76,16 @@ export default function Deck({ initialListId }: DeckProps) {
     [swipe]
   );
 
+  const handleSwipeProgress = useCallback((progress: number) => {
+    setActiveCardSwipeProgress(
+      Math.min(Math.max(progress, SWIPE_PROGRESS_MIN), SWIPE_PROGRESS_MAX)
+    );
+  }, []);
+
+  useEffect(() => {
+    setActiveCardSwipeProgress(SWIPE_PROGRESS_MIN);
+  }, [topCard?.id]);
+
   const handleSwipeLeft = useCallback(() => {
     cardRef.current?.triggerSwipe("left");
   }, []);
@@ -96,6 +113,9 @@ export default function Deck({ initialListId }: DeckProps) {
 
   const disabled = !topCard;
   const isFinished = activeList && !topCard && (liked.length > 0 || disliked.length > 0);
+  const stackedCardScaleRange = STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE;
+  const stackedCardScale =
+    STACKED_CARD_REST_SCALE + stackedCardScaleRange * activeCardSwipeProgress;
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
@@ -173,7 +193,12 @@ export default function Deck({ initialListId }: DeckProps) {
 
             {/* Next card (visible behind top card) */}
             {nextCard && (
-              <div className={styles.stackedCard}>
+              <div
+                className={styles.stackedCard}
+                style={{
+                  "--stacked-card-scale": stackedCardScale,
+                } as React.CSSProperties}
+              >
                 <SwipeCard
                   id={nextCard.id}
                   name={nextCard.name}
@@ -196,6 +221,7 @@ export default function Deck({ initialListId }: DeckProps) {
                   onSwipe={onSwipe}
                   priority={true}
                   onDrag={setDragVelocity}
+                  onSwipeProgress={handleSwipeProgress}
                 />
               ) : authLoading || isLoading || (initialListId && !hasAttemptedLoad) ? (
                 <div className={styles.emptyState}>
