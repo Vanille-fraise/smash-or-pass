@@ -1,0 +1,113 @@
+{
+  "itemCount": 10,
+  "items": [
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/0/07/Royal_Gobball.png/revision/latest?cb=20100925133517",
+      "name": "Cour du Bouftou Royal",
+      "notes": "Representative image uses boss art: Bouftou Royal. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Royal_Gobball",
+      "sourceTitle": "Royal Gobball",
+      "fileName": "Cour du Bouftou Royal.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/8/8c/Famished_Sunflower.png/revision/latest?cb=20180813141925",
+      "name": "Grange du Tournesol Affamé",
+      "notes": "Representative image uses boss art: Tournesol Affamé. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Famished_Sunflower",
+      "sourceTitle": "Famished Sunflower",
+      "fileName": "Grange du Tournesol Affamé.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/e/e4/Sponge_Mob.png/revision/latest?cb=20101007101345",
+      "name": "Château Ensablé",
+      "notes": "Representative image uses boss art: Mob l'Éponge. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Sponge_Mob",
+      "sourceTitle": "Sponge Mob",
+      "fileName": "Château Ensablé.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/b/bb/Boostache.png/revision/latest?cb=20100926221739",
+      "name": "Maison Fantôme",
+      "notes": "Representative image uses boss art: Boostache. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Boostache",
+      "sourceTitle": "Boostache",
+      "fileName": "Maison Fantôme.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/d/dd/Golden_Scarabugly.png/revision/latest?cb=20121207175326",
+      "name": "Donjon des Scarafeuilles",
+      "notes": "Representative image uses boss art: Scarabosse Doré. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Golden_Scarabugly",
+      "sourceTitle": "Golden Scarabugly",
+      "fileName": "Donjon des Scarafeuilles.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/c/cf/Ronin_Chafer.png/revision/latest?cb=20121216212706",
+      "name": "Donjon des Squelettes",
+      "notes": "Representative image uses boss art: Chafer Rōnin. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Ronin_Chafer",
+      "sourceTitle": "Ronin Chafer",
+      "fileName": "Donjon des Squelettes.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/e/e2/Batofu.png/revision/latest?cb=20101007101454",
+      "name": "Donjon des Tofus",
+      "notes": "Representative image uses boss art: Batofu. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Batofu",
+      "sourceTitle": "Batofu",
+      "fileName": "Donjon des Tofus.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/3/38/Kickroach.png/revision/latest?cb=20200916203907",
+      "name": "Cache de Kankreblath",
+      "notes": "Representative image uses boss art: Kankreblath. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Kickroach",
+      "sourceTitle": "Kickroach",
+      "fileName": "Cache de Kankreblath.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/8/81/Kardorim.png/revision/latest?cb=20150707050818",
+      "name": "Crypte de Kardorim",
+      "notes": "Representative image uses boss art: Kardorim. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Kardorim",
+      "sourceTitle": "Kardorim",
+      "fileName": "Crypte de Kardorim.png"
+    },
+    {
+      "imageUrl": "https://static.wikia.nocookie.net/dofus/images/0/0d/Director_Grunob.png/revision/latest?cb=20250811173225",
+      "name": "Akadémie des Gobs",
+      "notes": "Representative image uses boss art: Directeur Grunob. Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+      "sourcePage": "https://dofuswiki.fandom.com/wiki/Director_Grunob",
+      "sourceTitle": "Director Grunob",
+      "fileName": "Akadémie des Gobs.png"
+    }
+  ],
+  "label": "Dofus Boss Dungeons Lvl 1-49",
+  "scrapedAt": "2026-04-21T12:52:34.256Z",
+  "sources": [
+    {
+      "title": "DofusDB - Items",
+      "url": "https://dofusdb.fr/fr/database/items"
+    },
+    {
+      "title": "DofusDB - Item Sets",
+      "url": "https://dofusdb.fr/fr/database/item-sets"
+    },
+    {
+      "title": "DofusDB - Dungeons",
+      "url": "https://dofusdb.fr/fr/database/dungeons"
+    },
+    {
+      "title": "Dofus Wiki - Class",
+      "url": "https://dofuswiki.fandom.com/wiki/Class"
+    },
+    {
+      "title": "Dofus Wiki - Dungeon",
+      "url": "https://dofuswiki.fandom.com/wiki/Dungeon"
+    },
+    {
+      "title": "Dofus Wiki - Set",
+      "url": "https://dofuswiki.fandom.com/wiki/Set"
+    }
+  ]
+}
