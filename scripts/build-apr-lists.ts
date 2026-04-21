@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { load } from "cheerio";
+import sharp from "sharp";
 
 type SourceReference = {
   title: string;
@@ -29,11 +30,14 @@ type AprListManifest = {
 };
 
 type AprListDefinition = {
+  imageTransform?: ImageTransform;
   label: string;
   slug: string;
   sources: SourceReference[];
   resolveItems: () => Promise<AprListItem[]>;
 };
+
+type ImageTransform = "pixel-art-upscale";
 
 type MediaWikiCategoryMember = {
   ns: number;
@@ -215,6 +219,7 @@ const DOFUS_DUNGEON_RANGES = [
   { max: 149, min: 100, slug: "dofus-boss-dungeons-lvl-100-149", title: "Dofus Boss Dungeons Lvl 100-149" },
   { max: 199, min: 150, slug: "dofus-boss-dungeons-lvl-150-199", title: "Dofus Boss Dungeons Lvl 150-199" },
 ] as const;
+const DOFUS_EXPEDITION_DUNGEON_PREFIX = "Expédition";
 const EMPTY_PAGE_ID = "-1";
 const HOLLOW_KNIGHT_API = "https://hollowknight.wiki/mw/api.php";
 const HOLLOW_KNIGHT_SOURCES: SourceReference[] = [
@@ -230,8 +235,10 @@ const REQUEST_HEADERS = {
 };
 const REQUEST_RETRY_DELAY_MS = 10_000;
 const REQUEST_RETRY_LIMIT = 4;
-const REQUEST_RETRY_STATUS_CODES = new Set([429, 503]);
+const REQUEST_RETRY_STATUS_CODES = new Set([429, 502, 503]);
 const REQUEST_TIMEOUT_MS = 30_000;
+const PIXEL_ART_UPSCALE_KERNEL = "nearest";
+const PIXEL_ART_UPSCALE_MIN_SIDE_PX = 720;
 const PVZ_FUSION_API = "https://pvz-fusion.fandom.com/api.php";
 const PVZ_FUSION_SOURCES: SourceReference[] = [
   { title: "PVZ: Fusion Wiki - Plants", url: "https://pvz-fusion.fandom.com/wiki/Plants" },
@@ -348,7 +355,7 @@ async function getAprListDefinitions(): Promise<AprListDefinition[]> {
       sources: DOFUS_SOURCES,
       resolveItems: async () => {
         const allDungeons = await getMemoizedDofusDungeons();
-        return buildDofusDungeonItems(allDungeons, allDungeons);
+        return buildDofusDungeonItems(filterDofusRealBossDungeons(allDungeons), allDungeons);
       },
     },
     {
@@ -359,7 +366,9 @@ async function getAprListDefinitions(): Promise<AprListDefinition[]> {
         {
           const allDungeons = await getMemoizedDofusDungeons();
           return buildDofusDungeonItems(
-            allDungeons.filter((dungeon) => dungeon.optimalPlayerLevel === DOFUS_ITEM_SET_LEVEL),
+            filterDofusRealBossDungeons(
+              allDungeons.filter((dungeon) => dungeon.optimalPlayerLevel === DOFUS_ITEM_SET_LEVEL),
+            ),
             allDungeons,
           );
         },
@@ -419,24 +428,28 @@ async function getAprListDefinitions(): Promise<AprListDefinition[]> {
       resolveItems: () => getPvzBossItems(),
     },
     {
+      imageTransform: "pixel-art-upscale",
       label: "Dead Cells Weapons",
       slug: "dead-cells-weapons",
       sources: DEAD_CELLS_SOURCES,
       resolveItems: () => getDeadCellsWeaponItems(),
     },
     {
+      imageTransform: "pixel-art-upscale",
       label: "Dead Cells Biomes",
       slug: "dead-cells-biomes",
       sources: DEAD_CELLS_SOURCES,
       resolveItems: () => getDeadCellsBiomeItems(),
     },
     {
+      imageTransform: "pixel-art-upscale",
       label: "Dead Cells Skins",
       slug: "dead-cells-skins",
       sources: DEAD_CELLS_SOURCES,
       resolveItems: () => getDeadCellsOutfitItems(),
     },
     {
+      imageTransform: "pixel-art-upscale",
       label: "Dead Cells Bosses",
       slug: "dead-cells-bosses",
       sources: DEAD_CELLS_SOURCES,
@@ -499,10 +512,12 @@ async function getAprListDefinitions(): Promise<AprListDefinition[]> {
       sources: DOFUS_SOURCES,
       resolveItems: async () =>
         buildDofusDungeonItems(
-          (await getMemoizedDofusDungeons()).filter(
-            (dungeon) =>
-              dungeon.optimalPlayerLevel >= dungeonRange.min &&
-              dungeon.optimalPlayerLevel <= dungeonRange.max,
+          filterDofusRealBossDungeons(
+            (await getMemoizedDofusDungeons()).filter(
+              (dungeon) =>
+                dungeon.optimalPlayerLevel >= dungeonRange.min &&
+                dungeon.optimalPlayerLevel <= dungeonRange.max,
+            ),
           ),
           await getMemoizedDofusDungeons(),
         ),
@@ -524,7 +539,7 @@ async function saveAprList(
   const savedItems: SavedAprListItem[] = [];
 
   for (const item of items) {
-    const fileName = await saveAprListImage(item, listDir, usedFileNames);
+    const fileName = await saveAprListImage(item, listDir, usedFileNames, definition.imageTransform);
     savedItems.push({ ...item, fileName });
   }
 
@@ -549,15 +564,18 @@ async function saveAprListImage(
   item: AprListItem,
   listDir: string,
   usedFileNames: Set<string>,
+  imageTransform: ImageTransform | undefined,
 ): Promise<string> {
   const response = await fetchWithTimeout(item.imageUrl);
   if (!response.ok) {
     throw new Error(`Failed to download image for "${item.name}" from ${item.imageUrl}: ${response.status}`);
   }
 
-  const buffer = Buffer.from(await response.arrayBuffer());
+  const downloadedBuffer = Buffer.from(await response.arrayBuffer());
   const contentType = response.headers.get("content-type");
-  const extension = getImageExtension(response.url, contentType);
+  const transformedImage = await transformImageBuffer(downloadedBuffer, imageTransform);
+  const buffer = transformedImage.buffer;
+  const extension = transformedImage.extension ?? getImageExtension(response.url, contentType);
   const baseFileName = sanitizeFileName(item.name);
   let fileName = `${baseFileName}${extension}`;
   let suffix = 2;
@@ -570,6 +588,38 @@ async function saveAprListImage(
   usedFileNames.add(fileName);
   await fs.writeFile(path.join(listDir, fileName), buffer);
   return fileName;
+}
+
+async function transformImageBuffer(
+  buffer: Buffer,
+  imageTransform: ImageTransform | undefined,
+): Promise<{ buffer: Buffer; extension?: string }> {
+  if (imageTransform !== "pixel-art-upscale") {
+    return { buffer };
+  }
+
+  return upscalePixelArtImage(buffer);
+}
+
+async function upscalePixelArtImage(buffer: Buffer): Promise<{ buffer: Buffer; extension?: string }> {
+  const image = sharp(buffer, { animated: false });
+  const metadata = await image.metadata();
+  const width = requireValue(metadata.width, "Could not read image width for pixel-art upscale.");
+  const height = requireValue(metadata.height, "Could not read image height for pixel-art upscale.");
+  const shortestSide = Math.min(width, height);
+  const scale = Math.max(1, Math.ceil(PIXEL_ART_UPSCALE_MIN_SIDE_PX / shortestSide));
+
+  if (scale === 1) {
+    return { buffer };
+  }
+
+  return {
+    buffer: await image
+      .resize(width * scale, height * scale, { kernel: PIXEL_ART_UPSCALE_KERNEL })
+      .png()
+      .toBuffer(),
+    extension: ".png",
+  };
 }
 
 function getImageExtension(url: string, contentType: string | null): string {
@@ -796,21 +846,33 @@ async function buildDofusDungeonItems(
   dungeons: DofusDbDungeon[],
   allDungeons: DofusDbDungeon[],
 ): Promise<AprListItem[]> {
-  return Promise.all(
-    dungeons.map(async (dungeon) => {
-      const boss = await getDofusDungeonBoss(dungeon, allDungeons);
-      if (!boss) {
-        throw new Error(`Could not resolve a representative boss image for "${dungeon.name.fr}"`);
-      }
-      return {
-        imageUrl: requireValue(boss.img, `Missing Dofus dungeon boss image for ${dungeon.name.fr}`),
-        name: requireDofusFrenchName(dungeon.name),
-        notes: `Representative image uses boss art: ${requireDofusFrenchName(boss.name)}.`,
-        sourcePage: "https://dofusdb.fr/fr/database/dungeons",
-        sourceTitle: "DofusDB Dungeons",
-      };
-    }),
-  );
+  const items: AprListItem[] = [];
+
+  for (const dungeon of dungeons) {
+    const boss = await getDofusDungeonBoss(dungeon, allDungeons);
+    if (!boss) {
+      throw new Error(`Could not resolve a representative boss image for "${dungeon.name.fr}"`);
+    }
+
+    const bossImage = await getDofusBossImageSource(boss);
+    items.push({
+      imageUrl: bossImage.imageUrl,
+      name: requireDofusFrenchName(dungeon.name),
+      notes: `Representative image uses boss art: ${requireDofusFrenchName(boss.name)}. ${bossImage.notes}`,
+      sourcePage: bossImage.sourcePage,
+      sourceTitle: bossImage.sourceTitle,
+    });
+  }
+
+  return items;
+}
+
+function filterDofusRealBossDungeons(dungeons: DofusDbDungeon[]): DofusDbDungeon[] {
+  return dungeons.filter((dungeon) => !isDofusExpeditionDungeon(dungeon));
+}
+
+function isDofusExpeditionDungeon(dungeon: DofusDbDungeon): boolean {
+  return requireDofusFrenchName(dungeon.name).startsWith(DOFUS_EXPEDITION_DUNGEON_PREFIX);
 }
 
 async function getDofusDungeonBoss(
@@ -855,6 +917,33 @@ async function getDofusMonster(monsterId: number): Promise<DofusDbMonster> {
   const monster = await fetchJson<DofusDbMonster>(`${DOFUS_API}/monsters/${monsterId}?lang=${DOFUS_LANG}`);
   dofusMonsterCache.set(monsterId, monster);
   return monster;
+}
+
+async function getDofusBossImageSource(
+  boss: DofusDbMonster,
+): Promise<{ imageUrl: string; notes: string; sourcePage: string; sourceTitle: string }> {
+  const englishBossName = boss.name.en;
+  if (englishBossName) {
+    const wikiImageUrl =
+      (await getMediaWikiPageImageUrl(DOFUS_WIKI_API, englishBossName)) ??
+      (await getMediaWikiFileUrl(DOFUS_WIKI_API, `${englishBossName}.png`));
+
+    if (wikiImageUrl) {
+      return {
+        imageUrl: wikiImageUrl,
+        notes: "Image source prefers Dofus Wiki art when available for a higher-resolution asset.",
+        sourcePage: `https://dofuswiki.fandom.com/wiki/${encodeURIComponent(englishBossName.replaceAll(" ", "_"))}`,
+        sourceTitle: englishBossName,
+      };
+    }
+  }
+
+  return {
+    imageUrl: requireValue(boss.img, `Missing Dofus dungeon boss image for ${boss.name.fr}`),
+    notes: "Dofus Wiki art was not available; kept the DofusDB boss sprite fallback.",
+    sourcePage: "https://dofusdb.fr/fr/database/dungeons",
+    sourceTitle: "DofusDB Dungeons",
+  };
 }
 
 async function getDofusBreedItems(): Promise<AprListItem[]> {

@@ -794,7 +794,7 @@
     }
   ],
   "label": "Dead Cells Weapons",
-  "scrapedAt": "2026-04-20T21:19:06.405Z",
+  "scrapedAt": "2026-04-21T12:51:03.637Z",
   "sources": [
     {
       "title": "Dead Cells Wiki - Melee items",
@@ -819,6 +819,10 @@
     {
       "title": "Dead Cells Wiki - Bosses",
       "url": "https://deadcells.fandom.com/wiki/Bosses"
+    },
+    {
+      "title": "Official Dead Cells Wiki - Outfits",
+      "url": "https://deadcells.wiki.gg/wiki/Outfits"
     },
     {
       "title": "Official Dead Cells Wiki - Bosses",
