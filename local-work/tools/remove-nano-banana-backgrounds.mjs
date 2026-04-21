@@ -9,12 +9,19 @@ const PNG_EXTENSION = ".png";
 const SOURCE_JSON = "source.json";
 const BORDER_SAMPLE_WIDTH_PX = 36;
 const COLOR_BUCKET_SIZE = 8;
-const STRICT_DISTANCE_THRESHOLD = 18;
-const SOFT_DISTANCE_THRESHOLD = 42;
-const NEUTRAL_SATURATION_THRESHOLD = 36;
+const STRICT_DISTANCE_THRESHOLD = 30;
+const SOFT_DISTANCE_THRESHOLD = 128;
+const NEUTRAL_SATURATION_THRESHOLD = 92;
 const EXTREME_LUMINANCE_THRESHOLD = 48;
+const MINIMUM_EDGE_ALPHA = 10;
 const OPAQUE_ALPHA = 255;
 const TRANSPARENT_ALPHA = 0;
+const TARGET_IMAGES = new Set(
+  (process.env.TARGET_IMAGES ?? "")
+    .split(",")
+    .map((image) => image.trim())
+    .filter(Boolean),
+);
 
 function colorKey(red, green, blue) {
   return [
@@ -120,6 +127,20 @@ function getAlpha(red, green, blue, background) {
   return Math.round(Math.min(OPAQUE_ALPHA, Math.max(TRANSPARENT_ALPHA, softProgress * OPAQUE_ALPHA)));
 }
 
+function clampColor(value) {
+  return Math.min(OPAQUE_ALPHA, Math.max(TRANSPARENT_ALPHA, Math.round(value)));
+}
+
+function decontaminateBackgroundColor(color, backgroundColor, alpha) {
+  const alphaRatio = alpha / OPAQUE_ALPHA;
+
+  if (alphaRatio <= 0 || alphaRatio >= 1) {
+    return color;
+  }
+
+  return clampColor((color - backgroundColor * (1 - alphaRatio)) / alphaRatio);
+}
+
 async function removeBackground(inputPath, outputPath) {
   const { data, info } = await sharp(inputPath)
     .ensureAlpha()
@@ -136,11 +157,13 @@ async function removeBackground(inputPath, outputPath) {
       const green = data[inputOffset + 1];
       const blue = data[inputOffset + 2];
       const sourceAlpha = data[inputOffset + 3] ?? OPAQUE_ALPHA;
+      const alpha = Math.min(sourceAlpha, getAlpha(red, green, blue, background));
+      const outputAlpha = alpha <= MINIMUM_EDGE_ALPHA ? TRANSPARENT_ALPHA : alpha;
 
-      output[outputOffset] = red;
-      output[outputOffset + 1] = green;
-      output[outputOffset + 2] = blue;
-      output[outputOffset + 3] = Math.min(sourceAlpha, getAlpha(red, green, blue, background));
+      output[outputOffset] = decontaminateBackgroundColor(red, background.red, outputAlpha);
+      output[outputOffset + 1] = decontaminateBackgroundColor(green, background.green, outputAlpha);
+      output[outputOffset + 2] = decontaminateBackgroundColor(blue, background.blue, outputAlpha);
+      output[outputOffset + 3] = outputAlpha;
     }
   }
 
@@ -168,6 +191,10 @@ function getOutputDir(sourceDir) {
   return sourceDir.replace(SOURCE_PREFIX, OUTPUT_PREFIX);
 }
 
+function shouldProcessImage(image) {
+  return TARGET_IMAGES.size === 0 || TARGET_IMAGES.has(image);
+}
+
 async function main() {
   const dirs = await getSourceDirs();
   let processed = 0;
@@ -176,7 +203,7 @@ async function main() {
     const inputDir = path.join(APR_LISTS_DIR, dir);
     const outputDir = path.join(APR_LISTS_DIR, getOutputDir(dir));
     const files = await readdir(inputDir);
-    const images = files.filter((file) => file.endsWith(PNG_EXTENSION)).sort();
+    const images = files.filter((file) => file.endsWith(PNG_EXTENSION) && shouldProcessImage(file)).sort();
 
     await mkdir(outputDir, { recursive: true });
 
