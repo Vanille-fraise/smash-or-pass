@@ -34,6 +34,7 @@ export type DbOwnedListSummary = {
 
 export const PUBLIC_LIST_PREVIEW_LIMIT = 20;
 const SEARCH_TERM_SEPARATOR = /\s+/;
+const RANDOM_PUBLIC_LIST_ORDER = sql`random()`;
 
 function buildPublicListSearchCondition(query?: string) {
     const normalizedQuery = query?.trim();
@@ -67,10 +68,7 @@ function buildPublicListSearchCondition(query?: string) {
     );
 }
 
-export async function getPublicListPreviews(options: {
-    query?: string;
-    limit?: number;
-} = {}): Promise<DbPublicListPreview[]> {
+function buildPublicListPreviewQueryParts() {
     const cardCounts = db
         .select({
             listId: cards.listId,
@@ -98,31 +96,47 @@ export async function getPublicListPreviews(options: {
         limit 1
     )`;
 
+    return { cardCounts, playCounts, firstVerifiedCardThumbnail };
+}
+
+function buildPublicListPreviewSelect({
+    cardCounts,
+    playCounts,
+    firstVerifiedCardThumbnail,
+}: ReturnType<typeof buildPublicListPreviewQueryParts>) {
+    return {
+        id: lists.id,
+        name: lists.name,
+        verifiedName: lists.verifiedName,
+        thumbnail: sql<string | null>`coalesce(${lists.thumbnail}, ${firstVerifiedCardThumbnail})`,
+        verifiedThumbnail: sql<string | null>`coalesce(${lists.verifiedThumbnail}, ${lists.thumbnail}, ${firstVerifiedCardThumbnail})`,
+        creatorId: lists.creatorId,
+        creatorUsername: users.username,
+        creatorPhotoURL: users.photoURL,
+        itemCount: sql<number>`coalesce(${cardCounts.itemCount}, 0)::int`,
+        playCount: sql<number>`coalesce(${playCounts.playCount}, 0)::int`,
+    };
+}
+
+export async function getPublicListPreviews(options: {
+    query?: string;
+    limit?: number;
+} = {}): Promise<DbPublicListPreview[]> {
+    const queryParts = buildPublicListPreviewQueryParts();
     const searchCondition = buildPublicListSearchCondition(options.query);
     const whereCondition = searchCondition
         ? and(eq(lists.privacy, 'public'), searchCondition)
         : eq(lists.privacy, 'public');
 
     const queryBuilder = db
-        .select({
-            id: lists.id,
-            name: lists.name,
-            verifiedName: lists.verifiedName,
-            thumbnail: sql<string | null>`coalesce(${lists.thumbnail}, ${firstVerifiedCardThumbnail})`,
-            verifiedThumbnail: sql<string | null>`coalesce(${lists.verifiedThumbnail}, ${lists.thumbnail}, ${firstVerifiedCardThumbnail})`,
-            creatorId: lists.creatorId,
-            creatorUsername: users.username,
-            creatorPhotoURL: users.photoURL,
-            itemCount: sql<number>`coalesce(${cardCounts.itemCount}, 0)::int`,
-            playCount: sql<number>`coalesce(${playCounts.playCount}, 0)::int`,
-        })
+        .select(buildPublicListPreviewSelect(queryParts))
         .from(lists)
         .innerJoin(users, eq(lists.creatorId, users.id))
-        .leftJoin(cardCounts, eq(cardCounts.listId, lists.id))
-        .leftJoin(playCounts, eq(playCounts.listId, lists.id))
+        .leftJoin(queryParts.cardCounts, eq(queryParts.cardCounts.listId, lists.id))
+        .leftJoin(queryParts.playCounts, eq(queryParts.playCounts.listId, lists.id))
         .where(whereCondition)
         .orderBy(
-            desc(sql`coalesce(${playCounts.playCount}, 0)`),
+            desc(sql`coalesce(${queryParts.playCounts.playCount}, 0)`),
             desc(lists.createdAt)
         );
 
@@ -131,6 +145,23 @@ export async function getPublicListPreviews(options: {
     }
 
     return await queryBuilder.limit(options.limit);
+}
+
+export async function getRandomPublicListPreviews(options: {
+    limit?: number;
+} = {}): Promise<DbPublicListPreview[]> {
+    const queryParts = buildPublicListPreviewQueryParts();
+    const limit = options.limit ?? PUBLIC_LIST_PREVIEW_LIMIT;
+
+    return await db
+        .select(buildPublicListPreviewSelect(queryParts))
+        .from(lists)
+        .innerJoin(users, eq(lists.creatorId, users.id))
+        .leftJoin(queryParts.cardCounts, eq(queryParts.cardCounts.listId, lists.id))
+        .leftJoin(queryParts.playCounts, eq(queryParts.playCounts.listId, lists.id))
+        .where(and(eq(lists.privacy, 'public'), eq(lists.verified, 'verified')))
+        .orderBy(RANDOM_PUBLIC_LIST_ORDER)
+        .limit(limit);
 }
 
 export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedListSummary[]> {

@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createList, deleteList, getOwnedListSummaries, getPublicListPreviews, PUBLIC_LIST_PREVIEW_LIMIT } from "@/lib/smashLists";
+import { createList, deleteList, getOwnedListSummaries, getPublicListPreviews, getRandomPublicListPreviews, PUBLIC_LIST_PREVIEW_LIMIT } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
+type SmashListsScope = "public" | "random-public" | "all";
+
+const ALL_LISTS_SCOPE: SmashListsScope = "all";
+const PUBLIC_LISTS_SCOPE: SmashListsScope = "public";
+const RANDOM_PUBLIC_LISTS_SCOPE: SmashListsScope = "random-public";
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const scope = (searchParams.get("scope") as "public" | "all") || undefined;
+  const scope = (searchParams.get("scope") as SmashListsScope) || undefined;
   const query = searchParams.get("query")?.trim() || undefined;
   const ownerId = searchParams.get("ownerId") || undefined;
 
@@ -28,14 +34,19 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(lists);
   }
 
-  if (scope === "all") {
+  if (scope === ALL_LISTS_SCOPE) {
     return NextResponse.json(
       { error: "scope=all requires ownerId" },
       { status: 400 }
     );
   }
 
-  const shouldLimitResults = scope === "public" || Boolean(query);
+  if (scope === RANDOM_PUBLIC_LISTS_SCOPE) {
+    const lists = await getRandomPublicListPreviews(PUBLIC_LIST_PREVIEW_LIMIT);
+    return NextResponse.json(lists);
+  }
+
+  const shouldLimitResults = scope === PUBLIC_LISTS_SCOPE || Boolean(query);
   const lists = await getPublicListPreviews(
     query,
     shouldLimitResults ? PUBLIC_LIST_PREVIEW_LIMIT : undefined

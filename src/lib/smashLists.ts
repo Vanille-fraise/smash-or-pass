@@ -159,6 +159,11 @@ export async function getPublicListPreviews(query?: string, limit?: number): Pro
   return dbLists.map(mapDbPublicListPreview);
 }
 
+export async function getRandomPublicListPreviews(limit?: number): Promise<PublicSmashListPreview[]> {
+  const dbLists = await listRepo.getRandomPublicListPreviews({ limit });
+  return dbLists.map(mapDbPublicListPreview);
+}
+
 export async function getOwnedListSummaries(ownerId: string): Promise<OwnedSmashListSummary[]> {
   const dbLists = await listRepo.getOwnedListSummaries(ownerId);
   return dbLists.map(mapDbOwnedListSummary);

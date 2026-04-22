@@ -14,6 +14,10 @@ import DynamicBackground from "../../../components/DynamicBackground";
 // We need a partial type for what the API returns if it differs, but SmashList should match.
 // Note: Since `loading` states and client-side fetching are simple here, we use basic fetch.
 
+const SEARCH_DEBOUNCE_DELAY_MS = 500;
+const PUBLIC_LISTS_SCOPE = "public";
+const RANDOM_PUBLIC_LISTS_SCOPE = "random-public";
+
 export default function HomePage() {
     const { dictionary, lang } = useLanguage();
     const { language: preferredLang } = useAuth();
@@ -28,7 +32,7 @@ export default function HomePage() {
     useEffect(() => {
         const timer = setTimeout(() => {
             setDebouncedSearch(search);
-        }, 500);
+        }, SEARCH_DEBOUNCE_DELAY_MS);
         return () => clearTimeout(timer);
     }, [search]);
 
@@ -37,7 +41,7 @@ export default function HomePage() {
             setLoading(true);
             try {
                 const params = new URLSearchParams();
-                params.set("scope", "public");
+                params.set("scope", debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE);
                 if (debouncedSearch) params.set("query", debouncedSearch);
 
                 const res = await fetch(`/api/smash-lists?${params.toString()}`);
@@ -92,7 +96,7 @@ export default function HomePage() {
             {/* Main Content */}
             <main className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
                 <Text variant="h2" className="mb-8">
-                    {debouncedSearch ? `${dictionary.home.results_for} "${debouncedSearch}"` : dictionary.home.most_popular}
+                    {debouncedSearch ? `${dictionary.home.results_for} "${debouncedSearch}"` : dictionary.home.check_this_out}
                 </Text>
 
                 {loading ? (
