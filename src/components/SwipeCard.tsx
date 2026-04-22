@@ -64,7 +64,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const lastMoveTimestampRef = useRef<number>(0);
     const dragVelocityXRef = useRef<number>(0);
     const dragVelocityYRef = useRef<number>(0);
-    const swipeProgressAnimationRef = useRef<number | null>(null);
     const [dragDx, setDragDx] = useState(0);
     const [dragDy, setDragDy] = useState(0);
     const [cardWidth, setCardWidth] = useState(0);
@@ -83,31 +82,20 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       dragVelocityYRef.current = 0;
     }, []);
 
-    const cancelSwipeProgressAnimation = useCallback(() => {
-      if (swipeProgressAnimationRef.current === null) {
-        return;
-      }
-
-      window.cancelAnimationFrame(swipeProgressAnimationRef.current);
-      swipeProgressAnimationRef.current = null;
-    }, []);
-
     const resetDrag = useCallback(() => {
-      cancelSwipeProgressAnimation();
       setDragDx(0);
       setDragDy(0);
       setIsDragging(false);
       setSwipeAnimation(null);
       onSwipeProgress?.(SWIPE_PROGRESS_MIN);
       resetVelocityTracking();
-    }, [cancelSwipeProgressAnimation, onSwipeProgress, resetVelocityTracking]);
+    }, [onSwipeProgress, resetVelocityTracking]);
 
     useEffect(() => {
       return () => {
-        cancelSwipeProgressAnimation();
         onSwipeProgress?.(SWIPE_PROGRESS_MIN);
       };
-    }, [cancelSwipeProgressAnimation, onSwipeProgress]);
+    }, [onSwipeProgress]);
 
     useEffect(() => {
       const cardElement = cardRef.current;
@@ -173,59 +161,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         onSwipeProgress?.(getSwipeProgress(dx));
       },
       [getSwipeProgress, onSwipeProgress]
-    );
-
-    const getRenderedTranslateX = useCallback(() => {
-      const cardElement = cardRef.current;
-
-      if (!cardElement) {
-        return null;
-      }
-
-      const transform = window.getComputedStyle(cardElement).transform;
-
-      if (!transform || transform === "none") {
-        return SWIPE_PROGRESS_MIN;
-      }
-
-      return new DOMMatrixReadOnly(transform).m41;
-    }, []);
-
-    const animateSwipeProgress = useCallback(
-      (startDx: number, targetDx: number, durationMs: number) => {
-        cancelSwipeProgressAnimation();
-
-        if (!onSwipeProgress) {
-          return;
-        }
-
-        if (durationMs <= SWIPE_PROGRESS_MIN) {
-          updateSwipeProgress(targetDx);
-          return;
-        }
-
-        const animationStartedAt = performance.now();
-        const runFrame = (now: number) => {
-          const elapsedRatio = Math.min(
-            (now - animationStartedAt) / durationMs,
-            SWIPE_PROGRESS_MAX
-          );
-          const fallbackDx = startDx + (targetDx - startDx) * elapsedRatio;
-          const currentDx = getRenderedTranslateX() ?? fallbackDx;
-
-          updateSwipeProgress(currentDx);
-
-          if (elapsedRatio < SWIPE_PROGRESS_MAX) {
-            swipeProgressAnimationRef.current = window.requestAnimationFrame(runFrame);
-            return;
-          }
-
-          swipeProgressAnimationRef.current = null;
-        };
-
-        swipeProgressAnimationRef.current = window.requestAnimationFrame(runFrame);
-      },
-      [cancelSwipeProgressAnimation, getRenderedTranslateX, onSwipeProgress, updateSwipeProgress]
     );
 
     const getNormalizedVelocity = useCallback((velocityX: number, velocityY: number) => {
@@ -338,8 +273,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
         window.setTimeout(() => {
           if (onDrag) onDrag(SWIPE_PROGRESS_MIN);
-          onSwipe(direction, id);
           onSwipeProgress?.(SWIPE_PROGRESS_MIN);
+          onSwipe(direction, id);
         }, durationMs);
       },
       [getDragFeedbackIntensity, id, isPhoneViewport, onDrag, onSwipe, onSwipeProgress]
@@ -357,7 +292,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
         setSwipeAnimation(animation);
         setIsDragging(false);
-        animateSwipeProgress(currentDx, animation.targetX, animation.durationMs);
         completeSwipeAfterAnimation(
           direction,
           animation.durationMs,
@@ -367,7 +301,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           velocityY
         );
       },
-      [animateSwipeProgress, completeSwipeAfterAnimation, createSwipeAnimation]
+      [completeSwipeAfterAnimation, createSwipeAnimation]
     );
 
     const beginSwipe = useCallback(
@@ -459,6 +393,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         const velocityY = dragVelocityYRef.current;
 
         if (direction) {
+          onSwipeProgress?.(SWIPE_PROGRESS_MAX);
           beginSwipe(direction, dx, dy, velocityX, velocityY);
         } else {
           resetDrag();
@@ -500,13 +435,14 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         if (direction === "right") {
           setDragDx(stampedDragDx);
           setDragDy(0);
-          animateSwipeProgress(dragDx, stampedDragDx, ANIMATION_DURATION_MS);
+          onSwipeProgress?.(SWIPE_PROGRESS_MAX);
           beginSwipe(direction, stampedDragDx, 0, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0);
         } else {
+          onSwipeProgress?.(SWIPE_PROGRESS_MAX);
           beginSwipe(direction, dragDx, dragDy, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0);
         }
       }
-    }), [animateSwipeProgress, beginSwipe, dragDx, dragDy, getSwipeThreshold, isStamping, swipeAnimation]);
+    }), [beginSwipe, dragDx, dragDy, getSwipeThreshold, isStamping, onSwipeProgress, swipeAnimation]);
 
     const rotate = Math.max(
       -ROTATION_MAX_DEG,
