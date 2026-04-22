@@ -20,6 +20,25 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Environment Variables
+
+Vercel Blob uses `BLOB_READ_WRITE_TOKEN` on the server for upload token generation and blob deletion. Keep this variable server-only and mark it as **Sensitive** in Vercel. If Vercel reports that the value is visible to anyone with project access, rotate the token from the Blob store, replace the project environment variable, save it as Sensitive, and redeploy.
+
+Mark all server-side credentials as Sensitive in Vercel:
+
+- `BLOB_READ_WRITE_TOKEN`
+- `DATABASE_URL`
+- `DATABASE_URL_UNPOOLED`
+- `PROD_DATABASE_URL`
+- `FIREBASE_ADMIN_PRIVATE_KEY`
+- `FIREBASE_ADMIN_CLIENT_EMAIL`
+- `FIREBASE_ADMIN_PROJECT_ID`
+- `GEMINI_API_KEY`
+- `SMTP_PASS`
+- `SMTP_USER`
+
+Variables prefixed with `NEXT_PUBLIC_` are bundled for browser access by design. Do not put secrets in `NEXT_PUBLIC_*` variables.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
