@@ -23,6 +23,11 @@ interface DeckProps {
   initialListId?: string;
 }
 
+type SwipeProgressState = {
+  cardId: string | null;
+  progress: number;
+};
+
 export default function Deck({ initialListId }: DeckProps) {
   const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, liked, disliked, isLoading, hasAttemptedLoad, waitForPendingVotes } = useDeck();
   const { dictionary, lang } = useLanguage();
@@ -32,6 +37,7 @@ export default function Deck({ initialListId }: DeckProps) {
   const navLang = preferredLang || lang;
   const cardRef = useRef<SwipeCardHandle>(null);
   const cardStackRef = useRef<HTMLDivElement>(null);
+  const activeCardIdRef = useRef<string | null>(null);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [showAuthModal, setShowAuthModal] = React.useState(false);
@@ -39,8 +45,14 @@ export default function Deck({ initialListId }: DeckProps) {
   const { setAnchorRef } = useEmoji();
 
   const [dragVelocity, setDragVelocity] = React.useState(0);
-  const [activeCardSwipeProgress, setActiveCardSwipeProgress] = React.useState(SWIPE_PROGRESS_MIN);
+  const [swipeProgressState, setSwipeProgressState] = React.useState<SwipeProgressState>({
+    cardId: null,
+    progress: SWIPE_PROGRESS_MIN,
+  });
   const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
+  const activeCardId = topCard?.id ?? null;
+
+  activeCardIdRef.current = activeCardId;
 
   // Register the card stack as emoji anchor
   useEffect(() => {
@@ -76,15 +88,16 @@ export default function Deck({ initialListId }: DeckProps) {
     [swipe]
   );
 
-  const handleSwipeProgress = useCallback((progress: number) => {
-    setActiveCardSwipeProgress(
-      Math.min(Math.max(progress, SWIPE_PROGRESS_MIN), SWIPE_PROGRESS_MAX)
-    );
-  }, []);
+  const handleSwipeProgress = useCallback((cardId: string, progress: number) => {
+    if (activeCardIdRef.current !== cardId) {
+      return;
+    }
 
-  useEffect(() => {
-    setActiveCardSwipeProgress(SWIPE_PROGRESS_MIN);
-  }, [topCard?.id]);
+    setSwipeProgressState({
+      cardId,
+      progress: Math.min(Math.max(progress, SWIPE_PROGRESS_MIN), SWIPE_PROGRESS_MAX),
+    });
+  }, []);
 
   const handleSwipeLeft = useCallback(() => {
     cardRef.current?.triggerSwipe("left");
@@ -113,6 +126,10 @@ export default function Deck({ initialListId }: DeckProps) {
 
   const disabled = !topCard;
   const isFinished = activeList && !topCard && (liked.length > 0 || disliked.length > 0);
+  const activeCardSwipeProgress =
+    swipeProgressState.cardId === activeCardId
+      ? swipeProgressState.progress
+      : SWIPE_PROGRESS_MIN;
   const stackedCardScaleRange = STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE;
   const stackedCardScale =
     STACKED_CARD_REST_SCALE + stackedCardScaleRange * activeCardSwipeProgress;
@@ -221,7 +238,7 @@ export default function Deck({ initialListId }: DeckProps) {
                   onSwipe={onSwipe}
                   priority={true}
                   onDrag={setDragVelocity}
-                  onSwipeProgress={handleSwipeProgress}
+                  onSwipeProgress={(progress) => handleSwipeProgress(topCard.id, progress)}
                 />
               ) : authLoading || isLoading || (initialListId && !hasAttemptedLoad) ? (
                 <div className={styles.emptyState}>
