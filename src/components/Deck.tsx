@@ -14,10 +14,6 @@ import { useEmoji } from "./EmojiContext";
 import {
   PHONE_SWIPE_MAX_WIDTH_PX,
   STACKED_CARD_FULL_SCALE,
-  STACKED_CARD_SCALE_DELTA_MAX,
-  STACKED_CARD_SCALE_DELTA_MIN,
-  STACKED_CARD_SCALE_DELTA_STEP,
-  STACKED_CARD_SCALE_PERCENT_MULTIPLIER,
   STACKED_CARD_REST_SCALE,
   SWIPE_PROGRESS_MAX,
   SWIPE_PROGRESS_MIN,
@@ -31,10 +27,6 @@ type SwipeProgressState = {
   cardId: string | null;
   progress: number;
 };
-
-const STACKED_CARD_SCALE_TUNER_ID = "stacked-card-scale-tuner";
-const STACKED_CARD_SCALE_DELTA_DEFAULT =
-  STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE;
 
 export default function Deck({ initialListId }: DeckProps) {
   const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, liked, disliked, isLoading, hasAttemptedLoad, waitForPendingVotes } = useDeck();
@@ -57,9 +49,6 @@ export default function Deck({ initialListId }: DeckProps) {
     cardId: null,
     progress: SWIPE_PROGRESS_MIN,
   });
-  const [stackedCardScaleDelta, setStackedCardScaleDelta] = React.useState(
-    STACKED_CARD_SCALE_DELTA_DEFAULT
-  );
   const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
   const activeCardId = topCard?.id ?? null;
 
@@ -140,13 +129,6 @@ export default function Deck({ initialListId }: DeckProps) {
     cardRef.current?.triggerSwipe("right");
   }, []);
 
-  const handleStackedCardScaleDeltaChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      setStackedCardScaleDelta(Number(event.currentTarget.value));
-    },
-    []
-  );
-
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!topCard) return;
@@ -170,13 +152,9 @@ export default function Deck({ initialListId }: DeckProps) {
     swipeProgressState.cardId === activeCardId
       ? swipeProgressState.progress
       : SWIPE_PROGRESS_MIN;
-  const stackedCardRestScale = STACKED_CARD_FULL_SCALE - stackedCardScaleDelta;
-  const stackedCardScaleRange = stackedCardScaleDelta;
+  const stackedCardScaleRange = STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE;
   const stackedCardScale =
-    stackedCardRestScale + stackedCardScaleRange * activeCardSwipeProgress;
-  const stackedCardScaleDeltaPercent = Math.round(
-    stackedCardScaleDelta * STACKED_CARD_SCALE_PERCENT_MULTIPLIER
-  );
+    STACKED_CARD_REST_SCALE + stackedCardScaleRange * activeCardSwipeProgress;
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
@@ -331,23 +309,6 @@ export default function Deck({ initialListId }: DeckProps) {
         >
           ❤
         </button>
-      </div>
-
-      <div className={styles.scaleTuner}>
-        <label className={styles.scaleTunerLabel} htmlFor={STACKED_CARD_SCALE_TUNER_ID}>
-          <span>Stack shrink</span>
-          <span>{stackedCardScaleDeltaPercent}%</span>
-        </label>
-        <input
-          id={STACKED_CARD_SCALE_TUNER_ID}
-          className={styles.scaleTunerInput}
-          type="range"
-          min={STACKED_CARD_SCALE_DELTA_MIN}
-          max={STACKED_CARD_SCALE_DELTA_MAX}
-          step={STACKED_CARD_SCALE_DELTA_STEP}
-          value={stackedCardScaleDelta}
-          onChange={handleStackedCardScaleDeltaChange}
-        />
       </div>
 
       {!isPhoneViewport && (

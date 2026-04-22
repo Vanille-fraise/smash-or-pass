@@ -91,20 +91,6 @@
     @apply bg-green-500;
 }
 
-.scaleTuner {
-    @apply flex w-full max-w-xs flex-col gap-1 px-4 text-sm text-zinc-600 dark:text-zinc-400;
-    position: relative;
-    z-index: 20;
-}
-
-.scaleTunerLabel {
-    @apply flex items-center justify-between font-medium;
-}
-
-.scaleTunerInput {
-    @apply w-full accent-zinc-900 dark:accent-zinc-100;
-}
-
 .stats {
     @apply flex flex-col items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400 mt-0;
     position: relative;
