@@ -15,7 +15,6 @@ import DynamicBackground from "../../../components/DynamicBackground";
 // Note: Since `loading` states and client-side fetching are simple here, we use basic fetch.
 
 const SEARCH_DEBOUNCE_DELAY_MS = 500;
-const PUBLIC_LISTS_SCOPE = "public";
 const RANDOM_PUBLIC_LISTS_SCOPE = "random-public";
 
 export default function HomePage() {
@@ -41,7 +40,7 @@ export default function HomePage() {
             setLoading(true);
             try {
                 const params = new URLSearchParams();
-                params.set("scope", debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE);
+                params.set("scope", RANDOM_PUBLIC_LISTS_SCOPE);
                 if (debouncedSearch) params.set("query", debouncedSearch);
 
                 const res = await fetch(`/api/smash-lists?${params.toString()}`);
