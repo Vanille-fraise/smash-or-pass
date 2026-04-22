@@ -7,7 +7,6 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { put } from "@vercel/blob";
-import { eq } from "drizzle-orm";
 
 type ManifestItem = {
   fileName?: string;
@@ -34,6 +33,10 @@ type UploadedCard = {
 
 type RunHandSubjectImportOptions = {
   folderNames: string[];
+  sourceDir?: string;
+  blobPathPrefix?: string;
+  dryRun?: boolean;
+  logPrefix?: string;
   publicFolderNames?: string[];
 };
 
@@ -41,12 +44,14 @@ type ListPrivacy = "public" | "private";
 
 const CREATOR_EMAIL = "edffarrando@gmail.com";
 const DEFAULT_LIST_DESCRIPTION = "";
-const HAND_SUBJECTS_DIR = path.join(
+const DEFAULT_HAND_SUBJECTS_DIR = path.join(
   process.cwd(),
   "local-work",
   "data-prep",
   "hand-subjects",
 );
+const DEFAULT_BLOB_PATH_PREFIX = "hand-subjects";
+const DEFAULT_LOG_PREFIX = "hand-subjects:import";
 const IMAGE_FILE_PATTERN = /\.(avif|gif|jpe?g|png|svg|webp)$/i;
 const STOP_WORDS = new Set([
   "a",
@@ -73,27 +78,27 @@ const WORD_OVERRIDES: Record<string, string> = {
   us: "US",
 };
 
-let db: typeof import("../../src/db/index").db;
 let createList: typeof import("../../src/db/repositories/lists").createList;
 let createCards: typeof import("../../src/db/repositories/lists").createCards;
 let getListByCreatorAndName: typeof import("../../src/db/repositories/lists").getListByCreatorAndName;
 let updateCardPositions: typeof import("../../src/db/repositories/lists").updateCardPositions;
 let updateList: typeof import("../../src/db/repositories/lists").updateList;
 let getUserByEmail: typeof import("../../src/db/repositories/users").getUserByEmail;
-let cards: typeof import("../../src/db/schema").cards;
 
 export async function runHandSubjectImport(
   options: RunHandSubjectImportOptions,
 ): Promise<void> {
   await loadDependencies();
-  assertRequiredEnvironment();
 
+  const sourceDir = options.sourceDir ?? DEFAULT_HAND_SUBJECTS_DIR;
+  const blobPathPrefix = options.blobPathPrefix ?? DEFAULT_BLOB_PATH_PREFIX;
+  const logPrefix = options.logPrefix ?? DEFAULT_LOG_PREFIX;
   const folderNames = uniqueSortedValues(options.folderNames);
   const publicFolderNames = new Set(
     uniqueSortedValues(options.publicFolderNames ?? folderNames),
   );
 
-  await assertFoldersExist(folderNames);
+  await assertFoldersExist(sourceDir, folderNames, logPrefix);
 
   const creator = await getUserByEmail(CREATOR_EMAIL);
   if (!creator) {
@@ -104,12 +109,13 @@ export async function runHandSubjectImport(
   let reusedListCount = 0;
   let createdCardCount = 0;
   let reusedCardCount = 0;
+  let expectedBlobWriteCount = 0;
 
   for (const folderName of folderNames) {
-    const importItems = await collectImportItems(folderName);
+    const importItems = await collectImportItems(sourceDir, folderName);
     if (importItems.length === 0) {
       console.log(
-        `[hand-subjects:import] Skipping ${folderName}: no image files found.`,
+        `[${logPrefix}] Skipping ${folderName}: no image files found.`,
       );
       continue;
     }
@@ -119,13 +125,15 @@ export async function runHandSubjectImport(
       ? "public"
       : "private";
     const existingList = await getListByCreatorAndName(creator.id, listName);
-    const listRecord =
-      existingList ??
-      (await dbInsertList({
-        creatorId: creator.id,
-        listName,
-        privacy: listPrivacy,
-      }));
+    const listRecord = existingList ?? (
+      options.dryRun
+        ? null
+        : await dbInsertList({
+          creatorId: creator.id,
+          listName,
+          privacy: listPrivacy,
+        })
+    );
 
     if (existingList) {
       reusedListCount += 1;
@@ -134,14 +142,34 @@ export async function runHandSubjectImport(
     }
 
     const existingCardsByName = new Map(
-      listRecord.cards.map((card) => [normalizeLookupKey(card.name), card]),
+      (listRecord?.cards ?? []).map((card) => [normalizeLookupKey(card.name), card]),
     );
 
     const itemsToCreate = importItems.filter(
       (item) => !existingCardsByName.has(normalizeLookupKey(item.name)),
     );
+    expectedBlobWriteCount += itemsToCreate.length;
 
-    const uploadedCards = await uploadImportItems(folderName, itemsToCreate);
+    if (options.dryRun) {
+      createdCardCount += itemsToCreate.length;
+      reusedCardCount += importItems.length - itemsToCreate.length;
+      console.log(
+        `[${logPrefix}] ${listName}: would create ${itemsToCreate.length} card(s), ${importItems.length - itemsToCreate.length} existing card(s), privacy=${listPrivacy}.`,
+      );
+      continue;
+    }
+
+    assertBlobEnvironment(itemsToCreate.length);
+
+    if (!listRecord) {
+      throw new Error(`List "${listName}" could not be prepared for import.`);
+    }
+
+    const uploadedCards = await uploadImportItems({
+      blobPathPrefix,
+      folderName,
+      items: itemsToCreate,
+    });
     if (uploadedCards.length > 0) {
       await createCards(
         uploadedCards.map((uploadedCard, index) => ({
@@ -173,37 +201,37 @@ export async function runHandSubjectImport(
     });
 
     console.log(
-      `[hand-subjects:import] ${listName}: ${uploadedCards.length} new card(s), ${importItems.length - uploadedCards.length} existing card(s), privacy=${listPrivacy}.`,
+      `[${logPrefix}] ${listName}: ${uploadedCards.length} new card(s), ${importItems.length - uploadedCards.length} existing card(s), privacy=${listPrivacy}.`,
     );
   }
 
   console.log(
-    `[hand-subjects:import] Done. Created ${createdListCount} list(s), reused ${reusedListCount} list(s), created ${createdCardCount} card(s), reused ${reusedCardCount} card(s).`,
+    `[${logPrefix}] Done. ${options.dryRun ? "Would create" : "Created"} ${createdListCount} list(s), reused ${reusedListCount} list(s), ${options.dryRun ? "would create" : "created"} ${createdCardCount} card(s), reused ${reusedCardCount} card(s), expected Blob write(s): ${expectedBlobWriteCount}.`,
   );
 }
 
 async function loadDependencies(): Promise<void> {
-  if (db && cards) {
+  if (createList && getUserByEmail) {
     return;
   }
 
-  const dbModule = await import("../../src/db/index");
   const listRepository = await import("../../src/db/repositories/lists");
   const userRepository = await import("../../src/db/repositories/users");
-  const schemaModule = await import("../../src/db/schema");
 
-  db = dbModule.db;
   createList = listRepository.createList;
   createCards = listRepository.createCards;
   getListByCreatorAndName = listRepository.getListByCreatorAndName;
   updateCardPositions = listRepository.updateCardPositions;
   updateList = listRepository.updateList;
   getUserByEmail = userRepository.getUserByEmail;
-  cards = schemaModule.cards;
 }
 
-function assertRequiredEnvironment(): void {
-  const requiredEnvironmentVariables = ["DATABASE_URL", "BLOB_READ_WRITE_TOKEN"];
+function assertBlobEnvironment(itemsToCreateCount: number): void {
+  if (itemsToCreateCount === 0) {
+    return;
+  }
+
+  const requiredEnvironmentVariables = ["BLOB_READ_WRITE_TOKEN"];
   const missingEnvironmentVariables = requiredEnvironmentVariables.filter(
     (environmentVariable) => !process.env[environmentVariable],
   );
@@ -215,11 +243,15 @@ function assertRequiredEnvironment(): void {
   }
 }
 
-async function assertFoldersExist(folderNames: string[]): Promise<void> {
+async function assertFoldersExist(
+  sourceDir: string,
+  folderNames: string[],
+  logPrefix: string,
+): Promise<void> {
   const missingFolders: string[] = [];
 
   for (const folderName of folderNames) {
-    const folderPath = path.join(HAND_SUBJECTS_DIR, folderName);
+    const folderPath = path.join(sourceDir, folderName);
 
     try {
       const folderStats = await fs.stat(folderPath);
@@ -239,7 +271,7 @@ async function assertFoldersExist(folderNames: string[]): Promise<void> {
 
   if (missingFolders.length > 0) {
     throw new Error(
-      `Missing hand-subject folder(s): ${missingFolders.join(", ")}.`,
+      `[${logPrefix}] Missing source folder(s): ${missingFolders.join(", ")}.`,
     );
   }
 }
@@ -266,8 +298,11 @@ async function dbInsertList(input: {
   return createdList;
 }
 
-async function collectImportItems(folderName: string): Promise<ImportItem[]> {
-  const folderPath = path.join(HAND_SUBJECTS_DIR, folderName);
+async function collectImportItems(
+  sourceDir: string,
+  folderName: string,
+): Promise<ImportItem[]> {
+  const folderPath = path.join(sourceDir, folderName);
   const manifest = await readSourceManifest(folderPath);
   const filesInFolder = await fs.readdir(folderPath, { withFileTypes: true });
   const imageFiles = filesInFolder
@@ -357,20 +392,30 @@ async function resolveManifestItem(
   return null;
 }
 
-async function uploadImportItems(
-  folderName: string,
-  items: ImportItem[],
-): Promise<UploadedCard[]> {
+async function uploadImportItems(input: {
+  blobPathPrefix: string;
+  folderName: string;
+  items: ImportItem[];
+}): Promise<UploadedCard[]> {
   const uploadedCards: UploadedCard[] = [];
 
-  for (const item of items) {
+  for (const item of input.items) {
     const fileBuffer = await fs.readFile(item.filePath);
-    const blobPath = buildBlobPath(folderName, item.fileName);
-    const blob = await put(blobPath, fileBuffer, {
-      access: "public",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    });
+    const blobPath = buildBlobPath(input.blobPathPrefix, input.folderName, item.fileName);
+    let blob: Awaited<ReturnType<typeof put>>;
+
+    try {
+      blob = await put(blobPath, fileBuffer, {
+        access: "public",
+        addRandomSuffix: false,
+        allowOverwrite: false,
+      });
+    } catch (error) {
+      throw new Error(
+        `Failed to upload DB-missing card "${item.name}" from "${item.filePath}" to "${blobPath}". No Blob overwrite was attempted.`,
+        { cause: error },
+      );
+    }
 
     uploadedCards.push({
       id: randomUUID(),
@@ -394,11 +439,6 @@ async function finalizeImportedList(input: {
   }>;
   privacy: ListPrivacy;
 }): Promise<void> {
-  await db
-    .update(cards)
-    .set({ verified: "verified" })
-    .where(eq(cards.listId, input.listId));
-
   const cardsByName = new Map(
     input.listCards.map((card) => [normalizeLookupKey(card.name), card]),
   );
@@ -414,19 +454,19 @@ async function finalizeImportedList(input: {
   const remainingCards = input.listCards
     .filter((card) => !orderedCardIds.includes(card.id))
     .sort((left, right) => left.position - right.position);
+  const cardsById = new Map(input.listCards.map((card) => [card.id, card]));
 
   const positionUpdates = [...orderedCardIds, ...remainingCards.map((card) => card.id)].map(
     (cardId, index) => ({
       id: cardId,
       position: index,
     }),
-  );
+  ).filter((update) => cardsById.get(update.id)?.position !== update.position);
 
   if (positionUpdates.length > 0) {
     await updateCardPositions(positionUpdates);
   }
 
-  const cardsById = new Map(input.listCards.map((card) => [card.id, card]));
   const firstCard =
     orderedCardIds.length > 0
       ? cardsById.get(orderedCardIds[0])
@@ -443,12 +483,16 @@ async function finalizeImportedList(input: {
   });
 }
 
-function buildBlobPath(folderName: string, fileName: string): string {
+function buildBlobPath(
+  blobPathPrefix: string,
+  folderName: string,
+  fileName: string,
+): string {
   const fileExtension = path.extname(fileName).toLowerCase();
   const fileBaseName = path.basename(fileName, fileExtension);
 
   return [
-    "hand-subjects",
+    sanitizePathSegment(blobPathPrefix),
     sanitizePathSegment(folderName),
     `${sanitizePathSegment(fileBaseName)}${fileExtension}`,
   ].join("/");
