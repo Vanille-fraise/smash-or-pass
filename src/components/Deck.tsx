@@ -93,11 +93,33 @@ export default function Deck({ initialListId }: DeckProps) {
       return;
     }
 
-    setSwipeProgressState({
-      cardId,
-      progress: Math.min(Math.max(progress, SWIPE_PROGRESS_MIN), SWIPE_PROGRESS_MAX),
+    const clampedProgress = Math.min(Math.max(progress, SWIPE_PROGRESS_MIN), SWIPE_PROGRESS_MAX);
+
+    setSwipeProgressState((previousState) => {
+      if (
+        previousState.cardId === cardId &&
+        previousState.progress === clampedProgress
+      ) {
+        return previousState;
+      }
+
+      return {
+        cardId,
+        progress: clampedProgress,
+      };
     });
   }, []);
+
+  const handleActiveCardSwipeProgress = useCallback(
+    (progress: number) => {
+      if (!activeCardId) {
+        return;
+      }
+
+      handleSwipeProgress(activeCardId, progress);
+    },
+    [activeCardId, handleSwipeProgress]
+  );
 
   const handleSwipeLeft = useCallback(() => {
     cardRef.current?.triggerSwipe("left");
@@ -238,7 +260,7 @@ export default function Deck({ initialListId }: DeckProps) {
                   onSwipe={onSwipe}
                   priority={true}
                   onDrag={setDragVelocity}
-                  onSwipeProgress={(progress) => handleSwipeProgress(topCard.id, progress)}
+                  onSwipeProgress={handleActiveCardSwipeProgress}
                 />
               ) : authLoading || isLoading || (initialListId && !hasAttemptedLoad) ? (
                 <div className={styles.emptyState}>
