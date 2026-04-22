@@ -31,6 +31,13 @@ type UploadedCard = {
   name: string;
 };
 
+type UploadImportItemsResult = {
+  blobBaseUrl: string | null;
+  cards: UploadedCard[];
+  reusedExistingBlobCount: number;
+  uploadedBlobCount: number;
+};
+
 type RunHandSubjectImportOptions = {
   folderNames: string[];
   sourceDir?: string;
@@ -109,7 +116,10 @@ export async function runHandSubjectImport(
   let reusedListCount = 0;
   let createdCardCount = 0;
   let reusedCardCount = 0;
+  let actualBlobWriteCount = 0;
   let expectedBlobWriteCount = 0;
+  let reusedExistingBlobCount = 0;
+  let blobBaseUrl: string | null = null;
 
   for (const folderName of folderNames) {
     const importItems = await collectImportItems(sourceDir, folderName);
@@ -144,6 +154,10 @@ export async function runHandSubjectImport(
     const existingCardsByName = new Map(
       (listRecord?.cards ?? []).map((card) => [normalizeLookupKey(card.name), card]),
     );
+    blobBaseUrl ??= findBlobBaseUrl(
+      listRecord?.cards.map((card) => card.imageURL) ?? [],
+      blobPathPrefix,
+    );
 
     const itemsToCreate = importItems.filter(
       (item) => !existingCardsByName.has(normalizeLookupKey(item.name)),
@@ -165,11 +179,17 @@ export async function runHandSubjectImport(
       throw new Error(`List "${listName}" could not be prepared for import.`);
     }
 
-    const uploadedCards = await uploadImportItems({
+    const uploadResult = await uploadImportItems({
       blobPathPrefix,
+      existingBlobBaseUrl: blobBaseUrl,
       folderName,
       items: itemsToCreate,
     });
+    const uploadedCards = uploadResult.cards;
+    actualBlobWriteCount += uploadResult.uploadedBlobCount;
+    reusedExistingBlobCount += uploadResult.reusedExistingBlobCount;
+    blobBaseUrl = uploadResult.blobBaseUrl ?? blobBaseUrl;
+
     if (uploadedCards.length > 0) {
       await createCards(
         uploadedCards.map((uploadedCard, index) => ({
@@ -201,12 +221,12 @@ export async function runHandSubjectImport(
     });
 
     console.log(
-      `[${logPrefix}] ${listName}: ${uploadedCards.length} new card(s), ${importItems.length - uploadedCards.length} existing card(s), privacy=${listPrivacy}.`,
+      `[${logPrefix}] ${listName}: ${uploadedCards.length} new card(s), ${importItems.length - uploadedCards.length} existing card(s), ${uploadResult.uploadedBlobCount} Blob upload(s), ${uploadResult.reusedExistingBlobCount} existing Blob URL(s), privacy=${listPrivacy}.`,
     );
   }
 
   console.log(
-    `[${logPrefix}] Done. ${options.dryRun ? "Would create" : "Created"} ${createdListCount} list(s), reused ${reusedListCount} list(s), ${options.dryRun ? "would create" : "created"} ${createdCardCount} card(s), reused ${reusedCardCount} card(s), expected Blob write(s): ${expectedBlobWriteCount}.`,
+    `[${logPrefix}] Done. ${options.dryRun ? "Would create" : "Created"} ${createdListCount} list(s), reused ${reusedListCount} list(s), ${options.dryRun ? "would create" : "created"} ${createdCardCount} card(s), reused ${reusedCardCount} card(s), expected Blob write(s): ${expectedBlobWriteCount}, actual Blob write(s): ${actualBlobWriteCount}, existing Blob URL(s) reused: ${reusedExistingBlobCount}.`,
   );
 }
 
@@ -394,15 +414,20 @@ async function resolveManifestItem(
 
 async function uploadImportItems(input: {
   blobPathPrefix: string;
+  existingBlobBaseUrl: string | null;
   folderName: string;
   items: ImportItem[];
-}): Promise<UploadedCard[]> {
+}): Promise<UploadImportItemsResult> {
   const uploadedCards: UploadedCard[] = [];
+  let blobBaseUrl = input.existingBlobBaseUrl;
+  let reusedExistingBlobCount = 0;
+  let uploadedBlobCount = 0;
 
   for (const item of input.items) {
     const fileBuffer = await fs.readFile(item.filePath);
     const blobPath = buildBlobPath(input.blobPathPrefix, input.folderName, item.fileName);
     let blob: Awaited<ReturnType<typeof put>>;
+    let imageURL: string;
 
     try {
       blob = await put(blobPath, fileBuffer, {
@@ -410,21 +435,34 @@ async function uploadImportItems(input: {
         addRandomSuffix: false,
         allowOverwrite: false,
       });
+      imageURL = blob.url;
+      blobBaseUrl ??= findBlobBaseUrl([blob.url], input.blobPathPrefix);
+      uploadedBlobCount += 1;
     } catch (error) {
-      throw new Error(
-        `Failed to upload DB-missing card "${item.name}" from "${item.filePath}" to "${blobPath}". No Blob overwrite was attempted.`,
-        { cause: error },
-      );
+      if (isBlobAlreadyExistsError(error) && blobBaseUrl) {
+        imageURL = buildBlobUrl(blobBaseUrl, blobPath);
+        reusedExistingBlobCount += 1;
+      } else {
+        throw new Error(
+          `Failed to upload DB-missing card "${item.name}" from "${item.filePath}" to "${blobPath}". No Blob overwrite was attempted.`,
+          { cause: error },
+        );
+      }
     }
 
     uploadedCards.push({
       id: randomUUID(),
-      imageURL: blob.url,
+      imageURL,
       name: item.name,
     });
   }
 
-  return uploadedCards;
+  return {
+    blobBaseUrl,
+    cards: uploadedCards,
+    reusedExistingBlobCount,
+    uploadedBlobCount,
+  };
 }
 
 async function finalizeImportedList(input: {
@@ -496,6 +534,37 @@ function buildBlobPath(
     sanitizePathSegment(folderName),
     `${sanitizePathSegment(fileBaseName)}${fileExtension}`,
   ].join("/");
+}
+
+function buildBlobUrl(blobBaseUrl: string, blobPath: string): string {
+  return `${blobBaseUrl}/${blobPath}`;
+}
+
+function findBlobBaseUrl(
+  imageUrls: Array<string | null | undefined>,
+  blobPathPrefix: string,
+): string | null {
+  const blobPathMarker = `/${sanitizePathSegment(blobPathPrefix)}/`;
+
+  for (const imageUrl of imageUrls) {
+    if (!imageUrl) {
+      continue;
+    }
+
+    const markerIndex = imageUrl.indexOf(blobPathMarker);
+    if (markerIndex > 0) {
+      return imageUrl.slice(0, markerIndex);
+    }
+  }
+
+  return null;
+}
+
+function isBlobAlreadyExistsError(error: unknown): boolean {
+  const errorMessage = error instanceof Error ? error.message : String(error);
+
+  return errorMessage.includes("blob already exists") ||
+    errorMessage.includes("This blob already exists");
 }
 
 function sanitizePathSegment(value: string): string {
