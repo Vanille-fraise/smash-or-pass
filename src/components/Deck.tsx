@@ -32,6 +32,7 @@ export default function Deck({ initialListId }: DeckProps) {
   const navLang = preferredLang || lang;
   const cardRef = useRef<SwipeCardHandle>(null);
   const cardStackRef = useRef<HTMLDivElement>(null);
+  const activeCardIdRef = useRef<string | null>(null);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [showAuthModal, setShowAuthModal] = React.useState(false);
@@ -41,6 +42,9 @@ export default function Deck({ initialListId }: DeckProps) {
   const [dragVelocity, setDragVelocity] = React.useState(0);
   const [activeCardSwipeProgress, setActiveCardSwipeProgress] = React.useState(SWIPE_PROGRESS_MIN);
   const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
+  const topCardId = topCard?.id ?? null;
+
+  activeCardIdRef.current = topCardId;
 
   // Register the card stack as emoji anchor
   useEffect(() => {
@@ -76,7 +80,11 @@ export default function Deck({ initialListId }: DeckProps) {
     [swipe]
   );
 
-  const handleSwipeProgress = useCallback((progress: number) => {
+  const handleSwipeProgress = useCallback((cardId: string, progress: number) => {
+    if (activeCardIdRef.current !== cardId) {
+      return;
+    }
+
     setActiveCardSwipeProgress(
       Math.min(Math.max(progress, SWIPE_PROGRESS_MIN), SWIPE_PROGRESS_MAX)
     );
@@ -84,7 +92,7 @@ export default function Deck({ initialListId }: DeckProps) {
 
   useEffect(() => {
     setActiveCardSwipeProgress(SWIPE_PROGRESS_MIN);
-  }, [topCard?.id]);
+  }, [topCardId]);
 
   const handleSwipeLeft = useCallback(() => {
     cardRef.current?.triggerSwipe("left");
@@ -221,7 +229,7 @@ export default function Deck({ initialListId }: DeckProps) {
                   onSwipe={onSwipe}
                   priority={true}
                   onDrag={setDragVelocity}
-                  onSwipeProgress={handleSwipeProgress}
+                  onSwipeProgress={(progress) => handleSwipeProgress(topCard.id, progress)}
                 />
               ) : authLoading || isLoading || (initialListId && !hasAttemptedLoad) ? (
                 <div className={styles.emptyState}>
