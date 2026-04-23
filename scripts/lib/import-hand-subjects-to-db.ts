@@ -91,6 +91,7 @@ let getListByCreatorAndName: typeof import("../../src/db/repositories/lists").ge
 let updateCardPositions: typeof import("../../src/db/repositories/lists").updateCardPositions;
 let updateList: typeof import("../../src/db/repositories/lists").updateList;
 let getUserByEmail: typeof import("../../src/db/repositories/users").getUserByEmail;
+let dependenciesLoaded = false;
 
 export async function runHandSubjectImport(
   options: RunHandSubjectImportOptions,
@@ -231,7 +232,7 @@ export async function runHandSubjectImport(
 }
 
 async function loadDependencies(): Promise<void> {
-  if (createList && getUserByEmail) {
+  if (dependenciesLoaded) {
     return;
   }
 
@@ -244,6 +245,7 @@ async function loadDependencies(): Promise<void> {
   updateCardPositions = listRepository.updateCardPositions;
   updateList = listRepository.updateList;
   getUserByEmail = userRepository.getUserByEmail;
+  dependenciesLoaded = true;
 }
 
 function assertBlobEnvironment(itemsToCreateCount: number): void {
