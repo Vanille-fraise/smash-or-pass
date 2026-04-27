@@ -7,43 +7,113 @@
   "items": [
     {
       "name": "Homelander",
-      "fileName": "Homelander.svg"
+      "fileName": "Homelander.avif",
+      "imageUrl": "https://static1.cbrimages.com/wordpress/wp-content/uploads/2024/07/antony-starr-as-homelander-puts-his-hands-up-in-a-rain-of-confetti-in-the-boys.jpg",
+      "sourcePage": "https://www.cbr.com/the-boys-season-5-episode-1-title/",
+      "sourceTitle": "The Boys Director Reveals Season 5 Episode 1 Title After Kicking Off ...",
+      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.2zF8R-i1tK_sdanEZ8uv5QHaDt?pid=Api",
+      "searchQuery": "Homelander The Boys TV show character image",
+      "contentType": "image/avif",
+      "bytes": 146374
     },
     {
       "name": "Billy Butcher",
-      "fileName": "Billy Butcher.svg"
+      "fileName": "Billy Butcher.jpg",
+      "imageUrl": "https://www.looper.com/img/gallery/the-deeper-meaning-behind-billy-butchers-powers-in-the-boys-season-3/intro-1654372200.jpg",
+      "sourcePage": "https://www.looper.com/884945/the-deeper-meaning-behind-billy-butchers-powers-in-the-boys-season-3/",
+      "sourceTitle": "The Deeper Meaning Behind Billy Butcher's Powers In The Boys Season 3",
+      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.WU_5OA4PVN-ccQxuMJXXJgHaEK?pid=Api",
+      "searchQuery": "Billy Butcher The Boys TV show character image",
+      "contentType": "image/jpeg",
+      "bytes": 117412
     },
     {
       "name": "Hughie Campbell",
-      "fileName": "Hughie Campbell.svg"
+      "fileName": "Hughie Campbell.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/9/90/Hughie_Campbell_S2.jpg/revision/latest?cb=20200906153928",
+      "sourcePage": "https://the-boys.fandom.com/wiki/Hughie_Campbell",
+      "sourceTitle": "Hughie Campbell | The Boys Wiki | Fandom",
+      "thumbnailUrl": "https://tse4.mm.bing.net/th/id/OIP.MODjfU6vG4XgtU9fuDyFugHaJK?pid=Api",
+      "searchQuery": "Hughie Campbell The Boys TV show character image",
+      "contentType": "image/webp",
+      "bytes": 81382
     },
     {
       "name": "Starlight",
-      "fileName": "Starlight.svg"
+      "fileName": "Starlight.jpg",
+      "imageUrl": "https://images8.alphacoders.com/124/thumb-1920-1248810.jpg",
+      "sourcePage": "https://wall.alphacoders.com/big.php?i=1248810",
+      "sourceTitle": "Radiant Starlit Heroine — The Boys (2019) HD Wallpaper",
+      "thumbnailUrl": "https://tse2.mm.bing.net/th/id/OIP.LgE6GxGy6r1ZisQrN5qPkwHaE8?pid=Api",
+      "searchQuery": "Starlight The Boys TV show character image",
+      "contentType": "image/jpeg",
+      "bytes": 236742
     },
     {
       "name": "A-Train",
-      "fileName": "A-Train.svg"
+      "fileName": "A-Train.jpg",
+      "imageUrl": "https://images2.alphacoders.com/103/1032333.jpg",
+      "sourcePage": "https://wall.alphacoders.com/big.php?i=1032333",
+      "sourceTitle": "The Boys TV Show Heroes HD Wallpaper Featuring Iconic Superpowered Squad",
+      "thumbnailUrl": "https://tse4.mm.bing.net/th/id/OIP.augW_I3waWs8S8XHeUmwdQHaEr?pid=Api",
+      "searchQuery": "A-Train The Boys TV show character image",
+      "contentType": "image/jpeg",
+      "bytes": 2024040
     },
     {
       "name": "The Deep",
-      "fileName": "The Deep.svg"
+      "fileName": "The Deep.jpg",
+      "imageUrl": "https://people.com/thmb/QmMe_bK7hM3uvZ07S0oRlBWnLyo=/4000x0/filters:no_upscale():max_bytes(150000):strip_icc():focal(999x0:1001x2)/chase-crawford-the-boys-342b30027d4a4148a38b4777b4882f11.jpg",
+      "sourcePage": "https://people.com/the-boys-cast-everything-to-know-7556119",
+      "sourceTitle": "'The Boys' Cast: A Guide to All the Actors from Season 1 to Season 4",
+      "thumbnailUrl": "https://tse3.mm.bing.net/th/id/OIP.a_AYgRcd_CFaNIhgo0ZnLgHaE7?pid=Api",
+      "searchQuery": "The Deep The Boys TV show character image",
+      "contentType": "image/jpeg",
+      "bytes": 141720
     },
     {
       "name": "Queen Maeve",
-      "fileName": "Queen Maeve.svg"
+      "fileName": "Queen Maeve.avif",
+      "imageUrl": "https://static1.cbrimages.com/wordpress/wp-content/uploads/2020/10/blackmailing-maeve.jpg",
+      "sourcePage": "https://www.cbr.com/the-boys-season-2-recap-maeve-amazon/",
+      "sourceTitle": "The Boys Kicks Off Season 2 Recap Series With Queen Maeve",
+      "thumbnailUrl": "https://tse2.mm.bing.net/th/id/OIP.KEglP2tQpIf3K9Lnpk8ptAHaDt?pid=Api",
+      "searchQuery": "Queen Maeve The Boys TV show character image",
+      "contentType": "image/avif",
+      "bytes": 41802
     },
     {
       "name": "Victoria Neuman",
-      "fileName": "Victoria Neuman.svg"
+      "fileName": "Victoria Neuman.jpg",
+      "imageUrl": "https://www.tvinsider.com/wp-content/uploads/2022/06/the-boys-neuman-claudia-doumit.jpeg",
+      "sourcePage": "https://www.tvinsider.com/people/claudia-doumit/",
+      "sourceTitle": "Claudia Doumit - Actress",
+      "thumbnailUrl": "https://tse2.mm.bing.net/th/id/OIP._Km-4TevfE4B-xcqQdquUAHaE7?pid=Api",
+      "searchQuery": "Victoria Neuman The Boys TV show character image",
+      "contentType": "image/jpeg",
+      "bytes": 460678
     },
     {
       "name": "Soldier Boy",
-      "fileName": "Soldier Boy.svg"
+      "fileName": "Soldier Boy.jpg",
+      "imageUrl": "https://images6.alphacoders.com/125/thumb-1920-1251962.jpg",
+      "sourcePage": "https://wall.alphacoders.com/big.php?i=1251962",
+      "sourceTitle": "Soldier Boy 4K Ultra HD Wallpaper | Jensen Ackles in The Boys (2019) TV ...",
+      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.aAt_Pw3ZAb6Si_JDY9ppLgHaE8?pid=Api",
+      "searchQuery": "Soldier Boy The Boys TV show character image",
+      "contentType": "image/jpeg",
+      "bytes": 340749
     },
     {
       "name": "Vought International",
-      "fileName": "Vought International.svg"
+      "fileName": "Vought International.avif",
+      "imageUrl": "https://static1.cbrimages.com/wordpress/wp-content/uploads/2019/09/Featured-Image-The-Seven-team-shot-1.jpg",
+      "sourcePage": "https://www.cbr.com/the-boys-vought-international-no-sense/",
+      "sourceTitle": "The Boys: 10 Things About Vought International That Make No Sense",
+      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.q7cw51S4Lr1Vp6kjjvNCkwHaD5?pid=Api",
+      "searchQuery": "Vought International The Boys TV show character image",
+      "contentType": "image/avif",
+      "bytes": 69637
     }
   ]
 }
