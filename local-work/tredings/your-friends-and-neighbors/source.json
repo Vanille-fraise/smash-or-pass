@@ -1,0 +1,41 @@
+{
+  "name": "Your Friends & Neighbors",
+  "slug": "your-friends-and-neighbors",
+  "category": "Trending shows",
+  "notes": "Apple TV+ crime-drama list focused on the headline cast and suburban-premise hooks.",
+  "itemCount": 8,
+  "items": [
+    {
+      "name": "Coop",
+      "fileName": "Coop.svg"
+    },
+    {
+      "name": "Mel",
+      "fileName": "Mel.svg"
+    },
+    {
+      "name": "Sam",
+      "fileName": "Sam.svg"
+    },
+    {
+      "name": "Elena",
+      "fileName": "Elena.svg"
+    },
+    {
+      "name": "Nick",
+      "fileName": "Nick.svg"
+    },
+    {
+      "name": "Barney",
+      "fileName": "Barney.svg"
+    },
+    {
+      "name": "The Westmont Village",
+      "fileName": "The Westmont Village.svg"
+    },
+    {
+      "name": "The Neighbor Secrets",
+      "fileName": "The Neighbor Secrets.svg"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "It’s Gonna Be May",
+  "slug": "its-gonna-be-may",
+  "category": "Trending memes / formats",
+  "notes": "Annual NSYNC May 1 meme list with core repeatable elements.",
+  "itemCount": 6,
+  "items": [
+    {
+      "name": "Justin Timberlake Ramen Hair",
+      "fileName": "Justin Timberlake Ramen Hair.svg"
+    },
+    {
+      "name": "May Calendar Flip",
+      "fileName": "May Calendar Flip.svg"
+    },
+    {
+      "name": "NSYNC Callback",
+      "fileName": "NSYNC Callback.svg"
+    },
+    {
+      "name": "April 30 Countdown",
+      "fileName": "April 30 Countdown.svg"
+    },
+    {
+      "name": "It’s Gonna Be May Caption",
+      "fileName": "It’s Gonna Be May Caption.svg"
+    },
+    {
+      "name": "Boy Band Pose",
+      "fileName": "Boy Band Pose.svg"
+    }
+  ]
+}

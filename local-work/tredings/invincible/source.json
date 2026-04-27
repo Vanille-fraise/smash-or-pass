@@ -1,0 +1,49 @@
+{
+  "name": "Invincible",
+  "slug": "invincible",
+  "category": "Trending shows",
+  "notes": "Animated superhero watch-thread list with major fighters and recurring fan favorites.",
+  "itemCount": 10,
+  "items": [
+    {
+      "name": "Invincible",
+      "fileName": "Invincible.svg"
+    },
+    {
+      "name": "Omni-Man",
+      "fileName": "Omni-Man.svg"
+    },
+    {
+      "name": "Atom Eve",
+      "fileName": "Atom Eve.svg"
+    },
+    {
+      "name": "Allen the Alien",
+      "fileName": "Allen the Alien.svg"
+    },
+    {
+      "name": "Rex Splode",
+      "fileName": "Rex Splode.svg"
+    },
+    {
+      "name": "Robot",
+      "fileName": "Robot.svg"
+    },
+    {
+      "name": "Monster Girl",
+      "fileName": "Monster Girl.svg"
+    },
+    {
+      "name": "Cecil Stedman",
+      "fileName": "Cecil Stedman.svg"
+    },
+    {
+      "name": "Battle Beast",
+      "fileName": "Battle Beast.svg"
+    },
+    {
+      "name": "The Viltrumites",
+      "fileName": "The Viltrumites.svg"
+    }
+  ]
+}

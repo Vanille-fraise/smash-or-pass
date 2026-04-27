@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+  <rect width="900" height="1200" fill="#efe8df"/>
+  <rect x="36" y="36" width="828" height="1128" rx="46" fill="none" stroke="#1d1b18" stroke-width="6"/>
+  <rect x="72" y="72" width="756" height="210" rx="30" fill="#ddcbb8"/>
+  <circle cx="742" cy="178" r="74" fill="#8f6840"/>
+  <text x="742" y="198" text-anchor="middle" font-size="52" font-family="Verdana, sans-serif" font-weight="700" fill="#efe8df">03</text>
+  <text x="106" y="150" font-size="30" font-family="Verdana, sans-serif" font-weight="700" fill="#8f6840">TRENDING SHOWS</text>
+  <text x="106" y="203" font-size="30" font-family="Verdana, sans-serif" fill="#1d1b18">Trending list asset</text>
+  <text x="72" y="450" font-size="68" font-family="Georgia, serif" font-weight="700" fill="#1d1b18">Hughie Campbell</text>
+  <line x1="72" y1="650" x2="828" y2="650" stroke="#8f6840" stroke-width="8"/>
+  <text x="72" y="704" font-size="24" font-family="Verdana, sans-serif" font-weight="700" fill="#8f6840">LIST</text>
+  <text x="72" y="745" font-size="28" font-family="Verdana, sans-serif" fill="#1d1b18">The Boys</text>
+  <rect x="72" y="988" width="756" height="86" rx="24" fill="#1d1b18"/>
+  <text x="450" y="1042" text-anchor="middle" font-size="30" font-family="Verdana, sans-serif" font-weight="700" fill="#efe8df">SMASH OR PASS SEED</text>
+</svg>

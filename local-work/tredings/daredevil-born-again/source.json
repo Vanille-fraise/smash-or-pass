@@ -1,0 +1,49 @@
+{
+  "name": "Daredevil: Born Again",
+  "slug": "daredevil-born-again",
+  "category": "Trending shows",
+  "notes": "Marvel fan-discussion list built around core heroes, villains, and returning allies.",
+  "itemCount": 10,
+  "items": [
+    {
+      "name": "Matt Murdock",
+      "fileName": "Matt Murdock.svg"
+    },
+    {
+      "name": "Wilson Fisk",
+      "fileName": "Wilson Fisk.svg"
+    },
+    {
+      "name": "Frank Castle",
+      "fileName": "Frank Castle.svg"
+    },
+    {
+      "name": "Karen Page",
+      "fileName": "Karen Page.svg"
+    },
+    {
+      "name": "Foggy Nelson",
+      "fileName": "Foggy Nelson.svg"
+    },
+    {
+      "name": "Heather Glenn",
+      "fileName": "Heather Glenn.svg"
+    },
+    {
+      "name": "Muse",
+      "fileName": "Muse.svg"
+    },
+    {
+      "name": "Bullseye",
+      "fileName": "Bullseye.svg"
+    },
+    {
+      "name": "White Tiger",
+      "fileName": "White Tiger.svg"
+    },
+    {
+      "name": "Hell’s Kitchen",
+      "fileName": "Hell’s Kitchen.svg"
+    }
+  ]
+}

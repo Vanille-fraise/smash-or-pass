@@ -1,0 +1,37 @@
+{
+  "name": "My top five horror movies",
+  "slug": "my-top-five-horror-movies",
+  "category": "Trending memes / formats",
+  "notes": "Ranking-template list for jump-scare edits and personal horror picks.",
+  "itemCount": 7,
+  "items": [
+    {
+      "name": "Number Five Pick",
+      "fileName": "Number Five Pick.svg"
+    },
+    {
+      "name": "Number Four Pick",
+      "fileName": "Number Four Pick.svg"
+    },
+    {
+      "name": "Number Three Pick",
+      "fileName": "Number Three Pick.svg"
+    },
+    {
+      "name": "Number Two Pick",
+      "fileName": "Number Two Pick.svg"
+    },
+    {
+      "name": "Number One Pick",
+      "fileName": "Number One Pick.svg"
+    },
+    {
+      "name": "Controversial Ranking",
+      "fileName": "Controversial Ranking.svg"
+    },
+    {
+      "name": "Honorable Mention",
+      "fileName": "Honorable Mention.svg"
+    }
+  ]
+}

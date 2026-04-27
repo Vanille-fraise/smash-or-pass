@@ -1,0 +1,33 @@
+{
+  "name": "Everything Hallelujah",
+  "slug": "everything-hallelujah",
+  "category": "Trending memes / formats",
+  "notes": "Gratitude-joke format list for small wins, fake blessings, and dramatic captions.",
+  "itemCount": 6,
+  "items": [
+    {
+      "name": "Tiny Win",
+      "fileName": "Tiny Win.svg"
+    },
+    {
+      "name": "Overdramatic Gratitude",
+      "fileName": "Overdramatic Gratitude.svg"
+    },
+    {
+      "name": "Hallelujah Caption",
+      "fileName": "Hallelujah Caption.svg"
+    },
+    {
+      "name": "Blessed Checkout Total",
+      "fileName": "Blessed Checkout Total.svg"
+    },
+    {
+      "name": "Found Parking Spot",
+      "fileName": "Found Parking Spot.svg"
+    },
+    {
+      "name": "Unexpected Refund",
+      "fileName": "Unexpected Refund.svg"
+    }
+  ]
+}

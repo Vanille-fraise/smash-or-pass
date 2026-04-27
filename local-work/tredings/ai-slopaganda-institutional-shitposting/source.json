@@ -1,0 +1,37 @@
+{
+  "name": "AI slopaganda / institutional shitposting",
+  "slug": "ai-slopaganda-institutional-shitposting",
+  "category": "Trending memes / formats",
+  "notes": "AI-generated political meme format list using generic, non-partisan visual tropes.",
+  "itemCount": 7,
+  "items": [
+    {
+      "name": "Synthetic Eagle",
+      "fileName": "Synthetic Eagle.svg"
+    },
+    {
+      "name": "Overcooked Flag Graphic",
+      "fileName": "Overcooked Flag Graphic.svg"
+    },
+    {
+      "name": "Institutional Meme Account",
+      "fileName": "Institutional Meme Account.svg"
+    },
+    {
+      "name": "Fake Inspirational Poster",
+      "fileName": "Fake Inspirational Poster.svg"
+    },
+    {
+      "name": "Policy Goblin",
+      "fileName": "Policy Goblin.svg"
+    },
+    {
+      "name": "Patriotic Stock Photo Hands",
+      "fileName": "Patriotic Stock Photo Hands.svg"
+    },
+    {
+      "name": "Uncanny Campaign Mascot",
+      "fileName": "Uncanny Campaign Mascot.svg"
+    }
+  ]
+}

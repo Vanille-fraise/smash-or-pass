@@ -1,0 +1,49 @@
+{
+  "name": "The Boys",
+  "slug": "the-boys",
+  "category": "Trending shows",
+  "notes": "Season-five chatter list centered on the most recognizable characters and factions.",
+  "itemCount": 10,
+  "items": [
+    {
+      "name": "Homelander",
+      "fileName": "Homelander.svg"
+    },
+    {
+      "name": "Billy Butcher",
+      "fileName": "Billy Butcher.svg"
+    },
+    {
+      "name": "Hughie Campbell",
+      "fileName": "Hughie Campbell.svg"
+    },
+    {
+      "name": "Starlight",
+      "fileName": "Starlight.svg"
+    },
+    {
+      "name": "A-Train",
+      "fileName": "A-Train.svg"
+    },
+    {
+      "name": "The Deep",
+      "fileName": "The Deep.svg"
+    },
+    {
+      "name": "Queen Maeve",
+      "fileName": "Queen Maeve.svg"
+    },
+    {
+      "name": "Victoria Neuman",
+      "fileName": "Victoria Neuman.svg"
+    },
+    {
+      "name": "Soldier Boy",
+      "fileName": "Soldier Boy.svg"
+    },
+    {
+      "name": "Vought International",
+      "fileName": "Vought International.svg"
+    }
+  ]
+}

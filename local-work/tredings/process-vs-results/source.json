@@ -1,0 +1,37 @@
+{
+  "name": "Process vs Results",
+  "slug": "process-vs-results",
+  "category": "Trending memes / formats",
+  "notes": "Messy setup to polished payoff format list.",
+  "itemCount": 7,
+  "items": [
+    {
+      "name": "Chaotic Workspace",
+      "fileName": "Chaotic Workspace.svg"
+    },
+    {
+      "name": "The Process Shot",
+      "fileName": "The Process Shot.svg"
+    },
+    {
+      "name": "Halfway Panic",
+      "fileName": "Halfway Panic.svg"
+    },
+    {
+      "name": "Final Reveal",
+      "fileName": "Final Reveal.svg"
+    },
+    {
+      "name": "Before Frame",
+      "fileName": "Before Frame.svg"
+    },
+    {
+      "name": "After Frame",
+      "fileName": "After Frame.svg"
+    },
+    {
+      "name": "Polished Payoff",
+      "fileName": "Polished Payoff.svg"
+    }
+  ]
+}

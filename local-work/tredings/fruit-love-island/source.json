@@ -1,0 +1,37 @@
+{
+  "name": "Fruit Love Island",
+  "slug": "fruit-love-island",
+  "category": "Trending memes / formats",
+  "notes": "Absurdist dating-show trend list using fruit contestants and villa tropes.",
+  "itemCount": 7,
+  "items": [
+    {
+      "name": "Strawberry Bombshell",
+      "fileName": "Strawberry Bombshell.svg"
+    },
+    {
+      "name": "Banana Bachelor",
+      "fileName": "Banana Bachelor.svg"
+    },
+    {
+      "name": "Watermelon Villa",
+      "fileName": "Watermelon Villa.svg"
+    },
+    {
+      "name": "Mango Recoupling",
+      "fileName": "Mango Recoupling.svg"
+    },
+    {
+      "name": "Pineapple Confessional",
+      "fileName": "Pineapple Confessional.svg"
+    },
+    {
+      "name": "Kiwi Text Alert",
+      "fileName": "Kiwi Text Alert.svg"
+    },
+    {
+      "name": "Grape Drama",
+      "fileName": "Grape Drama.svg"
+    }
+  ]
+}

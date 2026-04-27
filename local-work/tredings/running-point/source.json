@@ -1,0 +1,41 @@
+{
+  "name": "Running Point",
+  "slug": "running-point",
+  "category": "Trending shows",
+  "notes": "Netflix basketball comedy list focused on the Gordon family, the LA Waves, and season-two chatter.",
+  "itemCount": 8,
+  "items": [
+    {
+      "name": "Isla Gordon",
+      "fileName": "Isla Gordon.svg"
+    },
+    {
+      "name": "Cam Gordon",
+      "fileName": "Cam Gordon.svg"
+    },
+    {
+      "name": "Sandy Gordon",
+      "fileName": "Sandy Gordon.svg"
+    },
+    {
+      "name": "Ness Gordon",
+      "fileName": "Ness Gordon.svg"
+    },
+    {
+      "name": "Jackie Moreno",
+      "fileName": "Jackie Moreno.svg"
+    },
+    {
+      "name": "Ali Lee",
+      "fileName": "Ali Lee.svg"
+    },
+    {
+      "name": "Marcus Winfield",
+      "fileName": "Marcus Winfield.svg"
+    },
+    {
+      "name": "The LA Waves",
+      "fileName": "The LA Waves.svg"
+    }
+  ]
+}

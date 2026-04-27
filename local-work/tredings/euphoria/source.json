@@ -1,0 +1,49 @@
+{
+  "name": "Euphoria",
+  "slug": "euphoria",
+  "category": "Trending shows",
+  "notes": "Season-three buzz list with the show characters most commonly driving social discussion.",
+  "itemCount": 10,
+  "items": [
+    {
+      "name": "Rue Bennett",
+      "fileName": "Rue Bennett.svg"
+    },
+    {
+      "name": "Jules Vaughn",
+      "fileName": "Jules Vaughn.svg"
+    },
+    {
+      "name": "Maddy Perez",
+      "fileName": "Maddy Perez.svg"
+    },
+    {
+      "name": "Cassie Howard",
+      "fileName": "Cassie Howard.svg"
+    },
+    {
+      "name": "Nate Jacobs",
+      "fileName": "Nate Jacobs.svg"
+    },
+    {
+      "name": "Lexi Howard",
+      "fileName": "Lexi Howard.svg"
+    },
+    {
+      "name": "Kat Hernandez",
+      "fileName": "Kat Hernandez.svg"
+    },
+    {
+      "name": "Fezco",
+      "fileName": "Fezco.svg"
+    },
+    {
+      "name": "Ashtray",
+      "fileName": "Ashtray.svg"
+    },
+    {
+      "name": "East Highland",
+      "fileName": "East Highland.svg"
+    }
+  ]
+}

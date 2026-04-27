@@ -1,0 +1,33 @@
+{
+  "name": "Remember who you are",
+  "slug": "remember-who-you-are",
+  "category": "Trending memes / formats",
+  "notes": "TikTok identity-check trend list with reusable format beats.",
+  "itemCount": 6,
+  "items": [
+    {
+      "name": "The Mirror Pep Talk",
+      "fileName": "The Mirror Pep Talk.svg"
+    },
+    {
+      "name": "Childhood Photo",
+      "fileName": "Childhood Photo.svg"
+    },
+    {
+      "name": "Old Username",
+      "fileName": "Old Username.svg"
+    },
+    {
+      "name": "Main Character Walk",
+      "fileName": "Main Character Walk.svg"
+    },
+    {
+      "name": "Lion King Callback",
+      "fileName": "Lion King Callback.svg"
+    },
+    {
+      "name": "Identity Crisis Cut",
+      "fileName": "Identity Crisis Cut.svg"
+    }
+  ]
+}

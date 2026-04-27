@@ -1,0 +1,33 @@
+{
+  "name": "The saxophones are getting louder",
+  "slug": "the-saxophones-are-getting-louder",
+  "category": "Trending memes / formats",
+  "notes": "Ominous escalation meme list built around visual and audio setup pieces.",
+  "itemCount": 6,
+  "items": [
+    {
+      "name": "Distant Saxophone",
+      "fileName": "Distant Saxophone.svg"
+    },
+    {
+      "name": "The Suspicious Hallway",
+      "fileName": "The Suspicious Hallway.svg"
+    },
+    {
+      "name": "Sudden Realization",
+      "fileName": "Sudden Realization.svg"
+    },
+    {
+      "name": "Louder Saxophones",
+      "fileName": "Louder Saxophones.svg"
+    },
+    {
+      "name": "Impending Doom Zoom",
+      "fileName": "Impending Doom Zoom.svg"
+    },
+    {
+      "name": "Final Freeze Frame",
+      "fileName": "Final Freeze Frame.svg"
+    }
+  ]
+}

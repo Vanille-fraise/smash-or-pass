@@ -1,0 +1,49 @@
+{
+  "name": "Abbott Elementary",
+  "slug": "abbott-elementary",
+  "category": "Trending shows",
+  "notes": "Workplace sitcom list centered on staff, school relationships, and recurring social favorites.",
+  "itemCount": 10,
+  "items": [
+    {
+      "name": "Janine Teagues",
+      "fileName": "Janine Teagues.svg"
+    },
+    {
+      "name": "Gregory Eddie",
+      "fileName": "Gregory Eddie.svg"
+    },
+    {
+      "name": "Ava Coleman",
+      "fileName": "Ava Coleman.svg"
+    },
+    {
+      "name": "Barbara Howard",
+      "fileName": "Barbara Howard.svg"
+    },
+    {
+      "name": "Melissa Schemmenti",
+      "fileName": "Melissa Schemmenti.svg"
+    },
+    {
+      "name": "Jacob Hill",
+      "fileName": "Jacob Hill.svg"
+    },
+    {
+      "name": "Mr. Johnson",
+      "fileName": "Mr. Johnson.svg"
+    },
+    {
+      "name": "Manny Rivera",
+      "fileName": "Manny Rivera.svg"
+    },
+    {
+      "name": "Abbott Elementary",
+      "fileName": "Abbott Elementary.svg"
+    },
+    {
+      "name": "The Teachers Lounge",
+      "fileName": "The Teachers Lounge.svg"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "If Wishes Could Kill",
+  "slug": "if-wishes-could-kill",
+  "category": "Trending shows",
+  "notes": "Netflix wish-app thriller list using public cast and core plot elements.",
+  "itemCount": 8,
+  "items": [
+    {
+      "name": "Jeon So-Young",
+      "fileName": "Jeon So-Young.svg"
+    },
+    {
+      "name": "Kang Mi-Na",
+      "fileName": "Kang Mi-Na.svg"
+    },
+    {
+      "name": "Baek Sun-Ho",
+      "fileName": "Baek Sun-Ho.svg"
+    },
+    {
+      "name": "Hyeon Woo-Seok",
+      "fileName": "Hyeon Woo-Seok.svg"
+    },
+    {
+      "name": "Lee Hyo-Je",
+      "fileName": "Lee Hyo-Je.svg"
+    },
+    {
+      "name": "Roh Jae-Won",
+      "fileName": "Roh Jae-Won.svg"
+    },
+    {
+      "name": "The Girigo App",
+      "fileName": "The Girigo App.svg"
+    },
+    {
+      "name": "The Wish Video",
+      "fileName": "The Wish Video.svg"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "name": "Unchosen",
+  "slug": "unchosen",
+  "category": "Trending shows",
+  "notes": "Netflix cult thriller list built around the announced lead ensemble and story anchors.",
+  "itemCount": 8,
+  "items": [
+    {
+      "name": "Asa Butterfield",
+      "fileName": "Asa Butterfield.svg"
+    },
+    {
+      "name": "Molly Windsor",
+      "fileName": "Molly Windsor.svg"
+    },
+    {
+      "name": "Fra Fee",
+      "fileName": "Fra Fee.svg"
+    },
+    {
+      "name": "Siobhan Finneran",
+      "fileName": "Siobhan Finneran.svg"
+    },
+    {
+      "name": "Christopher Eccleston",
+      "fileName": "Christopher Eccleston.svg"
+    },
+    {
+      "name": "The Cult Compound",
+      "fileName": "The Cult Compound.svg"
+    },
+    {
+      "name": "The Former Members",
+      "fileName": "The Former Members.svg"
+    },
+    {
+      "name": "The Finale Twist",
+      "fileName": "The Finale Twist.svg"
+    }
+  ]
+}

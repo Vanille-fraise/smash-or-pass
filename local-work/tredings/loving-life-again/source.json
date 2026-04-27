@@ -1,0 +1,33 @@
+{
+  "name": "Loving life again",
+  "slug": "loving-life-again",
+  "category": "Trending memes / formats",
+  "notes": "Soft-reset and glow-up audio format list.",
+  "itemCount": 6,
+  "items": [
+    {
+      "name": "Morning Sunlight",
+      "fileName": "Morning Sunlight.svg"
+    },
+    {
+      "name": "Clean Room Reset",
+      "fileName": "Clean Room Reset.svg"
+    },
+    {
+      "name": "New Haircut",
+      "fileName": "New Haircut.svg"
+    },
+    {
+      "name": "Solo Coffee Walk",
+      "fileName": "Solo Coffee Walk.svg"
+    },
+    {
+      "name": "Soft Launch Smile",
+      "fileName": "Soft Launch Smile.svg"
+    },
+    {
+      "name": "Life Is Back Montage",
+      "fileName": "Life Is Back Montage.svg"
+    }
+  ]
+}

@@ -1,0 +1,812 @@
+{
+  "generatedAt": "2026-04-27T14:37:27.045Z",
+  "root": "local-work/tredings",
+  "note": "SVG files are named exactly as their list item labels plus the .svg extension. They are simple seed cards, not scraped promotional stills.",
+  "listCount": 20,
+  "lists": [
+    {
+      "name": "Unchosen",
+      "slug": "unchosen",
+      "category": "Trending shows",
+      "notes": "Netflix cult thriller list built around the announced lead ensemble and story anchors.",
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Asa Butterfield",
+          "fileName": "Asa Butterfield.svg"
+        },
+        {
+          "name": "Molly Windsor",
+          "fileName": "Molly Windsor.svg"
+        },
+        {
+          "name": "Fra Fee",
+          "fileName": "Fra Fee.svg"
+        },
+        {
+          "name": "Siobhan Finneran",
+          "fileName": "Siobhan Finneran.svg"
+        },
+        {
+          "name": "Christopher Eccleston",
+          "fileName": "Christopher Eccleston.svg"
+        },
+        {
+          "name": "The Cult Compound",
+          "fileName": "The Cult Compound.svg"
+        },
+        {
+          "name": "The Former Members",
+          "fileName": "The Former Members.svg"
+        },
+        {
+          "name": "The Finale Twist",
+          "fileName": "The Finale Twist.svg"
+        }
+      ]
+    },
+    {
+      "name": "Running Point",
+      "slug": "running-point",
+      "category": "Trending shows",
+      "notes": "Netflix basketball comedy list focused on the Gordon family, the LA Waves, and season-two chatter.",
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Isla Gordon",
+          "fileName": "Isla Gordon.svg"
+        },
+        {
+          "name": "Cam Gordon",
+          "fileName": "Cam Gordon.svg"
+        },
+        {
+          "name": "Sandy Gordon",
+          "fileName": "Sandy Gordon.svg"
+        },
+        {
+          "name": "Ness Gordon",
+          "fileName": "Ness Gordon.svg"
+        },
+        {
+          "name": "Jackie Moreno",
+          "fileName": "Jackie Moreno.svg"
+        },
+        {
+          "name": "Ali Lee",
+          "fileName": "Ali Lee.svg"
+        },
+        {
+          "name": "Marcus Winfield",
+          "fileName": "Marcus Winfield.svg"
+        },
+        {
+          "name": "The LA Waves",
+          "fileName": "The LA Waves.svg"
+        }
+      ]
+    },
+    {
+      "name": "If Wishes Could Kill",
+      "slug": "if-wishes-could-kill",
+      "category": "Trending shows",
+      "notes": "Netflix wish-app thriller list using public cast and core plot elements.",
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Jeon So-Young",
+          "fileName": "Jeon So-Young.svg"
+        },
+        {
+          "name": "Kang Mi-Na",
+          "fileName": "Kang Mi-Na.svg"
+        },
+        {
+          "name": "Baek Sun-Ho",
+          "fileName": "Baek Sun-Ho.svg"
+        },
+        {
+          "name": "Hyeon Woo-Seok",
+          "fileName": "Hyeon Woo-Seok.svg"
+        },
+        {
+          "name": "Lee Hyo-Je",
+          "fileName": "Lee Hyo-Je.svg"
+        },
+        {
+          "name": "Roh Jae-Won",
+          "fileName": "Roh Jae-Won.svg"
+        },
+        {
+          "name": "The Girigo App",
+          "fileName": "The Girigo App.svg"
+        },
+        {
+          "name": "The Wish Video",
+          "fileName": "The Wish Video.svg"
+        }
+      ]
+    },
+    {
+      "name": "The Boys",
+      "slug": "the-boys",
+      "category": "Trending shows",
+      "notes": "Season-five chatter list centered on the most recognizable characters and factions.",
+      "itemCount": 10,
+      "items": [
+        {
+          "name": "Homelander",
+          "fileName": "Homelander.svg"
+        },
+        {
+          "name": "Billy Butcher",
+          "fileName": "Billy Butcher.svg"
+        },
+        {
+          "name": "Hughie Campbell",
+          "fileName": "Hughie Campbell.svg"
+        },
+        {
+          "name": "Starlight",
+          "fileName": "Starlight.svg"
+        },
+        {
+          "name": "A-Train",
+          "fileName": "A-Train.svg"
+        },
+        {
+          "name": "The Deep",
+          "fileName": "The Deep.svg"
+        },
+        {
+          "name": "Queen Maeve",
+          "fileName": "Queen Maeve.svg"
+        },
+        {
+          "name": "Victoria Neuman",
+          "fileName": "Victoria Neuman.svg"
+        },
+        {
+          "name": "Soldier Boy",
+          "fileName": "Soldier Boy.svg"
+        },
+        {
+          "name": "Vought International",
+          "fileName": "Vought International.svg"
+        }
+      ]
+    },
+    {
+      "name": "Euphoria",
+      "slug": "euphoria",
+      "category": "Trending shows",
+      "notes": "Season-three buzz list with the show characters most commonly driving social discussion.",
+      "itemCount": 10,
+      "items": [
+        {
+          "name": "Rue Bennett",
+          "fileName": "Rue Bennett.svg"
+        },
+        {
+          "name": "Jules Vaughn",
+          "fileName": "Jules Vaughn.svg"
+        },
+        {
+          "name": "Maddy Perez",
+          "fileName": "Maddy Perez.svg"
+        },
+        {
+          "name": "Cassie Howard",
+          "fileName": "Cassie Howard.svg"
+        },
+        {
+          "name": "Nate Jacobs",
+          "fileName": "Nate Jacobs.svg"
+        },
+        {
+          "name": "Lexi Howard",
+          "fileName": "Lexi Howard.svg"
+        },
+        {
+          "name": "Kat Hernandez",
+          "fileName": "Kat Hernandez.svg"
+        },
+        {
+          "name": "Fezco",
+          "fileName": "Fezco.svg"
+        },
+        {
+          "name": "Ashtray",
+          "fileName": "Ashtray.svg"
+        },
+        {
+          "name": "East Highland",
+          "fileName": "East Highland.svg"
+        }
+      ]
+    },
+    {
+      "name": "Daredevil: Born Again",
+      "slug": "daredevil-born-again",
+      "category": "Trending shows",
+      "notes": "Marvel fan-discussion list built around core heroes, villains, and returning allies.",
+      "itemCount": 10,
+      "items": [
+        {
+          "name": "Matt Murdock",
+          "fileName": "Matt Murdock.svg"
+        },
+        {
+          "name": "Wilson Fisk",
+          "fileName": "Wilson Fisk.svg"
+        },
+        {
+          "name": "Frank Castle",
+          "fileName": "Frank Castle.svg"
+        },
+        {
+          "name": "Karen Page",
+          "fileName": "Karen Page.svg"
+        },
+        {
+          "name": "Foggy Nelson",
+          "fileName": "Foggy Nelson.svg"
+        },
+        {
+          "name": "Heather Glenn",
+          "fileName": "Heather Glenn.svg"
+        },
+        {
+          "name": "Muse",
+          "fileName": "Muse.svg"
+        },
+        {
+          "name": "Bullseye",
+          "fileName": "Bullseye.svg"
+        },
+        {
+          "name": "White Tiger",
+          "fileName": "White Tiger.svg"
+        },
+        {
+          "name": "Hell’s Kitchen",
+          "fileName": "Hell’s Kitchen.svg"
+        }
+      ]
+    },
+    {
+      "name": "Invincible",
+      "slug": "invincible",
+      "category": "Trending shows",
+      "notes": "Animated superhero watch-thread list with major fighters and recurring fan favorites.",
+      "itemCount": 10,
+      "items": [
+        {
+          "name": "Invincible",
+          "fileName": "Invincible.svg"
+        },
+        {
+          "name": "Omni-Man",
+          "fileName": "Omni-Man.svg"
+        },
+        {
+          "name": "Atom Eve",
+          "fileName": "Atom Eve.svg"
+        },
+        {
+          "name": "Allen the Alien",
+          "fileName": "Allen the Alien.svg"
+        },
+        {
+          "name": "Rex Splode",
+          "fileName": "Rex Splode.svg"
+        },
+        {
+          "name": "Robot",
+          "fileName": "Robot.svg"
+        },
+        {
+          "name": "Monster Girl",
+          "fileName": "Monster Girl.svg"
+        },
+        {
+          "name": "Cecil Stedman",
+          "fileName": "Cecil Stedman.svg"
+        },
+        {
+          "name": "Battle Beast",
+          "fileName": "Battle Beast.svg"
+        },
+        {
+          "name": "The Viltrumites",
+          "fileName": "The Viltrumites.svg"
+        }
+      ]
+    },
+    {
+      "name": "Abbott Elementary",
+      "slug": "abbott-elementary",
+      "category": "Trending shows",
+      "notes": "Workplace sitcom list centered on staff, school relationships, and recurring social favorites.",
+      "itemCount": 10,
+      "items": [
+        {
+          "name": "Janine Teagues",
+          "fileName": "Janine Teagues.svg"
+        },
+        {
+          "name": "Gregory Eddie",
+          "fileName": "Gregory Eddie.svg"
+        },
+        {
+          "name": "Ava Coleman",
+          "fileName": "Ava Coleman.svg"
+        },
+        {
+          "name": "Barbara Howard",
+          "fileName": "Barbara Howard.svg"
+        },
+        {
+          "name": "Melissa Schemmenti",
+          "fileName": "Melissa Schemmenti.svg"
+        },
+        {
+          "name": "Jacob Hill",
+          "fileName": "Jacob Hill.svg"
+        },
+        {
+          "name": "Mr. Johnson",
+          "fileName": "Mr. Johnson.svg"
+        },
+        {
+          "name": "Manny Rivera",
+          "fileName": "Manny Rivera.svg"
+        },
+        {
+          "name": "Abbott Elementary",
+          "fileName": "Abbott Elementary.svg"
+        },
+        {
+          "name": "The Teachers Lounge",
+          "fileName": "The Teachers Lounge.svg"
+        }
+      ]
+    },
+    {
+      "name": "Your Friends & Neighbors",
+      "slug": "your-friends-and-neighbors",
+      "category": "Trending shows",
+      "notes": "Apple TV+ crime-drama list focused on the headline cast and suburban-premise hooks.",
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Coop",
+          "fileName": "Coop.svg"
+        },
+        {
+          "name": "Mel",
+          "fileName": "Mel.svg"
+        },
+        {
+          "name": "Sam",
+          "fileName": "Sam.svg"
+        },
+        {
+          "name": "Elena",
+          "fileName": "Elena.svg"
+        },
+        {
+          "name": "Nick",
+          "fileName": "Nick.svg"
+        },
+        {
+          "name": "Barney",
+          "fileName": "Barney.svg"
+        },
+        {
+          "name": "The Westmont Village",
+          "fileName": "The Westmont Village.svg"
+        },
+        {
+          "name": "The Neighbor Secrets",
+          "fileName": "The Neighbor Secrets.svg"
+        }
+      ]
+    },
+    {
+      "name": "Malcolm in the Middle: Life’s Still Unfair",
+      "slug": "malcolm-in-the-middle-lifes-still-unfair",
+      "category": "Trending shows",
+      "notes": "Nostalgia revival list based on the original family, iconic characters, and reunion hooks.",
+      "itemCount": 10,
+      "items": [
+        {
+          "name": "Malcolm",
+          "fileName": "Malcolm.svg"
+        },
+        {
+          "name": "Lois",
+          "fileName": "Lois.svg"
+        },
+        {
+          "name": "Hal",
+          "fileName": "Hal.svg"
+        },
+        {
+          "name": "Francis",
+          "fileName": "Francis.svg"
+        },
+        {
+          "name": "Reese",
+          "fileName": "Reese.svg"
+        },
+        {
+          "name": "Dewey",
+          "fileName": "Dewey.svg"
+        },
+        {
+          "name": "Stevie Kenarban",
+          "fileName": "Stevie Kenarban.svg"
+        },
+        {
+          "name": "Craig Feldspar",
+          "fileName": "Craig Feldspar.svg"
+        },
+        {
+          "name": "The Krelboynes",
+          "fileName": "The Krelboynes.svg"
+        },
+        {
+          "name": "The Family Chaos",
+          "fileName": "The Family Chaos.svg"
+        }
+      ]
+    },
+    {
+      "name": "Remember who you are",
+      "slug": "remember-who-you-are",
+      "category": "Trending memes / formats",
+      "notes": "TikTok identity-check trend list with reusable format beats.",
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "The Mirror Pep Talk",
+          "fileName": "The Mirror Pep Talk.svg"
+        },
+        {
+          "name": "Childhood Photo",
+          "fileName": "Childhood Photo.svg"
+        },
+        {
+          "name": "Old Username",
+          "fileName": "Old Username.svg"
+        },
+        {
+          "name": "Main Character Walk",
+          "fileName": "Main Character Walk.svg"
+        },
+        {
+          "name": "Lion King Callback",
+          "fileName": "Lion King Callback.svg"
+        },
+        {
+          "name": "Identity Crisis Cut",
+          "fileName": "Identity Crisis Cut.svg"
+        }
+      ]
+    },
+    {
+      "name": "The saxophones are getting louder",
+      "slug": "the-saxophones-are-getting-louder",
+      "category": "Trending memes / formats",
+      "notes": "Ominous escalation meme list built around visual and audio setup pieces.",
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Distant Saxophone",
+          "fileName": "Distant Saxophone.svg"
+        },
+        {
+          "name": "The Suspicious Hallway",
+          "fileName": "The Suspicious Hallway.svg"
+        },
+        {
+          "name": "Sudden Realization",
+          "fileName": "Sudden Realization.svg"
+        },
+        {
+          "name": "Louder Saxophones",
+          "fileName": "Louder Saxophones.svg"
+        },
+        {
+          "name": "Impending Doom Zoom",
+          "fileName": "Impending Doom Zoom.svg"
+        },
+        {
+          "name": "Final Freeze Frame",
+          "fileName": "Final Freeze Frame.svg"
+        }
+      ]
+    },
+    {
+      "name": "Everything Hallelujah",
+      "slug": "everything-hallelujah",
+      "category": "Trending memes / formats",
+      "notes": "Gratitude-joke format list for small wins, fake blessings, and dramatic captions.",
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Tiny Win",
+          "fileName": "Tiny Win.svg"
+        },
+        {
+          "name": "Overdramatic Gratitude",
+          "fileName": "Overdramatic Gratitude.svg"
+        },
+        {
+          "name": "Hallelujah Caption",
+          "fileName": "Hallelujah Caption.svg"
+        },
+        {
+          "name": "Blessed Checkout Total",
+          "fileName": "Blessed Checkout Total.svg"
+        },
+        {
+          "name": "Found Parking Spot",
+          "fileName": "Found Parking Spot.svg"
+        },
+        {
+          "name": "Unexpected Refund",
+          "fileName": "Unexpected Refund.svg"
+        }
+      ]
+    },
+    {
+      "name": "Process vs Results",
+      "slug": "process-vs-results",
+      "category": "Trending memes / formats",
+      "notes": "Messy setup to polished payoff format list.",
+      "itemCount": 7,
+      "items": [
+        {
+          "name": "Chaotic Workspace",
+          "fileName": "Chaotic Workspace.svg"
+        },
+        {
+          "name": "The Process Shot",
+          "fileName": "The Process Shot.svg"
+        },
+        {
+          "name": "Halfway Panic",
+          "fileName": "Halfway Panic.svg"
+        },
+        {
+          "name": "Final Reveal",
+          "fileName": "Final Reveal.svg"
+        },
+        {
+          "name": "Before Frame",
+          "fileName": "Before Frame.svg"
+        },
+        {
+          "name": "After Frame",
+          "fileName": "After Frame.svg"
+        },
+        {
+          "name": "Polished Payoff",
+          "fileName": "Polished Payoff.svg"
+        }
+      ]
+    },
+    {
+      "name": "Loving life again",
+      "slug": "loving-life-again",
+      "category": "Trending memes / formats",
+      "notes": "Soft-reset and glow-up audio format list.",
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Morning Sunlight",
+          "fileName": "Morning Sunlight.svg"
+        },
+        {
+          "name": "Clean Room Reset",
+          "fileName": "Clean Room Reset.svg"
+        },
+        {
+          "name": "New Haircut",
+          "fileName": "New Haircut.svg"
+        },
+        {
+          "name": "Solo Coffee Walk",
+          "fileName": "Solo Coffee Walk.svg"
+        },
+        {
+          "name": "Soft Launch Smile",
+          "fileName": "Soft Launch Smile.svg"
+        },
+        {
+          "name": "Life Is Back Montage",
+          "fileName": "Life Is Back Montage.svg"
+        }
+      ]
+    },
+    {
+      "name": "My top five horror movies",
+      "slug": "my-top-five-horror-movies",
+      "category": "Trending memes / formats",
+      "notes": "Ranking-template list for jump-scare edits and personal horror picks.",
+      "itemCount": 7,
+      "items": [
+        {
+          "name": "Number Five Pick",
+          "fileName": "Number Five Pick.svg"
+        },
+        {
+          "name": "Number Four Pick",
+          "fileName": "Number Four Pick.svg"
+        },
+        {
+          "name": "Number Three Pick",
+          "fileName": "Number Three Pick.svg"
+        },
+        {
+          "name": "Number Two Pick",
+          "fileName": "Number Two Pick.svg"
+        },
+        {
+          "name": "Number One Pick",
+          "fileName": "Number One Pick.svg"
+        },
+        {
+          "name": "Controversial Ranking",
+          "fileName": "Controversial Ranking.svg"
+        },
+        {
+          "name": "Honorable Mention",
+          "fileName": "Honorable Mention.svg"
+        }
+      ]
+    },
+    {
+      "name": "Fruit Love Island",
+      "slug": "fruit-love-island",
+      "category": "Trending memes / formats",
+      "notes": "Absurdist dating-show trend list using fruit contestants and villa tropes.",
+      "itemCount": 7,
+      "items": [
+        {
+          "name": "Strawberry Bombshell",
+          "fileName": "Strawberry Bombshell.svg"
+        },
+        {
+          "name": "Banana Bachelor",
+          "fileName": "Banana Bachelor.svg"
+        },
+        {
+          "name": "Watermelon Villa",
+          "fileName": "Watermelon Villa.svg"
+        },
+        {
+          "name": "Mango Recoupling",
+          "fileName": "Mango Recoupling.svg"
+        },
+        {
+          "name": "Pineapple Confessional",
+          "fileName": "Pineapple Confessional.svg"
+        },
+        {
+          "name": "Kiwi Text Alert",
+          "fileName": "Kiwi Text Alert.svg"
+        },
+        {
+          "name": "Grape Drama",
+          "fileName": "Grape Drama.svg"
+        }
+      ]
+    },
+    {
+      "name": "Miss Congeniality perfect date",
+      "slug": "miss-congeniality-perfect-date",
+      "category": "Trending memes / formats",
+      "notes": "Annual April 25 quote revival list with the recognizable meme pieces.",
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "April 25th",
+          "fileName": "April 25th.svg"
+        },
+        {
+          "name": "The Perfect Date",
+          "fileName": "The Perfect Date.svg"
+        },
+        {
+          "name": "Light Jacket",
+          "fileName": "Light Jacket.svg"
+        },
+        {
+          "name": "Cheryl Frasier",
+          "fileName": "Cheryl Frasier.svg"
+        },
+        {
+          "name": "Pageant Answer",
+          "fileName": "Pageant Answer.svg"
+        },
+        {
+          "name": "Calendar Reminder",
+          "fileName": "Calendar Reminder.svg"
+        }
+      ]
+    },
+    {
+      "name": "It’s Gonna Be May",
+      "slug": "its-gonna-be-may",
+      "category": "Trending memes / formats",
+      "notes": "Annual NSYNC May 1 meme list with core repeatable elements.",
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Justin Timberlake Ramen Hair",
+          "fileName": "Justin Timberlake Ramen Hair.svg"
+        },
+        {
+          "name": "May Calendar Flip",
+          "fileName": "May Calendar Flip.svg"
+        },
+        {
+          "name": "NSYNC Callback",
+          "fileName": "NSYNC Callback.svg"
+        },
+        {
+          "name": "April 30 Countdown",
+          "fileName": "April 30 Countdown.svg"
+        },
+        {
+          "name": "It’s Gonna Be May Caption",
+          "fileName": "It’s Gonna Be May Caption.svg"
+        },
+        {
+          "name": "Boy Band Pose",
+          "fileName": "Boy Band Pose.svg"
+        }
+      ]
+    },
+    {
+      "name": "AI slopaganda / institutional shitposting",
+      "slug": "ai-slopaganda-institutional-shitposting",
+      "category": "Trending memes / formats",
+      "notes": "AI-generated political meme format list using generic, non-partisan visual tropes.",
+      "itemCount": 7,
+      "items": [
+        {
+          "name": "Synthetic Eagle",
+          "fileName": "Synthetic Eagle.svg"
+        },
+        {
+          "name": "Overcooked Flag Graphic",
+          "fileName": "Overcooked Flag Graphic.svg"
+        },
+        {
+          "name": "Institutional Meme Account",
+          "fileName": "Institutional Meme Account.svg"
+        },
+        {
+          "name": "Fake Inspirational Poster",
+          "fileName": "Fake Inspirational Poster.svg"
+        },
+        {
+          "name": "Policy Goblin",
+          "fileName": "Policy Goblin.svg"
+        },
+        {
+          "name": "Patriotic Stock Photo Hands",
+          "fileName": "Patriotic Stock Photo Hands.svg"
+        },
+        {
+          "name": "Uncanny Campaign Mascot",
+          "fileName": "Uncanny Campaign Mascot.svg"
+        }
+      ]
+    }
+  ]
+}

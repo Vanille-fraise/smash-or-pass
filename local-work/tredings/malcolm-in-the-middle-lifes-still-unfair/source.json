@@ -1,0 +1,49 @@
+{
+  "name": "Malcolm in the Middle: Life’s Still Unfair",
+  "slug": "malcolm-in-the-middle-lifes-still-unfair",
+  "category": "Trending shows",
+  "notes": "Nostalgia revival list based on the original family, iconic characters, and reunion hooks.",
+  "itemCount": 10,
+  "items": [
+    {
+      "name": "Malcolm",
+      "fileName": "Malcolm.svg"
+    },
+    {
+      "name": "Lois",
+      "fileName": "Lois.svg"
+    },
+    {
+      "name": "Hal",
+      "fileName": "Hal.svg"
+    },
+    {
+      "name": "Francis",
+      "fileName": "Francis.svg"
+    },
+    {
+      "name": "Reese",
+      "fileName": "Reese.svg"
+    },
+    {
+      "name": "Dewey",
+      "fileName": "Dewey.svg"
+    },
+    {
+      "name": "Stevie Kenarban",
+      "fileName": "Stevie Kenarban.svg"
+    },
+    {
+      "name": "Craig Feldspar",
+      "fileName": "Craig Feldspar.svg"
+    },
+    {
+      "name": "The Krelboynes",
+      "fileName": "The Krelboynes.svg"
+    },
+    {
+      "name": "The Family Chaos",
+      "fileName": "The Family Chaos.svg"
+    }
+  ]
+}

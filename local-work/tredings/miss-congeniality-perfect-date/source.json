@@ -1,0 +1,33 @@
+{
+  "name": "Miss Congeniality perfect date",
+  "slug": "miss-congeniality-perfect-date",
+  "category": "Trending memes / formats",
+  "notes": "Annual April 25 quote revival list with the recognizable meme pieces.",
+  "itemCount": 6,
+  "items": [
+    {
+      "name": "April 25th",
+      "fileName": "April 25th.svg"
+    },
+    {
+      "name": "The Perfect Date",
+      "fileName": "The Perfect Date.svg"
+    },
+    {
+      "name": "Light Jacket",
+      "fileName": "Light Jacket.svg"
+    },
+    {
+      "name": "Cheryl Frasier",
+      "fileName": "Cheryl Frasier.svg"
+    },
+    {
+      "name": "Pageant Answer",
+      "fileName": "Pageant Answer.svg"
+    },
+    {
+      "name": "Calendar Reminder",
+      "fileName": "Calendar Reminder.svg"
+    }
+  ]
+}
