@@ -1,0 +1,91 @@
+{
+  "name": "Abbott Elementary",
+  "slug": "abbott-elementary",
+  "category": "Trending shows",
+  "notes": "School sitcom list kept to the staff core and the school itself, which remain the center of season-five social chatter.",
+  "supportingSources": [
+    {
+      "url": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+      "title": "List of Abbott Elementary characters - Wikipedia"
+    },
+    {
+      "url": "https://www.reddit.com/r/AbbottElementary/",
+      "title": "r/AbbottElementary - Reddit"
+    }
+  ],
+  "itemCount": 8,
+  "items": [
+    {
+      "name": "Janine Teagues",
+      "fileName": "Janine Teagues.avif",
+      "imageUrl": "https://static0.srcdn.com/wordpress/wp-content/uploads/2025/10/quinta-brunson-janina-teagues-abbott-elementary-season-5.jpg?q=49&fit=crop&w=825&dpr=2",
+      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+      "imageSourcePage": "https://screenrant.com/i-did-not-see-this-abbott-elementary-switch-up-between-janine-and-barbara-coming/",
+      "imageSourceTitle": "The Premiere Of Abbott Elementary's Season 5 Had A Surprising Character ..."
+    },
+    {
+      "name": "Gregory Eddie",
+      "fileName": "Gregory Eddie.webp",
+      "imageUrl": "http://res.cloudinary.com/ybmedia/image/upload/c_crop,h_1333,w_2000,x_0,y_0/c_scale,f_auto,q_auto,w_700/v1/m/3/c/3cfc28f45cbc90f028d712330318bc6cbc2c1100/gregory-eddie-abbott-elementary.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+      "imageSourcePage": "https://www.yardbarker.com/entertainment/articles/tvs_best_black_characters_of_the_21st_century/s1__38679099",
+      "imageSourceTitle": "TV's best Black characters of the 21st century | Yardbarker"
+    },
+    {
+      "name": "Ava Coleman",
+      "fileName": "Ava Coleman.avif",
+      "imageUrl": "https://static0.srcdn.com/wordpress/wp-content/uploads/2024/02/abbott-elementary-season-3-tv-series-poster.jpg?q=49&fit=contain&w=480&dpr=2",
+      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+      "imageSourcePage": "https://screenrant.com/this-abbott-elementary-actors-real-life-proves-shes-more-like-her-character-than-fans-realized/",
+      "imageSourceTitle": "Abbott Elementary's Janelle James And Ava Coleman Have This One Thing ..."
+    },
+    {
+      "name": "Barbara Howard",
+      "fileName": "Barbara Howard.avif",
+      "imageUrl": "https://static0.srcdn.com/wordpress/wp-content/uploads/2025/10/abbott-elementary-2x6.jpg?q=49&fit=crop&w=825&dpr=2",
+      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+      "imageSourcePage": "https://screenrant.com/abbott-elementary-2025-halloween-episode-best-costumes/",
+      "imageSourceTitle": "Abbott Elementary's Best Halloween Episode Yet: Camping Trip Delights Fans"
+    },
+    {
+      "name": "Melissa Schemmenti",
+      "fileName": "Melissa Schemmenti.jpg",
+      "imageUrl": "https://m.media-amazon.com/images/M/MV5BYTNmMmM0MzQtYzg3Mi00NmIyLThmOGQtYmNlOTY0NDUwNzBjXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+      "imageSourcePage": "https://www.imdb.com/title/tt14218830/characters/nm0910076",
+      "imageSourceTitle": "Abbott Elementary (TV Series 2021- ) - Lisa Ann Walter as Melissa ..."
+    },
+    {
+      "name": "Jacob Hill",
+      "fileName": "Jacob Hill.jpg",
+      "imageUrl": "https://www.tvinsider.com/wp-content/uploads/2025/11/Abbott-Elementary-Chris-Perfetti.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+      "imageSourcePage": "https://www.tvinsider.com/people/chris-perfetti/",
+      "imageSourceTitle": "Chris Perfetti - Actor"
+    },
+    {
+      "name": "Mr. Johnson",
+      "fileName": "Mr. Johnson.avif",
+      "imageUrl": "https://static1.moviewebimages.com/wordpress/wp-content/uploads/2022/10/mr-johnson.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+      "imageSourcePage": "https://movieweb.com/abbott-elementary-cast-and-character-guide/",
+      "imageSourceTitle": "Abbott Elementary Cast and Character Guide"
+    },
+    {
+      "name": "Abbott Elementary",
+      "fileName": "Abbott Elementary.avif",
+      "imageUrl": "https://mlpnk72yciwc.i.optimole.com/cqhiHLc.IIZS~2ef73/w:auto/h:auto/q:75/https://bleedingcool.com/wp-content/uploads/2025/09/ABE_S5_KA_4000x2250_v6_PEARL.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+      "imageSourcePage": "https://bleedingcool.com/tv/abbott-elementary-season-5-images-episodes-1-2-overviews-released/",
+      "imageSourceTitle": "Abbott Elementary Season 5 Images; Episodes 1 & 2 Overviews Released"
+    }
+  ]
+}

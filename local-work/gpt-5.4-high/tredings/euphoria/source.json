@@ -1,0 +1,91 @@
+{
+  "name": "Euphoria",
+  "slug": "euphoria",
+  "category": "Trending shows",
+  "notes": "Season-three buzz list narrowed to the characters still driving HBO cast coverage, TikTok edits, and recurring Reddit threads.",
+  "supportingSources": [
+    {
+      "url": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+      "title": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times"
+    },
+    {
+      "url": "https://www.reddit.com/r/euphoria/",
+      "title": "r/euphoria - Reddit"
+    }
+  ],
+  "itemCount": 8,
+  "items": [
+    {
+      "name": "Rue Bennett",
+      "fileName": "Rue Bennett.webp",
+      "imageUrl": "https://images.wikia.com/euphoria-hbo/images/f/f1/Rue_Bennett.jpg",
+      "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+      "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+      "imageSourcePage": "https://euphoria.fandom.com/wiki/Rue_Bennett",
+      "imageSourceTitle": "Rue Bennett | Euphoria Wiki | Fandom"
+    },
+    {
+      "name": "Jules Vaughn",
+      "fileName": "Jules Vaughn.jpg",
+      "imageUrl": "https://images5.alphacoders.com/115/1157937.jpg",
+      "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+      "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+      "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1157948",
+      "imageSourceTitle": "Download Jules Vaughn Hunter Schafer TV Show Euphoria HD Wallpaper"
+    },
+    {
+      "name": "Maddy Perez",
+      "fileName": "Maddy Perez.jpg",
+      "imageUrl": "https://images8.alphacoders.com/121/thumb-1920-1216199.jpg",
+      "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+      "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+      "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1216199",
+      "imageSourceTitle": "Download Alexa Demie Maddy Perez TV Show Euphoria 4k Ultra HD Wallpaper"
+    },
+    {
+      "name": "Cassie Howard",
+      "fileName": "Cassie Howard.jpg",
+      "imageUrl": "https://wallpapercat.com/w/full/9/9/b/140554-2048x2732-phone-hd-euphoria-tv-series-background.jpg",
+      "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+      "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+      "imageSourcePage": "https://wallpapercat.com/euphoria-tv-series-wallpapers",
+      "imageSourceTitle": "Euphoria (TV Series) Wallpapers (40 images) - WallpaperCat"
+    },
+    {
+      "name": "Nate Jacobs",
+      "fileName": "Nate Jacobs.jpg",
+      "imageUrl": "https://images.alphacoders.com/115/thumb-1920-1157934.jpg",
+      "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+      "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+      "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1157934",
+      "imageSourceTitle": "Download Nate Jacobs Jacob Elordi TV Show Euphoria HD Wallpaper"
+    },
+    {
+      "name": "Lexi Howard",
+      "fileName": "Lexi Howard.webp",
+      "imageUrl": "https://vignette.wikia.nocookie.net/euphoria-hbo/images/b/b8/Lexi_Howard.jpg/revision/latest?cb=20190617060625",
+      "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+      "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+      "imageSourcePage": "https://euphoria.fandom.com/wiki/Lexi_Howard",
+      "imageSourceTitle": "Lexi Howard | Euphoria Wiki | Fandom"
+    },
+    {
+      "name": "Fezco",
+      "fileName": "Fezco.jpg",
+      "imageUrl": "https://images.alphacoders.com/121/thumb-1920-1216197.jpg",
+      "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+      "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+      "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1216197",
+      "imageSourceTitle": "Download Angus Cloud Fezco (Euphoria) TV Show Euphoria 4k Ultra HD ..."
+    },
+    {
+      "name": "East Highland",
+      "fileName": "East Highland.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/5/52/East_Highland_High_School.png/revision/latest/scale-to-width-down/350?cb=20220109084947",
+      "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+      "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+      "imageSourcePage": "https://euphoria.fandom.com/wiki/East_Highland_High_School",
+      "imageSourceTitle": "East Highland High School | Euphoria Wiki | Fandom"
+    }
+  ]
+}

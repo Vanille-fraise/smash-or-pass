@@ -1,0 +1,91 @@
+{
+  "name": "Invincible",
+  "slug": "invincible",
+  "category": "Trending shows",
+  "notes": "Watch-thread list centered on the characters and one empire-level faction that keep resurfacing in current Invincible discussion.",
+  "supportingSources": [
+    {
+      "url": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+      "title": "Invincible (TV series) - Wikipedia"
+    },
+    {
+      "url": "https://www.reddit.com/r/Invincible/",
+      "title": "r/Invincible - Reddit"
+    }
+  ],
+  "itemCount": 8,
+  "items": [
+    {
+      "name": "Mark Grayson",
+      "fileName": "Mark Grayson.jpg",
+      "imageUrl": "https://images2.alphacoders.com/133/1337348.jpeg",
+      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+      "sourceTitle": "Invincible (TV series) - Wikipedia",
+      "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1337348",
+      "imageSourceTitle": "Invincible HD Wallpaper: Epic TV Show Action Unleashed"
+    },
+    {
+      "name": "Omni-Man",
+      "fileName": "Omni-Man.avif",
+      "imageUrl": "https://www.dexerto.com/cdn-cgi/image/width=3840,quality=60,format=auto/https://editors.dexerto.com/wp-content/uploads/2023/10/27/invincible-season-2-omni-man.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+      "sourceTitle": "Invincible (TV series) - Wikipedia",
+      "imageSourcePage": "https://www.dexerto.com/tv-movies/invincible-season-2-where-is-omni-man-2356376/",
+      "imageSourceTitle": "Invincible Season 2: Where is Omni-Man? - Dexerto"
+    },
+    {
+      "name": "Atom Eve",
+      "fileName": "Atom Eve.avif",
+      "imageUrl": "https://static1.colliderimages.com/wordpress/wp-content/uploads/2023/07/invincible-atom-eve-social-feature.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+      "sourceTitle": "Invincible (TV series) - Wikipedia",
+      "imageSourcePage": "https://collider.com/invincible-season-2-atom-eve-episode-trailer-release-date/",
+      "imageSourceTitle": "'Invincible' Season 2 Returns Early With Special Atom Eve Episode"
+    },
+    {
+      "name": "Allen the Alien",
+      "fileName": "Allen the Alien.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/aliencharacters/images/d/dc/Allen_the_Alien_S2.png/revision/latest/scale-to-width-down/268?cb=20250316020836",
+      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+      "sourceTitle": "Invincible (TV series) - Wikipedia",
+      "imageSourcePage": "https://aliencharacters.fandom.com/wiki/Allen_(Invincible)",
+      "imageSourceTitle": "Allen (Invincible) | Alien Characters Wiki | Fandom"
+    },
+    {
+      "name": "Cecil Stedman",
+      "fileName": "Cecil Stedman.avif",
+      "imageUrl": "https://static1.cbrimages.com/wordpress/wp-content/uploads/2021/05/Invincible-Cecil-Stedman-.jpeg",
+      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+      "sourceTitle": "Invincible (TV series) - Wikipedia",
+      "imageSourcePage": "https://www.cbr.com/invincible-amazon-cast-character-guide/",
+      "imageSourceTitle": "Prime Video's Invincible Cast & Character Guide"
+    },
+    {
+      "name": "Robot",
+      "fileName": "Robot.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/1b85441f-ee47-45e4-ac06-e651c9a0d330/scale-to-width/755",
+      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+      "sourceTitle": "Invincible (TV series) - Wikipedia",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/f/t/Tech%20Jacket",
+      "imageSourceTitle": "Discuss Everything About Invincible Wiki | Fandom"
+    },
+    {
+      "name": "Battle Beast",
+      "fileName": "Battle Beast.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/0/02/Battle_Beast.png/revision/latest?cb=20231210050901",
+      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+      "sourceTitle": "Invincible (TV series) - Wikipedia",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Battle_Beast",
+      "imageSourceTitle": "Battle Beast | Invincible Wiki | Fandom"
+    },
+    {
+      "name": "Viltrumites",
+      "fileName": "Viltrumites.avif",
+      "imageUrl": "https://www.dexerto.com/cdn-cgi/image/width=3840,quality=75,format=auto/https://editors.dexerto.com/wp-content/uploads/2023/11/17/invincible-episode-3-viltrumites.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+      "sourceTitle": "Invincible (TV series) - Wikipedia",
+      "imageSourcePage": "https://www.dexerto.com/tv-movies/invincible-season-2-episode-3-viltrumites-2388089/",
+      "imageSourceTitle": "Invincible Season 2: Who are the Viltrumites in Episode 3? - Dexerto"
+    }
+  ]
+}

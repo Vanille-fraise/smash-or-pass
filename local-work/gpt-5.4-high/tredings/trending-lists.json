@@ -1,0 +1,1628 @@
+{
+  "generatedAt": "2026-04-27T15:13:35.003Z",
+  "root": "local-work/gpt-5.4-high/tredings",
+  "note": "Image files are downloaded from remote reference URLs at build time. Canonical source metadata is stored per item for review.",
+  "listCount": 20,
+  "lists": [
+    {
+      "name": "Unchosen",
+      "slug": "unchosen",
+      "category": "Trending shows",
+      "notes": "Netflix cult-thriller list trimmed to the publicly named leads and the core community anchor discussed in early coverage and fan speculation.",
+      "supportingSources": [
+        {
+          "url": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+          "title": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum"
+        },
+        {
+          "url": "https://www.whats-on-netflix.com/news/unchosen-netflix-drama-thriller-series-first-look-at-cast-revealed/",
+          "title": "'Unchosen' Netflix Psychological Thriller Series: First Look at Cast Revealed - What's on Netflix"
+        }
+      ],
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Adam",
+          "fileName": "Adam.webp",
+          "imageUrl": "https://www.comingsoon.net/wp-content/uploads/sites/3/2026/03/Asa-Butterfield-Unchosen.jpg?resize=203",
+          "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+          "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+          "imageSourcePage": "https://www.comingsoon.net/tv/trailers/2103401-asa-butterfield-netflix-cult-tv-show-unchosen-teaser-trailer",
+          "imageSourceTitle": "Asa Butterfield Netflix Cult TV Show Unchosen Gets Thrilling Teaser Trailer"
+        },
+        {
+          "name": "Rosie",
+          "fileName": "Rosie.jpg",
+          "imageUrl": "https://iv1.lisimg.com/image/31283984/740full-molly-windsor.jpg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+          "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+          "imageSourcePage": "https://www.listal.com/viewimage/31283984",
+          "imageSourceTitle": "Picture of Molly Windsor"
+        },
+        {
+          "name": "Sam",
+          "fileName": "Sam.webp",
+          "imageUrl": "https://cdn.moviefone.com/admin-uploads/highlights/images/unchosen-season-1-official-poster_1774373105.webp",
+          "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+          "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+          "imageSourcePage": "https://www.moviefone.com/tv-shows/out-of-the-dust/C4zURjfVZsRr1DfReidnI7/",
+          "imageSourceTitle": "Unchosen (2026) - TV Show | Moviefone"
+        },
+        {
+          "name": "Mrs. Phillips",
+          "fileName": "Mrs. Phillips.avif",
+          "imageUrl": "https://hips.hearstapps.com/hmg-prod/images/siobhan-finneran-a-confession-68bead2e61ed6.jpg?crop=0.929xw:0.783xh;0,0.0184xh&resize=1200:*",
+          "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+          "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+          "imageSourcePage": "https://www.digitalspy.com/tv/a66011867/siobhan-finneran-confession-leaving-netflix/",
+          "imageSourceTitle": "Siobhan Finneran's \"ruthless\" ITV crime drama that's \"not to be missed ..."
+        },
+        {
+          "name": "Mr. Phillips",
+          "fileName": "Mr. Phillips.jpg",
+          "imageUrl": "https://c8.alamy.com/comp/PMA5XA/christopher-eccleston-dr-who-tv-series-season-1-2005-PMA5XA.jpg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+          "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+          "imageSourcePage": "https://www.alamy.com/stock-photo/christopher-eccleston.html",
+          "imageSourceTitle": "Christopher eccleston hi-res stock photography and images - Alamy"
+        },
+        {
+          "name": "The Community",
+          "fileName": "The Community.jpg",
+          "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2026/03/unchosen-netflix-drama-series-preview.jpg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+          "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+          "imageSourcePage": "https://www.whats-on-netflix.com/news/unchosen-netflix-drama-thriller-series-first-look-at-cast-revealed/",
+          "imageSourceTitle": "'Unchosen' Netflix Psychological Thriller Series: First Look at Cast ..."
+        }
+      ]
+    },
+    {
+      "name": "Running Point",
+      "slug": "running-point",
+      "category": "Trending shows",
+      "notes": "Netflix basketball-comedy list centered on the Gordon family power structure, the most discussed supporting players, and the LA Waves.",
+      "supportingSources": [
+        {
+          "url": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
+          "title": "Running Point Cast Guide - Netflix Tudum"
+        },
+        {
+          "url": "https://ew.com/running-point-cast-and-character-guide-11688378",
+          "title": "Running Point cast and character guide - Entertainment Weekly"
+        }
+      ],
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Isla Gordon",
+          "fileName": "Isla Gordon.avif",
+          "imageUrl": "https://static1.srcdn.com/wordpress/wp-content/uploads/2025/02/running-point-5.jpg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
+          "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
+          "imageSourcePage": "https://screenrant.com/running-point-true-story-isla-gordon-jeanie-buss-inspiration-explained/",
+          "imageSourceTitle": "The True Story Behind Kate Hudson's Running Point Character, Isla ..."
+        },
+        {
+          "name": "Ali Lee",
+          "fileName": "Ali Lee.jpg",
+          "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/covers-2024/runningpoint.jpeg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
+          "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
+          "imageSourcePage": "https://www.whats-on-netflix.com/what-to-watch/best-new-netflix-series-in-2025/",
+          "imageSourceTitle": "The Best New Netflix Series in 2025 (So Far)"
+        },
+        {
+          "name": "Cam Gordon",
+          "fileName": "Cam Gordon.jpg",
+          "imageUrl": "https://ew.com/thmb/21QOt-2K1k2O3FRIQx0tnYmBQME=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/running-point-justin-theroux-022825-4bd383318283487c90aae7e49c1d8e38.jpg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
+          "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
+          "imageSourcePage": "https://ew.com/running-point-cast-and-character-guide-11688378",
+          "imageSourceTitle": "'Running Point' cast and character guide: Meet the Netflix series' stars"
+        },
+        {
+          "name": "Sandy Gordon",
+          "fileName": "Sandy Gordon.avif",
+          "imageUrl": "https://static1.srcdn.com/wordpress/wp-content/uploads/sharedimages/2025/02/running-point-poster-for-netflix-series.jpg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
+          "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
+          "imageSourcePage": "https://screenrant.com/running-point-true-story-isla-gordon-jeanie-buss-inspiration-explained/",
+          "imageSourceTitle": "The True Story Behind Kate Hudson's Running Point Character, Isla ..."
+        },
+        {
+          "name": "Ness Gordon",
+          "fileName": "Ness Gordon.jpg",
+          "imageUrl": "https://cdn.mos.cms.futurecdn.net/852afERfK5pWf99ZYVjM5a.jpg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
+          "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
+          "imageSourcePage": "https://www.marieclaire.com/culture/tv-shows/is-running-point-about-jeanie-buss-los-angeles-lakers/",
+          "imageSourceTitle": "Is 'Running Point' About Jeanie Buss and Based on the Lakers? | Marie ..."
+        },
+        {
+          "name": "Jackie Moreno",
+          "fileName": "Jackie Moreno.jpg",
+          "imageUrl": "https://ew.com/thmb/b2ByOVz7XsCZp0Y1oaCDm7Vn5nA=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/running-point-Fabrizio-Guido-022825-e95512a3a9a244bc91fd8344fcc04df1.jpg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
+          "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
+          "imageSourcePage": "https://ew.com/running-point-cast-and-character-guide-11688378",
+          "imageSourceTitle": "'Running Point' cast and character guide: Meet the Netflix series' stars"
+        },
+        {
+          "name": "Marcus Winfield",
+          "fileName": "Marcus Winfield.jpg",
+          "imageUrl": "https://s.yimg.com/ny/api/res/1.2/Ocaehuri1jJJ7k3KFp77mA--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTY0MA--/https://media.zenfs.com/en/deadline.com/61784d95322c7947b229573b7bae4ef7",
+          "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
+          "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
+          "imageSourcePage": "https://ca.news.yahoo.com/running-point-netflix-reveals-start-170000432.html",
+          "imageSourceTitle": "'Running Point' Trailer: It's Game On For Kate Hudson As Head Of The ..."
+        },
+        {
+          "name": "The LA Waves",
+          "fileName": "The LA Waves.jpg",
+          "imageUrl": "https://people.com/thmb/48q2iOQPbp7kbfjAMwwSeMWCmxQ=/4000x0/filters:no_upscale():max_bytes(150000):strip_icc():focal(753x196:755x198)/the-running-point-netflix-kate-hudson-022825-84a653c01b8c4bdbb5af35490658f97b.jpg",
+          "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
+          "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
+          "imageSourcePage": "https://people.com/will-there-be-running-point-season-2-11688624",
+          "imageSourceTitle": "How Did Running Point Season 1 End? All About the Sports Comedy's ..."
+        }
+      ]
+    },
+    {
+      "name": "If Wishes Could Kill",
+      "slug": "if-wishes-could-kill",
+      "category": "Trending shows",
+      "notes": "Wish-app thriller list rebuilt around the publicly named Seorin High teens and the Girigo app instead of actor-only placeholders.",
+      "supportingSources": [
+        {
+          "url": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
+          "title": "If Wishes Could Kill Premieres on April 24 - Netflix"
+        },
+        {
+          "url": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
+          "title": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
+        }
+      ],
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Yoo Se-ah",
+          "fileName": "Yoo Se-ah.jpg",
+          "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/03/jeon-so-young-wish-your-death-season-1-k-drama.jpg",
+          "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
+          "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
+          "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
+          "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
+        },
+        {
+          "name": "Lim Na-ri",
+          "fileName": "Lim Na-ri.jpg",
+          "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/03/kang-mi-na-wish-your-death-season-1-k-drama.jpg",
+          "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
+          "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
+          "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
+          "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
+        },
+        {
+          "name": "Kim Geon-woo",
+          "fileName": "Kim Geon-woo.jpg",
+          "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/03/baek-sun-ho-wish-your-death-season-1-k-drama.jpg",
+          "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
+          "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
+          "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
+          "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
+        },
+        {
+          "name": "Kang Ha-joon",
+          "fileName": "Kang Ha-joon.jpg",
+          "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/04/Wow-Factor-If-Wishes-Could-Kill-still-5.jpg",
+          "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
+          "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
+          "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
+          "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama Coming to Netflix in Q2 2026"
+        },
+        {
+          "name": "Choi Hyeong-wook",
+          "fileName": "Choi Hyeong-wook.jpg",
+          "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/03/lee-hyo-je-wish-your-death-season-1-k-drama.jpg",
+          "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
+          "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
+          "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
+          "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
+        },
+        {
+          "name": "Girigo",
+          "fileName": "Girigo.jpg",
+          "imageUrl": "https://m.media-amazon.com/images/M/MV5BYTdlODc4ZjYtNzMwZC00NTI1LWIxN2MtMGU2ZDQ3YThmN2RmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+          "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
+          "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
+          "imageSourcePage": "https://www.imdb.com/title/tt36104233/",
+          "imageSourceTitle": "If Wishes Could Kill (TV Series 2026- ) - IMDb"
+        }
+      ]
+    },
+    {
+      "name": "The Boys",
+      "slug": "the-boys",
+      "category": "Trending shows",
+      "notes": "Season-five chatter list focused on the characters and one corporate faction that dominate current fan threads and preview coverage.",
+      "supportingSources": [
+        {
+          "url": "https://editorial.rottentomatoes.com/article/everything-we-know-about-the-boys-season-5/",
+          "title": "Everything We Know About The Boys Season 5 - Rotten Tomatoes"
+        },
+        {
+          "url": "https://www.reddit.com/r/TheBoys/",
+          "title": "r/TheBoys - Reddit"
+        }
+      ],
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Homelander",
+          "fileName": "Homelander.avif",
+          "imageUrl": "https://static1.cbrimages.com/wordpress/wp-content/uploads/2024/07/antony-starr-as-homelander-puts-his-hands-up-in-a-rain-of-confetti-in-the-boys.jpg",
+          "sourcePage": "https://editorial.rottentomatoes.com/article/everything-we-know-about-the-boys-season-5/",
+          "sourceTitle": "Everything We Know About The Boys Season 5 - Rotten Tomatoes",
+          "imageSourcePage": "https://www.cbr.com/the-boys-season-5-episode-1-title/",
+          "imageSourceTitle": "The Boys Director Reveals Season 5 Episode 1 Title After Kicking Off ..."
+        },
+        {
+          "name": "Billy Butcher",
+          "fileName": "Billy Butcher.jpg",
+          "imageUrl": "https://www.looper.com/img/gallery/the-deeper-meaning-behind-billy-butchers-powers-in-the-boys-season-3/intro-1654372200.jpg",
+          "sourcePage": "https://editorial.rottentomatoes.com/article/everything-we-know-about-the-boys-season-5/",
+          "sourceTitle": "Everything We Know About The Boys Season 5 - Rotten Tomatoes",
+          "imageSourcePage": "https://www.looper.com/884945/the-deeper-meaning-behind-billy-butchers-powers-in-the-boys-season-3/",
+          "imageSourceTitle": "The Deeper Meaning Behind Billy Butcher's Powers In The Boys Season 3"
+        },
+        {
+          "name": "Hughie Campbell",
+          "fileName": "Hughie Campbell.webp",
+          "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/9/90/Hughie_Campbell_S2.jpg/revision/latest?cb=20200906153928",
+          "sourcePage": "https://editorial.rottentomatoes.com/article/everything-we-know-about-the-boys-season-5/",
+          "sourceTitle": "Everything We Know About The Boys Season 5 - Rotten Tomatoes",
+          "imageSourcePage": "https://the-boys.fandom.com/wiki/Hughie_Campbell",
+          "imageSourceTitle": "Hughie Campbell | The Boys Wiki | Fandom"
+        },
+        {
+          "name": "Starlight",
+          "fileName": "Starlight.jpg",
+          "imageUrl": "https://images8.alphacoders.com/124/thumb-1920-1248810.jpg",
+          "sourcePage": "https://editorial.rottentomatoes.com/article/everything-we-know-about-the-boys-season-5/",
+          "sourceTitle": "Everything We Know About The Boys Season 5 - Rotten Tomatoes",
+          "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1248810",
+          "imageSourceTitle": "Radiant Starlit Heroine — The Boys (2019) HD Wallpaper"
+        },
+        {
+          "name": "A-Train",
+          "fileName": "A-Train.jpg",
+          "imageUrl": "https://images2.alphacoders.com/103/1032333.jpg",
+          "sourcePage": "https://editorial.rottentomatoes.com/article/everything-we-know-about-the-boys-season-5/",
+          "sourceTitle": "Everything We Know About The Boys Season 5 - Rotten Tomatoes",
+          "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1032333",
+          "imageSourceTitle": "The Boys TV Show Heroes HD Wallpaper Featuring Iconic Superpowered Squad"
+        },
+        {
+          "name": "The Deep",
+          "fileName": "The Deep.jpg",
+          "imageUrl": "https://people.com/thmb/QmMe_bK7hM3uvZ07S0oRlBWnLyo=/4000x0/filters:no_upscale():max_bytes(150000):strip_icc():focal(999x0:1001x2)/chase-crawford-the-boys-342b30027d4a4148a38b4777b4882f11.jpg",
+          "sourcePage": "https://editorial.rottentomatoes.com/article/everything-we-know-about-the-boys-season-5/",
+          "sourceTitle": "Everything We Know About The Boys Season 5 - Rotten Tomatoes",
+          "imageSourcePage": "https://people.com/the-boys-cast-everything-to-know-7556119",
+          "imageSourceTitle": "'The Boys' Cast: A Guide to All the Actors from Season 1 to Season 4"
+        },
+        {
+          "name": "Soldier Boy",
+          "fileName": "Soldier Boy.jpg",
+          "imageUrl": "https://images6.alphacoders.com/125/thumb-1920-1251962.jpg",
+          "sourcePage": "https://editorial.rottentomatoes.com/article/everything-we-know-about-the-boys-season-5/",
+          "sourceTitle": "Everything We Know About The Boys Season 5 - Rotten Tomatoes",
+          "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1251962",
+          "imageSourceTitle": "Soldier Boy 4K Ultra HD Wallpaper | Jensen Ackles in The Boys (2019) TV ..."
+        },
+        {
+          "name": "Vought International",
+          "fileName": "Vought International.avif",
+          "imageUrl": "https://static1.cbrimages.com/wordpress/wp-content/uploads/2019/09/Featured-Image-The-Seven-team-shot-1.jpg",
+          "sourcePage": "https://editorial.rottentomatoes.com/article/everything-we-know-about-the-boys-season-5/",
+          "sourceTitle": "Everything We Know About The Boys Season 5 - Rotten Tomatoes",
+          "imageSourcePage": "https://www.cbr.com/the-boys-vought-international-no-sense/",
+          "imageSourceTitle": "The Boys: 10 Things About Vought International That Make No Sense"
+        }
+      ]
+    },
+    {
+      "name": "Euphoria",
+      "slug": "euphoria",
+      "category": "Trending shows",
+      "notes": "Season-three buzz list narrowed to the characters still driving HBO cast coverage, TikTok edits, and recurring Reddit threads.",
+      "supportingSources": [
+        {
+          "url": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+          "title": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times"
+        },
+        {
+          "url": "https://www.reddit.com/r/euphoria/",
+          "title": "r/euphoria - Reddit"
+        }
+      ],
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Rue Bennett",
+          "fileName": "Rue Bennett.webp",
+          "imageUrl": "https://images.wikia.com/euphoria-hbo/images/f/f1/Rue_Bennett.jpg",
+          "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+          "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+          "imageSourcePage": "https://euphoria.fandom.com/wiki/Rue_Bennett",
+          "imageSourceTitle": "Rue Bennett | Euphoria Wiki | Fandom"
+        },
+        {
+          "name": "Jules Vaughn",
+          "fileName": "Jules Vaughn.jpg",
+          "imageUrl": "https://images5.alphacoders.com/115/1157937.jpg",
+          "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+          "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+          "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1157948",
+          "imageSourceTitle": "Download Jules Vaughn Hunter Schafer TV Show Euphoria HD Wallpaper"
+        },
+        {
+          "name": "Maddy Perez",
+          "fileName": "Maddy Perez.jpg",
+          "imageUrl": "https://images8.alphacoders.com/121/thumb-1920-1216199.jpg",
+          "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+          "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+          "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1216199",
+          "imageSourceTitle": "Download Alexa Demie Maddy Perez TV Show Euphoria 4k Ultra HD Wallpaper"
+        },
+        {
+          "name": "Cassie Howard",
+          "fileName": "Cassie Howard.jpg",
+          "imageUrl": "https://wallpapercat.com/w/full/9/9/b/140554-2048x2732-phone-hd-euphoria-tv-series-background.jpg",
+          "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+          "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+          "imageSourcePage": "https://wallpapercat.com/euphoria-tv-series-wallpapers",
+          "imageSourceTitle": "Euphoria (TV Series) Wallpapers (40 images) - WallpaperCat"
+        },
+        {
+          "name": "Nate Jacobs",
+          "fileName": "Nate Jacobs.jpg",
+          "imageUrl": "https://images.alphacoders.com/115/thumb-1920-1157934.jpg",
+          "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+          "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+          "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1157934",
+          "imageSourceTitle": "Download Nate Jacobs Jacob Elordi TV Show Euphoria HD Wallpaper"
+        },
+        {
+          "name": "Lexi Howard",
+          "fileName": "Lexi Howard.webp",
+          "imageUrl": "https://vignette.wikia.nocookie.net/euphoria-hbo/images/b/b8/Lexi_Howard.jpg/revision/latest?cb=20190617060625",
+          "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+          "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+          "imageSourcePage": "https://euphoria.fandom.com/wiki/Lexi_Howard",
+          "imageSourceTitle": "Lexi Howard | Euphoria Wiki | Fandom"
+        },
+        {
+          "name": "Fezco",
+          "fileName": "Fezco.jpg",
+          "imageUrl": "https://images.alphacoders.com/121/thumb-1920-1216197.jpg",
+          "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+          "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+          "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1216197",
+          "imageSourceTitle": "Download Angus Cloud Fezco (Euphoria) TV Show Euphoria 4k Ultra HD ..."
+        },
+        {
+          "name": "East Highland",
+          "fileName": "East Highland.webp",
+          "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/5/52/East_Highland_High_School.png/revision/latest/scale-to-width-down/350?cb=20220109084947",
+          "sourcePage": "https://www.radiotimes.com/tv/drama/euphoria-season-3-cast/",
+          "sourceTitle": "Euphoria season 3 cast: confirmed and rumoured characters - Radio Times",
+          "imageSourcePage": "https://euphoria.fandom.com/wiki/East_Highland_High_School",
+          "imageSourceTitle": "East Highland High School | Euphoria Wiki | Fandom"
+        }
+      ]
+    },
+    {
+      "name": "Daredevil: Born Again",
+      "slug": "daredevil-born-again",
+      "category": "Trending shows",
+      "notes": "Current Marvel discussion list built from the returning core cast plus the vigilantes and antagonists most visible in season-two coverage.",
+      "supportingSources": [
+        {
+          "url": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
+          "title": "Daredevil: Born Again Season 2 character posters - Marvel.com"
+        },
+        {
+          "url": "https://www.reddit.com/r/Daredevil/",
+          "title": "r/Daredevil - Reddit"
+        }
+      ],
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Matt Murdock",
+          "fileName": "Matt Murdock.avif",
+          "imageUrl": "https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/09/daredevil-born-again.jpg?&fit=crop&w=1600&h=900",
+          "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
+          "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
+          "imageSourcePage": "https://collider.com/daredevil-born-again-season-2-jack-duquesne-swordsman/",
+          "imageSourceTitle": "'Daredevil: Born Again' Season 2 Is Going To Course-Correct With One of ..."
+        },
+        {
+          "name": "Wilson Fisk",
+          "fileName": "Wilson Fisk.jpg",
+          "imageUrl": "https://images.thedirect.com/media/article_full/wilson_fisk_enemy_daredevil_born_again_season_2.jpg",
+          "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
+          "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
+          "imageSourcePage": "https://thedirect.com/article/daredevil-born-again-season-2-wilson-fisk-enemy-new-cast-member",
+          "imageSourceTitle": "Daredevil Born Again Season 2 Adds Wilson Fisk's Enemy & Second New ..."
+        },
+        {
+          "name": "Karen Page",
+          "fileName": "Karen Page.jpg",
+          "imageUrl": "https://images.thedirect.com/media/article_full/daredevil_born_again_season_2_deborah_ann_woll_new_look.jpg",
+          "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
+          "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
+          "imageSourcePage": "https://thedirect.com/article/daredevil-born-again-season-2-karen-page-new-look",
+          "imageSourceTitle": "Daredevil Born Again Season 2 Set Photos Reveal Karen Page's New Look"
+        },
+        {
+          "name": "Foggy Nelson",
+          "fileName": "Foggy Nelson.jpg",
+          "imageUrl": "https://d.newsweek.com/en/full/2601656/elden-henson-daredevil-born-again-foggy-nelson.jpg?w=1200&f=3d7061b46ee7c80507dc9797c19e03d1",
+          "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
+          "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
+          "imageSourcePage": "https://www.newsweek.com/entertainment/comics/foggy-nelson-returning-daredevil-born-again-season-2-2040586",
+          "imageSourceTitle": "Foggy Nelson Is Back For 'Daredevil: Born Again' Season 2 - Newsweek"
+        },
+        {
+          "name": "Bullseye",
+          "fileName": "Bullseye.webp",
+          "imageUrl": "https://images.squarespace-cdn.com/content/v1/5b468551266c0757375ead0c/93842d61-c8e5-4b82-8689-6090785959fa/490997682_1293321071761426_488464807387236247_n.jpg",
+          "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
+          "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
+          "imageSourcePage": "https://www.cbcyt.com/home/2025/4/11/bullseye-get-a-new-costume-in-daredevil-born-again-season-2",
+          "imageSourceTitle": "Bullseye get a NEW Costume in Daredevil Born Again Season 2 — The Comic ..."
+        },
+        {
+          "name": "Frank Castle",
+          "fileName": "Frank Castle.avif",
+          "imageUrl": "https://mlpnk72yciwc.i.optimole.com/cqhiHLc.IIZS~2ef73/w:auto/h:auto/q:75/https://bleedingcool.com/wp-content/uploads/2025/03/GmXYmVTa8AISoMF.jpg",
+          "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
+          "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
+          "imageSourcePage": "https://bleedingcool.com/tv/daredevil-born-again-poster-spotlights-frank-castle-aka-punisher/",
+          "imageSourceTitle": "Daredevil: Born Again Poster Spotlights Frank Castle, aka Punisher"
+        },
+        {
+          "name": "White Tiger",
+          "fileName": "White Tiger.webp",
+          "imageUrl": "https://comicbook.com/wp-content/uploads/sites/4/2025/03/Daredevil-Born-Again-White-Tiger.png",
+          "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
+          "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
+          "imageSourcePage": "https://itsreviewtime.com/daredevil-born-again-review-7-things-i-liked-and-disliked-about-it/",
+          "imageSourceTitle": "Daredevil: Born Again | Review, 7 things I liked and disliked about it ..."
+        },
+        {
+          "name": "Muse",
+          "fileName": "Muse.avif",
+          "imageUrl": "https://static1.colliderimages.com/wordpress/wp-content/uploads/2025/01/muse-daredevil-born-again-1.jpg",
+          "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
+          "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
+          "imageSourcePage": "https://collider.com/daredevil-born-again-trailer-breakdown/",
+          "imageSourceTitle": "'Daredevil: Born Again' Trailer Breakdown: The Devil's Work Is Never Done"
+        }
+      ]
+    },
+    {
+      "name": "Invincible",
+      "slug": "invincible",
+      "category": "Trending shows",
+      "notes": "Watch-thread list centered on the characters and one empire-level faction that keep resurfacing in current Invincible discussion.",
+      "supportingSources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+          "title": "Invincible (TV series) - Wikipedia"
+        },
+        {
+          "url": "https://www.reddit.com/r/Invincible/",
+          "title": "r/Invincible - Reddit"
+        }
+      ],
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Mark Grayson",
+          "fileName": "Mark Grayson.jpg",
+          "imageUrl": "https://images2.alphacoders.com/133/1337348.jpeg",
+          "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+          "sourceTitle": "Invincible (TV series) - Wikipedia",
+          "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1337348",
+          "imageSourceTitle": "Invincible HD Wallpaper: Epic TV Show Action Unleashed"
+        },
+        {
+          "name": "Omni-Man",
+          "fileName": "Omni-Man.avif",
+          "imageUrl": "https://www.dexerto.com/cdn-cgi/image/width=3840,quality=60,format=auto/https://editors.dexerto.com/wp-content/uploads/2023/10/27/invincible-season-2-omni-man.jpg",
+          "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+          "sourceTitle": "Invincible (TV series) - Wikipedia",
+          "imageSourcePage": "https://www.dexerto.com/tv-movies/invincible-season-2-where-is-omni-man-2356376/",
+          "imageSourceTitle": "Invincible Season 2: Where is Omni-Man? - Dexerto"
+        },
+        {
+          "name": "Atom Eve",
+          "fileName": "Atom Eve.avif",
+          "imageUrl": "https://static1.colliderimages.com/wordpress/wp-content/uploads/2023/07/invincible-atom-eve-social-feature.jpg",
+          "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+          "sourceTitle": "Invincible (TV series) - Wikipedia",
+          "imageSourcePage": "https://collider.com/invincible-season-2-atom-eve-episode-trailer-release-date/",
+          "imageSourceTitle": "'Invincible' Season 2 Returns Early With Special Atom Eve Episode"
+        },
+        {
+          "name": "Allen the Alien",
+          "fileName": "Allen the Alien.webp",
+          "imageUrl": "https://static.wikia.nocookie.net/aliencharacters/images/d/dc/Allen_the_Alien_S2.png/revision/latest/scale-to-width-down/268?cb=20250316020836",
+          "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+          "sourceTitle": "Invincible (TV series) - Wikipedia",
+          "imageSourcePage": "https://aliencharacters.fandom.com/wiki/Allen_(Invincible)",
+          "imageSourceTitle": "Allen (Invincible) | Alien Characters Wiki | Fandom"
+        },
+        {
+          "name": "Cecil Stedman",
+          "fileName": "Cecil Stedman.avif",
+          "imageUrl": "https://static1.cbrimages.com/wordpress/wp-content/uploads/2021/05/Invincible-Cecil-Stedman-.jpeg",
+          "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+          "sourceTitle": "Invincible (TV series) - Wikipedia",
+          "imageSourcePage": "https://www.cbr.com/invincible-amazon-cast-character-guide/",
+          "imageSourceTitle": "Prime Video's Invincible Cast & Character Guide"
+        },
+        {
+          "name": "Robot",
+          "fileName": "Robot.webp",
+          "imageUrl": "https://static.wikia.nocookie.net/1b85441f-ee47-45e4-ac06-e651c9a0d330/scale-to-width/755",
+          "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+          "sourceTitle": "Invincible (TV series) - Wikipedia",
+          "imageSourcePage": "https://amazon-invincible.fandom.com/f/t/Tech%20Jacket",
+          "imageSourceTitle": "Discuss Everything About Invincible Wiki | Fandom"
+        },
+        {
+          "name": "Battle Beast",
+          "fileName": "Battle Beast.webp",
+          "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/0/02/Battle_Beast.png/revision/latest?cb=20231210050901",
+          "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+          "sourceTitle": "Invincible (TV series) - Wikipedia",
+          "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Battle_Beast",
+          "imageSourceTitle": "Battle Beast | Invincible Wiki | Fandom"
+        },
+        {
+          "name": "Viltrumites",
+          "fileName": "Viltrumites.avif",
+          "imageUrl": "https://www.dexerto.com/cdn-cgi/image/width=3840,quality=75,format=auto/https://editors.dexerto.com/wp-content/uploads/2023/11/17/invincible-episode-3-viltrumites.jpg",
+          "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
+          "sourceTitle": "Invincible (TV series) - Wikipedia",
+          "imageSourcePage": "https://www.dexerto.com/tv-movies/invincible-season-2-episode-3-viltrumites-2388089/",
+          "imageSourceTitle": "Invincible Season 2: Who are the Viltrumites in Episode 3? - Dexerto"
+        }
+      ]
+    },
+    {
+      "name": "Abbott Elementary",
+      "slug": "abbott-elementary",
+      "category": "Trending shows",
+      "notes": "School sitcom list kept to the staff core and the school itself, which remain the center of season-five social chatter.",
+      "supportingSources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+          "title": "List of Abbott Elementary characters - Wikipedia"
+        },
+        {
+          "url": "https://www.reddit.com/r/AbbottElementary/",
+          "title": "r/AbbottElementary - Reddit"
+        }
+      ],
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Janine Teagues",
+          "fileName": "Janine Teagues.avif",
+          "imageUrl": "https://static0.srcdn.com/wordpress/wp-content/uploads/2025/10/quinta-brunson-janina-teagues-abbott-elementary-season-5.jpg?q=49&fit=crop&w=825&dpr=2",
+          "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+          "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+          "imageSourcePage": "https://screenrant.com/i-did-not-see-this-abbott-elementary-switch-up-between-janine-and-barbara-coming/",
+          "imageSourceTitle": "The Premiere Of Abbott Elementary's Season 5 Had A Surprising Character ..."
+        },
+        {
+          "name": "Gregory Eddie",
+          "fileName": "Gregory Eddie.webp",
+          "imageUrl": "http://res.cloudinary.com/ybmedia/image/upload/c_crop,h_1333,w_2000,x_0,y_0/c_scale,f_auto,q_auto,w_700/v1/m/3/c/3cfc28f45cbc90f028d712330318bc6cbc2c1100/gregory-eddie-abbott-elementary.jpg",
+          "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+          "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+          "imageSourcePage": "https://www.yardbarker.com/entertainment/articles/tvs_best_black_characters_of_the_21st_century/s1__38679099",
+          "imageSourceTitle": "TV's best Black characters of the 21st century | Yardbarker"
+        },
+        {
+          "name": "Ava Coleman",
+          "fileName": "Ava Coleman.avif",
+          "imageUrl": "https://static0.srcdn.com/wordpress/wp-content/uploads/2024/02/abbott-elementary-season-3-tv-series-poster.jpg?q=49&fit=contain&w=480&dpr=2",
+          "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+          "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+          "imageSourcePage": "https://screenrant.com/this-abbott-elementary-actors-real-life-proves-shes-more-like-her-character-than-fans-realized/",
+          "imageSourceTitle": "Abbott Elementary's Janelle James And Ava Coleman Have This One Thing ..."
+        },
+        {
+          "name": "Barbara Howard",
+          "fileName": "Barbara Howard.avif",
+          "imageUrl": "https://static0.srcdn.com/wordpress/wp-content/uploads/2025/10/abbott-elementary-2x6.jpg?q=49&fit=crop&w=825&dpr=2",
+          "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+          "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+          "imageSourcePage": "https://screenrant.com/abbott-elementary-2025-halloween-episode-best-costumes/",
+          "imageSourceTitle": "Abbott Elementary's Best Halloween Episode Yet: Camping Trip Delights Fans"
+        },
+        {
+          "name": "Melissa Schemmenti",
+          "fileName": "Melissa Schemmenti.jpg",
+          "imageUrl": "https://m.media-amazon.com/images/M/MV5BYTNmMmM0MzQtYzg3Mi00NmIyLThmOGQtYmNlOTY0NDUwNzBjXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+          "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+          "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+          "imageSourcePage": "https://www.imdb.com/title/tt14218830/characters/nm0910076",
+          "imageSourceTitle": "Abbott Elementary (TV Series 2021- ) - Lisa Ann Walter as Melissa ..."
+        },
+        {
+          "name": "Jacob Hill",
+          "fileName": "Jacob Hill.jpg",
+          "imageUrl": "https://www.tvinsider.com/wp-content/uploads/2025/11/Abbott-Elementary-Chris-Perfetti.jpg",
+          "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+          "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+          "imageSourcePage": "https://www.tvinsider.com/people/chris-perfetti/",
+          "imageSourceTitle": "Chris Perfetti - Actor"
+        },
+        {
+          "name": "Mr. Johnson",
+          "fileName": "Mr. Johnson.avif",
+          "imageUrl": "https://static1.moviewebimages.com/wordpress/wp-content/uploads/2022/10/mr-johnson.jpg",
+          "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+          "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+          "imageSourcePage": "https://movieweb.com/abbott-elementary-cast-and-character-guide/",
+          "imageSourceTitle": "Abbott Elementary Cast and Character Guide"
+        },
+        {
+          "name": "Abbott Elementary",
+          "fileName": "Abbott Elementary.avif",
+          "imageUrl": "https://mlpnk72yciwc.i.optimole.com/cqhiHLc.IIZS~2ef73/w:auto/h:auto/q:75/https://bleedingcool.com/wp-content/uploads/2025/09/ABE_S5_KA_4000x2250_v6_PEARL.jpg",
+          "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
+          "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
+          "imageSourcePage": "https://bleedingcool.com/tv/abbott-elementary-season-5-images-episodes-1-2-overviews-released/",
+          "imageSourceTitle": "Abbott Elementary Season 5 Images; Episodes 1 & 2 Overviews Released"
+        }
+      ]
+    },
+    {
+      "name": "Your Friends & Neighbors",
+      "slug": "your-friends-and-neighbors",
+      "category": "Trending shows",
+      "notes": "Apple TV+ suburb-crime list rebuilt around the named leads and the Westmont setting instead of vague hook phrases.",
+      "supportingSources": [
+        {
+          "url": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+          "title": "Your Friends & Neighbors - Apple TV+ press"
+        },
+        {
+          "url": "https://www.soapcentral.com/entertainment/cast-of-your-friends-and-neighbors",
+          "title": "Cast of Your Friends and Neighbors: full list of actors and characters - SoapCentral"
+        }
+      ],
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Andrew Cooper",
+          "fileName": "Andrew Cooper.webp",
+          "imageUrl": "https://cartermatt.com/wp-content/uploads/2025/03/Apple_TV_Your_Friends_and_Neighbors_key_art_16_9.webp",
+          "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+          "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+          "imageSourcePage": "https://cartermatt.com/691286/your-friends-neighbors-season-2-ep-on-coops-future/",
+          "imageSourceTitle": "Your Friends & Neighbors season 2: EP on Coop's future"
+        },
+        {
+          "name": "Mel Cooper",
+          "fileName": "Mel Cooper.webp",
+          "imageUrl": "https://image.tmdb.org/t/p/original/9G8dXSy3dbj998JwYpmTCyffwuz.jpg",
+          "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+          "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+          "imageSourcePage": "https://querotv.com/tvshows/seus-amigos-e-vizinhos/",
+          "imageSourceTitle": "Assistir Seus Amigos e Vizinhos Online - QueroTV"
+        },
+        {
+          "name": "Sam Levitt",
+          "fileName": "Sam Levitt.avif",
+          "imageUrl": "https://static1.srcdn.com/wordpress/wp-content/uploads/sharedimages/2025/04/jon-hamm-in-the-your-friends-and-neighbors-poster.jpg",
+          "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+          "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+          "imageSourcePage": "https://screenrant.com/your-friends-and-neighbors-season-1-episode-5-ending-explained/",
+          "imageSourceTitle": "Your Friends & Neighbors Season 1 Episode 5 Ending Explained: Who Is ..."
+        },
+        {
+          "name": "Elena Benavides",
+          "fileName": "Elena Benavides.webp",
+          "imageUrl": "https://statico.soapcentral.com/editor/2025/03/83834-17411503260969.jpg",
+          "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+          "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+          "imageSourcePage": "https://www.soapcentral.com/entertainment/cast-of-your-friends-and-neighbors",
+          "imageSourceTitle": "Cast of Your Friends and Neighbors : Full List of Actors & Characters"
+        },
+        {
+          "name": "Nick Brandes",
+          "fileName": "Nick Brandes.webp",
+          "imageUrl": "https://statico.soapcentral.com/editor/2026/01/1e1be-17688367890516.jpg",
+          "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+          "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+          "imageSourcePage": "https://www.soapcentral.com/shows/your-friends-neighbors-season-2-release-date-news-cast-details-streaming-details-new-apple-tv-season",
+          "imageSourceTitle": "Your Friends and Neighbors Season 2: Release date news, cast details ..."
+        },
+        {
+          "name": "Westmont Village",
+          "fileName": "Westmont Village.jpg",
+          "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjLSV3qr8WpqH79IcE1SKBtkH5RzFkwPbMkp8Xugcmafl3xuKIZCtzhJ0WEKL_GYZRH_vNOSTRXPz7BUJuSYCvju9KmVBfxt7XJ8-mSTzERpdzj66KQtaOtXS2l1V1RbfBhsZHUWaIo_dk85aB7DykuN0vRj4ucY7qf6S98YMEDFWixwxQ/w1200-h630-p-k-no-nu/0.jpg",
+          "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+          "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+          "imageSourcePage": "https://www.atlasofwonders.com/2025/04/westmont-village-where-was-your-friends-neighbors-filmed.html",
+          "imageSourceTitle": "The Westmont Village location: Where was Your Friends and Neighbors filmed?"
+        }
+      ]
+    },
+    {
+      "name": "Malcolm in the Middle: Life's Still Unfair",
+      "slug": "malcolm-in-the-middle-lifes-still-unfair",
+      "category": "Trending shows",
+      "notes": "Revival list focused on the returning family core, Stevie, and the family-chaos anchor driving most reunion coverage.",
+      "supportingSources": [
+        {
+          "url": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "title": "Malcolm in the Middle: Life's Still Unfair - Disney+ / Hulu listing"
+        },
+        {
+          "url": "https://www.primetimer.com/features/malcolm-in-the-middle-life-s-still-unfair-release-date-cast-characters-where-to-watch-and-more",
+          "title": "Malcolm in the Middle: Life's Still Unfair release date, cast, characters and more - Primetimer"
+        }
+      ],
+      "itemCount": 8,
+      "items": [
+        {
+          "name": "Malcolm",
+          "fileName": "Malcolm.jpg",
+          "imageUrl": "https://republicadg.com.br/wp-content/uploads/2025/12/Malcolm-in-the-Middle_-Lifes-Still-Unfair-1024x575.jpg",
+          "sourcePage": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "sourceTitle": "Malcolm in the Middle: Life's Still Unfair - Disney+ / Hulu listing",
+          "imageSourcePage": "https://republicadg.com.br/malcolm-in-the-middle-revival-estreia-abril-hulu/",
+          "imageSourceTitle": "Sequência do sitcom Malcolm, Malcolm in the Middle: Life's Still Unfair ..."
+        },
+        {
+          "name": "Lois",
+          "fileName": "Lois.webp",
+          "imageUrl": "https://disney.images.edge.bamgrid.com/ripcut-delivery/v2/variant/disney/019b52e3-70d9-7b59-b6b9-3c56124f721e/compose?aspectRatio=1.78&format=webp&width=1200",
+          "sourcePage": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "sourceTitle": "Malcolm in the Middle: Life's Still Unfair - Disney+ / Hulu listing",
+          "imageSourcePage": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "imageSourceTitle": "Malcolm in the Middle: Life's Still Unfair | Coming Soon on April 10 ..."
+        },
+        {
+          "name": "Hal",
+          "fileName": "Hal.webp",
+          "imageUrl": "https://www.the-sun.com/wp-content/uploads/sites/6/2025/12/malcolm-in-middle.jpg?quality=90&strip=all&1767073357",
+          "sourcePage": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "sourceTitle": "Malcolm in the Middle: Life's Still Unfair - Disney+ / Hulu listing",
+          "imageSourcePage": "https://www.the-sun.com/entertainment/15708764/malcolm-middle-fan-backlash-reboot-recast/",
+          "imageSourceTitle": "Malcolm In The Middle hit by fan backlash as reboot Life's Still Unfair ..."
+        },
+        {
+          "name": "Francis",
+          "fileName": "Francis.jpg",
+          "imageUrl": "https://upload.wikimedia.org/wikipedia/en/6/6e/Malcolm_in_the_Middle_-_Life%27s_Still_Unfair.jpg",
+          "sourcePage": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "sourceTitle": "Malcolm in the Middle: Life's Still Unfair - Disney+ / Hulu listing",
+          "imageSourcePage": "https://en.wikipedia.org/wiki/Malcolm_in_the_Middle:_Life's_Still_Unfair",
+          "imageSourceTitle": "Malcolm in the Middle: Life's Still Unfair - Wikipedia"
+        },
+        {
+          "name": "Reese",
+          "fileName": "Reese.webp",
+          "imageUrl": "https://d1rldr9jdodfaa.cloudfront.net/images/01KDQK4GJGNT8N6264T8ZWM6Z2/216da042-28ae-472e-8bbf-0ecec6021ba2_1767097123.webp",
+          "sourcePage": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "sourceTitle": "Malcolm in the Middle: Life's Still Unfair - Disney+ / Hulu listing",
+          "imageSourcePage": "https://www.primetimer.com/features/malcolm-in-the-middle-life-s-still-unfair-release-date-cast-characters-where-to-watch-and-more",
+          "imageSourceTitle": "Malcolm in the Middle: Life's Still Unfair: Release date, cast ..."
+        },
+        {
+          "name": "Dewey",
+          "fileName": "Dewey.webp",
+          "imageUrl": "https://fwmedia.fandomwire.com/wp-content/uploads/2025/06/14031459/Malcolm-in-the-Middle-recast-Dewey-1024x576.webp",
+          "sourcePage": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "sourceTitle": "Malcolm in the Middle: Life's Still Unfair - Disney+ / Hulu listing",
+          "imageSourcePage": "https://fandomwire.com/bryan-cranston-spills-why-the-2000-shows-star-ghosted-the-comeback-that-inspired-the-office/",
+          "imageSourceTitle": "Bryan Cranston Spills Why the 2000 Show's Star Ghosted The Comeback ..."
+        },
+        {
+          "name": "Stevie Kenarban",
+          "fileName": "Stevie Kenarban.jpg",
+          "imageUrl": "https://m.media-amazon.com/images/M/MV5BNGUyMTVmMmQtMzQ0My00Yjc5LWFmNmUtNWQ3NTIxZThjYWQ2XkEyXkFqcGc@._V1_.jpg",
+          "sourcePage": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "sourceTitle": "Malcolm in the Middle: Life's Still Unfair - Disney+ / Hulu listing",
+          "imageSourcePage": "https://www.imdb.com/pt/title/tt35466672/mediaviewer/rm1084471298/",
+          "imageSourceTitle": "Malcolm in the Middle: Life's Still Unfair (2025)"
+        },
+        {
+          "name": "Family Chaos",
+          "fileName": "Family Chaos.webp",
+          "imageUrl": "https://d1rldr9jdodfaa.cloudfront.net/images/01KDQK4GJGNT8N6264T8ZWM6Z2/216da042-28ae-472e-8bbf-0ecec6021ba2_1767097123.webp",
+          "sourcePage": "https://www.disneyplus.com/browse/entity-3ce925e9-e441-44af-8888-a655c9e88109",
+          "sourceTitle": "Malcolm in the Middle: Life's Still Unfair - Disney+ / Hulu listing",
+          "imageSourcePage": "https://www.primetimer.com/features/malcolm-in-the-middle-life-s-still-unfair-release-date-cast-characters-where-to-watch-and-more",
+          "imageSourceTitle": "Malcolm in the Middle: Life's Still Unfair: Release date, cast ..."
+        }
+      ]
+    },
+    {
+      "name": "Remember who you are",
+      "slug": "remember-who-you-are",
+      "category": "Trending memes / formats",
+      "notes": "Canonical format-beat list for the TikTok animal-identity trend: present self, ancestor reveal, Mufasa cue, and the chicken 'bok' payoff.",
+      "supportingSources": [
+        {
+          "url": "https://knowyourmeme.com/memes/remember-who-you-are",
+          "title": "Remember Who You Are - Know Your Meme"
+        },
+        {
+          "url": "https://www.tiktok.com/tag/rememberwhoyouare",
+          "title": "#rememberwhoyouare - TikTok"
+        }
+      ],
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Modern Animal",
+          "fileName": "Modern Animal.jpg",
+          "imageUrl": "https://i.pinimg.com/736x/43/49/4c/43494c5b12aa7e9f6d454c087cee001b.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+          "sourceTitle": "Remember Who You Are - Know Your Meme",
+          "imageSourcePage": "https://ph.pinterest.com/pin/tyrannosaurus-rex-to-chicken-remember-who-you-are-in-2024--42784265204377682/",
+          "imageSourceTitle": "Tyrannosaurus rex to chicken: \"Remember who you are.\" | Funny animals ..."
+        },
+        {
+          "name": "Prehistoric Ancestor",
+          "fileName": "Prehistoric Ancestor.jpg",
+          "imageUrl": "https://i.pinimg.com/474x/12/aa/84/12aa8406e2f0bc9d4515ceab399e979d.jpg?nii=t",
+          "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+          "sourceTitle": "Remember Who You Are - Know Your Meme",
+          "imageSourcePage": "https://www.pinterest.com/ideas/remember-who-you-are-chicken-meme/905974575585/",
+          "imageSourceTitle": "Remember Who You Are Chicken Meme"
+        },
+        {
+          "name": "Loss Caption",
+          "fileName": "Loss Caption.jpg",
+          "imageUrl": "https://i.imgflip.com/9i56cx.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+          "sourceTitle": "Remember Who You Are - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/9i56cx",
+          "imageSourceTitle": "I do. - Imgflip"
+        },
+        {
+          "name": "Mufasa Voiceover",
+          "fileName": "Mufasa Voiceover.jpg",
+          "imageUrl": "https://i.imgflip.com/8vgu9a.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+          "sourceTitle": "Remember Who You Are - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/8vgu9a",
+          "imageSourceTitle": "Lion King Meme - Imgflip"
+        },
+        {
+          "name": "Skyward Stare",
+          "fileName": "Skyward Stare.jpg",
+          "imageUrl": "https://i.imgflip.com/26fog3.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+          "sourceTitle": "Remember Who You Are - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/26fog3",
+          "imageSourceTitle": "Imgflip"
+        },
+        {
+          "name": "Bok Punchline",
+          "fileName": "Bok Punchline.jpg",
+          "imageUrl": "https://i.kym-cdn.com/entries/icons/facebook/000/054/002/bok.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+          "sourceTitle": "Remember Who You Are - Know Your Meme"
+        }
+      ]
+    },
+    {
+      "name": "The saxophones are getting louder",
+      "slug": "the-saxophones-are-getting-louder",
+      "category": "Trending memes / formats",
+      "notes": "Ominous TikTok format list built from the recurring escalation beats that make the saxophone payoff recognizable.",
+      "supportingSources": [
+        {
+          "url": "https://knowyourmeme.com/memes/the-saxophones-are-getting-louder",
+          "title": "The Saxophones Are Getting Louder - Know Your Meme"
+        },
+        {
+          "url": "https://www.tiktok.com/tag/thesaxophonesaregettinglouder",
+          "title": "#thesaxophonesaregettinglouder - TikTok"
+        }
+      ],
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Distant Saxophone",
+          "fileName": "Distant Saxophone.jpg",
+          "imageUrl": "https://i.kym-cdn.com/editorials/icons/original/000/015/297/bnhcover.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-saxophones-are-getting-louder",
+          "sourceTitle": "The Saxophones Are Getting Louder - Know Your Meme",
+          "imageSourcePage": "https://trending.knowyourmeme.com/editorials/guides/what-do-the-memes-about-hearing-saxophones-in-the-hood-mean-the-viral-90s-hood-movie-trend-explained",
+          "imageSourceTitle": "What Do The Memes About Hearing Saxophones In The Hood Mean? The Viral ..."
+        },
+        {
+          "name": "Louder Saxophones",
+          "fileName": "Louder Saxophones.jpg",
+          "imageUrl": "https://i.imgflip.com/32ajsq.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-saxophones-are-getting-louder",
+          "sourceTitle": "The Saxophones Are Getting Louder - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/32ajsq",
+          "imageSourceTitle": "Challenge Accepted Rage Face Meme - Imgflip"
+        },
+        {
+          "name": "Impending Doom Zoom",
+          "fileName": "Impending Doom Zoom.jpg",
+          "imageUrl": "https://i.imgflip.com/32ajsq.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-saxophones-are-getting-louder",
+          "sourceTitle": "The Saxophones Are Getting Louder - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/32ajsq",
+          "imageSourceTitle": "Challenge Accepted Rage Face Meme - Imgflip"
+        },
+        {
+          "name": "Sudden Realization",
+          "fileName": "Sudden Realization.jpg",
+          "imageUrl": "https://i.imgflip.com/32ajsq.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-saxophones-are-getting-louder",
+          "sourceTitle": "The Saxophones Are Getting Louder - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/32ajsq",
+          "imageSourceTitle": "Challenge Accepted Rage Face Meme - Imgflip"
+        },
+        {
+          "name": "Final Freeze Frame",
+          "fileName": "Final Freeze Frame.jpg",
+          "imageUrl": "https://i.imgflip.com/32ajsq.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-saxophones-are-getting-louder",
+          "sourceTitle": "The Saxophones Are Getting Louder - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/32ajsq",
+          "imageSourceTitle": "Challenge Accepted Rage Face Meme - Imgflip"
+        },
+        {
+          "name": "Suspicious Hallway",
+          "fileName": "Suspicious Hallway.jpg",
+          "imageUrl": "https://i.imgflip.com/32ajsq.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-saxophones-are-getting-louder",
+          "sourceTitle": "The Saxophones Are Getting Louder - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/32ajsq",
+          "imageSourceTitle": "Challenge Accepted Rage Face Meme - Imgflip"
+        }
+      ]
+    },
+    {
+      "name": "Everything Hallelujah",
+      "slug": "everything-hallelujah",
+      "category": "Trending memes / formats",
+      "notes": "Gratitude-joke format list focused on the small-win beats and caption style people keep repeating in Reels and TikTok posts.",
+      "supportingSources": [
+        {
+          "url": "https://knowyourmeme.com/memes/everything-hallelujah",
+          "title": "Everything Hallelujah - Know Your Meme"
+        },
+        {
+          "url": "https://www.instagram.com/explore/tags/everythinghallelujah/",
+          "title": "#everythinghallelujah - Instagram"
+        }
+      ],
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Hallelujah Caption",
+          "fileName": "Hallelujah Caption.jpg",
+          "imageUrl": "https://i.imgflip.com/2u3910.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/everything-hallelujah",
+          "sourceTitle": "Everything Hallelujah - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/2u3910",
+          "imageSourceTitle": "Hallelujah - Imgflip"
+        },
+        {
+          "name": "Tiny Win",
+          "fileName": "Tiny Win.jpg",
+          "imageUrl": "https://media.makeameme.org/created/eagles-win-hallelujah.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/everything-hallelujah",
+          "sourceTitle": "Everything Hallelujah - Know Your Meme",
+          "imageSourcePage": "https://makeameme.org/meme/eagles-win-hallelujah",
+          "imageSourceTitle": "Eagles Win!!! Hallelujah! - Happy Squirrel Meme Generator"
+        },
+        {
+          "name": "Unexpected Refund",
+          "fileName": "Unexpected Refund.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/1bFAGOQp5LY/maxresdefault.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/everything-hallelujah",
+          "sourceTitle": "Everything Hallelujah - Know Your Meme",
+          "imageSourcePage": "https://www.youtube.com/watch?v=1bFAGOQp5LY",
+          "imageSourceTitle": "Justin Bieber - Everything Hallelujah Lyrics (DLyrics01) - YouTube"
+        },
+        {
+          "name": "Blessed Checkout Total",
+          "fileName": "Blessed Checkout Total.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/wLTUX8hw984/maxresdefault.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/everything-hallelujah",
+          "sourceTitle": "Everything Hallelujah - Know Your Meme",
+          "imageSourcePage": "https://music.youtube.com/watch?v=wLTUX8hw984",
+          "imageSourceTitle": "Justin Bieber - EVERYTHING HALLELUJAH (Acoustic Karaoke) - YouTube Music"
+        },
+        {
+          "name": "Found Parking Spot",
+          "fileName": "Found Parking Spot.jpg",
+          "imageUrl": "https://i.imgflip.com/7ihsoo.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/everything-hallelujah",
+          "sourceTitle": "Everything Hallelujah - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/7ihsoo",
+          "imageSourceTitle": "Image tagged in dog driving - Imgflip"
+        },
+        {
+          "name": "Overdramatic Gratitude",
+          "fileName": "Overdramatic Gratitude.jpg",
+          "imageUrl": "https://i.etsystatic.com/49831684/r/il/8bb5f5/6538790499/il_1588xN.6538790499_dwfx.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/everything-hallelujah",
+          "sourceTitle": "Everything Hallelujah - Know Your Meme",
+          "imageSourcePage": "https://www.etsy.com/listing/1839568391/gratitude-hallelujah-png-digital",
+          "imageSourceTitle": "Gratitude Hallelujah PNG Digital Download Christian Design Brandon Lake ..."
+        }
+      ]
+    },
+    {
+      "name": "Process vs Results",
+      "slug": "process-vs-results",
+      "category": "Trending memes / formats",
+      "notes": "Messy-setup to polished-payoff format list using the recurring frame slots most creators follow in the trend.",
+      "supportingSources": [
+        {
+          "url": "https://knowyourmeme.com/memes/process-vs-results",
+          "title": "Process vs Results - Know Your Meme"
+        },
+        {
+          "url": "https://www.tiktok.com/tag/processvsresults",
+          "title": "#processvsresults - TikTok"
+        }
+      ],
+      "itemCount": 7,
+      "items": [
+        {
+          "name": "Before Frame",
+          "fileName": "Before Frame.webp",
+          "imageUrl": "https://thumbs.dreamstime.com/z/years-challenge-social-media-trend-frames-vector-illustration-versus-comparison-years-challenge-social-media-320985343.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/process-vs-results",
+          "sourceTitle": "Process vs Results - Know Your Meme",
+          "imageSourcePage": "https://www.dreamstime.com/years-challenge-social-media-trend-frames-vector-illustration-versus-comparison-years-challenge-social-media-image320985343",
+          "imageSourceTitle": "10 Years Challenge Social Media Trend. before and after Frames Vector ..."
+        },
+        {
+          "name": "Process Shot",
+          "fileName": "Process Shot.jpg",
+          "imageUrl": "https://cdn.buymeacoffee.com/opengraph/images/2450797/0/og_1710243017.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/process-vs-results",
+          "sourceTitle": "Process vs Results - Know Your Meme",
+          "imageSourcePage": "https://buymeacoffee.com/indiran/process-vs-results?l=es",
+          "imageSourceTitle": "Process vs Results — Indiran - Buymeacoffee"
+        },
+        {
+          "name": "Halfway Panic",
+          "fileName": "Halfway Panic.png",
+          "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgPPtZ_nmmTuS4Ocz_S18nrTqx9lWr3PNBCerb9EzNGDWzxgLnRTIjD7Gbd_ZrkFxs83LE8m0oH1viQRwCoNEbcxpSPTFZcT59CUzwfNMQUP5F6yZUzbZKKpYdZJSQFXkxyJ1GfheJfxoLdWIyBEAFyY_huwo3nMmsStDDmStLaHvcuh5p0h2Y5g5uVLS5Z/s1536/Halfway%20to%20Results%20-1.png",
+          "sourcePage": "https://knowyourmeme.com/memes/process-vs-results",
+          "sourceTitle": "Process vs Results - Know Your Meme",
+          "imageSourcePage": "https://theflexiblefuturist.blogspot.com/2025/06/halfway-to-results-your-mid-year.html",
+          "imageSourceTitle": "Halfway to Results: Your Mid-Year Affiliate Reset Plan for Higher ..."
+        },
+        {
+          "name": "Chaotic Workspace",
+          "fileName": "Chaotic Workspace.webp",
+          "imageUrl": "https://thumbs.dreamstime.com/z/comparision-messy-office-desk-clean-office-desk-workspace-office-concept-comparision-messy-office-desk-clean-327207735.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/process-vs-results",
+          "sourceTitle": "Process vs Results - Know Your Meme",
+          "imageSourcePage": "https://www.dreamstime.com/comparision-messy-office-desk-clean-office-desk-workspace-office-concept-comparision-messy-office-desk-clean-image327207735",
+          "imageSourceTitle": "Comparision of Messy Office Desk and Clean Office Desk, Workspace in ..."
+        },
+        {
+          "name": "After Frame",
+          "fileName": "After Frame.jpg",
+          "imageUrl": "https://i.pinimg.com/originals/7c/94/61/7c94611c003f40214a65378777fb4107.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/process-vs-results",
+          "sourceTitle": "Process vs Results - Know Your Meme",
+          "imageSourcePage": "https://www.pinterest.com/pin/after-exams-vs-after-results--3729612164984516/",
+          "imageSourceTitle": "After Exams Vs. After Results | Exams funny, Funny school pictures ..."
+        },
+        {
+          "name": "Final Reveal",
+          "fileName": "Final Reveal.jpg",
+          "imageUrl": "https://i.redd.it/uukojkzzahe41.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/process-vs-results",
+          "sourceTitle": "Process vs Results - Know Your Meme",
+          "imageSourcePage": "https://www.reddit.com/r/consulting/comments/ext8ql/blame_the_ba/",
+          "imageSourceTitle": "Blame the BA : r/consulting"
+        },
+        {
+          "name": "Polished Payoff",
+          "fileName": "Polished Payoff.webp",
+          "imageUrl": "https://menthorq.com/wp-content/uploads/2025/06/Straddle-vs.-Strangle-Payoff-Chart.png",
+          "sourcePage": "https://knowyourmeme.com/memes/process-vs-results",
+          "sourceTitle": "Process vs Results - Know Your Meme",
+          "imageSourcePage": "https://menthorq.com/guide/volatility-straddles-vs-strangles/",
+          "imageSourceTitle": "Volatility: Straddles vs Strangles Guide - MenthorQ"
+        }
+      ]
+    },
+    {
+      "name": "Loving life again",
+      "slug": "loving-life-again",
+      "category": "Trending memes / formats",
+      "notes": "Soft-reset audio trend list built from the glow-up and reset beats creators reuse around the 'loving life again' audio.",
+      "supportingSources": [
+        {
+          "url": "https://knowyourmeme.com/memes/loving-life-again",
+          "title": "Loving Life Again - Know Your Meme"
+        },
+        {
+          "url": "https://www.tiktok.com/tag/lovinglifeagain",
+          "title": "#lovinglifeagain - TikTok"
+        }
+      ],
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "New Haircut",
+          "fileName": "New Haircut.jpg",
+          "imageUrl": "https://sayingimages.com/wp-content/uploads/getting-a-new-haircut-meme.jpeg",
+          "sourcePage": "https://knowyourmeme.com/memes/loving-life-again",
+          "sourceTitle": "Loving Life Again - Know Your Meme",
+          "imageSourcePage": "https://sayingimages.com/haircut-meme/",
+          "imageSourceTitle": "22 Haircut Memes That Can Easily Make You Laugh - SayingImages.com"
+        },
+        {
+          "name": "Clean Room Reset",
+          "fileName": "Clean Room Reset.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/PANrO5-_SZc/maxresdefault.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/loving-life-again",
+          "sourceTitle": "Loving Life Again - Know Your Meme",
+          "imageSourcePage": "https://www.youtube.com/watch?v=PANrO5-_SZc",
+          "imageSourceTitle": "2024 ROOM RESET 🎀 clean with me, room makeover, AGAIN?! first video ..."
+        },
+        {
+          "name": "Solo Coffee Walk",
+          "fileName": "Solo Coffee Walk.jpg",
+          "imageUrl": "https://linktr.ee/og/image/coffeewalkbr.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/loving-life-again",
+          "sourceTitle": "Loving Life Again - Know Your Meme",
+          "imageSourcePage": "https://linktr.ee/coffeewalkbr",
+          "imageSourceTitle": "coffeewalkbr | Instagram | Linktree"
+        },
+        {
+          "name": "Morning Sunlight",
+          "fileName": "Morning Sunlight.jpg",
+          "imageUrl": "https://cache.lovethispic.com/uploaded_images/469233-Happy-Sun-Good-Morning-Quote.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/loving-life-again",
+          "sourceTitle": "Loving Life Again - Know Your Meme",
+          "imageSourcePage": "https://www.lovethispic.com/image/469233/happy-sun---good-morning-quote",
+          "imageSourceTitle": "Happy Sun - Good Morning Quote Pictures, Photos, and Images for ..."
+        },
+        {
+          "name": "Soft Launch Smile",
+          "fileName": "Soft Launch Smile.jpg",
+          "imageUrl": "https://i.imgflip.com/8sza6r.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/loving-life-again",
+          "sourceTitle": "Loving Life Again - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/8sza6r",
+          "imageSourceTitle": "Imgflip"
+        },
+        {
+          "name": "Life Is Back Montage",
+          "fileName": "Life Is Back Montage.jpg",
+          "imageUrl": "https://cdn.lifehack.org/wp-content/uploads/2017/10/love_life_quotes_61.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/loving-life-again",
+          "sourceTitle": "Loving Life Again - Know Your Meme",
+          "imageSourcePage": "https://www.lifehack.org/568195/100-inspirational-quotes-make-you-love-life-again",
+          "imageSourceTitle": "100 Inspirational Quotes That Will Make You Love Life Again - LifeHack"
+        }
+      ]
+    },
+    {
+      "name": "My top five horror movies",
+      "slug": "my-top-five-horror-movies",
+      "category": "Trending memes / formats",
+      "notes": "Ranking-format list that keeps the slot structure itself as the reusable meme: five picks, honorable mention, and controversy bait.",
+      "supportingSources": [
+        {
+          "url": "https://knowyourmeme.com/memes/my-top-five-horror-movies",
+          "title": "My Top Five Horror Movies - Know Your Meme"
+        },
+        {
+          "url": "https://www.tiktok.com/tag/mytopfivehorrormovies",
+          "title": "#mytopfivehorrormovies - TikTok"
+        }
+      ],
+      "itemCount": 7,
+      "items": [
+        {
+          "name": "Number Five Pick",
+          "fileName": "Number Five Pick.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/k8xWq_rSp2I/maxresdefault.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/my-top-five-horror-movies",
+          "sourceTitle": "My Top Five Horror Movies - Know Your Meme",
+          "imageSourcePage": "https://www.youtube.com/watch?v=k8xWq_rSp2I",
+          "imageSourceTitle": "My Top Five Horror Movies - YouTube"
+        },
+        {
+          "name": "Number Four Pick",
+          "fileName": "Number Four Pick.png",
+          "imageUrl": "https://blogger.googleusercontent.com/img/a/AVvXsEjpEdj-gSDJfF4p5M3SN2DZMwmAN8-fVdB40I_oLBPzthtgw57_j4idrPW0-GJlRyqEWQnoDOAmbpGIKyg9oTFG6ttQc7Cmer0CSD1Df9Ns5ZU6USY-cciZJ2r5oHE4SvA3D746VqGp3OLlez8tgRfuaNeU1cvFXkKs38AOiyM4Bf1zpKsQqGCWnPlw",
+          "sourcePage": "https://knowyourmeme.com/memes/my-top-five-horror-movies",
+          "sourceTitle": "My Top Five Horror Movies - Know Your Meme",
+          "imageSourcePage": "https://corlytics.org/horror-movies-with-the-most-interesting-depictions-of-hell/",
+          "imageSourceTitle": "Horror Movies With The Most Interesting Depictions Of Hell? - AWBR"
+        },
+        {
+          "name": "Number Three Pick",
+          "fileName": "Number Three Pick.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/IL7KnYSBwHA/maxresdefault.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/my-top-five-horror-movies",
+          "sourceTitle": "My Top Five Horror Movies - Know Your Meme",
+          "imageSourcePage": "https://www.youtube.com/watch?v=IL7KnYSBwHA",
+          "imageSourceTitle": "My Top 5 Horror Movies - YouTube"
+        },
+        {
+          "name": "Number Two Pick",
+          "fileName": "Number Two Pick.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/k8xWq_rSp2I/maxresdefault.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/my-top-five-horror-movies",
+          "sourceTitle": "My Top Five Horror Movies - Know Your Meme",
+          "imageSourcePage": "https://www.youtube.com/watch?v=k8xWq_rSp2I",
+          "imageSourceTitle": "My Top Five Horror Movies - YouTube"
+        },
+        {
+          "name": "Number One Pick",
+          "fileName": "Number One Pick.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/IL7KnYSBwHA/maxresdefault.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/my-top-five-horror-movies",
+          "sourceTitle": "My Top Five Horror Movies - Know Your Meme",
+          "imageSourcePage": "https://www.youtube.com/watch?v=IL7KnYSBwHA",
+          "imageSourceTitle": "My Top 5 Horror Movies - YouTube"
+        },
+        {
+          "name": "Honorable Mention",
+          "fileName": "Honorable Mention.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/k8xWq_rSp2I/maxresdefault.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/my-top-five-horror-movies",
+          "sourceTitle": "My Top Five Horror Movies - Know Your Meme",
+          "imageSourcePage": "https://www.youtube.com/watch?v=k8xWq_rSp2I",
+          "imageSourceTitle": "My Top Five Horror Movies - YouTube"
+        },
+        {
+          "name": "Controversial Ranking",
+          "fileName": "Controversial Ranking.webp",
+          "imageUrl": "https://preview.redd.it/my-fav-characters-in-horror-movies-meme-template-part-1-had-v0-wagk270o4jo81.jpg?auto=webp&s=20983409d2cd1a9aa30a3ec154fc1208839fd790",
+          "sourcePage": "https://knowyourmeme.com/memes/my-top-five-horror-movies",
+          "sourceTitle": "My Top Five Horror Movies - Know Your Meme",
+          "imageSourcePage": "https://www.reddit.com/r/Choices/comments/tijnmb/my_fav_characters_in_horror_movies_meme_template/",
+          "imageSourceTitle": "My fav characters in horror movies ( meme template part 1 ) 😅 had fun ..."
+        }
+      ]
+    },
+    {
+      "name": "Fruit Love Island",
+      "slug": "fruit-love-island",
+      "category": "Trending memes / formats",
+      "notes": "Absurdist dating-show trend list built from the recurring contestant and villa roles that define the format, not one-off jokes.",
+      "supportingSources": [
+        {
+          "url": "https://www.forbes.com/sites/danidiplacido/2026/04/22/fruit-love-island-is-tiktoks-latest-absurd-ai-obsession/",
+          "title": "Fruit Love Island Is TikTok's Latest Absurd AI Obsession - Forbes"
+        },
+        {
+          "url": "https://www.tiktok.com/tag/fruitloveisland",
+          "title": "#fruitloveisland - TikTok"
+        }
+      ],
+      "itemCount": 7,
+      "items": [
+        {
+          "name": "Strawberry Bombshell",
+          "fileName": "Strawberry Bombshell.avif",
+          "imageUrl": "https://static1.srcdn.com/wordpress/wp-content/uploads/2025/06/love-island-usa-season-7-cierra-ortega-1.jpg",
+          "sourcePage": "https://www.forbes.com/sites/danidiplacido/2026/04/22/fruit-love-island-is-tiktoks-latest-absurd-ai-obsession/",
+          "sourceTitle": "Fruit Love Island Is TikTok's Latest Absurd AI Obsession - Forbes",
+          "imageSourcePage": "https://screenrant.com/love-island-usa-season-7-cierra-ortega-age-instagram-more/",
+          "imageSourceTitle": "Love Island USA Season 7's Cierra Ortega: Age, Instagram, & More"
+        },
+        {
+          "name": "Banana Bachelor",
+          "fileName": "Banana Bachelor.jpg",
+          "imageUrl": "https://i.pinimg.com/736x/7f/53/50/7f5350d4e05510c7f61009450c29b821.jpg",
+          "sourcePage": "https://www.forbes.com/sites/danidiplacido/2026/04/22/fruit-love-island-is-tiktoks-latest-absurd-ai-obsession/",
+          "sourceTitle": "Fruit Love Island Is TikTok's Latest Absurd AI Obsession - Forbes",
+          "imageSourcePage": "https://www.pinterest.com/pin/875316877583343958/",
+          "imageSourceTitle": "Huda Mustafa (Love Island) Meme in 2025 | Love island, Island, Memes"
+        },
+        {
+          "name": "Mango Recoupling",
+          "fileName": "Mango Recoupling.jpg",
+          "imageUrl": "https://imgs.heart.co.uk/images/738319?width=1200&crop=16_9&signature=DoR6e6D3dIGij4Xm0RJZjqCE-gI=",
+          "sourcePage": "https://www.forbes.com/sites/danidiplacido/2026/04/22/fruit-love-island-is-tiktoks-latest-absurd-ai-obsession/",
+          "sourceTitle": "Fruit Love Island Is TikTok's Latest Absurd AI Obsession - Forbes",
+          "imageSourcePage": "https://www.heart.co.uk/showbiz/tv-movies/love-island/first-look-shocking-casa-amor-recoupling/",
+          "imageSourceTitle": "Love Island first look teases shocking Casa Amor recoupling - Heart"
+        },
+        {
+          "name": "Pineapple Confessional",
+          "fileName": "Pineapple Confessional.jpg",
+          "imageUrl": "https://i.pinimg.com/originals/0e/dc/e1/0edce12958db00fcf64f3d8cbb95c60c.jpg?nii=t",
+          "sourcePage": "https://www.forbes.com/sites/danidiplacido/2026/04/22/fruit-love-island-is-tiktoks-latest-absurd-ai-obsession/",
+          "sourceTitle": "Fruit Love Island Is TikTok's Latest Absurd AI Obsession - Forbes",
+          "imageSourcePage": "https://www.pinterest.com/ideas/love-island-confessional/925348098077/",
+          "imageSourceTitle": "Love Island Confessional"
+        },
+        {
+          "name": "Kiwi Text Alert",
+          "fileName": "Kiwi Text Alert.jpg",
+          "imageUrl": "https://cdn.thetab.com/wp-content/uploads/2025/06/10175446/504380928_24200829789502825_7954712759140514130_n-821x1024.jpg",
+          "sourcePage": "https://www.forbes.com/sites/danidiplacido/2026/04/22/fruit-love-island-is-tiktoks-latest-absurd-ai-obsession/",
+          "sourceTitle": "Fruit Love Island Is TikTok's Latest Absurd AI Obsession - Forbes",
+          "imageSourcePage": "https://thetab.com/2025/06/10/these-memes-from-the-love-island-2025-premiere-show-how-hectic-this-season-will-be",
+          "imageSourceTitle": "Love Island 2025 premiere: A round up of the best memes"
+        },
+        {
+          "name": "Grape Drama",
+          "fileName": "Grape Drama.jpg",
+          "imageUrl": "https://i.pinimg.com/736x/7f/53/50/7f5350d4e05510c7f61009450c29b821.jpg",
+          "sourcePage": "https://www.forbes.com/sites/danidiplacido/2026/04/22/fruit-love-island-is-tiktoks-latest-absurd-ai-obsession/",
+          "sourceTitle": "Fruit Love Island Is TikTok's Latest Absurd AI Obsession - Forbes",
+          "imageSourcePage": "https://www.pinterest.com/pin/875316877583343958/",
+          "imageSourceTitle": "Huda Mustafa (Love Island) Meme in 2025 | Love island, Island, Memes"
+        },
+        {
+          "name": "Watermelon Villa",
+          "fileName": "Watermelon Villa.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/AbTa-OuUMMM/oar2.jpg?sqp=-oaymwEkCJUDENAFSFqQAgHyq4qpAxMIARUAAAAAJQAAyEI9AICiQ3gB&rs=AOn4CLAUSJmeEOH4ZBoJZ-kr3MsbULGWhA",
+          "sourcePage": "https://www.forbes.com/sites/danidiplacido/2026/04/22/fruit-love-island-is-tiktoks-latest-absurd-ai-obsession/",
+          "sourceTitle": "Fruit Love Island Is TikTok's Latest Absurd AI Obsession - Forbes",
+          "imageSourcePage": "https://www.youtube.com/shorts/AbTa-OuUMMM",
+          "imageSourceTitle": "Fruit Scape - Watermelon Villa | #fruit #watermelon #villa #ai #aiart ..."
+        }
+      ]
+    },
+    {
+      "name": "Miss Congeniality \"perfect date\"",
+      "slug": "miss-congeniality-perfect-date",
+      "category": "Trending memes / formats",
+      "notes": "Annual April 25 revival list built from the exact quote and the recurring props people reuse every year.",
+      "supportingSources": [
+        {
+          "url": "https://knowyourmeme.com/memes/the-perfect-date-april-25th",
+          "title": "The Perfect Date / April 25th - Know Your Meme"
+        },
+        {
+          "url": "https://www.instagram.com/explore/tags/april25th/",
+          "title": "#april25th - Instagram"
+        }
+      ],
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Cheryl Frasier",
+          "fileName": "Cheryl Frasier.jpg",
+          "imageUrl": "https://i.pinimg.com/originals/ed/f8/4b/edf84bd8aa17796333eb4c7891b016b5.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-perfect-date-april-25th",
+          "sourceTitle": "The Perfect Date / April 25th - Know Your Meme",
+          "imageSourcePage": "https://www.pinterest.com/pin/197665871136211982/",
+          "imageSourceTitle": "April 25th, the perfect date! :) | Movie quotes, Movie lines, Miss ..."
+        },
+        {
+          "name": "April 25",
+          "fileName": "April 25.jpg",
+          "imageUrl": "https://s.hdnux.com/photos/72/73/70/15449631/8/1200x0.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-perfect-date-april-25th",
+          "sourceTitle": "The Perfect Date / April 25th - Know Your Meme",
+          "imageSourcePage": "https://www.chron.com/culture/main/article/april-25-weather-miss-congeniality-perfect-date-12863192.php",
+          "imageSourceTitle": "It's April 25, which means it's the 'perfect date'"
+        },
+        {
+          "name": "Light Jacket",
+          "fileName": "Light Jacket.jpg",
+          "imageUrl": "https://i.pinimg.com/originals/8f/d7/5d/8fd75db71609d9728fdc2fc180aa6abd.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-perfect-date-april-25th",
+          "sourceTitle": "The Perfect Date / April 25th - Know Your Meme",
+          "imageSourcePage": "https://www.pinterest.com/pin/129548926768431341/",
+          "imageSourceTitle": "Perfect date | Perfect date, Miss congeniality, Light jacket"
+        },
+        {
+          "name": "Perfect Date",
+          "fileName": "Perfect Date.jpg",
+          "imageUrl": "https://s.hdnux.com/photos/72/73/70/15449631/8/1200x0.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-perfect-date-april-25th",
+          "sourceTitle": "The Perfect Date / April 25th - Know Your Meme",
+          "imageSourcePage": "https://www.chron.com/culture/main/article/april-25-weather-miss-congeniality-perfect-date-12863192.php",
+          "imageSourceTitle": "It's April 25, which means it's the 'perfect date'"
+        },
+        {
+          "name": "Pageant Answer",
+          "fileName": "Pageant Answer.jpg",
+          "imageUrl": "https://i.imgflip.com/3yer8g.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-perfect-date-april-25th",
+          "sourceTitle": "The Perfect Date / April 25th - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/3yer8g",
+          "imageSourceTitle": "Stollen from \"Miss Congeniality\" - Imgflip"
+        },
+        {
+          "name": "Calendar Reminder",
+          "fileName": "Calendar Reminder.jpg",
+          "imageUrl": "https://s.hdnux.com/photos/72/73/70/15449631/8/1200x0.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/the-perfect-date-april-25th",
+          "sourceTitle": "The Perfect Date / April 25th - Know Your Meme",
+          "imageSourcePage": "https://www.chron.com/culture/main/article/april-25-weather-miss-congeniality-perfect-date-12863192.php",
+          "imageSourceTitle": "It's April 25, which means it's the 'perfect date'"
+        }
+      ]
+    },
+    {
+      "name": "It's Gonna Be May",
+      "slug": "its-gonna-be-may",
+      "category": "Trending memes / formats",
+      "notes": "Annual NSYNC meme list built from the caption, countdown, and Justin Timberlake still that recur every year on April 30 and May 1.",
+      "supportingSources": [
+        {
+          "url": "https://knowyourmeme.com/memes/its-gonna-be-may",
+          "title": "It's Gonna Be May - Know Your Meme"
+        },
+        {
+          "url": "https://www.instagram.com/explore/tags/itsgonnabemay/",
+          "title": "#itsgonnabemay - Instagram"
+        }
+      ],
+      "itemCount": 6,
+      "items": [
+        {
+          "name": "Justin Timberlake Ramen Hair",
+          "fileName": "Justin Timberlake Ramen Hair.jpg",
+          "imageUrl": "https://static.boredpanda.com/blog/wp-content/org_uploads/2014/07/none1124__700.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/its-gonna-be-may",
+          "sourceTitle": "It's Gonna Be May - Know Your Meme",
+          "imageSourcePage": "https://www.boredpanda.com/justin-timberlakes-hair-ramen-noodles/",
+          "imageSourceTitle": "Justin Timberlake's Hair = Ramen Noodles | Bored Panda"
+        },
+        {
+          "name": "It's Gonna Be May Caption",
+          "fileName": "It's Gonna Be May Caption.jpg",
+          "imageUrl": "https://akns-images.eonline.com/eol_images/Entire_Site/2015330/rs_600x796-150430104629-CD20z_PVIAAfh6j.jpg?fit=inside%7C900:auto&output-quality=90",
+          "sourcePage": "https://knowyourmeme.com/memes/its-gonna-be-may",
+          "sourceTitle": "It's Gonna Be May - Know Your Meme",
+          "imageSourcePage": "https://www.eonline.com/news/760667/it-s-important-everyone-knows-the-origin-of-the-it-s-gonna-be-may-meme",
+          "imageSourceTitle": "The Origin Story of the It's Gonna Be May Meme | E! News"
+        },
+        {
+          "name": "NSYNC Callback",
+          "fileName": "NSYNC Callback.jpg",
+          "imageUrl": "https://i.imgflip.com/6e956e.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/its-gonna-be-may",
+          "sourceTitle": "It's Gonna Be May - Know Your Meme",
+          "imageSourcePage": "https://imgflip.com/i/6e956e",
+          "imageSourceTitle": "nsync - Imgflip"
+        },
+        {
+          "name": "April 30 Countdown",
+          "fileName": "April 30 Countdown.png",
+          "imageUrl": "https://i.pinimg.com/originals/b8/76/f6/b876f6e1fec25b4a16165f9ad94b47b9.png",
+          "sourcePage": "https://knowyourmeme.com/memes/its-gonna-be-may",
+          "sourceTitle": "It's Gonna Be May - Know Your Meme",
+          "imageSourcePage": "https://www.pinterest.com/pin/741827369892846818/",
+          "imageSourceTitle": "It's Gonna Be May Memes (2024) | It's gonna be may, Nsync, Justin ..."
+        },
+        {
+          "name": "May Calendar Flip",
+          "fileName": "May Calendar Flip.jpg",
+          "imageUrl": "https://humornama.com/wp-content/uploads/2023/04/Its-Gonna-Be-May-Calendar-Meme.jpg?ezimgfmt=rs:device%2Frscb1-1",
+          "sourcePage": "https://knowyourmeme.com/memes/its-gonna-be-may",
+          "sourceTitle": "It's Gonna Be May - Know Your Meme",
+          "imageSourcePage": "https://humornama.com/memes/its-gonna-be-may-memes/",
+          "imageSourceTitle": "15 Funny 'It's Gonna Be May' Memes Ft. Justin Timberlake"
+        },
+        {
+          "name": "Boy Band Pose",
+          "fileName": "Boy Band Pose.webp",
+          "imageUrl": "https://media-cldnry.s-nbcnews.com/image/upload/t_fit-760w,f_auto,q_auto:best/rockcms/2023-09/n-sync-mc-230901-f3296b.jpg",
+          "sourcePage": "https://knowyourmeme.com/memes/its-gonna-be-may",
+          "sourceTitle": "It's Gonna Be May - Know Your Meme",
+          "imageSourcePage": "https://www.today.com/popculture/nsync-joey-fatone-lance-bass-its-gonna-be-may-meme-rcna203580",
+          "imageSourceTitle": "'N Sync's Joey Fatone, Lance Bass Discuss Viral 'It's Gonna Be May' Meme"
+        }
+      ]
+    },
+    {
+      "name": "AI slopaganda / institutional shitposting",
+      "slug": "ai-slopaganda-institutional-shitposting",
+      "category": "Trending memes / formats",
+      "notes": "AI political-shitpost format list built from the repeatable visual tropes institutions and meme pages keep reusing, without one-off joke captions.",
+      "supportingSources": [
+        {
+          "url": "https://www.imedd.org/en/2026/03/26/ai-slopaganda-how-politics-got-lost-in-the-slop/",
+          "title": "AI Slopaganda: How politics got lost in the slop - iMEdD"
+        },
+        {
+          "url": "https://www.axios.com/2026/04/18/ai-slop-political-memes-campaigns",
+          "title": "AI slop political memes and campaign posting - Axios"
+        }
+      ],
+      "itemCount": 7,
+      "items": [
+        {
+          "name": "Synthetic Eagle",
+          "fileName": "Synthetic Eagle.webp",
+          "imageUrl": "https://external-preview.redd.it/l1hSo_nqwlKwdoypQHkfkdlba0Xfcpz-b89IjVs-D5A.png?format=pjpg&auto=webp&s=1aaf0db6e07c9c35dacece69c49a1e0f38e74fbc",
+          "sourcePage": "https://www.imedd.org/en/2026/03/26/ai-slopaganda-how-politics-got-lost-in-the-slop/",
+          "sourceTitle": "AI Slopaganda: How politics got lost in the slop - iMEdD",
+          "imageSourcePage": "https://www.reddit.com/r/shitposting/comments/y1rpoo/is_this_eagle_perfect/",
+          "imageSourceTitle": "is this EAGLE perfect ? : r/shitposting"
+        },
+        {
+          "name": "Overcooked Flag Graphic",
+          "fileName": "Overcooked Flag Graphic.png",
+          "imageUrl": "https://www.listenfirstmedia.com/wp-content/uploads/2025/09/ai-slop.png",
+          "sourcePage": "https://www.imedd.org/en/2026/03/26/ai-slopaganda-how-politics-got-lost-in-the-slop/",
+          "sourceTitle": "AI Slopaganda: How politics got lost in the slop - iMEdD",
+          "imageSourcePage": "https://www.listenfirstmedia.com/ai-slop/",
+          "imageSourceTitle": "AI Slop: When the Internet Drowns in Synthetic Junk - ListenFirst"
+        },
+        {
+          "name": "Institutional Meme Account",
+          "fileName": "Institutional Meme Account.jpg",
+          "imageUrl": "https://www.cryptotimes.io/wp-content/uploads/2024/06/Retail-and-Institutional-Investors-Rally-Behind-Memecoins.jpg",
+          "sourcePage": "https://www.imedd.org/en/2026/03/26/ai-slopaganda-how-politics-got-lost-in-the-slop/",
+          "sourceTitle": "AI Slopaganda: How politics got lost in the slop - iMEdD",
+          "imageSourcePage": "https://www.cryptotimes.io/2024/06/15/retail-and-institutional-investors-rally-behind-memecoins-bybit/",
+          "imageSourceTitle": "Retail and Institutional Investors Rally Behind Memecoins"
+        },
+        {
+          "name": "Fake Inspirational Poster",
+          "fileName": "Fake Inspirational Poster.webp",
+          "imageUrl": "https://preview.redd.it/kf35n4tby5ja1.png?auto=webp&s=d004dfe6d5622abb81eaabee53c3d2bc5e8b60c7",
+          "sourcePage": "https://www.imedd.org/en/2026/03/26/ai-slopaganda-how-politics-got-lost-in-the-slop/",
+          "sourceTitle": "AI Slopaganda: How politics got lost in the slop - iMEdD",
+          "imageSourcePage": "https://www.reddit.com/r/shitposting/comments/116eg7e/ai_meme/",
+          "imageSourceTitle": "AI meme : r/shitposting"
+        },
+        {
+          "name": "Patriotic Stock Photo Hands",
+          "fileName": "Patriotic Stock Photo Hands.webp",
+          "imageUrl": "https://thumbs.dreamstime.com/b/fist-american-flag-painted-clenched-showing-strength-power-patriotism-readiness-to-fight-rights-ai-339417394.jpg",
+          "sourcePage": "https://www.imedd.org/en/2026/03/26/ai-slopaganda-how-politics-got-lost-in-the-slop/",
+          "sourceTitle": "AI Slopaganda: How politics got lost in the slop - iMEdD",
+          "imageSourcePage": "https://www.dreamstime.com/fist-american-flag-painted-clenched-showing-strength-power-patriotism-readiness-to-fight-rights-ai-image339417394",
+          "imageSourceTitle": "Male Hand with Usa Flag Painted on it is Clenched into Fist on Black ..."
+        },
+        {
+          "name": "Uncanny Campaign Mascot",
+          "fileName": "Uncanny Campaign Mascot.jpg",
+          "imageUrl": "https://i.ytimg.com/vi/3P_8Ed-endo/maxresdefault.jpg",
+          "sourcePage": "https://www.imedd.org/en/2026/03/26/ai-slopaganda-how-politics-got-lost-in-the-slop/",
+          "sourceTitle": "AI Slopaganda: How politics got lost in the slop - iMEdD",
+          "imageSourcePage": "https://www.youtube.com/watch?v=3P_8Ed-endo",
+          "imageSourceTitle": "More State Mandated Anti-Gun Soy Slopaganda - YouTube"
+        },
+        {
+          "name": "Hyperreal Savior Poster",
+          "fileName": "Hyperreal Savior Poster.jpg",
+          "imageUrl": "https://www.thenewworld.co.uk/wp-content/uploads/sites/2/2026/02/470_CRUSH_AI-1024x576.jpg",
+          "sourcePage": "https://www.imedd.org/en/2026/03/26/ai-slopaganda-how-politics-got-lost-in-the-slop/",
+          "sourceTitle": "AI Slopaganda: How politics got lost in the slop - iMEdD",
+          "imageSourcePage": "https://www.thenewworld.co.uk/peter-crush-the-bansky-of-viral-ai-slopaganda/",
+          "imageSourceTitle": "Crewkerne Man, the Banksy of viral AI 'slopaganda' - The New World"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "name": "Your Friends & Neighbors",
+  "slug": "your-friends-and-neighbors",
+  "category": "Trending shows",
+  "notes": "Apple TV+ suburb-crime list rebuilt around the named leads and the Westmont setting instead of vague hook phrases.",
+  "supportingSources": [
+    {
+      "url": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+      "title": "Your Friends & Neighbors - Apple TV+ press"
+    },
+    {
+      "url": "https://www.soapcentral.com/entertainment/cast-of-your-friends-and-neighbors",
+      "title": "Cast of Your Friends and Neighbors: full list of actors and characters - SoapCentral"
+    }
+  ],
+  "itemCount": 6,
+  "items": [
+    {
+      "name": "Andrew Cooper",
+      "fileName": "Andrew Cooper.webp",
+      "imageUrl": "https://cartermatt.com/wp-content/uploads/2025/03/Apple_TV_Your_Friends_and_Neighbors_key_art_16_9.webp",
+      "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+      "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+      "imageSourcePage": "https://cartermatt.com/691286/your-friends-neighbors-season-2-ep-on-coops-future/",
+      "imageSourceTitle": "Your Friends & Neighbors season 2: EP on Coop's future"
+    },
+    {
+      "name": "Mel Cooper",
+      "fileName": "Mel Cooper.webp",
+      "imageUrl": "https://image.tmdb.org/t/p/original/9G8dXSy3dbj998JwYpmTCyffwuz.jpg",
+      "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+      "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+      "imageSourcePage": "https://querotv.com/tvshows/seus-amigos-e-vizinhos/",
+      "imageSourceTitle": "Assistir Seus Amigos e Vizinhos Online - QueroTV"
+    },
+    {
+      "name": "Sam Levitt",
+      "fileName": "Sam Levitt.avif",
+      "imageUrl": "https://static1.srcdn.com/wordpress/wp-content/uploads/sharedimages/2025/04/jon-hamm-in-the-your-friends-and-neighbors-poster.jpg",
+      "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+      "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+      "imageSourcePage": "https://screenrant.com/your-friends-and-neighbors-season-1-episode-5-ending-explained/",
+      "imageSourceTitle": "Your Friends & Neighbors Season 1 Episode 5 Ending Explained: Who Is ..."
+    },
+    {
+      "name": "Elena Benavides",
+      "fileName": "Elena Benavides.webp",
+      "imageUrl": "https://statico.soapcentral.com/editor/2025/03/83834-17411503260969.jpg",
+      "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+      "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+      "imageSourcePage": "https://www.soapcentral.com/entertainment/cast-of-your-friends-and-neighbors",
+      "imageSourceTitle": "Cast of Your Friends and Neighbors : Full List of Actors & Characters"
+    },
+    {
+      "name": "Nick Brandes",
+      "fileName": "Nick Brandes.webp",
+      "imageUrl": "https://statico.soapcentral.com/editor/2026/01/1e1be-17688367890516.jpg",
+      "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+      "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+      "imageSourcePage": "https://www.soapcentral.com/shows/your-friends-neighbors-season-2-release-date-news-cast-details-streaming-details-new-apple-tv-season",
+      "imageSourceTitle": "Your Friends and Neighbors Season 2: Release date news, cast details ..."
+    },
+    {
+      "name": "Westmont Village",
+      "fileName": "Westmont Village.jpg",
+      "imageUrl": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjLSV3qr8WpqH79IcE1SKBtkH5RzFkwPbMkp8Xugcmafl3xuKIZCtzhJ0WEKL_GYZRH_vNOSTRXPz7BUJuSYCvju9KmVBfxt7XJ8-mSTzERpdzj66KQtaOtXS2l1V1RbfBhsZHUWaIo_dk85aB7DykuN0vRj4ucY7qf6S98YMEDFWixwxQ/w1200-h630-p-k-no-nu/0.jpg",
+      "sourcePage": "https://www.apple.com/tv-pr/originals/your-friends-and-neighbors/",
+      "sourceTitle": "Your Friends & Neighbors - Apple TV+ press",
+      "imageSourcePage": "https://www.atlasofwonders.com/2025/04/westmont-village-where-was-your-friends-neighbors-filmed.html",
+      "imageSourceTitle": "The Westmont Village location: Where was Your Friends and Neighbors filmed?"
+    }
+  ]
+}

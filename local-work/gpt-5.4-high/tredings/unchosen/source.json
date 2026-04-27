@@ -1,0 +1,73 @@
+{
+  "name": "Unchosen",
+  "slug": "unchosen",
+  "category": "Trending shows",
+  "notes": "Netflix cult-thriller list trimmed to the publicly named leads and the core community anchor discussed in early coverage and fan speculation.",
+  "supportingSources": [
+    {
+      "url": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+      "title": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum"
+    },
+    {
+      "url": "https://www.whats-on-netflix.com/news/unchosen-netflix-drama-thriller-series-first-look-at-cast-revealed/",
+      "title": "'Unchosen' Netflix Psychological Thriller Series: First Look at Cast Revealed - What's on Netflix"
+    }
+  ],
+  "itemCount": 6,
+  "items": [
+    {
+      "name": "Adam",
+      "fileName": "Adam.webp",
+      "imageUrl": "https://www.comingsoon.net/wp-content/uploads/sites/3/2026/03/Asa-Butterfield-Unchosen.jpg?resize=203",
+      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+      "imageSourcePage": "https://www.comingsoon.net/tv/trailers/2103401-asa-butterfield-netflix-cult-tv-show-unchosen-teaser-trailer",
+      "imageSourceTitle": "Asa Butterfield Netflix Cult TV Show Unchosen Gets Thrilling Teaser Trailer"
+    },
+    {
+      "name": "Rosie",
+      "fileName": "Rosie.jpg",
+      "imageUrl": "https://iv1.lisimg.com/image/31283984/740full-molly-windsor.jpg",
+      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+      "imageSourcePage": "https://www.listal.com/viewimage/31283984",
+      "imageSourceTitle": "Picture of Molly Windsor"
+    },
+    {
+      "name": "Sam",
+      "fileName": "Sam.webp",
+      "imageUrl": "https://cdn.moviefone.com/admin-uploads/highlights/images/unchosen-season-1-official-poster_1774373105.webp",
+      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+      "imageSourcePage": "https://www.moviefone.com/tv-shows/out-of-the-dust/C4zURjfVZsRr1DfReidnI7/",
+      "imageSourceTitle": "Unchosen (2026) - TV Show | Moviefone"
+    },
+    {
+      "name": "Mrs. Phillips",
+      "fileName": "Mrs. Phillips.avif",
+      "imageUrl": "https://hips.hearstapps.com/hmg-prod/images/siobhan-finneran-a-confession-68bead2e61ed6.jpg?crop=0.929xw:0.783xh;0,0.0184xh&resize=1200:*",
+      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+      "imageSourcePage": "https://www.digitalspy.com/tv/a66011867/siobhan-finneran-confession-leaving-netflix/",
+      "imageSourceTitle": "Siobhan Finneran's \"ruthless\" ITV crime drama that's \"not to be missed ..."
+    },
+    {
+      "name": "Mr. Phillips",
+      "fileName": "Mr. Phillips.jpg",
+      "imageUrl": "https://c8.alamy.com/comp/PMA5XA/christopher-eccleston-dr-who-tv-series-season-1-2005-PMA5XA.jpg",
+      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+      "imageSourcePage": "https://www.alamy.com/stock-photo/christopher-eccleston.html",
+      "imageSourceTitle": "Christopher eccleston hi-res stock photography and images - Alamy"
+    },
+    {
+      "name": "The Community",
+      "fileName": "The Community.jpg",
+      "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2026/03/unchosen-netflix-drama-series-preview.jpg",
+      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
+      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
+      "imageSourcePage": "https://www.whats-on-netflix.com/news/unchosen-netflix-drama-thriller-series-first-look-at-cast-revealed/",
+      "imageSourceTitle": "'Unchosen' Netflix Psychological Thriller Series: First Look at Cast ..."
+    }
+  ]
+}

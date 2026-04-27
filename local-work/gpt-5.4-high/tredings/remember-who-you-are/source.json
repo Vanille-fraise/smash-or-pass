@@ -1,0 +1,71 @@
+{
+  "name": "Remember who you are",
+  "slug": "remember-who-you-are",
+  "category": "Trending memes / formats",
+  "notes": "Canonical format-beat list for the TikTok animal-identity trend: present self, ancestor reveal, Mufasa cue, and the chicken 'bok' payoff.",
+  "supportingSources": [
+    {
+      "url": "https://knowyourmeme.com/memes/remember-who-you-are",
+      "title": "Remember Who You Are - Know Your Meme"
+    },
+    {
+      "url": "https://www.tiktok.com/tag/rememberwhoyouare",
+      "title": "#rememberwhoyouare - TikTok"
+    }
+  ],
+  "itemCount": 6,
+  "items": [
+    {
+      "name": "Modern Animal",
+      "fileName": "Modern Animal.jpg",
+      "imageUrl": "https://i.pinimg.com/736x/43/49/4c/43494c5b12aa7e9f6d454c087cee001b.jpg",
+      "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+      "sourceTitle": "Remember Who You Are - Know Your Meme",
+      "imageSourcePage": "https://ph.pinterest.com/pin/tyrannosaurus-rex-to-chicken-remember-who-you-are-in-2024--42784265204377682/",
+      "imageSourceTitle": "Tyrannosaurus rex to chicken: \"Remember who you are.\" | Funny animals ..."
+    },
+    {
+      "name": "Prehistoric Ancestor",
+      "fileName": "Prehistoric Ancestor.jpg",
+      "imageUrl": "https://i.pinimg.com/474x/12/aa/84/12aa8406e2f0bc9d4515ceab399e979d.jpg?nii=t",
+      "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+      "sourceTitle": "Remember Who You Are - Know Your Meme",
+      "imageSourcePage": "https://www.pinterest.com/ideas/remember-who-you-are-chicken-meme/905974575585/",
+      "imageSourceTitle": "Remember Who You Are Chicken Meme"
+    },
+    {
+      "name": "Loss Caption",
+      "fileName": "Loss Caption.jpg",
+      "imageUrl": "https://i.imgflip.com/9i56cx.jpg",
+      "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+      "sourceTitle": "Remember Who You Are - Know Your Meme",
+      "imageSourcePage": "https://imgflip.com/i/9i56cx",
+      "imageSourceTitle": "I do. - Imgflip"
+    },
+    {
+      "name": "Mufasa Voiceover",
+      "fileName": "Mufasa Voiceover.jpg",
+      "imageUrl": "https://i.imgflip.com/8vgu9a.jpg",
+      "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+      "sourceTitle": "Remember Who You Are - Know Your Meme",
+      "imageSourcePage": "https://imgflip.com/i/8vgu9a",
+      "imageSourceTitle": "Lion King Meme - Imgflip"
+    },
+    {
+      "name": "Skyward Stare",
+      "fileName": "Skyward Stare.jpg",
+      "imageUrl": "https://i.imgflip.com/26fog3.jpg",
+      "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+      "sourceTitle": "Remember Who You Are - Know Your Meme",
+      "imageSourcePage": "https://imgflip.com/i/26fog3",
+      "imageSourceTitle": "Imgflip"
+    },
+    {
+      "name": "Bok Punchline",
+      "fileName": "Bok Punchline.jpg",
+      "imageUrl": "https://i.kym-cdn.com/entries/icons/facebook/000/054/002/bok.jpg",
+      "sourcePage": "https://knowyourmeme.com/memes/remember-who-you-are",
+      "sourceTitle": "Remember Who You Are - Know Your Meme"
+    }
+  ]
+}
