@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-04-27T00:00:00.000Z",
+  "generatedAt": "2026-04-27T15:10:48.553Z",
   "root": "local-work/gpt-5.5-high/tredings",
   "listCount": 20,
   "lists": [
@@ -10,7 +10,7 @@
       "path": "local-work/gpt-5.5-high/tredings/unchosen",
       "sourceFile": "local-work/gpt-5.5-high/tredings/unchosen/source.json",
       "itemCount": 5,
-      "notes": "Netflix cult thriller list focused on the named central characters confirmed by current cast guides; newer supporting roles are intentionally omitted where source images were not reliable.",
+      "notes": "Netflix cult thriller list focused on named central characters from current cast guides. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Rosie",
@@ -22,15 +22,15 @@
         },
         {
           "name": "Sam",
-          "fileName": "Sam.webp"
+          "fileName": "Sam.avif"
         },
         {
           "name": "Mrs Phillips",
-          "fileName": "Mrs Phillips.avif"
+          "fileName": "Mrs Phillips.jpg"
         },
         {
           "name": "Mr Phillips",
-          "fileName": "Mr Phillips.jpg"
+          "fileName": "Mr Phillips.webp"
         }
       ]
     },
@@ -41,7 +41,7 @@
       "path": "local-work/gpt-5.5-high/tredings/running-point",
       "sourceFile": "local-work/gpt-5.5-high/tredings/running-point/source.json",
       "itemCount": 7,
-      "notes": "Netflix sports-comedy list centered on the Gordon family, Waves leadership, and main player characters from official cast guides.",
+      "notes": "Netflix sports-comedy list centered on the Gordon family, Waves leadership, and main player characters. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Isla Gordon",
@@ -53,7 +53,7 @@
         },
         {
           "name": "Sandy Gordon",
-          "fileName": "Sandy Gordon.avif"
+          "fileName": "Sandy Gordon.jpg"
         },
         {
           "name": "Ness Gordon",
@@ -80,7 +80,7 @@
       "path": "local-work/gpt-5.5-high/tredings/if-wishes-could-kill",
       "sourceFile": "local-work/gpt-5.5-high/tredings/if-wishes-could-kill/source.json",
       "itemCount": 8,
-      "notes": "Korean YA horror list using the main Seorin High/Girigo characters named by AsianWiki and press coverage. Existing source images are actor-focused where character stills are limited.",
+      "notes": "Korean YA horror list using the main Seorin High/Girigo characters named by AsianWiki and press coverage. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Yoo Se-Ah",
@@ -108,7 +108,7 @@
         },
         {
           "name": "The Girigo App",
-          "fileName": "The Girigo App.jpg"
+          "fileName": "The Girigo App.webp"
         },
         {
           "name": "The Wish Video",
@@ -123,15 +123,15 @@
       "path": "local-work/gpt-5.5-high/tredings/the-boys",
       "sourceFile": "local-work/gpt-5.5-high/tredings/the-boys/source.json",
       "itemCount": 9,
-      "notes": "Season 5 chatter list focused on major returning characters and high-discussion supes, excluding organizations and places.",
+      "notes": "Season 5 chatter list focused on major returning characters and high-discussion supes. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Homelander",
-          "fileName": "Homelander.avif"
+          "fileName": "Homelander.webp"
         },
         {
           "name": "Billy Butcher",
-          "fileName": "Billy Butcher.jpg"
+          "fileName": "Billy Butcher.avif"
         },
         {
           "name": "Hughie Campbell",
@@ -143,19 +143,19 @@
         },
         {
           "name": "A-Train",
-          "fileName": "A-Train.jpg"
+          "fileName": "A-Train.avif"
         },
         {
           "name": "The Deep",
-          "fileName": "The Deep.jpg"
+          "fileName": "The Deep.webp"
         },
         {
           "name": "Queen Maeve",
-          "fileName": "Queen Maeve.avif"
+          "fileName": "Queen Maeve.jpg"
         },
         {
           "name": "Victoria Neuman",
-          "fileName": "Victoria Neuman.jpg"
+          "fileName": "Victoria Neuman.avif"
         },
         {
           "name": "Soldier Boy",
@@ -170,7 +170,7 @@
       "path": "local-work/gpt-5.5-high/tredings/euphoria",
       "sourceFile": "local-work/gpt-5.5-high/tredings/euphoria/source.json",
       "itemCount": 9,
-      "notes": "Season 3 buzz list built around the core pop-culture characters most referenced in fan discussion; locations are excluded.",
+      "notes": "Season 3 buzz list built around the core pop-culture characters most referenced in fan discussion. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Rue Bennett",
@@ -178,19 +178,19 @@
         },
         {
           "name": "Jules Vaughn",
-          "fileName": "Jules Vaughn.jpg"
+          "fileName": "Jules Vaughn.webp"
         },
         {
           "name": "Maddy Perez",
-          "fileName": "Maddy Perez.jpg"
+          "fileName": "Maddy Perez.avif"
         },
         {
           "name": "Cassie Howard",
-          "fileName": "Cassie Howard.jpg"
+          "fileName": "Cassie Howard.webp"
         },
         {
           "name": "Nate Jacobs",
-          "fileName": "Nate Jacobs.jpg"
+          "fileName": "Nate Jacobs.avif"
         },
         {
           "name": "Lexi Howard",
@@ -198,11 +198,11 @@
         },
         {
           "name": "Kat Hernandez",
-          "fileName": "Kat Hernandez.jpg"
+          "fileName": "Kat Hernandez.avif"
         },
         {
           "name": "Fezco",
-          "fileName": "Fezco.jpg"
+          "fileName": "Fezco.avif"
         },
         {
           "name": "Ashtray",
@@ -217,7 +217,7 @@
       "path": "local-work/gpt-5.5-high/tredings/daredevil-born-again",
       "sourceFile": "local-work/gpt-5.5-high/tredings/daredevil-born-again/source.json",
       "itemCount": 9,
-      "notes": "Active Marvel fan-discussion list focused on named characters from Born Again coverage and fan wikis; Hell’s Kitchen is excluded as a location.",
+      "notes": "Active Marvel fan-discussion list focused on named Born Again characters. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Matt Murdock",
@@ -225,7 +225,7 @@
         },
         {
           "name": "Wilson Fisk",
-          "fileName": "Wilson Fisk.jpg"
+          "fileName": "Wilson Fisk.webp"
         },
         {
           "name": "Frank Castle",
@@ -241,7 +241,7 @@
         },
         {
           "name": "Heather Glenn",
-          "fileName": "Heather Glenn.webp"
+          "fileName": "Heather Glenn.jpg"
         },
         {
           "name": "Muse",
@@ -264,19 +264,19 @@
       "path": "local-work/gpt-5.5-high/tredings/invincible",
       "sourceFile": "local-work/gpt-5.5-high/tredings/invincible/source.json",
       "itemCount": 10,
-      "notes": "Prime Video watch-thread list combining main heroes, recurring allies, villains, and the major Viltrumite faction discussed by fans.",
+      "notes": "Prime Video watch-thread list combining main heroes, recurring allies, villains, and the major Viltrumite faction. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Invincible",
-          "fileName": "Invincible.jpg"
+          "fileName": "Invincible.webp"
         },
         {
           "name": "Omni-Man",
-          "fileName": "Omni-Man.avif"
+          "fileName": "Omni-Man.webp"
         },
         {
           "name": "Atom Eve",
-          "fileName": "Atom Eve.avif"
+          "fileName": "Atom Eve.png"
         },
         {
           "name": "Allen the Alien",
@@ -288,11 +288,11 @@
         },
         {
           "name": "Robot",
-          "fileName": "Robot.webp"
+          "fileName": "Robot.jpg"
         },
         {
           "name": "Monster Girl",
-          "fileName": "Monster Girl.jpg"
+          "fileName": "Monster Girl.webp"
         },
         {
           "name": "Cecil Stedman",
@@ -300,7 +300,7 @@
         },
         {
           "name": "Battle Beast",
-          "fileName": "Battle Beast.webp"
+          "fileName": "Battle Beast.jpg"
         },
         {
           "name": "The Viltrumites",
@@ -315,7 +315,7 @@
       "path": "local-work/gpt-5.5-high/tredings/abbott-elementary",
       "sourceFile": "local-work/gpt-5.5-high/tredings/abbott-elementary/source.json",
       "itemCount": 8,
-      "notes": "Steady sitcom discussion list focused on the core school staff and recurring district presence, excluding school-room/place entries.",
+      "notes": "Steady sitcom discussion list focused on the core school staff and recurring district presence. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Janine Teagues",
@@ -331,15 +331,15 @@
         },
         {
           "name": "Barbara Howard",
-          "fileName": "Barbara Howard.avif"
+          "fileName": "Barbara Howard.jpg"
         },
         {
           "name": "Melissa Schemmenti",
-          "fileName": "Melissa Schemmenti.jpg"
+          "fileName": "Melissa Schemmenti.avif"
         },
         {
           "name": "Jacob Hill",
-          "fileName": "Jacob Hill.jpg"
+          "fileName": "Jacob Hill.avif"
         },
         {
           "name": "Mr. Johnson",
@@ -358,31 +358,31 @@
       "path": "local-work/gpt-5.5-high/tredings/your-friends-and-neighbors",
       "sourceFile": "local-work/gpt-5.5-high/tredings/your-friends-and-neighbors/source.json",
       "itemCount": 6,
-      "notes": "Apple TV+ list focused on the central suburban-crime ensemble from cast guides, excluding neighborhood or secret-plot abstractions.",
+      "notes": "Apple TV+ list focused on the central suburban-crime ensemble from cast guides. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Coop",
-          "fileName": "Coop.webp"
+          "fileName": "Coop.avif"
         },
         {
           "name": "Mel",
-          "fileName": "Mel.webp"
+          "fileName": "Mel.jpg"
         },
         {
           "name": "Sam",
-          "fileName": "Sam.avif"
+          "fileName": "Sam.webp"
         },
         {
           "name": "Elena",
-          "fileName": "Elena.webp"
+          "fileName": "Elena.avif"
         },
         {
           "name": "Nick",
-          "fileName": "Nick.webp"
+          "fileName": "Nick.jpg"
         },
         {
           "name": "Barney",
-          "fileName": "Barney.avif"
+          "fileName": "Barney.jpg"
         }
       ]
     },
@@ -393,31 +393,31 @@
       "path": "local-work/gpt-5.5-high/tredings/malcolm-in-the-middle-lifes-still-unfair",
       "sourceFile": "local-work/gpt-5.5-high/tredings/malcolm-in-the-middle-lifes-still-unfair/source.json",
       "itemCount": 8,
-      "notes": "Hulu revival nostalgia list focused on returning family and fan-favorite characters, excluding abstract nostalgia/group entries.",
+      "notes": "Hulu revival nostalgia list focused on returning family and fan-favorite characters. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Malcolm",
-          "fileName": "Malcolm.jpg"
+          "fileName": "Malcolm.avif"
         },
         {
           "name": "Lois",
-          "fileName": "Lois.webp"
+          "fileName": "Lois.jpg"
         },
         {
           "name": "Hal",
-          "fileName": "Hal.webp"
+          "fileName": "Hal.jpg"
         },
         {
           "name": "Francis",
-          "fileName": "Francis.jpg"
+          "fileName": "Francis.avif"
         },
         {
           "name": "Reese",
-          "fileName": "Reese.webp"
+          "fileName": "Reese.jpg"
         },
         {
           "name": "Dewey",
-          "fileName": "Dewey.webp"
+          "fileName": "Dewey.jpg"
         },
         {
           "name": "Stevie Kenarban",
@@ -436,7 +436,7 @@
       "path": "local-work/gpt-5.5-high/tredings/remember-who-you-are",
       "sourceFile": "local-work/gpt-5.5-high/tredings/remember-who-you-are/source.json",
       "itemCount": 6,
-      "notes": "TikTok identity-check trend list with the recurring callback and reusable format beats documented by Know Your Meme and fan posts.",
+      "notes": "TikTok identity-check trend list with the recurring callback and reusable format beats. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Lion King Callback",
@@ -471,7 +471,7 @@
       "path": "local-work/gpt-5.5-high/tredings/the-saxophones-are-getting-louder",
       "sourceFile": "local-work/gpt-5.5-high/tredings/the-saxophones-are-getting-louder/source.json",
       "itemCount": 6,
-      "notes": "Ominous TikTok trend list built around the Boyz n the Hood audio reference and escalating-doom caption format.",
+      "notes": "Ominous TikTok trend list built around the Boyz n the Hood audio reference and escalating-doom caption format. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Distant Saxophone",
@@ -506,7 +506,7 @@
       "path": "local-work/gpt-5.5-high/tredings/everything-hallelujah",
       "sourceFile": "local-work/gpt-5.5-high/tredings/everything-hallelujah/source.json",
       "itemCount": 6,
-      "notes": "Instagram/Reels gratitude joke-format list using the ordinary-win beats creators attach to Justin Bieber’s Everything Hallelujah audio.",
+      "notes": "Instagram/Reels gratitude joke-format list using ordinary-win beats attached to the Everything Hallelujah audio. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Tiny Win",
@@ -514,7 +514,7 @@
         },
         {
           "name": "Overdramatic Gratitude",
-          "fileName": "Overdramatic Gratitude.jpg"
+          "fileName": "Overdramatic Gratitude.gif"
         },
         {
           "name": "Hallelujah Caption",
@@ -526,7 +526,7 @@
         },
         {
           "name": "Found Parking Spot",
-          "fileName": "Found Parking Spot.jpg"
+          "fileName": "Found Parking Spot.webp"
         },
         {
           "name": "Unexpected Refund",
@@ -541,11 +541,11 @@
       "path": "local-work/gpt-5.5-high/tredings/process-vs-results",
       "sourceFile": "local-work/gpt-5.5-high/tredings/process-vs-results/source.json",
       "itemCount": 7,
-      "notes": "Messy setup to polished payoff list covering the repeated visual beats of the format, not random objects.",
+      "notes": "Messy setup to polished payoff list covering repeated visual beats of the format. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Before Frame",
-          "fileName": "Before Frame.webp"
+          "fileName": "Before Frame.jpg"
         },
         {
           "name": "Chaotic Workspace",
@@ -553,11 +553,11 @@
         },
         {
           "name": "The Process Shot",
-          "fileName": "The Process Shot.jpg"
+          "fileName": "The Process Shot.webp"
         },
         {
           "name": "Halfway Panic",
-          "fileName": "Halfway Panic.png"
+          "fileName": "Halfway Panic.jpg"
         },
         {
           "name": "Final Reveal",
@@ -565,7 +565,7 @@
         },
         {
           "name": "After Frame",
-          "fileName": "After Frame.jpg"
+          "fileName": "After Frame.png"
         },
         {
           "name": "Polished Payoff",
@@ -580,7 +580,7 @@
       "path": "local-work/gpt-5.5-high/tredings/loving-life-again",
       "sourceFile": "local-work/gpt-5.5-high/tredings/loving-life-again/source.json",
       "itemCount": 6,
-      "notes": "Glow-up and soft-reset trend list centered on the recurring visual moments used with Ella Langley’s Loving Life Again audio.",
+      "notes": "Glow-up and soft-reset trend list centered on recurring visual moments used with Ella Langley’s Loving Life Again audio. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Morning Sunlight",
@@ -592,7 +592,7 @@
         },
         {
           "name": "New Haircut",
-          "fileName": "New Haircut.jpg"
+          "fileName": "New Haircut.avif"
         },
         {
           "name": "Solo Coffee Walk",
@@ -600,7 +600,7 @@
         },
         {
           "name": "Soft Launch Smile",
-          "fileName": "Soft Launch Smile.jpg"
+          "fileName": "Soft Launch Smile.png"
         },
         {
           "name": "Life Is Back Montage",
@@ -615,7 +615,7 @@
       "path": "local-work/gpt-5.5-high/tredings/my-top-five-horror-movies",
       "sourceFile": "local-work/gpt-5.5-high/tredings/my-top-five-horror-movies/source.json",
       "itemCount": 7,
-      "notes": "Ranking-format list using the slots and punchline beats creators use to turn real-life annoyances into horror-movie picks.",
+      "notes": "Ranking-format list using the slots and punchline beats creators use to turn real-life annoyances into horror-movie picks. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Number Five Pick",
@@ -623,7 +623,7 @@
         },
         {
           "name": "Number Four Pick",
-          "fileName": "Number Four Pick.png"
+          "fileName": "Number Four Pick.jpg"
         },
         {
           "name": "Number Three Pick",
@@ -639,7 +639,7 @@
         },
         {
           "name": "Controversial Ranking",
-          "fileName": "Controversial Ranking.webp"
+          "fileName": "Controversial Ranking.png"
         },
         {
           "name": "Honorable Mention",
@@ -654,11 +654,11 @@
       "path": "local-work/gpt-5.5-high/tredings/fruit-love-island",
       "sourceFile": "local-work/gpt-5.5-high/tredings/fruit-love-island/source.json",
       "itemCount": 7,
-      "notes": "Absurdist AI reality-show trend list focused on the recurring anthropomorphic-fruit dating-show archetypes and episode beats.",
+      "notes": "Absurdist AI reality-show trend list focused on anthropomorphic-fruit dating-show archetypes and episode beats. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Strawberry Bombshell",
-          "fileName": "Strawberry Bombshell.avif"
+          "fileName": "Strawberry Bombshell.webp"
         },
         {
           "name": "Banana Bachelor",
@@ -670,15 +670,15 @@
         },
         {
           "name": "Mango Recoupling",
-          "fileName": "Mango Recoupling.jpg"
+          "fileName": "Mango Recoupling.avif"
         },
         {
           "name": "Pineapple Confessional",
-          "fileName": "Pineapple Confessional.jpg"
+          "fileName": "Pineapple Confessional.avif"
         },
         {
           "name": "Kiwi Text Alert",
-          "fileName": "Kiwi Text Alert.jpg"
+          "fileName": "Kiwi Text Alert.png"
         },
         {
           "name": "Grape Drama",
@@ -693,7 +693,7 @@
       "path": "local-work/gpt-5.5-high/tredings/miss-congeniality-perfect-date",
       "sourceFile": "local-work/gpt-5.5-high/tredings/miss-congeniality-perfect-date/source.json",
       "itemCount": 6,
-      "notes": "Annual April 25 meme list focused on the quoted scene’s reusable components and the character behind the answer.",
+      "notes": "Annual April 25 meme list focused on the quoted scene’s reusable components and the character behind the answer. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "April 25th",
@@ -713,7 +713,7 @@
         },
         {
           "name": "Pageant Answer",
-          "fileName": "Pageant Answer.jpg"
+          "fileName": "Pageant Answer.gif"
         },
         {
           "name": "Calendar Reminder",
@@ -728,7 +728,7 @@
       "path": "local-work/gpt-5.5-high/tredings/its-gonna-be-may",
       "sourceFile": "local-work/gpt-5.5-high/tredings/its-gonna-be-may/source.json",
       "itemCount": 6,
-      "notes": "Annual NSYNC May 1 meme list centered on Justin Timberlake’s misheard lyric and recurring April countdown visuals.",
+      "notes": "Annual NSYNC May 1 meme list centered on Justin Timberlake’s misheard lyric and recurring April countdown visuals. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Justin Timberlake Ramen Hair",
@@ -763,15 +763,15 @@
       "path": "local-work/gpt-5.5-high/tredings/ai-slopaganda-institutional-shitposting",
       "sourceFile": "local-work/gpt-5.5-high/tredings/ai-slopaganda-institutional-shitposting/source.json",
       "itemCount": 6,
-      "notes": "AI-generated political meme-format list built from recurring institutional slopaganda visuals, official-account posting patterns, and forum backlash vocabulary.",
+      "notes": "AI-generated political meme-format list built from recurring institutional slopaganda visuals and forum backlash vocabulary. All images were downloaded from online image results during this rebuild.",
       "items": [
         {
           "name": "Synthetic Eagle",
-          "fileName": "Synthetic Eagle.webp"
+          "fileName": "Synthetic Eagle.jpg"
         },
         {
           "name": "Overcooked Flag Graphic",
-          "fileName": "Overcooked Flag Graphic.png"
+          "fileName": "Overcooked Flag Graphic.jpg"
         },
         {
           "name": "Institutional Meme Account",
@@ -779,11 +779,11 @@
         },
         {
           "name": "Fake Inspirational Poster",
-          "fileName": "Fake Inspirational Poster.webp"
+          "fileName": "Fake Inspirational Poster.jpg"
         },
         {
           "name": "Patriotic Stock Photo Hands",
-          "fileName": "Patriotic Stock Photo Hands.webp"
+          "fileName": "Patriotic Stock Photo Hands.jpg"
         },
         {
           "name": "Uncanny Campaign Mascot",
