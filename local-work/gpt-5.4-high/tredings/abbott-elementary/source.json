@@ -2,90 +2,414 @@
   "name": "Abbott Elementary",
   "slug": "abbott-elementary",
   "category": "Trending shows",
-  "notes": "School sitcom list kept to the staff core and the school itself, which remain the center of season-five social chatter.",
+  "notes": "Character list rebuilt from the fan wiki's character index so it covers the named school cast instead of just the staff core.",
   "supportingSources": [
     {
       "url": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
       "title": "List of Abbott Elementary characters - Wikipedia"
     },
     {
-      "url": "https://www.reddit.com/r/AbbottElementary/",
-      "title": "r/AbbottElementary - Reddit"
+      "url": "https://abbottelementary.fandom.com/wiki/Category:Characters",
+      "title": "Category:Characters - Abbott Elementary Wiki"
     }
   ],
-  "itemCount": 8,
+  "itemCount": 44,
   "items": [
     {
-      "name": "Janine Teagues",
-      "fileName": "Janine Teagues.avif",
-      "imageUrl": "https://static0.srcdn.com/wordpress/wp-content/uploads/2025/10/quinta-brunson-janina-teagues-abbott-elementary-season-5.jpg?q=49&fit=crop&w=825&dpr=2",
-      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
-      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
-      "imageSourcePage": "https://screenrant.com/i-did-not-see-this-abbott-elementary-switch-up-between-janine-and-barbara-coming/",
-      "imageSourceTitle": "The Premiere Of Abbott Elementary's Season 5 Had A Surprising Character ..."
+      "name": "Ally Williams",
+      "fileName": "Ally Williams.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/e/e1/Ally_Williams.png/revision/latest?cb=20230316134307",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Ally_Williams",
+      "sourceTitle": "Ally Williams - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Ally_Williams",
+      "imageSourceTitle": "Ally Williams - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Amber Williams",
+      "fileName": "Amber Williams.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/9/98/Amber_Williams.png/revision/latest?cb=20230316105222",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Amber_Williams",
+      "sourceTitle": "Amber Williams - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Amber_Williams",
+      "imageSourceTitle": "Amber Williams - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Ashley Garcia",
+      "fileName": "Ashley Garcia.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/9/91/164943_0614.jpg/revision/latest?cb=20221019035200",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Ashley_Garcia",
+      "sourceTitle": "Ashley Garcia - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Ashley_Garcia",
+      "imageSourceTitle": "Ashley Garcia - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Ava Coleman",
+      "fileName": "Ava Coleman.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/d/d1/178151_5254_R3.jpg/revision/latest?cb=20250918071222",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Ava_Coleman",
+      "sourceTitle": "Ava Coleman - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Ava_Coleman",
+      "imageSourceTitle": "Ava Coleman - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Avi",
+      "fileName": "Avi.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/9/98/Avi_Headshot.webp/revision/latest?cb=20241115195853",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Avi",
+      "sourceTitle": "Avi - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Avi",
+      "imageSourceTitle": "Avi - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Ayesha Teagues",
+      "fileName": "Ayesha Teagues.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/3/38/Ayesha_Teagues.png/revision/latest?cb=20230409182814",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Ayesha_Teagues",
+      "sourceTitle": "Ayesha Teagues - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Ayesha_Teagues",
+      "imageSourceTitle": "Ayesha Teagues - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Barbara Howard",
+      "fileName": "Barbara Howard.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/3/3b/178151_5428_R3.jpg/revision/latest?cb=20250918071223",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Barbara_Howard",
+      "sourceTitle": "Barbara Howard - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Barbara_Howard",
+      "imageSourceTitle": "Barbara Howard - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Caleb Hill",
+      "fileName": "Caleb Hill.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/3/32/Caleb.png/revision/latest?cb=20250407195050",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Caleb_Hill",
+      "sourceTitle": "Caleb Hill - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Caleb_Hill",
+      "imageSourceTitle": "Caleb Hill - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Courtney Pierce",
+      "fileName": "Courtney Pierce.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/c/c3/Courtney_Pierce.png/revision/latest?cb=20240202192324",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Courtney_Pierce",
+      "sourceTitle": "Courtney Pierce - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Courtney_Pierce",
+      "imageSourceTitle": "Courtney Pierce - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Delisha Sloss",
+      "fileName": "Delisha Sloss.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/1/13/Delisha_Sloss.png/revision/latest?cb=20230406180855",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Delisha_Sloss",
+      "sourceTitle": "Delisha Sloss - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Delisha_Sloss",
+      "imageSourceTitle": "Delisha Sloss - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Denzel Collins",
+      "fileName": "Denzel Collins.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/1/18/Denzel_Collins.png/revision/latest?cb=20230316114435",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Denzel_Collins",
+      "sourceTitle": "Denzel Collins - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Denzel_Collins",
+      "imageSourceTitle": "Denzel Collins - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Devin",
+      "fileName": "Devin.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/7/78/164944_0285.jpg/revision/latest?cb=20221019035300",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Devin",
+      "sourceTitle": "Devin - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Devin",
+      "imageSourceTitle": "Devin - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Dia",
+      "fileName": "Dia.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/4/4a/Dia.png/revision/latest?cb=20250723182209",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Dia",
+      "sourceTitle": "Dia - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Dia",
+      "imageSourceTitle": "Dia - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Draemond Winding",
+      "fileName": "Draemond Winding.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/1/1b/Draemond_Winding.png/revision/latest?cb=20231224031826",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Draemond_Winding",
+      "sourceTitle": "Draemond Winding - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Draemond_Winding",
+      "imageSourceTitle": "Draemond Winding - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Elijah",
+      "fileName": "Elijah.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/d/d0/ElijahS5E4.png/revision/latest?cb=20260112234916",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Elijah",
+      "sourceTitle": "Elijah - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Elijah",
+      "imageSourceTitle": "Elijah - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Emily Ahmad",
+      "fileName": "Emily Ahmad.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/8/84/Emily_Ahmad.jpg/revision/latest?cb=20240418201241",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Emily_Ahmad",
+      "sourceTitle": "Emily Ahmad - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Emily_Ahmad",
+      "imageSourceTitle": "Emily Ahmad - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Erika",
+      "fileName": "Erika.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/c/c0/Erika.png/revision/latest?cb=20230412143750",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Erika",
+      "sourceTitle": "Erika - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Erika",
+      "imageSourceTitle": "Erika - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Gary",
+      "fileName": "Gary.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/4/40/Gary.png/revision/latest?cb=20230404155441",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Gary",
+      "sourceTitle": "Gary - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Gary",
+      "imageSourceTitle": "Gary - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Gerald Howard",
+      "fileName": "Gerald Howard.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/4/4f/Gerald_Howard.png/revision/latest?cb=20230404172429",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Gerald_Howard",
+      "sourceTitle": "Gerald Howard - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Gerald_Howard",
+      "imageSourceTitle": "Gerald Howard - abbottelementary.fandom.com"
     },
     {
       "name": "Gregory Eddie",
       "fileName": "Gregory Eddie.webp",
-      "imageUrl": "http://res.cloudinary.com/ybmedia/image/upload/c_crop,h_1333,w_2000,x_0,y_0/c_scale,f_auto,q_auto,w_700/v1/m/3/c/3cfc28f45cbc90f028d712330318bc6cbc2c1100/gregory-eddie-abbott-elementary.jpg",
-      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
-      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
-      "imageSourcePage": "https://www.yardbarker.com/entertainment/articles/tvs_best_black_characters_of_the_21st_century/s1__38679099",
-      "imageSourceTitle": "TV's best Black characters of the 21st century | Yardbarker"
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/5/50/178151_5538_R2.jpg/revision/latest?cb=20250918071224",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Gregory_Eddie",
+      "sourceTitle": "Gregory Eddie - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Gregory_Eddie",
+      "imageSourceTitle": "Gregory Eddie - abbottelementary.fandom.com"
     },
     {
-      "name": "Ava Coleman",
-      "fileName": "Ava Coleman.avif",
-      "imageUrl": "https://static0.srcdn.com/wordpress/wp-content/uploads/2024/02/abbott-elementary-season-3-tv-series-poster.jpg?q=49&fit=contain&w=480&dpr=2",
-      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
-      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
-      "imageSourcePage": "https://screenrant.com/this-abbott-elementary-actors-real-life-proves-shes-more-like-her-character-than-fans-realized/",
-      "imageSourceTitle": "Abbott Elementary's Janelle James And Ava Coleman Have This One Thing ..."
-    },
-    {
-      "name": "Barbara Howard",
-      "fileName": "Barbara Howard.avif",
-      "imageUrl": "https://static0.srcdn.com/wordpress/wp-content/uploads/2025/10/abbott-elementary-2x6.jpg?q=49&fit=crop&w=825&dpr=2",
-      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
-      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
-      "imageSourcePage": "https://screenrant.com/abbott-elementary-2025-halloween-episode-best-costumes/",
-      "imageSourceTitle": "Abbott Elementary's Best Halloween Episode Yet: Camping Trip Delights Fans"
-    },
-    {
-      "name": "Melissa Schemmenti",
-      "fileName": "Melissa Schemmenti.jpg",
-      "imageUrl": "https://m.media-amazon.com/images/M/MV5BYTNmMmM0MzQtYzg3Mi00NmIyLThmOGQtYmNlOTY0NDUwNzBjXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
-      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
-      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
-      "imageSourcePage": "https://www.imdb.com/title/tt14218830/characters/nm0910076",
-      "imageSourceTitle": "Abbott Elementary (TV Series 2021- ) - Lisa Ann Walter as Melissa ..."
+      "name": "Illena Alomar",
+      "fileName": "Illena Alomar.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/8/88/178658_0925.jpg/revision/latest?cb=20251009072803",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Illena_Alomar",
+      "sourceTitle": "Illena Alomar - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Illena_Alomar",
+      "imageSourceTitle": "Illena Alomar - abbottelementary.fandom.com"
     },
     {
       "name": "Jacob Hill",
-      "fileName": "Jacob Hill.jpg",
-      "imageUrl": "https://www.tvinsider.com/wp-content/uploads/2025/11/Abbott-Elementary-Chris-Perfetti.jpg",
-      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
-      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
-      "imageSourcePage": "https://www.tvinsider.com/people/chris-perfetti/",
-      "imageSourceTitle": "Chris Perfetti - Actor"
+      "fileName": "Jacob Hill.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/1/16/178151_5173_R3.jpg/revision/latest?cb=20250918071221",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Jacob_Hill",
+      "sourceTitle": "Jacob Hill - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Jacob_Hill",
+      "imageSourceTitle": "Jacob Hill - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Janine Teagues",
+      "fileName": "Janine Teagues.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/d/d4/178151_4641_R3.jpg/revision/latest?cb=20250918071218",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Janine_Teagues",
+      "sourceTitle": "Janine Teagues - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Janine_Teagues",
+      "imageSourceTitle": "Janine Teagues - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Kristin Marie",
+      "fileName": "Kristin Marie.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/0/02/Kristin_Marie.png/revision/latest?cb=20230316131949",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Kristin_Marie",
+      "sourceTitle": "Kristin Marie - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Kristin_Marie",
+      "imageSourceTitle": "Kristin Marie - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Krystal",
+      "fileName": "Krystal.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/4/4d/Krystal.png/revision/latest?cb=20250724182025",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Krystal",
+      "sourceTitle": "Krystal - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Krystal",
+      "imageSourceTitle": "Krystal - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Manny",
+      "fileName": "Manny.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/d/dd/170822_0761.jpg/revision/latest?cb=20240208024850",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Manny",
+      "sourceTitle": "Manny - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Manny",
+      "imageSourceTitle": "Manny - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Martin Eddie",
+      "fileName": "Martin Eddie.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/f/f1/Martin_Eddie.png/revision/latest?cb=20230405152323",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Martin_Eddie",
+      "sourceTitle": "Martin Eddie - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Martin_Eddie",
+      "imageSourceTitle": "Martin Eddie - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Maurice",
+      "fileName": "Maurice.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/4/45/Maurice.png/revision/latest?cb=20230316142504",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Maurice",
+      "sourceTitle": "Maurice - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Maurice",
+      "imageSourceTitle": "Maurice - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Melissa Schemmenti",
+      "fileName": "Melissa Schemmenti.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/0/0c/178151_5640_v3.jpg/revision/latest?cb=20250918071225",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Melissa_Schemmenti",
+      "sourceTitle": "Melissa Schemmenti - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Melissa_Schemmenti",
+      "imageSourceTitle": "Melissa Schemmenti - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Miss Inez",
+      "fileName": "Miss Inez.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/5/5f/171361_0360.jpg/revision/latest?cb=20240321204531",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Miss_Inez",
+      "sourceTitle": "Miss Inez - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Miss_Inez",
+      "imageSourceTitle": "Miss Inez - abbottelementary.fandom.com"
     },
     {
       "name": "Mr. Johnson",
-      "fileName": "Mr. Johnson.avif",
-      "imageUrl": "https://static1.moviewebimages.com/wordpress/wp-content/uploads/2022/10/mr-johnson.jpg",
-      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
-      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
-      "imageSourcePage": "https://movieweb.com/abbott-elementary-cast-and-character-guide/",
-      "imageSourceTitle": "Abbott Elementary Cast and Character Guide"
+      "fileName": "Mr. Johnson.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/d/d2/178151_3581_R2.jpg/revision/latest?cb=20250918071217",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Mr._Johnson",
+      "sourceTitle": "Mr. Johnson - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Mr._Johnson",
+      "imageSourceTitle": "Mr. Johnson - abbottelementary.fandom.com"
     },
     {
-      "name": "Abbott Elementary",
-      "fileName": "Abbott Elementary.avif",
-      "imageUrl": "https://mlpnk72yciwc.i.optimole.com/cqhiHLc.IIZS~2ef73/w:auto/h:auto/q:75/https://bleedingcool.com/wp-content/uploads/2025/09/ABE_S5_KA_4000x2250_v6_PEARL.jpg",
-      "sourcePage": "https://en.wikipedia.org/wiki/List_of_Abbott_Elementary_characters",
-      "sourceTitle": "List of Abbott Elementary characters - Wikipedia",
-      "imageSourcePage": "https://bleedingcool.com/tv/abbott-elementary-season-5-images-episodes-1-2-overviews-released/",
-      "imageSourceTitle": "Abbott Elementary Season 5 Images; Episodes 1 & 2 Overviews Released"
+      "name": "Mr. Morton",
+      "fileName": "Mr. Morton.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/4/4c/Mr._Morton.png/revision/latest?cb=20230615190727",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Mr._Morton",
+      "sourceTitle": "Mr. Morton - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Mr._Morton",
+      "imageSourceTitle": "Mr. Morton - abbottelementary.fandom.com"
+    },
+    {
+      "name": "O'Shon",
+      "fileName": "O'Shon.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/8/8d/171561_0640.jpg/revision/latest?cb=20241204091237",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/O%27Shon",
+      "sourceTitle": "O'Shon - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/O%27Shon",
+      "imageSourceTitle": "O'Shon - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Phillie Phanatic",
+      "fileName": "Phillie Phanatic.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/d/df/Phillie_Phanatic_Abbott_Elementary.png/revision/latest?cb=20250829185832",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Phillie_Phanatic",
+      "sourceTitle": "Phillie Phanatic - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Phillie_Phanatic",
+      "imageSourceTitle": "Phillie Phanatic - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Raheem",
+      "fileName": "Raheem.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/1/1d/Raheem.png/revision/latest?cb=20230324141712",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Raheem",
+      "sourceTitle": "Raheem - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Raheem",
+      "imageSourceTitle": "Raheem - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Sahar",
+      "fileName": "Sahar.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/c/c8/Sahar.png/revision/latest?cb=20230316105832",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Sahar",
+      "sourceTitle": "Sahar - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Sahar",
+      "imageSourceTitle": "Sahar - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Shanae",
+      "fileName": "Shanae.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/a/a1/Shanae.png/revision/latest?cb=20230318183628",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Shanae",
+      "sourceTitle": "Shanae - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Shanae",
+      "imageSourceTitle": "Shanae - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Tariq Temple",
+      "fileName": "Tariq Temple.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/d/d3/Tariq_Temple.png/revision/latest?cb=20230316133608",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Tariq_Temple",
+      "sourceTitle": "Tariq Temple - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Tariq_Temple",
+      "imageSourceTitle": "Tariq Temple - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Taylor Howard",
+      "fileName": "Taylor Howard.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/9/99/Taylor_Howard.png/revision/latest?cb=20230319155350",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Taylor_Howard",
+      "sourceTitle": "Taylor Howard - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Taylor_Howard",
+      "imageSourceTitle": "Taylor Howard - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Tina Schwartz",
+      "fileName": "Tina Schwartz.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/5/53/Tina_Schwartz.png/revision/latest?cb=20230316130057",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Tina_Schwartz",
+      "sourceTitle": "Tina Schwartz - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Tina_Schwartz",
+      "imageSourceTitle": "Tina Schwartz - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Vanetta Teagues",
+      "fileName": "Vanetta Teagues.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/0/01/166763_0248.jpg/revision/latest?cb=20230407031255",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Vanetta_Teagues",
+      "sourceTitle": "Vanetta Teagues - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Vanetta_Teagues",
+      "imageSourceTitle": "Vanetta Teagues - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Vick",
+      "fileName": "Vick.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/9/9c/Vick.png/revision/latest?cb=20230324141611",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Vick",
+      "sourceTitle": "Vick - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Vick",
+      "imageSourceTitle": "Vick - abbottelementary.fandom.com"
+    },
+    {
+      "name": "William",
+      "fileName": "William.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/0/0b/William.png/revision/latest?cb=20230324092525",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/William",
+      "sourceTitle": "William - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/William",
+      "imageSourceTitle": "William - abbottelementary.fandom.com"
+    },
+    {
+      "name": "Zach",
+      "fileName": "Zach.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/abbottelementary/images/f/f6/Zach.png/revision/latest?cb=20230316123846",
+      "sourcePage": "https://abbottelementary.fandom.com/wiki/Zach",
+      "sourceTitle": "Zach - abbottelementary.fandom.com",
+      "imageSourcePage": "https://abbottelementary.fandom.com/wiki/Zach",
+      "imageSourceTitle": "Zach - abbottelementary.fandom.com"
     }
   ]
 }

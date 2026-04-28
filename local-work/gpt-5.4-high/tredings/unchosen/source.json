@@ -2,72 +2,99 @@
   "name": "Unchosen",
   "slug": "unchosen",
   "category": "Trending shows",
-  "notes": "Netflix cult-thriller list trimmed to the publicly named leads and the core community anchor discussed in early coverage and fan speculation.",
+  "notes": "Character list rebuilt from the public cast index and page-level image sources. This list uses the currently published named cast as of April 27, 2026.",
   "supportingSources": [
     {
       "url": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
       "title": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum"
     },
     {
-      "url": "https://www.whats-on-netflix.com/news/unchosen-netflix-drama-thriller-series-first-look-at-cast-revealed/",
-      "title": "'Unchosen' Netflix Psychological Thriller Series: First Look at Cast Revealed - What's on Netflix"
+      "url": "https://www.tvmaze.com/shows/92959/unchosen",
+      "title": "Unchosen - TVMaze"
     }
   ],
-  "itemCount": 6,
+  "itemCount": 9,
   "items": [
     {
-      "name": "Adam",
-      "fileName": "Adam.webp",
-      "imageUrl": "https://www.comingsoon.net/wp-content/uploads/sites/3/2026/03/Asa-Butterfield-Unchosen.jpg?resize=203",
-      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
-      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
-      "imageSourcePage": "https://www.comingsoon.net/tv/trailers/2103401-asa-butterfield-netflix-cult-tv-show-unchosen-teaser-trailer",
-      "imageSourceTitle": "Asa Butterfield Netflix Cult TV Show Unchosen Gets Thrilling Teaser Trailer"
+      "name": "Adam Harrison",
+      "fileName": "Adam Harrison.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/479/1198188.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1355551/unchosen-adam-harrison",
+      "sourceTitle": "Adam Harrison - Unchosen - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1355551/unchosen-adam-harrison",
+      "imageSourceTitle": "Adam Harrison - Unchosen - TVMaze"
     },
     {
-      "name": "Rosie",
-      "fileName": "Rosie.jpg",
-      "imageUrl": "https://iv1.lisimg.com/image/31283984/740full-molly-windsor.jpg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
-      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
-      "imageSourcePage": "https://www.listal.com/viewimage/31283984",
-      "imageSourceTitle": "Picture of Molly Windsor"
+      "name": "Rosie Harrison",
+      "fileName": "Rosie Harrison.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/113/282625.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1355552/unchosen-rosie-harrison",
+      "sourceTitle": "Rosie Harrison - Unchosen - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1355552/unchosen-rosie-harrison",
+      "imageSourceTitle": "Rosie Harrison - Unchosen - TVMaze"
     },
     {
-      "name": "Sam",
-      "fileName": "Sam.webp",
-      "imageUrl": "https://cdn.moviefone.com/admin-uploads/highlights/images/unchosen-season-1-official-poster_1774373105.webp",
-      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
-      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
-      "imageSourcePage": "https://www.moviefone.com/tv-shows/out-of-the-dust/C4zURjfVZsRr1DfReidnI7/",
-      "imageSourceTitle": "Unchosen (2026) - TV Show | Moviefone"
-    },
-    {
-      "name": "Mrs. Phillips",
-      "fileName": "Mrs. Phillips.avif",
-      "imageUrl": "https://hips.hearstapps.com/hmg-prod/images/siobhan-finneran-a-confession-68bead2e61ed6.jpg?crop=0.929xw:0.783xh;0,0.0184xh&resize=1200:*",
-      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
-      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
-      "imageSourcePage": "https://www.digitalspy.com/tv/a66011867/siobhan-finneran-confession-leaving-netflix/",
-      "imageSourceTitle": "Siobhan Finneran's \"ruthless\" ITV crime drama that's \"not to be missed ..."
+      "name": "Sam Devlin",
+      "fileName": "Sam Devlin.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/553/1382787.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1355553/unchosen-sam-devlin",
+      "sourceTitle": "Sam Devlin - Unchosen - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1355553/unchosen-sam-devlin",
+      "imageSourceTitle": "Sam Devlin - Unchosen - TVMaze"
     },
     {
       "name": "Mr. Phillips",
       "fileName": "Mr. Phillips.jpg",
-      "imageUrl": "https://c8.alamy.com/comp/PMA5XA/christopher-eccleston-dr-who-tv-series-season-1-2005-PMA5XA.jpg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
-      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
-      "imageSourcePage": "https://www.alamy.com/stock-photo/christopher-eccleston.html",
-      "imageSourceTitle": "Christopher eccleston hi-res stock photography and images - Alamy"
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/509/1273166.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1502835/unchosen-mr-phillips",
+      "sourceTitle": "Mr. Phillips - Unchosen - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1502835/unchosen-mr-phillips",
+      "imageSourceTitle": "Mr. Phillips - Unchosen - TVMaze"
     },
     {
-      "name": "The Community",
-      "fileName": "The Community.jpg",
-      "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2026/03/unchosen-netflix-drama-series-preview.jpg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/unchosen-plot-cast-news",
-      "sourceTitle": "Unchosen: Plot, Cast, Trailer and Release Date - Netflix Tudum",
-      "imageSourcePage": "https://www.whats-on-netflix.com/news/unchosen-netflix-drama-thriller-series-first-look-at-cast-revealed/",
-      "imageSourceTitle": "'Unchosen' Netflix Psychological Thriller Series: First Look at Cast ..."
+      "name": "Mrs. Phillips",
+      "fileName": "Mrs. Phillips.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/174/435075.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1502837/unchosen-mrs-phillips",
+      "sourceTitle": "Mrs. Phillips - Unchosen - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1502837/unchosen-mrs-phillips",
+      "imageSourceTitle": "Mrs. Phillips - Unchosen - TVMaze"
+    },
+    {
+      "name": "Isaac Harrison",
+      "fileName": "Isaac Harrison.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/183/458472.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1516763/unchosen-isaac-harrison",
+      "sourceTitle": "Isaac Harrison - Unchosen - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1516763/unchosen-isaac-harrison",
+      "imageSourceTitle": "Isaac Harrison - Unchosen - TVMaze"
+    },
+    {
+      "name": "Hannah Harrison",
+      "fileName": "Hannah Harrison.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/30/77433.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1516764/unchosen-hannah-harrison",
+      "sourceTitle": "Hannah Harrison - Unchosen - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1516764/unchosen-hannah-harrison",
+      "imageSourceTitle": "Hannah Harrison - Unchosen - TVMaze"
+    },
+    {
+      "name": "Rosie's Mum",
+      "fileName": "Rosie's Mum.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/143/359075.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1516765/unchosen-rosies-mum",
+      "sourceTitle": "Rosie's Mum - Unchosen - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1516765/unchosen-rosies-mum",
+      "imageSourceTitle": "Rosie's Mum - Unchosen - TVMaze"
+    },
+    {
+      "name": "Grace Harrison",
+      "fileName": "Grace Harrison.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/622/1555696.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1516766/unchosen-grace-harrison",
+      "sourceTitle": "Grace Harrison - Unchosen - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1516766/unchosen-grace-harrison",
+      "imageSourceTitle": "Grace Harrison - Unchosen - TVMaze"
     }
   ]
 }

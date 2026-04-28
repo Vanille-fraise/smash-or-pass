@@ -2,90 +2,252 @@
   "name": "Invincible",
   "slug": "invincible",
   "category": "Trending shows",
-  "notes": "Watch-thread list centered on the characters and one empire-level faction that keep resurfacing in current Invincible discussion.",
+  "notes": "Character list rebuilt from the show wiki using named character pages with dedicated images, prioritizing the broad recurring cast instead of a short popularity sample.",
   "supportingSources": [
     {
       "url": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
       "title": "Invincible (TV series) - Wikipedia"
     },
     {
-      "url": "https://www.reddit.com/r/Invincible/",
-      "title": "r/Invincible - Reddit"
+      "url": "https://amazon-invincible.fandom.com/wiki/Category:Characters",
+      "title": "Category:Characters - Invincible Wiki"
     }
   ],
-  "itemCount": 8,
+  "itemCount": 26,
   "items": [
-    {
-      "name": "Mark Grayson",
-      "fileName": "Mark Grayson.jpg",
-      "imageUrl": "https://images2.alphacoders.com/133/1337348.jpeg",
-      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
-      "sourceTitle": "Invincible (TV series) - Wikipedia",
-      "imageSourcePage": "https://wall.alphacoders.com/big.php?i=1337348",
-      "imageSourceTitle": "Invincible HD Wallpaper: Epic TV Show Action Unleashed"
-    },
-    {
-      "name": "Omni-Man",
-      "fileName": "Omni-Man.avif",
-      "imageUrl": "https://www.dexerto.com/cdn-cgi/image/width=3840,quality=60,format=auto/https://editors.dexerto.com/wp-content/uploads/2023/10/27/invincible-season-2-omni-man.jpg",
-      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
-      "sourceTitle": "Invincible (TV series) - Wikipedia",
-      "imageSourcePage": "https://www.dexerto.com/tv-movies/invincible-season-2-where-is-omni-man-2356376/",
-      "imageSourceTitle": "Invincible Season 2: Where is Omni-Man? - Dexerto"
-    },
-    {
-      "name": "Atom Eve",
-      "fileName": "Atom Eve.avif",
-      "imageUrl": "https://static1.colliderimages.com/wordpress/wp-content/uploads/2023/07/invincible-atom-eve-social-feature.jpg",
-      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
-      "sourceTitle": "Invincible (TV series) - Wikipedia",
-      "imageSourcePage": "https://collider.com/invincible-season-2-atom-eve-episode-trailer-release-date/",
-      "imageSourceTitle": "'Invincible' Season 2 Returns Early With Special Atom Eve Episode"
-    },
     {
       "name": "Allen the Alien",
       "fileName": "Allen the Alien.webp",
-      "imageUrl": "https://static.wikia.nocookie.net/aliencharacters/images/d/dc/Allen_the_Alien_S2.png/revision/latest/scale-to-width-down/268?cb=20250316020836",
-      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
-      "sourceTitle": "Invincible (TV series) - Wikipedia",
-      "imageSourcePage": "https://aliencharacters.fandom.com/wiki/Allen_(Invincible)",
-      "imageSourceTitle": "Allen (Invincible) | Alien Characters Wiki | Fandom"
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/f/fe/Screenshot_2026-04-16_162632.png/revision/latest?cb=20260416232734",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Allen_the_Alien",
+      "sourceTitle": "Allen the Alien - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Allen_the_Alien",
+      "imageSourceTitle": "Allen the Alien - amazon-invincible.fandom.com"
     },
     {
-      "name": "Cecil Stedman",
-      "fileName": "Cecil Stedman.avif",
-      "imageUrl": "https://static1.cbrimages.com/wordpress/wp-content/uploads/2021/05/Invincible-Cecil-Stedman-.jpeg",
-      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
-      "sourceTitle": "Invincible (TV series) - Wikipedia",
-      "imageSourcePage": "https://www.cbr.com/invincible-amazon-cast-character-guide/",
-      "imageSourceTitle": "Prime Video's Invincible Cast & Character Guide"
+      "name": "Amber Bennett",
+      "fileName": "Amber Bennett.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/4/4f/2Amber.png/revision/latest?cb=20250407215359",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Amber_Bennett",
+      "sourceTitle": "Amber Bennett - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Amber_Bennett",
+      "imageSourceTitle": "Amber Bennett - amazon-invincible.fandom.com"
     },
     {
-      "name": "Robot",
-      "fileName": "Robot.webp",
-      "imageUrl": "https://static.wikia.nocookie.net/1b85441f-ee47-45e4-ac06-e651c9a0d330/scale-to-width/755",
-      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
-      "sourceTitle": "Invincible (TV series) - Wikipedia",
-      "imageSourcePage": "https://amazon-invincible.fandom.com/f/t/Tech%20Jacket",
-      "imageSourceTitle": "Discuss Everything About Invincible Wiki | Fandom"
+      "name": "Angstrom Levy",
+      "fileName": "Angstrom Levy.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/c/cd/AngstromS3.png/revision/latest?cb=20260108135728",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Angstrom_Levy",
+      "sourceTitle": "Angstrom Levy - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Angstrom_Levy",
+      "imageSourceTitle": "Angstrom Levy - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Anissa",
+      "fileName": "Anissa.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/0/01/Viltrumite_Anissa.png/revision/latest?cb=20260316093546",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Anissa",
+      "sourceTitle": "Anissa - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Anissa",
+      "imageSourceTitle": "Anissa - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Art Rosenbaum",
+      "fileName": "Art Rosenbaum.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/3/3e/Art_Rosenbaum.png/revision/latest?cb=20260116144908",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Art_Rosenbaum",
+      "sourceTitle": "Art Rosenbaum - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Art_Rosenbaum",
+      "imageSourceTitle": "Art Rosenbaum - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Atom Eve",
+      "fileName": "Atom Eve.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/7/74/Atom-EveProfile.png/revision/latest?cb=20250520153227",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Atom_Eve",
+      "sourceTitle": "Atom Eve - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Atom_Eve",
+      "imageSourceTitle": "Atom Eve - amazon-invincible.fandom.com"
     },
     {
       "name": "Battle Beast",
       "fileName": "Battle Beast.webp",
-      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/0/02/Battle_Beast.png/revision/latest?cb=20231210050901",
-      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
-      "sourceTitle": "Invincible (TV series) - Wikipedia",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/0/02/Battle_Beast.png/revision/latest?cb=20250717141535",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Battle_Beast",
+      "sourceTitle": "Battle Beast - amazon-invincible.fandom.com",
       "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Battle_Beast",
-      "imageSourceTitle": "Battle Beast | Invincible Wiki | Fandom"
+      "imageSourceTitle": "Battle Beast - amazon-invincible.fandom.com"
     },
     {
-      "name": "Viltrumites",
-      "fileName": "Viltrumites.avif",
-      "imageUrl": "https://www.dexerto.com/cdn-cgi/image/width=3840,quality=75,format=auto/https://editors.dexerto.com/wp-content/uploads/2023/11/17/invincible-episode-3-viltrumites.jpg",
-      "sourcePage": "https://en.wikipedia.org/wiki/Invincible_(TV_series)",
-      "sourceTitle": "Invincible (TV series) - Wikipedia",
-      "imageSourcePage": "https://www.dexerto.com/tv-movies/invincible-season-2-episode-3-viltrumites-2388089/",
-      "imageSourceTitle": "Invincible Season 2: Who are the Viltrumites in Episode 3? - Dexerto"
+      "name": "Black Samson",
+      "fileName": "Black Samson.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/3/32/Black_samson_render.png/revision/latest?cb=20260318112502",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Black_Samson",
+      "sourceTitle": "Black Samson - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Black_Samson",
+      "imageSourceTitle": "Black Samson - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Bulletproof",
+      "fileName": "Bulletproof.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/c/c8/Bulletproof.png/revision/latest?cb=20250506145700",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Bulletproof",
+      "sourceTitle": "Bulletproof - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Bulletproof",
+      "imageSourceTitle": "Bulletproof - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Cecil Stedman",
+      "fileName": "Cecil Stedman.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/f/f1/CecilProfile.png/revision/latest?cb=20250812171717",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Cecil_Stedman",
+      "sourceTitle": "Cecil Stedman - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Cecil_Stedman",
+      "imageSourceTitle": "Cecil Stedman - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Conquest",
+      "fileName": "Conquest.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/a/af/Viltrumite_Conquest.png/revision/latest?cb=20260318003442",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Conquest",
+      "sourceTitle": "Conquest - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Conquest",
+      "imageSourceTitle": "Conquest - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "D.A. Sinclair",
+      "fileName": "D.A. Sinclair.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/a/a9/DASinclairS1-render.png/revision/latest?cb=20260102123640",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/D.A._Sinclair",
+      "sourceTitle": "D.A. Sinclair - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/D.A._Sinclair",
+      "imageSourceTitle": "D.A. Sinclair - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Damien Darkblood",
+      "fileName": "Damien Darkblood.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/0/09/Damien_Darkblood.png/revision/latest?cb=20260427075614",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Damien_Darkblood",
+      "sourceTitle": "Damien Darkblood - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Damien_Darkblood",
+      "imageSourceTitle": "Damien Darkblood - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Darkwing",
+      "fileName": "Darkwing.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/d/d1/Darkwing-render.png/revision/latest?cb=20250403154216",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Darkwing",
+      "sourceTitle": "Darkwing - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Darkwing",
+      "imageSourceTitle": "Darkwing - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Debbie Grayson",
+      "fileName": "Debbie Grayson.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/c/cb/DebbieProfile.png/revision/latest?cb=20210619071405",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Debbie_Grayson",
+      "sourceTitle": "Debbie Grayson - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Debbie_Grayson",
+      "imageSourceTitle": "Debbie Grayson - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Doc Seismic",
+      "fileName": "Doc Seismic.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/5/5c/DocSeismic-render.png/revision/latest?cb=20260414100933",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Doc_Seismic",
+      "sourceTitle": "Doc Seismic - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Doc_Seismic",
+      "imageSourceTitle": "Doc Seismic - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Donald Ferguson",
+      "fileName": "Donald Ferguson.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/a/a7/Donald_Ferguson.png/revision/latest?cb=20251003165612",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Donald_Ferguson",
+      "sourceTitle": "Donald Ferguson - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Donald_Ferguson",
+      "imageSourceTitle": "Donald Ferguson - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Dupli-Kate",
+      "fileName": "Dupli-Kate.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/8/80/Dupli-KateProfile.png/revision/latest?cb=20250927153747",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Dupli-Kate",
+      "sourceTitle": "Dupli-Kate - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Dupli-Kate",
+      "imageSourceTitle": "Dupli-Kate - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Invincible",
+      "fileName": "Invincible.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/a/a3/Invincible_%28Mark_Grayson%29.png/revision/latest?cb=20250717141424",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Invincible",
+      "sourceTitle": "Invincible - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Invincible",
+      "imageSourceTitle": "Invincible - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Monster Girl",
+      "fileName": "Monster Girl.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/2/29/Amanda.png/revision/latest?cb=20240605084122",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Monster_Girl",
+      "sourceTitle": "Monster Girl - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Monster_Girl",
+      "imageSourceTitle": "Monster Girl - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Omni-Man",
+      "fileName": "Omni-Man.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/8/8d/Nolan_coalition_fullbod.png/revision/latest?cb=20260123113904",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Omni-Man",
+      "sourceTitle": "Omni-Man - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Omni-Man",
+      "imageSourceTitle": "Omni-Man - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Rex Splode",
+      "fileName": "Rex Splode.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/8/87/Rex-SplodeProfile.png/revision/latest?cb=20260319022803",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Rex_Splode",
+      "sourceTitle": "Rex Splode - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Rex_Splode",
+      "imageSourceTitle": "Rex Splode - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Robot",
+      "fileName": "Robot.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/e/ed/RobotProfile.png/revision/latest?cb=20260319125812",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Robot",
+      "sourceTitle": "Robot - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Robot",
+      "imageSourceTitle": "Robot - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "Shrinking Rae",
+      "fileName": "Shrinking Rae.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/9/98/Newraerender.png/revision/latest?cb=20250702172703",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/Shrinking_Rae",
+      "sourceTitle": "Shrinking Rae - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/Shrinking_Rae",
+      "imageSourceTitle": "Shrinking Rae - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "The Immortal",
+      "fileName": "The Immortal.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/e/e8/Immortal-render.png/revision/latest?cb=20250401155811",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/The_Immortal",
+      "sourceTitle": "The Immortal - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/The_Immortal",
+      "imageSourceTitle": "The Immortal - amazon-invincible.fandom.com"
+    },
+    {
+      "name": "William Clockwell",
+      "fileName": "William Clockwell.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/amazon-invincible/images/c/c4/WilliamClockwell-render.png/revision/latest?cb=20260112151322",
+      "sourcePage": "https://amazon-invincible.fandom.com/wiki/William_Clockwell",
+      "sourceTitle": "William Clockwell - amazon-invincible.fandom.com",
+      "imageSourcePage": "https://amazon-invincible.fandom.com/wiki/William_Clockwell",
+      "imageSourceTitle": "William Clockwell - amazon-invincible.fandom.com"
     }
   ]
 }

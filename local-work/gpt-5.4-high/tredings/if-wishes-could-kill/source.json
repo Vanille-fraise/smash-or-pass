@@ -2,72 +2,63 @@
   "name": "If Wishes Could Kill",
   "slug": "if-wishes-could-kill",
   "category": "Trending shows",
-  "notes": "Wish-app thriller list rebuilt around the publicly named Seorin High teens and the Girigo app instead of actor-only placeholders.",
+  "notes": "Character list rebuilt from the currently published named cast. The page images come from cast pages rather than generic search results.",
   "supportingSources": [
     {
       "url": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
       "title": "If Wishes Could Kill Premieres on April 24 - Netflix"
     },
     {
-      "url": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
-      "title": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
+      "url": "https://www.tvmaze.com/shows/90915/if-wishes-could-kill",
+      "title": "If Wishes Could Kill - TVMaze"
     }
   ],
-  "itemCount": 6,
+  "itemCount": 5,
   "items": [
     {
       "name": "Yoo Se-ah",
       "fileName": "Yoo Se-ah.jpg",
-      "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/03/jeon-so-young-wish-your-death-season-1-k-drama.jpg",
-      "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
-      "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
-      "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
-      "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/594/1486518.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1452418/if-wishes-could-kill-se-ah",
+      "sourceTitle": "Yoo Se-ah - If Wishes Could Kill - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1452418/if-wishes-could-kill-se-ah",
+      "imageSourceTitle": "Yoo Se-ah - If Wishes Could Kill - TVMaze"
     },
     {
       "name": "Lim Na-ri",
       "fileName": "Lim Na-ri.jpg",
-      "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/03/kang-mi-na-wish-your-death-season-1-k-drama.jpg",
-      "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
-      "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
-      "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
-      "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/374/935285.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1452419/if-wishes-could-kill-na-ri",
+      "sourceTitle": "Lim Na-ri - If Wishes Could Kill - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1452419/if-wishes-could-kill-na-ri",
+      "imageSourceTitle": "Lim Na-ri - If Wishes Could Kill - TVMaze"
     },
     {
       "name": "Kim Geon-woo",
       "fileName": "Kim Geon-woo.jpg",
-      "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/03/baek-sun-ho-wish-your-death-season-1-k-drama.jpg",
-      "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
-      "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
-      "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
-      "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/594/1486520.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1452420/if-wishes-could-kill-gun-u",
+      "sourceTitle": "Kim Geon-woo - If Wishes Could Kill - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1452420/if-wishes-could-kill-gun-u",
+      "imageSourceTitle": "Kim Geon-woo - If Wishes Could Kill - TVMaze"
     },
     {
       "name": "Kang Ha-joon",
       "fileName": "Kang Ha-joon.jpg",
-      "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/04/Wow-Factor-If-Wishes-Could-Kill-still-5.jpg",
-      "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
-      "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
-      "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
-      "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama Coming to Netflix in Q2 2026"
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/594/1486521.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1452421/if-wishes-could-kill-ha-joon",
+      "sourceTitle": "Kang Ha-joon - If Wishes Could Kill - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1452421/if-wishes-could-kill-ha-joon",
+      "imageSourceTitle": "Kang Ha-joon - If Wishes Could Kill - TVMaze"
     },
     {
       "name": "Choi Hyeong-wook",
       "fileName": "Choi Hyeong-wook.jpg",
-      "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/2025/03/lee-hyo-je-wish-your-death-season-1-k-drama.jpg",
-      "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
-      "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
-      "imageSourcePage": "https://www.whats-on-netflix.com/news/k-dramas/if-wishes-could-kill-ya-horror-k-drama-everything-we-know-so-far/",
-      "imageSourceTitle": "'If Wishes Could Kill' YA Horror K-Drama: Everything We Know So Far - What's on Netflix"
-    },
-    {
-      "name": "Girigo",
-      "fileName": "Girigo.jpg",
-      "imageUrl": "https://m.media-amazon.com/images/M/MV5BYTdlODc4ZjYtNzMwZC00NTI1LWIxN2MtMGU2ZDQ3YThmN2RmXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
-      "sourcePage": "https://about.netflix.com/en/news/if-wishes-could-kill-premieres-on-april-24",
-      "sourceTitle": "If Wishes Could Kill Premieres on April 24 - Netflix",
-      "imageSourcePage": "https://www.imdb.com/title/tt36104233/",
-      "imageSourceTitle": "If Wishes Could Kill (TV Series 2026- ) - IMDb"
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/226/565454.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1452423/if-wishes-could-kill-hyung-wook",
+      "sourceTitle": "Choi Hyeong-wook - If Wishes Could Kill - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1452423/if-wishes-could-kill-hyung-wook",
+      "imageSourceTitle": "Choi Hyeong-wook - If Wishes Could Kill - TVMaze"
     }
   ]
 }

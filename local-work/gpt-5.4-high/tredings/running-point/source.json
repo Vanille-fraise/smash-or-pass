@@ -2,90 +2,99 @@
   "name": "Running Point",
   "slug": "running-point",
   "category": "Trending shows",
-  "notes": "Netflix basketball-comedy list centered on the Gordon family power structure, the most discussed supporting players, and the LA Waves.",
+  "notes": "Character list rebuilt from the structured cast index instead of popularity trimming. This covers the full named cast published through the primary cast feed.",
   "supportingSources": [
     {
       "url": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
       "title": "Running Point Cast Guide - Netflix Tudum"
     },
     {
-      "url": "https://ew.com/running-point-cast-and-character-guide-11688378",
-      "title": "Running Point cast and character guide - Entertainment Weekly"
+      "url": "https://www.tvmaze.com/shows/76548/running-point",
+      "title": "Running Point - TVMaze"
     }
   ],
-  "itemCount": 8,
+  "itemCount": 9,
   "items": [
     {
       "name": "Isla Gordon",
-      "fileName": "Isla Gordon.avif",
-      "imageUrl": "https://static1.srcdn.com/wordpress/wp-content/uploads/2025/02/running-point-5.jpg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
-      "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
-      "imageSourcePage": "https://screenrant.com/running-point-true-story-isla-gordon-jeanie-buss-inspiration-explained/",
-      "imageSourceTitle": "The True Story Behind Kate Hudson's Running Point Character, Isla ..."
-    },
-    {
-      "name": "Ali Lee",
-      "fileName": "Ali Lee.jpg",
-      "imageUrl": "https://www.whats-on-netflix.com/wp-content/uploads/covers-2024/runningpoint.jpeg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
-      "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
-      "imageSourcePage": "https://www.whats-on-netflix.com/what-to-watch/best-new-netflix-series-in-2025/",
-      "imageSourceTitle": "The Best New Netflix Series in 2025 (So Far)"
-    },
-    {
-      "name": "Cam Gordon",
-      "fileName": "Cam Gordon.jpg",
-      "imageUrl": "https://ew.com/thmb/21QOt-2K1k2O3FRIQx0tnYmBQME=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/running-point-justin-theroux-022825-4bd383318283487c90aae7e49c1d8e38.jpg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
-      "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
-      "imageSourcePage": "https://ew.com/running-point-cast-and-character-guide-11688378",
-      "imageSourceTitle": "'Running Point' cast and character guide: Meet the Netflix series' stars"
+      "fileName": "Isla Gordon.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/618/1546275.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1254371/running-point-isla-gordon",
+      "sourceTitle": "Isla Gordon - Running Point - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1254371/running-point-isla-gordon",
+      "imageSourceTitle": "Isla Gordon - Running Point - TVMaze"
     },
     {
       "name": "Sandy Gordon",
-      "fileName": "Sandy Gordon.avif",
-      "imageUrl": "https://static1.srcdn.com/wordpress/wp-content/uploads/sharedimages/2025/02/running-point-poster-for-netflix-series.jpg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
-      "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
-      "imageSourcePage": "https://screenrant.com/running-point-true-story-isla-gordon-jeanie-buss-inspiration-explained/",
-      "imageSourceTitle": "The True Story Behind Kate Hudson's Running Point Character, Isla ..."
+      "fileName": "Sandy Gordon.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/618/1546265.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1358503/running-point-sandy-gordon",
+      "sourceTitle": "Sandy Gordon - Running Point - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1358503/running-point-sandy-gordon",
+      "imageSourceTitle": "Sandy Gordon - Running Point - TVMaze"
     },
     {
       "name": "Ness Gordon",
       "fileName": "Ness Gordon.jpg",
-      "imageUrl": "https://cdn.mos.cms.futurecdn.net/852afERfK5pWf99ZYVjM5a.jpg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
-      "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
-      "imageSourcePage": "https://www.marieclaire.com/culture/tv-shows/is-running-point-about-jeanie-buss-los-angeles-lakers/",
-      "imageSourceTitle": "Is 'Running Point' About Jeanie Buss and Based on the Lakers? | Marie ..."
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/618/1546272.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1358504/running-point-ness-gordon",
+      "sourceTitle": "Ness Gordon - Running Point - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1358504/running-point-ness-gordon",
+      "imageSourceTitle": "Ness Gordon - Running Point - TVMaze"
+    },
+    {
+      "name": "Ali Lee",
+      "fileName": "Ali Lee.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/618/1546266.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1358505/running-point-ali-lee",
+      "sourceTitle": "Ali Lee - Running Point - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1358505/running-point-ali-lee",
+      "imageSourceTitle": "Ali Lee - Running Point - TVMaze"
     },
     {
       "name": "Jackie Moreno",
       "fileName": "Jackie Moreno.jpg",
-      "imageUrl": "https://ew.com/thmb/b2ByOVz7XsCZp0Y1oaCDm7Vn5nA=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/running-point-Fabrizio-Guido-022825-e95512a3a9a244bc91fd8344fcc04df1.jpg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
-      "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
-      "imageSourcePage": "https://ew.com/running-point-cast-and-character-guide-11688378",
-      "imageSourceTitle": "'Running Point' cast and character guide: Meet the Netflix series' stars"
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/618/1546267.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1358518/running-point-jackie-moreno",
+      "sourceTitle": "Jackie Moreno - Running Point - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1358518/running-point-jackie-moreno",
+      "imageSourceTitle": "Jackie Moreno - Running Point - TVMaze"
     },
     {
       "name": "Marcus Winfield",
       "fileName": "Marcus Winfield.jpg",
-      "imageUrl": "https://s.yimg.com/ny/api/res/1.2/Ocaehuri1jJJ7k3KFp77mA--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTY0MA--/https://media.zenfs.com/en/deadline.com/61784d95322c7947b229573b7bae4ef7",
-      "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
-      "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
-      "imageSourcePage": "https://ca.news.yahoo.com/running-point-netflix-reveals-start-170000432.html",
-      "imageSourceTitle": "'Running Point' Trailer: It's Game On For Kate Hudson As Head Of The ..."
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/618/1546273.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1358520/running-point-marcus-winfield",
+      "sourceTitle": "Marcus Winfield - Running Point - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1358520/running-point-marcus-winfield",
+      "imageSourceTitle": "Marcus Winfield - Running Point - TVMaze"
     },
     {
-      "name": "The LA Waves",
-      "fileName": "The LA Waves.jpg",
-      "imageUrl": "https://people.com/thmb/48q2iOQPbp7kbfjAMwwSeMWCmxQ=/4000x0/filters:no_upscale():max_bytes(150000):strip_icc():focal(753x196:755x198)/the-running-point-netflix-kate-hudson-022825-84a653c01b8c4bdbb5af35490658f97b.jpg",
-      "sourcePage": "https://www.netflix.com/tudum/articles/running-point-cast-guide",
-      "sourceTitle": "Running Point Cast Guide - Netflix Tudum",
-      "imageSourcePage": "https://people.com/will-there-be-running-point-season-2-11688624",
-      "imageSourceTitle": "How Did Running Point Season 1 End? All About the Sports Comedy's ..."
+      "name": "Dyson Gibbs",
+      "fileName": "Dyson Gibbs.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/618/1546278.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1358526/running-point-dyson-gibbs",
+      "sourceTitle": "Dyson Gibbs - Running Point - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1358526/running-point-dyson-gibbs",
+      "imageSourceTitle": "Dyson Gibbs - Running Point - TVMaze"
+    },
+    {
+      "name": "Travis Bugg",
+      "fileName": "Travis Bugg.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/618/1546268.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1358519/running-point-travis-bugg",
+      "sourceTitle": "Travis Bugg - Running Point - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1358519/running-point-travis-bugg",
+      "imageSourceTitle": "Travis Bugg - Running Point - TVMaze"
+    },
+    {
+      "name": "Cam Gordon",
+      "fileName": "Cam Gordon.jpg",
+      "imageUrl": "https://static.tvmaze.com/uploads/images/original_untouched/618/1546270.jpg",
+      "sourcePage": "https://www.tvmaze.com/characters/1358528/running-point-cameron-cam-gordon",
+      "sourceTitle": "Cam Gordon - Running Point - TVMaze",
+      "imageSourcePage": "https://www.tvmaze.com/characters/1358528/running-point-cameron-cam-gordon",
+      "imageSourceTitle": "Cam Gordon - Running Point - TVMaze"
     }
   ]
 }

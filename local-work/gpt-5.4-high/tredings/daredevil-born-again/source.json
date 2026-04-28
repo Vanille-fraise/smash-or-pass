@@ -2,90 +2,234 @@
   "name": "Daredevil: Born Again",
   "slug": "daredevil-born-again",
   "category": "Trending shows",
-  "notes": "Current Marvel discussion list built from the returning core cast plus the vigilantes and antagonists most visible in season-two coverage.",
+  "notes": "Character list rebuilt from the MCU wiki's Born Again character pages and trimmed only where the category contains meta pages, unnamed roles, or event variants.",
   "supportingSources": [
     {
       "url": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
-      "title": "Daredevil: Born Again Season 2 character posters - Marvel.com"
+      "title": "Daredevil: Born Again season 2 character posters - Marvel"
     },
     {
-      "url": "https://www.reddit.com/r/Daredevil/",
-      "title": "r/Daredevil - Reddit"
+      "url": "https://marvelcinematicuniverse.fandom.com/wiki/Category:Daredevil:_Born_Again_Characters",
+      "title": "Daredevil: Born Again Characters - Marvel Cinematic Universe Wiki"
     }
   ],
-  "itemCount": 8,
+  "itemCount": 24,
   "items": [
     {
-      "name": "Matt Murdock",
-      "fileName": "Matt Murdock.avif",
-      "imageUrl": "https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/09/daredevil-born-again.jpg?&fit=crop&w=1600&h=900",
-      "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
-      "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
-      "imageSourcePage": "https://collider.com/daredevil-born-again-season-2-jack-duquesne-swordsman/",
-      "imageSourceTitle": "'Daredevil: Born Again' Season 2 Is Going To Course-Correct With One of ..."
+      "name": "BB Urich",
+      "fileName": "BB Urich.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/a/ad/BB_Urich_Infobox.png/revision/latest?cb=20250307093009",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/BB_Urich",
+      "sourceTitle": "BB Urich - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/BB_Urich",
+      "imageSourceTitle": "BB Urich - marvelcinematicuniverse.fandom.com"
     },
     {
-      "name": "Wilson Fisk",
-      "fileName": "Wilson Fisk.jpg",
-      "imageUrl": "https://images.thedirect.com/media/article_full/wilson_fisk_enemy_daredevil_born_again_season_2.jpg",
-      "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
-      "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
-      "imageSourcePage": "https://thedirect.com/article/daredevil-born-again-season-2-wilson-fisk-enemy-new-cast-member",
-      "imageSourceTitle": "Daredevil Born Again Season 2 Adds Wilson Fisk's Enemy & Second New ..."
-    },
-    {
-      "name": "Karen Page",
-      "fileName": "Karen Page.jpg",
-      "imageUrl": "https://images.thedirect.com/media/article_full/daredevil_born_again_season_2_deborah_ann_woll_new_look.jpg",
-      "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
-      "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
-      "imageSourcePage": "https://thedirect.com/article/daredevil-born-again-season-2-karen-page-new-look",
-      "imageSourceTitle": "Daredevil Born Again Season 2 Set Photos Reveal Karen Page's New Look"
-    },
-    {
-      "name": "Foggy Nelson",
-      "fileName": "Foggy Nelson.jpg",
-      "imageUrl": "https://d.newsweek.com/en/full/2601656/elden-henson-daredevil-born-again-foggy-nelson.jpg?w=1200&f=3d7061b46ee7c80507dc9797c19e03d1",
-      "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
-      "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
-      "imageSourcePage": "https://www.newsweek.com/entertainment/comics/foggy-nelson-returning-daredevil-born-again-season-2-2040586",
-      "imageSourceTitle": "Foggy Nelson Is Back For 'Daredevil: Born Again' Season 2 - Newsweek"
+      "name": "Brett Mahoney",
+      "fileName": "Brett Mahoney.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/e7/Brett_Mahoney.png/revision/latest?cb=20190128052734",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Brett_Mahoney",
+      "sourceTitle": "Brett Mahoney - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Brett_Mahoney",
+      "imageSourceTitle": "Brett Mahoney - marvelcinematicuniverse.fandom.com"
     },
     {
       "name": "Bullseye",
       "fileName": "Bullseye.webp",
-      "imageUrl": "https://images.squarespace-cdn.com/content/v1/5b468551266c0757375ead0c/93842d61-c8e5-4b82-8689-6090785959fa/490997682_1293321071761426_488464807387236247_n.jpg",
-      "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
-      "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
-      "imageSourcePage": "https://www.cbcyt.com/home/2025/4/11/bullseye-get-a-new-costume-in-daredevil-born-again-season-2",
-      "imageSourceTitle": "Bullseye get a NEW Costume in Daredevil Born Again Season 2 — The Comic ..."
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/1c/Bullseye_Infobox.png/revision/latest?cb=20251024023602",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Bullseye",
+      "sourceTitle": "Bullseye - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Bullseye",
+      "imageSourceTitle": "Bullseye - marvelcinematicuniverse.fandom.com"
     },
     {
-      "name": "Frank Castle",
-      "fileName": "Frank Castle.avif",
-      "imageUrl": "https://mlpnk72yciwc.i.optimole.com/cqhiHLc.IIZS~2ef73/w:auto/h:auto/q:75/https://bleedingcool.com/wp-content/uploads/2025/03/GmXYmVTa8AISoMF.jpg",
-      "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
-      "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
-      "imageSourcePage": "https://bleedingcool.com/tv/daredevil-born-again-poster-spotlights-frank-castle-aka-punisher/",
-      "imageSourceTitle": "Daredevil: Born Again Poster Spotlights Frank Castle, aka Punisher"
+      "name": "Cherry",
+      "fileName": "Cherry.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/d/db/Cherry_Infobox.png/revision/latest?cb=20250409023139",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Cherry",
+      "sourceTitle": "Cherry - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Cherry",
+      "imageSourceTitle": "Cherry - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Cole North",
+      "fileName": "Cole North.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/19/Cole_North_Infobox.jpg/revision/latest?cb=20260408104437",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Cole_North",
+      "sourceTitle": "Cole North - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Cole_North",
+      "imageSourceTitle": "Cole North - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Daniel Blake",
+      "fileName": "Daniel Blake.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/ec/Daniel_Blake_Infobox.png/revision/latest?cb=20260324173525",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Daniel_Blake",
+      "sourceTitle": "Daniel Blake - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Daniel_Blake",
+      "imageSourceTitle": "Daniel Blake - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Daredevil",
+      "fileName": "Daredevil.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/d/d7/Daredevil_Infobox.jpg/revision/latest?cb=20260319203044",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Daredevil",
+      "sourceTitle": "Daredevil - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Daredevil",
+      "imageSourceTitle": "Daredevil - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Foggy Nelson",
+      "fileName": "Foggy Nelson.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/3/3d/Foggy_Nelson_Infobox.png/revision/latest?cb=20250305135359",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Foggy_Nelson",
+      "sourceTitle": "Foggy Nelson - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Foggy_Nelson",
+      "imageSourceTitle": "Foggy Nelson - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Franklin Battle",
+      "fileName": "Franklin Battle.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/2/2e/Franklin_Battle_Infobox.png/revision/latest?cb=20250409025052",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Franklin_Battle",
+      "sourceTitle": "Franklin Battle - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Franklin_Battle",
+      "imageSourceTitle": "Franklin Battle - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Heather Glenn",
+      "fileName": "Heather Glenn.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/d/d6/Heather_Glenn_Infobox.png/revision/latest?cb=20250402022908",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Heather_Glenn",
+      "sourceTitle": "Heather Glenn - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Heather_Glenn",
+      "imageSourceTitle": "Heather Glenn - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Hector Ayala",
+      "fileName": "Hector Ayala.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/f/f2/Hector_Ayala_Infobox.png/revision/latest?cb=20251109142652",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Hector_Ayala",
+      "sourceTitle": "Hector Ayala - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Hector_Ayala",
+      "imageSourceTitle": "Hector Ayala - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Jack Murdock",
+      "fileName": "Jack Murdock.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/d/dc/Jack_Murdock_Infobox.png/revision/latest?cb=20150718183918",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jack_Murdock",
+      "sourceTitle": "Jack Murdock - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jack_Murdock",
+      "imageSourceTitle": "Jack Murdock - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "James Wesley",
+      "fileName": "James Wesley.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/4/48/Rabbit_02.jpg/revision/latest?cb=20200227143842",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/James_Wesley",
+      "sourceTitle": "James Wesley - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/James_Wesley",
+      "imageSourceTitle": "James Wesley - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Josie",
+      "fileName": "Josie.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/0/0f/Josie.png/revision/latest?cb=20250412164221",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Josie",
+      "sourceTitle": "Josie - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Josie",
+      "imageSourceTitle": "Josie - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Karen Page",
+      "fileName": "Karen Page.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/1e/Karen_Page_Infobox.png/revision/latest?cb=20260325210746",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Karen_Page",
+      "sourceTitle": "Karen Page - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Karen_Page",
+      "imageSourceTitle": "Karen Page - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Kingpin",
+      "fileName": "Kingpin.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/9/9c/Kingpin_Infobox.jpg/revision/latest?cb=20260313171448",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Kingpin",
+      "sourceTitle": "Kingpin - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Kingpin",
+      "imageSourceTitle": "Kingpin - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Kirsten McDuffie",
+      "fileName": "Kirsten McDuffie.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/3/36/Kirsten_McDuffie_Infobox.jpg/revision/latest?cb=20250220052045",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Kirsten_McDuffie",
+      "sourceTitle": "Kirsten McDuffie - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Kirsten_McDuffie",
+      "imageSourceTitle": "Kirsten McDuffie - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Leroy Bradford",
+      "fileName": "Leroy Bradford.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/4/4a/Leroy_Bradford_Infobox.png/revision/latest?cb=20250319021224",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Leroy_Bradford",
+      "sourceTitle": "Leroy Bradford - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Leroy_Bradford",
+      "imageSourceTitle": "Leroy Bradford - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Luca",
+      "fileName": "Luca.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/9/92/Luca_Infobox.png/revision/latest?cb=20250317130508",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Luca",
+      "sourceTitle": "Luca - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Luca",
+      "imageSourceTitle": "Luca - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Muse",
+      "fileName": "Muse.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/16/Muse_Infobox.png/revision/latest?cb=20251024023930",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Muse",
+      "sourceTitle": "Muse - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Muse",
+      "imageSourceTitle": "Muse - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Nicky Torres",
+      "fileName": "Nicky Torres.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/7/74/Nicky_Torres_Infobox.png/revision/latest?cb=20250312225229",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Nicky_Torres",
+      "sourceTitle": "Nicky Torres - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Nicky_Torres",
+      "imageSourceTitle": "Nicky Torres - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Punisher",
+      "fileName": "Punisher.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/1c/Punisher_Infobox.png/revision/latest?cb=20251120170421",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Punisher",
+      "sourceTitle": "Punisher - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Punisher",
+      "imageSourceTitle": "Punisher - marvelcinematicuniverse.fandom.com"
+    },
+    {
+      "name": "Vanessa Fisk",
+      "fileName": "Vanessa Fisk.webp",
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/8/85/Vanessa_Marianna_Fisk_Infobox.png/revision/latest?cb=20260321161304",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Vanessa_Fisk",
+      "sourceTitle": "Vanessa Fisk - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Vanessa_Fisk",
+      "imageSourceTitle": "Vanessa Fisk - marvelcinematicuniverse.fandom.com"
     },
     {
       "name": "White Tiger",
       "fileName": "White Tiger.webp",
-      "imageUrl": "https://comicbook.com/wp-content/uploads/sites/4/2025/03/Daredevil-Born-Again-White-Tiger.png",
-      "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
-      "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
-      "imageSourcePage": "https://itsreviewtime.com/daredevil-born-again-review-7-things-i-liked-and-disliked-about-it/",
-      "imageSourceTitle": "Daredevil: Born Again | Review, 7 things I liked and disliked about it ..."
-    },
-    {
-      "name": "Muse",
-      "fileName": "Muse.avif",
-      "imageUrl": "https://static1.colliderimages.com/wordpress/wp-content/uploads/2025/01/muse-daredevil-born-again-1.jpg",
-      "sourcePage": "https://www.marvel.com/articles/tv-shows/daredevil-born-again-season-2-every-vigilante-character-posters",
-      "sourceTitle": "Daredevil: Born Again Season 2 character posters - Marvel.com",
-      "imageSourcePage": "https://collider.com/daredevil-born-again-trailer-breakdown/",
-      "imageSourceTitle": "'Daredevil: Born Again' Trailer Breakdown: The Devil's Work Is Never Done"
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/7/73/White_Tiger_Infobox.png/revision/latest?cb=20260325211618",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/White_Tiger",
+      "sourceTitle": "White Tiger - marvelcinematicuniverse.fandom.com",
+      "imageSourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/White_Tiger",
+      "imageSourceTitle": "White Tiger - marvelcinematicuniverse.fandom.com"
     }
   ]
 }
