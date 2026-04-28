@@ -2,118 +2,813 @@
   "name": "Daredevil: Born Again",
   "slug": "daredevil-born-again",
   "category": "Trending shows",
-  "notes": "Marvel fan-discussion list built around core heroes, villains, and returning allies.",
-  "itemCount": 10,
+  "sourceType": "fandom-category-pageimages",
+  "sourceHost": "marvelcinematicuniverse.fandom.com",
+  "sourceCategories": [
+    "Daredevil: Born Again Characters"
+  ],
+  "coverageNotes": "Source-backed from marvelcinematicuniverse.fandom.com categories: Daredevil: Born Again Characters. Items without page-attached images were skipped because every card must have an image.",
+  "itemCount": 80,
   "items": [
     {
-      "name": "Matt Murdock",
-      "fileName": "Matt Murdock.avif",
-      "imageUrl": "https://static0.colliderimages.com/wordpress/wp-content/uploads/2025/09/daredevil-born-again.jpg?&fit=crop&w=1600&h=900",
-      "sourcePage": "https://collider.com/daredevil-born-again-season-2-jack-duquesne-swordsman/",
-      "sourceTitle": "'Daredevil: Born Again' Season 2 Is Going To Course-Correct With One of ...",
-      "thumbnailUrl": "https://tse2.mm.bing.net/th/id/OIP.2ypE9nG0z4Bhw_jdRkm63gHaEK?pid=Api",
-      "searchQuery": "Matt Murdock Daredevil: Born Again TV show character image",
-      "contentType": "image/avif",
-      "bytes": 140854
-    },
-    {
-      "name": "Wilson Fisk",
-      "fileName": "Wilson Fisk.jpg",
-      "imageUrl": "https://images.thedirect.com/media/article_full/wilson_fisk_enemy_daredevil_born_again_season_2.jpg",
-      "sourcePage": "https://thedirect.com/article/daredevil-born-again-season-2-wilson-fisk-enemy-new-cast-member",
-      "sourceTitle": "Daredevil Born Again Season 2 Adds Wilson Fisk's Enemy & Second New ...",
-      "thumbnailUrl": "https://tse4.mm.bing.net/th/id/OIP.exDnWlyaz2yZXG46TZjVIgHaEK?pid=Api",
-      "searchQuery": "Wilson Fisk Daredevil: Born Again TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 99773
-    },
-    {
-      "name": "Frank Castle",
-      "fileName": "Frank Castle.avif",
-      "imageUrl": "https://mlpnk72yciwc.i.optimole.com/cqhiHLc.IIZS~2ef73/w:auto/h:auto/q:75/https://bleedingcool.com/wp-content/uploads/2025/03/GmXYmVTa8AISoMF.jpg",
-      "sourcePage": "https://bleedingcool.com/tv/daredevil-born-again-poster-spotlights-frank-castle-aka-punisher/",
-      "sourceTitle": "Daredevil: Born Again Poster Spotlights Frank Castle, aka Punisher",
-      "thumbnailUrl": "https://tse3.mm.bing.net/th/id/OIP.FhblRewUyr44BxbqvINLKwHaJQ?pid=Api",
-      "searchQuery": "Frank Castle Daredevil: Born Again TV show character image",
-      "contentType": "image/avif",
-      "bytes": 604920
-    },
-    {
-      "name": "Karen Page",
-      "fileName": "Karen Page.jpg",
-      "imageUrl": "https://images.thedirect.com/media/article_full/daredevil_born_again_season_2_deborah_ann_woll_new_look.jpg",
-      "sourcePage": "https://thedirect.com/article/daredevil-born-again-season-2-karen-page-new-look",
-      "sourceTitle": "Daredevil Born Again Season 2 Set Photos Reveal Karen Page's New Look",
-      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.vE9-J0c_AG85jPkEULbWLQHaEK?pid=Api",
-      "searchQuery": "Karen Page Daredevil: Born Again TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 96286
-    },
-    {
-      "name": "Foggy Nelson",
-      "fileName": "Foggy Nelson.jpg",
-      "imageUrl": "https://d.newsweek.com/en/full/2601656/elden-henson-daredevil-born-again-foggy-nelson.jpg?w=1200&f=3d7061b46ee7c80507dc9797c19e03d1",
-      "sourcePage": "https://www.newsweek.com/entertainment/comics/foggy-nelson-returning-daredevil-born-again-season-2-2040586",
-      "sourceTitle": "Foggy Nelson Is Back For 'Daredevil: Born Again' Season 2 - Newsweek",
-      "thumbnailUrl": "https://tse4.mm.bing.net/th/id/OIP.wX2rgs2vRKjSHsfwTbjjTgHaEK?pid=Api",
-      "searchQuery": "Foggy Nelson Daredevil: Born Again TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 72858
-    },
-    {
-      "name": "Heather Glenn",
-      "fileName": "Heather Glenn.webp",
-      "imageUrl": "https://fwmedia.fandomwire.com/wp-content/uploads/2025/03/27045700/Margarita-Levieva-as-Heather-Glenn-in-Daredevil-Born-Again-1.jpg",
-      "sourcePage": "https://fandomwire.com/ill-never-forgive-daredevil-born-again-if-it-kills-this-major-character-who-wilson-fisk-may-brutally-murder-in-episode-8/",
-      "sourceTitle": "I'll Never Forgive 'Daredevil: Born Again' If It Kills This Major ...",
-      "thumbnailUrl": "https://tse3.mm.bing.net/th/id/OIP.v3UvT1I6PHr4F0Fz6PVxbAHaEK?pid=Api",
-      "searchQuery": "Heather Glenn Daredevil: Born Again TV show character image",
+      "name": "Achilleo Kyriaco",
+      "fileName": "Achilleo Kyriaco.webp",
       "contentType": "image/webp",
-      "bytes": 23414
+      "bytes": 49342,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/10/Achilleo_Kyriaco_Infobox.png/revision/latest/scale-to-width-down/643?cb=20260325025424",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Achilleo_Kyriaco",
+      "sourceTitle": "Achilleo Kyriaco",
+      "sourceType": "fandom-pageimage"
     },
     {
-      "name": "Muse",
-      "fileName": "Muse.avif",
-      "imageUrl": "https://static1.colliderimages.com/wordpress/wp-content/uploads/2025/01/muse-daredevil-born-again-1.jpg",
-      "sourcePage": "https://collider.com/daredevil-born-again-trailer-breakdown/",
-      "sourceTitle": "'Daredevil: Born Again' Trailer Breakdown: The Devil's Work Is Never Done",
-      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.FqOH33fTN8l-EDdX6HxzpwHaDt?pid=Api",
-      "searchQuery": "Muse Daredevil: Born Again TV show character image",
-      "contentType": "image/avif",
-      "bytes": 45619
+      "name": "Adam (Lover)",
+      "fileName": "Adam (Lover).webp",
+      "contentType": "image/webp",
+      "bytes": 23348,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/4/41/Adam_Infobox.png/revision/latest?cb=20250330175852",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Adam_(Lover)",
+      "sourceTitle": "Adam (Lover)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "AJ (Guard)",
+      "fileName": "AJ (Guard).webp",
+      "contentType": "image/webp",
+      "bytes": 11290,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/b/bd/AJ_Infobox.png/revision/latest?cb=20250326043956",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/AJ_(Guard)",
+      "sourceTitle": "AJ (Guard)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Alan Saunders",
+      "fileName": "Alan Saunders.webp",
+      "contentType": "image/webp",
+      "bytes": 26866,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/7/7c/Alan_Saunders_Infobox.png/revision/latest/scale-to-width-down/811?cb=20260406152947",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Alan_Saunders",
+      "sourceTitle": "Alan Saunders",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Alex",
+      "fileName": "Alex.webp",
+      "contentType": "image/webp",
+      "bytes": 18068,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/c/c8/Alex_Infobox.png/revision/latest?cb=20250319083200",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Alex",
+      "sourceTitle": "Alex",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Angie Kim",
+      "fileName": "Angie Kim.webp",
+      "contentType": "image/webp",
+      "bytes": 56642,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/9/9e/Angie_Kim_Infobox.png/revision/latest?cb=20250328085118",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Angie_Kim",
+      "sourceTitle": "Angie Kim",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Annika Pergament",
+      "fileName": "Annika Pergament.webp",
+      "contentType": "image/webp",
+      "bytes": 16380,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/5/58/Annika_Pergament_Infobox.png/revision/latest?cb=20250314161915",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Annika_Pergament",
+      "sourceTitle": "Annika Pergament",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Anthony Petruccio",
+      "fileName": "Anthony Petruccio.webp",
+      "contentType": "image/webp",
+      "bytes": 12892,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/6/68/Anthony_Petruccio_Infobox.png/revision/latest?cb=20250416042343",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Anthony_Petruccio",
+      "sourceTitle": "Anthony Petruccio",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Arash Merati",
+      "fileName": "Arash Merati.webp",
+      "contentType": "image/webp",
+      "bytes": 35344,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/6/64/Arash_Merati_Infobox.png/revision/latest?cb=20260415085652",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Arash_Merati",
+      "sourceTitle": "Arash Merati",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ariana Iacovou",
+      "fileName": "Ariana Iacovou.webp",
+      "contentType": "image/webp",
+      "bytes": 35358,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/4/48/Ariana_Infobox.png/revision/latest/scale-to-width-down/628?cb=20260325030832",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Ariana_Iacovou",
+      "sourceTitle": "Ariana Iacovou",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Artemis Sledge",
+      "fileName": "Artemis Sledge.webp",
+      "contentType": "image/webp",
+      "bytes": 60448,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/a/aa/Artemis_Sledge_Infobox.png/revision/latest?cb=20250331085038",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Artemis_Sledge",
+      "sourceTitle": "Artemis Sledge",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Arthur Sledge",
+      "fileName": "Arthur Sledge.webp",
+      "contentType": "image/webp",
+      "bytes": 23016,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/7/7c/Arthur_Sledge_Infobox.png/revision/latest?cb=20250331085120",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Arthur_Sledge",
+      "sourceTitle": "Arthur Sledge",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "BB Urich",
+      "fileName": "BB Urich.webp",
+      "contentType": "image/webp",
+      "bytes": 47666,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/a/ad/BB_Urich_Infobox.png/revision/latest/scale-to-width-down/814?cb=20250307093009",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/BB_Urich",
+      "sourceTitle": "BB Urich",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Belinda (Wife)",
+      "fileName": "Belinda (Wife).webp",
+      "contentType": "image/webp",
+      "bytes": 22638,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/5/56/Belinda_%28Wife%29_Infobox.png/revision/latest?cb=20250326040747",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Belinda_(Wife)",
+      "sourceTitle": "Belinda (Wife)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Benjamin Hochberg",
+      "fileName": "Benjamin Hochberg.webp",
+      "contentType": "image/webp",
+      "bytes": 47698,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/6/60/Benjamin_Hochberg_Infobox.png/revision/latest?cb=20260326054758",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Benjamin_Hochberg",
+      "sourceTitle": "Benjamin Hochberg",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Berto",
+      "fileName": "Berto.webp",
+      "contentType": "image/webp",
+      "bytes": 31592,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/c/cd/Berto_Infobox.png/revision/latest/scale-to-width-down/620?cb=20260401034313",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Berto",
+      "sourceTitle": "Berto",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Blue (Robber)",
+      "fileName": "Blue (Robber).webp",
+      "contentType": "image/webp",
+      "bytes": 23292,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/c/c0/Blue_Robber_Infobox.png/revision/latest?cb=20260311221952",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Blue_(Robber)",
+      "sourceTitle": "Blue (Robber)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bob (AVTF)",
+      "fileName": "Bob (AVTF).webp",
+      "contentType": "image/webp",
+      "bytes": 32716,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/ea/Bob_%28AVTF%29_Infobox.png/revision/latest/scale-to-width-down/673?cb=20260401034229",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Bob_(AVTF)",
+      "sourceTitle": "Bob (AVTF)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Brett Mahoney",
+      "fileName": "Brett Mahoney.webp",
+      "contentType": "image/webp",
+      "bytes": 39870,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/e7/Brett_Mahoney.png/revision/latest?cb=20190128052734",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Brett_Mahoney",
+      "sourceTitle": "Brett Mahoney",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Brian (Benefit)",
+      "fileName": "Brian (Benefit).webp",
+      "contentType": "image/webp",
+      "bytes": 27806,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/8/87/Brian_Benefit.png/revision/latest?cb=20250330002521",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Brian_(Benefit)",
+      "sourceTitle": "Brian (Benefit)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Buck Cashman",
+      "fileName": "Buck Cashman.webp",
+      "contentType": "image/webp",
+      "bytes": 86924,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/c/ca/Buck_Cashman_Infobox.jpg/revision/latest/scale-to-width-down/705?cb=20260415032920",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Buck_Cashman",
+      "sourceTitle": "Buck Cashman",
+      "sourceType": "fandom-pageimage"
     },
     {
       "name": "Bullseye",
       "fileName": "Bullseye.webp",
-      "imageUrl": "https://images.squarespace-cdn.com/content/v1/5b468551266c0757375ead0c/93842d61-c8e5-4b82-8689-6090785959fa/490997682_1293321071761426_488464807387236247_n.jpg",
-      "sourcePage": "https://www.cbcyt.com/home/2025/4/11/bullseye-get-a-new-costume-in-daredevil-born-again-season-2",
-      "sourceTitle": "Bullseye get a NEW Costume in Daredevil Born Again Season 2 — The Comic ...",
-      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.f0NcVbzjYaeZ5nRb8iDkdQHaJe?pid=Api",
-      "searchQuery": "Bullseye Daredevil: Born Again TV show character image",
       "contentType": "image/webp",
-      "bytes": 205918
+      "bytes": 31292,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/1c/Bullseye_Infobox.png/revision/latest/scale-to-width-down/645?cb=20251024023602",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Bullseye",
+      "sourceTitle": "Bullseye",
+      "sourceType": "fandom-pageimage"
     },
     {
-      "name": "White Tiger",
-      "fileName": "White Tiger.webp",
-      "imageUrl": "https://comicbook.com/wp-content/uploads/sites/4/2025/03/Daredevil-Born-Again-White-Tiger.png",
-      "sourcePage": "https://itsreviewtime.com/daredevil-born-again-review-7-things-i-liked-and-disliked-about-it/",
-      "sourceTitle": "Daredevil: Born Again | Review, 7 things I liked and disliked about it ...",
-      "thumbnailUrl": "https://thf.bing.com/th/id/OIP.rb2G92lWcKoyT91du-q82QHaEK?cb=thfc1&pid=Api",
-      "searchQuery": "White Tiger Daredevil: Born Again TV show character image",
+      "name": "Burt",
+      "fileName": "Burt.webp",
       "contentType": "image/webp",
-      "bytes": 852108
+      "bytes": 6526,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/e3/Burt_Infobox.png/revision/latest?cb=20250416134328",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Burt",
+      "sourceTitle": "Burt",
+      "sourceType": "fandom-pageimage"
     },
     {
-      "name": "Hell’s Kitchen",
-      "fileName": "Hell’s Kitchen.png",
-      "imageUrl": "https://www.keengamer.com/wp-content/uploads/2025/05/Jessica-Jones-Daredevil.png",
-      "sourcePage": "https://www.keengamer.com/fr/articles/nouvelles/daredevil-born-again-le-retour-de-jessica-jones-a-hells-kitchen/",
-      "sourceTitle": "Daredevil : Born Again - Le retour de Jessica Jones à Hell's Kitchen",
-      "thumbnailUrl": "https://tse2.mm.bing.net/th/id/OIP.dh5pGawFQo9aPRPXGiprgwHaEK?pid=Api",
-      "searchQuery": "Hell’s Kitchen Daredevil: Born Again TV show character image",
-      "contentType": "image/png",
-      "bytes": 2299349
+      "name": "Carlo (Five Families)",
+      "fileName": "Carlo (Five Families).webp",
+      "contentType": "image/webp",
+      "bytes": 29550,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/5/5b/Carlo_%28Five_Families%29_Infobox.png/revision/latest?cb=20250317130845",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Carlo_(Five_Families)",
+      "sourceTitle": "Carlo (Five Families)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cece",
+      "fileName": "Cece.webp",
+      "contentType": "image/webp",
+      "bytes": 23804,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/c/cb/Cece_Infobox.png/revision/latest?cb=20250319023128",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Cece",
+      "sourceTitle": "Cece",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Charlie (NYCDOC)",
+      "fileName": "Charlie (NYCDOC).webp",
+      "contentType": "image/webp",
+      "bytes": 85766,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/f/f7/Charlie_%28NYCDOC%29_Infobox.png/revision/latest/scale-to-width-down/639?cb=20250409024321",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Charlie_(NYCDOC)",
+      "sourceTitle": "Charlie (NYCDOC)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cherry",
+      "fileName": "Cherry.webp",
+      "contentType": "image/webp",
+      "bytes": 41084,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/d/db/Cherry_Infobox.png/revision/latest/scale-to-width-down/798?cb=20250409023139",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Cherry",
+      "sourceTitle": "Cherry",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Chip (CIA)",
+      "fileName": "Chip (CIA).webp",
+      "contentType": "image/webp",
+      "bytes": 24836,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/ea/Chip_%28CIA%29_Infobox.png/revision/latest/scale-to-width-down/648?cb=20260408031315",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Chip_(CIA)",
+      "sourceTitle": "Chip (CIA)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Christofi Savva",
+      "fileName": "Christofi Savva.webp",
+      "contentType": "image/webp",
+      "bytes": 33356,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/0/08/Christofi_Savva_Infobox.png/revision/latest?cb=20260408095921",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Christofi_Savva",
+      "sourceTitle": "Christofi Savva",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Clay",
+      "fileName": "Clay.webp",
+      "contentType": "image/webp",
+      "bytes": 10598,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/4/42/Clay.jpg/revision/latest/scale-to-width-down/458?cb=20250415025723",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Clay",
+      "sourceTitle": "Clay",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cole North",
+      "fileName": "Cole North.webp",
+      "contentType": "image/webp",
+      "bytes": 19566,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/19/Cole_North_Infobox.jpg/revision/latest?cb=20260408104437",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Cole_North",
+      "sourceTitle": "Cole North",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Connor Powell",
+      "fileName": "Connor Powell.webp",
+      "contentType": "image/webp",
+      "bytes": 38220,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/7/79/Connor_Powell_Infobox.png/revision/latest?cb=20260402004451",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Connor_Powell",
+      "sourceTitle": "Connor Powell",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cordero",
+      "fileName": "Cordero.webp",
+      "contentType": "image/webp",
+      "bytes": 32360,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/9/92/Cordero.png/revision/latest/scale-to-width-down/758?cb=20250312030308",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Cordero",
+      "sourceTitle": "Cordero",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dale (CIA)",
+      "fileName": "Dale (CIA).webp",
+      "contentType": "image/webp",
+      "bytes": 35988,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/12/Dale_%28CIA%29_Infobox.png/revision/latest/scale-to-width-down/648?cb=20260408031332",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Dale_(CIA)",
+      "sourceTitle": "Dale (CIA)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Daniel Blake",
+      "fileName": "Daniel Blake.webp",
+      "contentType": "image/webp",
+      "bytes": 134518,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/ec/Daniel_Blake_Infobox.png/revision/latest/scale-to-width-down/731?cb=20260324173525",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Daniel_Blake",
+      "sourceTitle": "Daniel Blake",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Danielle Cage-Jones",
+      "fileName": "Danielle Cage-Jones.webp",
+      "contentType": "image/webp",
+      "bytes": 54084,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/7/75/Danielle_Cage-Jones_Infobox.png/revision/latest?cb=20260423012011",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Danielle_Cage-Jones",
+      "sourceTitle": "Danielle Cage-Jones",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Daredevil",
+      "fileName": "Daredevil.webp",
+      "contentType": "image/webp",
+      "bytes": 203278,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/d/d7/Daredevil_Infobox.jpg/revision/latest/scale-to-width-down/750?cb=20260319203044",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Daredevil",
+      "sourceTitle": "Daredevil",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Debra",
+      "fileName": "Debra.webp",
+      "contentType": "image/webp",
+      "bytes": 63570,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/a/ab/Debra_Infobox.png/revision/latest?cb=20250331085206",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Debra",
+      "sourceTitle": "Debra",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Devlin",
+      "fileName": "Devlin.webp",
+      "contentType": "image/webp",
+      "bytes": 31394,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/b/b9/Devlin_Infobox.png/revision/latest?cb=20250328095329",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Devlin",
+      "sourceTitle": "Devlin",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Doug (AVTF)",
+      "fileName": "Doug (AVTF).webp",
+      "contentType": "image/webp",
+      "bytes": 42392,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/6/6e/Doug_%28AVTF%29_Infobox.png/revision/latest?cb=20260402013409",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Doug_(AVTF)",
+      "sourceTitle": "Doug (AVTF)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dougie",
+      "fileName": "Dougie.webp",
+      "contentType": "image/webp",
+      "bytes": 18586,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/6/61/Dougie_Infobox.png/revision/latest/scale-to-width-down/618?cb=20260401052931",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Dougie",
+      "sourceTitle": "Dougie",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Fernandez",
+      "fileName": "Fernandez.webp",
+      "contentType": "image/webp",
+      "bytes": 52386,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/11/Fernandez.png/revision/latest?cb=20250409205726",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Fernandez",
+      "sourceTitle": "Fernandez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Flynn (NYPD)",
+      "fileName": "Flynn (NYPD).webp",
+      "contentType": "image/webp",
+      "bytes": 9548,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/e1/Flynn_%28NYPD%29_Infobox.png/revision/latest?cb=20250402022701",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Flynn_(NYPD)",
+      "sourceTitle": "Flynn (NYPD)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Foggy Nelson",
+      "fileName": "Foggy Nelson.webp",
+      "contentType": "image/webp",
+      "bytes": 155350,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/3/3d/Foggy_Nelson_Infobox.png/revision/latest/scale-to-width-down/709?cb=20250305135359",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Foggy_Nelson",
+      "sourceTitle": "Foggy Nelson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Forrest Tam",
+      "fileName": "Forrest Tam.webp",
+      "contentType": "image/webp",
+      "bytes": 35002,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/4/4b/Forrest_Tam_Infobox.png/revision/latest/scale-to-width-down/636?cb=20250312015412",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Forrest_Tam",
+      "sourceTitle": "Forrest Tam",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Franklin Battle",
+      "fileName": "Franklin Battle.webp",
+      "contentType": "image/webp",
+      "bytes": 80776,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/2/2e/Franklin_Battle_Infobox.png/revision/latest/scale-to-width-down/639?cb=20250409025052",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Franklin_Battle",
+      "sourceTitle": "Franklin Battle",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gianna Moreno",
+      "fileName": "Gianna Moreno.webp",
+      "contentType": "image/webp",
+      "bytes": 34298,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/f/fd/Gianna_Moreno_Infobox.png/revision/latest?cb=20250312033021",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Gianna_Moreno",
+      "sourceTitle": "Gianna Moreno",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gloria Blake",
+      "fileName": "Gloria Blake.webp",
+      "contentType": "image/webp",
+      "bytes": 66156,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/8/84/Gloria_Blake_Infobox.png/revision/latest?cb=20260424210452",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Gloria_Blake",
+      "sourceTitle": "Gloria Blake",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Grimes",
+      "fileName": "Grimes.webp",
+      "contentType": "image/webp",
+      "bytes": 25348,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/2/26/Grimes_Infobox.png/revision/latest?cb=20260401052915",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Grimes",
+      "sourceTitle": "Grimes",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Harold",
+      "fileName": "Harold.webp",
+      "contentType": "image/webp",
+      "bytes": 22024,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/d/d8/Harold_Infobox.png/revision/latest/scale-to-width-down/505?cb=20260427172817",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Harold",
+      "sourceTitle": "Harold",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Heather Glenn",
+      "fileName": "Heather Glenn.webp",
+      "contentType": "image/webp",
+      "bytes": 84822,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/d/d6/Heather_Glenn_Infobox.png/revision/latest/scale-to-width-down/666?cb=20250402022908",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Heather_Glenn",
+      "sourceTitle": "Heather Glenn",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Hector Ayala",
+      "fileName": "Hector Ayala.webp",
+      "contentType": "image/webp",
+      "bytes": 48272,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/f/f2/Hector_Ayala_Infobox.png/revision/latest/scale-to-width-down/679?cb=20251109142652",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Hector_Ayala",
+      "sourceTitle": "Hector Ayala",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Henderson (NYPD)",
+      "fileName": "Henderson (NYPD).webp",
+      "contentType": "image/webp",
+      "bytes": 57082,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/9/9d/Henderson_%28NYPD%29.png/revision/latest?cb=20250312031252",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Henderson_(NYPD)",
+      "sourceTitle": "Henderson (NYPD)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Hubbard",
+      "fileName": "Hubbard.webp",
+      "contentType": "image/webp",
+      "bytes": 35602,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/f/f3/Hubbard.png/revision/latest/scale-to-width-down/688?cb=20250312033755",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Hubbard",
+      "sourceTitle": "Hubbard",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Iron Fist",
+      "fileName": "Iron Fist.webp",
+      "contentType": "image/webp",
+      "bytes": 128300,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/e7/Iron_Fist_%28S2%29.jpg/revision/latest/scale-to-width-down/731?cb=20240308171726",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Iron_Fist",
+      "sourceTitle": "Iron Fist",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jack Murdock",
+      "fileName": "Jack Murdock.webp",
+      "contentType": "image/webp",
+      "bytes": 53562,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/d/dc/Jack_Murdock_Infobox.png/revision/latest?cb=20150718183918",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jack_Murdock",
+      "sourceTitle": "Jack Murdock",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "James Wesley",
+      "fileName": "James Wesley.webp",
+      "contentType": "image/webp",
+      "bytes": 57672,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/4/48/Rabbit_02.jpg/revision/latest/scale-to-width-down/610?cb=20200227143842",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/James_Wesley",
+      "sourceTitle": "James Wesley",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jared L. Polin",
+      "fileName": "Jared L. Polin.webp",
+      "contentType": "image/webp",
+      "bytes": 19888,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/b/bd/Jared_L._Polin_Infobox.png/revision/latest?cb=20250326065315",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jared_L._Polin",
+      "sourceTitle": "Jared L. Polin",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Javi Espinosa",
+      "fileName": "Javi Espinosa.webp",
+      "contentType": "image/webp",
+      "bytes": 37820,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/0/0a/Javi_Espinosa_Infobox.png/revision/latest/scale-to-width-down/630?cb=20260401034305",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Javi_Espinosa",
+      "sourceTitle": "Javi Espinosa",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jeff Levine",
+      "fileName": "Jeff Levine.webp",
+      "contentType": "image/webp",
+      "bytes": 55622,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/7/72/Jeff_Levine_Infobox.png/revision/latest?cb=20260415071331",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jeff_Levine",
+      "sourceTitle": "Jeff Levine",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jenna Jumper",
+      "fileName": "Jenna Jumper.webp",
+      "contentType": "image/webp",
+      "bytes": 14338,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/f/fb/Jenna_Jumper_Infobox.png/revision/latest?cb=20250319031920",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jenna_Jumper",
+      "sourceTitle": "Jenna Jumper",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jerry Cooper",
+      "fileName": "Jerry Cooper.webp",
+      "contentType": "image/webp",
+      "bytes": 32256,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/9/92/Jerry_Cooper_Infobox.png/revision/latest?cb=20250305120938",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jerry_Cooper",
+      "sourceTitle": "Jerry Cooper",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jessica Jones",
+      "fileName": "Jessica Jones.webp",
+      "contentType": "image/webp",
+      "bytes": 136994,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/8/8a/Jessica_Jones_Infobox.png/revision/latest/scale-to-width-down/650?cb=20260421163432",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jessica_Jones",
+      "sourceTitle": "Jessica Jones",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jimenez",
+      "fileName": "Jimenez.webp",
+      "contentType": "image/webp",
+      "bytes": 38312,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/e3/Jimenez.png/revision/latest/scale-to-width-down/721?cb=20250312030956",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jimenez",
+      "sourceTitle": "Jimenez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jo Cooper",
+      "fileName": "Jo Cooper.webp",
+      "contentType": "image/webp",
+      "bytes": 20858,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/e/e1/Jo_Cooper_Infobox.png/revision/latest?cb=20260422032109",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Jo_Cooper",
+      "sourceTitle": "Jo Cooper",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Johnny Santini",
+      "fileName": "Johnny Santini.webp",
+      "contentType": "image/webp",
+      "bytes": 26000,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/6/6a/Johnny_Santini_Infobox.png/revision/latest?cb=20250326023917",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Johnny_Santini",
+      "sourceTitle": "Johnny Santini",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Josie",
+      "fileName": "Josie.webp",
+      "contentType": "image/webp",
+      "bytes": 68848,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/0/0f/Josie.png/revision/latest?cb=20250412164221",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Josie",
+      "sourceTitle": "Josie",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Juan Gomez",
+      "fileName": "Juan Gomez.webp",
+      "contentType": "image/webp",
+      "bytes": 37870,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/5/5f/Juan_Gomez_Infobox.png/revision/latest?cb=20260326042219",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Juan_Gomez",
+      "sourceTitle": "Juan Gomez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Judy Burch",
+      "fileName": "Judy Burch.webp",
+      "contentType": "image/webp",
+      "bytes": 55096,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/a/a8/Judy_Burch_Infobox.png/revision/latest/scale-to-width-down/700?cb=20260415035957",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Judy_Burch",
+      "sourceTitle": "Judy Burch",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Karen Page",
+      "fileName": "Karen Page.webp",
+      "contentType": "image/webp",
+      "bytes": 302046,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/1e/Karen_Page_Infobox.png/revision/latest/scale-to-width-down/723?cb=20260325210746",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Karen_Page",
+      "sourceTitle": "Karen Page",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Karlis Irbe",
+      "fileName": "Karlis Irbe.webp",
+      "contentType": "image/webp",
+      "bytes": 18104,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/18/Karlis_Irbe_Infobox.png/revision/latest?cb=20250406191148",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Karlis_Irbe",
+      "sourceTitle": "Karlis Irbe",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Keith (Husband)",
+      "fileName": "Keith (Husband).webp",
+      "contentType": "image/webp",
+      "bytes": 18956,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/a/a5/Keith_%28Husband%29_Infobox.png/revision/latest?cb=20250326034345",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Keith_(Husband)",
+      "sourceTitle": "Keith (Husband)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kel Shanahan",
+      "fileName": "Kel Shanahan.webp",
+      "contentType": "image/webp",
+      "bytes": 14176,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/1e/Shanahan_Infobox.png/revision/latest?cb=20250410023738",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Kel_Shanahan",
+      "sourceTitle": "Kel Shanahan",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kingpin",
+      "fileName": "Kingpin.webp",
+      "contentType": "image/webp",
+      "bytes": 153464,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/9/9c/Kingpin_Infobox.jpg/revision/latest/scale-to-width-down/750?cb=20260313171448",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Kingpin",
+      "sourceTitle": "Kingpin",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kirsten McDuffie",
+      "fileName": "Kirsten McDuffie.webp",
+      "contentType": "image/webp",
+      "bytes": 40954,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/3/36/Kirsten_McDuffie_Infobox.jpg/revision/latest?cb=20250220052045",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Kirsten_McDuffie",
+      "sourceTitle": "Kirsten McDuffie",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Landers",
+      "fileName": "Landers.webp",
+      "contentType": "image/webp",
+      "bytes": 29642,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/1/11/Landers_Infobox.png/revision/latest/scale-to-width-down/837?cb=20260427172943",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Landers",
+      "sourceTitle": "Landers",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "LaPointe",
+      "fileName": "LaPointe.webp",
+      "contentType": "image/webp",
+      "bytes": 37936,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/8/80/LaPointe_Infobox.png/revision/latest/scale-to-width-down/654?cb=20250306203341",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/LaPointe",
+      "sourceTitle": "LaPointe",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Leroy Bradford",
+      "fileName": "Leroy Bradford.webp",
+      "contentType": "image/webp",
+      "bytes": 16912,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/4/4a/Leroy_Bradford_Infobox.png/revision/latest?cb=20250319021224",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Leroy_Bradford",
+      "sourceTitle": "Leroy Bradford",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Lionel McCoy",
+      "fileName": "Lionel McCoy.webp",
+      "contentType": "image/webp",
+      "bytes": 39890,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/2/22/Lionel_McCoy_Infobox.png/revision/latest/scale-to-width-down/661?cb=20260415064015",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Lionel_McCoy",
+      "sourceTitle": "Lionel McCoy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Luca",
+      "fileName": "Luca.webp",
+      "contentType": "image/webp",
+      "bytes": 57000,
+      "imageUrl": "https://static.wikia.nocookie.net/marvelcinematicuniverse/images/9/92/Luca_Infobox.png/revision/latest?cb=20250317130508",
+      "sourcePage": "https://marvelcinematicuniverse.fandom.com/wiki/Luca",
+      "sourceTitle": "Luca",
+      "sourceType": "fandom-pageimage"
     }
   ]
 }

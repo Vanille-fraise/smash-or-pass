@@ -2,118 +2,815 @@
   "name": "Euphoria",
   "slug": "euphoria",
   "category": "Trending shows",
-  "notes": "Season-three buzz list with the show characters most commonly driving social discussion.",
-  "itemCount": 10,
+  "sourceType": "fandom-category-pageimages",
+  "sourceHost": "euphoria.fandom.com",
+  "sourceCategories": [
+    "Main characters",
+    "Recurring characters",
+    "Minor characters"
+  ],
+  "coverageNotes": "Source-backed from euphoria.fandom.com categories: Main characters, Recurring characters, Minor characters. Items without page-attached images were skipped because every card must have an image.",
+  "itemCount": 80,
   "items": [
+    {
+      "name": "Ashtray",
+      "fileName": "Ashtray.webp",
+      "contentType": "image/webp",
+      "bytes": 98528,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/9/9c/Ashtray_Season_2.jpg/revision/latest?cb=20220216235842",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Ashtray",
+      "sourceTitle": "Ashtray",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gia Bennett",
+      "fileName": "Gia Bennett.webp",
+      "contentType": "image/webp",
+      "bytes": 81364,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/e/ef/Gia_Bennett_Season_2.jpg/revision/latest?cb=20220216232936",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Gia_Bennett",
+      "sourceTitle": "Gia Bennett",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Leslie Bennett",
+      "fileName": "Leslie Bennett.webp",
+      "contentType": "image/webp",
+      "bytes": 40436,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/8/84/Leslie_Bennett_S3.jpg/revision/latest/scale-to-width-down/793?cb=20260209165702",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Leslie_Bennett",
+      "sourceTitle": "Leslie Bennett",
+      "sourceType": "fandom-pageimage"
+    },
     {
       "name": "Rue Bennett",
       "fileName": "Rue Bennett.webp",
-      "imageUrl": "https://images.wikia.com/euphoria-hbo/images/f/f1/Rue_Bennett.jpg",
-      "sourcePage": "https://euphoria.fandom.com/wiki/Rue_Bennett",
-      "sourceTitle": "Rue Bennett | Euphoria Wiki | Fandom",
-      "thumbnailUrl": "https://tse1.explicit.bing.net/th/id/OIP.UBufEEjDEaVY_nrN1j6irQHaJ4?pid=Api",
-      "searchQuery": "Rue Bennett Euphoria TV show character image",
       "contentType": "image/webp",
-      "bytes": 478830
+      "bytes": 49658,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/4/48/Rue_Bennett_Season_3.jpg/revision/latest/scale-to-width-down/1000?cb=20260325011547",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Rue_Bennett",
+      "sourceTitle": "Rue Bennett",
+      "sourceType": "fandom-pageimage"
     },
     {
-      "name": "Jules Vaughn",
-      "fileName": "Jules Vaughn.jpg",
-      "imageUrl": "https://images5.alphacoders.com/115/1157937.jpg",
-      "sourcePage": "https://wall.alphacoders.com/big.php?i=1157948",
-      "sourceTitle": "Download Jules Vaughn Hunter Schafer TV Show Euphoria HD Wallpaper",
-      "thumbnailUrl": "https://tse3.mm.bing.net/th/id/OIP.oqVMsDoMLwYrNmQkHeKZggHaE7?pid=Api",
-      "searchQuery": "Jules Vaughn Euphoria TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 1132897
+      "name": "Ethan Daley",
+      "fileName": "Ethan Daley.webp",
+      "contentType": "image/webp",
+      "bytes": 78492,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/0/0d/Ethan_S01E03.jpg/revision/latest?cb=20201025182755",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Ethan_Daley",
+      "sourceTitle": "Ethan Daley",
+      "sourceType": "fandom-pageimage"
     },
     {
-      "name": "Maddy Perez",
-      "fileName": "Maddy Perez.jpg",
-      "imageUrl": "https://images8.alphacoders.com/121/thumb-1920-1216199.jpg",
-      "sourcePage": "https://wall.alphacoders.com/big.php?i=1216199",
-      "sourceTitle": "Download Alexa Demie Maddy Perez TV Show Euphoria 4k Ultra HD Wallpaper",
-      "thumbnailUrl": "https://tse4.mm.bing.net/th/id/OIP.bdLnW_1Qa7OfaKN9NhzDNAHaE8?pid=Api",
-      "searchQuery": "Maddy Perez Euphoria TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 284607
+      "name": "Elliot",
+      "fileName": "Elliot.webp",
+      "contentType": "image/webp",
+      "bytes": 133548,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/7/7d/Euphoria_S2_Elliot.jpg/revision/latest/scale-to-width-down/800?cb=20211225055956",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Elliot",
+      "sourceTitle": "Elliot",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Faye Valentine",
+      "fileName": "Faye Valentine.webp",
+      "contentType": "image/webp",
+      "bytes": 34680,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/0/02/Faye_E3.jpg/revision/latest/scale-to-width-down/1000?cb=20260205185517",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Faye_Valentine",
+      "sourceTitle": "Faye Valentine",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Fezco O'Neill",
+      "fileName": "Fezco O'Neill.webp",
+      "contentType": "image/webp",
+      "bytes": 90910,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/f/f4/FezcoBlueShirt.jpg/revision/latest/scale-to-width-down/754?cb=20250726205316",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Fezco_O%27Neill",
+      "sourceTitle": "Fezco O'Neill",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kat Hernandez",
+      "fileName": "Kat Hernandez.webp",
+      "contentType": "image/webp",
+      "bytes": 131216,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/cf/Euphoria_S2_Kat.jpg/revision/latest/scale-to-width-down/800?cb=20211225060000",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Kat_Hernandez",
+      "sourceTitle": "Kat Hernandez",
+      "sourceType": "fandom-pageimage"
     },
     {
       "name": "Cassie Howard",
-      "fileName": "Cassie Howard.jpg",
-      "imageUrl": "https://wallpapercat.com/w/full/9/9/b/140554-2048x2732-phone-hd-euphoria-tv-series-background.jpg",
-      "sourcePage": "https://wallpapercat.com/euphoria-tv-series-wallpapers",
-      "sourceTitle": "Euphoria (TV Series) Wallpapers (40 images) - WallpaperCat",
-      "thumbnailUrl": "https://tse4.mm.bing.net/th/id/OIP.zllNU6CKO3IB7p78mzmUZQHaJ4?pid=Api",
-      "searchQuery": "Cassie Howard Euphoria TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 939114
-    },
-    {
-      "name": "Nate Jacobs",
-      "fileName": "Nate Jacobs.jpg",
-      "imageUrl": "https://images.alphacoders.com/115/thumb-1920-1157934.jpg",
-      "sourcePage": "https://wall.alphacoders.com/big.php?i=1157934",
-      "sourceTitle": "Download Nate Jacobs Jacob Elordi TV Show Euphoria HD Wallpaper",
-      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.vqr2LxLHf9d-W-KbaEC3xwHaE7?pid=Api",
-      "searchQuery": "Nate Jacobs Euphoria TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 196082
+      "fileName": "Cassie Howard.webp",
+      "contentType": "image/webp",
+      "bytes": 45616,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/d/d6/Cassie_Howard_S3.jpg/revision/latest?cb=20260415202954",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Cassie_Howard",
+      "sourceTitle": "Cassie Howard",
+      "sourceType": "fandom-pageimage"
     },
     {
       "name": "Lexi Howard",
       "fileName": "Lexi Howard.webp",
-      "imageUrl": "https://vignette.wikia.nocookie.net/euphoria-hbo/images/b/b8/Lexi_Howard.jpg/revision/latest?cb=20190617060625",
+      "contentType": "image/webp",
+      "bytes": 76494,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/b/b1/Lexi_Howard_Season_3.jpg/revision/latest/scale-to-width-down/1000?cb=20260325011825",
       "sourcePage": "https://euphoria.fandom.com/wiki/Lexi_Howard",
-      "sourceTitle": "Lexi Howard | Euphoria Wiki | Fandom",
-      "thumbnailUrl": "https://tse2.mm.bing.net/th/id/OIP.gDuXm-otV5v36jRJQIU1iQHaHa?pid=Api",
-      "searchQuery": "Lexi Howard Euphoria TV show character image",
+      "sourceTitle": "Lexi Howard",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cal Jacobs",
+      "fileName": "Cal Jacobs.webp",
       "contentType": "image/webp",
-      "bytes": 186988
+      "bytes": 38594,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/c6/Cal.png/revision/latest?cb=20231203142624",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Cal_Jacobs",
+      "sourceTitle": "Cal Jacobs",
+      "sourceType": "fandom-pageimage"
     },
     {
-      "name": "Kat Hernandez",
-      "fileName": "Kat Hernandez.jpg",
-      "imageUrl": "https://images2.alphacoders.com/115/thumb-1920-1157939.jpg",
-      "sourcePage": "https://wall.alphacoders.com/big.php?i=1157939",
-      "sourceTitle": "Download Kat Hernandez Barbie Ferreira TV Show Euphoria HD Wallpaper",
-      "thumbnailUrl": "https://tse4.mm.bing.net/th/id/OIP.-oN7QA3lOmQCG7bzoRfazQHaE8?pid=Api",
-      "searchQuery": "Kat Hernandez Euphoria TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 270835
-    },
-    {
-      "name": "Fezco",
-      "fileName": "Fezco.jpg",
-      "imageUrl": "https://images.alphacoders.com/121/thumb-1920-1216197.jpg",
-      "sourcePage": "https://wall.alphacoders.com/big.php?i=1216197",
-      "sourceTitle": "Download Angus Cloud Fezco (Euphoria) TV Show Euphoria 4k Ultra HD ...",
-      "thumbnailUrl": "https://tse4.explicit.bing.net/th/id/OIP.QbV7g8LowYd6DxRyESDQZgHaE8?pid=Api",
-      "searchQuery": "Fezco Euphoria TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 251963
-    },
-    {
-      "name": "Ashtray",
-      "fileName": "Ashtray.jpg",
-      "imageUrl": "https://wallpapercave.com/wp/wp11044005.jpg",
-      "sourcePage": "https://wallpapercave.com/euphoria-ashtray-wallpapers",
-      "sourceTitle": "Euphoria Ashtray Wallpapers - Wallpaper Cave",
-      "thumbnailUrl": "https://tse3.mm.bing.net/th/id/OIP.gnwjyYQRSZGO7zP3qJhkOQHaE8?pid=Api",
-      "searchQuery": "Ashtray Euphoria TV show character image",
-      "contentType": "image/jpeg",
-      "bytes": 184946
-    },
-    {
-      "name": "East Highland",
-      "fileName": "East Highland.webp",
-      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/5/52/East_Highland_High_School.png/revision/latest/scale-to-width-down/350?cb=20220109084947",
-      "sourcePage": "https://euphoria.fandom.com/wiki/East_Highland_High_School",
-      "sourceTitle": "East Highland High School | Euphoria Wiki | Fandom",
-      "thumbnailUrl": "https://tse4.mm.bing.net/th/id/OIP.gEP6rr255ySBfjUSrjhQmgAAAA?pid=Api",
-      "searchQuery": "East Highland Euphoria TV show character image",
+      "name": "Nate Jacobs",
+      "fileName": "Nate Jacobs.webp",
       "contentType": "image/webp",
-      "bytes": 17278
+      "bytes": 119186,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/c4/Nate_Jacobs_S3.jpg/revision/latest/scale-to-width-down/732?cb=20260325011715",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Nate_Jacobs",
+      "sourceTitle": "Nate Jacobs",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jocelyn",
+      "fileName": "Jocelyn.webp",
+      "contentType": "image/webp",
+      "bytes": 91386,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/f/f4/Jocelyn.jpeg/revision/latest/scale-to-width-down/1000?cb=20260320070335",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Jocelyn",
+      "sourceTitle": "Jocelyn",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Laurie",
+      "fileName": "Laurie.webp",
+      "contentType": "image/webp",
+      "bytes": 58650,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/6/64/LaurieE3.jpg/revision/latest/scale-to-width-down/996?cb=20260205185135",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Laurie",
+      "sourceTitle": "Laurie",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Chris McKay",
+      "fileName": "Chris McKay.webp",
+      "contentType": "image/webp",
+      "bytes": 27616,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/cf/Chris_McKay_Season_2.jpg/revision/latest?cb=20220216234158",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Chris_McKay",
+      "sourceTitle": "Chris McKay",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Maddy Perez",
+      "fileName": "Maddy Perez.webp",
+      "contentType": "image/webp",
+      "bytes": 77168,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/1/11/MaddyPerezS3.jpg/revision/latest/scale-to-width-down/1000?cb=20260325011917",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Maddy_Perez",
+      "sourceTitle": "Maddy Perez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jules Vaughn",
+      "fileName": "Jules Vaughn.webp",
+      "contentType": "image/webp",
+      "bytes": 104354,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/a/af/Jules_Vaughn_S3.jpg/revision/latest/scale-to-width-down/663?cb=20260325011628",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Jules_Vaughn",
+      "sourceTitle": "Jules Vaughn",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Leslie Bennett's mother",
+      "fileName": "Leslie Bennett's mother.webp",
+      "contentType": "image/webp",
+      "bytes": 12082,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/9/9b/Leslie_Bennett%27s_mother_S02E05.jpg/revision/latest?cb=20220209012326",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Leslie_Bennett%27s_mother",
+      "sourceTitle": "Leslie Bennett's mother",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Robert Bennett",
+      "fileName": "Robert Bennett.webp",
+      "contentType": "image/webp",
+      "bytes": 34314,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/8/86/Robert_Bennett.png/revision/latest?cb=20190624052902",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Robert_Bennett",
+      "sourceTitle": "Robert Bennett",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bobbi",
+      "fileName": "Bobbi.webp",
+      "contentType": "image/webp",
+      "bytes": 31764,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/1/14/Bobbi_Season_2.jpg/revision/latest?cb=20220129052559",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Bobbi",
+      "sourceTitle": "Bobbi",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Barbara Brookes",
+      "fileName": "Barbara Brookes.webp",
+      "contentType": "image/webp",
+      "bytes": 25978,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/cc/Barbara_Brookes_season_3.jpeg/revision/latest?cb=20260427053813",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Barbara_Brookes",
+      "sourceTitle": "Barbara Brookes",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bruce",
+      "fileName": "Bruce.webp",
+      "contentType": "image/webp",
+      "bytes": 99034,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/1/19/Brucy.jpg/revision/latest/scale-to-width-down/634?cb=20250726204831",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Bruce",
+      "sourceTitle": "Bruce",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Caleb",
+      "fileName": "Caleb.webp",
+      "contentType": "image/webp",
+      "bytes": 30196,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/3/3e/Caleb_S2.jpg/revision/latest?cb=20220119051656",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Caleb",
+      "sourceTitle": "Caleb",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tyler Clarkson",
+      "fileName": "Tyler Clarkson.webp",
+      "contentType": "image/webp",
+      "bytes": 28372,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/d/dd/Tyler_S01E02.png/revision/latest/scale-to-width-down/1000?cb=20190626150624",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Tyler_Clarkson",
+      "sourceTitle": "Tyler Clarkson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Custer",
+      "fileName": "Custer.webp",
+      "contentType": "image/webp",
+      "bytes": 64884,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/f/fe/Custer_S02E07.jpg/revision/latest?cb=20220222213616",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Custer",
+      "sourceTitle": "Custer",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Daniel Dimarco",
+      "fileName": "Daniel Dimarco.webp",
+      "contentType": "image/webp",
+      "bytes": 32490,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/e/e2/Daniel_S01E02.png/revision/latest/scale-to-width-down/1000?cb=20190626145931",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Daniel_Dimarco",
+      "sourceTitle": "Daniel Dimarco",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kat Hernandez's mother",
+      "fileName": "Kat Hernandez's mother.webp",
+      "contentType": "image/webp",
+      "bytes": 63526,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/b/bb/Kat%27s_Mom_S01E03.png/revision/latest?cb=20190701184304",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Kat_Hernandez%27s_mother",
+      "sourceTitle": "Kat Hernandez's mother",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gus Howard",
+      "fileName": "Gus Howard.webp",
+      "contentType": "image/webp",
+      "bytes": 48812,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/0/07/Gus_S01E07.png/revision/latest?cb=20190729221310",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Gus_Howard",
+      "sourceTitle": "Gus Howard",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Suze Howard",
+      "fileName": "Suze Howard.webp",
+      "contentType": "image/webp",
+      "bytes": 69846,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/1/16/Suze_Howard_Season_2.jpg/revision/latest?cb=20220216232418",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Suze_Howard",
+      "sourceTitle": "Suze Howard",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Aaron Jacobs",
+      "fileName": "Aaron Jacobs.webp",
+      "contentType": "image/webp",
+      "bytes": 28838,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/a/a8/Aaron.png/revision/latest?cb=20231203142217",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Aaron_Jacobs",
+      "sourceTitle": "Aaron Jacobs",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Marsha Jacobs",
+      "fileName": "Marsha Jacobs.webp",
+      "contentType": "image/webp",
+      "bytes": 29974,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/cb/Marsha.png/revision/latest?cb=20231203142453",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Marsha_Jacobs",
+      "sourceTitle": "Marsha Jacobs",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Juana",
+      "fileName": "Juana.webp",
+      "contentType": "image/webp",
+      "bytes": 50484,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/3/3d/Juana.jpeg/revision/latest?cb=20260420203903",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Juana",
+      "sourceTitle": "Juana",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Marsha",
+      "fileName": "Marsha.webp",
+      "contentType": "image/webp",
+      "bytes": 85136,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/4/4c/Marsha_S00E01.jpg/revision/latest?cb=20220126035042",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Marsha",
+      "sourceTitle": "Marsha",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Roy McKay",
+      "fileName": "Roy McKay.webp",
+      "contentType": "image/webp",
+      "bytes": 29532,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/6/63/Roy_McKay_S1.png/revision/latest?cb=20210218080225",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Roy_McKay",
+      "sourceTitle": "Roy McKay",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Troy McKay",
+      "fileName": "Troy McKay.webp",
+      "contentType": "image/webp",
+      "bytes": 30410,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/d/d5/Troy_S01E04.png/revision/latest?cb=20190708162320",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Troy_McKay",
+      "sourceTitle": "Troy McKay",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mouse",
+      "fileName": "Mouse.webp",
+      "contentType": "image/webp",
+      "bytes": 31576,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/5/5c/Mouse.png/revision/latest/scale-to-width-down/1000?cb=20190626143048",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Mouse",
+      "sourceTitle": "Mouse",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ali Muhammad",
+      "fileName": "Ali Muhammad.webp",
+      "contentType": "image/webp",
+      "bytes": 26966,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/6/63/Ali_Muhammed_E3.jpg/revision/latest/scale-to-width-down/1000?cb=20260205185631",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Ali_Muhammad",
+      "sourceTitle": "Ali Muhammad",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Marie O'Neill",
+      "fileName": "Marie O'Neill.webp",
+      "contentType": "image/webp",
+      "bytes": 24652,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/1/13/Fezco%27s_Grandmother_S01E08.png/revision/latest/scale-to-width-down/1000?cb=20190805222338",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Marie_O%27Neill",
+      "sourceTitle": "Marie O'Neill",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ted Perez",
+      "fileName": "Ted Perez.webp",
+      "contentType": "image/webp",
+      "bytes": 27100,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/4/4c/Ted_S01E05.png/revision/latest/scale-to-width-down/1000?cb=20190715062410",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Ted_Perez",
+      "sourceTitle": "Ted Perez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Samantha",
+      "fileName": "Samantha.webp",
+      "contentType": "image/webp",
+      "bytes": 24616,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/e/e6/Samantha_Season_2_Fridge.jpeg/revision/latest?cb=20220221044349",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Samantha",
+      "sourceTitle": "Samantha",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Theo",
+      "fileName": "Theo.webp",
+      "contentType": "image/webp",
+      "bytes": 44994,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/a/a9/Theo_S02E02.png/revision/latest?cb=20220124230937",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Theo",
+      "sourceTitle": "Theo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "David Vaughn",
+      "fileName": "David Vaughn.webp",
+      "contentType": "image/webp",
+      "bytes": 51968,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/8/80/David_S01E05.png/revision/latest?cb=20190715070144",
+      "sourcePage": "https://euphoria.fandom.com/wiki/David_Vaughn",
+      "sourceTitle": "David Vaughn",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Allan",
+      "fileName": "Allan.webp",
+      "contentType": "image/webp",
+      "bytes": 22540,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/3/38/Allan_S01E04.png/revision/latest?cb=20220124013827",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Allan",
+      "sourceTitle": "Allan",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Anna",
+      "fileName": "Anna.webp",
+      "contentType": "image/webp",
+      "bytes": 28588,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/c2/Anna_S01E07.png/revision/latest/scale-to-width-down/1000?cb=20190729221958",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Anna",
+      "sourceTitle": "Anna",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Applegate",
+      "fileName": "Applegate.webp",
+      "contentType": "image/webp",
+      "bytes": 37148,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/8/8e/Applegate_S01E02.png/revision/latest?cb=20220129221719",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Applegate",
+      "sourceTitle": "Applegate",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bambi",
+      "fileName": "Bambi.webp",
+      "contentType": "image/webp",
+      "bytes": 20798,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/2/2d/Bambi.png/revision/latest?cb=20220307050458",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Bambi",
+      "sourceTitle": "Bambi",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Becky",
+      "fileName": "Becky.webp",
+      "contentType": "image/webp",
+      "bytes": 16666,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/7/76/Becky_S01E04.png/revision/latest?cb=20220313225920",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Becky",
+      "sourceTitle": "Becky",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Robert Bennett's father",
+      "fileName": "Robert Bennett's father.webp",
+      "contentType": "image/webp",
+      "bytes": 4778,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/8/8e/Robert_Bennett%27s_father.jpg/revision/latest?cb=20220222214129",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Robert_Bennett%27s_father",
+      "sourceTitle": "Robert Bennett's father",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Robert Bennett's mother",
+      "fileName": "Robert Bennett's mother.webp",
+      "contentType": "image/webp",
+      "bytes": 33510,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/e/ea/Robert_Bennett%27s_mother.jpg/revision/latest?cb=20220222214200",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Robert_Bennett%27s_mother",
+      "sourceTitle": "Robert Bennett's mother",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bowl-Cut",
+      "fileName": "Bowl-Cut.webp",
+      "contentType": "image/webp",
+      "bytes": 75226,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/7/79/Bowl-Cut_Season_2.jpg/revision/latest?cb=20220119044839",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Bowl-Cut",
+      "sourceTitle": "Bowl-Cut",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bruce Jr.",
+      "fileName": "Bruce Jr..webp",
+      "contentType": "image/webp",
+      "bytes": 96300,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/b/bb/Bruce_Jr_S2.jpg/revision/latest?cb=20220119044346",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Bruce_Jr.",
+      "sourceTitle": "Bruce Jr.",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Coach",
+      "fileName": "Coach.webp",
+      "contentType": "image/webp",
+      "bytes": 37734,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/9/9d/Coach.png/revision/latest/scale-to-width-down/1000?cb=20190715061730",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Coach",
+      "sourceTitle": "Coach",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ethan Daley's father",
+      "fileName": "Ethan Daley's father.webp",
+      "contentType": "image/webp",
+      "bytes": 50374,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/b/b4/Ethan_father.jpg/revision/latest?cb=20220126034849",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Ethan_Daley%27s_father",
+      "sourceTitle": "Ethan Daley's father",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Judy Daley",
+      "fileName": "Judy Daley.webp",
+      "contentType": "image/webp",
+      "bytes": 53142,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/6/69/Judy_S02E03.jpg/revision/latest?cb=20220126034220",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Judy_Daley",
+      "sourceTitle": "Judy Daley",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Derek",
+      "fileName": "Derek.webp",
+      "contentType": "image/webp",
+      "bytes": 71128,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/9/94/Young_Derek.jpg/revision/latest?cb=20220124034601",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Derek",
+      "sourceTitle": "Derek",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Donovan",
+      "fileName": "Donovan.webp",
+      "contentType": "image/webp",
+      "bytes": 17054,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/f/f5/Donovan_S01E05.png/revision/latest?cb=20220125013106",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Donovan",
+      "sourceTitle": "Donovan",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ella (Stand Still Like the Hummingbird)",
+      "fileName": "Ella (Stand Still Like the Hummingbird).webp",
+      "contentType": "image/webp",
+      "bytes": 31020,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/cf/Ella_S02E05.jpg/revision/latest?cb=20220209012029",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Ella_(Stand_Still_Like_the_Hummingbird)",
+      "sourceTitle": "Ella (Stand Still Like the Hummingbird)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Elliot's cousin",
+      "fileName": "Elliot's cousin.webp",
+      "contentType": "image/webp",
+      "bytes": 56098,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/2/2d/Elliot_cousin_S01E02_-_04.jpg/revision/latest?cb=20220126054057",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Elliot%27s_cousin",
+      "sourceTitle": "Elliot's cousin",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Emma",
+      "fileName": "Emma.webp",
+      "contentType": "image/webp",
+      "bytes": 6820,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/4/46/Emma.png/revision/latest?cb=20220211031309",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Emma",
+      "sourceTitle": "Emma",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gabe",
+      "fileName": "Gabe.webp",
+      "contentType": "image/webp",
+      "bytes": 27778,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/c0/Gabe_S02E05.jpg/revision/latest?cb=20220209012218",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Gabe",
+      "sourceTitle": "Gabe",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Garcia",
+      "fileName": "Garcia.webp",
+      "contentType": "image/webp",
+      "bytes": 19086,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/c/c7/Garcia_S02E03.jpg/revision/latest?cb=20220126034626",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Garcia",
+      "sourceTitle": "Garcia",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Goodwin",
+      "fileName": "Goodwin.webp",
+      "contentType": "image/webp",
+      "bytes": 21996,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/e/e1/Goodwin_S01E04.png/revision/latest?cb=20220124225415",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Goodwin",
+      "sourceTitle": "Goodwin",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Hallie",
+      "fileName": "Hallie.webp",
+      "contentType": "image/webp",
+      "bytes": 60700,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/b/b5/Hallie.jpg/revision/latest?cb=20220222213932",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Hallie",
+      "sourceTitle": "Hallie",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Harry",
+      "fileName": "Harry.webp",
+      "contentType": "image/webp",
+      "bytes": 12446,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/3/31/Hard_Harry.png/revision/latest?cb=20220307050905",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Harry",
+      "sourceTitle": "Harry",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Hayes",
+      "fileName": "Hayes.webp",
+      "contentType": "image/webp",
+      "bytes": 81250,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/1/1a/Principal_Hayes_S01E02.png/revision/latest?cb=20190626144437",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Hayes",
+      "sourceTitle": "Hayes",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bud Jacobs",
+      "fileName": "Bud Jacobs.webp",
+      "contentType": "image/webp",
+      "bytes": 57222,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/7/71/Bud_Jacobs.jpg/revision/latest?cb=20220126034033",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Bud_Jacobs",
+      "sourceTitle": "Bud Jacobs",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cassandra Jacobs",
+      "fileName": "Cassandra Jacobs.webp",
+      "contentType": "image/webp",
+      "bytes": 28744,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/3/37/Cal_Jacobs_sister.jpg/revision/latest?cb=20220126034733",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Cassandra_Jacobs",
+      "sourceTitle": "Cassandra Jacobs",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dean Jacobs",
+      "fileName": "Dean Jacobs.webp",
+      "contentType": "image/webp",
+      "bytes": 15024,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/f/f8/Deanjacobs13.png/revision/latest/scale-to-width-down/1000?cb=20251112190805",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Dean_Jacobs",
+      "sourceTitle": "Dean Jacobs",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Margaret Jacobs",
+      "fileName": "Margaret Jacobs.webp",
+      "contentType": "image/webp",
+      "bytes": 53516,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/7/7b/Cal_Jacobs_mother.jpg/revision/latest?cb=20220126034813",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Margaret_Jacobs",
+      "sourceTitle": "Margaret Jacobs",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jade",
+      "fileName": "Jade.webp",
+      "contentType": "image/webp",
+      "bytes": 69856,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/6/66/Jade_S02E07.jpg/revision/latest?cb=20220222213658",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Jade",
+      "sourceTitle": "Jade",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jesse",
+      "fileName": "Jesse.webp",
+      "contentType": "image/webp",
+      "bytes": 12386,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/e/e9/Jesse_S01E04.png/revision/latest?cb=20220124030703",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Jesse",
+      "sourceTitle": "Jesse",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Johnny",
+      "fileName": "Johnny.webp",
+      "contentType": "image/webp",
+      "bytes": 52270,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/3/3a/Johnny_S01E03.png/revision/latest/scale-to-width-down/1000?cb=20190716072932",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Johnny",
+      "sourceTitle": "Johnny",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Luke Kasten",
+      "fileName": "Luke Kasten.webp",
+      "contentType": "image/webp",
+      "bytes": 32604,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/0/02/Luke_Kasten.png/revision/latest/scale-to-width-down/1000?cb=20190708072314",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Luke_Kasten",
+      "sourceTitle": "Luke Kasten",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kay",
+      "fileName": "Kay.webp",
+      "contentType": "image/webp",
+      "bytes": 32020,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/1/14/Kay_S01E04.png/revision/latest?cb=20220124014448",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Kay",
+      "sourceTitle": "Kay",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kelly",
+      "fileName": "Kelly.webp",
+      "contentType": "image/webp",
+      "bytes": 15852,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/3/3c/Kelly.png/revision/latest?cb=20220218231648",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Kelly",
+      "sourceTitle": "Kelly",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Lisa",
+      "fileName": "Lisa.webp",
+      "contentType": "image/webp",
+      "bytes": 57748,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/a/aa/Lisa_S01E03_-_01.jpg/revision/latest?cb=20220126033754",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Lisa",
+      "sourceTitle": "Lisa",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Luna",
+      "fileName": "Luna.webp",
+      "contentType": "image/webp",
+      "bytes": 31568,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/8/83/Luna_S02E07.jpg/revision/latest?cb=20220222214047",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Luna",
+      "sourceTitle": "Luna",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Marta",
+      "fileName": "Marta.webp",
+      "contentType": "image/webp",
+      "bytes": 56602,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/2/29/Marta_S02E07.jpg/revision/latest?cb=20220222214013",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Marta",
+      "sourceTitle": "Marta",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Frederick McKay",
+      "fileName": "Frederick McKay.webp",
+      "contentType": "image/webp",
+      "bytes": 30018,
+      "imageUrl": "https://static.wikia.nocookie.net/euphoria-hbo/images/f/f5/Frederick_McKay.png/revision/latest/scale-to-width-down/1000?cb=20190722055828",
+      "sourcePage": "https://euphoria.fandom.com/wiki/Frederick_McKay",
+      "sourceTitle": "Frederick McKay",
+      "sourceType": "fandom-pageimage"
     }
   ]
 }

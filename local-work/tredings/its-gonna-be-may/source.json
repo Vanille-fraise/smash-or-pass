@@ -2,74 +2,29 @@
   "name": "It’s Gonna Be May",
   "slug": "its-gonna-be-may",
   "category": "Trending memes / formats",
-  "notes": "Annual NSYNC May 1 meme list with core repeatable elements.",
-  "itemCount": 6,
+  "sourceType": "wiki-reference-pageimages",
+  "coverageNotes": "Source-backed from NSYNC/Justin Timberlake/Wikimedia pages tied to the annual meme source material. Items represent canonical meme-source elements.",
+  "itemCount": 2,
   "items": [
     {
-      "name": "Justin Timberlake Ramen Hair",
-      "fileName": "Justin Timberlake Ramen Hair.jpg",
-      "imageUrl": "https://static.boredpanda.com/blog/wp-content/org_uploads/2014/07/none1124__700.jpg",
-      "sourcePage": "https://www.boredpanda.com/justin-timberlakes-hair-ramen-noodles/",
-      "sourceTitle": "Justin Timberlake's Hair = Ramen Noodles | Bored Panda",
-      "thumbnailUrl": "https://thfvnext.bing.com/th/id/OIP.srchoTPhKryGxJO6fvQYzgHaDz?cb=thfvnext&pid=Api",
-      "searchQuery": "Justin Timberlake Ramen Hair It’s Gonna Be May meme trend image",
+      "name": "Justin Timberlake",
+      "fileName": "Justin Timberlake.jpg",
       "contentType": "image/jpeg",
-      "bytes": 65655
+      "bytes": 276260,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Justin_Timberlake_by_Gage_Skidmore_2.jpg/1280px-Justin_Timberlake_by_Gage_Skidmore_2.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/Justin_Timberlake",
+      "sourceTitle": "Justin Timberlake",
+      "sourceType": "wikimedia-pageimage"
     },
     {
-      "name": "May Calendar Flip",
-      "fileName": "May Calendar Flip.jpg",
-      "imageUrl": "https://humornama.com/wp-content/uploads/2023/04/Its-Gonna-Be-May-Calendar-Meme.jpg?ezimgfmt=rs:device%2Frscb1-1",
-      "sourcePage": "https://humornama.com/memes/its-gonna-be-may-memes/",
-      "sourceTitle": "15 Funny 'It's Gonna Be May' Memes Ft. Justin Timberlake",
-      "thumbnailUrl": "https://tse2.mm.bing.net/th/id/OIP.WappDAVqh9iTNtkSXt7yDgHaIp?pid=Api",
-      "searchQuery": "May Calendar Flip It’s Gonna Be May meme trend image",
+      "name": "NSYNC",
+      "fileName": "NSYNC.jpg",
       "contentType": "image/jpeg",
-      "bytes": 20259
-    },
-    {
-      "name": "NSYNC Callback",
-      "fileName": "NSYNC Callback.jpg",
-      "imageUrl": "https://i.imgflip.com/6e956e.jpg",
-      "sourcePage": "https://imgflip.com/i/6e956e",
-      "sourceTitle": "nsync - Imgflip",
-      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.9S3DZL4Ujn5rWoyfoETFxwHaJF?pid=Api",
-      "searchQuery": "NSYNC Callback It’s Gonna Be May meme trend image",
-      "contentType": "image/jpeg",
-      "bytes": 123177
-    },
-    {
-      "name": "April 30 Countdown",
-      "fileName": "April 30 Countdown.png",
-      "imageUrl": "https://i.pinimg.com/originals/b8/76/f6/b876f6e1fec25b4a16165f9ad94b47b9.png",
-      "sourcePage": "https://www.pinterest.com/pin/741827369892846818/",
-      "sourceTitle": "It's Gonna Be May Memes (2024) | It's gonna be may, Nsync, Justin ...",
-      "thumbnailUrl": "https://tse4.mm.bing.net/th/id/OIP.fN8_1dDACzVSMC-QWtP02wAAAA?pid=Api",
-      "searchQuery": "April 30 Countdown It’s Gonna Be May meme trend image",
-      "contentType": "image/png",
-      "bytes": 137179
-    },
-    {
-      "name": "It’s Gonna Be May Caption",
-      "fileName": "It’s Gonna Be May Caption.jpg",
-      "imageUrl": "https://akns-images.eonline.com/eol_images/Entire_Site/2015330/rs_600x796-150430104629-CD20z_PVIAAfh6j.jpg?fit=inside%7C900:auto&output-quality=90",
-      "sourcePage": "https://www.eonline.com/news/760667/it-s-important-everyone-knows-the-origin-of-the-it-s-gonna-be-may-meme",
-      "sourceTitle": "The Origin Story of the It's Gonna Be May Meme | E! News",
-      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.4H4Z9yQl6VZLxhQkmeNdKwHaJ0?pid=Api",
-      "searchQuery": "It’s Gonna Be May Caption It’s Gonna Be May meme trend image",
-      "contentType": "image/jpeg",
-      "bytes": 89081
-    },
-    {
-      "name": "Boy Band Pose",
-      "fileName": "Boy Band Pose.webp",
-      "imageUrl": "https://media-cldnry.s-nbcnews.com/image/upload/t_fit-760w,f_auto,q_auto:best/rockcms/2023-09/n-sync-mc-230901-f3296b.jpg",
-      "sourcePage": "https://www.today.com/popculture/nsync-joey-fatone-lance-bass-its-gonna-be-may-meme-rcna203580",
-      "sourceTitle": "'N Sync's Joey Fatone, Lance Bass Discuss Viral 'It's Gonna Be May' Meme",
-      "thumbnailUrl": "https://tse1.mm.bing.net/th/id/OIP.8RU8S7HUhReVUQQKfRageQHaFb?pid=Api",
-      "searchQuery": "Boy Band Pose It’s Gonna Be May meme trend image",
-      "contentType": "image/webp",
-      "bytes": 96846
+      "bytes": 323840,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/NSYNC.jpg/1280px-NSYNC.jpg",
+      "sourcePage": "https://en.wikipedia.org/wiki/NSYNC",
+      "sourceTitle": "NSYNC",
+      "sourceType": "wikimedia-pageimage"
     }
   ]
 }
