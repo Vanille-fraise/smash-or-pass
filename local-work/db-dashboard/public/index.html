@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smashmaker Command Center</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="command-header">
+        <div>
+          <p class="eyebrow">Local product command center</p>
+          <h1>Smashmaker analytics</h1>
+          <p class="lede">Event-based growth, engagement, retention, content health, and monitoring from the database only.</p>
+        </div>
+        <div class="header-status">
+          <div><span>Target</span><strong id="target-label">-</strong></div>
+          <div><span>Generated</span><strong id="generated-at">-</strong></div>
+          <div><span>Visible users</span><strong id="visible-users-count">-</strong></div>
+        </div>
+      </header>
+
+      <section class="command-bar">
+        <label class="field">
+          <span>Database</span>
+          <select id="target-select"></select>
+        </label>
+        <label class="field">
+          <span>Date range</span>
+          <select id="range-select">
+            <option value="3">Last 3 days</option>
+            <option value="7">Last 7 days</option>
+            <option value="28" selected>Last 28 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="all">All time</option>
+          </select>
+        </label>
+        <label class="toggle-field">
+          <input id="compare-toggle" type="checkbox" checked />
+          <span>Compare previous range</span>
+        </label>
+        <label class="field wide">
+          <span>Search users</span>
+          <input id="user-search" type="search" placeholder="Username, email, uid" />
+        </label>
+        <label class="field">
+          <span>Account</span>
+          <select id="account-filter">
+            <option value="all">All</option>
+            <option value="member">Members</option>
+            <option value="guest">Guests</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Role</span>
+          <select id="role-filter">
+            <option value="all">All</option>
+            <option value="creator_player">Creator + player</option>
+            <option value="creator">Creators</option>
+            <option value="player">Players</option>
+            <option value="observer">No activity yet</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="activity-filter">
+            <option value="all">All</option>
+            <option value="active">Active in range</option>
+            <option value="returning">Returning</option>
+            <option value="dormant">Dormant</option>
+            <option value="new_idle">New, no activity</option>
+          </select>
+        </label>
+        <label class="field compact">
+          <span>Min plays</span>
+          <input id="min-votes" type="number" min="0" step="1" value="0" />
+        </label>
+        <label class="field compact">
+          <span>Min lists</span>
+          <input id="min-lists" type="number" min="0" step="1" value="0" />
+        </label>
+        <label class="field">
+          <span>Saved view</span>
+          <select id="preset-select"></select>
+        </label>
+        <button id="save-preset-button" class="button secondary" type="button">Save View</button>
+        <button id="refresh-button" class="button secondary" type="button">Refresh</button>
+        <button id="reset-button" class="button secondary" type="button">Reset</button>
+        <button id="export-menu-button" class="button primary" type="button">Export Visible</button>
+      </section>
+
+      <section id="notes" class="notes"></section>
+      <section id="executive-grid" class="executive-grid"></section>
+
+      <section class="analysis-grid">
+        <article class="panel span-2">
+          <div class="panel-header">
+            <div><p class="eyebrow">Activity</p><h2>Growth and engagement trend</h2></div>
+            <div class="legend-inline" id="activity-legend"></div>
+          </div>
+          <div id="activity-chart" class="chart"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div><p class="eyebrow">Activation</p><h2>User lifecycle funnel</h2></div>
+          </div>
+          <div id="funnel-panel" class="stack"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div><p class="eyebrow">Retention</p><h2>Event-based cohorts</h2></div>
+          </div>
+          <div id="cohort-panel" class="cohort-grid"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div><p class="eyebrow">Supply</p><h2>Creator and catalog health</h2></div>
+          </div>
+          <div id="supply-panel" class="stack"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div><p class="eyebrow">Monitoring</p><h2>Auto watchlist</h2></div>
+            <button id="export-watchlist-button" class="small-button" type="button">CSV</button>
+          </div>
+          <div id="watchlist-panel" class="stack"></div>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <div><p class="eyebrow">Users</p><h2 id="user-table-title">Users</h2></div>
+            <button id="export-users-button" class="small-button" type="button">CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th><button class="sort-button" data-table="users" data-sort="username" type="button">User</button></th>
+                  <th><button class="sort-button" data-table="users" data-sort="lastActivityAt" type="button">Last activity</button></th>
+                  <th><button class="sort-button" data-table="users" data-sort="activeDays" type="button">Active days</button></th>
+                  <th><button class="sort-button" data-table="users" data-sort="playsInRange" type="button">Decks played</button></th>
+                  <th><button class="sort-button" data-table="users" data-sort="listsCreated" type="button">Lists</button></th>
+                  <th><button class="sort-button" data-table="users" data-sort="cardsCreated" type="button">Cards</button></th>
+                  <th><button class="sort-button" data-table="users" data-sort="smashRate" type="button">Smash</button></th>
+                  <th><button class="sort-button" data-table="users" data-sort="pinned" type="button">Pin</button></th>
+                </tr>
+              </thead>
+              <tbody id="user-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="panel sticky-detail">
+          <div class="panel-header">
+            <div><p class="eyebrow">Drilldown</p><h2 id="selected-title">Select a user or list</h2></div>
+          </div>
+          <div id="detail-panel" class="stack"></div>
+        </aside>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div><p class="eyebrow">Popular lists</p><h2>Most played lists by selected period</h2></div>
+          <button id="export-lists-button" class="small-button" type="button">CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th><button class="sort-button" data-table="lists" data-sort="name" type="button">List</button></th>
+                <th><button class="sort-button" data-table="lists" data-sort="creatorName" type="button">Creator</button></th>
+                <th><button class="sort-button" data-table="lists" data-sort="verification" type="button">Status</button></th>
+                <th><button class="sort-button" data-table="lists" data-sort="cardsCount" type="button">Cards</button></th>
+                <th><button class="sort-button" data-table="lists" data-sort="playsInRange" type="button">Players in range</button></th>
+                <th><button class="sort-button" data-table="lists" data-sort="playersCount" type="button">All players</button></th>
+                <th><button class="sort-button" data-table="lists" data-sort="smashRate" type="button">Smash</button></th>
+                <th><button class="sort-button" data-table="lists" data-sort="completionRate" type="button">Completion</button></th>
+                <th><button class="sort-button" data-table="lists" data-sort="lastActivityAt" type="button">Last activity</button></th>
+                <th><button class="sort-button" data-table="lists" data-sort="pinned" type="button">Pin</button></th>
+              </tr>
+            </thead>
+            <tbody id="list-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel pinned-panel">
+        <div class="panel-header">
+          <div><p class="eyebrow">Local notes</p><h2>Pinned users and lists</h2></div>
+          <button id="clear-pins-button" class="small-button danger" type="button">Clear Pins</button>
+        </div>
+        <div id="pins-panel" class="pin-grid"></div>
+      </section>
+
+      <p id="status-line" class="status-line">Loading dashboard...</p>
+    </main>
+
+    <div id="tooltip" class="tooltip" hidden></div>
+
+    <template id="empty-template">
+      <div class="empty-state">No data for this selection.</div>
+    </template>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
