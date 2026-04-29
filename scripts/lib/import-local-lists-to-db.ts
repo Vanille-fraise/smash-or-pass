@@ -38,7 +38,7 @@ type UploadImportItemsResult = {
   uploadedBlobCount: number;
 };
 
-type RunHandSubjectImportOptions = {
+type RunLocalListImportOptions = {
   folderNames: string[];
   sourceDir?: string;
   blobPathPrefix?: string;
@@ -59,7 +59,7 @@ const DEFAULT_HAND_SUBJECTS_DIR = path.join(
   "hand-subjects",
 );
 const DEFAULT_BLOB_PATH_PREFIX = "hand-subjects";
-const DEFAULT_LOG_PREFIX = "hand-subjects:import";
+const DEFAULT_LOG_PREFIX = "local-lists:import";
 const DEFAULT_USE_SOURCE_MANIFEST = true;
 const IMAGE_FILE_PATTERN = /\.(avif|gif|jpe?g|png|svg|webp)$/i;
 const STOP_WORDS = new Set([
@@ -95,8 +95,8 @@ let updateList: typeof import("../../src/db/repositories/lists").updateList;
 let getUserByEmail: typeof import("../../src/db/repositories/users").getUserByEmail;
 let dependenciesLoaded = false;
 
-export async function runHandSubjectImport(
-  options: RunHandSubjectImportOptions,
+export async function runLocalListImport(
+  options: RunLocalListImportOptions,
 ): Promise<void> {
   await loadDependencies();
 

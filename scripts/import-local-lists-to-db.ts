@@ -1,14 +1,22 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { runHandSubjectImport } from "./lib/import-hand-subjects-to-db";
+import { runLocalListImport } from "./lib/import-local-lists-to-db";
+
+// Usage:
+// npx tsx scripts/import-local-lists-to-db.ts "/absolute/or/relative/parent-folder" dev
+// npx tsx scripts/import-local-lists-to-db.ts "/absolute/or/relative/parent-folder" prod --dry-run
+//
+// Each direct subfolder of the parent folder becomes one list.
+// Each image file inside a list folder becomes one card named from the image file name.
+// Example: local-work/tredings/abbott-elementary/Ava Coleman.webp -> card "Ava Coleman".
 
 type ImportEnvironment = "dev" | "prod";
 
-const DEFAULT_LISTS_DIR = path.join(process.cwd(), "local-work", "apr-lists");
-const DEFAULT_BLOB_PATH_PREFIX = "apr-lists";
+const DEFAULT_BLOB_PATH_PREFIX = "local-lists";
 const DEFAULT_LOG_PREFIX = "local-lists:import";
 const DRY_RUN_ARGUMENT = "--dry-run";
+const EXPECTED_POSITIONAL_ARGUMENT_COUNT = 2;
 const SUPPORTED_ENVIRONMENTS = ["dev", "prod"] as const satisfies readonly ImportEnvironment[];
 const PRODUCTION_ENVIRONMENT: ImportEnvironment = "prod";
 const PRODUCTION_DATABASE_URL_ENVIRONMENT_VARIABLE = "PROD_DATABASE_URL";
@@ -26,7 +34,7 @@ async function main(): Promise<void> {
     .map((entry) => entry.name)
     .sort((left, right) => left.localeCompare(right));
 
-  await runHandSubjectImport({
+  await runLocalListImport({
     blobPathPrefix: parsedArguments.blobPathPrefix,
     dryRun: parsedArguments.dryRun,
     folderNames,
@@ -45,8 +53,12 @@ function parseArguments(rawArguments: string[]): {
 } {
   const dryRun = rawArguments.includes(DRY_RUN_ARGUMENT);
   const positionalArguments = rawArguments.filter((argument) => argument !== DRY_RUN_ARGUMENT);
+  if (positionalArguments.length !== EXPECTED_POSITIONAL_ARGUMENT_COUNT) {
+    throw new Error(buildUsageMessage());
+  }
+
   const [parentFolderArgument, environmentArgument] = positionalArguments;
-  const parentFolder = path.resolve(parentFolderArgument ?? DEFAULT_LISTS_DIR);
+  const parentFolder = path.resolve(parentFolderArgument);
   const environment = parseEnvironment(environmentArgument);
   const blobPathPrefix = sanitizePathSegment(path.basename(parentFolder)) || DEFAULT_BLOB_PATH_PREFIX;
 
@@ -58,9 +70,17 @@ function parseArguments(rawArguments: string[]): {
   };
 }
 
+function buildUsageMessage(): string {
+  return [
+    "Usage:",
+    '  npx tsx scripts/import-local-lists-to-db.ts "/absolute/or/relative/parent-folder" dev',
+    '  npx tsx scripts/import-local-lists-to-db.ts "/absolute/or/relative/parent-folder" prod --dry-run',
+  ].join("\n");
+}
+
 function parseEnvironment(value: string | undefined): ImportEnvironment {
   if (!value) {
-    return "dev";
+    throw new Error(buildUsageMessage());
   }
 
   if (SUPPORTED_ENVIRONMENTS.includes(value as ImportEnvironment)) {

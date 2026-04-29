@@ -1,4 +1,4 @@
-import { runHandSubjectImport } from "./lib/import-hand-subjects-to-db";
+import { runLocalListImport } from "./lib/import-local-lists-to-db";
 
 const HAND_SUBJECT_LIST_SLUGS = [
   "americana-roadtrip-albums",
@@ -47,7 +47,7 @@ const HAND_SUBJECT_LIST_SLUGS = [
 ] as const;
 
 async function main(): Promise<void> {
-  await runHandSubjectImport({
+  await runLocalListImport({
     folderNames: [...HAND_SUBJECT_LIST_SLUGS],
     publicFolderNames: [...HAND_SUBJECT_LIST_SLUGS],
   });
