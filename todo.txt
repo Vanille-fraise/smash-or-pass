@@ -1,2 +1,1 @@
-* Fix a scrolling issue on the smash review page which makes it not scroll when we grab an image.
-* Improve the sliding cards physics.
+* For daylies idea, start with how are you today.
