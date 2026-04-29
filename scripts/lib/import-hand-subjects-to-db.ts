@@ -45,6 +45,7 @@ type RunHandSubjectImportOptions = {
   dryRun?: boolean;
   logPrefix?: string;
   publicFolderNames?: string[];
+  useSourceManifest?: boolean;
 };
 
 type ListPrivacy = "public" | "private";
@@ -59,6 +60,7 @@ const DEFAULT_HAND_SUBJECTS_DIR = path.join(
 );
 const DEFAULT_BLOB_PATH_PREFIX = "hand-subjects";
 const DEFAULT_LOG_PREFIX = "hand-subjects:import";
+const DEFAULT_USE_SOURCE_MANIFEST = true;
 const IMAGE_FILE_PATTERN = /\.(avif|gif|jpe?g|png|svg|webp)$/i;
 const STOP_WORDS = new Set([
   "a",
@@ -102,6 +104,7 @@ export async function runHandSubjectImport(
   const blobPathPrefix = options.blobPathPrefix ?? DEFAULT_BLOB_PATH_PREFIX;
   const logPrefix = options.logPrefix ?? DEFAULT_LOG_PREFIX;
   const folderNames = uniqueSortedValues(options.folderNames);
+  const useSourceManifest = options.useSourceManifest ?? DEFAULT_USE_SOURCE_MANIFEST;
   const publicFolderNames = new Set(
     uniqueSortedValues(options.publicFolderNames ?? folderNames),
   );
@@ -123,7 +126,11 @@ export async function runHandSubjectImport(
   let blobBaseUrl: string | null = null;
 
   for (const folderName of folderNames) {
-    const importItems = await collectImportItems(sourceDir, folderName);
+    const importItems = await collectImportItems({
+      folderName,
+      sourceDir,
+      useSourceManifest,
+    });
     if (importItems.length === 0) {
       console.log(
         `[${logPrefix}] Skipping ${folderName}: no image files found.`,
@@ -320,12 +327,14 @@ async function dbInsertList(input: {
   return createdList;
 }
 
-async function collectImportItems(
-  sourceDir: string,
-  folderName: string,
-): Promise<ImportItem[]> {
+async function collectImportItems(input: {
+  sourceDir: string;
+  folderName: string;
+  useSourceManifest: boolean;
+}): Promise<ImportItem[]> {
+  const { folderName, sourceDir, useSourceManifest } = input;
   const folderPath = path.join(sourceDir, folderName);
-  const manifest = await readSourceManifest(folderPath);
+  const manifest = useSourceManifest ? await readSourceManifest(folderPath) : null;
   const filesInFolder = await fs.readdir(folderPath, { withFileTypes: true });
   const imageFiles = filesInFolder
     .filter((entry) => entry.isFile() && IMAGE_FILE_PATTERN.test(entry.name))

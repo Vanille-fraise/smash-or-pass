@@ -12,6 +12,7 @@
     "data:hand-subjects": "npx tsx scripts/download-hand-subjects.ts",
     "data:import-apr-lists": "npx tsx scripts/import-apr-lists-to-db.ts",
     "data:import-hand-subjects": "npx tsx scripts/import-hand-subjects-to-db.ts",
+    "data:import-local-lists": "npx tsx scripts/import-apr-lists-to-db.ts",
     "data:music-hand-subjects": "npx tsx scripts/build-music-hand-subjects.ts",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
