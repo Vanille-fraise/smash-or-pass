@@ -1,6 +1,6 @@
 const RANGE_ALL = "all";
 const DEFAULT_TARGET = "prod";
-const DEFAULT_RANGE = "28";
+const DEFAULT_RANGE = "7";
 const DEFAULT_USER_SORT_FIELD = "lastActivityAt";
 const DEFAULT_LIST_SORT_FIELD = "playsInRange";
 const DEFAULT_SORT_DIRECTION = "desc";
