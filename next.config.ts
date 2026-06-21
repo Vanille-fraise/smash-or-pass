@@ -1,11 +1,20 @@
 import type { NextConfig } from "next";
 
+const PROJECT_ROOT = process.cwd();
+
 const nextConfig: NextConfig = {
+  turbopack: {
+    root: PROJECT_ROOT,
+  },
   images: {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '*.public.blob.vercel-storage.com',
+        hostname: '*.r2.cloudflarestorage.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.r2.dev',
       },
       {
         protocol: 'https',

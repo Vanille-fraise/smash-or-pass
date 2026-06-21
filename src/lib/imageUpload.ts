@@ -1,4 +1,4 @@
-import { upload } from "@vercel/blob/client";
+import { authFetch } from "./authFetch";
 import { optimizeImageFile, analyzeImage, type ImageVariant } from "./imageProcessing";
 import { generateUuid } from "./uuid";
 
@@ -74,10 +74,34 @@ export async function processAndUploadImage(
 
     if (onProgress) onProgress("Uploading...");
 
-    const newBlob = await upload(finalName, processedFile, {
-        access: 'public',
-        handleUploadUrl: '/api/upload',
+    const response = await authFetch("/api/upload", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+            filename: finalName,
+            contentType: processedFile.type,
+        }),
     });
 
-    return { url: newBlob.url, filename: finalName };
+    if (!response.ok) {
+        throw new Error(`Failed to request presigned upload URL: ${response.statusText}`);
+    }
+
+    const { uploadUrl, publicUrl } = await response.json();
+
+    const uploadResponse = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: {
+            "Content-Type": processedFile.type,
+        },
+        body: processedFile,
+    });
+
+    if (!uploadResponse.ok) {
+        throw new Error(`Failed to upload file to Cloudflare R2: ${uploadResponse.statusText}`);
+    }
+
+    return { url: publicUrl, filename: finalName };
 }

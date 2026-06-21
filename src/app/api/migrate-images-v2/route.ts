@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
-import { put } from "@vercel/blob";
+import { uploadBufferToR2 } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
+
+function getContentTypeFromExtension(filename: string): string {
+    const ext = filename.split('.').pop()?.toLowerCase();
+    if (ext === 'png') return 'image/png';
+    if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+    if (ext === 'webp') return 'image/webp';
+    if (ext === 'gif') return 'image/gif';
+    if (ext === 'svg') return 'image/svg+xml';
+    return 'image/png'; // fallback
+}
 
 const DATA_ROOT = path.resolve(process.cwd(), "data");
 const LISTS_DIR = path.join(DATA_ROOT, "lists");
@@ -45,10 +55,12 @@ export async function GET() {
                     const localPath = getLocalFilePath(list.thumbnail);
                     logs.push(`Migrating list thumbnail: ${localPath}`);
                     const fileBuffer = await fs.readFile(localPath);
-                    const blob = await put(path.basename(localPath), fileBuffer, { access: 'public', allowOverwrite: true });
-                    list.thumbnail = blob.url;
+                    const filename = path.basename(localPath);
+                    const contentType = getContentTypeFromExtension(filename);
+                    const publicUrl = await uploadBufferToR2(filename, fileBuffer, contentType);
+                    list.thumbnail = publicUrl;
                     listUpdated = true;
-                    logs.push(`  -> Uploaded to ${blob.url}`);
+                    logs.push(`  -> Uploaded to ${publicUrl}`);
                 } catch (e) {
                     logs.push(`  [ERROR] Failed to migrate list thumbnail ${list.thumbnail}: ${(e as Error).message}`);
                 }
@@ -80,11 +92,12 @@ export async function GET() {
                     const localPath = getLocalFilePath(card.imageURL);
                     logs.push(`Migrating card image: ${localPath}`);
                     const fileBuffer = await fs.readFile(localPath);
-                    // Use card ID in filename to ensure uniqueness or just original filename
-                    const blob = await put(path.basename(localPath), fileBuffer, { access: 'public', allowOverwrite: true });
-                    card.imageURL = blob.url;
+                    const filename = path.basename(localPath);
+                    const contentType = getContentTypeFromExtension(filename);
+                    const publicUrl = await uploadBufferToR2(filename, fileBuffer, contentType);
+                    card.imageURL = publicUrl;
                     cardUpdated = true;
-                    logs.push(`  -> Uploaded to ${blob.url}`);
+                    logs.push(`  -> Uploaded to ${publicUrl}`);
                 } catch (e) {
                     logs.push(`  [ERROR] Failed to migrate card image ${card.imageURL}: ${(e as Error).message}`);
                 }

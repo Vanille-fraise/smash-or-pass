@@ -3,7 +3,7 @@ import { getUser as getServiceUser } from "./users"; // Use the service we just 
 import * as listRepo from "../db/repositories/lists";
 import * as reviewRepo from "../db/repositories/reviews";
 import { DbList, DbOwnedListSummary, DbPublicListPreview, ListPrivacy, PUBLIC_LIST_PREVIEW_LIMIT } from "../db/repositories/lists";
-import { del } from '@vercel/blob';
+import { deleteFileFromR2, deleteFilesFromR2 } from "./r2";
 
 // Re-export this for use in other files if needed, or keep internal
 import { updateCardPositions } from "../db/repositories/lists";
@@ -437,28 +437,25 @@ export async function deleteList(id: string): Promise<void> {
   const list = await listRepo.getListById(id);
   if (!list) return; // Already deleted or not found
 
-  // 2. Collect all blob URLs to delete
-  const blobsToDelete: string[] = [];
+  // 2. Collect all image URLs to delete
+  const urlsToDelete: string[] = [];
 
-  // Add thumbnail if it's a blob URL
-  if (list.thumbnail?.includes('public.blob.vercel-storage.com')) {
-    blobsToDelete.push(list.thumbnail);
+  if (list.thumbnail) {
+    urlsToDelete.push(list.thumbnail);
   }
 
-  // Add all card images
   for (const card of list.cards) {
-    if (card.imageURL?.includes('public.blob.vercel-storage.com')) {
-      blobsToDelete.push(card.imageURL);
+    if (card.imageURL) {
+      urlsToDelete.push(card.imageURL);
     }
   }
 
-  // 3. Delete all blobs in one batch call
-  if (blobsToDelete.length > 0) {
+  // 3. Delete files from R2 in one batch call
+  if (urlsToDelete.length > 0) {
     try {
-      await del(blobsToDelete);
+      await deleteFilesFromR2(urlsToDelete);
     } catch (error) {
-      console.error("Failed to delete blobs:", error);
-      // Continue with list deletion even if blob deletion fails
+      console.error("Failed to delete files from R2:", error);
     }
   }
 
@@ -470,11 +467,11 @@ export async function deleteCard(id: string): Promise<void> {
   const card = await listRepo.getCardById(id);
   if (!card) return;
 
-  if (card.imageURL && card.imageURL.includes('public.blob.vercel-storage.com')) {
+  if (card.imageURL) {
     try {
-      await del(card.imageURL);
+      await deleteFileFromR2(card.imageURL);
     } catch (error) {
-      console.error("Failed to delete card image from blob:", error);
+      console.error("Failed to delete card image from R2:", error);
     }
   }
 
@@ -504,13 +501,13 @@ export async function updateCard(
   const currentCard = await listRepo.getCardById(id);
   if (!currentCard) return null;
 
-  // If image changed, delete old blob
+  // If image changed, delete old image from R2
   if (updates.imageURL && updates.imageURL !== currentCard.imageURL) {
-    if (currentCard.imageURL?.includes('public.blob.vercel-storage.com')) {
+    if (currentCard.imageURL) {
       try {
-        await del(currentCard.imageURL);
+        await deleteFileFromR2(currentCard.imageURL);
       } catch (error) {
-        console.error("Failed to delete old card image from blob:", error);
+        console.error("Failed to delete old card image from R2:", error);
       }
     }
   }

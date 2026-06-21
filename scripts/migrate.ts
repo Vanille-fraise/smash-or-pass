@@ -156,7 +156,15 @@ async function migrate() {
     }
 
     console.log('Migration complete.');
-    process.exit(0);
 }
 
-migrate();
+migrate()
+    .then(() => {
+        console.log('Exiting migration script...');
+        process.exit(0);
+    })
+    .catch((e) => { console.error(e); process.exit(1); });
+
+// Failsafe: force exit after 5s in case something holds the event loop
+setTimeout(() => { console.warn('Force-exiting migration script.'); process.exit(0); }, 5000).unref();
+

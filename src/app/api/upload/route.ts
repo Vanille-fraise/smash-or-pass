@@ -1,39 +1,35 @@
-import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
+import { getPresignedUploadUrl } from '@/lib/r2';
 
-export async function POST(request: Request): Promise<NextResponse> {
-    const body = (await request.json()) as HandleUploadBody;
-
+export async function POST(request: NextRequest): Promise<Response> {
     try {
-        const jsonResponse = await handleUpload({
-            body,
-            request,
-            onBeforeGenerateToken: async (/* pathname */ /* clientPayload */) => {
-                return {
-                    allowedContentTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'],
-                    tokenPayload: JSON.stringify({}),
-                };
-            },
-            onUploadCompleted: async ({ blob /* tokenPayload */ }) => {
-                // Get notified of client upload completion
-                // ⚠️ This will not work on Vercel Edge Functions, use Node.js
-                console.log('blob uploaded', blob.url);
+        // 1. Verify authentication
+        const authResult = await verifyAuth(request);
+        if (!authResult.authenticated) {
+            return unauthorizedResponse(authResult.error);
+        }
 
-                try {
-                    // Run any logic after the file upload completed
-                    // const { user_id } = JSON.parse(tokenPayload);
-                    // await db.update({ avatar: blob.url, userId: user_id });
-                } catch {
-                    throw new Error('Could not update user');
-                }
-            },
-        });
+        // 2. Parse request details
+        const body = await request.json();
+        const { filename, contentType } = body;
 
-        return NextResponse.json(jsonResponse);
+        if (!filename || !contentType) {
+            return NextResponse.json(
+                { error: 'Missing filename or contentType in request body.' },
+                { status: 400 }
+            );
+        }
+
+        // 3. Generate presigned PUT URL and final public URL
+        const uploadDetails = await getPresignedUploadUrl(filename, contentType);
+
+        return NextResponse.json(uploadDetails);
     } catch (error) {
+        console.error('Error generating upload signature:', error);
         return NextResponse.json(
-            { error: (error as Error).message },
-            { status: 400 }, // The webhook will retry 5 times waiting for a 200
+            { error: (error as Error).message || 'Internal Server Error' },
+            { status: 500 }
         );
     }
 }
