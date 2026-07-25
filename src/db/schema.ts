@@ -71,6 +71,22 @@ export const reviewVotes = pgTable('review_votes', {
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+// Moderation Log Table
+export const moderationLog = pgTable('moderation_log', {
+    id: text('id').primaryKey().default(sql`gen_random_uuid()::text`),
+    cardId: text('card_id'),
+    cardName: text('card_name'),
+    cardDescription: text('card_description'),
+    imageURL: text('image_url'),
+    listId: text('list_id'),
+    listName: text('list_name'),
+    creatorId: text('creator_id').references(() => users.id).notNull(),
+    creatorUsername: text('creator_username').notNull(),
+    reason: text('reason'),
+    moderationType: text('moderation_type').notNull(), // 'card_content' | 'list_name' | 'list_thumbnail'
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 // --- RELATIONS ---
 
 export const usersRelations = relations(users, ({ many }) => ({

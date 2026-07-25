@@ -1,6 +1,6 @@
 {
-  "id": "602e37c1-cca8-4346-912f-6551303eec51",
-  "prevId": "b22ec127-20ec-4603-8527-389799ac270f",
+  "id": "19778f60-7682-4493-91e1-5f0c149df480",
+  "prevId": "3f9506b2-8f2b-4f13-804c-7162bad8db52",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -140,6 +140,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "verified_name": {
+          "name": "verified_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verified_thumbnail": {
+          "name": "verified_thumbnail",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "colors": {
           "name": "colors",
           "type": "text",
@@ -187,6 +199,107 @@
         "lists_creator_id_users_id_fk": {
           "name": "lists_creator_id_users_id_fk",
           "tableFrom": "lists",
+          "tableTo": "users",
+          "columnsFrom": [
+            "creator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.moderation_log": {
+      "name": "moderation_log",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()::text"
+        },
+        "card_id": {
+          "name": "card_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_name": {
+          "name": "card_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_description": {
+          "name": "card_description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "image_url": {
+          "name": "image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "list_id": {
+          "name": "list_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "list_name": {
+          "name": "list_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creator_id": {
+          "name": "creator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creator_username": {
+          "name": "creator_username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "moderation_type": {
+          "name": "moderation_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "moderation_log_creator_id_users_id_fk": {
+          "name": "moderation_log_creator_id_users_id_fk",
+          "tableFrom": "moderation_log",
           "tableTo": "users",
           "columnsFrom": [
             "creator_id"

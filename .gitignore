@@ -45,3 +45,4 @@ local-work/*
 
 # local scripts
 scripts/
+.env*.local

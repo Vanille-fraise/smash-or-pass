@@ -36,6 +36,13 @@
       "when": 1773024631083,
       "tag": "0004_legal_microchip",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1784995962961,
+      "tag": "0005_smart_tigra",
+      "breakpoints": true
     }
   ]
 }

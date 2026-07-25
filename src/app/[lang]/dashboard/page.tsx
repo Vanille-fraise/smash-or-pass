@@ -1,1327 +1,568 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../../context/AuthContext";
 import { authFetch } from "../../../lib/authFetch";
-import "./styles.css";
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  BarChart, Bar, Cell, PieChart, Pie, Legend,
+} from "recharts";
+
+const PERIODS = ["3d", "7d", "28d", "3m", "6m", "9m", "12m"] as const;
+type Period = (typeof PERIODS)[number];
+
+interface DashboardData {
+  period: string;
+  kpis: {
+    newUsers: number;
+    newPlayers: number;
+    newCreators: number;
+    totalVotes: number;
+    totalReviews: number;
+    moderationFiltered: number;
+    guestRatio: number;
+  };
+  funnel: { registered: number; played: number; created: number };
+  dailyActivity: Array<{ date: string; votes: number; reviews: number; newUsers: number }>;
+  mostPlayed: Array<{ id: string; name: string; privacy: string; plays: number; votes: number; smashRate: number }>;
+  recentLists: Array<{ id: string; name: string; privacy: string; verified: string; creatorName: string; cardsCount: number; createdAt: string }>;
+  topCreators: Array<{ id: string; username: string; listsCreated: number; cardsCreated: number; totalPlays: number }>;
+  voteDistribution: { smashed: number; passed: number };
+}
+
+// Drilldown types
+interface CardItem { id: string; name: string; description: string | null; imageURL: string; verified: string; position: number; createdAt: string; }
+interface UserListItem { id: string; name: string; privacy: string; verified: string; cardsCount: number; createdAt: string; }
+interface ModerationEntry { id: string; cardId: string | null; cardName: string | null; cardDescription: string | null; imageURL: string | null; listId: string | null; listName: string | null; creatorId: string; creatorUsername: string; reason: string | null; moderationType: string; createdAt: string; }
+
+type DrilldownState =
+  | { type: "list-cards"; title: string; listId: string }
+  | { type: "user-lists"; title: string; userId: string }
+  | { type: "moderation-log"; title: string }
+  | null;
+
+// --- Sorting utilities ---
+type SortDir = "asc" | "desc";
+
+function useSort<T>(data: T[], initialKey: keyof T, initialDir: SortDir = "desc") {
+  const [sortKey, setSortKey] = useState<keyof T | null>(initialKey);
+  const [sortDir, setSortDir] = useState<SortDir | null>(initialDir);
+
+  const toggleSort = (key: keyof T) => {
+    if (sortKey === key) {
+      if (sortDir === "desc") setSortDir("asc");
+      else if (sortDir === "asc") { setSortKey(null); setSortDir(null); }
+      else { setSortDir("desc"); }
+    } else {
+      setSortKey(key);
+      setSortDir("desc");
+    }
+  };
+
+  const sorted = useMemo(() => {
+    if (!sortKey || !sortDir) return data;
+    return [...data].sort((a, b) => {
+      const av = a[sortKey];
+      const bv = b[sortKey];
+      let cmp = 0;
+      if (typeof av === "number" && typeof bv === "number") cmp = av - bv;
+      else cmp = String(av ?? "").localeCompare(String(bv ?? ""));
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+  }, [data, sortKey, sortDir]);
+
+  return { sorted, sortKey, sortDir, toggleSort };
+}
+
+function SortableTh({ label, active, dir, onClick, className }: { label: string; active: boolean; dir: SortDir | null; onClick: () => void; className?: string }) {
+  return (
+    <th
+      className={`cursor-pointer select-none pb-2 font-medium transition-colors hover:text-zinc-300 ${className || "pr-4"}`}
+      onClick={onClick}
+    >
+      <span className="inline-flex items-center gap-1">
+        {label}
+        <span className={`text-[10px] ${active ? "text-zinc-200" : "text-zinc-600"}`}>
+          {active && dir ? (dir === "asc" ? "▲" : "▼") : "⇅"}
+        </span>
+      </span>
+    </th>
+  );
+}
+
+const COLORS = {
+  votes: "#a1a1aa",
+  reviews: "#60a5fa",
+  newUsers: "#34d399",
+  smash: "#34d399",
+  pass: "#f87171",
+  funnel: ["#a1a1aa", "#60a5fa", "#34d399"],
+};
+
+function PrivacyBadge({ privacy }: { privacy: string }) {
+  const styles: Record<string, string> = {
+    public: "bg-emerald-900/40 text-emerald-300 border-emerald-700/50",
+    unlisted: "bg-amber-900/40 text-amber-300 border-amber-700/50",
+    private: "bg-zinc-800 text-zinc-400 border-zinc-700",
+  };
+  return (
+    <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${styles[privacy] || styles.private}`}>
+      {privacy}
+    </span>
+  );
+}
+
+function KpiCard({ label, value, sub, onClick }: { label: string; value: string | number; sub?: string; onClick?: () => void }) {
+  return (
+    <div
+      className={`rounded-xl border border-zinc-800 bg-zinc-900 p-4 ${onClick ? "cursor-pointer transition-colors hover:border-zinc-600 hover:bg-zinc-800/80" : ""}`}
+      onClick={onClick}
+    >
+      <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{label}</p>
+      <p className="mt-1 text-2xl font-bold text-zinc-100">{value}</p>
+      {sub && <p className="mt-0.5 text-xs text-zinc-500">{sub}</p>}
+    </div>
+  );
+}
+
+function DrilldownModal({ state, onClose }: { state: DrilldownState; onClose: () => void }) {
+  const [cards, setCards] = useState<CardItem[]>([]);
+  const [userLists, setUserLists] = useState<UserListItem[]>([]);
+  const [modEntries, setModEntries] = useState<ModerationEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { sorted: sortedUserLists, sortKey: ulSortKey, sortDir: ulSortDir, toggleSort: ulToggleSort } = useSort<UserListItem>(userLists, "createdAt", "desc");
+
+  useEffect(() => {
+    if (!state) return;
+    setLoading(true);
+    setCards([]); setUserLists([]); setModEntries([]);
+
+    let url = "";
+    if (state.type === "list-cards") url = `/api/dashboard/drilldown?type=list-cards&listId=${state.listId}`;
+    else if (state.type === "user-lists") url = `/api/dashboard/drilldown?type=user-lists&userId=${state.userId}`;
+    else url = "/api/dashboard/drilldown?type=moderation-log";
+
+    authFetch(url)
+      .then((res) => res.json())
+      .then((json) => {
+        if (state.type === "list-cards") setCards(json.cards || []);
+        else if (state.type === "user-lists") setUserLists(json.lists || []);
+        else setModEntries(json.entries || []);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [state]);
+
+  if (!state) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/70" />
+      <div
+        className="relative max-h-[85vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-zinc-700 bg-zinc-900 p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-zinc-100">{state.title}</h3>
+          <button onClick={onClose} className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        {loading && <p className="py-8 text-center text-sm text-zinc-500">Loading...</p>}
+
+        {!loading && state.type === "list-cards" && (
+          cards.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No cards in this list</p> :
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+            {cards.map((c) => (
+              <div key={c.id} className="rounded-lg border border-zinc-800 bg-zinc-950 p-2">
+                <div className="mb-2 aspect-[3/4] overflow-hidden rounded-md bg-zinc-800">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={c.imageURL} alt={c.name} className="h-full w-full object-cover" loading="lazy" />
+                </div>
+                <p className="truncate text-xs font-medium text-zinc-200">{c.name}</p>
+                <p className={`text-xs ${c.verified === "verified" ? "text-emerald-400" : "text-zinc-500"}`}>{c.verified === "verified" ? "Verified" : c.verified}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!loading && state.type === "user-lists" && (
+          userLists.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No lists by this user</p> :
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500">
+                <SortableTh label="Name" active={ulSortKey === "name"} dir={ulSortDir} onClick={() => ulToggleSort("name")} />
+                <SortableTh label="Privacy" active={ulSortKey === "privacy"} dir={ulSortDir} onClick={() => ulToggleSort("privacy")} />
+                <SortableTh label="Verified" active={ulSortKey === "verified"} dir={ulSortDir} onClick={() => ulToggleSort("verified")} />
+                <SortableTh label="Cards" active={ulSortKey === "cardsCount"} dir={ulSortDir} onClick={() => ulToggleSort("cardsCount")} />
+                <SortableTh label="Created" active={ulSortKey === "createdAt"} dir={ulSortDir} onClick={() => ulToggleSort("createdAt")} className="" />
+              </tr>
+            </thead>
+            <tbody>
+              {sortedUserLists.map((l) => (
+                <tr key={l.id} className="border-b border-zinc-800/50">
+                  <td className="py-2 pr-4 font-medium text-zinc-200">{l.name}</td>
+                  <td className="py-2 pr-4"><PrivacyBadge privacy={l.privacy} /></td>
+                  <td className="py-2 pr-4 text-xs text-zinc-400">{l.verified === "verified" ? "Yes" : "No"}</td>
+                  <td className="py-2 pr-4 text-zinc-400">{l.cardsCount}</td>
+                  <td className="py-2 text-zinc-400">{l.createdAt}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {!loading && state.type === "moderation-log" && (
+          modEntries.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No moderation events logged yet</p> :
+          <div className="space-y-3">
+            {modEntries.map((e) => (
+              <div key={e.id} className="flex gap-3 rounded-lg border border-zinc-800 bg-zinc-950 p-3">
+                {e.imageURL && (
+                  <div className="h-16 w-12 flex-shrink-0 overflow-hidden rounded bg-zinc-800">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={e.imageURL} alt={e.cardName || ""} className="h-full w-full object-cover" loading="lazy" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate text-sm font-medium text-zinc-200">{e.cardName || e.listName || "Unknown"}</p>
+                    <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">{e.moderationType}</span>
+                  </div>
+                  <p className="text-xs text-zinc-500">by {e.creatorUsername} {e.listName ? `in ${e.listName}` : ""} - {e.createdAt}</p>
+                  {e.reason && <p className="mt-1 text-xs text-red-400/80">{e.reason}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ name: string; value: number; color: string }>; label?: string }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 shadow-xl">
+      <p className="mb-1 text-xs font-medium text-zinc-400">{label}</p>
+      {payload.map((entry) => (
+        <p key={entry.name} className="text-sm font-semibold" style={{ color: entry.color }}>
+          {entry.name}: {entry.value.toLocaleString()}
+        </p>
+      ))}
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const [period, setPeriod] = useState<Period>("7d");
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [listFilter, setListFilter] = useState<string>("all");
+  const [drilldown, setDrilldown] = useState<DrilldownState>(null);
+
+  const topCreatorsSort = useSort(data?.topCreators ?? [], "totalPlays" as keyof DashboardData["topCreators"][number], "desc");
+  const mostPlayedSort = useSort(data?.mostPlayed ?? [], "plays" as keyof DashboardData["mostPlayed"][number], "desc");
+  const recentListsSort = useSort(data?.recentLists ?? [], "createdAt" as keyof DashboardData["recentLists"][number], "desc");
 
   useEffect(() => {
     if (loading) return;
-
-    if (!user) {
-      router.replace("/");
-      return;
-    }
+    if (!user) { router.replace("/"); return; }
 
     let active = true;
     authFetch("/api/dashboard")
       .then((res) => {
         if (!active) return;
-        if (res.ok) {
-          setAuthorized(true);
-        } else {
-          router.replace("/");
-        }
+        if (res.ok) setAuthorized(true);
+        else router.replace("/");
       })
-      .catch(() => {
-        if (active) router.replace("/");
-      });
+      .catch(() => { if (active) router.replace("/"); });
 
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [user, loading, router]);
 
+  const fetchData = useCallback(async (p: Period) => {
+    setError(null);
+    try {
+      const res = await authFetch(`/api/dashboard?period=${p}`);
+      if (!res.ok) throw new Error("Failed to load dashboard");
+      const json = await res.json();
+      setData(json);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unknown error");
+    }
+  }, []);
+
   useEffect(() => {
-    if (!authorized) return;
-
-// RUN STANDALONE DASHBOARD SCRIPT
-    const RANGE_ALL = "all";
-    const DEFAULT_RANGE = "7";
-    const DEFAULT_USER_SORT_FIELD = "lastActivityAt";
-    const DEFAULT_LIST_SORT_FIELD = "playsInRange";
-    const DEFAULT_SORT_DIRECTION = "desc";
-    const MAX_RENDERED_TABLE_ROWS = 240;
-    const CHART_WIDTH = 1120;
-    const CHART_HEIGHT = 310;
-    const CHART_PADDING = { top: 18, right: 20, bottom: 40, left: 52 };
-    const LOCAL_STORAGE_KEYS = {
-      presets: "smashmaker-dashboard-presets",
-      pins: "smashmaker-dashboard-pins",
-    };
-    const COLORS = {
-      active: "#38bdf8",
-      plays: "#22c55e",
-      lists: "#a78bfa",
-      cards: "#f472b6",
-      reviews: "#f59e0b",
-      good: "#22c55e",
-      watch: "#f59e0b",
-      risk: "#ef4444",
-      neutral: "#a1a1aa",
-      grid: "#3f3f46",
-    };
-    const RANGE_CONFIGS: Record<string, any> = {
-      "3": {
-        label: "in the last 3 days",
-        userEventsKey: "events3d",
-        userPlaysKey: "listsPlayed3d",
-        userListsCreatedKey: "listsCreated3d",
-        listPlayersKey: "players3d",
-        listVotesKey: "votes3d",
-        backlogKey: "heldCards3d",
-        overviewPlaysKey: "deckPlays3d",
-      },
-      "7": {
-        label: "in the last 7 days",
-        userEventsKey: "events7d",
-        userPlaysKey: "listsPlayed7d",
-        userListsCreatedKey: "listsCreated7d",
-        listPlayersKey: "players7d",
-        listVotesKey: "votes7d",
-        backlogKey: "heldCards7d",
-        overviewPlaysKey: "deckPlays7d",
-      },
-      "28": {
-        label: "in the last 28 days",
-        userEventsKey: "events28d",
-        userPlaysKey: "listsPlayed28d",
-        userListsCreatedKey: "listsCreated28d",
-        listPlayersKey: "players28d",
-        listVotesKey: "votes28d",
-        backlogKey: "heldCards28d",
-        overviewPlaysKey: "deckPlays28d",
-      },
-      "90": {
-        label: "in the last 90 days",
-        userEventsKey: "events90d",
-        userPlaysKey: "listsPlayed90d",
-        userListsCreatedKey: "listsCreated90d",
-        listPlayersKey: "players90d",
-        listVotesKey: "votes90d",
-        backlogKey: "heldCards90d",
-        overviewPlaysKey: "deckPlays90d",
-      },
-      [RANGE_ALL]: {
-        label: "all time",
-        userEventsKey: "eventsCount",
-        userPlaysKey: "listsPlayed",
-        userListsCreatedKey: "listsCreated",
-        listPlayersKey: "playersCount",
-        listVotesKey: "votesCount",
-        backlogKey: "heldCardsCount",
-        overviewPlaysKey: "deckPlaysCount",
-      },
-    };
-
-    const state: {
-      payload: any;
-      target: string;
-      range: string;
-      compare: boolean;
-      tableSorts: Record<string, { field: string; direction: string }>;
-      selected: { type: string; id: string } | null;
-      filters: {
-        search: string;
-        account: string;
-        role: string;
-        activity: string;
-        minVotes: number;
-        minLists: number;
-      };
-      presets: any[];
-      pins: any[];
-    } = {
-      payload: null,
-      target: "active",
-      range: DEFAULT_RANGE,
-      compare: true,
-      tableSorts: {
-        users: { field: DEFAULT_USER_SORT_FIELD, direction: DEFAULT_SORT_DIRECTION },
-        lists: { field: DEFAULT_LIST_SORT_FIELD, direction: DEFAULT_SORT_DIRECTION },
-      },
-      selected: null,
-      filters: {
-        search: "",
-        account: "all",
-        role: "all",
-        activity: "all",
-        minVotes: 0,
-        minLists: 0,
-      },
-      presets: readJson(LOCAL_STORAGE_KEYS.presets, []),
-      pins: readJson(LOCAL_STORAGE_KEYS.pins, []),
-    };
-
-    const elements = {
-      targetSelect: document.querySelector("#target-select") as HTMLSelectElement,
-      rangeSelect: document.querySelector("#range-select") as HTMLSelectElement,
-      compareToggle: document.querySelector("#compare-toggle") as HTMLInputElement,
-      userSearch: document.querySelector("#user-search") as HTMLInputElement,
-      accountFilter: document.querySelector("#account-filter") as HTMLSelectElement,
-      roleFilter: document.querySelector("#role-filter") as HTMLSelectElement,
-      activityFilter: document.querySelector("#activity-filter") as HTMLSelectElement,
-      minVotes: document.querySelector("#min-votes") as HTMLInputElement,
-      minLists: document.querySelector("#min-lists") as HTMLInputElement,
-      presetSelect: document.querySelector("#preset-select") as HTMLSelectElement,
-      savePresetButton: document.querySelector("#save-preset-button") as HTMLButtonElement,
-      refreshButton: document.querySelector("#refresh-button") as HTMLButtonElement,
-      resetButton: document.querySelector("#reset-button") as HTMLButtonElement,
-      exportMenuButton: document.querySelector("#export-menu-button") as HTMLButtonElement,
-      exportUsersButton: document.querySelector("#export-users-button") as HTMLButtonElement,
-      exportListsButton: document.querySelector("#export-lists-button") as HTMLButtonElement,
-      exportWatchlistButton: document.querySelector("#export-watchlist-button") as HTMLButtonElement,
-      clearPinsButton: document.querySelector("#clear-pins-button") as HTMLButtonElement,
-      targetLabel: document.querySelector("#target-label") as HTMLElement,
-      generatedAt: document.querySelector("#generated-at") as HTMLElement,
-      visibleUsersCount: document.querySelector("#visible-users-count") as HTMLElement,
-      notes: document.querySelector("#notes") as HTMLElement,
-      executiveGrid: document.querySelector("#executive-grid") as HTMLElement,
-      activityLegend: document.querySelector("#activity-legend") as HTMLElement,
-      activityChart: document.querySelector("#activity-chart") as HTMLElement,
-      funnelPanel: document.querySelector("#funnel-panel") as HTMLElement,
-      cohortPanel: document.querySelector("#cohort-panel") as HTMLElement,
-      supplyPanel: document.querySelector("#supply-panel") as HTMLElement,
-      watchlistPanel: document.querySelector("#watchlist-panel") as HTMLElement,
-      userTableTitle: document.querySelector("#user-table-title") as HTMLElement,
-      userTableBody: document.querySelector("#user-table-body") as HTMLElement,
-      selectedTitle: document.querySelector("#selected-title") as HTMLElement,
-      detailPanel: document.querySelector("#detail-panel") as HTMLElement,
-      listTableBody: document.querySelector("#list-table-body") as HTMLElement,
-      pinsPanel: document.querySelector("#pins-panel") as HTMLElement,
-      statusLine: document.querySelector("#status-line") as HTMLElement,
-      tooltip: document.querySelector("#tooltip") as HTMLElement,
-      emptyTemplate: document.querySelector("#empty-template") as HTMLTemplateElement,
-    };
-
-    function initialize() {
-      bindEvents();
-      renderPresetOptions();
-      return loadDashboard();
-    }
-
-    function bindEvents() {
-      elements.targetSelect.addEventListener("change", async (event: any) => {
-        state.target = event.target.value;
-        await loadDashboard();
-      });
-      elements.rangeSelect.addEventListener("change", (event: any) => {
-        state.range = event.target.value;
-        renderDashboard();
-      });
-      elements.compareToggle.addEventListener("change", (event: any) => {
-        state.compare = event.target.checked;
-        renderDashboard();
-      });
-      elements.userSearch.addEventListener("input", (event: any) => {
-        state.filters.search = event.target.value.trim().toLowerCase();
-        renderDashboard();
-      });
-      elements.accountFilter.addEventListener("change", (event: any) => {
-        state.filters.account = event.target.value;
-        renderDashboard();
-      });
-      elements.roleFilter.addEventListener("change", (event: any) => {
-        state.filters.role = event.target.value;
-        renderDashboard();
-      });
-      elements.activityFilter.addEventListener("change", (event: any) => {
-        state.filters.activity = event.target.value;
-        renderDashboard();
-      });
-      elements.minVotes.addEventListener("input", (event: any) => {
-        state.filters.minVotes = parseNonNegativeInteger(event.target.value);
-        renderDashboard();
-      });
-      elements.minLists.addEventListener("input", (event: any) => {
-        state.filters.minLists = parseNonNegativeInteger(event.target.value);
-        renderDashboard();
-      });
-      elements.savePresetButton.addEventListener("click", saveCurrentPreset);
-      elements.presetSelect.addEventListener("change", applySelectedPreset);
-      elements.refreshButton.addEventListener("click", () => loadDashboard());
-      elements.resetButton.addEventListener("click", resetFilters);
-      elements.exportMenuButton.addEventListener("click", exportVisibleBundle);
-      elements.exportUsersButton.addEventListener("click", exportUsersCsv);
-      elements.exportListsButton.addEventListener("click", exportListsCsv);
-      elements.exportWatchlistButton.addEventListener("click", exportWatchlistCsv);
-      elements.clearPinsButton.addEventListener("click", () => {
-        state.pins = [];
-        persistPins();
-        renderDashboard();
-      });
-
-      document.querySelectorAll(".sort-button").forEach((button: any) => {
-        button.addEventListener("click", () => {
-          const table = button.dataset.table;
-          const field = button.dataset.sort;
-          if (!table || !state.tableSorts[table]) return;
-
-          const currentSort = state.tableSorts[table];
-          state.tableSorts[table] = {
-            field,
-            direction: currentSort.field === field && currentSort.direction === "desc" ? "asc" : "desc",
-          };
-          renderDashboard();
-        });
-      });
-    }
-
-    async function loadDashboard() {
-      if (elements.statusLine) {
-        elements.statusLine.textContent = "Loading dashboard data...";
-      }
-      try {
-        const response = await authFetch(`/api/dashboard?target=${encodeURIComponent(state.target)}`);
-        const payload = await response.json();
-        if (!response.ok) {
-          throw new Error(payload.error ?? "Failed to load dashboard data.");
-        }
-
-        state.payload = payload;
-        state.target = payload.metadata.target;
-        const visibleLists = getVisibleLists();
-        if (!state.selected && visibleLists.length > 0) {
-          state.selected = { type: "list", id: visibleLists[0].id };
-        }
-        syncTargetControls(payload.metadata);
-        renderDashboard();
-      } catch (error: any) {
-        if (elements.statusLine) {
-          elements.statusLine.textContent = error instanceof Error ? error.message : "Dashboard failed to load.";
-        }
-      }
-    }
-
-    function syncTargetControls(metadata: any) {
-      elements.targetSelect.innerHTML = metadata.availableTargets
-        .map((target: any) => `<option value="${escapeHtml(target.id)}">${escapeHtml(target.label)}</option>`)
-        .join("");
-      elements.targetSelect.value = metadata.target;
-    }
-
-    function renderDashboard() {
-      if (!state.payload) return;
-
-      const visibleUsers = getVisibleUsers();
-      const visibleLists = getVisibleLists();
-      const watchlist = getWatchlist(visibleUsers, visibleLists);
-      const selectedEntity = getSelectedEntity(visibleUsers, visibleLists);
-
-      elements.targetLabel.textContent = state.payload.metadata.targetLabel;
-      elements.generatedAt.textContent = formatDateTime(state.payload.metadata.generatedAt);
-      elements.visibleUsersCount.textContent = formatInteger(visibleUsers.length);
-
-      renderNotes();
-      renderExecutiveGrid(visibleUsers, visibleLists);
-      renderActivityChart();
-      renderFunnel();
-      renderCohorts();
-      renderSupplyPanel(visibleUsers, visibleLists);
-      renderWatchlist(watchlist);
-      renderUsersTable(visibleUsers);
-      renderListsTable(visibleLists);
-      renderDetail(selectedEntity);
-      renderPins();
-
-      elements.statusLine.textContent = `${formatInteger(visibleUsers.length)} users visible. ${formatInteger(visibleLists.length)} lists in diagnostics. ${formatInteger(watchlist.length)} watch items.`;
-    }
-
-    function renderNotes() {
-      elements.notes.innerHTML = state.payload.metadata.notes
-        .map((note: string) => `<div class="note">${escapeHtml(note)}</div>`)
-        .join("");
-    }
-
-    function renderExecutiveGrid(users: any[], lists: any[]) {
-      const activeUsers = users.filter(isActiveInRange).length;
-      const deckPlays = getOverviewDeckPlaysInRange();
-      const creatorPlayers = users.filter(isCreatorPlayerInRange).length;
-      const heldCards = getModerationBacklogInRange(lists);
-      const completionBase = lists.reduce((sum: number, list: any) => sum + list.cardsCount * getListPlayersInRange(list), 0);
-      const completionVotes = lists.reduce((sum: number, list: any) => sum + getListVotesInRange(list), 0);
-      const avgCompletion = ratioAsPercent(completionVotes, completionBase);
-      const listsCreated = getDailyRowsInRange().reduce((sum: number, row: any) => sum + row.listsCreated, 0);
-      const cardsCreated = getDailyRowsInRange().reduce((sum: number, row: any) => sum + row.cardsCreated, 0);
-      const topList = lists[0];
-      const rangeLabel = getRangeLabel();
-
-      const cards = [
-        buildMetricCard("Active users", activeUsers, `Users with at least one stored database event in ${rangeLabel}.`, "activeUsers"),
-        buildMetricCard("Deck plays", deckPlays, `Unique deck-player pairs recorded ${rangeLabel}.`, "deckPlays"),
-        buildMetricCard("Top list", topList ? topList.name : "None", topList ? `${formatInteger(getListPlayersInRange(topList))} unique players ${rangeLabel}.` : "No list activity in this dataset.", "topList", "text"),
-        buildMetricCard("Lists created", listsCreated, `Lists created in ${rangeLabel}.`, "listsCreated"),
-        buildMetricCard("Cards created", cardsCreated, `Cards created in ${rangeLabel}.`, "cardsCreated"),
-        buildMetricCard("Completion health", avgCompletion, `Completed cards divided by possible card decisions ${rangeLabel}.`, "completionRate", "percent"),
-        buildMetricCard("Moderation backlog", heldCards, `Cards added ${rangeLabel} that are not currently verified.`, "heldCards"),
-        buildMetricCard("Creator + player", creatorPlayers, `Users who both created supply and played a deck ${rangeLabel}.`, "creatorPlayers"),
-      ];
-
-      elements.executiveGrid.innerHTML = cards.join("");
-      bindTooltipTargets(elements.executiveGrid);
-    }
-
-    function buildMetricCard(label: string, value: any, detail: string, compareKey: string, format = "integer") {
-      const current = format === "text" ? 0 : Number(value || 0);
-      const previous = getPreviousComparableValue(compareKey);
-      const delta = state.compare && previous !== null ? current - previous : null;
-      const formattedValue = format === "text" ? String(value ?? "-") : format === "percent" ? formatPercent(current) : format === "decimal" ? formatNumber(current) : formatInteger(current);
-      const deltaClass = delta === null || delta === 0 ? "flat" : delta > 0 ? "up" : "down";
-      const deltaLabel = delta === null ? "No comparison" : `${delta > 0 ? "+" : ""}${format === "percent" ? formatPercent(delta) : formatNumber(delta)} vs previous`;
-
-      return `
-        <article class="metric-card tooltip-target" data-tooltip="${escapeHtml(`${label}: ${detail}${previous !== null ? ` Previous comparable value: ${formatNumber(previous)}.` : ""}`)}">
-          <span>${escapeHtml(label)}</span>
-          <strong>${escapeHtml(formattedValue)}</strong>
-          <p>${escapeHtml(detail)}</p>
-          ${format === "text" ? "" : `<small class="delta delta-${deltaClass}">${escapeHtml(deltaLabel)}</small>`}
-        </article>
-      `;
-    }
-
-    function getPreviousComparableValue(key: string) {
-      if (!state.compare || state.range === RANGE_ALL || !state.payload.comparison?.[state.range]) {
-        return null;
-      }
-
-      const previous = state.payload.comparison[state.range].previous;
-      if (key === "deckPlays") return previous.deckPlays;
-      return null;
-    }
-
-    function renderActivityChart() {
-      const rows = getDailyRowsInRange();
-      if (rows.length === 0) {
-        elements.activityChart.innerHTML = elements.emptyTemplate.innerHTML;
-        return;
-      }
-
-      const series = [
-        { key: "activeUsers", label: "Active users", color: COLORS.active },
-        { key: "deckPlays", label: "Deck plays", color: COLORS.plays },
-        { key: "listsCreated", label: "Lists", color: COLORS.lists },
-        { key: "cardsCreated", label: "Cards", color: COLORS.cards },
-        { key: "reviewsCreated", label: "Reviews", color: COLORS.reviews },
-      ];
-      const innerWidth = CHART_WIDTH - CHART_PADDING.left - CHART_PADDING.right;
-      const innerHeight = CHART_HEIGHT - CHART_PADDING.top - CHART_PADDING.bottom;
-      const maxValue = Math.max(...rows.map((row: any) => series.reduce((sum: number, item: any) => sum + Number(row[item.key] || 0), 0)), 1);
-      const step = innerWidth / rows.length;
-      const barWidth = Math.max(3, step * 0.58);
-      const labelInterval = Math.max(1, Math.ceil(rows.length / 8));
-      const parts = [`<svg class="chart-svg" viewBox="0 0 ${CHART_WIDTH} ${CHART_HEIGHT}" role="img">`, renderGrid(maxValue, innerWidth, innerHeight)];
-
-      rows.forEach((row: any, index: number) => {
-        let stackedHeight = 0;
-        const x = CHART_PADDING.left + index * step + (step - barWidth) / 2;
-        series.forEach((item) => {
-          const value = Number(row[item.key] || 0);
-          if (value <= 0) return;
-          const height = (value / maxValue) * innerHeight;
-          const y = CHART_PADDING.top + innerHeight - stackedHeight - height;
-          const tooltip = `${formatShortDate(row.activityDay)} | ${item.label}: ${formatInteger(value)} | Total events: ${formatInteger(series.reduce((sum: number, candidate: any) => sum + Number(row[candidate.key] || 0), 0))}`;
-          parts.push(`<rect class="chart-hit tooltip-target" data-tooltip="${escapeHtml(tooltip)}" x="${round(x)}" y="${round(y)}" width="${round(barWidth)}" height="${round(height)}" fill="${item.color}"></rect>`);
-          stackedHeight += height;
-        });
-        if (index % labelInterval === 0 || index === rows.length - 1) {
-          parts.push(`<text x="${round(x + barWidth / 2)}" y="${CHART_HEIGHT - 11}" fill="${COLORS.neutral}" font-size="11" text-anchor="middle">${escapeHtml(formatShortDate(row.activityDay))}</text>`);
-        }
-      });
-
-      parts.push("</svg>");
-      elements.activityChart.innerHTML = parts.join("");
-      elements.activityLegend.innerHTML = series.map((item) => `<span><i style="background:${item.color}"></i>${escapeHtml(item.label)}</span>`).join("");
-      bindTooltipTargets(elements.activityChart);
-    }
-
-    function renderFunnel() {
-      const steps = state.payload.funnels.activation;
-      const firstValue = steps[0]?.value || 0;
-      elements.funnelPanel.innerHTML = steps.map((step: any, index: number) => {
-        const previous = index === 0 ? step.value : steps[index - 1].value;
-        const totalRate = ratioAsPercent(step.value, firstValue);
-        const stepRate = ratioAsPercent(step.value, previous);
-        return `
-          <div class="funnel-step tooltip-target" data-tooltip="${escapeHtml(`${step.label}: ${formatInteger(step.value)} users. ${formatPercent(totalRate)} of signup base, ${formatPercent(stepRate)} from previous step.`)}">
-            <div><strong>${escapeHtml(step.label)}</strong><span>${escapeHtml(formatInteger(step.value))} users</span></div>
-            <div class="bar-track"><div class="bar-fill tone-active" style="width:${totalRate}%"></div></div>
-          </div>
-        `;
-      }).join("");
-      bindTooltipTargets(elements.funnelPanel);
-    }
-
-    function renderCohorts() {
-      if (state.payload.cohorts.length === 0) {
-        elements.cohortPanel.innerHTML = elements.emptyTemplate.innerHTML;
-        return;
-      }
-
-      elements.cohortPanel.innerHTML = `
-        <div class="cohort-row cohort-head"><span>Cohort</span><span>Users</span><span>D+1</span><span>D+7</span><span>D+28</span></div>
-        ${state.payload.cohorts.map((cohort: any) => `
-          <div class="cohort-row">
-            <span>${escapeHtml(formatWeek(cohort.cohortWeek))}</span>
-            <span>${escapeHtml(formatInteger(cohort.usersCount))}</span>
-            ${cohortCell(cohort.retainedDay1, cohort.usersCount, cohort.retainedDay1Rate, "D+1")}
-            ${cohortCell(cohort.retainedDay7, cohort.usersCount, cohort.retainedDay7Rate, "D+7")}
-            ${cohortCell(cohort.retainedDay28, cohort.usersCount, cohort.retainedDay28Rate, "D+28")}
-          </div>
-        `).join("")}
-      `;
-      bindTooltipTargets(elements.cohortPanel);
-    }
-
-    function cohortCell(value: number, total: number, rate: number, label: string) {
-      const tone = rate >= 40 ? "good" : rate >= 15 ? "watch" : "risk";
-      return `<span class="cohort-cell tone-${tone} tooltip-target" data-tooltip="${escapeHtml(`${label}: ${formatInteger(value)} retained of ${formatInteger(total)} users (${formatPercent(rate)}).`)}">${escapeHtml(formatPercent(rate))}</span>`;
-    }
-
-    function renderSupplyPanel(users: any[], lists: any[]) {
-      const creators = users.filter((user) => user.listsCreated > 0);
-      const totalLists = users.reduce((sum, user) => sum + user.listsCreated, 0);
-      const topCreator = [...creators].sort((left, right) => right.listsCreated - left.listsCreated)[0];
-      const publicLists = lists.filter((list) => list.privacy === "public").length;
-      const privateLists = lists.filter((list) => list.privacy === "private").length;
-      const unlistedLists = lists.filter((list) => list.privacy === "unlisted").length;
-      const heldCards = lists.reduce((sum, list) => sum + list.heldCardsCount, 0);
-
-      elements.supplyPanel.innerHTML = [
-        statBlock("Creator concentration", topCreator ? `${topCreator.username} owns ${formatPercent(ratioAsPercent(topCreator.listsCreated, totalLists))} of visible supply` : "No creators", "Top creator dependency from visible users."),
-        distributionBlock("Privacy mix", [["Public", publicLists], ["Unlisted", unlistedLists], ["Private", privateLists]], lists.length),
-        statBlock("Moderation pressure", `${formatInteger(heldCards)} held cards`, `Watch threshold: ${formatInteger(state.payload.metadata.backlogWarningThreshold)}.`),
-        distributionBlock("User role mix", [["Creator + player", users.filter((u) => u.role === "creator_player").length], ["Creator", users.filter((u) => u.role === "creator").length], ["Player", users.filter((u) => u.role === "player").length], ["No activity", users.filter((u) => u.role === "observer").length]], users.length),
-      ].join("");
-    }
-
-    function renderWatchlist(items: any[]) {
-      if (items.length === 0) {
-        elements.watchlistPanel.innerHTML = elements.emptyTemplate.innerHTML;
-        return;
-      }
-
-      elements.watchlistPanel.innerHTML = items.slice(0, 18).map((item) => `
-        <button class="watch-item severity-${escapeHtml(item.severity)}" type="button" data-entity-id="${escapeHtml(item.entityId)}" data-entity-type="${escapeHtml(resolveWatchEntityType(item))}">
-          <span>${escapeHtml(item.title)}</span>
-          <strong>${escapeHtml(item.subject)}</strong>
-          <small>${escapeHtml(item.detail)}</small>
-        </button>
-      `).join("");
-
-      elements.watchlistPanel.querySelectorAll(".watch-item").forEach((button: any) => {
-        button.addEventListener("click", () => {
-          state.selected = { type: button.dataset.entityType, id: button.dataset.entityId };
-          renderDashboard();
-        });
-      });
-    }
-
-    function getWatchlist(users: any[], lists: any[]) {
-      const visibleUserIds = new Set(users.map((user) => user.id));
-      const visibleListIds = new Set(lists.map((list) => list.id));
-      return state.payload.watchlist.filter((item: any) => {
-        if (item.type.includes("user")) return visibleUserIds.has(item.entityId);
-        if (item.type.includes("list")) return visibleListIds.has(item.entityId);
-        return true;
-      });
-    }
-
-    function resolveWatchEntityType(item: any) {
-      if (item.type.includes("user")) return "user";
-      if (item.type.includes("list")) return "list";
-      return "system";
-    }
-
-    function renderUsersTable(users: any[]) {
-      elements.userTableTitle.textContent = `${formatInteger(users.length)} users`;
-      const rows = users.slice(0, MAX_RENDERED_TABLE_ROWS);
-      if (rows.length === 0) {
-        elements.userTableBody.innerHTML = `<tr><td colspan="8">${elements.emptyTemplate.innerHTML}</td></tr>`;
-        return;
-      }
-
-      elements.userTableBody.innerHTML = rows.map((user) => `
-        <tr class="${state.selected?.type === "user" && state.selected.id === user.id ? "selected-row" : ""}" data-user-id="${escapeHtml(user.id)}">
-          <td><strong>${escapeHtml(user.username)}</strong><div class="tiny">${escapeHtml(user.accountType)} | ${escapeHtml(formatRole(user.role))}</div><div class="mono">${escapeHtml(user.id)}</div></td>
-          <td>${escapeHtml(formatDateTime(user.lastActivityAt))}</td>
-          <td>${escapeHtml(formatInteger(user.activeDays))}</td>
-          <td>${escapeHtml(formatInteger(getUserPlaysInRange(user)))}<div class="tiny">${escapeHtml(formatInteger(user.listsPlayed))} lifetime</div></td>
-          <td>${escapeHtml(formatInteger(user.listsCreated))}</td>
-          <td>${escapeHtml(formatInteger(user.cardsCreated))}</td>
-          <td>${escapeHtml(formatPercent(user.smashRate))}</td>
-          <td><button class="pin-button" data-pin-type="user" data-pin-id="${escapeHtml(user.id)}" type="button">${isPinned("user", user.id) ? "Pinned" : "Pin"}</button></td>
-        </tr>
-      `).join("");
-
-      elements.userTableBody.querySelectorAll("tr[data-user-id]").forEach((row: any) => {
-        row.addEventListener("click", (event: any) => {
-          if (event.target.closest(".pin-button")) return;
-          state.selected = { type: "user", id: row.dataset.userId };
-          renderDashboard();
-        });
-      });
-      bindPinButtons(elements.userTableBody);
-    }
-
-    function renderListsTable(lists: any[]) {
-      const rows = lists.slice(0, MAX_RENDERED_TABLE_ROWS);
-      if (lists.length === 0) {
-        elements.listTableBody.innerHTML = `<tr><td colspan="10">${elements.emptyTemplate.innerHTML}</td></tr>`;
-        return;
-      }
-
-      elements.listTableBody.innerHTML = rows.map((list) => `
-        <tr class="${state.selected?.type === "list" && state.selected.id === list.id ? "selected-row" : ""}" data-list-id="${escapeHtml(list.id)}">
-          <td>
-            <div class="list-cell">
-              ${listThumbnail(list)}
-              <div><strong>${escapeHtml(list.name)}</strong><div class="mono">${escapeHtml(list.id)}</div></div>
-            </div>
-          </td>
-          <td>${escapeHtml(list.creatorName)}<div class="tiny">${escapeHtml(list.creatorType)}</div></td>
-          <td><div class="chip-row">${chip(list.privacy)}${chip(formatVerification(list.verification), list.verification === "verified" ? "good" : "watch")}</div></td>
-          <td>${escapeHtml(formatInteger(list.cardsCount))}</td>
-          <td>${escapeHtml(formatInteger(getListPlayersInRange(list)))}</td>
-          <td>${escapeHtml(formatInteger(list.playersCount))}</td>
-          <td>${escapeHtml(formatPercent(list.smashRate))}</td>
-          <td>${escapeHtml(formatPercent(list.completionRate))}</td>
-          <td>${escapeHtml(formatDateTime(list.lastActivityAt))}</td>
-          <td><button class="pin-button" data-pin-type="list" data-pin-id="${escapeHtml(list.id)}" type="button">${isPinned("list", list.id) ? "Pinned" : "Pin"}</button></td>
-        </tr>
-      `).join("");
-
-      elements.listTableBody.querySelectorAll("tr[data-list-id]").forEach((row: any) => {
-        row.addEventListener("click", (event: any) => {
-          if (event.target.closest(".pin-button")) return;
-          state.selected = { type: "list", id: row.dataset.listId };
-          renderDashboard();
-        });
-      });
-      bindPinButtons(elements.listTableBody);
-    }
-
-    function renderDetail(entity: any) {
-      if (!entity) {
-        elements.selectedTitle.textContent = "Select a user or list";
-        elements.detailPanel.innerHTML = elements.emptyTemplate.innerHTML;
-        return;
-      }
-
-      if (entity.type === "list") {
-        renderListDetail(entity.item);
-        return;
-      }
-
-      renderUserDetail(entity.item);
-    }
-
-    function renderUserDetail(user: any) {
-      const details = state.payload.userDetails;
-      const createdLists = (details.createdLists[user.id] ?? []).slice(0, 8);
-      const playedLists = (details.playedLists[user.id] ?? []).slice(0, 8);
-      const timeline = (details.timeline[user.id] ?? []).slice(0, 12);
-      elements.selectedTitle.textContent = user.username;
-      elements.detailPanel.innerHTML = `
-        <div class="detail-grid">
-          ${detailMetric("Role", formatRole(user.role))}
-          ${detailMetric("Decks played", formatInteger(user.listsPlayed))}
-          ${detailMetric("Active days", formatInteger(user.activeDays))}
-          ${detailMetric("Smash rate", formatPercent(user.smashRate))}
-        </div>
-        ${statBlock("Account", `${user.accountType} | ${user.language ?? "unknown"}`, `Created ${formatDateTime(user.createdAt)}. Latest event ${formatDateTime(user.lastActivityAt)}.`)}
-        ${detailList("Created lists", createdLists, (list: any) => `${list.name} | ${list.privacy} | ${formatInteger(list.cardsCount)} cards`)}
-        ${detailList("Played lists", playedLists, (list: any) => `${list.name} | last played ${formatDateTime(list.lastVoteAt ?? list.createdAt)}`)}
-        ${detailList("Timeline", timeline, (item: any) => `${item.label} | ${formatDateTime(item.occurredAt)}`)}
-      `;
-    }
-
-    function renderListDetail(list: any) {
-      const listCards = state.payload.listCards?.[list.id] ?? [];
-      elements.selectedTitle.textContent = list.name;
-      elements.detailPanel.innerHTML = `
-        <div class="list-hero">
-          ${listThumbnail(list)}
-          <div>
-            <strong>${escapeHtml(list.name)}</strong>
-            <span>${escapeHtml(list.creatorName)} | ${escapeHtml(String(getListPlayersInRange(list)))} unique players ${escapeHtml(getRangeLabel())}</span>
-          </div>
-        </div>
-        <div class="detail-grid">
-          ${detailMetric("Players", formatInteger(list.playersCount))}
-          ${detailMetric("Range players", formatInteger(getListPlayersInRange(list)))}
-          ${detailMetric("Cards", formatInteger(list.cardsCount))}
-          ${detailMetric("Smash rate", formatPercent(list.smashRate))}
-          ${detailMetric("Completion", formatPercent(list.completionRate))}
-          ${detailMetric("Held cards", formatInteger(list.heldCardsCount))}
-        </div>
-        ${statBlock("Creator", list.creatorName, `${list.creatorType} creator. Last activity ${formatDateTime(list.lastActivityAt)}.`)}
-        ${statBlock("Content", `${formatInteger(list.cardsCount)} cards`, `${formatInteger(list.verifiedCardsCount)} verified, ${formatInteger(list.heldCardsCount)} held.`)}
-        ${statBlock("Audience signal", `${formatInteger(list.playersCount)} unique players`, `${formatPercent(list.smashRate)} smash rate across completed card decisions.`)}
-        ${renderCardPreviewGrid(listCards)}
-      `;
-    }
-
-    function renderPins() {
-      if (state.pins.length === 0) {
-        elements.pinsPanel.innerHTML = elements.emptyTemplate.innerHTML;
-        return;
-      }
-
-      elements.pinsPanel.innerHTML = state.pins.map((pin) => {
-        const entity = pin.type === "user"
-          ? state.payload.users.find((user: any) => user.id === pin.id)
-          : state.payload.lists.find((list: any) => list.id === pin.id);
-        const label = entity?.username ?? entity?.name ?? pin.id;
-        return `
-          <article class="pin-card">
-            <div><strong>${escapeHtml(label)}</strong><span>${escapeHtml(pin.type)}</span></div>
-            <textarea data-note-type="${escapeHtml(pin.type)}" data-note-id="${escapeHtml(pin.id)}" placeholder="Local note">${escapeHtml(pin.note ?? "")}</textarea>
-            <button class="small-button" data-select-type="${escapeHtml(pin.type)}" data-select-id="${escapeHtml(pin.id)}" type="button">Open</button>
-          </article>
-        `;
-      }).join("");
-
-      elements.pinsPanel.querySelectorAll("textarea").forEach((textarea: any) => {
-        textarea.addEventListener("input", () => {
-          const pin = state.pins.find((candidate) => candidate.type === textarea.dataset.noteType && candidate.id === textarea.dataset.noteId);
-          if (pin) {
-            pin.note = textarea.value;
-            persistPins();
-          }
-        });
-      });
-      elements.pinsPanel.querySelectorAll("[data-select-type]").forEach((button: any) => {
-        button.addEventListener("click", () => {
-          state.selected = { type: button.dataset.selectType, id: button.dataset.selectId };
-          renderDashboard();
-        });
-      });
-    }
-
-    function getSelectedEntity(users: any[], lists: any[]) {
-      if (!state.selected) return null;
-      if (state.selected.type === "user") {
-        const item = state.payload.users.find((user: any) => user.id === state.selected!.id) ?? users[0];
-        return item ? { type: "user", item } : null;
-      }
-      if (state.selected.type === "list") {
-        const item = state.payload.lists.find((list: any) => list.id === state.selected!.id) ?? lists[0];
-        return item ? { type: "list", item } : null;
-      }
-      return null;
-    }
-
-    function getVisibleUsers() {
-      const now = Date.now();
-      return state.payload.users
-        .map((user: any) => ({ ...user, playsInRange: getUserPlaysInRange(user), pinned: isPinned("user", user.id) ? 1 : 0 }))
-        .filter((user: any) => {
-          if (state.filters.account !== "all" && user.accountType !== state.filters.account) return false;
-          if (state.filters.role !== "all" && user.role !== state.filters.role) return false;
-          if (state.filters.minVotes > 0 && getUserPlaysInRange(user) < state.filters.minVotes) return false;
-          if (state.filters.minLists > 0 && user.listsCreated < state.filters.minLists) return false;
-          if (state.filters.activity === "active" && !isActiveInRange(user)) return false;
-          if (state.filters.activity === "returning" && user.activeDays < 2) return false;
-          if (state.filters.activity === "dormant" && !isDormantUser(user, now)) return false;
-          if (state.filters.activity === "new_idle" && !isNewIdleUser(user, now)) return false;
-          if (!state.filters.search) return true;
-          return [user.username, user.email, user.id, user.accountType, user.role].filter(Boolean).join(" ").toLowerCase().includes(state.filters.search);
-        })
-        .sort((left: any, right: any) => compareRows(left, right, state.tableSorts.users));
-    }
-
-    function getVisibleLists() {
-      return state.payload.lists
-        .map((list: any) => ({ ...list, playsInRange: getListPlayersInRange(list), pinned: isPinned("list", list.id) ? 1 : 0 }))
-        .filter((list: any) => {
-          // If you want list searches or filters in the future
-          return true;
-        })
-        .sort((left: any, right: any) => compareRows(left, right, state.tableSorts.lists));
-    }
-
-    function compareRows(left: any, right: any, sort: { field: string; direction: string }) {
-      const direction = sort.direction === "desc" ? -1 : 1;
-      const leftValue = left[sort.field];
-      const rightValue = right[sort.field];
-
-      if (isDateLike(leftValue) || isDateLike(rightValue)) {
-        return (new Date(leftValue ?? 0).getTime() - new Date(rightValue ?? 0).getTime()) * direction;
-      }
-
-      if (typeof leftValue === "string" || typeof rightValue === "string") {
-        return String(leftValue ?? "").localeCompare(String(rightValue ?? "")) * direction;
-      }
-
-      return (Number(leftValue ?? 0) - Number(rightValue ?? 0)) * direction;
-    }
-
-    function isDateLike(value: any) {
-      return typeof value === "string" && !Number.isNaN(Date.parse(value));
-    }
-
-    function getDailyRowsInRange() {
-      if (state.range === RANGE_ALL) return state.payload.trends?.dailyActivity ?? state.payload.dailyActivity;
-      return (state.payload.trends?.dailyActivity ?? state.payload.dailyActivity).slice(-Number(state.range));
-    }
-
-    function getRangeConfig() {
-      return RANGE_CONFIGS[state.range] ?? RANGE_CONFIGS[DEFAULT_RANGE];
-    }
-
-    function getUserPlaysInRange(user: any) {
-      return Number(user[getRangeConfig().userPlaysKey] ?? 0);
-    }
-
-    function getUserEventsInRange(user: any) {
-      return Number(user[getRangeConfig().userEventsKey] ?? 0);
-    }
-
-    function getListVotesInRange(list: any) {
-      return Number(list[getRangeConfig().listVotesKey] ?? 0);
-    }
-
-    function getListPlayersInRange(list: any) {
-      return Number(list[getRangeConfig().listPlayersKey] ?? 0);
-    }
-
-    function getUserListsCreatedInRange(user: any) {
-      return Number(user[getRangeConfig().userListsCreatedKey] ?? 0);
-    }
-
-    function getOverviewDeckPlaysInRange() {
-      return Number(state.payload.overview[getRangeConfig().overviewPlaysKey] ?? 0);
-    }
-
-    function getModerationBacklogInRange(lists: any[]) {
-      if (state.range !== RANGE_ALL) {
-        return Number(state.payload.overview[getRangeConfig().backlogKey] ?? 0);
-      }
-
-      return lists.reduce((sum, list) => sum + list.heldCardsCount, 0);
-    }
-
-    function isCreatorPlayerInRange(user: any) {
-      return getUserListsCreatedInRange(user) > 0 && getUserPlaysInRange(user) > 0;
-    }
-
-    function getRangeLabel() {
-      return getRangeConfig().label;
-    }
-
-    function isActiveInRange(user: any) {
-      return getUserEventsInRange(user) > 0;
-    }
-
-    function isDormantUser(user: any, now = Date.now()) {
-      return now - new Date(user.lastActivityAt).getTime() > state.payload.metadata.dormantDays * 24 * 60 * 60 * 1000;
-    }
-
-    function isNewIdleUser(user: any, now = Date.now()) {
-      const recent = now - new Date(user.createdAt).getTime() <= state.payload.metadata.newUserDays * 24 * 60 * 60 * 1000;
-      return recent && user.listsCreated === 0 && user.reviewsCreated === 0 && user.votesCast === 0;
-    }
-
-    function resetFilters() {
-      state.range = DEFAULT_RANGE;
-      state.compare = true;
-      state.tableSorts = {
-        users: { field: DEFAULT_USER_SORT_FIELD, direction: DEFAULT_SORT_DIRECTION },
-        lists: { field: DEFAULT_LIST_SORT_FIELD, direction: DEFAULT_SORT_DIRECTION },
-      };
-      state.filters = { search: "", account: "all", role: "all", activity: "all", minVotes: 0, minLists: 0 };
-      elements.rangeSelect.value = DEFAULT_RANGE;
-      elements.compareToggle.checked = true;
-      elements.userSearch.value = "";
-      elements.accountFilter.value = "all";
-      elements.roleFilter.value = "all";
-      elements.activityFilter.value = "all";
-      elements.minVotes.value = "0";
-      elements.minLists.value = "0";
-      renderDashboard();
-    }
-
-    function saveCurrentPreset() {
-      const name = window.prompt("Preset name");
-      if (!name) return;
-      const preset = { id: crypto.randomUUID(), name, range: state.range, compare: state.compare, filters: { ...state.filters } };
-      state.presets = [...state.presets.filter((item) => item.name !== name), preset];
-      localStorage.setItem(LOCAL_STORAGE_KEYS.presets, JSON.stringify(state.presets));
-      renderPresetOptions();
-      elements.presetSelect.value = preset.id;
-    }
-
-    function renderPresetOptions() {
-      elements.presetSelect.innerHTML = `<option value="">Choose preset</option>${state.presets.map((preset) => `<option value="${escapeHtml(preset.id)}">${escapeHtml(preset.name)}</option>`).join("")}`;
-    }
-
-    function applySelectedPreset() {
-      const preset = state.presets.find((candidate) => candidate.id === elements.presetSelect.value);
-      if (!preset) return;
-      state.range = preset.range;
-      state.compare = preset.compare;
-      state.filters = { ...state.filters, ...preset.filters };
-      elements.rangeSelect.value = state.range;
-      elements.compareToggle.checked = state.compare;
-      elements.userSearch.value = state.filters.search;
-      elements.accountFilter.value = state.filters.account;
-      elements.roleFilter.value = state.filters.role;
-      elements.activityFilter.value = state.filters.activity;
-      elements.minVotes.value = String(state.filters.minVotes);
-      elements.minLists.value = String(state.filters.minLists);
-      renderDashboard();
-    }
-
-    function bindPinButtons(root: HTMLElement) {
-      root.querySelectorAll(".pin-button").forEach((button: any) => {
-        button.addEventListener("click", (event: any) => {
-          event.stopPropagation();
-          togglePin(button.dataset.pinType, button.dataset.pinId);
-          renderDashboard();
-        });
-      });
-    }
-
-    function togglePin(type: string, id: string) {
-      const existingIndex = state.pins.findIndex((pin) => pin.type === type && pin.id === id);
-      if (existingIndex >= 0) {
-        state.pins.splice(existingIndex, 1);
-      } else {
-        state.pins.push({ type, id, note: "" });
-      }
-      persistPins();
-    }
-
-    function isPinned(type: string, id: string) {
-      return state.pins.some((pin) => pin.type === type && pin.id === id);
-    }
-
-    function persistPins() {
-      localStorage.setItem(LOCAL_STORAGE_KEYS.pins, JSON.stringify(state.pins));
-    }
-
-    function exportVisibleBundle() {
-      exportUsersCsv();
-      exportListsCsv();
-    }
-
-    function exportUsersCsv() {
-      const header = ["id", "username", "account_type", "role", "active_days", "last_activity_at", "decks_played_in_range", "decks_played_all_time", "lists_created", "cards_created", "smash_rate"];
-      const rows = getVisibleUsers().map((user: any) => [user.id, user.username, user.accountType, user.role, user.activeDays, user.lastActivityAt, getUserPlaysInRange(user), user.listsPlayed, user.listsCreated, user.cardsCreated, user.smashRate]);
-      downloadCsv(`smashmaker-users-${state.range}.csv`, header, rows);
-    }
-
-    function exportListsCsv() {
-      const header = ["id", "name", "creator_name", "privacy", "verification", "unique_players_in_range", "unique_players_all_time", "reviews_count", "cards_count", "held_cards_count", "completion_rate", "last_activity_at"];
-      const rows = getVisibleLists().map((list: any) => [list.id, list.name, list.creatorName, list.privacy, list.verification, getListPlayersInRange(list), list.playersCount, list.reviewsCount, list.cardsCount, list.heldCardsCount, list.completionRate, list.lastActivityAt]);
-      downloadCsv(`smashmaker-lists-${state.range}.csv`, header, rows);
-    }
-
-    function exportWatchlistCsv() {
-      const header = ["type", "severity", "title", "subject", "detail", "entity_id"];
-      const rows = getWatchlist(getVisibleUsers(), getVisibleLists()).map((item: any) => [item.type, item.severity, item.title, item.subject, item.detail, item.entityId]);
-      downloadCsv(`smashmaker-watchlist-${state.range}.csv`, header, rows);
-    }
-
-    function downloadCsv(filename: string, header: string[], rows: any[][]) {
-      const csv = [header.join(","), ...rows.map((row) => row.map(csvCell).join(","))].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = filename;
-      link.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function csvCell(value: any) {
-      const stringValue = String(value ?? "");
-      return /[",\n]/.test(stringValue) ? `"${stringValue.replaceAll('"', '""')}"` : stringValue;
-    }
-
-    function statBlock(title: string, value: string, detail: string) {
-      return `<div class="stack-item"><h3>${escapeHtml(title)}</h3><strong>${escapeHtml(value)}</strong><p>${escapeHtml(detail)}</p></div>`;
-    }
-
-    function distributionBlock(title: string, rows: any[][], total: number) {
-      return `<div class="stack-item"><h3>${escapeHtml(title)}</h3>${rows.map(([label, value]) => bar(label, ratioAsPercent(value, total), `${formatInteger(value)} items`)).join("")}</div>`;
-    }
-
-    function bar(label: string, percent: number, detail: string) {
-      return `<div class="bar-row"><div class="bar-label"><span>${escapeHtml(label)}</span><span>${escapeHtml(detail)} | ${escapeHtml(formatPercent(percent))}</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(Math.max(percent, 0), 100)}%"></div></div></div>`;
-    }
-
-    function detailMetric(label: string, value: string) {
-      return `<div class="detail-metric"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`;
-    }
-
-    function detailList(title: string, rows: any[], formatter: (item: any) => string) {
-      const body = rows.length === 0 ? `<div class="empty-state compact">No rows.</div>` : rows.map((row) => `<div class="compact-row"><span>${escapeHtml(formatter(row))}</span></div>`).join("");
-      return `<div class="stack-item"><h3>${escapeHtml(title)}</h3><div class="scroll-list">${body}</div></div>`;
-    }
-
-    function listThumbnail(list: any) {
-      if (list.thumbnail) {
-        return `<img class="list-thumb" src="${escapeHtml(list.thumbnail)}" alt="" loading="lazy" />`;
-      }
-      return `<div class="list-thumb list-thumb-fallback">${escapeHtml(getInitials(list.name))}</div>`;
-    }
-
-    function renderCardPreviewGrid(cards: any[]) {
-      const body = cards.length === 0
-        ? `<div class="empty-state compact">No cards available for this list.</div>`
-        : `<div class="card-preview-grid">${cards.map((card) => `
-            <article class="card-preview">
-              <img src="${escapeHtml(card.imageUrl)}" alt="" loading="lazy" />
-              <strong>${escapeHtml(card.name)}</strong>
-              <span>${escapeHtml(formatVerification(card.verification))}</span>
-            </article>
-          `).join("")}</div>`;
-
-      return `<div class="stack-item"><h3>Cards</h3>${body}</div>`;
-    }
-
-    function getInitials(value: string) {
-      return String(value ?? "")
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0).toUpperCase())
-        .join("") || "?";
-    }
-
-    function renderGrid(maxValue: number, innerWidth: number, innerHeight: number) {
-      const parts = [];
-      for (let index = 0; index <= 4; index += 1) {
-        const value = (maxValue / 4) * index;
-        const y = CHART_PADDING.top + innerHeight - (value / maxValue) * innerHeight;
-        parts.push(`<line x1="${CHART_PADDING.left}" x2="${CHART_PADDING.left + innerWidth}" y1="${round(y)}" y2="${round(y)}" stroke="${COLORS.grid}" stroke-width="1"></line>`);
-        parts.push(`<text x="${CHART_PADDING.left - 10}" y="${round(y + 4)}" fill="${COLORS.neutral}" font-size="11" text-anchor="end">${escapeHtml(formatIntegerOrDecimal(value))}</text>`);
-      }
-      return parts.join("");
-    }
-
-    function bindTooltipTargets(root: HTMLElement) {
-      root.querySelectorAll(".tooltip-target").forEach((target: any) => {
-        target.addEventListener("mouseenter", showTooltip);
-        target.addEventListener("mousemove", moveTooltip);
-        target.addEventListener("mouseleave", hideTooltip);
-      });
-    }
-
-    function showTooltip(event: any) {
-      if (elements.tooltip) {
-        elements.tooltip.textContent = event.currentTarget.dataset.tooltip ?? "";
-        elements.tooltip.hidden = false;
-      }
-      moveTooltip(event);
-    }
-
-    function moveTooltip(event: any) {
-      if (elements.tooltip) {
-        elements.tooltip.style.left = `${event.clientX + 14}px`;
-        elements.tooltip.style.top = `${event.clientY + 14}px`;
-      }
-    }
-
-    function hideTooltip() {
-      if (elements.tooltip) {
-        elements.tooltip.hidden = true;
-      }
-    }
-
-    function chip(label: string, tone = "neutral") {
-      return `<span class="chip chip-${escapeHtml(tone)}">${escapeHtml(label)}</span>`;
-    }
-
-    function readJson(key: string, fallback: any) {
-      try {
-        return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback;
-      } catch {
-        return fallback;
-      }
-    }
-
-    function parseNonNegativeInteger(value: string) {
-      const parsed = Number.parseInt(value, 10);
-      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-    }
-
-    function ratioAsPercent(value: number, total: number) {
-      return total === 0 ? 0 : Math.round((value / total) * 1000) / 10;
-    }
-
-    function round(value: number) {
-      return Math.round(value * 10) / 10;
-    }
-
-    function formatInteger(value: number) {
-      return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Number(value || 0));
-    }
-
-    function formatNumber(value: number) {
-      return new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(Number(value || 0));
-    }
-
-    function formatIntegerOrDecimal(value: number) {
-      return Number(value) >= 10 ? formatInteger(value) : formatNumber(value);
-    }
-
-    function formatPercent(value: number) {
-      return `${formatNumber(value)}%`;
-    }
-
-    function formatDateTime(value: any) {
-      if (!value) return "-";
-      return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
-    }
-
-    function formatShortDate(value: any) {
-      return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(value));
-    }
-
-    function formatWeek(value: any) {
-      return `Week of ${formatShortDate(value)}`;
-    }
-
-    function formatRole(role: string) {
-      return ({ creator_player: "Creator + player", creator: "Creator", player: "Player", observer: "No activity yet" })[role] ?? role;
-    }
-
-    function formatVerification(value: string) {
-      if (value === "under_verification") return "Under verification";
-      if (value === "not_checked") return "Not checked";
-      return "Verified";
-    }
-
-    function escapeHtml(value: string) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    initialize();
-  }, [authorized]);
+    if (authorized) fetchData(period);
+  }, [authorized, period, fetchData]);
 
   if (loading || authorized === null) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[#09090b] text-[#fafafa]">
-        <p className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Loading...</p>
+      <div className="flex h-dvh w-full items-center justify-center bg-zinc-950">
+        <p className="text-sm font-semibold uppercase tracking-wider text-zinc-500">Loading...</p>
       </div>
     );
   }
 
+  const filteredLists = listFilter === "all"
+    ? recentListsSort.sorted
+    : recentListsSort.sorted.filter((l) => l.privacy === listFilter);
+
+  const funnelData = data ? [
+    { name: "Registered", value: data.funnel.registered },
+    { name: "Played", value: data.funnel.played },
+    { name: "Created", value: data.funnel.created },
+  ] : [];
+
+  const pieData = data ? [
+    { name: "Smash", value: data.voteDistribution.smashed },
+    { name: "Pass", value: data.voteDistribution.passed },
+  ] : [];
+
   return (
-    <div className="dashboard-page-container">
-      <main className="shell">
-        <header className="command-header">
-          <div>
-            <p className="eyebrow">Local product command center</p>
-            <h1>Smashmaker analytics</h1>
-            <p className="lede">Event-based growth, engagement, retention, content health, and monitoring from the database only.</p>
+    <div className="min-h-dvh bg-zinc-950 px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl">
+        {/* Header + Period Selector */}
+        <div className="sticky top-0 z-20 -mx-4 mb-6 bg-zinc-950/95 px-4 pb-4 pt-1 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-100">Admin Dashboard</h1>
+            <div className="flex flex-wrap gap-1.5">
+              {PERIODS.map((p) => (
+                <button
+                  key={p}
+                  onClick={() => setPeriod(p)}
+                  className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                    period === p
+                      ? "bg-zinc-100 text-zinc-900"
+                      : "bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200"
+                  }`}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="header-status">
-            <div><span>Target</span><strong id="target-label">-</strong></div>
-            <div><span>Generated</span><strong id="generated-at">-</strong></div>
-            <div><span>Visible users</span><strong id="visible-users-count">-</strong></div>
+        </div>
+
+        {error && (
+          <div className="mb-6 rounded-lg border border-red-800 bg-red-950/50 px-4 py-3 text-sm text-red-300">
+            {error}
           </div>
-        </header>
+        )}
 
-        <section className="command-bar">
-          <label className="field" style={{ display: "none" }}>
-            <span>Database</span>
-            <select id="target-select"></select>
-          </label>
-          <label className="field">
-            <span>Date range</span>
-            <select id="range-select" defaultValue="7">
-              <option value="3">Last 3 days</option>
-              <option value="7">Last 7 days</option>
-              <option value="28">Last 28 days</option>
-              <option value="90">Last 90 days</option>
-              <option value="all">All time</option>
-            </select>
-          </label>
-          <label className="toggle-field">
-            <input id="compare-toggle" type="checkbox" defaultChecked={true} />
-            <span>Compare previous range</span>
-          </label>
-          <label className="field wide">
-            <span>Search users</span>
-            <input id="user-search" type="search" placeholder="Username, email, uid" />
-          </label>
-          <label className="field">
-            <span>Account</span>
-            <select id="account-filter" defaultValue="all">
-              <option value="all">All</option>
-              <option value="member">Members</option>
-              <option value="guest">Guests</option>
-            </select>
-          </label>
-          <label className="field">
-            <span>Role</span>
-            <select id="role-filter" defaultValue="all">
-              <option value="all">All</option>
-              <option value="creator_player">Creator + player</option>
-              <option value="creator">Creators</option>
-              <option value="player">Players</option>
-              <option value="observer">No activity yet</option>
-            </select>
-          </label>
-          <label className="field">
-            <span>Status</span>
-            <select id="activity-filter" defaultValue="all">
-              <option value="all">All</option>
-              <option value="active">Active in range</option>
-              <option value="returning">Returning</option>
-              <option value="dormant">Dormant</option>
-              <option value="new_idle">New, no activity</option>
-            </select>
-          </label>
-          <label className="field compact">
-            <span>Min plays</span>
-            <input id="min-votes" type="number" min="0" step="1" defaultValue="0" />
-          </label>
-          <label className="field compact">
-            <span>Min lists</span>
-            <input id="min-lists" type="number" min="0" step="1" defaultValue="0" />
-          </label>
-          <label className="field">
-            <span>Saved view</span>
-            <select id="preset-select"></select>
-          </label>
-          <button id="save-preset-button" className="button secondary" type="button">Save View</button>
-          <button id="refresh-button" className="button secondary" type="button">Refresh</button>
-          <button id="reset-button" className="button secondary" type="button">Reset</button>
-          <button id="export-menu-button" className="button primary" type="button">Export Visible</button>
-        </section>
-
-        <section id="notes" className="notes"></section>
-        <section id="executive-grid" className="executive-grid"></section>
-
-        <section className="analysis-grid">
-          <article className="panel span-2">
-            <div className="panel-header">
-              <div><p className="eyebrow">Activity</p><h2>Growth and engagement trend</h2></div>
-              <div className="legend-inline" id="activity-legend"></div>
-            </div>
-            <div id="activity-chart" className="chart"></div>
-          </article>
-
-          <article className="panel">
-            <div className="panel-header">
-              <div><p className="eyebrow">Activation</p><h2>User lifecycle funnel</h2></div>
-            </div>
-            <div id="funnel-panel" className="stack"></div>
-          </article>
-
-          <article className="panel">
-            <div className="panel-header">
-              <div><p className="eyebrow">Retention</p><h2>Event-based cohorts</h2></div>
-            </div>
-            <div id="cohort-panel" className="cohort-grid"></div>
-          </article>
-
-          <article className="panel">
-            <div className="panel-header">
-              <div><p className="eyebrow">Supply</p><h2>Creator and catalog health</h2></div>
-            </div>
-            <div id="supply-panel" className="stack"></div>
-          </article>
-
-          <article className="panel">
-            <div className="panel-header">
-              <div><p className="eyebrow">Monitoring</p><h2>Auto watchlist</h2></div>
-              <button id="export-watchlist-button" className="small-button" type="button">CSV</button>
-            </div>
-            <div id="watchlist-panel" className="stack"></div>
-          </article>
-        </section>
-
-        <section className="workspace-grid">
-          <article className="panel">
-            <div className="panel-header">
-              <div><p className="eyebrow">Users</p><h2 id="user-table-title">Users</h2></div>
-              <button id="export-users-button" className="small-button" type="button">CSV</button>
-            </div>
-            <div className="table-wrap">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th><button className="sort-button" data-table="users" data-sort="username" type="button">User</button></th>
-                    <th><button className="sort-button" data-table="users" data-sort="lastActivityAt" type="button">Last activity</button></th>
-                    <th><button className="sort-button" data-table="users" data-sort="activeDays" type="button">Active days</button></th>
-                    <th><button className="sort-button" data-table="users" data-sort="playsInRange" type="button">Decks played</button></th>
-                    <th><button className="sort-button" data-table="users" data-sort="listsCreated" type="button">Lists</button></th>
-                    <th><button className="sort-button" data-table="users" data-sort="cardsCreated" type="button">Cards</button></th>
-                    <th><button className="sort-button" data-table="users" data-sort="smashRate" type="button">Smash</button></th>
-                    <th><button className="sort-button" data-table="users" data-sort="pinned" type="button">Pin</button></th>
-                  </tr>
-                </thead>
-                <tbody id="user-table-body"></tbody>
-              </table>
-            </div>
-          </article>
-
-          <aside className="panel sticky-detail">
-            <div className="panel-header">
-              <div><p className="eyebrow">Drilldown</p><h2 id="selected-title">Select a user or list</h2></div>
-            </div>
-            <div id="detail-panel" className="stack"></div>
-          </aside>
-        </section>
-
-        <section className="panel">
-          <div className="panel-header">
-            <div><p className="eyebrow">Popular lists</p><h2>Most played lists by selected period</h2></div>
-            <button id="export-lists-button" className="small-button" type="button">CSV</button>
+        {!data && !error && (
+          <div className="flex h-64 items-center justify-center">
+            <p className="text-sm text-zinc-500">Loading data...</p>
           </div>
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th><button className="sort-button" data-table="lists" data-sort="name" type="button">List</button></th>
-                  <th><button className="sort-button" data-table="lists" data-sort="creatorName" type="button">Creator</button></th>
-                  <th><button className="sort-button" data-table="lists" data-sort="verification" type="button">Status</button></th>
-                  <th><button className="sort-button" data-table="lists" data-sort="cardsCount" type="button">Cards</button></th>
-                  <th><button className="sort-button" data-table="lists" data-sort="playsInRange" type="button">Players in range</button></th>
-                  <th><button className="sort-button" data-table="lists" data-sort="playersCount" type="button">All players</button></th>
-                  <th><button className="sort-button" data-table="lists" data-sort="smashRate" type="button">Smash</button></th>
-                  <th><button className="sort-button" data-table="lists" data-sort="completionRate" type="button">Completion</button></th>
-                  <th><button className="sort-button" data-table="lists" data-sort="lastActivityAt" type="button">Last activity</button></th>
-                  <th><button className="sort-button" data-table="lists" data-sort="pinned" type="button">Pin</button></th>
-                </tr>
-              </thead>
-              <tbody id="list-table-body"></tbody>
-            </table>
+        )}
+
+        {data && (
+          <div className="space-y-6">
+            {/* KPI Cards */}
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+              <KpiCard label="New Users" value={data.kpis.newUsers.toLocaleString()} />
+              <KpiCard label="New Players" value={data.kpis.newPlayers.toLocaleString()} />
+              <KpiCard label="New Creators" value={data.kpis.newCreators.toLocaleString()} />
+              <KpiCard label="Total Votes" value={data.kpis.totalVotes.toLocaleString()} />
+              <KpiCard label="Filtered" value={data.kpis.moderationFiltered.toLocaleString()} sub="all-time moderation" onClick={() => setDrilldown({ type: "moderation-log", title: "Moderation Log" })} />
+              <KpiCard label="Guest %" value={`${data.kpis.guestRatio}%`} />
+            </div>
+
+            {/* Charts Row */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {/* Activity Trend */}
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Activity Trend</h2>
+                <ResponsiveContainer width="100%" height={280}>
+                  <AreaChart data={data.dailyActivity} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fill: "#71717a", fontSize: 11 }}
+                      tickFormatter={(v: string) => v.slice(5)}
+                    />
+                    <YAxis tick={{ fill: "#71717a", fontSize: 11 }} />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Area type="monotone" dataKey="votes" name="Votes" stroke={COLORS.votes} fill={COLORS.votes} fillOpacity={0.15} strokeWidth={2} />
+                    <Area type="monotone" dataKey="reviews" name="Reviews" stroke={COLORS.reviews} fill={COLORS.reviews} fillOpacity={0.15} strokeWidth={2} />
+                    <Area type="monotone" dataKey="newUsers" name="New Users" stroke={COLORS.newUsers} fill={COLORS.newUsers} fillOpacity={0.15} strokeWidth={2} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* User Funnel */}
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">User Funnel</h2>
+                <ResponsiveContainer width="100%" height={280}>
+                  <BarChart data={funnelData} layout="vertical" margin={{ top: 5, right: 30, left: 10, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#27272a" horizontal={false} />
+                    <XAxis type="number" tick={{ fill: "#71717a", fontSize: 11 }} />
+                    <YAxis type="category" dataKey="name" tick={{ fill: "#a1a1aa", fontSize: 12 }} width={80} />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Bar dataKey="value" name="Users" radius={[0, 6, 6, 0]} barSize={32}>
+                      {funnelData.map((_, i) => (
+                        <Cell key={i} fill={COLORS.funnel[i]} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Second Row */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {/* Vote Distribution */}
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Vote Distribution</h2>
+                <ResponsiveContainer width="100%" height={280}>
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={100}
+                      dataKey="value"
+                      nameKey="name"
+                      strokeWidth={0}
+                    >
+                      <Cell fill={COLORS.smash} />
+                      <Cell fill={COLORS.pass} />
+                    </Pie>
+                    <Tooltip content={<ChartTooltip />} />
+                    <Legend
+                      formatter={(value: string) => <span className="text-sm text-zinc-300">{value}</span>}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Top Creators */}
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Top Creators</h2>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500">
+                        <SortableTh label="User" active={topCreatorsSort.sortKey === "username"} dir={topCreatorsSort.sortDir} onClick={() => topCreatorsSort.toggleSort("username")} />
+                        <SortableTh label="Lists" active={topCreatorsSort.sortKey === "listsCreated"} dir={topCreatorsSort.sortDir} onClick={() => topCreatorsSort.toggleSort("listsCreated")} />
+                        <SortableTh label="Cards" active={topCreatorsSort.sortKey === "cardsCreated"} dir={topCreatorsSort.sortDir} onClick={() => topCreatorsSort.toggleSort("cardsCreated")} />
+                        <SortableTh label="Plays" active={topCreatorsSort.sortKey === "totalPlays"} dir={topCreatorsSort.sortDir} onClick={() => topCreatorsSort.toggleSort("totalPlays")} className="" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {topCreatorsSort.sorted.map((c) => (
+                        <tr key={c.id} className="cursor-pointer border-b border-zinc-800/50 transition-colors hover:bg-zinc-800/50" onClick={() => setDrilldown({ type: "user-lists", title: `${c.username}'s Lists`, userId: c.id })}>
+                          <td className="py-2 pr-4 font-medium text-zinc-200">{c.username}</td>
+                          <td className="py-2 pr-4 text-zinc-400">{c.listsCreated}</td>
+                          <td className="py-2 pr-4 text-zinc-400">{c.cardsCreated}</td>
+                          <td className="py-2 text-zinc-400">{c.totalPlays}</td>
+                        </tr>
+                      ))}
+                      {topCreatorsSort.sorted.length === 0 && (
+                        <tr><td colSpan={4} className="py-4 text-center text-zinc-500">No data</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            {/* Most Played Lists */}
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+              <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Most Played Lists</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500">
+                      <SortableTh label="#" active={false} dir="desc" onClick={() => {}} className="pr-4 !cursor-default" />
+                      <SortableTh label="Name" active={mostPlayedSort.sortKey === "name"} dir={mostPlayedSort.sortDir} onClick={() => mostPlayedSort.toggleSort("name")} />
+                      <SortableTh label="Privacy" active={mostPlayedSort.sortKey === "privacy"} dir={mostPlayedSort.sortDir} onClick={() => mostPlayedSort.toggleSort("privacy")} />
+                      <SortableTh label="Plays" active={mostPlayedSort.sortKey === "plays"} dir={mostPlayedSort.sortDir} onClick={() => mostPlayedSort.toggleSort("plays")} />
+                      <SortableTh label="Votes" active={mostPlayedSort.sortKey === "votes"} dir={mostPlayedSort.sortDir} onClick={() => mostPlayedSort.toggleSort("votes")} />
+                      <SortableTh label="Smash %" active={mostPlayedSort.sortKey === "smashRate"} dir={mostPlayedSort.sortDir} onClick={() => mostPlayedSort.toggleSort("smashRate")} className="" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {mostPlayedSort.sorted.map((l, i) => (
+                      <tr key={l.id} className="cursor-pointer border-b border-zinc-800/50 transition-colors hover:bg-zinc-800/50" onClick={() => setDrilldown({ type: "list-cards", title: l.name, listId: l.id })}>
+                        <td className="py-2 pr-4 text-zinc-500">{i + 1}</td>
+                        <td className="py-2 pr-4 font-medium text-zinc-200">{l.name}</td>
+                        <td className="py-2 pr-4"><PrivacyBadge privacy={l.privacy} /></td>
+                        <td className="py-2 pr-4 text-zinc-400">{l.plays}</td>
+                        <td className="py-2 pr-4 text-zinc-400">{l.votes}</td>
+                        <td className="py-2 text-zinc-400">{l.smashRate}%</td>
+                      </tr>
+                    ))}
+                    {mostPlayedSort.sorted.length === 0 && (
+                      <tr><td colSpan={6} className="py-4 text-center text-zinc-500">No data</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Recently Created Lists */}
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Recently Created Lists</h2>
+                <select
+                  value={listFilter}
+                  onChange={(e) => setListFilter(e.target.value)}
+                  className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-sm text-zinc-300 outline-none focus:border-zinc-500"
+                >
+                  <option value="all">All</option>
+                  <option value="public">Public</option>
+                  <option value="unlisted">Unlisted</option>
+                  <option value="private">Private</option>
+                </select>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500">
+                      <SortableTh label="Name" active={recentListsSort.sortKey === "name"} dir={recentListsSort.sortDir} onClick={() => recentListsSort.toggleSort("name")} />
+                      <SortableTh label="Creator" active={recentListsSort.sortKey === "creatorName"} dir={recentListsSort.sortDir} onClick={() => recentListsSort.toggleSort("creatorName")} />
+                      <SortableTh label="Privacy" active={recentListsSort.sortKey === "privacy"} dir={recentListsSort.sortDir} onClick={() => recentListsSort.toggleSort("privacy")} />
+                      <SortableTh label="Verified" active={recentListsSort.sortKey === "verified"} dir={recentListsSort.sortDir} onClick={() => recentListsSort.toggleSort("verified")} />
+                      <SortableTh label="Cards" active={recentListsSort.sortKey === "cardsCount"} dir={recentListsSort.sortDir} onClick={() => recentListsSort.toggleSort("cardsCount")} />
+                      <SortableTh label="Created" active={recentListsSort.sortKey === "createdAt"} dir={recentListsSort.sortDir} onClick={() => recentListsSort.toggleSort("createdAt")} className="" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredLists.map((l) => (
+                      <tr key={l.id} className="cursor-pointer border-b border-zinc-800/50 transition-colors hover:bg-zinc-800/50" onClick={() => setDrilldown({ type: "list-cards", title: l.name, listId: l.id })}>
+                        <td className="py-2 pr-4 font-medium text-zinc-200">{l.name}</td>
+                        <td className="py-2 pr-4 text-zinc-400">{l.creatorName}</td>
+                        <td className="py-2 pr-4"><PrivacyBadge privacy={l.privacy} /></td>
+                        <td className="py-2 pr-4">
+                          <span className={`text-xs font-medium ${l.verified === "verified" ? "text-emerald-400" : "text-zinc-500"}`}>
+                            {l.verified === "verified" ? "Yes" : l.verified === "under_verification" ? "Pending" : "No"}
+                          </span>
+                        </td>
+                        <td className="py-2 pr-4 text-zinc-400">{l.cardsCount}</td>
+                        <td className="py-2 text-zinc-400">{l.createdAt}</td>
+                      </tr>
+                    ))}
+                    {filteredLists.length === 0 && (
+                      <tr><td colSpan={6} className="py-4 text-center text-zinc-500">No lists match this filter</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-        </section>
+        )}
+      </div>
 
-        <section className="panel pinned-panel">
-          <div className="panel-header">
-            <div><p className="eyebrow">Local notes</p><h2>Pinned users and lists</h2></div>
-            <button id="clear-pins-button" className="small-button danger" type="button">Clear Pins</button>
-          </div>
-          <div id="pins-panel" className="pin-grid"></div>
-        </section>
-
-        <p id="status-line" className="status-line">Loading dashboard...</p>
-      </main>
-
-      <div id="tooltip" className="tooltip" hidden={true}></div>
-
-      <template id="empty-template">
-        <div className="empty-state">No data for this selection.</div>
-      </template>
+      {/* Drilldown Modal */}
+      {drilldown && <DrilldownModal state={drilldown} onClose={() => setDrilldown(null)} />}
     </div>
   );
 }

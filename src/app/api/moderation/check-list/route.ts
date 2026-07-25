@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
 import { getListById, getCardsForModeration, getAllCardsForList, updateCardVerified, updateListVerified, deleteCard, updateListVerifiedMetadata, getFirstVerifiedCard } from '@/db/repositories/lists';
-import { incrementInappropriateAttempts } from '@/db/repositories/users';
+import { incrementInappropriateAttempts, getUserById } from '@/db/repositories/users';
 import { checkCardContent, checkListMetadata } from '@/lib/gemini';
+import { db } from '@/db';
+import { moderationLog } from '@/db/schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,7 +60,20 @@ export async function POST(request: NextRequest) {
                 }
                 await updateListVerifiedMetadata(listId, updates);
             } else {
-                // Metadata fails - keep unverified, increment counter
+                // Metadata fails - log, keep unverified, increment counter
+                const creator = await getUserById(list.creatorId);
+                await db.insert(moderationLog).values({
+                    cardId: null,
+                    cardName: null,
+                    cardDescription: null,
+                    imageURL: needsThumbnailCheck ? list.thumbnail : null,
+                    listId: list.id,
+                    listName: list.name,
+                    creatorId: list.creatorId,
+                    creatorUsername: creator?.username ?? 'unknown',
+                    reason: metadataResult.reason ?? null,
+                    moderationType: needsThumbnailCheck ? 'list_thumbnail' : 'list_name',
+                });
                 await incrementInappropriateAttempts(list.creatorId);
             }
         }
@@ -79,6 +94,20 @@ export async function POST(request: NextRequest) {
                     await updateCardVerified(card.id, 'verified');
                     return { error: false, removed: false };
                 } else {
+                    // Log moderation event before deleting
+                    const creator = await getUserById(card.creatorId);
+                    await db.insert(moderationLog).values({
+                        cardId: card.id,
+                        cardName: card.name,
+                        cardDescription: card.description,
+                        imageURL: card.imageURL,
+                        listId: card.listId,
+                        listName: list.name,
+                        creatorId: card.creatorId,
+                        creatorUsername: creator?.username ?? 'unknown',
+                        reason: result.reason ?? null,
+                        moderationType: 'card_content',
+                    });
                     await deleteCard(card.id);
                     await incrementInappropriateAttempts(card.creatorId);
                     return { error: false, removed: true };

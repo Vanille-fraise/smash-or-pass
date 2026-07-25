@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
-import { getCardById, updateCardVerified, deleteCard } from '@/db/repositories/lists';
-import { incrementInappropriateAttempts } from '@/db/repositories/users';
+import { getCardById, updateCardVerified, deleteCard, getListById } from '@/db/repositories/lists';
+import { incrementInappropriateAttempts, getUserById } from '@/db/repositories/users';
 import { checkCardContent } from '@/lib/gemini';
+import { db } from '@/db';
+import { moderationLog } from '@/db/schema';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +37,25 @@ export async function POST(request: NextRequest) {
                 appropriate: true,
             });
         } else {
-            // Card fails moderation - shadow delete and increment counter
+            // Log moderation event before deleting
+            const [list, creator] = await Promise.all([
+                getListById(card.listId),
+                getUserById(card.creatorId),
+            ]);
+            await db.insert(moderationLog).values({
+                cardId: card.id,
+                cardName: card.name,
+                cardDescription: card.description,
+                imageURL: card.imageURL,
+                listId: card.listId,
+                listName: list?.name ?? null,
+                creatorId: card.creatorId,
+                creatorUsername: creator?.username ?? 'unknown',
+                reason: result.reason ?? null,
+                moderationType: 'card_content',
+            });
+
+            // Card fails moderation - delete and increment counter
             await deleteCard(cardId);
             await incrementInappropriateAttempts(card.creatorId);
 
