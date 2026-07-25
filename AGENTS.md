@@ -15,3 +15,9 @@ Database change workflow:
 * Every aspect and detail of the app UI has been thought through thoroughly and must be preserved unless an explicit UI request requires otherwise.
 * If the UI is not satisfactory, keep working and re-test it.
 * If the task includes multiple UI sub-tasks, verify each one individually.
+
+Commit workflow:
+
+- Once changes are done, tested, and pass the build/tests, commit them automatically without waiting to be asked.
+- Only stage and commit files that the agent actually edited or created during the task.
+- Use a short yet explicit and complete commit message summarizing all changes made.
