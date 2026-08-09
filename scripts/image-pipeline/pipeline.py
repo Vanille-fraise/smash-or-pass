@@ -145,7 +145,11 @@ class DA3Depth(DepthModel):
     name = "depth-anything/DA3-SMALL"
 
     def __init__(self, device: torch.device):
-        from depth_anything_3.api import DepthAnything3
+        src_dir = _ensure_da3_sources()
+        if str(src_dir) not in sys.path:
+            sys.path.insert(0, str(src_dir))
+        _install_da3_shims()
+        from depth_anything_3.api import DepthAnything3  # noqa: PLC0415
 
         self.device = device
         self.model = DepthAnything3.from_pretrained("depth-anything/DA3-SMALL")
@@ -199,6 +203,64 @@ class DA2Depth(DepthModel):
         # Resize the raw map back to the original image size via PIL.
         resized = Image.fromarray(depth, mode="F").resize(rgb.size, Image.BILINEAR)
         return np.asarray(resized, dtype=np.float32)
+
+
+def _ensure_da3_sources() -> Path:
+    """Clone the official Depth-Anything-3 repo (source only) into the
+    pipeline's cache dir and return the path of its src/ package. Cloning
+    instead of pip-installing avoids the xformers build that fails on macOS."""
+    cache = Path(__file__).resolve().parent / ".cache" / "depth-anything-3"
+    if not (cache / "src" / "depth_anything_3").exists():
+        import subprocess
+
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        print("Cloning Depth-Anything-3 sources (first run)...", flush=True)
+        subprocess.run(
+            ["git", "clone", "--depth", "1",
+             "https://github.com/bytedance-seed/depth-anything-3", str(cache)],
+            check=True, capture_output=True,
+        )
+    return cache / "src"
+
+
+def _install_da3_shims() -> None:
+    """Stub out xformers (unavailable on macOS) and numpy.math so the DA3
+    sources import cleanly. Monocular inference with DA3-Small never calls the
+    shimmed attention kernels. See ByteDance-Seed/Depth-Anything-3 issue #11."""
+    import math
+    import types
+    from unittest.mock import MagicMock
+
+    if "numpy.math" not in sys.modules:
+        sys.modules["numpy.math"] = math
+
+    # Heavy optional deps imported at module level by export/video/colmap code
+    # paths that monocular inference never touches.
+    for name in ("moviepy", "moviepy.editor", "pycolmap", "open3d", "evo",
+                 "evo.core", "evo.core.trajectory"):
+        sys.modules.setdefault(name, MagicMock(name=name))
+
+    if "xformers" in sys.modules:
+        return
+
+    import torch.nn as nn
+
+    class FakeSwiGLU(nn.Module):
+        def __init__(self, *args, **kwargs):
+            super().__init__()
+
+        def forward(self, x):
+            return x
+
+    fake_xformers = types.ModuleType("xformers")
+    fake_ops = types.ModuleType("xformers.ops")
+    fake_ops.SwiGLU = FakeSwiGLU
+    fake_ops.MemoryEfficientAttention = FakeSwiGLU
+    fake_ops.flash_attention = lambda *a, **k: None
+    fake_ops.unbind = lambda *a, **k: None
+    fake_xformers.ops = fake_ops
+    sys.modules["xformers"] = fake_xformers
+    sys.modules["xformers.ops"] = fake_ops
 
 
 def _ensure_da2_sources() -> Path:

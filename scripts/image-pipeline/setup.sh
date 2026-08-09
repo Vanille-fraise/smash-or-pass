@@ -18,30 +18,30 @@ uv venv --python 3.12 "$VENV_DIR"
 echo "Installing core dependencies (torch, torchvision, transformers, pillow, numpy)..."
 # einops/kornia/timm are required by the egeorcun/lucida remote modeling code.
 # opencv-python-headless is required by the Depth-Anything-V2 fallback sources.
+# omegaconf/pyyaml/imageio/trimesh/e3nn/addict/plyfile/matplotlib are the
+# Depth Anything 3 runtime deps actually used by monocular inference.
 uv pip install --python "$VENV_DIR/bin/python" \
-  torch torchvision transformers safetensors pillow numpy einops kornia timm opencv-python-headless
+  torch torchvision transformers safetensors pillow numpy einops kornia timm \
+  opencv-python-headless omegaconf pyyaml imageio trimesh e3nn addict plyfile matplotlib
 
-echo "Installing Depth Anything 3 from GitHub..."
-# Base install only (no gsplat/app extras) so it stays installable on macOS.
-# NOTE: on macOS this is expected to fail (xformers hard dependency cannot
-# build); pipeline.py then falls back to Depth-Anything-V2 small, cloning the
-# official repo sources and HF weights on first run.
-uv pip install --python "$VENV_DIR/bin/python" \
-  "git+https://github.com/ByteDance-Seed/Depth-Anything-3.git" || {
-  echo "WARNING: Depth Anything 3 failed to install. The pipeline will fall back to Depth-Anything-V2." >&2
-  uv pip install --python "$VENV_DIR/bin/python" huggingface_hub || true
-}
+# NOTE: Depth Anything 3 is NOT pip-installed: its declared xformers dependency
+# cannot build on macOS. pipeline.py clones the official repo lazily into
+# scripts/image-pipeline/.cache/depth-anything-3 on first run and shims xformers
+# (see ByteDance-Seed/Depth-Anything-3 issue #11). Depth-Anything-V2 remains the
+# fallback if DA3 cannot load.
 
 echo "Verifying imports..."
 "$VENV_DIR/bin/python" - <<'PY'
+import pathlib, sys
 import torch, transformers, PIL, numpy
 print(f"torch={torch.__version__} mps={torch.backends.mps.is_available()}")
 print(f"transformers={transformers.__version__}")
 try:
+    sys.path.insert(0, str(pathlib.Path("scripts/image-pipeline/.cache/depth-anything-3/src")))
     import depth_anything_3
-    print("depth_anything_3=installed")
+    print("depth_anything_3=available (cloned sources)")
 except ImportError:
-    print("depth_anything_3=missing (DA2 fallback will be used)")
+    print("depth_anything_3=not cloned yet (pipeline.py clones it on first run)")
 PY
 
 echo "Setup complete. Run the pipeline with:"
