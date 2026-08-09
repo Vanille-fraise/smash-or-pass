@@ -9,7 +9,8 @@ Produces, for every image of a list:
 Per-image decision logic:
   1. Already transparent (meaningful alpha)      -> copied as-is, no models run
   2. Solid black/white border background         -> Lucida matting + depth model
-  3. Other opaque images                         -> Lucida matting + depth model
+  3. Other opaque images (real backgrounds)      -> depth model only; the
+     artwork is kept untouched (no background removal)
 
 Models (downloaded once into the Hugging Face cache):
   - egeorcun/lucida (BiRefNet-based matting, MIT)
@@ -317,7 +318,7 @@ def process_image(
             rgba = img.convert("RGBA")
             rgba.save(fg_out)
             # No depth map needed: the subject already is the foreground.
-        else:
+        elif classification.kind in ("solid-black-bg", "solid-white-bg"):
             entry["decision"] = "matting+depth"
             entry["models"] = ["lucida", depth_model.name if depth_model else "none"]
             alpha = remover.alpha_mask(img)
@@ -331,6 +332,16 @@ def process_image(
             # encodes the foreground subject.
             full_alpha = np.asarray(rgba.resize(img.size).convert("RGBA"))[:, :, 3] / 255.0
             depth_img = depth_to_png(depth, full_alpha, rgba.size)
+            depth_img.save(depth_out)
+        else:
+            # Real background: keep the artwork untouched (no matting), only
+            # produce a full-scene depth map for whole-image parallax.
+            entry["decision"] = "depth-only"
+            entry["models"] = [depth_model.name if depth_model else "none"]
+            img.convert("RGB").save(fg_out)
+
+            depth = depth_model.predict(img)
+            depth_img = depth_to_png(depth, None, img.size)
             depth_img.save(depth_out)
 
         entry["duration_s"] = round(time.time() - t0, 2)
@@ -359,7 +370,7 @@ def process_list(list_slug: str, remover, depth_model, force: bool) -> dict:
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "imageCount": len(images),
         "models": {
-            "matting": "egeorcun/lucida",
+            "matting": "egeorcun/lucida" if remover else None,
             "depth": depth_model.name if depth_model else None,
             "device": str(pick_device()),
         },
@@ -415,32 +426,34 @@ def main() -> int:
     device = pick_device()
     print(f"Device: {device}")
 
-    # Decide whether any list actually needs the models (transparent images
-    # skip them entirely).
-    needs_models = False
+    # Decide which models the run actually needs: transparent images skip
+    # everything, real backgrounds skip matting.
+    needs_matting = False
+    needs_depth = False
     for slug in args.lists:
         list_dir = LISTS_DIR / slug
         for p in list_dir.iterdir():
             if p.suffix.lower() in IMAGE_EXTENSIONS:
                 with Image.open(p) as img:
-                    if classify_image(ImageOps.exif_transpose(img)).kind != "transparent":
-                        needs_models = True
-                        break
-        if needs_models:
-            break
+                    kind = classify_image(ImageOps.exif_transpose(img)).kind
+                if kind != "transparent":
+                    needs_depth = True
+                if kind in ("solid-black-bg", "solid-white-bg"):
+                    needs_matting = True
 
     remover = None
     depth_model = None
-    if needs_models:
+    if needs_matting:
         print("Loading Lucida matting model...", flush=True)
         t0 = time.time()
         remover = LucidaRemover(device)
         print(f"Lucida ready in {time.time() - t0:.1f}s", flush=True)
+    if needs_depth:
         print("Loading depth model...", flush=True)
         t0 = time.time()
         depth_model = load_depth_model(device)
         print(f"{depth_model.name} ready in {time.time() - t0:.1f}s", flush=True)
-    else:
+    if not needs_matting and not needs_depth:
         print("All images already transparent; skipping model downloads.")
 
     exit_code = 0

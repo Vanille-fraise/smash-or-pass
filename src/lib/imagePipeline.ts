@@ -20,7 +20,7 @@ export interface ImagePipelineItem {
     name: string;
     classification: 'transparent' | 'solid-black-bg' | 'solid-white-bg' | 'opaque';
     detail?: string;
-    decision: 'copy-as-is' | 'matting+depth' | 'skipped-existing';
+    decision: 'copy-as-is' | 'matting+depth' | 'depth-only' | 'skipped-existing';
     models: string[];
     duration_s?: number;
     status: 'ok' | 'error';
