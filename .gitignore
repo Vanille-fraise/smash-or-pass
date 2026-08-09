@@ -44,5 +44,9 @@ next-env.d.ts
 local-work/*
 
 # local scripts
-scripts/
+scripts/*
+!scripts/image-pipeline/
+scripts/image-pipeline/.venv/
+scripts/image-pipeline/.cache/
+scripts/image-pipeline/__pycache__/
 .env*.local
