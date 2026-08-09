@@ -259,16 +259,17 @@ def trim_to_subject(rgba: Image.Image, alpha: np.ndarray) -> Image.Image:
 
 
 def depth_to_png(depth: np.ndarray, alpha: np.ndarray | None, size: tuple[int, int]) -> Image.Image:
-    """Normalize depth to 0..255 grayscale at the given size, masked by the
-    foreground alpha (background -> 0 = farthest)."""
+    """Normalize depth to 0..255 at the given size, masked by the foreground
+    alpha (background -> 0), and return an RGBA image: RGB carries the depth
+    value and A carries the subject alpha (255 when no alpha is provided).
+    Depth-image-based rendering needs both channels. Normalization uses the
+    foreground pixels only: the subject then spans the full displacement range
+    (far/near parts of it clearly separated) while the masked background stays
+    pinned at 0 as the far plane."""
     d = np.asarray(depth, dtype=np.float32)
     if alpha is not None and d.shape != alpha.shape:
         d = np.asarray(Image.fromarray(d).resize(alpha.shape[::-1], Image.BILINEAR))
-    # Normalize over foreground pixels only so the subject spans the full
-    # 0..255 range usable for parallax displacement.
     fg_mask = (alpha > 0.5) if alpha is not None else np.ones(d.shape, dtype=bool)
-    if fg_mask.shape != d.shape:
-        fg_mask = np.asarray(Image.fromarray((fg_mask * 255).astype(np.uint8)).resize(d.shape[::-1], Image.NEAREST)) > 127
     fg_vals = d[fg_mask]
     if fg_vals.size == 0:
         d = np.zeros_like(d)
@@ -282,8 +283,11 @@ def depth_to_png(depth: np.ndarray, alpha: np.ndarray | None, size: tuple[int, i
         if alpha.shape != d.shape:
             alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).resize(d.shape[::-1], Image.BILINEAR)) / 255.0
         d = d * alpha  # background becomes 0 (farthest)
-    out = Image.fromarray((d * 255).astype(np.uint8), mode="L").resize(size, Image.BILINEAR)
-    return out
+    else:
+        alpha = np.ones_like(d)
+    gray = (d * 255).astype(np.uint8)
+    rgba = np.dstack([gray, gray, gray, (np.clip(alpha, 0, 1) * 255).astype(np.uint8)])
+    return Image.fromarray(rgba, mode="RGBA").resize(size, Image.BILINEAR)
 
 
 def process_image(
