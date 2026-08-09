@@ -398,8 +398,21 @@ def process_list(list_slug: str, remover, depth_model, force: bool) -> dict:
 def write_manifest() -> None:
     """Aggregate every processed list under OUT_ROOT into manifest.json so
     the parallax visualizer can index all cards without per-list wiring."""
+    kind_by_decision = {
+        "copy-as-is": "transparent",
+        "matting+depth": "cutout",
+        "depth-only": "scene",
+    }
     cards = []
     for list_dir in sorted(p for p in OUT_ROOT.iterdir() if p.is_dir()):
+        decisions: dict[str, str] = {}
+        report_path = list_dir / "report.json"
+        if report_path.exists():
+            try:
+                report = json.loads(report_path.read_text())
+                decisions = {i["name"]: i.get("decision", "") for i in report.get("items", [])}
+            except (json.JSONDecodeError, KeyError):
+                decisions = {}
         for fg in sorted(list_dir.glob("*.png")):
             if fg.name.endswith("-depth.png") or fg.name.startswith("."):
                 continue
@@ -409,6 +422,7 @@ def write_manifest() -> None:
                 "list": list_dir.name,
                 "fg": f"{list_dir.name}/{fg.name}",
                 "depth": f"{list_dir.name}/{depth.name}" if depth.exists() else None,
+                "kind": kind_by_decision.get(decisions.get(fg.name, ""), "scene"),
             })
     manifest = {"generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                 "cardCount": len(cards), "cards": cards}
