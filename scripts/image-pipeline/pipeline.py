@@ -13,9 +13,8 @@ Per-image decision logic:
 
 Models (downloaded once into the Hugging Face cache):
   - egeorcun/lucida (BiRefNet-based matting, MIT)
-  - depth-anything/DA3-SMALL (Apache-2.0), with a Depth-Anything-V2 fallback
-    implemented from depth-anything/Depth-Anything-V2-Small when DA3 cannot
-    be imported (e.g. missing xformers on macOS).
+  - depth-anything/DA3-SMALL (Apache-2.0), loaded from the official repo
+    sources cloned on first run (xformers is shimmed out on macOS)
 
 CLI:
   python pipeline.py <list-slug> [<list-slug> ...] [--force]
@@ -24,6 +23,7 @@ Inputs:  local-work/apr-lists/<list>/<name>.{jpg,jpeg,png,webp}
 Outputs: local-work/parallax/<list>/<name>.png            (transparent fg)
          local-work/parallax/<list>/<name>-depth.png      (depth map)
          local-work/parallax/<list>/report.json           (run report)
+         local-work/parallax/manifest.json                (visualizer index)
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ class LucidaRemover:
 
 
 # ---------------------------------------------------------------------------
-# Depth estimation: DA3 with a minimal DA2 fallback
+# Depth estimation: Depth Anything 3
 # ---------------------------------------------------------------------------
 
 class DepthModel:
@@ -164,45 +164,6 @@ class DA3Depth(DepthModel):
             return np.asarray(prediction.depth[0], dtype=np.float32)
         finally:
             tmp.unlink(missing_ok=True)
-
-
-class DA2Depth(DepthModel):
-    """Depth-Anything-V2 small, implemented directly from the official repo
-    sources (depth-anything/Depth-Anything-V2-Small) so no pip package or
-    xformers is required. Apache-2.0."""
-
-    name = "depth-anything/Depth-Anything-V2-Small (fallback)"
-    HF_REPO = "depth-anything/Depth-Anything-V2-Small"
-
-    def __init__(self, device: torch.device):
-        from huggingface_hub import hf_hub_download
-
-        self.device = device
-        sys.path.insert(0, str(_ensure_da2_sources()))
-        from depth_anything_v2.dpt import DepthAnythingV2  # noqa: PLC0415
-
-        weights = hf_hub_download(self.HF_REPO, "depth_anything_v2_vits.pth")
-        self.model = DepthAnythingV2(encoder="vits", features=64, out_channels=[48, 96, 192, 384])
-        self.model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
-        self.model.eval()
-        self.model.to(device)
-        self.preprocess = transforms.Compose([
-            transforms.Resize((518, 518)),
-            transforms.ToTensor(),
-            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
-        ])
-
-    def predict(self, img: Image.Image) -> np.ndarray:
-        rgb = img.convert("RGB")
-        tensor = self.preprocess(rgb).unsqueeze(0).to(self.device)
-        with torch.no_grad():
-            depth = self.model(tensor)
-        depth = np.asarray(depth.detach().cpu(), dtype=np.float32).squeeze()
-        if depth.ndim != 2:
-            raise ValueError(f"Unexpected depth tensor shape: {depth.shape}")
-        # Resize the raw map back to the original image size via PIL.
-        resized = Image.fromarray(depth, mode="F").resize(rgb.size, Image.BILINEAR)
-        return np.asarray(resized, dtype=np.float32)
 
 
 def _ensure_da3_sources() -> Path:
@@ -263,29 +224,8 @@ def _install_da3_shims() -> None:
     sys.modules["xformers.ops"] = fake_ops
 
 
-def _ensure_da2_sources() -> Path:
-    """Clone the official Depth-Anything-V2 repo (source only) into the
-    pipeline's cache dir and return its path."""
-    cache = Path(__file__).resolve().parent / ".cache" / "Depth-Anything-V2"
-    if not (cache / "depth_anything_v2").exists():
-        import subprocess
-
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run(
-            ["git", "clone", "--depth", "1",
-             "https://github.com/DepthAnything/Depth-Anything-V2", str(cache)],
-            check=True, capture_output=True,
-        )
-    return cache
-
-
 def load_depth_model(device: torch.device) -> DepthModel:
-    try:
-        return DA3Depth(device)
-    except Exception as exc:  # noqa: BLE001 - any import/runtime issue triggers fallback
-        print(f"DA3 unavailable ({exc.__class__.__name__}: {exc}); "
-              f"falling back to Depth-Anything-V2 small", file=sys.stderr)
-        return DA2Depth(device)
+    return DA3Depth(device)
 
 
 # ---------------------------------------------------------------------------
@@ -440,6 +380,28 @@ def process_list(list_slug: str, remover, depth_model, force: bool) -> dict:
     return report
 
 
+def write_manifest() -> None:
+    """Aggregate every processed list under OUT_ROOT into manifest.json so
+    the parallax visualizer can index all cards without per-list wiring."""
+    cards = []
+    for list_dir in sorted(p for p in OUT_ROOT.iterdir() if p.is_dir()):
+        for fg in sorted(list_dir.glob("*.png")):
+            if fg.name.endswith("-depth.png") or fg.name.startswith("."):
+                continue
+            depth = list_dir / f"{fg.stem}-depth.png"
+            cards.append({
+                "name": fg.stem,
+                "list": list_dir.name,
+                "fg": f"{list_dir.name}/{fg.name}",
+                "depth": f"{list_dir.name}/{depth.name}" if depth.exists() else None,
+            })
+    manifest = {"generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                "cardCount": len(cards), "cards": cards}
+    OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    (OUT_ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    print(f"manifest.json: {len(cards)} cards")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lists", nargs="+", help="list slugs under local-work/apr-lists/")
@@ -483,6 +445,7 @@ def main() -> int:
         print(f"== {slug}: {report['summary']} errors={len(report['errors'])}")
         if report["errors"]:
             exit_code = 1
+    write_manifest()
     return exit_code
 
 

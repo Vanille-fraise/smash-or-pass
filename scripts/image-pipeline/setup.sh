@@ -17,18 +17,16 @@ uv venv --python 3.12 "$VENV_DIR"
 
 echo "Installing core dependencies (torch, torchvision, transformers, pillow, numpy)..."
 # einops/kornia/timm are required by the egeorcun/lucida remote modeling code.
-# opencv-python-headless is required by the Depth-Anything-V2 fallback sources.
 # omegaconf/pyyaml/imageio/trimesh/e3nn/addict/plyfile/matplotlib are the
 # Depth Anything 3 runtime deps actually used by monocular inference.
 uv pip install --python "$VENV_DIR/bin/python" \
   torch torchvision transformers safetensors pillow numpy einops kornia timm \
-  opencv-python-headless omegaconf pyyaml imageio trimesh e3nn addict plyfile matplotlib
+  omegaconf pyyaml imageio trimesh e3nn addict plyfile matplotlib
 
 # NOTE: Depth Anything 3 is NOT pip-installed: its declared xformers dependency
 # cannot build on macOS. pipeline.py clones the official repo lazily into
 # scripts/image-pipeline/.cache/depth-anything-3 on first run and shims xformers
-# (see ByteDance-Seed/Depth-Anything-3 issue #11). Depth-Anything-V2 remains the
-# fallback if DA3 cannot load.
+# (see ByteDance-Seed/Depth-Anything-3 issue #11).
 
 echo "Verifying imports..."
 "$VENV_DIR/bin/python" - <<'PY'
