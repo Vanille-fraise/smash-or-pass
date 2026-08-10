@@ -7,7 +7,8 @@ Produces, for every image of a list:
     foreground so background pixels read 0 (farthest)
 
 Per-image decision logic:
-  1. Already transparent (meaningful alpha)      -> copied as-is, no models run
+  1. Already transparent (meaningful alpha)      -> copied as-is + depth map
+     (the existing alpha masks the depth)
   2. Solid black/white border background         -> Lucida matting + depth model
   3. Other opaque images (real backgrounds)      -> depth model only; the
      artwork is kept untouched (no background removal)
@@ -314,10 +315,15 @@ def process_image(
             entry["models"] = []
         elif classification.kind == "transparent":
             entry["decision"] = "copy-as-is"
-            entry["models"] = []
+            entry["models"] = [depth_model.name if depth_model else "none"]
             rgba = img.convert("RGBA")
             rgba.save(fg_out)
-            # No depth map needed: the subject already is the foreground.
+            # The subject already is the foreground; its own alpha masks the
+            # depth map so transparent cards get the same depth parallax.
+            depth = depth_model.predict(img)
+            own_alpha = np.asarray(rgba)[:, :, 3] / 255.0
+            depth_img = depth_to_png(depth, own_alpha, rgba.size)
+            depth_img.save(depth_out)
         elif classification.kind in ("solid-black-bg", "solid-white-bg"):
             entry["decision"] = "matting+depth"
             entry["models"] = ["lucida", depth_model.name if depth_model else "none"]
@@ -440,20 +446,20 @@ def main() -> int:
     device = pick_device()
     print(f"Device: {device}")
 
-    # Decide which models the run actually needs: transparent images skip
-    # everything, real backgrounds skip matting.
+    # Decide which models the run actually needs: every image gets a depth
+    # map; only solid black/white backgrounds also need matting.
     needs_matting = False
     needs_depth = False
     for slug in args.lists:
         list_dir = LISTS_DIR / slug
         for p in list_dir.iterdir():
             if p.suffix.lower() in IMAGE_EXTENSIONS:
+                needs_depth = True
                 with Image.open(p) as img:
-                    kind = classify_image(ImageOps.exif_transpose(img)).kind
-                if kind != "transparent":
-                    needs_depth = True
-                if kind in ("solid-black-bg", "solid-white-bg"):
-                    needs_matting = True
+                    if classify_image(ImageOps.exif_transpose(img)).kind in (
+                        "solid-black-bg", "solid-white-bg"
+                    ):
+                        needs_matting = True
 
     remover = None
     depth_model = None
