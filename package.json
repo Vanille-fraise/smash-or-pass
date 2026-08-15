@@ -24,6 +24,7 @@
     "@formatjs/intl-localematcher": "^0.6.2",
     "@google/genai": "^0.10.0",
     "@neondatabase/serverless": "^1.0.2",
+    "@vercel/analytics": "^2.0.1",
     "aws4fetch": "^1.0.20",
     "cheerio": "^1.2.0",
     "colorthief": "^2.6.0",
@@ -39,6 +40,7 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "recharts": "^3.10.0",
+    "three": "^0.185.1",
     "uuid": "^13.0.0"
   },
   "devDependencies": {
@@ -49,6 +51,7 @@
     "@types/nodemailer": "^8.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.185.4",
     "@types/uuid": "^10.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.0.1",

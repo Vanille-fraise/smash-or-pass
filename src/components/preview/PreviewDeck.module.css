@@ -1,0 +1,135 @@
+@reference "../../app/globals.css";
+
+.container {
+    @apply flex w-full h-full max-w-3xl flex-col items-center justify-center gap-2 py-2;
+    position: relative;
+}
+
+.cardArea {
+    --max-card-height: calc(100dvh - var(--navbar-height, 68px) - 160px);
+    --card-width-from-height: calc(var(--max-card-height) * 0.75);
+    --actual-card-width: min(var(--card-width), var(--card-width-from-height));
+
+    @apply relative flex flex-1 min-h-[0px] w-full items-center justify-center;
+    perspective: 900px;
+}
+
+.cardWrapper {
+    @apply absolute inset-0 flex flex-col items-center justify-center gap-3;
+}
+
+.cardStack {
+    @apply relative;
+}
+
+/* Visible stacked card behind the active card */
+.stackedCard {
+    @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4];
+    width: var(--actual-card-width);
+    z-index: 19;
+    transform: scale(var(--stacked-card-scale));
+    transform-origin: center;
+    will-change: transform;
+}
+
+.activeCardContainer {
+    @apply mx-auto relative;
+    width: var(--actual-card-width);
+    z-index: 20;
+}
+
+.staticCard {
+    @apply relative w-full h-full;
+}
+
+.staticBody {
+    @apply absolute inset-0 rounded-xl bg-white dark:bg-zinc-900;
+    border: 1px solid rgb(0 0 0 / 0.06);
+}
+
+.staticImage {
+    @apply object-contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+.caption {
+    @apply text-center px-4;
+}
+
+.captionName {
+    @apply text-sm font-semibold text-zinc-800 dark:text-zinc-200;
+}
+
+.captionList {
+    @apply text-xs text-zinc-500 dark:text-zinc-400 mt-0.5;
+}
+
+.controls {
+    @apply flex items-center gap-4;
+    position: relative;
+    z-index: 20;
+}
+
+.button {
+    @apply h-12 w-12 rounded-full text-white text-xl leading-none disabled:opacity-40;
+}
+
+.dislikeButton {
+    @apply bg-red-500;
+}
+
+.likeButton {
+    @apply bg-green-500;
+}
+
+.stats {
+    @apply flex flex-col items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400 mt-0;
+    position: relative;
+    z-index: 20;
+}
+
+.progress {
+    @apply font-semibold text-zinc-800 dark:text-zinc-200;
+}
+
+.emptyState {
+    @apply flex flex-col items-center justify-center gap-3 h-full w-full p-6 text-center;
+}
+
+.emptyStateTitle {
+    @apply text-xl font-semibold text-zinc-700 dark:text-zinc-200;
+}
+
+.emptyStateSubtitle {
+    @apply text-sm text-zinc-600 dark:text-zinc-400 max-w-md;
+}
+
+/* Preview-only motion tuning strip */
+.tuning {
+    @apply w-full max-w-3xl px-4 pb-2 text-xs text-zinc-500 dark:text-zinc-400;
+    position: relative;
+    z-index: 20;
+}
+
+.tuning summary {
+    @apply cursor-pointer select-none text-center font-medium;
+}
+
+.tuningControls {
+    @apply mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1;
+}
+
+.tuningControl {
+    @apply flex items-center gap-1.5;
+}
+
+.tuningControl input[type="range"] {
+    width: 90px;
+    accent-color: #71717a;
+}
+
+.tuningValue {
+    @apply w-8 text-right tabular-nums;
+}
