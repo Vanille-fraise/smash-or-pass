@@ -125,11 +125,20 @@ export default function LoadingCards() {
         const mag: Record<CardColor, number> = { black: 0, white: 0 };
         // Held state.
         let heldColor: CardColor | null = null;
-        // A card grabbed mid-pivot is re-oriented back to vertical so its
-        // drag movement stays aligned with the screen.
+        // A card grabbed mid-pivot is re-oriented back to vertical around its
+        // own center so its drag movement stays aligned with the screen.
+        // reorientShift compensates the pivot change so the switch causes no
+        // visual jump, then decays to zero as the card straightens up.
         let reorientFrom = 0;
         let reorientStart = 0;
         let reorientDur = 0;
+        let reorientShift = { x: 0, y: 0 };
+        // Residual shift of a previously held card on a grab switch, decayed
+        // out while that card settles.
+        const carryShift: Record<CardColor, { x: number; y: number }> = {
+            black: { x: 0, y: 0 },
+            white: { x: 0, y: 0 },
+        };
         let shakeStart = 0;
         let settleFrom = 0;
         let settleStart = 0;
@@ -138,6 +147,10 @@ export default function LoadingCards() {
         let hopStart = 0;
         // Resettle state.
         let resettleFrom: Record<CardColor, number> = { black: 0, white: 0 };
+        let resettleShift: Record<CardColor, { x: number; y: number }> = {
+            black: { x: 0, y: 0 },
+            white: { x: 0, y: 0 },
+        };
         let resettleStart = 0;
         let resettleDur = 0;
 
@@ -185,11 +198,48 @@ export default function LoadingCards() {
         };
 
         const enterHeld = (color: CardColor, now: number) => {
+            // On a grab switch, preserve the previous card's remaining
+            // re-orientation shift so it decays smoothly instead of snapping.
+            if (mode === "held" && heldColor) {
+                const prevKeep =
+                    1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur));
+                carryShift[heldColor] = {
+                    x: reorientShift.x * prevKeep,
+                    y: reorientShift.y * prevKeep,
+                };
+            } else {
+                carryShift.black = { x: 0, y: 0 };
+                carryShift.white = { x: 0, y: 0 };
+            }
+            carryShift[color] = { x: 0, y: 0 };
             heldColor = color;
             reorientFrom = mag[color];
             reorientStart = now;
             reorientDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (reorientFrom / maxRollDeg));
             shakeStart = now;
+            // Lift the grabbed card above its sibling; applyCycleStart
+            // restores the stacking order once the cards lie flat again.
+            slotOf(color).style.zIndex = "3";
+            slotOf(otherOf(color)).style.zIndex = "1";
+            // Re-pivot around the card center. Compensating translation
+            // t = (I - R)·(oldCorner - center) keeps the first frame
+            // pixel-identical to the corner-pivoted roll pose.
+            slotOf(color).style.transformOrigin = "50% 50%";
+            const w = cardWidth;
+            const h = w * CARD_HEIGHT_WIDTH_RATIO;
+            const cornerX = signOf(color) === -1 ? 0 : w;
+            const v = { x: cornerX - w / 2, y: h - h / 2 };
+            const a = (signOf(color) * reorientFrom * Math.PI) / 180;
+            const cos = Math.cos(a);
+            const sin = Math.sin(a);
+            // On a grab switch the new card may currently be mid-hop; keep
+            // that offset so it doesn't snap down.
+            const priorShiftY =
+                mode === "held" && settled ? hopShift(now - hopStart) : 0;
+            reorientShift = {
+                x: v.x - (cos * v.x - sin * v.y),
+                y: v.y - (sin * v.x + cos * v.y) + priorShiftY,
+            };
             settleFrom = mag[otherOf(color)];
             settleStart = now;
             settleDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (settleFrom / maxRollDeg));
@@ -218,6 +268,28 @@ export default function LoadingCards() {
                 if (grabRequest) {
                     enterHeld(grabRequest, now);
                 } else if (mode === "held") {
+                    // Carry any remaining re-orientation shift into the
+                    // resettle so releasing mid-straighten doesn't jump.
+                    const heldKeep =
+                        1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur));
+                    resettleShift = {
+                        black: { x: 0, y: 0 },
+                        white: { x: 0, y: 0 },
+                    };
+                    if (heldColor) {
+                        resettleShift[heldColor] = {
+                            x: reorientShift.x * heldKeep,
+                            y: reorientShift.y * heldKeep,
+                        };
+                        const waiting = otherOf(heldColor);
+                        const waitingKeep = settleFrom > 0 ? mag[waiting] / settleFrom : 0;
+                        resettleShift[waiting] = {
+                            x: carryShift[waiting].x * waitingKeep,
+                            y:
+                                carryShift[waiting].y * waitingKeep +
+                                (settled ? hopShift(now - hopStart) : 0),
+                        };
+                    }
                     heldColor = null;
                     resettleFrom = { black: mag.black, white: mag.white };
                     resettleStart = now;
@@ -275,20 +347,30 @@ export default function LoadingCards() {
                         hopStart = now;
                     }
                 }
-                mag[heldColor] =
-                    reorientFrom * (1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur)));
+                mag[heldColor] = reorientFrom * (1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur)));
+                const keep = mag[heldColor] / (reorientFrom || 1);
                 const shake = shakeAt((now - shakeStart) / 1000);
                 slotOf(heldColor).style.transform =
-                    `translate(${shake.x}px, ${shake.y}px) ` +
+                    `translate(${reorientShift.x * keep + shake.x}px, ` +
+                    `${reorientShift.y * keep + shake.y}px) ` +
                     `rotate(${signOf(heldColor) * mag[heldColor] + shake.rot}deg)`;
-                setSlot(other, mag[other], settled ? hopShift(now - hopStart) : 0, 0);
+                const otherKeep = settleFrom > 0 ? mag[other] / settleFrom : 0;
+                const hopY = settled ? hopShift(now - hopStart) : 0;
+                slotOf(other).style.transform =
+                    `translate(${carryShift[other].x * otherKeep}px, ` +
+                    `${carryShift[other].y * otherKeep + hopY}px) ` +
+                    `rotate(${signOf(other) * mag[other]}deg)`;
             } else if (mode === "resettle") {
                 const t = Math.min(1, (now - resettleStart) / resettleDur);
                 const keep = 1 - easeOutCubic(t);
                 mag.black = resettleFrom.black * keep;
                 mag.white = resettleFrom.white * keep;
-                setSlot("black", mag.black, 0, 0);
-                setSlot("white", mag.white, 0, 0);
+                (["black", "white"] as CardColor[]).forEach((color) => {
+                    slotOf(color).style.transform =
+                        `translate(${resettleShift[color].x * keep}px, ` +
+                        `${resettleShift[color].y * keep}px) ` +
+                        `rotate(${signOf(color) * mag[color]}deg)`;
+                });
                 if (t >= 1) resumeRolling(now);
             }
 
