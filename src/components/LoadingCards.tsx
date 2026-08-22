@@ -10,12 +10,18 @@ type CardColor = "black" | "white";
 const ROLL_PHASE_MS = 700;
 const HOLD_AT_MAX_MS = 60;
 
-// Shake of the grabbed card: layered sines with non-repeating frequencies,
-// the same trick Balatro uses for its jiggles
-// (local-work/balatro-src/ANIMATION-REFERENCE.md, "Screen jiggle / shake").
-const SHAKE_ROT_DEG = 0.5;
-const SHAKE_SHIFT_PX = 1.1;
-const SHAKE_RAMP_S = 0.12;
+// Shake of the grabbed card, mirroring Balatro's joker-ready shake
+// (juice_card_until -> Card:juice_up -> Moveable.juice_up/move_juice in
+// local-work/balatro-src): a damped scale + rotation vibration burst,
+// repeated every SHAKE_PULSE_PERIOD_S while the card stays held, with no
+// positional jitter.
+const SHAKE_PULSE_PERIOD_S = 0.8;
+const SHAKE_PULSE_DUR_S = 0.4;
+const SHAKE_SCALE_AMT = 0.04; // juice_up(0.1, 0.1) -> scale * 0.4
+const SHAKE_ROT_DEG = 2.3; // 0.4 * 0.1 rad in degrees
+const SHAKE_SQUASH = 0.6; // VT.scale = 1 - 0.6 * amount
+const SHAKE_SCALE_FREQ = 50.8; // rad/s
+const SHAKE_ROT_FREQ = 40.8; // rad/s
 
 // Impatient hop of the waiting card: a hop, a smaller hop right after, a
 // pause, then repeat.
@@ -133,6 +139,9 @@ export default function LoadingCards() {
         let reorientStart = 0;
         let reorientDur = 0;
         let reorientShift = { x: 0, y: 0 };
+        // Shake pulse state: burst index and per-pulse rotation direction.
+        let pulseIndex = -1;
+        let pulseSign = 1;
         // Residual shift of a previously held card on a grab switch, decayed
         // out while that card settles.
         const carryShift: Record<CardColor, { x: number; y: number }> = {
@@ -175,12 +184,27 @@ export default function LoadingCards() {
             bottom.style.transform = "rotate(0deg)";
         };
 
+        // Balatro juice_up burst: damped sine vibration in scale (decay^3)
+        // and rotation (decay^2), direction re-rolled on every pulse.
         const shakeAt = (tSec: number) => {
-            const ramp = Math.min(1, tSec / SHAKE_RAMP_S);
+            const k = Math.floor(tSec / SHAKE_PULSE_PERIOD_S);
+            if (k !== pulseIndex) {
+                pulseIndex = k;
+                pulseSign = Math.random() > 0.5 ? 1 : -1;
+            }
+            const tp = tSec - k * SHAKE_PULSE_PERIOD_S;
+            if (tp >= SHAKE_PULSE_DUR_S) return { rot: 0, scale: 1 };
+            const decay = (SHAKE_PULSE_DUR_S - tp) / SHAKE_PULSE_DUR_S;
             return {
-                rot: ramp * SHAKE_ROT_DEG * (Math.sin(19.913 * tSec) + Math.sin(33.71 * tSec)) * 0.5,
-                x: ramp * SHAKE_SHIFT_PX * Math.sin(27.13 * tSec),
-                y: ramp * SHAKE_SHIFT_PX * 0.6 * Math.sin(39.913 * tSec),
+                rot:
+                    pulseSign *
+                    SHAKE_ROT_DEG *
+                    Math.sin(SHAKE_ROT_FREQ * tp) *
+                    decay * decay,
+                scale:
+                    1 -
+                    SHAKE_SQUASH * SHAKE_SCALE_AMT +
+                    SHAKE_SCALE_AMT * Math.sin(SHAKE_SCALE_FREQ * tp) * decay ** 3,
             };
         };
 
@@ -217,6 +241,7 @@ export default function LoadingCards() {
             reorientStart = now;
             reorientDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (reorientFrom / maxRollDeg));
             shakeStart = now;
+            pulseIndex = -1;
             // Lift the grabbed card above its sibling; applyCycleStart
             // restores the stacking order once the cards lie flat again.
             slotOf(color).style.zIndex = "3";
@@ -351,9 +376,10 @@ export default function LoadingCards() {
                 const keep = mag[heldColor] / (reorientFrom || 1);
                 const shake = shakeAt((now - shakeStart) / 1000);
                 slotOf(heldColor).style.transform =
-                    `translate(${reorientShift.x * keep + shake.x}px, ` +
-                    `${reorientShift.y * keep + shake.y}px) ` +
-                    `rotate(${signOf(heldColor) * mag[heldColor] + shake.rot}deg)`;
+                    `translate(${reorientShift.x * keep}px, ` +
+                    `${reorientShift.y * keep}px) ` +
+                    `rotate(${signOf(heldColor) * mag[heldColor] + shake.rot}deg) ` +
+                    `scale(${shake.scale})`;
                 const otherKeep = settleFrom > 0 ? mag[other] / settleFrom : 0;
                 const hopY = settled ? hopShift(now - hopStart) : 0;
                 slotOf(other).style.transform =
