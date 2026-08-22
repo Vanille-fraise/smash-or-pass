@@ -12,26 +12,20 @@ const HOLD_AT_MAX_MS = 60;
 
 // Shake of the grabbed card, mirroring Balatro's joker-ready shake
 // (juice_card_until -> Card:juice_up -> Moveable.juice_up/move_juice in
-// local-work/balatro-src): a damped scale + rotation vibration burst,
-// repeated every SHAKE_PULSE_PERIOD_S while the card stays held, with no
-// positional jitter.
-const SHAKE_PULSE_PERIOD_S = 0.8;
+// local-work/balatro-src): one damped scale + rotation vibration burst
+// with no positional jitter. While held, bursts alternate with the
+// waiting card's hop sequence (shake > hop > gap > repeat).
 const SHAKE_PULSE_DUR_S = 0.4;
 const SHAKE_FIRST_DELAY_S = 0.1; // juice_card_until's initial event delay
-const SHAKE_SCALE_AMT = 0.04; // juice_up(0.1, 0.1) -> scale * 0.4
-const SHAKE_ROT_DEG = 2.3; // 0.4 * 0.1 rad in degrees
 const SHAKE_SQUASH = 0.6; // VT.scale = 1 - 0.6 * amount
 const SHAKE_SCALE_FREQ = 50.8; // rad/s
 const SHAKE_ROT_FREQ = 40.8; // rad/s
 const SHAKE_EASE_PER_S = 14; // Balatro VT easing back to rest scale
 
-// Impatient hop of the waiting card: a hop, a smaller hop right after, a
-// pause, then repeat.
+// Impatient hop of the waiting card: a hop followed right after by a
+// smaller one.
 const HOP_1_MS = 250;
 const HOP_2_MS = 200;
-const HOP_PAUSE_MS = 700;
-const HOP_1_HEIGHT_RATIO = 0.055;
-const HOP_2_HEIGHT_RATIO = 0.03;
 
 const SETTLE_MIN_MS = 160;
 
@@ -43,6 +37,51 @@ const easeInOutCubic = (t: number) =>
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
+// How the cards change their angle while rolling back and forth.
+export type RollEasing =
+    | "linear"
+    | "quadratic"
+    | "smoothOut"
+    | "verySmoothOut"
+    // Not offered by the preview picker; keeps the original feel.
+    | "smoothInOut";
+
+export type LoadingCardsTuning = {
+    // Pause after the hop sequence ends, before the next shake burst.
+    gapS: number;
+    // Global speed multiplier for every animation, rolling included.
+    speed: number;
+    // Hop heights, as a ratio of the card width.
+    hop1Ratio: number;
+    hop2Ratio: number;
+    // Grabbed card vibration: rotation amplitude (deg) and scale amount
+    // (drives both the squash and the scale oscillation).
+    shakeRotDeg: number;
+    shakeScaleAmt: number;
+    rollEasing: RollEasing;
+    // Pause at max roll every N cycles; 0 never pauses.
+    pauseEvery: number;
+};
+
+export const DEFAULT_TUNING: LoadingCardsTuning = {
+    gapS: 0,
+    speed: 1,
+    hop1Ratio: 0.055,
+    hop2Ratio: 0.03,
+    shakeRotDeg: 2.3,
+    shakeScaleAmt: 0.04,
+    rollEasing: "smoothInOut",
+    pauseEvery: 1,
+};
+
+const ROLL_EASINGS: Record<RollEasing, (t: number) => number> = {
+    linear: (t) => t,
+    quadratic: (t) => t * t,
+    smoothOut: (t) => 1 - Math.pow(1 - t, 3),
+    verySmoothOut: (t) => 1 - Math.pow(1 - t, 5),
+    smoothInOut: easeInOutCubic,
+};
 
 // Minimum roll angle at which the two cards intersect in exactly one point.
 // Both cards pivot by the same angle around their bottom-left/bottom-right
@@ -80,14 +119,26 @@ export const LOADING_CARDS_WIDTH_CSS =
 // for dragging.
 //
 // While a card is grabbed the rolling pauses: the grabbed card re-orients
-// back to vertical and shakes, the other card settles flat and starts
-// hopping impatiently. On release both settle flat and the cycle resumes.
-export default function LoadingCards() {
+// back to vertical, then the two events alternate — one shake burst on the
+// grabbed card, then one hop pair on the waiting card, then the configured
+// gap, repeating until release. On release both settle flat and the cycle
+// resumes.
+export default function LoadingCards({
+    tuning,
+}: {
+    tuning?: Partial<LoadingCardsTuning>;
+}) {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const blackRef = useRef<HTMLDivElement | null>(null);
     const whiteRef = useRef<HTMLDivElement | null>(null);
     // Grab state written by the SwipeCard callbacks, read by the frame loop.
     const grabbedRef = useRef<CardColor | null>(null);
+    // Live tuning read by the frame loop, so sliders apply without
+    // restarting the animation.
+    const tuningRef = useRef<LoadingCardsTuning>({ ...DEFAULT_TUNING, ...tuning });
+    useEffect(() => {
+        tuningRef.current = { ...DEFAULT_TUNING, ...tuning };
+    });
 
     const handleBlackGrab = useCallback((grabbed: boolean) => {
         grabbedRef.current = grabbed ? "black" : null;
@@ -122,13 +173,19 @@ export default function LoadingCards() {
         resizeObserver.observe(container);
 
         let rafId = 0;
+        // Virtual clock, advanced each frame by dt * speed so the speed
+        // multiplier scales every animation live instead of jumping it.
+        let vnow = 0;
+        let prevNow = performance.now();
         let mode: "rolling" | "held" | "resettle" = "rolling";
         let blackOnTop = true;
         let leftColor: CardColor = "black";
         let zSwapped = false;
         let phase: "out" | "hold" | "in" = "out";
-        let phaseStart = performance.now();
+        let phaseStart = 0;
         let rollAngle = 0;
+        // Completed roll cycles, used by the pauseEvery tuning.
+        let cycleCount = 0;
         // Unsigned roll magnitude per card, mirrored so either can freeze.
         const mag: Record<CardColor, number> = { black: 0, white: 0 };
         // Held state.
@@ -149,7 +206,10 @@ export default function LoadingCards() {
         // that eased value, residualScale per card survives grab switches.
         let baseScale = 1;
         const residualScale: Record<CardColor, number> = { black: 1, white: 1 };
-        let prevNow = performance.now();
+        // Sequential held loop: one shake burst, then one hop pair, then
+        // the configured gap, repeating until release.
+        let heldPhase: "shake" | "hop" | "gap" = "shake";
+        let gapStart = 0;
         // Residual shift of a previously held card on a grab switch, decayed
         // out while that card settles.
         const carryShift: Record<CardColor, { x: number; y: number }> = {
@@ -195,28 +255,29 @@ export default function LoadingCards() {
         // Balatro juice_up burst: squash snapped in at pulse start, damped
         // sine vibration in scale (decay^3) and rotation (decay^2) during
         // the pulse, then the scale eases back to rest. Direction is
-        // re-rolled on every pulse.
+        // re-rolled on every pulse. Amplitudes come from the tuning.
         const shakeAt = (tSec: number, dtSec: number) => {
+            const tun = tuningRef.current;
             const t = tSec - SHAKE_FIRST_DELAY_S;
             if (t >= 0) {
-                const k = Math.floor(t / SHAKE_PULSE_PERIOD_S);
+                const k = Math.floor(t / (SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S));
                 if (k !== pulseIndex) {
                     pulseIndex = k;
                     pulseSign = Math.random() > 0.5 ? 1 : -1;
-                    baseScale = 1 - SHAKE_SQUASH * SHAKE_SCALE_AMT;
+                    baseScale = 1 - SHAKE_SQUASH * tun.shakeScaleAmt;
                 }
-                const tp = t - k * SHAKE_PULSE_PERIOD_S;
+                const tp = t - k * (SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S);
                 if (tp < SHAKE_PULSE_DUR_S) {
                     const decay = (SHAKE_PULSE_DUR_S - tp) / SHAKE_PULSE_DUR_S;
                     return {
                         rot:
                             pulseSign *
-                            SHAKE_ROT_DEG *
+                            tun.shakeRotDeg *
                             Math.sin(SHAKE_ROT_FREQ * tp) *
                             decay * decay,
                         scale:
                             baseScale +
-                            SHAKE_SCALE_AMT * Math.sin(SHAKE_SCALE_FREQ * tp) * decay ** 3,
+                            tun.shakeScaleAmt * Math.sin(SHAKE_SCALE_FREQ * tp) * decay ** 3,
                     };
                 }
             }
@@ -224,15 +285,15 @@ export default function LoadingCards() {
             return { rot: 0, scale: baseScale };
         };
 
+        // Single hop pair: a hop, a smaller hop right after, then rest.
         const hopShift = (elapsedMs: number) => {
-            const cycle = HOP_1_MS + HOP_2_MS + HOP_PAUSE_MS;
-            const t = elapsedMs % cycle;
-            if (t < HOP_1_MS) {
-                return -cardWidth * HOP_1_HEIGHT_RATIO * Math.sin(Math.PI * (t / HOP_1_MS));
+            const tun = tuningRef.current;
+            if (elapsedMs < HOP_1_MS) {
+                return -cardWidth * tun.hop1Ratio * Math.sin(Math.PI * (elapsedMs / HOP_1_MS));
             }
-            const t2 = t - HOP_1_MS;
+            const t2 = elapsedMs - HOP_1_MS;
             if (t2 < HOP_2_MS) {
-                return -cardWidth * HOP_2_HEIGHT_RATIO * Math.sin(Math.PI * (t2 / HOP_2_MS));
+                return -cardWidth * tun.hop2Ratio * Math.sin(Math.PI * (t2 / HOP_2_MS));
             }
             return 0;
         };
@@ -277,7 +338,7 @@ export default function LoadingCards() {
             // On a grab switch the new card may currently be mid-hop; keep
             // that offset so it doesn't snap down.
             const priorShiftY =
-                mode === "held" && settled ? hopShift(now - hopStart) : 0;
+                mode === "held" && heldPhase === "hop" ? hopShift(now - hopStart) : 0;
             reorientShift = {
                 x: v.x - (cos * v.x - sin * v.y),
                 y: v.y - (sin * v.x + cos * v.y) + priorShiftY,
@@ -286,7 +347,7 @@ export default function LoadingCards() {
             settleStart = now;
             settleDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (settleFrom / maxRollDeg));
             settled = settleFrom <= 0;
-            if (settled) hopStart = now;
+            heldPhase = "shake";
             mode = "held";
         };
 
@@ -304,9 +365,14 @@ export default function LoadingCards() {
 
         applyCycleStart();
 
-        const tick = (now: number) => {
-            const dt = Math.min(0.05, Math.max(0, (now - prevNow) / 1000));
-            prevNow = now;
+        const tick = (realNow: number) => {
+            const tun = tuningRef.current;
+            const dt = Math.min(0.05, Math.max(0, (realNow - prevNow) / 1000));
+            prevNow = realNow;
+            // Virtual time, scaled by the speed multiplier.
+            vnow += dt * 1000 * tun.speed;
+            const vdt = dt * tun.speed;
+            const now = vnow;
             const grabRequest = grabbedRef.current;
             if (grabRequest !== heldColor) {
                 if (grabRequest) {
@@ -331,7 +397,7 @@ export default function LoadingCards() {
                             x: carryShift[waiting].x * waitingKeep,
                             y:
                                 carryShift[waiting].y * waitingKeep +
-                                (settled ? hopShift(now - hopStart) : 0),
+                                (heldPhase === "hop" ? hopShift(now - hopStart) : 0),
                         };
                     }
                     heldColor = null;
@@ -347,16 +413,23 @@ export default function LoadingCards() {
 
             if (mode === "rolling") {
                 const elapsed = now - phaseStart;
+                const rollEase = ROLL_EASINGS[tun.rollEasing];
                 if (phase === "out") {
                     const t = Math.min(1, elapsed / ROLL_PHASE_MS);
-                    rollAngle = easeInOutCubic(t) * maxRollDeg;
+                    rollAngle = rollEase(t) * maxRollDeg;
                     if (t >= 1) {
                         // Invisible swap: at the contact angle the cards share
                         // a single point and no area.
                         black.style.zIndex = blackOnTop ? "1" : "2";
                         white.style.zIndex = blackOnTop ? "2" : "1";
                         zSwapped = true;
-                        phase = "hold";
+                        cycleCount += 1;
+                        // pauseEvery: pause at max every N cycles, 0 = never.
+                        if (tun.pauseEvery > 0 && cycleCount % tun.pauseEvery === 0) {
+                            phase = "hold";
+                        } else {
+                            phase = "in";
+                        }
                         phaseStart = now;
                     }
                 } else if (phase === "hold") {
@@ -366,7 +439,7 @@ export default function LoadingCards() {
                     }
                 } else {
                     const t = Math.min(1, elapsed / ROLL_PHASE_MS);
-                    rollAngle = (1 - easeInOutCubic(t)) * maxRollDeg;
+                    rollAngle = (1 - rollEase(t)) * maxRollDeg;
                     if (t >= 1) {
                         blackOnTop = !blackOnTop;
                         zSwapped = false;
@@ -388,22 +461,48 @@ export default function LoadingCards() {
                     if (t >= 1) {
                         mag[other] = 0;
                         settled = true;
-                        hopStart = now;
                     }
                 }
                 mag[heldColor] = reorientFrom * (1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur)));
                 const keep = mag[heldColor] / (reorientFrom || 1);
-                const shake = shakeAt((now - shakeStart) / 1000, dt);
+                // Sequential held loop: one shake burst, then one hop pair
+                // once the waiting card lies flat, then the gap, repeat.
+                const shakeEndS = SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S;
+                let shake: { rot: number; scale: number };
+                if (heldPhase === "shake") {
+                    // Clamp once the burst is over so no second pulse fires
+                    // while waiting for the other card to settle flat.
+                    const st = Math.min((now - shakeStart) / 1000, shakeEndS);
+                    shake = shakeAt(st, vdt);
+                    if (st >= shakeEndS && settled) {
+                        heldPhase = "hop";
+                        hopStart = now;
+                    }
+                } else {
+                    baseScale += (1 - baseScale) * Math.min(1, vdt * SHAKE_EASE_PER_S);
+                    shake = { rot: 0, scale: baseScale };
+                    if (heldPhase === "hop" && now - hopStart >= HOP_1_MS + HOP_2_MS) {
+                        heldPhase = "gap";
+                        gapStart = now;
+                    } else if (
+                        heldPhase === "gap" &&
+                        now - gapStart >= tun.gapS * 1000
+                    ) {
+                        heldPhase = "shake";
+                        shakeStart = now;
+                        pulseIndex = -1;
+                    }
+                }
                 residualScale[heldColor] = shake.scale;
                 slotOf(heldColor).style.transform =
                     `translate(${reorientShift.x * keep}px, ` +
                     `${reorientShift.y * keep}px) ` +
                     `rotate(${signOf(heldColor) * mag[heldColor] + shake.rot}deg) ` +
                     `scale(${shake.scale})`;
-                const hopY = settled ? hopShift(now - hopStart) : 0;
+                const hopY = heldPhase === "hop" ? hopShift(now - hopStart) : 0;
                 const otherKeep = settleFrom > 0 ? mag[other] / settleFrom : 0;
                 residualScale[other] +=
-                    (1 - residualScale[other]) * Math.min(1, dt * SHAKE_EASE_PER_S);
+                    (1 - residualScale[other]) * Math.min(1, vdt * SHAKE_EASE_PER_S);
                 slotOf(other).style.transform =
                     `translate(${carryShift[other].x * otherKeep}px, ` +
                     `${carryShift[other].y * otherKeep + hopY}px) ` +
@@ -416,7 +515,7 @@ export default function LoadingCards() {
                 mag.white = resettleFrom.white * keep;
                 (["black", "white"] as CardColor[]).forEach((color) => {
                     residualScale[color] +=
-                        (1 - residualScale[color]) * Math.min(1, dt * SHAKE_EASE_PER_S);
+                        (1 - residualScale[color]) * Math.min(1, vdt * SHAKE_EASE_PER_S);
                     slotOf(color).style.transform =
                         `translate(${resettleShift[color].x * keep}px, ` +
                         `${resettleShift[color].y * keep}px) ` +

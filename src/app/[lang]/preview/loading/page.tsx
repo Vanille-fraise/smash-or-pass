@@ -1,12 +1,69 @@
 "use client";
 
 import { useState } from "react";
-import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../../../../components/LoadingCards";
+import LoadingCards, {
+    DEFAULT_TUNING,
+    LOADING_CARDS_WIDTH_CSS,
+    type LoadingCardsTuning,
+    type RollEasing,
+} from "../../../../components/LoadingCards";
+
+// Easing options offered by the picker; the component's default
+// "smoothInOut" is kept only as the production default.
+const ROLL_EASING_OPTIONS: { value: RollEasing; label: string }[] = [
+    { value: "linear", label: "Linear" },
+    { value: "quadratic", label: "Quadratic" },
+    { value: "smoothOut", label: "Smooth out" },
+    { value: "verySmoothOut", label: "Very smoothed out" },
+];
+
+function Slider({
+    label,
+    value,
+    min,
+    max,
+    step,
+    display,
+    onChange,
+}: {
+    label: string;
+    value: number;
+    min: number;
+    max: number;
+    step: number;
+    display: string;
+    onChange: (value: number) => void;
+}) {
+    return (
+        <label className="block">
+            <span className="flex justify-between text-xs">
+                <span>{label}</span>
+                <span className="font-semibold">{display}</span>
+            </span>
+            <input
+                type="range"
+                min={min}
+                max={max}
+                step={step}
+                value={value}
+                onChange={(e) => onChange(Number(e.target.value))}
+                className="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+        </label>
+    );
+}
 
 // Temporary preview of the rolling-cards loading animation.
-// The top-left button simulates starting and finishing a long process.
+// The top-left button simulates starting and finishing a long process;
+// the panel below it tunes the animation live.
 export default function PreviewLoadingPage() {
     const [isLoading, setIsLoading] = useState(false);
+    const [tuning, setTuning] = useState<LoadingCardsTuning>(DEFAULT_TUNING);
+
+    const set = <K extends keyof LoadingCardsTuning>(
+        key: K,
+        value: LoadingCardsTuning[K]
+    ) => setTuning((t) => ({ ...t, [key]: value }));
 
     return (
         <div
@@ -21,9 +78,98 @@ export default function PreviewLoadingPage() {
             >
                 {isLoading ? "Stop loading" : "Start loading"}
             </button>
+            <div
+                className="fixed left-4 z-30 flex w-64 flex-col gap-2 overflow-y-auto rounded-md bg-zinc-900 p-3 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                style={{
+                    top: "calc(var(--navbar-height, 68px) + 4.5rem)",
+                    maxHeight: "calc(100dvh - var(--navbar-height, 68px) - 6rem)",
+                }}
+            >
+                <Slider
+                    label="Gap before next shake"
+                    value={tuning.gapS}
+                    min={0}
+                    max={5}
+                    step={0.1}
+                    display={`${tuning.gapS.toFixed(1)}s`}
+                    onChange={(v) => set("gapS", v)}
+                />
+                <Slider
+                    label="Animation speed"
+                    value={tuning.speed}
+                    min={0.2}
+                    max={5}
+                    step={0.1}
+                    display={`${tuning.speed.toFixed(1)}x`}
+                    onChange={(v) => set("speed", v)}
+                />
+                <Slider
+                    label="First jump height"
+                    value={tuning.hop1Ratio}
+                    min={0}
+                    max={0.15}
+                    step={0.005}
+                    display={`${(tuning.hop1Ratio * 100).toFixed(1)}%`}
+                    onChange={(v) => set("hop1Ratio", v)}
+                />
+                <Slider
+                    label="Second jump height"
+                    value={tuning.hop2Ratio}
+                    min={0}
+                    max={0.15}
+                    step={0.005}
+                    display={`${(tuning.hop2Ratio * 100).toFixed(1)}%`}
+                    onChange={(v) => set("hop2Ratio", v)}
+                />
+                <Slider
+                    label="Vibration angle force"
+                    value={tuning.shakeRotDeg}
+                    min={0}
+                    max={8}
+                    step={0.1}
+                    display={`${tuning.shakeRotDeg.toFixed(1)}deg`}
+                    onChange={(v) => set("shakeRotDeg", v)}
+                />
+                <Slider
+                    label="Vibration size reduction"
+                    value={tuning.shakeScaleAmt}
+                    min={0}
+                    max={0.12}
+                    step={0.005}
+                    display={tuning.shakeScaleAmt.toFixed(3)}
+                    onChange={(v) => set("shakeScaleAmt", v)}
+                />
+                <label className="block">
+                    <span className="text-xs">Roll easing</span>
+                    <select
+                        value={
+                            tuning.rollEasing === "smoothInOut"
+                                ? "smoothOut"
+                                : tuning.rollEasing
+                        }
+                        onChange={(e) => set("rollEasing", e.target.value as RollEasing)}
+                        className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs dark:border-zinc-300 dark:bg-zinc-200"
+                    >
+                        {ROLL_EASING_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                                {option.label}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <Slider
+                    label="Pause every N cycles"
+                    value={tuning.pauseEvery}
+                    min={0}
+                    max={5}
+                    step={1}
+                    display={tuning.pauseEvery === 0 ? "never" : `${tuning.pauseEvery}`}
+                    onChange={(v) => set("pauseEvery", v)}
+                />
+            </div>
             {isLoading && (
                 <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
-                    <LoadingCards />
+                    <LoadingCards tuning={tuning} />
                 </div>
             )}
         </div>
