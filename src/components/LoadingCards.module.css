@@ -1,0 +1,21 @@
+@reference "../app/globals.css";
+
+/* Parent decides the width, same contract as SwipeCard */
+.container {
+    @apply relative aspect-[3/4] w-full;
+}
+
+.card {
+    @apply absolute inset-0 rounded-xl;
+    will-change: transform;
+}
+
+.blackCard {
+    @apply bg-black;
+    z-index: 2;
+}
+
+.whiteCard {
+    @apply bg-white;
+    z-index: 1;
+}

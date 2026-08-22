@@ -8,6 +8,7 @@ import ParallaxSwipeCard, {
     type SwipeDirection,
 } from "./ParallaxSwipeCard";
 import DynamicBackground from "../DynamicBackground";
+import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../LoadingCards";
 import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
@@ -166,7 +167,9 @@ export default function PreviewDeck() {
     if (isLoading) {
         return (
             <div className={styles.emptyState}>
-                <div className="animate-spin text-4xl">💿</div>
+                <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
+                    <LoadingCards />
+                </div>
                 <div className={styles.emptyStateTitle}>{dictionary.deck.loading || "Loading"}</div>
             </div>
         );

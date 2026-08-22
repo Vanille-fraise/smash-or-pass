@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
+import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "./LoadingCards";
 import { useEmoji } from "./EmojiContext";
 import {
   PHONE_SWIPE_MAX_WIDTH_PX,
@@ -200,7 +201,9 @@ export default function Deck({ initialListId }: DeckProps) {
     return (
       <>
         <div className="flex h-full w-full items-center justify-center">
-          <div className="animate-spin text-4xl">💿</div>
+          <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
+            <LoadingCards />
+          </div>
         </div>
         <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
       </>
@@ -265,7 +268,7 @@ export default function Deck({ initialListId }: DeckProps) {
               ) : authLoading || isLoading || (initialListId && !hasAttemptedLoad) ? (
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateContent}>
-                    <div className="animate-spin text-4xl">💿</div>
+                    <LoadingCards />
                     <div className={styles.emptyStateTitle}>{dictionary.deck.loading || "Loading"}</div>
                   </div>
                 </div>
