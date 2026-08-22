@@ -17,11 +17,13 @@ const HOLD_AT_MAX_MS = 60;
 // positional jitter.
 const SHAKE_PULSE_PERIOD_S = 0.8;
 const SHAKE_PULSE_DUR_S = 0.4;
+const SHAKE_FIRST_DELAY_S = 0.1; // juice_card_until's initial event delay
 const SHAKE_SCALE_AMT = 0.04; // juice_up(0.1, 0.1) -> scale * 0.4
 const SHAKE_ROT_DEG = 2.3; // 0.4 * 0.1 rad in degrees
 const SHAKE_SQUASH = 0.6; // VT.scale = 1 - 0.6 * amount
 const SHAKE_SCALE_FREQ = 50.8; // rad/s
 const SHAKE_ROT_FREQ = 40.8; // rad/s
+const SHAKE_EASE_PER_S = 14; // Balatro VT easing back to rest scale
 
 // Impatient hop of the waiting card: a hop, a smaller hop right after, a
 // pause, then repeat.
@@ -142,6 +144,12 @@ export default function LoadingCards() {
         // Shake pulse state: burst index and per-pulse rotation direction.
         let pulseIndex = -1;
         let pulseSign = 1;
+        // Balatro snaps the squash in on pulse start, then eases the scale
+        // back to 1 between pulses instead of snapping; baseScale tracks
+        // that eased value, residualScale per card survives grab switches.
+        let baseScale = 1;
+        const residualScale: Record<CardColor, number> = { black: 1, white: 1 };
+        let prevNow = performance.now();
         // Residual shift of a previously held card on a grab switch, decayed
         // out while that card settles.
         const carryShift: Record<CardColor, { x: number; y: number }> = {
@@ -184,28 +192,36 @@ export default function LoadingCards() {
             bottom.style.transform = "rotate(0deg)";
         };
 
-        // Balatro juice_up burst: damped sine vibration in scale (decay^3)
-        // and rotation (decay^2), direction re-rolled on every pulse.
-        const shakeAt = (tSec: number) => {
-            const k = Math.floor(tSec / SHAKE_PULSE_PERIOD_S);
-            if (k !== pulseIndex) {
-                pulseIndex = k;
-                pulseSign = Math.random() > 0.5 ? 1 : -1;
+        // Balatro juice_up burst: squash snapped in at pulse start, damped
+        // sine vibration in scale (decay^3) and rotation (decay^2) during
+        // the pulse, then the scale eases back to rest. Direction is
+        // re-rolled on every pulse.
+        const shakeAt = (tSec: number, dtSec: number) => {
+            const t = tSec - SHAKE_FIRST_DELAY_S;
+            if (t >= 0) {
+                const k = Math.floor(t / SHAKE_PULSE_PERIOD_S);
+                if (k !== pulseIndex) {
+                    pulseIndex = k;
+                    pulseSign = Math.random() > 0.5 ? 1 : -1;
+                    baseScale = 1 - SHAKE_SQUASH * SHAKE_SCALE_AMT;
+                }
+                const tp = t - k * SHAKE_PULSE_PERIOD_S;
+                if (tp < SHAKE_PULSE_DUR_S) {
+                    const decay = (SHAKE_PULSE_DUR_S - tp) / SHAKE_PULSE_DUR_S;
+                    return {
+                        rot:
+                            pulseSign *
+                            SHAKE_ROT_DEG *
+                            Math.sin(SHAKE_ROT_FREQ * tp) *
+                            decay * decay,
+                        scale:
+                            baseScale +
+                            SHAKE_SCALE_AMT * Math.sin(SHAKE_SCALE_FREQ * tp) * decay ** 3,
+                    };
+                }
             }
-            const tp = tSec - k * SHAKE_PULSE_PERIOD_S;
-            if (tp >= SHAKE_PULSE_DUR_S) return { rot: 0, scale: 1 };
-            const decay = (SHAKE_PULSE_DUR_S - tp) / SHAKE_PULSE_DUR_S;
-            return {
-                rot:
-                    pulseSign *
-                    SHAKE_ROT_DEG *
-                    Math.sin(SHAKE_ROT_FREQ * tp) *
-                    decay * decay,
-                scale:
-                    1 -
-                    SHAKE_SQUASH * SHAKE_SCALE_AMT +
-                    SHAKE_SCALE_AMT * Math.sin(SHAKE_SCALE_FREQ * tp) * decay ** 3,
-            };
+            baseScale += (1 - baseScale) * Math.min(1, dtSec * SHAKE_EASE_PER_S);
+            return { rot: 0, scale: baseScale };
         };
 
         const hopShift = (elapsedMs: number) => {
@@ -242,6 +258,7 @@ export default function LoadingCards() {
             reorientDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (reorientFrom / maxRollDeg));
             shakeStart = now;
             pulseIndex = -1;
+            baseScale = residualScale[color];
             // Lift the grabbed card above its sibling; applyCycleStart
             // restores the stacking order once the cards lie flat again.
             slotOf(color).style.zIndex = "3";
@@ -288,6 +305,8 @@ export default function LoadingCards() {
         applyCycleStart();
 
         const tick = (now: number) => {
+            const dt = Math.min(0.05, Math.max(0, (now - prevNow) / 1000));
+            prevNow = now;
             const grabRequest = grabbedRef.current;
             if (grabRequest !== heldColor) {
                 if (grabRequest) {
@@ -374,28 +393,35 @@ export default function LoadingCards() {
                 }
                 mag[heldColor] = reorientFrom * (1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur)));
                 const keep = mag[heldColor] / (reorientFrom || 1);
-                const shake = shakeAt((now - shakeStart) / 1000);
+                const shake = shakeAt((now - shakeStart) / 1000, dt);
+                residualScale[heldColor] = shake.scale;
                 slotOf(heldColor).style.transform =
                     `translate(${reorientShift.x * keep}px, ` +
                     `${reorientShift.y * keep}px) ` +
                     `rotate(${signOf(heldColor) * mag[heldColor] + shake.rot}deg) ` +
                     `scale(${shake.scale})`;
-                const otherKeep = settleFrom > 0 ? mag[other] / settleFrom : 0;
                 const hopY = settled ? hopShift(now - hopStart) : 0;
+                const otherKeep = settleFrom > 0 ? mag[other] / settleFrom : 0;
+                residualScale[other] +=
+                    (1 - residualScale[other]) * Math.min(1, dt * SHAKE_EASE_PER_S);
                 slotOf(other).style.transform =
                     `translate(${carryShift[other].x * otherKeep}px, ` +
                     `${carryShift[other].y * otherKeep + hopY}px) ` +
-                    `rotate(${signOf(other) * mag[other]}deg)`;
+                    `rotate(${signOf(other) * mag[other]}deg) ` +
+                    `scale(${residualScale[other]})`;
             } else if (mode === "resettle") {
                 const t = Math.min(1, (now - resettleStart) / resettleDur);
                 const keep = 1 - easeOutCubic(t);
                 mag.black = resettleFrom.black * keep;
                 mag.white = resettleFrom.white * keep;
                 (["black", "white"] as CardColor[]).forEach((color) => {
+                    residualScale[color] +=
+                        (1 - residualScale[color]) * Math.min(1, dt * SHAKE_EASE_PER_S);
                     slotOf(color).style.transform =
                         `translate(${resettleShift[color].x * keep}px, ` +
                         `${resettleShift[color].y * keep}px) ` +
-                        `rotate(${signOf(color) * mag[color]}deg)`;
+                        `rotate(${signOf(color) * mag[color]}deg) ` +
+                        `scale(${residualScale[color]})`;
                 });
                 if (t >= 1) resumeRolling(now);
             }
