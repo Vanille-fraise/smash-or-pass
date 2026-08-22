@@ -41,6 +41,7 @@ export type SwipeCardProps = {
   priority?: boolean;
   onDrag?: (intensity: number) => void;
   onSwipeProgress?: (progress: number) => void;
+  monochrome?: "black" | "white";
 };
 
 export type SwipeCardHandle = {
@@ -55,7 +56,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
@@ -546,7 +547,12 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           aria-disabled={disabled}
         >
           <div className={styles.innerContent}>
-            {imageSrc ? (
+            {monochrome ? (
+              <div
+                className={styles.monochromeSurface}
+                style={{ backgroundColor: monochrome === "black" ? "#000" : "#fff" }}
+              />
+            ) : imageSrc ? (
               <Image
                 src={imageSrc}
                 alt={name}
@@ -562,9 +568,11 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               </div>
             )}
 
-            <div className={styles.overlay}>
-              <div className={styles.name}>{name}</div>
-            </div>
+            {!monochrome && (
+              <div className={styles.overlay}>
+                <div className={styles.name}>{name}</div>
+              </div>
+            )}
 
             <div
               className={`${styles.stamp} ${styles.likeStamp} ${isStamping ? styles.stamping : ''}`}

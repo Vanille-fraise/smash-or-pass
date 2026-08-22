@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "./LoadingCards.module.css";
+import SwipeCard from "./SwipeCard";
 
 // Timing of the rolling cycle.
 const ROLL_PHASE_MS = 700;
@@ -42,14 +43,19 @@ function minContactAngleDeg(widthPx: number): number {
 export const LOADING_CARDS_WIDTH_CSS =
     "min(var(--card-width), calc((100dvh - var(--navbar-height, 68px) - 160px) * 0.75))";
 
-// Two stacked cards (black on top) that roll apart around their bottom
-// corners, swap z-order while fully separated, and roll back together with
-// the opposite card on top. Repeats indefinitely. Pure DOM transforms so it
-// can later be made interactive.
+// Two stacked monochrome cards (black on top) that roll apart around their
+// bottom corners, swap z-order while separated, and roll back together with
+// the opposite card on top. Repeats indefinitely. The cards are real
+// SwipeCards (grabbable, swipeable); only the rolling motion is layered on
+// top through the wrapper slots, since SwipeCard owns each card's own
+// transform for drag and swipe-out.
 export default function LoadingCards() {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const blackRef = useRef<HTMLDivElement | null>(null);
     const whiteRef = useRef<HTMLDivElement | null>(null);
+    // A swiped-away loading card comes back by remounting fresh.
+    const [blackSwipeCount, setBlackSwipeCount] = useState(0);
+    const [whiteSwipeCount, setWhiteSwipeCount] = useState(0);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -135,8 +141,24 @@ export default function LoadingCards() {
 
     return (
         <div ref={containerRef} className={styles.container} role="status" aria-label="Loading">
-            <div ref={whiteRef} className={`${styles.card} ${styles.whiteCard}`} />
-            <div ref={blackRef} className={`${styles.card} ${styles.blackCard}`} />
+            <div ref={whiteRef} className={styles.cardSlot}>
+                <SwipeCard
+                    key={`loading-white-${whiteSwipeCount}`}
+                    id="loading-white"
+                    name=""
+                    monochrome="white"
+                    onSwipe={() => setWhiteSwipeCount((count) => count + 1)}
+                />
+            </div>
+            <div ref={blackRef} className={styles.cardSlot}>
+                <SwipeCard
+                    key={`loading-black-${blackSwipeCount}`}
+                    id="loading-black"
+                    name=""
+                    monochrome="black"
+                    onSwipe={() => setBlackSwipeCount((count) => count + 1)}
+                />
+            </div>
         </div>
     );
 }

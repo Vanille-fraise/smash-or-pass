@@ -21,6 +21,12 @@
   pointer-events: none;
 }
 
+.monochromeSurface {
+  @apply h-full w-full;
+  user-select: none;
+  pointer-events: none;
+}
+
 .placeholder {
   @apply flex h-full w-full items-center justify-center bg-zinc-100 dark:bg-zinc-800;
   user-select: none;

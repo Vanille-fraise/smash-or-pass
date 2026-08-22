@@ -5,17 +5,9 @@
     @apply relative aspect-[3/4] w-full;
 }
 
-.card {
-    @apply absolute inset-0 rounded-xl;
+/* Wrapper slot receiving the rolling motion; the SwipeCard inside owns its
+   own transform for drag and swipe-out */
+.cardSlot {
+    @apply absolute inset-0;
     will-change: transform;
-}
-
-.blackCard {
-    @apply bg-black;
-    z-index: 2;
-}
-
-.whiteCard {
-    @apply bg-white;
-    z-index: 1;
 }
