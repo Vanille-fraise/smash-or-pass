@@ -3,16 +3,39 @@
 import { useEffect, useRef } from "react";
 import styles from "./LoadingCards.module.css";
 
-// Tuning constants for the rolling cycle.
-// Full separation of two 3:4 cards pivoting around opposite bottom corners
-// happens at 60deg or more, so the roll-out target must stay above that
-// for the mid-cycle z-order swap to be invisible.
+// Timing of the rolling cycle.
 const ROLL_PHASE_MS = 700;
 const HOLD_AT_MAX_MS = 60;
-const MAX_ROLL_DEG = 70;
+
+// Card geometry, matching the swipe cards: aspect-[3/4] and rounded-xl.
+const CARD_HEIGHT_WIDTH_RATIO = 4 / 3;
+const CARD_CORNER_RADIUS_PX = 12; // rounded-xl = 0.75rem
 
 const easeInOutCubic = (t: number) =>
     t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+// Minimum roll angle at which the two cards intersect in exactly one point.
+// Both cards pivot by the same angle around their bottom-left/bottom-right
+// corners, so the facing bottom corner arcs are the last features in
+// contact. A rounded card equals its core rectangle (inset by the corner
+// radius r) grown back by r, so the cards kiss when the distance between
+// the two facing bottom core corners reaches 2r. Those corners sit at the
+// same height, which reduces the condition to
+//   (w - r)·cos(θ) - r·sin(θ) = w/2 - r
+// solved here through the R·cos(θ + φ) identity. The contact point lies at
+// height (w - r)·sin(θ) + r·cos(θ); if that would sit above the card top
+// (only possible for unusually flat aspect ratios) the sharp-corner
+// solution arccos(1/2) applies instead.
+function minContactAngleDeg(widthPx: number): number {
+    const w = widthPx;
+    const h = widthPx * CARD_HEIGHT_WIDTH_RATIO;
+    const r = Math.min(CARD_CORNER_RADIUS_PX, w / 2, h / 2);
+    const theta =
+        Math.acos((w / 2 - r) / Math.hypot(w - r, r)) - Math.atan2(r, w - r);
+    const contactHeight = (w - r) * Math.sin(theta) + r * Math.cos(theta);
+    const angle = contactHeight > h ? Math.acos(0.5) : theta;
+    return (angle * 180) / Math.PI;
+}
 
 // Same sizing formula as the deck's --actual-card-width, for hosts that are
 // not inside a cardArea defining that variable.
@@ -24,13 +47,26 @@ export const LOADING_CARDS_WIDTH_CSS =
 // the opposite card on top. Repeats indefinitely. Pure DOM transforms so it
 // can later be made interactive.
 export default function LoadingCards() {
+    const containerRef = useRef<HTMLDivElement | null>(null);
     const blackRef = useRef<HTMLDivElement | null>(null);
     const whiteRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
+        const container = containerRef.current;
         const black = blackRef.current;
         const white = whiteRef.current;
-        if (!black || !white) return;
+        if (!container || !black || !white) return;
+
+        // The corner radius is fixed in px while the card width is
+        // responsive, so the contact angle depends on the rendered size.
+        let maxRollDeg = (Math.acos(0.5) * 180) / Math.PI;
+        const updateMaxRoll = () => {
+            const width = container.offsetWidth;
+            if (width > 0) maxRollDeg = minContactAngleDeg(width);
+        };
+        updateMaxRoll();
+        const resizeObserver = new ResizeObserver(updateMaxRoll);
+        resizeObserver.observe(container);
 
         let rafId = 0;
         let blackOnTop = true;
@@ -63,9 +99,10 @@ export default function LoadingCards() {
             const elapsed = now - phaseStart;
             if (phase === "out") {
                 const t = Math.min(1, elapsed / ROLL_PHASE_MS);
-                setAngles(easeInOutCubic(t) * MAX_ROLL_DEG);
+                setAngles(easeInOutCubic(t) * maxRollDeg);
                 if (t >= 1) {
-                    // Invisible swap: the cards do not overlap at full separation.
+                    // Invisible swap: at the contact angle the cards share a
+                    // single point and no area.
                     black.style.zIndex = blackOnTop ? "1" : "2";
                     white.style.zIndex = blackOnTop ? "2" : "1";
                     phase = "hold";
@@ -78,7 +115,7 @@ export default function LoadingCards() {
                 }
             } else {
                 const t = Math.min(1, elapsed / ROLL_PHASE_MS);
-                setAngles((1 - easeInOutCubic(t)) * MAX_ROLL_DEG);
+                setAngles((1 - easeInOutCubic(t)) * maxRollDeg);
                 if (t >= 1) {
                     blackOnTop = !blackOnTop;
                     phase = "out";
@@ -90,11 +127,14 @@ export default function LoadingCards() {
         };
 
         rafId = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(rafId);
+        return () => {
+            resizeObserver.disconnect();
+            cancelAnimationFrame(rafId);
+        };
     }, []);
 
     return (
-        <div className={styles.container} role="status" aria-label="Loading">
+        <div ref={containerRef} className={styles.container} role="status" aria-label="Loading">
             <div ref={whiteRef} className={`${styles.card} ${styles.whiteCard}`} />
             <div ref={blackRef} className={`${styles.card} ${styles.blackCard}`} />
         </div>
