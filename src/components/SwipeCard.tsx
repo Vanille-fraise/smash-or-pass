@@ -42,6 +42,9 @@ export type SwipeCardProps = {
   onDrag?: (intensity: number) => void;
   onSwipeProgress?: (progress: number) => void;
   monochrome?: "black" | "white";
+  // Grab and drag are kept, but releasing never swipes the card away.
+  grabOnly?: boolean;
+  onGrabChange?: (grabbed: boolean) => void;
 };
 
 export type SwipeCardHandle = {
@@ -56,7 +59,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
@@ -407,6 +410,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       const onPointerDown = (e: PointerEvent) => {
         if (swipeAnimation) return;
         setIsDragging(true);
+        onGrabChange?.(true);
         startXRef.current = e.clientX;
         startYRef.current = e.clientY;
         lastMoveTimestampRef.current = performance.now();
@@ -459,7 +463,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         const velocityX = dragVelocityXRef.current;
         const velocityY = dragVelocityYRef.current;
 
-        if (direction) {
+        if (direction && !grabOnly) {
           onSwipeProgress?.(SWIPE_PROGRESS_MAX);
           beginSwipe(direction, dx, dy, velocityX, velocityY);
         } else {
@@ -467,7 +471,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         }
 
         setIsDragging(false);
-        if (!direction && onDrag) onDrag(SWIPE_PROGRESS_MIN);
+        if ((!(direction && !grabOnly)) && onDrag) onDrag(SWIPE_PROGRESS_MIN);
+        onGrabChange?.(false);
       };
 
       el.addEventListener("pointerdown", onPointerDown);
@@ -484,8 +489,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       disabled,
       getDragFeedbackIntensity,
       getSwipeThreshold,
+      grabOnly,
       isDragging,
       onDrag,
+      onGrabChange,
       onSwipeProgress,
       resetDrag,
       swipeAnimation,
