@@ -71,9 +71,9 @@ export const LOADING_CARDS_WIDTH_CSS =
 // through the wrapper slots, since SwipeCard owns each card's own transform
 // for dragging.
 //
-// While a card is grabbed the rolling pauses: the grabbed card holds its
-// angle and shakes, the other card settles flat and starts hopping
-// impatiently. On release both settle flat and the cycle resumes.
+// While a card is grabbed the rolling pauses: the grabbed card re-orients
+// back to vertical and shakes, the other card settles flat and starts
+// hopping impatiently. On release both settle flat and the cycle resumes.
 export default function LoadingCards() {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const blackRef = useRef<HTMLDivElement | null>(null);
@@ -125,7 +125,11 @@ export default function LoadingCards() {
         const mag: Record<CardColor, number> = { black: 0, white: 0 };
         // Held state.
         let heldColor: CardColor | null = null;
-        let frozenMag = 0;
+        // A card grabbed mid-pivot is re-oriented back to vertical so its
+        // drag movement stays aligned with the screen.
+        let reorientFrom = 0;
+        let reorientStart = 0;
+        let reorientDur = 0;
         let shakeStart = 0;
         let settleFrom = 0;
         let settleStart = 0;
@@ -182,7 +186,9 @@ export default function LoadingCards() {
 
         const enterHeld = (color: CardColor, now: number) => {
             heldColor = color;
-            frozenMag = mag[color];
+            reorientFrom = mag[color];
+            reorientStart = now;
+            reorientDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (reorientFrom / maxRollDeg));
             shakeStart = now;
             settleFrom = mag[otherOf(color)];
             settleStart = now;
@@ -269,11 +275,12 @@ export default function LoadingCards() {
                         hopStart = now;
                     }
                 }
-                mag[heldColor] = frozenMag;
+                mag[heldColor] =
+                    reorientFrom * (1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur)));
                 const shake = shakeAt((now - shakeStart) / 1000);
                 slotOf(heldColor).style.transform =
                     `translate(${shake.x}px, ${shake.y}px) ` +
-                    `rotate(${signOf(heldColor) * frozenMag + shake.rot}deg)`;
+                    `rotate(${signOf(heldColor) * mag[heldColor] + shake.rot}deg)`;
                 setSlot(other, mag[other], settled ? hopShift(now - hopStart) : 0, 0);
             } else if (mode === "resettle") {
                 const t = Math.min(1, (now - resettleStart) / resettleDur);

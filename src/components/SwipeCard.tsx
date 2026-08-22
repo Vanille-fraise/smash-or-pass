@@ -581,21 +581,25 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               </div>
             )}
 
-            <div
-              className={`${styles.stamp} ${styles.likeStamp} ${isStamping ? styles.stamping : ''}`}
-              style={{
-                opacity: isStamping ? undefined : (likeActive ? labelOpacity : 0),
-                '--stamp-duration': `${STAMP_DURATION_MS}ms`
-              } as React.CSSProperties}
-            >
-              LIKE
-            </div>
-            <div
-              className={`${styles.stamp} ${styles.nopeStamp}`}
-              style={{ opacity: !likeActive ? labelOpacity : 0 }}
-            >
-              NOPE
-            </div>
+            {!grabOnly && (
+              <>
+                <div
+                  className={`${styles.stamp} ${styles.likeStamp} ${isStamping ? styles.stamping : ''}`}
+                  style={{
+                    opacity: isStamping ? undefined : (likeActive ? labelOpacity : 0),
+                    '--stamp-duration': `${STAMP_DURATION_MS}ms`
+                  } as React.CSSProperties}
+                >
+                  LIKE
+                </div>
+                <div
+                  className={`${styles.stamp} ${styles.nopeStamp}`}
+                  style={{ opacity: !likeActive ? labelOpacity : 0 }}
+                >
+                  NOPE
+                </div>
+              </>
+            )}
           </div>
         </div >
         {/* Render particles via portal to document.body so they're not affected by card animations */}
