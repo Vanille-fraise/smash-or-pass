@@ -101,7 +101,7 @@ export default function PreviewLoadingPage() {
                             : "border border-zinc-700 bg-zinc-800 dark:border-zinc-300 dark:bg-zinc-200"
                     }`}
                 >
-                    First: {tuning.shakeFirst ? "shaking" : "jumping"}
+                    First: {tuning.shakeFirst ? "shake then jump" : "jump then shake"}
                 </button>
                 <Slider
                     label="Animation speed"

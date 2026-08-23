@@ -51,8 +51,8 @@ export type LoadingCardsTuning = {
     gapS: number;
     // Global speed multiplier for every animation, rolling included.
     speed: number;
-    // Held loop order: shake burst on the grabbed card first (true) or
-    // hop pair on the waiting card first (false).
+    // Held loop pair order: shake burst then hop pair (true) or hop pair
+    // then shake burst (false); the pause always comes after both.
     shakeFirst: boolean;
     // Hop heights, as a ratio of the card width.
     hop1Ratio: number;
@@ -592,8 +592,8 @@ export default function LoadingCards({
                 }
                 mag[heldColor] = reorientFrom * (1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur)));
                 const keep = mag[heldColor] / (reorientFrom || 1);
-                // Sequential held loop: one shake burst, then one hop pair
-                // once the waiting card lies flat, then the gap, repeat.
+                // Sequential held loop: the two events play one after the
+                // other in the tuned order, then the pause, repeat.
                 const shakeEndS = SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S;
                 let shake: { rot: number; scale: number };
                 if (heldPhase === "shake") {
@@ -602,23 +602,45 @@ export default function LoadingCards({
                     const st = Math.min((now - shakeStart) / 1000, shakeEndS);
                     shake = shakeAt(st);
                     if (st >= shakeEndS && settled) {
-                        heldPhase = "hop";
-                        hopStart = now;
+                        if (tun.shakeFirst) {
+                            heldPhase = "hop";
+                            hopStart = now;
+                        } else {
+                            heldPhase = "gap";
+                            gapStart = now;
+                        }
                     }
                 } else {
                     // Between bursts the scale rests at 1: the previous
                     // burst's decay envelope already ended exactly there.
                     shake = { rot: 0, scale: 1 };
-                    if (heldPhase === "hop" && now - hopStart >= HOP_1_MS + HOP_2_MS) {
-                        heldPhase = "gap";
-                        gapStart = now;
+                    if (heldPhase === "hop") {
+                        if (!settled) {
+                            // A leading hop waits for the waiting card to
+                            // lie flat before bouncing.
+                            hopStart = now;
+                        } else if (now - hopStart >= HOP_1_MS + HOP_2_MS) {
+                            if (tun.shakeFirst) {
+                                heldPhase = "gap";
+                                gapStart = now;
+                            } else {
+                                heldPhase = "shake";
+                                shakeStart = now;
+                                pulseIndex = -1;
+                            }
+                        }
                     } else if (
                         heldPhase === "gap" &&
                         now - gapStart >= tun.gapS * 1000
                     ) {
-                        heldPhase = "shake";
-                        shakeStart = now;
-                        pulseIndex = -1;
+                        if (tun.shakeFirst) {
+                            heldPhase = "shake";
+                            shakeStart = now;
+                            pulseIndex = -1;
+                        } else {
+                            heldPhase = "hop";
+                            hopStart = now;
+                        }
                     }
                 }
                 residualScale[heldColor] = shake.scale;
