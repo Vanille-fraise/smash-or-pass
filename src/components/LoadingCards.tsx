@@ -22,11 +22,13 @@ const SHAKE_FIRST_DELAY_S = 0.1; // juice_card_until's initial event delay
 const SHAKE_SCALE_FREQ = 50.8; // rad/s
 const SHAKE_ROT_FREQ = 40.8; // rad/s
 const SHAKE_EASE_PER_S = 14; // Balatro VT easing back to rest scale
+const SHAKE_EVENT_MS = (SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S) * 1000;
 
 // Impatient hop of the waiting card: a hop followed right after by a
 // smaller one.
 const HOP_1_MS = 250;
 const HOP_2_MS = 200;
+const HOP_EVENT_MS = HOP_1_MS + HOP_2_MS;
 
 const SETTLE_MIN_MS = 160;
 
@@ -279,6 +281,11 @@ export default function LoadingCards({
         let withinStart = 0;
         // The within-combo delay rolled for the current combo, in ms.
         let withinMs = 0;
+        // Nominal end of the current combo (one shake + one hop). A
+        // negative within-combo delay overlaps the animations and lets
+        // them finish early, but the combo still waits for this time
+        // before playing again.
+        let comboNominalEnd = 0;
         // Residual shift of a previously held card on a grab switch, decayed
         // out while that card settles.
         const carryShift: Record<CardColor, { x: number; y: number }> = {
@@ -437,6 +444,7 @@ export default function LoadingCards({
             heldPhase = tuningRef.current.shakeFirst ? "shake" : "hop";
             if (heldPhase === "hop") hopStart = now;
             withinMs = rollWithinMs();
+            comboNominalEnd = now + SHAKE_EVENT_MS + HOP_EVENT_MS;
             mode = "held";
         };
 
@@ -658,7 +666,9 @@ export default function LoadingCards({
                                 heldPhase = "hop";
                                 hopStart = now;
                             }
-                        } else {
+                        } else if (now >= comboNominalEnd) {
+                            // Shake as the second event: hand over to the
+                            // pause once the nominal combo time is up.
                             heldPhase = "gap";
                             gapStart = now;
                         }
@@ -675,20 +685,23 @@ export default function LoadingCards({
                             hopStart = now;
                         } else if (
                             now - hopStart >=
-                            HOP_1_MS +
-                                HOP_2_MS +
+                            HOP_EVENT_MS +
                                 (!tun.shakeFirst ? Math.min(0, withinMs) : 0)
                         ) {
-                            if (tun.shakeFirst) {
+                            if (!tun.shakeFirst) {
+                                if (withinMs > 0) {
+                                    heldPhase = "within";
+                                    withinStart = now;
+                                } else {
+                                    heldPhase = "shake";
+                                    shakeStart = now;
+                                    pulseIndex = -1;
+                                }
+                            } else if (now >= comboNominalEnd) {
+                                // Hop as the second event: hand over to the
+                                // pause once the nominal combo time is up.
                                 heldPhase = "gap";
                                 gapStart = now;
-                            } else if (withinMs > 0) {
-                                heldPhase = "within";
-                                withinStart = now;
-                            } else {
-                                heldPhase = "shake";
-                                shakeStart = now;
-                                pulseIndex = -1;
                             }
                         }
                     } else if (
@@ -710,6 +723,7 @@ export default function LoadingCards({
                         now - gapStart >= tun.gapS * 1000
                     ) {
                         withinMs = rollWithinMs();
+                        comboNominalEnd = now + SHAKE_EVENT_MS + HOP_EVENT_MS;
                         if (tun.shakeFirst) {
                             heldPhase = "shake";
                             shakeStart = now;
