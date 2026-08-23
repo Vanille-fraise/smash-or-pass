@@ -72,6 +72,12 @@ export type LoadingCardsTuning = {
     pauseToPause: boolean;
 };
 
+// Default rolling feel, also used by the production loader.
+const DEFAULT_ROLL_EASING: RollEasing = "smoothOut";
+const DEFAULT_SMOOTH_POWER = 3;
+const DEFAULT_PAUSE_S = 0.6;
+const DEFAULT_PAUSE_EVERY = 2;
+
 export const DEFAULT_TUNING: LoadingCardsTuning = {
     gapS: 0,
     speed: 1,
@@ -79,10 +85,10 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     hop2Ratio: 0.03,
     shakeRotDeg: 2.3,
     shakeScaleAmt: 0.04,
-    rollEasing: "smoothInOut",
-    smoothPower: 3,
-    pauseS: 0.06,
-    pauseEvery: 1,
+    rollEasing: DEFAULT_ROLL_EASING,
+    smoothPower: DEFAULT_SMOOTH_POWER,
+    pauseS: DEFAULT_PAUSE_S,
+    pauseEvery: DEFAULT_PAUSE_EVERY,
     pauseToPause: false,
 };
 
@@ -222,6 +228,9 @@ export default function LoadingCards({
         const mag: Record<CardColor, number> = { black: 0, white: 0 };
         // Held state.
         let heldColor: CardColor | null = null;
+        // The last released card, consumed by resumeRolling so it keeps the
+        // front position after the release.
+        let releasedColor: CardColor | null = null;
         // A card grabbed mid-pivot is re-oriented back to vertical around its
         // own center so its drag movement stays aligned with the screen.
         // reorientShift compensates the pivot change so the switch causes no
@@ -388,6 +397,11 @@ export default function LoadingCards({
             // swap, keep the visually top card on top for the new cycle.
             if (zSwapped) blackOnTop = !blackOnTop;
             zSwapped = false;
+            // The grab lift is treated as if the card crossed the z-swap
+            // point, so the released card stays on top (a no-op when it
+            // already was).
+            if (releasedColor) blackOnTop = releasedColor === "black";
+            releasedColor = null;
             rollAngle = 0;
             mode = "rolling";
             applyCycleStart();
@@ -453,6 +467,7 @@ export default function LoadingCards({
                                 (heldPhase === "hop" ? hopShift(now - hopStart) : 0),
                         };
                     }
+                    releasedColor = heldColor;
                     heldColor = null;
                     resettleFrom = { black: mag.black, white: mag.white };
                     resettleStart = now;
