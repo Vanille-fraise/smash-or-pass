@@ -140,12 +140,24 @@ export default function LoadingCards({
         tuningRef.current = { ...DEFAULT_TUNING, ...tuning };
     });
 
+    // Lift the grabbed card to the front synchronously on pointer down, so
+    // it is in front from the very first frame of the grab (the state
+    // machine re-applies this in enterHeld).
+    const liftToFront = useCallback((color: CardColor) => {
+        const slot = color === "black" ? blackRef.current : whiteRef.current;
+        const other = color === "black" ? whiteRef.current : blackRef.current;
+        if (slot) slot.style.zIndex = "3";
+        if (other) other.style.zIndex = "1";
+    }, []);
+
     const handleBlackGrab = useCallback((grabbed: boolean) => {
         grabbedRef.current = grabbed ? "black" : null;
-    }, []);
+        if (grabbed) liftToFront("black");
+    }, [liftToFront]);
     const handleWhiteGrab = useCallback((grabbed: boolean) => {
         grabbedRef.current = grabbed ? "white" : null;
-    }, []);
+        if (grabbed) liftToFront("white");
+    }, [liftToFront]);
 
     useEffect(() => {
         const container = containerRef.current;
