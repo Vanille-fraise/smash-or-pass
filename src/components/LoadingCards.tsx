@@ -93,14 +93,16 @@ const DEFAULT_SMOOTH_POWER = 3;
 const DEFAULT_PAUSE_S = 0.6;
 const DEFAULT_PAUSE_EVERY = 2;
 const DEFAULT_PAUSE_TO_PAUSE = true;
-const DEFAULT_WITHIN_GAP_S = 0;
+const DEFAULT_WITHIN_GAP_S = -0.05;
 const DEFAULT_GAP_S = 0.8;
-const DEFAULT_GAP_RAND_MIN_S: number | null = null;
-const DEFAULT_GAP_RAND_MAX_S: number | null = null;
+const DEFAULT_GAP_RAND_MIN_S: number | null = 0.6;
+const DEFAULT_GAP_RAND_MAX_S: number | null = 1.8;
 const DEFAULT_SPEED = 1.1;
-const DEFAULT_HOP1_RATIO = 0.08;
-const DEFAULT_HOP2_RATIO = 0.04;
-const DEFAULT_SHAKE_FIRST = true;
+const DEFAULT_HOP1_RATIO = 0.09;
+const DEFAULT_HOP2_RATIO = 0.045;
+const DEFAULT_SHAKE_FIRST = false;
+const DEFAULT_SHAKE_ROT_DEG = 1.7;
+const DEFAULT_SHAKE_SCALE_AMT = 0.03;
 
 export const DEFAULT_TUNING: LoadingCardsTuning = {
     withinGapS: DEFAULT_WITHIN_GAP_S,
@@ -111,8 +113,8 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     shakeFirst: DEFAULT_SHAKE_FIRST,
     hop1Ratio: DEFAULT_HOP1_RATIO,
     hop2Ratio: DEFAULT_HOP2_RATIO,
-    shakeRotDeg: 2.3,
-    shakeScaleAmt: 0.04,
+    shakeRotDeg: DEFAULT_SHAKE_ROT_DEG,
+    shakeScaleAmt: DEFAULT_SHAKE_SCALE_AMT,
     rollEasing: DEFAULT_ROLL_EASING,
     smoothPower: DEFAULT_SMOOTH_POWER,
     pauseS: DEFAULT_PAUSE_S,
@@ -413,7 +415,9 @@ export default function LoadingCards({
             reorientFrom = mag[color];
             reorientStart = now;
             reorientDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (reorientFrom / maxRollDeg));
-            shakeStart = now;
+            // Expired burst window so no shake tail plays before the first
+            // combo starts.
+            shakeStart = now - 2 * SHAKE_EVENT_MS;
             pulseIndex = -1;
             // Lift the grabbed card above its sibling; applyCycleStart
             // restores the stacking order once the cards lie flat again.
@@ -442,10 +446,11 @@ export default function LoadingCards({
             settleStart = now;
             settleDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (settleFrom / maxRollDeg));
             settled = settleFrom <= 0;
-            heldPhase = tuningRef.current.shakeFirst ? "shake" : "hop";
-            if (heldPhase === "hop") hopStart = now;
+            // Don't play a combo right away: wait a rolled between-combos
+            // delay first, then the loop runs combo after combo.
+            heldPhase = "gap";
+            gapStart = now;
             gapMs = rollGapMs();
-            comboNominalEnd = now + SHAKE_EVENT_MS + HOP_EVENT_MS;
             mode = "held";
         };
 
