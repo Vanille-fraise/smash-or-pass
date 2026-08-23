@@ -40,9 +40,7 @@ const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 // How the cards change their angle while rolling back and forth.
 export type RollEasing =
     | "linear"
-    | "quadratic"
     | "smoothOut"
-    | "verySmoothOut"
     // Not offered by the preview picker; keeps the original feel.
     | "smoothInOut";
 
@@ -59,6 +57,9 @@ export type LoadingCardsTuning = {
     shakeRotDeg: number;
     shakeScaleAmt: number;
     rollEasing: RollEasing;
+    // Exponent of the smooth out curve (t^p); higher means slower near
+    // 0deg and a snappier mid-roll.
+    smoothPower: number;
     // Seconds spent paused in the flat resting pose, right between two
     // cycles, when pauseEvery triggers.
     pauseS: number;
@@ -79,6 +80,7 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     shakeRotDeg: 2.3,
     shakeScaleAmt: 0.04,
     rollEasing: "smoothInOut",
+    smoothPower: 3,
     pauseS: 0.06,
     pauseEvery: 1,
     pauseToPause: false,
@@ -87,14 +89,13 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
 // How the cards speed through a full back-and-forth cycle, 0deg -> max
 // angle -> 0deg. Each curve shapes the outgoing half and the return half
 // mirrors it (rollEase(1 - t)), so the cards slow down near 0deg only,
-// with no pause or slowing down at the max angle. smoothInOut is
-// symmetric, so it keeps the original both-ends feel for production.
-const ROLL_EASINGS: Record<RollEasing, (t: number) => number> = {
-    linear: (t) => t,
-    quadratic: (t) => t * t,
-    smoothOut: (t) => t * t * t,
-    verySmoothOut: (t) => Math.pow(t, 5),
-    smoothInOut: easeInOutCubic,
+// with no pause or slowing down at the max angle. The smooth out curve is
+// t^smoothPower, tunable live; smoothInOut is symmetric, so it keeps the
+// original both-ends feel for production.
+const rollEasingFor = (tun: LoadingCardsTuning): ((t: number) => number) => {
+    if (tun.rollEasing === "linear") return (t) => t;
+    if (tun.rollEasing === "smoothInOut") return easeInOutCubic;
+    return (t) => Math.pow(t, tun.smoothPower);
 };
 
 // Minimum roll angle at which the two cards intersect in exactly one point.
@@ -465,7 +466,7 @@ export default function LoadingCards({
 
             if (mode === "rolling") {
                 const elapsed = now - phaseStart;
-                const rollEase = ROLL_EASINGS[tun.rollEasing];
+                const rollEase = rollEasingFor(tun);
                 if (phase === "out") {
                     const t = Math.min(1, elapsed / ROLL_PHASE_MS);
                     rollAngle = rollEase(t) * maxRollDeg;

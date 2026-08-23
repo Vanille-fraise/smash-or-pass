@@ -12,9 +12,7 @@ import LoadingCards, {
 // "smoothInOut" is kept only as the production default.
 const ROLL_EASING_OPTIONS: { value: RollEasing; label: string }[] = [
     { value: "linear", label: "Linear" },
-    { value: "quadratic", label: "Quadratic" },
     { value: "smoothOut", label: "Smooth out" },
-    { value: "verySmoothOut", label: "Very smoothed out" },
 ];
 
 function Slider({
@@ -157,6 +155,15 @@ export default function PreviewLoadingPage() {
                         ))}
                     </select>
                 </label>
+                <Slider
+                    label="Smooth curve power"
+                    value={tuning.smoothPower}
+                    min={1}
+                    max={10}
+                    step={0.5}
+                    display={tuning.smoothPower.toFixed(1)}
+                    onChange={(v) => set("smoothPower", v)}
+                />
                 <Slider
                     label="Pause time"
                     value={tuning.pauseS}
