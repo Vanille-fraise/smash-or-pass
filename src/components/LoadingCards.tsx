@@ -674,10 +674,14 @@ export default function LoadingCards({
                         }
                     }
                 } else {
-                    // Outside the shake phase the burst keeps playing its
-                    // remaining tail during an overlap, then rests at 1:
-                    // the decay envelope ends exactly there.
-                    shake = shakeAt((now - shakeStart) / 1000);
+                    // Overlap only: if the leading shake handed over early,
+                    // play the remaining tail of that single burst. Past the
+                    // burst window the scale rests at 1 (no new pulses).
+                    const shakeT = (now - shakeStart) / 1000;
+                    shake =
+                        shakeT < shakeEndS
+                            ? shakeAt(shakeT)
+                            : { rot: 0, scale: 1 };
                     if (heldPhase === "hop") {
                         if (!settled) {
                             // A leading hop waits for the waiting card to
