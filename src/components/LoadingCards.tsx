@@ -77,6 +77,7 @@ const DEFAULT_ROLL_EASING: RollEasing = "smoothOut";
 const DEFAULT_SMOOTH_POWER = 3;
 const DEFAULT_PAUSE_S = 0.6;
 const DEFAULT_PAUSE_EVERY = 2;
+const DEFAULT_PAUSE_TO_PAUSE = true;
 
 export const DEFAULT_TUNING: LoadingCardsTuning = {
     gapS: 0,
@@ -89,7 +90,7 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     smoothPower: DEFAULT_SMOOTH_POWER,
     pauseS: DEFAULT_PAUSE_S,
     pauseEvery: DEFAULT_PAUSE_EVERY,
-    pauseToPause: false,
+    pauseToPause: DEFAULT_PAUSE_TO_PAUSE,
 };
 
 // How the cards speed through a full back-and-forth cycle, 0deg -> max
