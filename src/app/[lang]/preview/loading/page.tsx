@@ -3,10 +3,11 @@
 import { useState } from "react";
 import LoadingCards, {
     DEFAULT_TUNING,
-    LOADING_CARDS_WIDTH_CSS,
     type LoadingCardsTuning,
     type RollEasing,
 } from "../../../../components/LoadingCards";
+import DynamicBackground from "../../../../components/DynamicBackground";
+import deckStyles from "../../../../components/Deck.module.css";
 
 // Easing options offered by the picker; the component's default
 // "smoothInOut" is kept only as the production default.
@@ -51,11 +52,9 @@ function Slider({
     );
 }
 
-// Temporary preview of the rolling-cards loading animation.
-// The top-left button simulates starting and finishing a long process;
-// the panel below it tunes the animation live.
+// The deck sliding page stuck loading forever, to tune the loading
+// animation in its real host: the panel on the left tunes it live.
 export default function PreviewLoadingPage() {
-    const [isLoading, setIsLoading] = useState(false);
     const [tuning, setTuning] = useState<LoadingCardsTuning>(DEFAULT_TUNING);
 
     const set = <K extends keyof LoadingCardsTuning>(
@@ -65,24 +64,69 @@ export default function PreviewLoadingPage() {
 
     return (
         <div
-            className="relative flex h-[100dvh] w-full items-center justify-center overflow-hidden"
-            style={{ backgroundColor: "#71717a", paddingTop: "var(--navbar-height, 68px)" }}
+            className="flex h-[100dvh] flex-col overflow-hidden overscroll-none touch-none items-center justify-center font-sans"
+            style={{ paddingTop: "var(--navbar-height, 68px)" }}
         >
-            <button
-                type="button"
-                onClick={() => setIsLoading((v) => !v)}
-                className="fixed left-4 z-30 rounded-md bg-zinc-900 px-4 py-2 text-sm font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900"
-                style={{ top: "calc(var(--navbar-height, 68px) + 1rem)" }}
-            >
-                {isLoading ? "Stop loading" : "Start loading"}
-            </button>
-            <div
-                className="fixed left-4 z-30 flex w-64 flex-col gap-2 overflow-y-auto rounded-md bg-zinc-900 p-3 text-white dark:bg-zinc-100 dark:text-zinc-900"
+            <main className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6 py-2">
+                <div className={deckStyles.container}>
+                    <div className={deckStyles.cardArea}>
+                        <div className={`${deckStyles.cardWrapper} flex-col gap-3`}>
+                            <div className={`${deckStyles.cardStack} max-h-full`}>
+                                <div className={deckStyles.activeCardContainer}>
+                                    <div className={deckStyles.emptyState}>
+                                        <div className={deckStyles.emptyStateContent}>
+                                            <LoadingCards tuning={tuning} />
+                                            <div className={deckStyles.emptyStateTitle}>
+                                                Loading
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={deckStyles.controls}>
+                        <button
+                            type="button"
+                            disabled
+                            className={`${deckStyles.button} ${deckStyles.dislikeButton}`}
+                            aria-label="Dislike"
+                        >
+                            ×
+                        </button>
+                        <button
+                            type="button"
+                            disabled
+                            className={`${deckStyles.button} ${deckStyles.likeButton}`}
+                            aria-label="Like"
+                        >
+                            ❤
+                        </button>
+                    </div>
+
+                    <DynamicBackground
+                        colors={["#71717a", "#a1a1aa", "#52525b"]}
+                        velocity={0}
+                    />
+                </div>
+            </main>
+
+            <div className="fixed left-4 z-30 flex w-64 flex-col gap-2 overflow-y-auto rounded-md bg-zinc-900 p-3 text-white dark:bg-zinc-100 dark:text-zinc-900"
                 style={{
-                    top: "calc(var(--navbar-height, 68px) + 4.5rem)",
-                    maxHeight: "calc(100dvh - var(--navbar-height, 68px) - 6rem)",
+                    top: "calc(var(--navbar-height, 68px) + 1rem)",
+                    maxHeight: "calc(100dvh - var(--navbar-height, 68px) - 2rem)",
                 }}
             >
+                <Slider
+                    label="Animation size"
+                    value={tuning.scale}
+                    min={0.3}
+                    max={2}
+                    step={0.05}
+                    display={`${tuning.scale.toFixed(2)}x`}
+                    onChange={(v) => set("scale", v)}
+                />
                 <label className="block">
                     <span className="flex items-center justify-between text-xs">
                         <span>Delay within combo (s)</span>
@@ -261,11 +305,6 @@ export default function PreviewLoadingPage() {
                     Cycle pause-to-pause: {tuning.pauseToPause ? "on" : "off"}
                 </button>
             </div>
-            {isLoading && (
-                <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
-                    <LoadingCards tuning={tuning} />
-                </div>
-            )}
         </div>
     );
 }

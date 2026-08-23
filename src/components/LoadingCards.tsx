@@ -61,6 +61,9 @@ export type LoadingCardsTuning = {
     gapRandMaxS: number | null;
     // Global speed multiplier for every animation, rolling included.
     speed: number;
+    // Overall size of the animation relative to the deck card width;
+    // resizes the container, geometry follows via the ResizeObserver.
+    scale: number;
     // Held loop pair order: shake burst then hop pair (true) or hop pair
     // then shake burst (false); the pause always comes after both.
     shakeFirst: boolean;
@@ -98,6 +101,7 @@ const DEFAULT_GAP_S = 0.8;
 const DEFAULT_GAP_RAND_MIN_S: number | null = 0.6;
 const DEFAULT_GAP_RAND_MAX_S: number | null = 1.8;
 const DEFAULT_SPEED = 1.1;
+const DEFAULT_SCALE = 1;
 const DEFAULT_HOP1_RATIO = 0.09;
 const DEFAULT_HOP2_RATIO = 0.045;
 const DEFAULT_SHAKE_FIRST = false;
@@ -110,6 +114,7 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     gapRandMinS: DEFAULT_GAP_RAND_MIN_S,
     gapRandMaxS: DEFAULT_GAP_RAND_MAX_S,
     speed: DEFAULT_SPEED,
+    scale: DEFAULT_SCALE,
     shakeFirst: DEFAULT_SHAKE_FIRST,
     hop1Ratio: DEFAULT_HOP1_RATIO,
     hop2Ratio: DEFAULT_HOP2_RATIO,
@@ -502,6 +507,9 @@ export default function LoadingCards({
             vnow += dt * 1000 * tun.speed;
             const vdt = dt * tun.speed;
             const now = vnow;
+            // Overall size: a uniform scale on the container resizes the
+            // animation live while keeping the geometry consistent.
+            container.style.transform = `scale(${tun.scale})`;
             const grabRequest = grabbedRef.current;
             if (grabRequest !== heldColor) {
                 if (grabRequest) {
