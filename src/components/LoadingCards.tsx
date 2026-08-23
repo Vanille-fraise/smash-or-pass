@@ -101,7 +101,7 @@ const DEFAULT_SPEED = 1.1;
 const DEFAULT_HOP1_RATIO = 0.09;
 const DEFAULT_HOP2_RATIO = 0.045;
 const DEFAULT_SHAKE_FIRST = false;
-const DEFAULT_SHAKE_ROT_DEG = 1.7;
+const DEFAULT_SHAKE_ROT_DEG = 1.4;
 const DEFAULT_SHAKE_SCALE_AMT = 0.03;
 
 export const DEFAULT_TUNING: LoadingCardsTuning = {
