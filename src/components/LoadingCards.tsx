@@ -52,13 +52,13 @@ export type LoadingCardsTuning = {
     // Delay between the two animations inside one combo; negative values
     // overlap them.
     withinGapS: number;
-    // Random within-combo delay bounds (s). When both are set and not
-    // both zero, each combo draws its delay randomly between them,
-    // overriding withinGapS.
-    withinRandMinS: number | null;
-    withinRandMaxS: number | null;
     // Delay between two combos, after the pair finishes.
     gapS: number;
+    // Random between-combos delay bounds (s). When both are set and not
+    // both zero, each combo draws its pause randomly between them,
+    // overriding gapS.
+    gapRandMinS: number | null;
+    gapRandMaxS: number | null;
     // Global speed multiplier for every animation, rolling included.
     speed: number;
     // Held loop pair order: shake burst then hop pair (true) or hop pair
@@ -94,9 +94,9 @@ const DEFAULT_PAUSE_S = 0.6;
 const DEFAULT_PAUSE_EVERY = 2;
 const DEFAULT_PAUSE_TO_PAUSE = true;
 const DEFAULT_WITHIN_GAP_S = 0;
-const DEFAULT_WITHIN_RAND_MIN_S: number | null = null;
-const DEFAULT_WITHIN_RAND_MAX_S: number | null = null;
 const DEFAULT_GAP_S = 0.8;
+const DEFAULT_GAP_RAND_MIN_S: number | null = null;
+const DEFAULT_GAP_RAND_MAX_S: number | null = null;
 const DEFAULT_SPEED = 1.1;
 const DEFAULT_HOP1_RATIO = 0.08;
 const DEFAULT_HOP2_RATIO = 0.04;
@@ -104,9 +104,9 @@ const DEFAULT_SHAKE_FIRST = true;
 
 export const DEFAULT_TUNING: LoadingCardsTuning = {
     withinGapS: DEFAULT_WITHIN_GAP_S,
-    withinRandMinS: DEFAULT_WITHIN_RAND_MIN_S,
-    withinRandMaxS: DEFAULT_WITHIN_RAND_MAX_S,
     gapS: DEFAULT_GAP_S,
+    gapRandMinS: DEFAULT_GAP_RAND_MIN_S,
+    gapRandMaxS: DEFAULT_GAP_RAND_MAX_S,
     speed: DEFAULT_SPEED,
     shakeFirst: DEFAULT_SHAKE_FIRST,
     hop1Ratio: DEFAULT_HOP1_RATIO,
@@ -279,8 +279,8 @@ export default function LoadingCards({
         let heldPhase: "shake" | "hop" | "within" | "gap" = "shake";
         let gapStart = 0;
         let withinStart = 0;
-        // The within-combo delay rolled for the current combo, in ms.
-        let withinMs = 0;
+        // The between-combos delay rolled for the current combo, in ms.
+        let gapMs = 0;
         // Nominal end of the current combo (one shake + one hop). A
         // negative within-combo delay overlaps the animations and lets
         // them finish early, but the combo still waits for this time
@@ -372,13 +372,14 @@ export default function LoadingCards({
             return 0;
         };
 
-        // The within-combo delay of a combo, in ms: a random value between
-        // the two bounds when both are set and not both zero, otherwise the
-        // slider value. Rolled once per combo so it stays stable through it.
-        const rollWithinMs = () => {
+        // The between-combos pause of a combo, in ms: a random value
+        // between the two bounds when both are set and not both zero,
+        // otherwise the slider value. Rolled once per combo so it stays
+        // stable through it.
+        const rollGapMs = () => {
             const tun = tuningRef.current;
-            const lo = tun.withinRandMinS;
-            const hi = tun.withinRandMaxS;
+            const lo = tun.gapRandMinS;
+            const hi = tun.gapRandMaxS;
             if (
                 lo !== null &&
                 hi !== null &&
@@ -390,7 +391,7 @@ export default function LoadingCards({
                 const b = Math.max(lo, hi);
                 return (a + Math.random() * (b - a)) * 1000;
             }
-            return tun.withinGapS * 1000;
+            return tun.gapS * 1000;
         };
 
         const enterHeld = (color: CardColor, now: number) => {
@@ -443,7 +444,7 @@ export default function LoadingCards({
             settled = settleFrom <= 0;
             heldPhase = tuningRef.current.shakeFirst ? "shake" : "hop";
             if (heldPhase === "hop") hopStart = now;
-            withinMs = rollWithinMs();
+            gapMs = rollGapMs();
             comboNominalEnd = now + SHAKE_EVENT_MS + HOP_EVENT_MS;
             mode = "held";
         };
@@ -641,7 +642,9 @@ export default function LoadingCards({
                 mag[heldColor] = reorientFrom * (1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur)));
                 const keep = mag[heldColor] / (reorientFrom || 1);
                 // Sequential held loop: the two events play one after the
-                // other in the tuned order, then the pause, repeat.
+                // other in the tuned order, then the pause, repeat. The
+                // within-combo delay is read live for precise tuning.
+                const withinMs = tun.withinGapS * 1000;
                 const shakeEndS = SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S;
                 let shake: { rot: number; scale: number };
                 if (heldPhase === "shake") {
@@ -724,9 +727,9 @@ export default function LoadingCards({
                         }
                     } else if (
                         heldPhase === "gap" &&
-                        now - gapStart >= tun.gapS * 1000
+                        now - gapStart >= gapMs
                     ) {
-                        withinMs = rollWithinMs();
+                        gapMs = rollGapMs();
                         comboNominalEnd = now + SHAKE_EVENT_MS + HOP_EVENT_MS;
                         if (tun.shakeFirst) {
                             heldPhase = "shake";

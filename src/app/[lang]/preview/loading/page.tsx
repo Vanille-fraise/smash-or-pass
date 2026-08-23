@@ -83,46 +83,29 @@ export default function PreviewLoadingPage() {
                     maxHeight: "calc(100dvh - var(--navbar-height, 68px) - 6rem)",
                 }}
             >
-                <Slider
-                    label="Delay within combo"
-                    value={tuning.withinGapS}
-                    min={-0.5}
-                    max={5}
-                    step={0.1}
-                    display={`${tuning.withinGapS.toFixed(1)}s`}
-                    onChange={(v) => set("withinGapS", v)}
-                />
                 <label className="block">
-                    <span className="text-xs">Random delay within combo (s)</span>
-                    <div className="mt-1 flex items-center gap-2">
+                    <span className="flex items-center justify-between text-xs">
+                        <span>Delay within combo (s)</span>
                         <input
                             type="number"
-                            step={0.1}
-                            placeholder="min"
-                            value={tuning.withinRandMinS ?? ""}
-                            onChange={(e) =>
-                                set(
-                                    "withinRandMinS",
-                                    e.target.value === "" ? null : Number(e.target.value)
-                                )
-                            }
-                            className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs dark:border-zinc-300 dark:bg-zinc-200"
+                            step={0.05}
+                            value={tuning.withinGapS}
+                            onChange={(e) => {
+                                const v = Number(e.target.value);
+                                if (!Number.isNaN(v)) set("withinGapS", v);
+                            }}
+                            className="w-16 rounded border border-zinc-700 bg-zinc-800 px-1 py-0.5 text-right text-xs dark:border-zinc-300 dark:bg-zinc-200"
                         />
-                        <span className="text-xs">to</span>
-                        <input
-                            type="number"
-                            step={0.1}
-                            placeholder="max"
-                            value={tuning.withinRandMaxS ?? ""}
-                            onChange={(e) =>
-                                set(
-                                    "withinRandMaxS",
-                                    e.target.value === "" ? null : Number(e.target.value)
-                                )
-                            }
-                            className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs dark:border-zinc-300 dark:bg-zinc-200"
-                        />
-                    </div>
+                    </span>
+                    <input
+                        type="range"
+                        min={-0.5}
+                        max={5}
+                        step={0.05}
+                        value={tuning.withinGapS}
+                        onChange={(e) => set("withinGapS", Number(e.target.value))}
+                        className="w-full accent-zinc-900 dark:accent-zinc-100"
+                    />
                 </label>
                 <Slider
                     label="Delay between combos"
@@ -133,6 +116,38 @@ export default function PreviewLoadingPage() {
                     display={`${tuning.gapS.toFixed(1)}s`}
                     onChange={(v) => set("gapS", v)}
                 />
+                <label className="block">
+                    <span className="text-xs">Random delay between combos (s)</span>
+                    <div className="mt-1 flex items-center gap-2">
+                        <input
+                            type="number"
+                            step={0.1}
+                            placeholder="min"
+                            value={tuning.gapRandMinS ?? ""}
+                            onChange={(e) =>
+                                set(
+                                    "gapRandMinS",
+                                    e.target.value === "" ? null : Number(e.target.value)
+                                )
+                            }
+                            className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs dark:border-zinc-300 dark:bg-zinc-200"
+                        />
+                        <span className="text-xs">to</span>
+                        <input
+                            type="number"
+                            step={0.1}
+                            placeholder="max"
+                            value={tuning.gapRandMaxS ?? ""}
+                            onChange={(e) =>
+                                set(
+                                    "gapRandMaxS",
+                                    e.target.value === "" ? null : Number(e.target.value)
+                                )
+                            }
+                            className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs dark:border-zinc-300 dark:bg-zinc-200"
+                        />
+                    </div>
+                </label>
                 <button
                     type="button"
                     onClick={() => set("shakeFirst", !tuning.shakeFirst)}
