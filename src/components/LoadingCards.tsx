@@ -12,11 +12,13 @@ const ROLL_PHASE_MS = 700;
 // Shake of the grabbed card, mirroring Balatro's joker-ready shake
 // (juice_card_until -> Card:juice_up -> Moveable.juice_up/move_juice in
 // local-work/balatro-src): one damped scale + rotation vibration burst
-// with no positional jitter. While held, bursts alternate with the
-// waiting card's hop sequence (shake > hop > gap > repeat).
+// with no positional jitter. The scale oscillation is added on top of the
+// normal size (centered on 1), so the decay envelope brings the card back
+// to exactly its rest scale by the end of the burst, with no regrowth
+// phase. While held, bursts alternate with the waiting card's hop
+// sequence (shake > hop > gap > repeat).
 const SHAKE_PULSE_DUR_S = 0.4;
 const SHAKE_FIRST_DELAY_S = 0.1; // juice_card_until's initial event delay
-const SHAKE_SQUASH = 0.6; // VT.scale = 1 - 0.6 * amount
 const SHAKE_SCALE_FREQ = 50.8; // rad/s
 const SHAKE_ROT_FREQ = 40.8; // rad/s
 const SHAKE_EASE_PER_S = 14; // Balatro VT easing back to rest scale
@@ -252,10 +254,8 @@ export default function LoadingCards({
         // Shake pulse state: burst index and per-pulse rotation direction.
         let pulseIndex = -1;
         let pulseSign = 1;
-        // Balatro snaps the squash in on pulse start, then eases the scale
-        // back to 1 between pulses instead of snapping; baseScale tracks
-        // that eased value, residualScale per card survives grab switches.
-        let baseScale = 1;
+        // residualScale carries a mid-pulse scale across releases and grab
+        // switches, easing back to rest.
         const residualScale: Record<CardColor, number> = { black: 1, white: 1 };
         // Sequential held loop: one shake burst, then one hop pair, then
         // the configured gap, repeating until release.
@@ -303,11 +303,11 @@ export default function LoadingCards({
             bottom.style.transform = "rotate(0deg)";
         };
 
-        // Balatro juice_up burst: squash snapped in at pulse start, damped
-        // sine vibration in scale (decay^3) and rotation (decay^2) during
-        // the pulse, then the scale eases back to rest. Direction is
+        // Balatro juice_up burst: damped sine vibration in scale (decay^3)
+        // and rotation (decay^2), the scale oscillating around the normal
+        // size so the burst ends exactly at rest scale. Direction is
         // re-rolled on every pulse. Amplitudes come from the tuning.
-        const shakeAt = (tSec: number, dtSec: number) => {
+        const shakeAt = (tSec: number) => {
             const tun = tuningRef.current;
             const t = tSec - SHAKE_FIRST_DELAY_S;
             if (t >= 0) {
@@ -315,7 +315,6 @@ export default function LoadingCards({
                 if (k !== pulseIndex) {
                     pulseIndex = k;
                     pulseSign = Math.random() > 0.5 ? 1 : -1;
-                    baseScale = 1 - SHAKE_SQUASH * tun.shakeScaleAmt;
                 }
                 const tp = t - k * (SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S);
                 if (tp < SHAKE_PULSE_DUR_S) {
@@ -327,13 +326,12 @@ export default function LoadingCards({
                             Math.sin(SHAKE_ROT_FREQ * tp) *
                             decay * decay,
                         scale:
-                            baseScale +
+                            1 +
                             tun.shakeScaleAmt * Math.sin(SHAKE_SCALE_FREQ * tp) * decay ** 3,
                     };
                 }
             }
-            baseScale += (1 - baseScale) * Math.min(1, dtSec * SHAKE_EASE_PER_S);
-            return { rot: 0, scale: baseScale };
+            return { rot: 0, scale: 1 };
         };
 
         // Single hop pair: a hop, a smaller hop right after, then rest.
@@ -370,7 +368,6 @@ export default function LoadingCards({
             reorientDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (reorientFrom / maxRollDeg));
             shakeStart = now;
             pulseIndex = -1;
-            baseScale = residualScale[color];
             // Lift the grabbed card above its sibling; applyCycleStart
             // restores the stacking order once the cards lie flat again.
             slotOf(color).style.zIndex = "3";
@@ -603,14 +600,15 @@ export default function LoadingCards({
                     // Clamp once the burst is over so no second pulse fires
                     // while waiting for the other card to settle flat.
                     const st = Math.min((now - shakeStart) / 1000, shakeEndS);
-                    shake = shakeAt(st, vdt);
+                    shake = shakeAt(st);
                     if (st >= shakeEndS && settled) {
                         heldPhase = "hop";
                         hopStart = now;
                     }
                 } else {
-                    baseScale += (1 - baseScale) * Math.min(1, vdt * SHAKE_EASE_PER_S);
-                    shake = { rot: 0, scale: baseScale };
+                    // Between bursts the scale rests at 1: the previous
+                    // burst's decay envelope already ended exactly there.
+                    shake = { rot: 0, scale: 1 };
                     if (heldPhase === "hop" && now - hopStart >= HOP_1_MS + HOP_2_MS) {
                         heldPhase = "gap";
                         gapStart = now;
