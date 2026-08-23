@@ -49,6 +49,9 @@ export type LoadingCardsTuning = {
     gapS: number;
     // Global speed multiplier for every animation, rolling included.
     speed: number;
+    // Held loop order: shake burst on the grabbed card first (true) or
+    // hop pair on the waiting card first (false).
+    shakeFirst: boolean;
     // Hop heights, as a ratio of the card width.
     hop1Ratio: number;
     hop2Ratio: number;
@@ -78,12 +81,18 @@ const DEFAULT_SMOOTH_POWER = 3;
 const DEFAULT_PAUSE_S = 0.6;
 const DEFAULT_PAUSE_EVERY = 2;
 const DEFAULT_PAUSE_TO_PAUSE = true;
+const DEFAULT_GAP_S = 0.8;
+const DEFAULT_SPEED = 1.1;
+const DEFAULT_HOP1_RATIO = 0.08;
+const DEFAULT_HOP2_RATIO = 0.04;
+const DEFAULT_SHAKE_FIRST = true;
 
 export const DEFAULT_TUNING: LoadingCardsTuning = {
-    gapS: 0,
-    speed: 1,
-    hop1Ratio: 0.055,
-    hop2Ratio: 0.03,
+    gapS: DEFAULT_GAP_S,
+    speed: DEFAULT_SPEED,
+    shakeFirst: DEFAULT_SHAKE_FIRST,
+    hop1Ratio: DEFAULT_HOP1_RATIO,
+    hop2Ratio: DEFAULT_HOP2_RATIO,
     shakeRotDeg: 2.3,
     shakeScaleAmt: 0.04,
     rollEasing: DEFAULT_ROLL_EASING,
@@ -389,7 +398,8 @@ export default function LoadingCards({
             settleStart = now;
             settleDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (settleFrom / maxRollDeg));
             settled = settleFrom <= 0;
-            heldPhase = "shake";
+            heldPhase = tuningRef.current.shakeFirst ? "shake" : "hop";
+            if (heldPhase === "hop") hopStart = now;
             mode = "held";
         };
 
