@@ -47,8 +47,14 @@ export type RollEasing =
     | "smoothInOut";
 
 export type LoadingCardsTuning = {
-    // Delay between the two animations inside one combo.
+    // Delay between the two animations inside one combo; negative values
+    // overlap them.
     withinGapS: number;
+    // Random within-combo delay bounds (s). When both are set and not
+    // both zero, each combo draws its delay randomly between them,
+    // overriding withinGapS.
+    withinRandMinS: number | null;
+    withinRandMaxS: number | null;
     // Delay between two combos, after the pair finishes.
     gapS: number;
     // Global speed multiplier for every animation, rolling included.
@@ -86,6 +92,8 @@ const DEFAULT_PAUSE_S = 0.6;
 const DEFAULT_PAUSE_EVERY = 2;
 const DEFAULT_PAUSE_TO_PAUSE = true;
 const DEFAULT_WITHIN_GAP_S = 0;
+const DEFAULT_WITHIN_RAND_MIN_S: number | null = null;
+const DEFAULT_WITHIN_RAND_MAX_S: number | null = null;
 const DEFAULT_GAP_S = 0.8;
 const DEFAULT_SPEED = 1.1;
 const DEFAULT_HOP1_RATIO = 0.08;
@@ -94,6 +102,8 @@ const DEFAULT_SHAKE_FIRST = true;
 
 export const DEFAULT_TUNING: LoadingCardsTuning = {
     withinGapS: DEFAULT_WITHIN_GAP_S,
+    withinRandMinS: DEFAULT_WITHIN_RAND_MIN_S,
+    withinRandMaxS: DEFAULT_WITHIN_RAND_MAX_S,
     gapS: DEFAULT_GAP_S,
     speed: DEFAULT_SPEED,
     shakeFirst: DEFAULT_SHAKE_FIRST,
@@ -267,6 +277,8 @@ export default function LoadingCards({
         let heldPhase: "shake" | "hop" | "within" | "gap" = "shake";
         let gapStart = 0;
         let withinStart = 0;
+        // The within-combo delay rolled for the current combo, in ms.
+        let withinMs = 0;
         // Residual shift of a previously held card on a grab switch, decayed
         // out while that card settles.
         const carryShift: Record<CardColor, { x: number; y: number }> = {
@@ -353,6 +365,27 @@ export default function LoadingCards({
             return 0;
         };
 
+        // The within-combo delay of a combo, in ms: a random value between
+        // the two bounds when both are set and not both zero, otherwise the
+        // slider value. Rolled once per combo so it stays stable through it.
+        const rollWithinMs = () => {
+            const tun = tuningRef.current;
+            const lo = tun.withinRandMinS;
+            const hi = tun.withinRandMaxS;
+            if (
+                lo !== null &&
+                hi !== null &&
+                !Number.isNaN(lo) &&
+                !Number.isNaN(hi) &&
+                (lo !== 0 || hi !== 0)
+            ) {
+                const a = Math.min(lo, hi);
+                const b = Math.max(lo, hi);
+                return (a + Math.random() * (b - a)) * 1000;
+            }
+            return tun.withinGapS * 1000;
+        };
+
         const enterHeld = (color: CardColor, now: number) => {
             // On a grab switch, preserve the previous card's remaining
             // re-orientation shift so it decays smoothly instead of snapping.
@@ -403,6 +436,7 @@ export default function LoadingCards({
             settled = settleFrom <= 0;
             heldPhase = tuningRef.current.shakeFirst ? "shake" : "hop";
             if (heldPhase === "hop") hopStart = now;
+            withinMs = rollWithinMs();
             mode = "held";
         };
 
@@ -607,36 +641,59 @@ export default function LoadingCards({
                     // while waiting for the other card to settle flat.
                     const st = Math.min((now - shakeStart) / 1000, shakeEndS);
                     shake = shakeAt(st);
-                    if (st >= shakeEndS && settled) {
+                    // A negative within-combo delay lets the leading event
+                    // hand over before it finishes; the second event always
+                    // plays its full duration.
+                    if (
+                        settled &&
+                        now - shakeStart >=
+                            shakeEndS * 1000 +
+                                (tun.shakeFirst ? Math.min(0, withinMs) : 0)
+                    ) {
                         if (tun.shakeFirst) {
-                            heldPhase = "within";
-                            withinStart = now;
+                            if (withinMs > 0) {
+                                heldPhase = "within";
+                                withinStart = now;
+                            } else {
+                                heldPhase = "hop";
+                                hopStart = now;
+                            }
                         } else {
                             heldPhase = "gap";
                             gapStart = now;
                         }
                     }
                 } else {
-                    // Between bursts the scale rests at 1: the previous
-                    // burst's decay envelope already ended exactly there.
-                    shake = { rot: 0, scale: 1 };
+                    // Outside the shake phase the burst keeps playing its
+                    // remaining tail during an overlap, then rests at 1:
+                    // the decay envelope ends exactly there.
+                    shake = shakeAt((now - shakeStart) / 1000);
                     if (heldPhase === "hop") {
                         if (!settled) {
                             // A leading hop waits for the waiting card to
                             // lie flat before bouncing.
                             hopStart = now;
-                        } else if (now - hopStart >= HOP_1_MS + HOP_2_MS) {
+                        } else if (
+                            now - hopStart >=
+                            HOP_1_MS +
+                                HOP_2_MS +
+                                (!tun.shakeFirst ? Math.min(0, withinMs) : 0)
+                        ) {
                             if (tun.shakeFirst) {
                                 heldPhase = "gap";
                                 gapStart = now;
-                            } else {
+                            } else if (withinMs > 0) {
                                 heldPhase = "within";
                                 withinStart = now;
+                            } else {
+                                heldPhase = "shake";
+                                shakeStart = now;
+                                pulseIndex = -1;
                             }
                         }
                     } else if (
                         heldPhase === "within" &&
-                        now - withinStart >= tun.withinGapS * 1000
+                        now - withinStart >= withinMs
                     ) {
                         // The within-combo delay is over: start the second
                         // animation of the pair.
@@ -652,6 +709,7 @@ export default function LoadingCards({
                         heldPhase === "gap" &&
                         now - gapStart >= tun.gapS * 1000
                     ) {
+                        withinMs = rollWithinMs();
                         if (tun.shakeFirst) {
                             heldPhase = "shake";
                             shakeStart = now;
@@ -668,7 +726,9 @@ export default function LoadingCards({
                     `${reorientShift.y * keep}px) ` +
                     `rotate(${signOf(heldColor) * mag[heldColor] + shake.rot}deg) ` +
                     `scale(${shake.scale})`;
-                const hopY = heldPhase === "hop" ? hopShift(now - hopStart) : 0;
+                // The hop keeps playing its tail during an overlap; once
+                // finished hopShift returns 0 on its own.
+                const hopY = hopShift(now - hopStart);
                 const otherKeep = settleFrom > 0 ? mag[other] / settleFrom : 0;
                 residualScale[other] +=
                     (1 - residualScale[other]) * Math.min(1, vdt * SHAKE_EASE_PER_S);
