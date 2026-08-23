@@ -158,6 +158,15 @@ export default function PreviewLoadingPage() {
                     </select>
                 </label>
                 <Slider
+                    label="Pause time"
+                    value={tuning.pauseS}
+                    min={0}
+                    max={5}
+                    step={0.1}
+                    display={`${tuning.pauseS.toFixed(1)}s`}
+                    onChange={(v) => set("pauseS", v)}
+                />
+                <Slider
                     label="Pause every N cycles"
                     value={tuning.pauseEvery}
                     min={0}

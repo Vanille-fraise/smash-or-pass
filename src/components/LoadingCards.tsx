@@ -8,7 +8,6 @@ type CardColor = "black" | "white";
 
 // Timing of the rolling cycle.
 const ROLL_PHASE_MS = 700;
-const HOLD_AT_MAX_MS = 60;
 
 // Shake of the grabbed card, mirroring Balatro's joker-ready shake
 // (juice_card_until -> Card:juice_up -> Moveable.juice_up/move_juice in
@@ -60,7 +59,10 @@ export type LoadingCardsTuning = {
     shakeRotDeg: number;
     shakeScaleAmt: number;
     rollEasing: RollEasing;
-    // Pause at max roll every N cycles; 0 never pauses.
+    // Seconds spent paused in the flat resting pose, right between two
+    // cycles, when pauseEvery triggers.
+    pauseS: number;
+    // Pause at the flat resting pose every N cycles; 0 never pauses.
     pauseEvery: number;
 };
 
@@ -72,14 +74,20 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     shakeRotDeg: 2.3,
     shakeScaleAmt: 0.04,
     rollEasing: "smoothInOut",
+    pauseS: 0.06,
     pauseEvery: 1,
 };
 
+// How the cards speed through a full back-and-forth cycle, 0deg -> max
+// angle -> 0deg. Each curve shapes the outgoing half and the return half
+// mirrors it (rollEase(1 - t)), so the cards slow down near 0deg only,
+// with no pause or slowing down at the max angle. smoothInOut is
+// symmetric, so it keeps the original both-ends feel for production.
 const ROLL_EASINGS: Record<RollEasing, (t: number) => number> = {
     linear: (t) => t,
     quadratic: (t) => t * t,
-    smoothOut: (t) => 1 - Math.pow(1 - t, 3),
-    verySmoothOut: (t) => 1 - Math.pow(1 - t, 5),
+    smoothOut: (t) => t * t * t,
+    verySmoothOut: (t) => Math.pow(t, 5),
     smoothInOut: easeInOutCubic,
 };
 
@@ -193,7 +201,7 @@ export default function LoadingCards({
         let blackOnTop = true;
         let leftColor: CardColor = "black";
         let zSwapped = false;
-        let phase: "out" | "hold" | "in" = "out";
+        let phase: "out" | "in" | "pause" = "out";
         let phaseStart = 0;
         let rollAngle = 0;
         // Completed roll cycles, used by the pauseEvery tuning.
@@ -435,30 +443,36 @@ export default function LoadingCards({
                         black.style.zIndex = blackOnTop ? "1" : "2";
                         white.style.zIndex = blackOnTop ? "2" : "1";
                         zSwapped = true;
-                        cycleCount += 1;
-                        // pauseEvery: pause at max every N cycles, 0 = never.
-                        if (tun.pauseEvery > 0 && cycleCount % tun.pauseEvery === 0) {
-                            phase = "hold";
-                        } else {
-                            phase = "in";
-                        }
-                        phaseStart = now;
-                    }
-                } else if (phase === "hold") {
-                    if (elapsed >= HOLD_AT_MAX_MS) {
                         phase = "in";
                         phaseStart = now;
                     }
+                } else if (phase === "pause") {
+                    if (elapsed >= tun.pauseS * 1000) {
+                        phase = "out";
+                        phaseStart = now;
+                    }
                 } else {
+                    // Return half, mirroring the outgoing one.
                     const t = Math.min(1, elapsed / ROLL_PHASE_MS);
-                    rollAngle = (1 - rollEase(t)) * maxRollDeg;
+                    rollAngle = rollEase(1 - t) * maxRollDeg;
                     if (t >= 1) {
                         blackOnTop = !blackOnTop;
                         zSwapped = false;
                         rollAngle = 0;
-                        phase = "out";
-                        phaseStart = now;
+                        cycleCount += 1;
                         applyCycleStart();
+                        // pauseEvery: rest flat at 0deg between cycles,
+                        // 0 = never.
+                        if (
+                            tun.pauseEvery > 0 &&
+                            tun.pauseS > 0 &&
+                            cycleCount % tun.pauseEvery === 0
+                        ) {
+                            phase = "pause";
+                        } else {
+                            phase = "out";
+                        }
+                        phaseStart = now;
                     }
                 }
                 mag.black = rollAngle;
