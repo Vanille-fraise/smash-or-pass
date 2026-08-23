@@ -47,7 +47,9 @@ export type RollEasing =
     | "smoothInOut";
 
 export type LoadingCardsTuning = {
-    // Pause after the hop sequence ends, before the next shake burst.
+    // Delay between the two animations inside one combo.
+    withinGapS: number;
+    // Delay between two combos, after the pair finishes.
     gapS: number;
     // Global speed multiplier for every animation, rolling included.
     speed: number;
@@ -57,8 +59,8 @@ export type LoadingCardsTuning = {
     // Hop heights, as a ratio of the card width.
     hop1Ratio: number;
     hop2Ratio: number;
-    // Grabbed card vibration: rotation amplitude (deg) and scale amount
-    // (drives both the squash and the scale oscillation).
+    // Grabbed card vibration: rotation amplitude (deg) and scale
+    // oscillation amplitude.
     shakeRotDeg: number;
     shakeScaleAmt: number;
     rollEasing: RollEasing;
@@ -83,6 +85,7 @@ const DEFAULT_SMOOTH_POWER = 3;
 const DEFAULT_PAUSE_S = 0.6;
 const DEFAULT_PAUSE_EVERY = 2;
 const DEFAULT_PAUSE_TO_PAUSE = true;
+const DEFAULT_WITHIN_GAP_S = 0;
 const DEFAULT_GAP_S = 0.8;
 const DEFAULT_SPEED = 1.1;
 const DEFAULT_HOP1_RATIO = 0.08;
@@ -90,6 +93,7 @@ const DEFAULT_HOP2_RATIO = 0.04;
 const DEFAULT_SHAKE_FIRST = true;
 
 export const DEFAULT_TUNING: LoadingCardsTuning = {
+    withinGapS: DEFAULT_WITHIN_GAP_S,
     gapS: DEFAULT_GAP_S,
     speed: DEFAULT_SPEED,
     shakeFirst: DEFAULT_SHAKE_FIRST,
@@ -257,10 +261,12 @@ export default function LoadingCards({
         // residualScale carries a mid-pulse scale across releases and grab
         // switches, easing back to rest.
         const residualScale: Record<CardColor, number> = { black: 1, white: 1 };
-        // Sequential held loop: one shake burst, then one hop pair, then
-        // the configured gap, repeating until release.
-        let heldPhase: "shake" | "hop" | "gap" = "shake";
+        // Sequential held loop: the two events play one after the other
+        // in the tuned order, separated by the within-combo delay, then
+        // the between-combo pause, repeating until release.
+        let heldPhase: "shake" | "hop" | "within" | "gap" = "shake";
         let gapStart = 0;
+        let withinStart = 0;
         // Residual shift of a previously held card on a grab switch, decayed
         // out while that card settles.
         const carryShift: Record<CardColor, { x: number; y: number }> = {
@@ -603,8 +609,8 @@ export default function LoadingCards({
                     shake = shakeAt(st);
                     if (st >= shakeEndS && settled) {
                         if (tun.shakeFirst) {
-                            heldPhase = "hop";
-                            hopStart = now;
+                            heldPhase = "within";
+                            withinStart = now;
                         } else {
                             heldPhase = "gap";
                             gapStart = now;
@@ -624,10 +630,23 @@ export default function LoadingCards({
                                 heldPhase = "gap";
                                 gapStart = now;
                             } else {
-                                heldPhase = "shake";
-                                shakeStart = now;
-                                pulseIndex = -1;
+                                heldPhase = "within";
+                                withinStart = now;
                             }
+                        }
+                    } else if (
+                        heldPhase === "within" &&
+                        now - withinStart >= tun.withinGapS * 1000
+                    ) {
+                        // The within-combo delay is over: start the second
+                        // animation of the pair.
+                        if (tun.shakeFirst) {
+                            heldPhase = "hop";
+                            hopStart = now;
+                        } else {
+                            heldPhase = "shake";
+                            shakeStart = now;
+                            pulseIndex = -1;
                         }
                     } else if (
                         heldPhase === "gap" &&

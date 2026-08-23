@@ -84,7 +84,16 @@ export default function PreviewLoadingPage() {
                 }}
             >
                 <Slider
-                    label="Gap before next shake"
+                    label="Delay within combo"
+                    value={tuning.withinGapS}
+                    min={0}
+                    max={5}
+                    step={0.1}
+                    display={`${tuning.withinGapS.toFixed(1)}s`}
+                    onChange={(v) => set("withinGapS", v)}
+                />
+                <Slider
+                    label="Delay between combos"
                     value={tuning.gapS}
                     min={0}
                     max={5}
