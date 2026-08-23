@@ -175,6 +175,17 @@ export default function PreviewLoadingPage() {
                     display={tuning.pauseEvery === 0 ? "never" : `${tuning.pauseEvery}`}
                     onChange={(v) => set("pauseEvery", v)}
                 />
+                <button
+                    type="button"
+                    onClick={() => set("pauseToPause", !tuning.pauseToPause)}
+                    className={`w-full rounded px-2 py-1 text-xs font-semibold ${
+                        tuning.pauseToPause
+                            ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
+                            : "border border-zinc-700 bg-zinc-800 dark:border-zinc-300 dark:bg-zinc-200"
+                    }`}
+                >
+                    Cycle pause-to-pause: {tuning.pauseToPause ? "on" : "off"}
+                </button>
             </div>
             {isLoading && (
                 <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>

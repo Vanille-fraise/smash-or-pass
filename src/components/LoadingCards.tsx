@@ -64,6 +64,11 @@ export type LoadingCardsTuning = {
     pauseS: number;
     // Pause at the flat resting pose every N cycles; 0 never pauses.
     pauseEvery: number;
+    // Roll from pause to pause: one eased stretch spanning pauseEvery
+    // round trips, so the cards slow down near the flat pauses only,
+    // crossing 0deg at full speed between round trips. Requires
+    // pauseEvery > 0.
+    pauseToPause: boolean;
 };
 
 export const DEFAULT_TUNING: LoadingCardsTuning = {
@@ -76,6 +81,7 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     rollEasing: "smoothInOut",
     pauseS: 0.06,
     pauseEvery: 1,
+    pauseToPause: false,
 };
 
 // How the cards speed through a full back-and-forth cycle, 0deg -> max
@@ -201,11 +207,16 @@ export default function LoadingCards({
         let blackOnTop = true;
         let leftColor: CardColor = "black";
         let zSwapped = false;
-        let phase: "out" | "in" | "pause" = "out";
+        let phase: "out" | "in" | "pause" | "block" = "out";
         let phaseStart = 0;
         let rollAngle = 0;
         // Completed roll cycles, used by the pauseEvery tuning.
         let cycleCount = 0;
+        // Pause-to-pause block state: blockRolls round trips eased as one
+        // stretch; blockPrevX tracks the previous frame's position to
+        // detect peak / flat crossings.
+        let blockRolls = 1;
+        let blockPrevX = 0;
         // Unsigned roll magnitude per card, mirrored so either can freeze.
         const mag: Record<CardColor, number> = { black: 0, white: 0 };
         // Held state.
@@ -377,13 +388,34 @@ export default function LoadingCards({
             if (zSwapped) blackOnTop = !blackOnTop;
             zSwapped = false;
             rollAngle = 0;
-            phase = "out";
-            phaseStart = now;
             mode = "rolling";
             applyCycleStart();
+            if (blockModeActive()) {
+                startBlock(now);
+            } else {
+                phase = "out";
+                phaseStart = now;
+            }
+        };
+
+        // Pause-to-pause mode: the cycle spans from one flat pause to the
+        // next, easing pauseEvery round trips as a single stretch.
+        const blockModeActive = () => {
+            const tun = tuningRef.current;
+            return tun.pauseToPause && tun.pauseEvery > 0;
+        };
+
+        // Only called while the cards lie flat, so the block can start
+        // without any visible jump.
+        const startBlock = (now: number) => {
+            blockRolls = Math.max(1, Math.round(tuningRef.current.pauseEvery));
+            blockPrevX = 0;
+            phase = "block";
+            phaseStart = now;
         };
 
         applyCycleStart();
+        if (blockModeActive()) startBlock(0);
 
         const tick = (realNow: number) => {
             const tun = tuningRef.current;
@@ -448,7 +480,44 @@ export default function LoadingCards({
                     }
                 } else if (phase === "pause") {
                     if (elapsed >= tun.pauseS * 1000) {
-                        phase = "out";
+                        if (blockModeActive()) {
+                            startBlock(now);
+                        } else {
+                            phase = "out";
+                            phaseStart = now;
+                        }
+                    }
+                } else if (phase === "block") {
+                    // One eased stretch from pause to pause: blockRolls
+                    // round trips, mirrored around the block midpoint so
+                    // the cards slow down near the pauses only.
+                    const u = Math.min(1, elapsed / (blockRolls * 2 * ROLL_PHASE_MS));
+                    const eased =
+                        u <= 0.5 ? rollEase(2 * u) : 2 - rollEase(2 * (1 - u));
+                    const x = blockRolls * eased;
+                    const y = x % 2;
+                    rollAngle = (y <= 1 ? y : 2 - y) * maxRollDeg;
+                    // Odd integer crossings are max-angle peaks (invisible
+                    // z-swap), even ones are flat round-trip boundaries.
+                    for (
+                        let m = Math.floor(blockPrevX) + 1;
+                        m <= Math.floor(x);
+                        m += 1
+                    ) {
+                        if (m % 2 === 1) {
+                            black.style.zIndex = blackOnTop ? "1" : "2";
+                            white.style.zIndex = blackOnTop ? "2" : "1";
+                            zSwapped = true;
+                        } else {
+                            blackOnTop = !blackOnTop;
+                            zSwapped = false;
+                            applyCycleStart();
+                        }
+                    }
+                    blockPrevX = x;
+                    if (u >= 1) {
+                        rollAngle = 0;
+                        phase = "pause";
                         phaseStart = now;
                     }
                 } else {
@@ -461,18 +530,22 @@ export default function LoadingCards({
                         rollAngle = 0;
                         cycleCount += 1;
                         applyCycleStart();
-                        // pauseEvery: rest flat at 0deg between cycles,
-                        // 0 = never.
-                        if (
-                            tun.pauseEvery > 0 &&
-                            tun.pauseS > 0 &&
-                            cycleCount % tun.pauseEvery === 0
-                        ) {
-                            phase = "pause";
+                        if (blockModeActive()) {
+                            startBlock(now);
                         } else {
-                            phase = "out";
+                            // pauseEvery: rest flat at 0deg between cycles,
+                            // 0 = never.
+                            if (
+                                tun.pauseEvery > 0 &&
+                                tun.pauseS > 0 &&
+                                cycleCount % tun.pauseEvery === 0
+                            ) {
+                                phase = "pause";
+                            } else {
+                                phase = "out";
+                            }
+                            phaseStart = now;
                         }
-                        phaseStart = now;
                     }
                 }
                 mag.black = rollAngle;
@@ -481,6 +554,10 @@ export default function LoadingCards({
                 setSlot("white", rollAngle, 0, 0);
             } else if (mode === "held" && heldColor) {
                 const other = otherOf(heldColor);
+                // Grabbed card always in front, other always behind, for
+                // the whole time the card is held.
+                slotOf(heldColor).style.zIndex = "3";
+                slotOf(other).style.zIndex = "1";
                 if (!settled) {
                     const t = Math.min(1, (now - settleStart) / settleDur);
                     mag[other] = settleFrom * (1 - easeOutCubic(t));
