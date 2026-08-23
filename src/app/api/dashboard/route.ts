@@ -59,12 +59,12 @@ export async function GET(request: NextRequest) {
           (SELECT count(*)::int FROM users WHERE is_guest = true) AS guest_count,
           (SELECT count(*)::int FROM users) AS total_users
       `)),
-      // 2. Funnel (all-time)
+      // 2. Funnel (selected period)
       db.execute(sql.raw(`
         SELECT
-          (SELECT count(*)::int FROM users) AS registered,
-          (SELECT count(DISTINCT user_id)::int FROM reviews) AS played,
-          (SELECT count(DISTINCT creator_id)::int FROM lists) AS created
+          (SELECT count(*)::int FROM users WHERE created_at >= now() - interval '${interval}') AS registered,
+          (SELECT count(DISTINCT user_id)::int FROM reviews WHERE created_at >= now() - interval '${interval}') AS played,
+          (SELECT count(DISTINCT creator_id)::int FROM lists WHERE created_at >= now() - interval '${interval}') AS created
       `)),
       // 3. Daily activity
       db.execute(sql.raw(`

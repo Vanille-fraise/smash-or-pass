@@ -1,0 +1,1 @@
+ALTER TABLE "moderation_log" ADD COLUMN "manually_verified" boolean DEFAULT false NOT NULL;

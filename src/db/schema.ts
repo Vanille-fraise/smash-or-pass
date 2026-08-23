@@ -84,6 +84,7 @@ export const moderationLog = pgTable('moderation_log', {
     creatorUsername: text('creator_username').notNull(),
     reason: text('reason'),
     moderationType: text('moderation_type').notNull(), // 'card_content' | 'list_name' | 'list_thumbnail'
+    manuallyVerified: boolean('manually_verified').default(false).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

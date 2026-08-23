@@ -34,7 +34,7 @@ interface DashboardData {
 // Drilldown types
 interface CardItem { id: string; name: string; description: string | null; imageURL: string; verified: string; position: number; createdAt: string; }
 interface UserListItem { id: string; name: string; privacy: string; verified: string; cardsCount: number; createdAt: string; }
-interface ModerationEntry { id: string; cardId: string | null; cardName: string | null; cardDescription: string | null; imageURL: string | null; listId: string | null; listName: string | null; creatorId: string; creatorUsername: string; reason: string | null; moderationType: string; createdAt: string; }
+interface ModerationEntry { id: string; cardId: string | null; cardName: string | null; cardDescription: string | null; imageURL: string | null; listId: string | null; listName: string | null; creatorId: string; creatorUsername: string; reason: string | null; moderationType: string; manuallyVerified: boolean; createdAt: string; }
 
 type DrilldownState =
   | { type: "list-cards"; title: string; listId: string }
@@ -131,12 +131,16 @@ function DrilldownModal({ state, onClose }: { state: DrilldownState; onClose: ()
   const [userLists, setUserLists] = useState<UserListItem[]>([]);
   const [modEntries, setModEntries] = useState<ModerationEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [expandedEntryId, setExpandedEntryId] = useState<string | null>(null);
+  const [verifyingEntryId, setVerifyingEntryId] = useState<string | null>(null);
   const { sorted: sortedUserLists, sortKey: ulSortKey, sortDir: ulSortDir, toggleSort: ulToggleSort } = useSort<UserListItem>(userLists, "createdAt", "desc");
 
   useEffect(() => {
     if (!state) return;
     setLoading(true);
     setCards([]); setUserLists([]); setModEntries([]);
+    setExpandedEntryId(null);
+    setVerifyingEntryId(null);
 
     let url = "";
     if (state.type === "list-cards") url = `/api/dashboard/drilldown?type=list-cards&listId=${state.listId}`;
@@ -155,6 +159,25 @@ function DrilldownModal({ state, onClose }: { state: DrilldownState; onClose: ()
   }, [state]);
 
   if (!state) return null;
+
+  const verifyEntry = async (entryId: string) => {
+    setVerifyingEntryId(entryId);
+    try {
+      const res = await authFetch("/api/dashboard/moderation-verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entryId }),
+      });
+      if (res.ok) {
+        setModEntries((prev) => prev.map((e) => (e.id === entryId ? { ...e, manuallyVerified: true } : e)));
+        setExpandedEntryId(null);
+      }
+    } catch {
+      // ignore - entry stays expandable for retry
+    } finally {
+      setVerifyingEntryId(null);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
@@ -217,24 +240,55 @@ function DrilldownModal({ state, onClose }: { state: DrilldownState; onClose: ()
         {!loading && state.type === "moderation-log" && (
           modEntries.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No moderation events logged yet</p> :
           <div className="space-y-3">
-            {modEntries.map((e) => (
-              <div key={e.id} className="flex gap-3 rounded-lg border border-zinc-800 bg-zinc-950 p-3">
-                {e.imageURL && (
-                  <div className="h-16 w-12 flex-shrink-0 overflow-hidden rounded bg-zinc-800">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={e.imageURL} alt={e.cardName || ""} className="h-full w-full object-cover" loading="lazy" />
+            {modEntries.map((e) => {
+              const isCard = e.moderationType === "card_content";
+              const clickable = isCard && !e.manuallyVerified;
+              const expanded = expandedEntryId === e.id;
+              return (
+                <div
+                  key={e.id}
+                  className={`rounded-lg border border-zinc-800 bg-zinc-950 p-3 ${clickable ? "cursor-pointer transition-colors hover:border-zinc-600" : ""}`}
+                  onClick={clickable ? () => setExpandedEntryId(expanded ? null : e.id) : undefined}
+                >
+                  <div className="flex gap-3">
+                    {e.imageURL && (
+                      <div className="h-16 w-12 flex-shrink-0 overflow-hidden rounded bg-zinc-800">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={e.imageURL} alt={e.cardName || ""} className="h-full w-full object-cover" loading="lazy" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate text-sm font-medium text-zinc-200">{e.cardName || e.listName || "Unknown"}</p>
+                        <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">{e.moderationType}</span>
+                        {e.manuallyVerified && (
+                          <span className="rounded-full border border-emerald-700/50 bg-emerald-900/40 px-2 py-0.5 text-xs font-medium text-emerald-300">Manually verified</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-zinc-500">by {e.creatorUsername} {e.listName ? `in ${e.listName}` : ""} - {e.createdAt}</p>
+                      {e.reason && <p className="mt-1 text-xs text-red-400/80">{e.reason}</p>}
+                    </div>
                   </div>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="truncate text-sm font-medium text-zinc-200">{e.cardName || e.listName || "Unknown"}</p>
-                    <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs text-zinc-400">{e.moderationType}</span>
-                  </div>
-                  <p className="text-xs text-zinc-500">by {e.creatorUsername} {e.listName ? `in ${e.listName}` : ""} - {e.createdAt}</p>
-                  {e.reason && <p className="mt-1 text-xs text-red-400/80">{e.reason}</p>}
+                  {expanded && (
+                    <div className="mt-3 flex justify-end gap-2 border-t border-zinc-800 pt-3">
+                      <button
+                        onClick={(ev) => { ev.stopPropagation(); setExpandedEntryId(null); }}
+                        className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-700"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={(ev) => { ev.stopPropagation(); verifyEntry(e.id); }}
+                        disabled={verifyingEntryId === e.id}
+                        className="rounded-lg border border-emerald-700/50 bg-emerald-900/40 px-3 py-1.5 text-xs font-medium text-emerald-300 transition-colors hover:bg-emerald-900/70 disabled:opacity-50"
+                      >
+                        {verifyingEntryId === e.id ? "Verifying..." : "Verify"}
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -380,18 +434,20 @@ export default function DashboardPage() {
               <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
                 <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Activity Trend</h2>
                 <ResponsiveContainer width="100%" height={280}>
-                  <AreaChart data={data.dailyActivity} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                  <AreaChart data={data.dailyActivity} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
                     <XAxis
                       dataKey="date"
                       tick={{ fill: "#71717a", fontSize: 11 }}
                       tickFormatter={(v: string) => v.slice(5)}
                     />
-                    <YAxis tick={{ fill: "#71717a", fontSize: 11 }} />
+                    <YAxis yAxisId="votes" tick={{ fill: COLORS.votes, fontSize: 11 }} />
+                    <YAxis yAxisId="reviews" orientation="right" width={28} tick={{ fill: COLORS.reviews, fontSize: 11 }} />
+                    <YAxis yAxisId="newUsers" orientation="right" width={28} tick={{ fill: COLORS.newUsers, fontSize: 11 }} />
                     <Tooltip content={<ChartTooltip />} />
-                    <Area type="monotone" dataKey="votes" name="Votes" stroke={COLORS.votes} fill={COLORS.votes} fillOpacity={0.15} strokeWidth={2} />
-                    <Area type="monotone" dataKey="reviews" name="Reviews" stroke={COLORS.reviews} fill={COLORS.reviews} fillOpacity={0.15} strokeWidth={2} />
-                    <Area type="monotone" dataKey="newUsers" name="New Users" stroke={COLORS.newUsers} fill={COLORS.newUsers} fillOpacity={0.15} strokeWidth={2} />
+                    <Area yAxisId="votes" type="monotone" dataKey="votes" name="Votes" stroke={COLORS.votes} fill={COLORS.votes} fillOpacity={0.15} strokeWidth={2} />
+                    <Area yAxisId="reviews" type="monotone" dataKey="reviews" name="Reviews" stroke={COLORS.reviews} fill={COLORS.reviews} fillOpacity={0.15} strokeWidth={2} />
+                    <Area yAxisId="newUsers" type="monotone" dataKey="newUsers" name="New Users" stroke={COLORS.newUsers} fill={COLORS.newUsers} fillOpacity={0.15} strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>

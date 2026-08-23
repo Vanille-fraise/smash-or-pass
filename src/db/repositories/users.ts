@@ -41,3 +41,11 @@ export async function incrementInappropriateAttempts(userId: string): Promise<vo
         })
         .where(eq(users.id, userId));
 }
+
+export async function decrementInappropriateAttempts(userId: string): Promise<void> {
+    await db.update(users)
+        .set({
+            inappropriateCardPublishAttempts: sql`greatest(${users.inappropriateCardPublishAttempts} - 1, 0)`
+        })
+        .where(eq(users.id, userId));
+}
