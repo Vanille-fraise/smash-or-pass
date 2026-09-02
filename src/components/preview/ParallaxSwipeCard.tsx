@@ -43,6 +43,7 @@ export type ParallaxSwipeCardProps = {
     kind: ParallaxCardKind;
     params: MotionParams;
     invertDepth: boolean;
+    brightnessMode: BrightnessMode;
     dealIn: boolean;
     stageRef: React.RefObject<HTMLDivElement | null>;
     onSwipe: (direction: SwipeDirection, id: string) => void;
@@ -64,6 +65,8 @@ const VERTEX_SHADER = /* glsl */ `
   uniform vec2 uShift;
   uniform float uFloatBase;
   uniform float uDepthGain;
+  uniform float uDepthMin;
+  uniform float uDepthScale;
   uniform float uInvert;
   uniform float uHasDepth;
   varying vec2 vUv;
@@ -72,12 +75,15 @@ const VERTEX_SHADER = /* glsl */ `
     vec3 pos = position;
     if (uHasDepth > 0.5) {
       vec4 dm = texture2D(uDepth, uv);
+      // Max-depth compression: strong depth maps get their near-far range
+      // linearly shrunk to the threshold (offset + scale, 1 = untouched).
+      float raw = clamp(dm.r * dm.a - uDepthMin, 0.0, 1.0) * uDepthScale;
       // Combined parallax: a rigid float base makes the whole layer drift
       // over the card body (floating feel) while the depth term adds the
       // internal differential motion (near parts slide more than far parts).
       // The inverted map is the default look (far parts of the subject move
       // more, near parts stay put); the toggle swaps back to the raw map.
-      float d = 1.0 - dm.r * dm.a;
+      float d = 1.0 - raw;
       d = mix(d, 1.0 - d, uInvert);
       pos.x += uShift.x * (uFloatBase + d * uDepthGain);
       pos.y += uShift.y * (uFloatBase + d * uDepthGain);
@@ -86,7 +92,12 @@ const VERTEX_SHADER = /* glsl */ `
   }
 `;
 
-const FRAGMENT_SHADER = /* glsl */ `
+// Brightness test modes: sRGB-tagged textures are decoded to linear on the
+// GPU; without an output re-encode the card renders darker than the source.
+export type BrightnessMode = "current" | "noTag" | "encode" | "both";
+
+function buildFragmentShader(encodeOutput: boolean): string {
+    return /* glsl */ `
   uniform sampler2D uFg;
   uniform sampler2D uDepth;
   uniform float uHasDepth;
@@ -98,9 +109,10 @@ const FRAGMENT_SHADER = /* glsl */ `
       gl_FragColor = vec4(fg.rgb, dm.a);
     } else {
       gl_FragColor = fg;
-    }
+    }${encodeOutput ? "\n    #include <colorspace_fragment>" : ""}
   }
 `;
+}
 
 type ThreeObjects = {
     renderer: THREE.WebGLRenderer;
@@ -109,6 +121,8 @@ type ThreeObjects = {
     material: THREE.ShaderMaterial;
     mesh: THREE.Mesh;
     hasDepth: boolean;
+    depthMin: number;
+    depthRange: number;
 };
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -130,6 +144,36 @@ function makeTexture(img: HTMLImageElement, srgb: boolean): THREE.Texture {
     return tex;
 }
 
+// CPU-side depth extremes over the masked foreground (alpha > 0.5), used to
+// linearly compress maps whose near-far range exceeds the max-depth slider.
+function computeDepthStats(img: HTMLImageElement): { min: number; range: number } {
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) {
+        return { min: 0, range: 1 };
+    }
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, w, h);
+    let min = 1;
+    let max = 0;
+    let found = false;
+    for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] <= 127) continue;
+        const v = data[i] / 255;
+        if (v < min) min = v;
+        if (v > max) max = v;
+        found = true;
+    }
+    if (!found) {
+        return { min: 0, range: 1 };
+    }
+    return { min, range: Math.max(max - min, 1e-4) };
+}
+
 const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardProps>(
     (
         {
@@ -140,6 +184,7 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
             kind,
             params,
             invertDepth,
+            brightnessMode,
             dealIn,
             stageRef,
             onSwipe,
@@ -268,19 +313,27 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                     const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 500);
                     camera.position.z = CAMERA_Z;
 
+                    // sRGB tag decodes the texture to linear on the GPU; only
+                    // "noTag"/"both" keep the raw sRGB values untouched.
+                    const srgbTag = brightnessMode === "current" || brightnessMode === "encode";
+                    const encodeOutput = brightnessMode === "encode" || brightnessMode === "both";
+                    const depthStats = depthImg ? computeDepthStats(depthImg) : { min: 0, range: 1 };
+
                     const uniforms = {
-                        uFg: { value: makeTexture(fgImg, true) },
+                        uFg: { value: makeTexture(fgImg, srgbTag) },
                         uDepth: { value: depthImg ? makeTexture(depthImg, false) : null },
                         uShift: { value: new THREE.Vector2(0, 0) },
                         uFloatBase: { value: FLOAT_BASE_CUTOUT },
                         uDepthGain: { value: 1 },
+                        uDepthMin: { value: 0 },
+                        uDepthScale: { value: 1 },
                         uInvert: { value: 0 },
                         uHasDepth: { value: depthImg ? 1 : 0 },
                     };
                     const material = new THREE.ShaderMaterial({
                         uniforms,
                         vertexShader: VERTEX_SHADER,
-                        fragmentShader: FRAGMENT_SHADER,
+                        fragmentShader: buildFragmentShader(encodeOutput),
                         transparent: true,
                         depthTest: false,
                         depthWrite: false,
@@ -291,7 +344,16 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H, segments, segments), material);
                     scene.add(mesh);
 
-                    three = { renderer, scene, camera, material, mesh, hasDepth: Boolean(depthImg) };
+                    three = {
+                        renderer,
+                        scene,
+                        camera,
+                        material,
+                        mesh,
+                        hasDepth: Boolean(depthImg),
+                        depthMin: depthStats.min,
+                        depthRange: depthStats.range,
+                    };
                     threeRef.current = three;
                 } catch (error) {
                     if (!cancelled) {
@@ -311,7 +373,7 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                     threeRef.current = null;
                 }
             };
-        }, [imageSrc, depthSrc]);
+        }, [imageSrc, depthSrc, brightnessMode]);
 
         // --- Swipe ---------------------------------------------------------------
         const swipeRotation = useCallback((dx: number) => {
@@ -602,6 +664,15 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                         // the rigid float base plus a gentler depth differential.
                         uniforms.uFloatBase.value = isCutout ? FLOAT_BASE_CUTOUT : FLOAT_BASE_SCENE;
                         uniforms.uDepthGain.value = 2.6 * params.depthGain * (isCutout ? 0.2 : 1);
+                        // Max-depth compression only kicks in when the map's own
+                        // near-far range exceeds the slider threshold.
+                        if (three.depthRange > params.maxDepth) {
+                            uniforms.uDepthMin.value = three.depthMin;
+                            uniforms.uDepthScale.value = params.maxDepth / three.depthRange;
+                        } else {
+                            uniforms.uDepthMin.value = 0;
+                            uniforms.uDepthScale.value = 1;
+                        }
                         (uniforms.uShift.value as THREE.Vector2).set(
                             m.tilt.x * m.strength * 0.4,
                             -m.tilt.y * m.strength * 0.25

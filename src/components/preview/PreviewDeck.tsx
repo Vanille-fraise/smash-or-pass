@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./PreviewDeck.module.css";
 import ParallaxSwipeCard, {
+    type BrightnessMode,
     type ParallaxSwipeCardHandle,
     type SwipeDirection,
 } from "./ParallaxSwipeCard";
@@ -27,6 +28,15 @@ import {
 const PRELOAD_COUNT = 3;
 const PREVIEW_BACKGROUND_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
 
+const DEFAULT_BRIGHTNESS_MODE: BrightnessMode = "current";
+
+const BRIGHTNESS_MODE_OPTIONS: { value: BrightnessMode; label: string; title: string }[] = [
+    { value: "current", label: "Current", title: "sRGB-tagged texture with no output re-encode (the dim look)" },
+    { value: "noTag", label: "No sRGB tag", title: "Raw sRGB values pass through the shader untouched" },
+    { value: "encode", label: "Re-encode output", title: "sRGB-tagged texture plus colorspace_fragment output conversion" },
+    { value: "both", label: "Both", title: "No sRGB tag plus output re-encode (over-bright, for comparison)" },
+];
+
 type SliderConfig = {
     key: keyof MotionParams;
     label: string;
@@ -43,6 +53,7 @@ const SLIDERS: SliderConfig[] = [
     { key: "ambient", label: "Ambient", min: 0, max: 3, step: 0.05, title: "Natural idle motion (sway + breathe), hovered or not" },
     { key: "floatAmt", label: "Float", min: 0, max: 3, step: 0.1, title: "Independent float of the foreground over the card body (no-background cards only)" },
     { key: "depthGain", label: "Depth", min: 0, max: 3, step: 0.1, title: "How strongly the depth map drives the internal parallax" },
+    { key: "maxDepth", label: "Max depth", min: 0.05, max: 1, step: 0.05, title: "Compresses strong depth maps so the near-far range never exceeds this value" },
 ];
 
 function StaticCard({ card }: { card: PreviewCard }) {
@@ -76,6 +87,7 @@ export default function PreviewDeck() {
 
     const [params, setParams] = useState<MotionParams>(DEFAULT_MOTION_PARAMS);
     const [invertDepth, setInvertDepth] = useState(false);
+    const [brightnessMode, setBrightnessMode] = useState<BrightnessMode>(DEFAULT_BRIGHTNESS_MODE);
 
     const [dragVelocity, setDragVelocity] = useState(0);
     const [swipeProgress, setSwipeProgress] = useState(0);
@@ -213,6 +225,7 @@ export default function PreviewDeck() {
                                     kind={activeCard.kind}
                                     params={params}
                                     invertDepth={invertDepth}
+                                    brightnessMode={brightnessMode}
                                     dealIn
                                     stageRef={stageRef}
                                     onSwipe={handleSwipe}
@@ -295,6 +308,21 @@ export default function PreviewDeck() {
                             onChange={(event) => setInvertDepth(event.target.checked)}
                         />
                     </label>
+                    {BRIGHTNESS_MODE_OPTIONS.map((option) => (
+                        <label
+                            key={option.value}
+                            className={styles.tuningControl}
+                            title={option.title}
+                        >
+                            <span>{option.label}</span>
+                            <input
+                                type="radio"
+                                name="brightness-mode"
+                                checked={brightnessMode === option.value}
+                                onChange={() => setBrightnessMode(option.value)}
+                            />
+                        </label>
+                    ))}
                 </div>
             </details>
 

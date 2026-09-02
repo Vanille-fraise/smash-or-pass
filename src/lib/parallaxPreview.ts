@@ -61,6 +61,7 @@ export type MotionParams = {
     ambient: number;
     floatAmt: number;
     depthGain: number;
+    maxDepth: number;
 };
 
 export const DEFAULT_MOTION_PARAMS: MotionParams = {
@@ -70,6 +71,7 @@ export const DEFAULT_MOTION_PARAMS: MotionParams = {
     ambient: 0.25,
     floatAmt: 1.7,
     depthGain: 3,
+    maxDepth: 1,
 };
 
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
