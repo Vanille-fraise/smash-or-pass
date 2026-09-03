@@ -103,7 +103,7 @@ export const COLOR_ALGORITHM_OPTIONS: { value: ColorAlgorithm; label: string; ti
     { value: "pbrNeutral", label: "Khronos PBR Neutral", title: "glTF standard neutral mapper: authoring colors pass through untouched below 0.76 luminance, highlights compressed and desaturated" },
 ];
 
-export const DEFAULT_COLOR_ALGORITHM: ColorAlgorithm = "original";
+export const DEFAULT_COLOR_ALGORITHM: ColorAlgorithm = "pbrNeutral";
 
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
 // while the pointer hovers, eased between the two so it never jumps.
