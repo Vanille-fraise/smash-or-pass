@@ -160,6 +160,15 @@ export default function PreviewLoadingPage() {
                     display={`${tuning.gapS.toFixed(1)}s`}
                     onChange={(v) => set("gapS", v)}
                 />
+                <Slider
+                    label="Grab lead-in delay"
+                    value={tuning.grabLeadS}
+                    min={0}
+                    max={2}
+                    step={0.05}
+                    display={`${tuning.grabLeadS.toFixed(2)}s`}
+                    onChange={(v) => set("grabLeadS", v)}
+                />
                 <label className="block">
                     <span className="text-xs">Random delay between combos (s)</span>
                     <div className="mt-1 flex items-center gap-2">

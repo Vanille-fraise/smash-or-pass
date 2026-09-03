@@ -64,6 +64,9 @@ export type LoadingCardsTuning = {
     // Overall size of the animation relative to the deck card width;
     // resizes the container, geometry follows via the ResizeObserver.
     scale: number;
+    // Seconds to wait after a grab before the first full combo plays;
+    // static (not random) and re-applied on every new grab.
+    grabLeadS: number;
     // Held loop pair order: shake burst then hop pair (true) or hop pair
     // then shake burst (false); the pause always comes after both.
     shakeFirst: boolean;
@@ -102,6 +105,7 @@ const DEFAULT_GAP_RAND_MIN_S: number | null = 0.6;
 const DEFAULT_GAP_RAND_MAX_S: number | null = 1.8;
 const DEFAULT_SPEED = 1.1;
 const DEFAULT_SCALE = 0.3;
+const DEFAULT_GRAB_LEAD_S = 0.4;
 const DEFAULT_HOP1_RATIO = 0.09;
 const DEFAULT_HOP2_RATIO = 0.045;
 const DEFAULT_SHAKE_FIRST = false;
@@ -115,6 +119,7 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     gapRandMaxS: DEFAULT_GAP_RAND_MAX_S,
     speed: DEFAULT_SPEED,
     scale: DEFAULT_SCALE,
+    grabLeadS: DEFAULT_GRAB_LEAD_S,
     shakeFirst: DEFAULT_SHAKE_FIRST,
     hop1Ratio: DEFAULT_HOP1_RATIO,
     hop2Ratio: DEFAULT_HOP2_RATIO,
@@ -230,8 +235,10 @@ export default function LoadingCards({
         let maxRollDeg = (Math.acos(0.5) * 180) / Math.PI;
         let cardWidth = 0;
         // Tracks which slot is currently the occluded (back) card so the
-        // 1px inset is only rewritten when front/back actually swap.
+        // occlusion inset is only rewritten when front/back or size change.
         let occludedBack: HTMLElement | null = null;
+        let appliedScale = -1;
+        let occlusionScale = -1;
         const updateSize = () => {
             const width = container.offsetWidth;
             if (width > 0) {
@@ -454,11 +461,12 @@ export default function LoadingCards({
             settleStart = now;
             settleDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (settleFrom / maxRollDeg));
             settled = settleFrom <= 0;
-            // Don't play a combo right away: wait a rolled between-combos
-            // delay first, then the loop runs combo after combo.
+            // Don't play a combo right away: wait the static grab lead-in
+            // first (same value on every grab), then the loop runs combo
+            // after combo using the rolled between-combos delay.
             heldPhase = "gap";
             gapStart = now;
-            gapMs = rollGapMs();
+            gapMs = tuningRef.current.grabLeadS * 1000;
             mode = "held";
         };
 
@@ -510,9 +518,15 @@ export default function LoadingCards({
             vnow += dt * 1000 * tun.speed;
             const vdt = dt * tun.speed;
             const now = vnow;
-            // Overall size: a uniform scale on the container resizes the
-            // animation live while keeping the geometry consistent.
-            container.style.transform = `scale(${tun.scale})`;
+            // Overall size: a CSS zoom on the container (real layout size);
+            // the roll geometry stays in local coordinates.
+            if (tun.scale !== appliedScale) {
+                appliedScale = tun.scale;
+                // Real layout size, not a transform: zoom scales the box,
+                // the corner radius and the raster together, so the loader
+                // occupies its true dimensions and stays crisp.
+                container.style.zoom = `${tun.scale}`;
+            }
             const grabRequest = grabbedRef.current;
             if (grabRequest !== heldColor) {
                 if (grabRequest) {
@@ -798,9 +812,12 @@ export default function LoadingCards({
             const zWhite = Number(white.style.zIndex) || 0;
             const back = zBlack >= zWhite ? white : black;
             const front = back === white ? black : white;
-            if (back !== occludedBack) {
+            // The inset must equal ~1 rendered px; under the container zoom
+            // one rendered px is 1/scale local px.
+            if (back !== occludedBack || tun.scale !== occlusionScale) {
                 occludedBack = back;
-                back.style.inset = "1px";
+                occlusionScale = tun.scale;
+                back.style.inset = `${1 / tun.scale}px`;
                 front.style.inset = "0px";
             }
 

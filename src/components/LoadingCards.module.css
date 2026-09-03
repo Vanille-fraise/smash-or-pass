@@ -1,8 +1,12 @@
 @reference "../app/globals.css";
 
-/* Parent decides the width, same contract as SwipeCard */
+/* Parent decides the base width, same contract as SwipeCard. The overall
+   size is a CSS zoom (real layout footprint; radius and raster scale with
+   it), so the box is inline-level and centered by the host's text
+   alignment rather than transform-scaled in place. */
 .container {
-    @apply relative aspect-[3/4] w-full;
+    @apply relative inline-block aspect-[3/4] w-full;
+    vertical-align: top;
 }
 
 /* Wrapper slot receiving the rolling motion; the SwipeCard inside owns its
