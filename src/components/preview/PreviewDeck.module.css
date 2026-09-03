@@ -18,6 +18,17 @@
     @apply absolute inset-0 flex flex-col items-center justify-center gap-3;
 }
 
+/* Raw-image reference card shown left of the parallax card for comparison:
+   no WebGL, no color change, exactly the source artwork. */
+.vanillaArea {
+    @apply absolute left-0 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-3;
+    width: var(--actual-card-width);
+}
+
+.vanillaCard {
+    @apply relative aspect-[3/4] w-full;
+}
+
 .cardStack {
     @apply relative;
 }
@@ -123,6 +134,10 @@
 
 .tuningControl {
     @apply flex items-center gap-1.5;
+}
+
+.tuningButton {
+    @apply cursor-pointer select-none rounded-md border border-zinc-300 px-2 py-0.5 text-zinc-600 dark:border-zinc-600 dark:text-zinc-300;
 }
 
 .tuningControl input[type="range"] {

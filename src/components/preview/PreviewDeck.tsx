@@ -13,8 +13,10 @@ import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../LoadingCards";
 import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
+    DEFAULT_COLOR_GRADING,
     DEFAULT_MOTION_PARAMS,
     fetchPreviewCards,
+    type ColorGrading,
     type MotionParams,
     type PreviewCard,
 } from "../../lib/parallaxPreview";
@@ -35,6 +37,15 @@ const BRIGHTNESS_MODE_OPTIONS: { value: BrightnessMode; label: string; title: st
     { value: "noTag", label: "No sRGB tag", title: "Raw sRGB values pass through the shader untouched" },
     { value: "encode", label: "Re-encode output", title: "sRGB-tagged texture plus colorspace_fragment output conversion" },
     { value: "both", label: "Both", title: "No sRGB tag plus output re-encode (over-bright, for comparison)" },
+];
+
+// Combinable per-image auto color grading; each checkbox derives its own
+// correction from the image histogram, strongest correction wins.
+const COLOR_GRADING_OPTIONS: { key: keyof ColorGrading; label: string; title: string }[] = [
+    { key: "autoGamma", label: "Auto gamma", title: "Lifts the dark look until the median luminance reaches middle gray (never brighter than the original). Current mode only" },
+    { key: "shadowGuard", label: "Shadow guard", title: "Lifts the dark look until at most 2% of the pixels stay crushed below 0.05 luminance. Current mode only" },
+    { key: "maxEntropy", label: "Max entropy", title: "Picks the lift that spreads the tone histogram the most (maximum visible detail). Current mode only" },
+    { key: "filmic", label: "Filmic (ACES)", title: "ACES filmic curve applied after the lift: lifted toe, soft highlight rolloff. Current mode only" },
 ];
 
 type SliderConfig = {
@@ -88,6 +99,7 @@ export default function PreviewDeck() {
     const [params, setParams] = useState<MotionParams>(DEFAULT_MOTION_PARAMS);
     const [invertDepth, setInvertDepth] = useState(false);
     const [brightnessMode, setBrightnessMode] = useState<BrightnessMode>(DEFAULT_BRIGHTNESS_MODE);
+    const [grading, setGrading] = useState<ColorGrading>(DEFAULT_COLOR_GRADING);
 
     const [dragVelocity, setDragVelocity] = useState(0);
     const [swipeProgress, setSwipeProgress] = useState(0);
@@ -157,6 +169,11 @@ export default function PreviewDeck() {
         cardRef.current?.triggerSwipe("right");
     }, []);
 
+    // Test helper: step back one card in the cycle to re-inspect it.
+    const handlePreviousCard = useCallback(() => {
+        setIndex((current) => (current - 1 + cards.length) % cards.length);
+    }, [cards.length]);
+
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (!activeCardId) return;
@@ -202,6 +219,16 @@ export default function PreviewDeck() {
     return (
         <div className={styles.container}>
             <div ref={stageRef} className={styles.cardArea}>
+                {activeCard && (
+                    <div className={styles.vanillaArea}>
+                        <div className={styles.vanillaCard}>
+                            <StaticCard card={activeCard} />
+                        </div>
+                        <div className={styles.caption}>
+                            <div className={styles.captionList}>Vanilla — raw image</div>
+                        </div>
+                    </div>
+                )}
                 <div className={styles.cardWrapper}>
                     <div ref={cardStackRef} className={`${styles.cardStack} max-h-full`}>
                         {nextCard && (
@@ -226,6 +253,7 @@ export default function PreviewDeck() {
                                     params={params}
                                     invertDepth={invertDepth}
                                     brightnessMode={brightnessMode}
+                                    grading={grading}
                                     dealIn
                                     stageRef={stageRef}
                                     onSwipe={handleSwipe}
@@ -276,9 +304,17 @@ export default function PreviewDeck() {
                 </span>
             </div>
 
-            <details className={styles.tuning}>
+            <details className={styles.tuning} open>
                 <summary>Tuning</summary>
                 <div className={styles.tuningControls}>
+                    <button
+                        type="button"
+                        className={styles.tuningButton}
+                        onClick={handlePreviousCard}
+                        title="Go back to the previous card in the cycle"
+                    >
+                        ← Previous card
+                    </button>
                     {SLIDERS.map((slider) => (
                         <label key={slider.key} className={styles.tuningControl} title={slider.title}>
                             <span>{slider.label}</span>
@@ -320,6 +356,25 @@ export default function PreviewDeck() {
                                 name="brightness-mode"
                                 checked={brightnessMode === option.value}
                                 onChange={() => setBrightnessMode(option.value)}
+                            />
+                        </label>
+                    ))}
+                    {COLOR_GRADING_OPTIONS.map((option) => (
+                        <label
+                            key={option.key}
+                            className={styles.tuningControl}
+                            title={option.title}
+                        >
+                            <span>{option.label}</span>
+                            <input
+                                type="checkbox"
+                                checked={grading[option.key]}
+                                onChange={(event) =>
+                                    setGrading((current) => ({
+                                        ...current,
+                                        [option.key]: event.target.checked,
+                                    }))
+                                }
                             />
                         </label>
                     ))}

@@ -26,6 +26,7 @@ import {
     DEAL_IN_SCALE,
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
+    type ColorGrading,
     type MotionParams,
     type ParallaxCardKind,
     PLANE_SEGMENTS,
@@ -44,6 +45,7 @@ export type ParallaxSwipeCardProps = {
     params: MotionParams;
     invertDepth: boolean;
     brightnessMode: BrightnessMode;
+    grading: ColorGrading;
     dealIn: boolean;
     stageRef: React.RefObject<HTMLDivElement | null>;
     onSwipe: (direction: SwipeDirection, id: string) => void;
@@ -101,14 +103,25 @@ function buildFragmentShader(encodeOutput: boolean): string {
   uniform sampler2D uFg;
   uniform sampler2D uDepth;
   uniform float uHasDepth;
+  uniform float uGamma;
+  uniform float uFilmic;
   varying vec2 vUv;
+  vec3 acesFilm(vec3 x) {
+    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+  }
   void main() {
     vec4 fg = texture2D(uFg, vUv);
+    // Per-image auto grading: uGamma is derived from the histogram on the CPU
+    // (1 = untouched dark look); the optional ACES curve runs after it.
+    vec3 c = pow(max(fg.rgb, vec3(0.0)), vec3(uGamma));
+    if (uFilmic > 0.5) {
+      c = acesFilm(c);
+    }
     if (uHasDepth > 0.5) {
       vec4 dm = texture2D(uDepth, vUv);
-      gl_FragColor = vec4(fg.rgb, dm.a);
+      gl_FragColor = vec4(c, dm.a);
     } else {
-      gl_FragColor = fg;
+      gl_FragColor = vec4(c, fg.a);
     }${encodeOutput ? "\n    #include <colorspace_fragment>" : ""}
   }
 `;
@@ -123,6 +136,8 @@ type ThreeObjects = {
     hasDepth: boolean;
     depthMin: number;
     depthRange: number;
+    hist: Uint32Array;
+    histTotal: number;
 };
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -174,6 +189,118 @@ function computeDepthStats(img: HTMLImageElement): { min: number; range: number 
     return { min, range: Math.max(max - min, 1e-4) };
 }
 
+// --- Per-image auto color grading -------------------------------------------
+// In the "current" brightness mode the display shows sRGB-encoded values
+// raised to ~2.2 (linear light written straight to the canvas). Each enabled
+// algorithm derives a correction exponent g so the display becomes
+// s^(2.2·g): g=1 keeps the dark look, g=1/2.2 restores the original
+// brightness. When several are enabled the strongest correction wins (min g).
+const DARK_DISPLAY_EXPONENT = 2.2;
+const GRADING_GAMMA_MIN = 1 / DARK_DISPLAY_EXPONENT;
+const GRADING_GAMMA_STEPS = 64;
+const GRADING_MIDTONE_TARGET = 0.5;
+const GRADING_CRUSH_THRESHOLD = 0.05;
+const GRADING_CRUSH_BUDGET = 0.02;
+
+function computeFgHistogram(img: HTMLImageElement): { hist: Uint32Array; total: number } {
+    const hist = new Uint32Array(256);
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) {
+        return { hist, total: 0 };
+    }
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, w, h);
+    let total = 0;
+    for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] <= 127) continue;
+        const lum = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+        hist[Math.min(255, (lum * 256) | 0)]++;
+        total++;
+    }
+    return { hist, total };
+}
+
+// Cumulative pixel count with luminance below the given 0..1 value.
+function cumulativeBelow(hist: Uint32Array, value: number): number {
+    const bin = Math.max(0, Math.min(256, Math.ceil(value * 256)));
+    let sum = 0;
+    for (let i = 0; i < bin; i++) sum += hist[i];
+    return sum;
+}
+
+function gradingGammaAt(step: number): number {
+    return 1 - (1 - GRADING_GAMMA_MIN) * (step / GRADING_GAMMA_STEPS);
+}
+
+// Auto gamma: lift until the median displayed luminance reaches middle gray.
+function midtoneGamma(hist: Uint32Array, total: number): number {
+    let acc = 0;
+    let median = 0;
+    for (let i = 0; i < 256; i++) {
+        acc += hist[i];
+        if (acc >= total / 2) {
+            median = (i + 0.5) / 256;
+            break;
+        }
+    }
+    if (median <= 0) return GRADING_GAMMA_MIN;
+    const g = Math.log(GRADING_MIDTONE_TARGET) / (DARK_DISPLAY_EXPONENT * Math.log(median));
+    return Math.min(1, Math.max(GRADING_GAMMA_MIN, g));
+}
+
+// Shadow guard: smallest lift that keeps the crushed-dark fraction of the
+// displayed image within the budget (darkest g searched from the dark end).
+function shadowGuardGamma(hist: Uint32Array, total: number): number {
+    for (let step = 0; step <= GRADING_GAMMA_STEPS; step++) {
+        const g = gradingGammaAt(step);
+        const cut = Math.pow(GRADING_CRUSH_THRESHOLD, 1 / (DARK_DISPLAY_EXPONENT * g));
+        if (cumulativeBelow(hist, cut) / total <= GRADING_CRUSH_BUDGET) return g;
+    }
+    return GRADING_GAMMA_MIN;
+}
+
+// Max entropy: lift that spreads the displayed histogram the most (maximum
+// Shannon entropy = maximum visible tone information).
+function maxEntropyGamma(hist: Uint32Array, total: number): number {
+    let bestG = 1;
+    let bestH = -1;
+    const out = new Float64Array(256);
+    for (let step = 0; step <= GRADING_GAMMA_STEPS; step++) {
+        const g = gradingGammaAt(step);
+        out.fill(0);
+        for (let i = 0; i < 256; i++) {
+            if (hist[i] === 0) continue;
+            const v = Math.pow((i + 0.5) / 256, DARK_DISPLAY_EXPONENT * g);
+            out[Math.min(255, (v * 256) | 0)] += hist[i];
+        }
+        let entropy = 0;
+        for (let i = 0; i < 256; i++) {
+            if (out[i] === 0) continue;
+            const p = out[i] / total;
+            entropy -= p * Math.log(p);
+        }
+        if (entropy > bestH) {
+            bestH = entropy;
+            bestG = g;
+        }
+    }
+    return bestG;
+}
+
+function deriveGradingGamma(hist: Uint32Array, total: number, grading: ColorGrading): number {
+    if (total === 0) return 1;
+    let g = 1;
+    if (grading.autoGamma) g = Math.min(g, midtoneGamma(hist, total));
+    if (grading.shadowGuard) g = Math.min(g, shadowGuardGamma(hist, total));
+    if (grading.maxEntropy) g = Math.min(g, maxEntropyGamma(hist, total));
+    return g;
+}
+
 const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardProps>(
     (
         {
@@ -185,6 +312,7 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
             params,
             invertDepth,
             brightnessMode,
+            grading,
             dealIn,
             stageRef,
             onSwipe,
@@ -216,9 +344,9 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
         const { playLikeSound, playNopeSound, playStampSound } = useSoundEffects();
 
         // Live values read by the frame loop without re-registering it.
-        const propsRef = useRef({ params, invertDepth, kind, onSwipe, onDrag, onSwipeProgress });
+        const propsRef = useRef({ params, invertDepth, brightnessMode, grading, kind, onSwipe, onDrag, onSwipeProgress });
         useEffect(() => {
-            propsRef.current = { params, invertDepth, kind, onSwipe, onDrag, onSwipeProgress };
+            propsRef.current = { params, invertDepth, brightnessMode, grading, kind, onSwipe, onDrag, onSwipeProgress };
         });
 
         // --- Mutable motion state (ported from the visualizer) -------------------
@@ -318,6 +446,7 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                     const srgbTag = brightnessMode === "current" || brightnessMode === "encode";
                     const encodeOutput = brightnessMode === "encode" || brightnessMode === "both";
                     const depthStats = depthImg ? computeDepthStats(depthImg) : { min: 0, range: 1 };
+                    const fgHist = computeFgHistogram(fgImg);
 
                     const uniforms = {
                         uFg: { value: makeTexture(fgImg, srgbTag) },
@@ -327,6 +456,8 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                         uDepthGain: { value: 1 },
                         uDepthMin: { value: 0 },
                         uDepthScale: { value: 1 },
+                        uGamma: { value: 1 },
+                        uFilmic: { value: 0 },
                         uInvert: { value: 0 },
                         uHasDepth: { value: depthImg ? 1 : 0 },
                     };
@@ -353,6 +484,8 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                         hasDepth: Boolean(depthImg),
                         depthMin: depthStats.min,
                         depthRange: depthStats.range,
+                        hist: fgHist.hist,
+                        histTotal: fgHist.total,
                     };
                     threeRef.current = three;
                 } catch (error) {
@@ -461,13 +594,40 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
             const wrapEl = wrapRef.current;
             if (!stageEl || !wrapEl) return;
 
+            // Hover tilt only activates while the cursor is over the card itself;
+            // tilt is normalized against the card rect so its edges reach the
+            // full ±1 range. Returns null when outside the card.
+            const cardRelative = (clientX: number, clientY: number) => {
+                const rect = cardRef.current?.getBoundingClientRect();
+                if (!rect || rect.width === 0 || rect.height === 0) return null;
+                if (
+                    clientX < rect.left || clientX > rect.right ||
+                    clientY < rect.top || clientY > rect.bottom
+                ) {
+                    return null;
+                }
+                return {
+                    nx: ((clientX - rect.left) / rect.width) * 2 - 1,
+                    ny: ((clientY - rect.top) / rect.height) * 2 - 1,
+                };
+            };
+
             const onStagePointerMove = (e: PointerEvent) => {
                 const m = motion.current;
-                const p = stageRelative(e.clientX, e.clientY);
-                m.tiltTarget.x = p.nx;
-                m.tiltTarget.y = p.ny;
-                m.hovering = true;
+                const over = cardRelative(e.clientX, e.clientY);
+                if (over) {
+                    m.tiltTarget.x = over.nx;
+                    m.tiltTarget.y = over.ny;
+                    m.hovering = true;
+                } else if (!m.held) {
+                    // Outside the card: let the auto-orbit take back over. While
+                    // dragging, keep the last tilt so the motion stays smooth.
+                    m.tiltTarget.x = 0;
+                    m.tiltTarget.y = 0;
+                    m.hovering = false;
+                }
                 if (m.held) {
+                    const p = stageRelative(e.clientX, e.clientY);
                     m.posTarget = { x: p.x - m.grabOffset.x, y: p.y - m.grabOffset.y };
                 }
             };
@@ -537,7 +697,7 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                 const dt = Math.min(0.05, (now - last) / 1000);
                 last = now;
                 const t = now / 1000;
-                const { params, invertDepth, kind, onSwipe, onDrag, onSwipeProgress } = propsRef.current;
+                const { params, invertDepth, brightnessMode, grading, kind, onSwipe, onDrag, onSwipeProgress } = propsRef.current;
                 const isCutout = kind !== "scene";
 
                 // Auto-orbit whenever the pointer is not interacting with the card.
@@ -658,6 +818,15 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                 if (three) {
                     const uniforms = three.material.uniforms;
                     uniforms.uInvert.value = invertDepth ? 1 : 0;
+                    // Auto grading only applies on top of the dark "current" mode;
+                    // the other brightness modes are already at original light.
+                    if (brightnessMode === "current" && three.histTotal > 0) {
+                        uniforms.uGamma.value = deriveGradingGamma(three.hist, three.histTotal, grading);
+                        uniforms.uFilmic.value = grading.filmic ? 1 : 0;
+                    } else {
+                        uniforms.uGamma.value = 1;
+                        uniforms.uFilmic.value = 0;
+                    }
                     if (three.hasDepth) {
                         // Scene cards (full artwork): amplified depth term, reduced
                         // base slide to avoid exposing the card edges. Cutouts get

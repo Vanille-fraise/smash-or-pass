@@ -74,6 +74,25 @@ export const DEFAULT_MOTION_PARAMS: MotionParams = {
     maxDepth: 1,
 };
 
+// Per-image automatic color grading options (combinable). Each gamma-based
+// algorithm derives its own correction exponent from the image histogram;
+// when several are enabled the strongest correction wins. Filmic is a fixed
+// ACES-style curve applied after the gamma. Grading only affects the
+// "current" brightness mode (the dark linear-as-sRGB look).
+export type ColorGrading = {
+    autoGamma: boolean;
+    shadowGuard: boolean;
+    maxEntropy: boolean;
+    filmic: boolean;
+};
+
+export const DEFAULT_COLOR_GRADING: ColorGrading = {
+    autoGamma: false,
+    shadowGuard: false,
+    maxEntropy: false,
+    filmic: false,
+};
+
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
 // while the pointer hovers, eased between the two so it never jumps.
 export const STRENGTH_ORBIT = 30;
