@@ -229,19 +229,6 @@ export default function LoadingCards({
         // responsive, so the contact angle depends on the rendered size.
         let maxRollDeg = (Math.acos(0.5) * 180) / Math.PI;
         let cardWidth = 0;
-        // Size is applied as a layout width, not a transform scale: scaling
-        // the composited container resamples its layers and blurs the rounded
-        // edges (the border sliver and soft corners), while a real width
-        // re-rasterizes the cards crisply and the geometry follows through
-        // the ResizeObserver below.
-        let appliedScale = -1;
-        const applyScale = () => {
-            const s = tuningRef.current.scale;
-            if (s !== appliedScale) {
-                appliedScale = s;
-                container.style.width = `${s * 100}%`;
-            }
-        };
         const updateSize = () => {
             const width = container.offsetWidth;
             if (width > 0) {
@@ -249,7 +236,6 @@ export default function LoadingCards({
                 maxRollDeg = minContactAngleDeg(width);
             }
         };
-        applyScale();
         updateSize();
         const resizeObserver = new ResizeObserver(updateSize);
         resizeObserver.observe(container);
@@ -521,8 +507,9 @@ export default function LoadingCards({
             vnow += dt * 1000 * tun.speed;
             const vdt = dt * tun.speed;
             const now = vnow;
-            // Re-apply the layout width when the size tuning changes.
-            applyScale();
+            // Overall size: a uniform scale on the container resizes the
+            // animation live while keeping the geometry consistent.
+            container.style.transform = `scale(${tun.scale})`;
             const grabRequest = grabbedRef.current;
             if (grabRequest !== heldColor) {
                 if (grabRequest) {
