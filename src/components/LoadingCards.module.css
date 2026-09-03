@@ -1,8 +1,10 @@
 @reference "../app/globals.css";
 
-/* Parent decides the width, same contract as SwipeCard */
+/* Parent decides the base width; the size tuning narrows the container
+   (kept centered) instead of transform-scaling it, so the rounded edges
+   re-rasterize crisply rather than being resampled. */
 .container {
-    @apply relative aspect-[3/4] w-full;
+    @apply relative mx-auto aspect-[3/4] w-full;
 }
 
 /* Wrapper slot receiving the rolling motion; the SwipeCard inside owns its
