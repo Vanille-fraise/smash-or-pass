@@ -18,11 +18,14 @@
     @apply absolute inset-0 flex flex-col items-center justify-center gap-3;
 }
 
-/* Raw-image reference card shown left of the parallax card for comparison:
-   no WebGL, no color change, exactly the source artwork. */
+/* Raw-image reference card for comparison: no WebGL, no color change,
+   exactly the source artwork. Anchored fully to the left of the parallax
+   card (its right edge sits just left of the card's left edge) and slightly
+   smaller so the two never overlap. */
 .vanillaArea {
-    @apply absolute left-0 top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-3;
-    width: var(--actual-card-width);
+    @apply absolute top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-3;
+    right: calc(50% + var(--actual-card-width) / 2 + 1rem);
+    width: calc(var(--actual-card-width) * 0.75);
 }
 
 .vanillaCard {
