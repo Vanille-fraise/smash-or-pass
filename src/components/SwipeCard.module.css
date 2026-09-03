@@ -1,13 +1,8 @@
 @reference "../app/globals.css";
 
 .card {
-  @apply relative w-full max-w-sm aspect-[3/4] rounded-xl select-none touch-none bg-white dark:bg-zinc-900 cursor-grab active:cursor-grabbing;
+  @apply relative w-full max-w-sm aspect-[3/4] overflow-hidden rounded-xl select-none touch-none cursor-grab active:cursor-grabbing;
   transition: transform 220ms ease, opacity 220ms ease;
-}
-
-.innerContent {
-  @apply relative w-full h-full overflow-hidden rounded-xl;
-  user-select: none;
 }
 
 .card.dragging {

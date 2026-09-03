@@ -553,54 +553,52 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           }
           aria-disabled={disabled}
         >
-          <div className={styles.innerContent}>
-            {monochrome ? (
+          {monochrome ? (
+            <div
+              className={styles.monochromeSurface}
+              style={{ backgroundColor: monochrome === "black" ? "#000" : "#fff" }}
+            />
+          ) : imageSrc ? (
+            <Image
+              src={imageSrc}
+              alt={name}
+              className={styles.image}
+              draggable="false"
+              fill
+              sizes="(max-width: 768px) 100vw, 384px"
+              priority={priority}
+            />
+          ) : (
+            <div className={styles.placeholder} >
+              <span className={styles.placeholderText}>{name}</span>
+            </div>
+          )}
+
+          {!monochrome && (
+            <div className={styles.overlay}>
+              <div className={styles.name}>{name}</div>
+            </div>
+          )}
+
+          {!grabOnly && (
+            <>
               <div
-                className={styles.monochromeSurface}
-                style={{ backgroundColor: monochrome === "black" ? "#000" : "#fff" }}
-              />
-            ) : imageSrc ? (
-              <Image
-                src={imageSrc}
-                alt={name}
-                className={styles.image}
-                draggable="false"
-                fill
-                sizes="(max-width: 768px) 100vw, 384px"
-                priority={priority}
-              />
-            ) : (
-              <div className={styles.placeholder} >
-                <span className={styles.placeholderText}>{name}</span>
+                className={`${styles.stamp} ${styles.likeStamp} ${isStamping ? styles.stamping : ''}`}
+                style={{
+                  opacity: isStamping ? undefined : (likeActive ? labelOpacity : 0),
+                  '--stamp-duration': `${STAMP_DURATION_MS}ms`
+                } as React.CSSProperties}
+              >
+                LIKE
               </div>
-            )}
-
-            {!monochrome && (
-              <div className={styles.overlay}>
-                <div className={styles.name}>{name}</div>
+              <div
+                className={`${styles.stamp} ${styles.nopeStamp}`}
+                style={{ opacity: !likeActive ? labelOpacity : 0 }}
+              >
+                NOPE
               </div>
-            )}
-
-            {!grabOnly && (
-              <>
-                <div
-                  className={`${styles.stamp} ${styles.likeStamp} ${isStamping ? styles.stamping : ''}`}
-                  style={{
-                    opacity: isStamping ? undefined : (likeActive ? labelOpacity : 0),
-                    '--stamp-duration': `${STAMP_DURATION_MS}ms`
-                  } as React.CSSProperties}
-                >
-                  LIKE
-                </div>
-                <div
-                  className={`${styles.stamp} ${styles.nopeStamp}`}
-                  style={{ opacity: !likeActive ? labelOpacity : 0 }}
-                >
-                  NOPE
-                </div>
-              </>
-            )}
-          </div>
+            </>
+          )}
         </div >
         {/* Render particles via portal to document.body so they're not affected by card animations */}
       </>
