@@ -229,6 +229,9 @@ export default function LoadingCards({
         // responsive, so the contact angle depends on the rendered size.
         let maxRollDeg = (Math.acos(0.5) * 180) / Math.PI;
         let cardWidth = 0;
+        // Tracks which slot is currently the occluded (back) card so the
+        // 1px inset is only rewritten when front/back actually swap.
+        let occludedBack: HTMLElement | null = null;
         const updateSize = () => {
             const width = container.offsetWidth;
             if (width > 0) {
@@ -786,6 +789,19 @@ export default function LoadingCards({
                         `scale(${residualScale[color]})`;
                 });
                 if (t >= 1) resumeRolling(now);
+            }
+
+            // Occlusion: shrink the back card by a hair so the front card's
+            // anti-aliased silhouette never reveals it as a light sliver when
+            // the two are stacked. Front/back follows the inline z-index.
+            const zBlack = Number(black.style.zIndex) || 0;
+            const zWhite = Number(white.style.zIndex) || 0;
+            const back = zBlack >= zWhite ? white : black;
+            const front = back === white ? black : white;
+            if (back !== occludedBack) {
+                occludedBack = back;
+                back.style.inset = "1px";
+                front.style.inset = "0px";
             }
 
             rafId = requestAnimationFrame(tick);
