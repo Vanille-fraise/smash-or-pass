@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./PreviewDeck.module.css";
 import ParallaxSwipeCard, {
-    type BrightnessMode,
     type ParallaxSwipeCardHandle,
     type SwipeDirection,
 } from "./ParallaxSwipeCard";
@@ -13,10 +12,11 @@ import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../LoadingCards";
 import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
-    DEFAULT_COLOR_GRADING,
+    COLOR_ALGORITHM_OPTIONS,
+    DEFAULT_COLOR_ALGORITHM,
     DEFAULT_MOTION_PARAMS,
     fetchPreviewCards,
-    type ColorGrading,
+    type ColorAlgorithm,
     type MotionParams,
     type PreviewCard,
 } from "../../lib/parallaxPreview";
@@ -29,24 +29,6 @@ import {
 
 const PRELOAD_COUNT = 3;
 const PREVIEW_BACKGROUND_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
-
-const DEFAULT_BRIGHTNESS_MODE: BrightnessMode = "current";
-
-const BRIGHTNESS_MODE_OPTIONS: { value: BrightnessMode; label: string; title: string }[] = [
-    { value: "current", label: "Current", title: "sRGB-tagged texture with no output re-encode (the dim look)" },
-    { value: "noTag", label: "No sRGB tag", title: "Raw sRGB values pass through the shader untouched" },
-    { value: "encode", label: "Re-encode output", title: "sRGB-tagged texture plus colorspace_fragment output conversion" },
-    { value: "both", label: "Both", title: "No sRGB tag plus output re-encode (over-bright, for comparison)" },
-];
-
-// Combinable per-image auto color grading; each checkbox derives its own
-// correction from the image histogram, strongest correction wins.
-const COLOR_GRADING_OPTIONS: { key: keyof ColorGrading; label: string; title: string }[] = [
-    { key: "autoGamma", label: "Auto gamma", title: "Lifts the dark look until the median luminance reaches middle gray (never brighter than the original). Current mode only" },
-    { key: "shadowGuard", label: "Shadow guard", title: "Lifts the dark look until at most 2% of the pixels stay crushed below 0.05 luminance. Current mode only" },
-    { key: "maxEntropy", label: "Max entropy", title: "Picks the lift that spreads the tone histogram the most (maximum visible detail). Current mode only" },
-    { key: "filmic", label: "Filmic (ACES)", title: "ACES filmic curve applied after the lift: lifted toe, soft highlight rolloff. Current mode only" },
-];
 
 type SliderConfig = {
     key: keyof MotionParams;
@@ -98,8 +80,7 @@ export default function PreviewDeck() {
 
     const [params, setParams] = useState<MotionParams>(DEFAULT_MOTION_PARAMS);
     const [invertDepth, setInvertDepth] = useState(false);
-    const [brightnessMode, setBrightnessMode] = useState<BrightnessMode>(DEFAULT_BRIGHTNESS_MODE);
-    const [grading, setGrading] = useState<ColorGrading>(DEFAULT_COLOR_GRADING);
+    const [colorAlgorithm, setColorAlgorithm] = useState<ColorAlgorithm>(DEFAULT_COLOR_ALGORITHM);
 
     const [dragVelocity, setDragVelocity] = useState(0);
     const [swipeProgress, setSwipeProgress] = useState(0);
@@ -252,8 +233,7 @@ export default function PreviewDeck() {
                                     kind={activeCard.kind}
                                     params={params}
                                     invertDepth={invertDepth}
-                                    brightnessMode={brightnessMode}
-                                    grading={grading}
+                                    colorAlgorithm={colorAlgorithm}
                                     dealIn
                                     stageRef={stageRef}
                                     onSwipe={handleSwipe}
@@ -344,40 +324,22 @@ export default function PreviewDeck() {
                             onChange={(event) => setInvertDepth(event.target.checked)}
                         />
                     </label>
-                    {BRIGHTNESS_MODE_OPTIONS.map((option) => (
-                        <label
-                            key={option.value}
-                            className={styles.tuningControl}
-                            title={option.title}
+                    <label
+                        className={styles.tuningControl}
+                        title="Color algorithm applied to the card, adaptive per image"
+                    >
+                        <span>Color algorithm</span>
+                        <select
+                            value={colorAlgorithm}
+                            onChange={(event) => setColorAlgorithm(event.target.value as ColorAlgorithm)}
                         >
-                            <span>{option.label}</span>
-                            <input
-                                type="radio"
-                                name="brightness-mode"
-                                checked={brightnessMode === option.value}
-                                onChange={() => setBrightnessMode(option.value)}
-                            />
-                        </label>
-                    ))}
-                    {COLOR_GRADING_OPTIONS.map((option) => (
-                        <label
-                            key={option.key}
-                            className={styles.tuningControl}
-                            title={option.title}
-                        >
-                            <span>{option.label}</span>
-                            <input
-                                type="checkbox"
-                                checked={grading[option.key]}
-                                onChange={(event) =>
-                                    setGrading((current) => ({
-                                        ...current,
-                                        [option.key]: event.target.checked,
-                                    }))
-                                }
-                            />
-                        </label>
-                    ))}
+                            {COLOR_ALGORITHM_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value} title={option.title}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
                 </div>
             </details>
 

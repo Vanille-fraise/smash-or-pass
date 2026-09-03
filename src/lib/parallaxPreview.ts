@@ -74,24 +74,36 @@ export const DEFAULT_MOTION_PARAMS: MotionParams = {
     maxDepth: 1,
 };
 
-// Per-image automatic color grading options (combinable). Each gamma-based
-// algorithm derives its own correction exponent from the image histogram;
-// when several are enabled the strongest correction wins. Filmic is a fixed
-// ACES-style curve applied after the gamma. Grading only affects the
-// "current" brightness mode (the dark linear-as-sRGB look).
-export type ColorGrading = {
-    autoGamma: boolean;
-    shadowGuard: boolean;
-    maxEntropy: boolean;
-    filmic: boolean;
-};
+// Proven color algorithms selectable per card in the preview. All render in
+// linear light with a correct sRGB re-encode; the adaptive entries derive
+// their parameters from the card's own pixel statistics at load time, so
+// every image gets its own correction instead of a single baked value.
+export type ColorAlgorithm =
+    | "original"
+    | "linear"
+    | "autoTone"
+    | "autoLevels"
+    | "grayWorld"
+    | "reinhard"
+    | "aces"
+    | "uncharted2"
+    | "agx"
+    | "pbrNeutral";
 
-export const DEFAULT_COLOR_GRADING: ColorGrading = {
-    autoGamma: false,
-    shadowGuard: false,
-    maxEntropy: false,
-    filmic: false,
-};
+export const COLOR_ALGORITHM_OPTIONS: { value: ColorAlgorithm; label: string; title: string }[] = [
+    { value: "original", label: "Original (default colors)", title: "Identity: decode sRGB to linear, re-encode. Exactly the artwork as authored" },
+    { value: "linear", label: "Linear light — no re-encode", title: "The dark legacy look: scene-linear values written straight to the canvas (gamma 2.2 crush)" },
+    { value: "autoTone", label: "Auto Tone (midtone key)", title: "Adaptive gamma from the histogram median: keys the median luminance to middle gray, limited to one gamma step either way" },
+    { value: "autoLevels", label: "Auto Levels (percentile stretch)", title: "Adaptive black/white points from the 0.5%/99.5% luminance percentiles, scaled on luminance so hue is preserved" },
+    { value: "grayWorld", label: "Gray World WB", title: "Adaptive white balance equalizing per-channel linear means (kills color casts) plus median-key exposure" },
+    { value: "reinhard", label: "Reinhard photographic", title: "Adaptive Reinhard (2002): key scale from the log-average luminance, extended operator with the measured white point" },
+    { value: "aces", label: "ACES filmic", title: "Industry-standard ACES curve (three.js implementation) with adaptive median-luminance auto exposure" },
+    { value: "uncharted2", label: "Uncharted 2 (Hable)", title: "Naughty Dog's game-industry curve with white-point normalization and adaptive auto exposure" },
+    { value: "agx", label: "AgX (Blender)", title: "Blender's default tone mapper: preserves hue through highlights, never over-saturates; adaptive auto exposure" },
+    { value: "pbrNeutral", label: "Khronos PBR Neutral", title: "glTF standard neutral mapper: authoring colors pass through untouched below 0.76 luminance, highlights compressed and desaturated" },
+];
+
+export const DEFAULT_COLOR_ALGORITHM: ColorAlgorithm = "original";
 
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
 // while the pointer hovers, eased between the two so it never jumps.
