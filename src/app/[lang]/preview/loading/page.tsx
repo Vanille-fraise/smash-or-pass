@@ -169,6 +169,24 @@ export default function PreviewLoadingPage() {
                     display={`${tuning.grabLeadS.toFixed(2)}s`}
                     onChange={(v) => set("grabLeadS", v)}
                 />
+                <Slider
+                    label="Grab gravity"
+                    value={tuning.grabGravity}
+                    min={0}
+                    max={40000}
+                    step={500}
+                    display={`${tuning.grabGravity}`}
+                    onChange={(v) => set("grabGravity", v)}
+                />
+                <Slider
+                    label="Grab damping"
+                    value={tuning.grabDamping}
+                    min={0}
+                    max={8}
+                    step={0.1}
+                    display={tuning.grabDamping.toFixed(1)}
+                    onChange={(v) => set("grabDamping", v)}
+                />
                 <label className="block">
                     <span className="text-xs">Random delay between combos (s)</span>
                     <div className="mt-1 flex items-center gap-2">

@@ -32,6 +32,11 @@ const HOP_EVENT_MS = HOP_1_MS + HOP_2_MS;
 
 const SETTLE_MIN_MS = 160;
 
+// Smoothing rate (1/s) of the EMA applied to the cursor velocity before it is
+// differenced into the pendulum's pivot acceleration; higher tracks fast
+// flicks more tightly, lower filters pointer noise into a cleaner swing.
+const PIVOT_VEL_SMOOTH_PER_S = 30;
+
 // Card geometry, matching the swipe cards: aspect-[3/4] and rounded-xl.
 const CARD_HEIGHT_WIDTH_RATIO = 4 / 3;
 const CARD_CORNER_RADIUS_PX = 12; // rounded-xl = 0.75rem
@@ -67,6 +72,15 @@ export type LoadingCardsTuning = {
     // Seconds to wait after a grab before the first full combo plays;
     // static (not random) and re-applied on every new grab.
     grabLeadS: number;
+    // Pendulum grab: gravity (local px/s^2) pulling the grabbed card's
+    // centre of mass down around the pin, and angular damping (1/s) that
+    // bleeds the swing. The pin is the point under the cursor at grab time,
+    // so the card hangs, keeps momentum when the cursor wiggles, and topples
+    // when grabbed below its centre. The stage always renders at the parent
+    // width then scales, so the local geometry (and this feel) is invariant
+    // to the `scale` tuning.
+    grabGravity: number;
+    grabDamping: number;
     // Held loop pair order: shake burst then hop pair (true) or hop pair
     // then shake burst (false); the pause always comes after both.
     shakeFirst: boolean;
@@ -105,7 +119,9 @@ const DEFAULT_GAP_RAND_MIN_S: number | null = 0.6;
 const DEFAULT_GAP_RAND_MAX_S: number | null = 1.8;
 const DEFAULT_SPEED = 1.1;
 const DEFAULT_SCALE = 0.3;
-const DEFAULT_GRAB_LEAD_S = 0.4;
+const DEFAULT_GRAB_LEAD_S = 0.35;
+const DEFAULT_GRAB_GRAVITY = 18000;
+const DEFAULT_GRAB_DAMPING = 1.8;
 const DEFAULT_HOP1_RATIO = 0.09;
 const DEFAULT_HOP2_RATIO = 0.045;
 const DEFAULT_SHAKE_FIRST = false;
@@ -120,6 +136,8 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     speed: DEFAULT_SPEED,
     scale: DEFAULT_SCALE,
     grabLeadS: DEFAULT_GRAB_LEAD_S,
+    grabGravity: DEFAULT_GRAB_GRAVITY,
+    grabDamping: DEFAULT_GRAB_DAMPING,
     shakeFirst: DEFAULT_SHAKE_FIRST,
     hop1Ratio: DEFAULT_HOP1_RATIO,
     hop2Ratio: DEFAULT_HOP2_RATIO,
@@ -195,6 +213,10 @@ export default function LoadingCards({
     const whiteRef = useRef<HTMLDivElement | null>(null);
     // Grab state written by the SwipeCard callbacks, read by the frame loop.
     const grabbedRef = useRef<CardColor | null>(null);
+    // Live cursor (screen px) tracked on window so the pendulum can follow the
+    // pointer anywhere, plus the pin point captured at grab time.
+    const pointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+    const grabPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
     // Live tuning read by the frame loop, so sliders apply without
     // restarting the animation.
     const tuningRef = useRef<LoadingCardsTuning>({ ...DEFAULT_TUNING, ...tuning });
@@ -212,13 +234,25 @@ export default function LoadingCards({
         if (other) other.style.zIndex = "1";
     }, []);
 
-    const handleBlackGrab = useCallback((grabbed: boolean) => {
+    const handleBlackGrab = useCallback((grabbed: boolean, clientX?: number, clientY?: number) => {
         grabbedRef.current = grabbed ? "black" : null;
-        if (grabbed) liftToFront("black");
+        if (grabbed) {
+            if (clientX !== undefined && clientY !== undefined) {
+                grabPointerRef.current = { x: clientX, y: clientY };
+                pointerRef.current = { x: clientX, y: clientY };
+            }
+            liftToFront("black");
+        }
     }, [liftToFront]);
-    const handleWhiteGrab = useCallback((grabbed: boolean) => {
+    const handleWhiteGrab = useCallback((grabbed: boolean, clientX?: number, clientY?: number) => {
         grabbedRef.current = grabbed ? "white" : null;
-        if (grabbed) liftToFront("white");
+        if (grabbed) {
+            if (clientX !== undefined && clientY !== undefined) {
+                grabPointerRef.current = { x: clientX, y: clientY };
+                pointerRef.current = { x: clientX, y: clientY };
+            }
+            liftToFront("white");
+        }
     }, [liftToFront]);
 
     useEffect(() => {
@@ -254,16 +288,42 @@ export default function LoadingCards({
         // Apply once before measuring so cardWidth reads the full parent
         // width, keeping the geometry identical to the in-place scale.
         applyScale(tuningRef.current.scale);
+        // Screen origin + effective scale of the stage, to map the cursor's
+        // screen px into the stage's local px. The stage renders at the parent
+        // width then transform-scales, so its local geometry (and the pendulum
+        // feel) is invariant to `scale`; reading the rendered rect also folds
+        // in any ancestor transform.
+        let stageLeft = 0;
+        let stageTop = 0;
+        let stageScale = 1;
+        const updateStageRect = () => {
+            if (cardWidth <= 0) return;
+            const rect = container.getBoundingClientRect();
+            if (rect.width > 0) {
+                stageLeft = rect.left;
+                stageTop = rect.top;
+                stageScale = rect.width / cardWidth;
+            }
+        };
         const updateSize = () => {
             const width = container.offsetWidth;
             if (width > 0) {
                 cardWidth = width;
                 maxRollDeg = minContactAngleDeg(width);
             }
+            updateStageRect();
         };
         updateSize();
         const resizeObserver = new ResizeObserver(updateSize);
         resizeObserver.observe(container);
+
+        // Track the live cursor on window so the grabbed card follows it even
+        // far outside the deck; the pendulum reads this ref directly each
+        // frame (pointer capture keeps SwipeCard's own move events busy).
+        const onWindowPointerMove = (e: PointerEvent) => {
+            pointerRef.current = { x: e.clientX, y: e.clientY };
+        };
+        window.addEventListener("pointermove", onWindowPointerMove, { passive: true });
 
         let rafId = 0;
         // Virtual clock, advanced each frame by dt * speed so the speed
@@ -291,14 +351,30 @@ export default function LoadingCards({
         // The last released card, consumed by resumeRolling so it keeps the
         // front position after the release.
         let releasedColor: CardColor | null = null;
-        // A card grabbed mid-pivot is re-oriented back to vertical around its
-        // own center so its drag movement stays aligned with the screen.
-        // reorientShift compensates the pivot change so the switch causes no
-        // visual jump, then decays to zero as the card straightens up.
-        let reorientFrom = 0;
-        let reorientStart = 0;
-        let reorientDur = 0;
-        let reorientShift = { x: 0, y: 0 };
+        // Pendulum grab: the grabbed card hangs from a pin at the point the
+        // cursor covered at grab time (a needle through the card). It swings
+        // about that pin under gravity, driven by the cursor's acceleration,
+        // with the pin kept glued to the live cursor.
+        //   pendTheta  : swing angle (rad, CSS-clockwise positive)
+        //   pendOmega  : angular velocity (rad/s)
+        //   pendR      : centre-of-mass offset from the pin (card-local px)
+        //   pendK2     : squared radius of gyration about the pin (px^2)
+        //   pivotPrev / pivotVel / pivotPrevVel : cursor local px tracking for
+        //     the pivot acceleration (EMA-smoothed velocity, then differenced)
+        //   pendPose   : last displayed translate + rotation, captured on
+        //     release so the resettle eases from the exact swing pose.
+        let pendTheta = 0;
+        let pendOmega = 0;
+        let pendR = { x: 0, y: 0 };
+        let pendK2 = 1;
+        let pivotPrev = { x: 0, y: 0 };
+        let pivotVel = { x: 0, y: 0 };
+        let pivotPrevVel = { x: 0, y: 0 };
+        let pendPose = { dx: 0, dy: 0, theta: 0 };
+        // Resettle of the released pendulum card: eased from its swing pose
+        // (translate + rotation about the centre) back to the flat roll.
+        let resettlePendColor: CardColor | null = null;
+        let resettlePendFrom = { dx: 0, dy: 0, theta: 0 };
         // Shake pulse state: burst index and per-pulse rotation direction.
         let pulseIndex = -1;
         let pulseSign = 1;
@@ -426,56 +502,119 @@ export default function LoadingCards({
             return tun.gapS * 1000;
         };
 
+        // Map a screen point to the stage's local px (unrotated, unscaled).
+        const toLocal = (sx: number, sy: number) => ({
+            x: (sx - stageLeft) / stageScale,
+            y: (sy - stageTop) / stageScale,
+        });
+
+        // Read a slot's current rendered pose in local px: its rotation and
+        // the affine matrix used to invert a rendered point back to card-local
+        // px. Origin-agnostic, so it works whether the slot is rolling (corner
+        // origin), swinging (centre origin) or resettling.
+        const readSlotPose = (slot: HTMLElement) => {
+            const cs = window.getComputedStyle(slot);
+            const tf = cs.transform;
+            const m =
+                tf && tf !== "none"
+                    ? new DOMMatrixReadOnly(tf)
+                    : new DOMMatrixReadOnly();
+            const parts = cs.transformOrigin.split(" ");
+            const ox = parseFloat(parts[0]) || 0;
+            const oy = parseFloat(parts[1]) || 0;
+            const theta = Math.atan2(m.m12, m.m11);
+            const det = m.m11 * m.m22 - m.m21 * m.m12 || 1;
+            // Rendered position of the card centre (local (w/2, h/2)).
+            const cx = cardWidth / 2;
+            const cy = (cardWidth * CARD_HEIGHT_WIDTH_RATIO) / 2;
+            const dx = cx - ox;
+            const dy = cy - oy;
+            const center = {
+                x: ox + m.m11 * dx + m.m21 * dy + m.m41,
+                y: oy + m.m12 * dx + m.m22 * dy + m.m42,
+            };
+            return { m, ox, oy, theta, det, center };
+        };
+
         const enterHeld = (color: CardColor, now: number) => {
-            // On a grab switch, preserve the previous card's remaining
-            // re-orientation shift so it decays smoothly instead of snapping.
-            if (mode === "held" && heldColor) {
-                const prevKeep =
-                    1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur));
-                carryShift[heldColor] = {
-                    x: reorientShift.x * prevKeep,
-                    y: reorientShift.y * prevKeep,
-                };
-            } else {
-                carryShift.black = { x: 0, y: 0 };
-                carryShift.white = { x: 0, y: 0 };
-            }
+            const other = otherOf(color);
+            const w = cardWidth;
+            const h = w * CARD_HEIGHT_WIDTH_RATIO;
+            const cc = { x: w / 2, y: h / 2 };
+            // Refresh the stage mapping so the cursor -> local conversion is
+            // exact at grab time (guards against layout shifts since resize).
+            updateStageRect();
+
+            // --- Grabbed card: hang it from a pin at the cursor. ---
+            const slot = slotOf(color);
+            const pose = readSlotPose(slot);
+            const grab = toLocal(
+                grabPointerRef.current.x,
+                grabPointerRef.current.y
+            );
+            // Card-local point currently under the cursor: X = O + L^-1(P - O - t).
+            const qx = grab.x - pose.ox - pose.m.m41;
+            const qy = grab.y - pose.oy - pose.m.m42;
+            const invDet = 1 / pose.det;
+            // Clamp the pin inside the card (the cursor is on it, but guard
+            // against sub-pixel overshoot at the rounded edges).
+            const pinX = Math.min(w, Math.max(0, pose.ox + (pose.m.m22 * qx - pose.m.m21 * qy) * invDet));
+            const pinY = Math.min(h, Math.max(0, pose.oy + (-pose.m.m12 * qx + pose.m.m11 * qy) * invDet));
+            // Centre-of-mass offset from the pin and the squared radius of
+            // gyration about it (rectangle: I_cm/m = (w^2 + h^2)/12).
+            pendR = { x: cc.x - pinX, y: cc.y - pinY };
+            pendK2 = (w * w + h * h) / 12 + pendR.x * pendR.x + pendR.y * pendR.y;
+            // Start the swing at the card's current rotation so the grab never
+            // jumps, and seed the pivot tracking at the grab cursor so the
+            // first frame reads zero velocity (no spurious fling).
+            pendTheta = pose.theta;
+            pendOmega = 0;
+            pivotPrev = { x: grab.x, y: grab.y };
+            pivotVel = { x: 0, y: 0 };
+            pivotPrevVel = { x: 0, y: 0 };
+            pendPose = { dx: 0, dy: 0, theta: pose.theta };
+            // The pendulum drives the grabbed card about its centre; the pin
+            // translate keeps the grabbed point glued to the cursor.
+            slot.style.transformOrigin = "50% 50%";
+            slot.style.zIndex = "3";
+            slotOf(other).style.zIndex = "1";
+            mag[color] = 0;
             carryShift[color] = { x: 0, y: 0 };
+
+            // --- Waiting card: settle flat from wherever it currently is. ---
+            // Read its real pose (rolling, mid-hop, or a released swing) and
+            // convert it into this card's corner-origin roll representation so
+            // the settle starts pixel-identical, with no snap.
+            const otherSlot = slotOf(other);
+            const otherPose = readSlotPose(otherSlot);
+            const otherSign = signOf(other);
+            otherSlot.style.transformOrigin =
+                otherSign === -1 ? "0% 100%" : "100% 100%";
+            const corner = otherSign === -1 ? { x: 0, y: h } : { x: w, y: h };
+            const co = Math.cos(otherPose.theta);
+            const so = Math.sin(otherPose.theta);
+            const rvx = cc.x - corner.x;
+            const rvy = cc.y - corner.y;
+            carryShift[other] = {
+                x: otherPose.center.x - corner.x - (co * rvx - so * rvy),
+                y: otherPose.center.y - corner.y - (so * rvx + co * rvy),
+            };
+            // rotate(signOf(other) * mag) must equal the rendered rotation.
+            settleFrom = ((otherPose.theta * 180) / Math.PI) * otherSign;
+            mag[other] = settleFrom;
+            settleStart = now;
+            settleDur = Math.max(
+                SETTLE_MIN_MS,
+                ROLL_PHASE_MS * (Math.abs(settleFrom) / maxRollDeg)
+            );
+            settled = Math.abs(settleFrom) <= 0.001;
+
             heldColor = color;
-            reorientFrom = mag[color];
-            reorientStart = now;
-            reorientDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (reorientFrom / maxRollDeg));
+            resettlePendColor = null;
             // Expired burst window so no shake tail plays before the first
             // combo starts.
             shakeStart = now - 2 * SHAKE_EVENT_MS;
             pulseIndex = -1;
-            // Lift the grabbed card above its sibling; applyCycleStart
-            // restores the stacking order once the cards lie flat again.
-            slotOf(color).style.zIndex = "3";
-            slotOf(otherOf(color)).style.zIndex = "1";
-            // Re-pivot around the card center. Compensating translation
-            // t = (I - R)·(oldCorner - center) keeps the first frame
-            // pixel-identical to the corner-pivoted roll pose.
-            slotOf(color).style.transformOrigin = "50% 50%";
-            const w = cardWidth;
-            const h = w * CARD_HEIGHT_WIDTH_RATIO;
-            const cornerX = signOf(color) === -1 ? 0 : w;
-            const v = { x: cornerX - w / 2, y: h - h / 2 };
-            const a = (signOf(color) * reorientFrom * Math.PI) / 180;
-            const cos = Math.cos(a);
-            const sin = Math.sin(a);
-            // On a grab switch the new card may currently be mid-hop; keep
-            // that offset so it doesn't snap down.
-            const priorShiftY =
-                mode === "held" && heldPhase === "hop" ? hopShift(now - hopStart) : 0;
-            reorientShift = {
-                x: v.x - (cos * v.x - sin * v.y),
-                y: v.y - (sin * v.x + cos * v.y) + priorShiftY,
-            };
-            settleFrom = mag[otherOf(color)];
-            settleStart = now;
-            settleDur = Math.max(SETTLE_MIN_MS, ROLL_PHASE_MS * (settleFrom / maxRollDeg));
-            settled = settleFrom <= 0;
             // Don't play a combo right away: wait the static grab lead-in
             // first (same value on every grab), then the loop runs combo
             // after combo using the rolled between-combos delay.
@@ -538,36 +677,48 @@ export default function LoadingCards({
             if (grabRequest !== heldColor) {
                 if (grabRequest) {
                     enterHeld(grabRequest, now);
-                } else if (mode === "held") {
-                    // Carry any remaining re-orientation shift into the
-                    // resettle so releasing mid-straighten doesn't jump.
-                    const heldKeep =
-                        1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur));
+                } else if (mode === "held" && heldColor) {
+                    // Released: capture the swing pose so the card eases back
+                    // to flat from exactly where it hangs (no jump), and carry
+                    // the waiting card's remaining settle/hop shift over.
+                    const waiting = otherOf(heldColor);
+                    const waitingKeep =
+                        Math.abs(settleFrom) > 0.001 ? mag[waiting] / settleFrom : 0;
+                    resettlePendColor = heldColor;
+                    resettlePendFrom = {
+                        dx: pendPose.dx,
+                        dy: pendPose.dy,
+                        theta: pendPose.theta,
+                    };
+                    resettleFrom = { black: 0, white: 0 };
+                    resettleFrom[waiting] = mag[waiting];
                     resettleShift = {
                         black: { x: 0, y: 0 },
                         white: { x: 0, y: 0 },
                     };
-                    if (heldColor) {
-                        resettleShift[heldColor] = {
-                            x: reorientShift.x * heldKeep,
-                            y: reorientShift.y * heldKeep,
-                        };
-                        const waiting = otherOf(heldColor);
-                        const waitingKeep = settleFrom > 0 ? mag[waiting] / settleFrom : 0;
-                        resettleShift[waiting] = {
-                            x: carryShift[waiting].x * waitingKeep,
-                            y:
-                                carryShift[waiting].y * waitingKeep +
-                                (heldPhase === "hop" ? hopShift(now - hopStart) : 0),
-                        };
-                    }
+                    resettleShift[waiting] = {
+                        x: carryShift[waiting].x * waitingKeep,
+                        y:
+                            carryShift[waiting].y * waitingKeep +
+                            (heldPhase === "hop" ? hopShift(now - hopStart) : 0),
+                    };
                     releasedColor = heldColor;
                     heldColor = null;
-                    resettleFrom = { black: mag.black, white: mag.white };
                     resettleStart = now;
-                    resettleDur = Math.max(
-                        SETTLE_MIN_MS,
-                        0.7 * ROLL_PHASE_MS * (Math.max(mag.black, mag.white) / maxRollDeg)
+                    // Span both the swing angle and any residual roll so a
+                    // toppled card still resettles promptly (capped).
+                    const pendDeg = (Math.abs(resettlePendFrom.theta) * 180) / Math.PI;
+                    const maxAng = Math.max(
+                        pendDeg,
+                        Math.abs(mag.black),
+                        Math.abs(mag.white)
+                    );
+                    resettleDur = Math.min(
+                        700,
+                        Math.max(
+                            SETTLE_MIN_MS,
+                            0.7 * ROLL_PHASE_MS * (maxAng / maxRollDeg)
+                        )
                     );
                     mode = "resettle";
                 }
@@ -676,8 +827,6 @@ export default function LoadingCards({
                         settled = true;
                     }
                 }
-                mag[heldColor] = reorientFrom * (1 - easeOutCubic(Math.min(1, (now - reorientStart) / reorientDur)));
-                const keep = mag[heldColor] / (reorientFrom || 1);
                 // Sequential held loop: the two events play one after the
                 // other in the tuned order, then the pause, repeat. The
                 // within-combo delay is read live for precise tuning.
@@ -779,15 +928,57 @@ export default function LoadingCards({
                     }
                 }
                 residualScale[heldColor] = shake.scale;
+                // --- Pendulum: swing the grabbed card about the pin, then pin
+                // that point to the live cursor. Real dt keeps the direct-
+                // manipulation feel independent of the speed slider. ---
+                const cw = cardWidth;
+                const ch = cw * CARD_HEIGHT_WIDTH_RATIO;
+                const dtP = Math.min(1 / 30, Math.max(1 / 240, dt));
+                const P = toLocal(pointerRef.current.x, pointerRef.current.y);
+                // Pivot acceleration from an EMA-smoothed cursor velocity (raw
+                // double-differencing of pointer events is far too noisy).
+                const vSmooth = Math.min(1, dtP * PIVOT_VEL_SMOOTH_PER_S);
+                pivotVel.x += ((P.x - pivotPrev.x) / dtP - pivotVel.x) * vSmooth;
+                pivotVel.y += ((P.y - pivotPrev.y) / dtP - pivotVel.y) * vSmooth;
+                const aX = (pivotVel.x - pivotPrevVel.x) / dtP;
+                const aY = (pivotVel.y - pivotPrevVel.y) / dtP;
+                pivotPrevVel.x = pivotVel.x;
+                pivotPrevVel.y = pivotVel.y;
+                pivotPrev.x = P.x;
+                pivotPrev.y = P.y;
+                // Physical pendulum about the pin (y-down, CSS-clockwise +):
+                //   alpha = (g*armX + armY*ax - armX*ay)/k^2 - c*omega,
+                // where (armX, armY) = R(theta)*(centre - pin) is the pin->COM
+                // lever. Gravity hangs the COM below the pin; the pivot-accel
+                // terms make a wiggling cursor pump the swing.
+                const cosT = Math.cos(pendTheta);
+                const sinT = Math.sin(pendTheta);
+                const armX = cosT * pendR.x - sinT * pendR.y;
+                const armY = sinT * pendR.x + cosT * pendR.y;
+                const alpha =
+                    (tun.grabGravity * armX + armY * aX - armX * aY) / pendK2 -
+                    tun.grabDamping * pendOmega;
+                pendOmega += alpha * dtP;
+                pendTheta += pendOmega * dtP;
+                // Displayed pose: rotation = swing + shake vibration, scale =
+                // shake pulse. The translate pins the grab point to the cursor
+                //   D = P + s*R(theta)*(centre - pin) - centre,
+                // so the needle never drifts from the pointer.
+                const thDeg = (pendTheta * 180) / Math.PI + shake.rot;
+                const thRad = (thDeg * Math.PI) / 180;
+                const sScale = shake.scale;
+                const cD = Math.cos(thRad);
+                const sD = Math.sin(thRad);
+                const dxPend = P.x + sScale * (cD * pendR.x - sD * pendR.y) - cw / 2;
+                const dyPend = P.y + sScale * (sD * pendR.x + cD * pendR.y) - ch / 2;
+                pendPose = { dx: dxPend, dy: dyPend, theta: thRad };
                 slotOf(heldColor).style.transform =
-                    `translate(${reorientShift.x * keep}px, ` +
-                    `${reorientShift.y * keep}px) ` +
-                    `rotate(${signOf(heldColor) * mag[heldColor] + shake.rot}deg) ` +
-                    `scale(${shake.scale})`;
+                    `translate(${dxPend}px, ${dyPend}px) rotate(${thDeg}deg) scale(${sScale})`;
                 // The hop keeps playing its tail during an overlap; once
                 // finished hopShift returns 0 on its own.
                 const hopY = hopShift(now - hopStart);
-                const otherKeep = settleFrom > 0 ? mag[other] / settleFrom : 0;
+                const otherKeep =
+                    Math.abs(settleFrom) > 0.001 ? mag[other] / settleFrom : 0;
                 residualScale[other] +=
                     (1 - residualScale[other]) * Math.min(1, vdt * SHAKE_EASE_PER_S);
                 slotOf(other).style.transform =
@@ -798,18 +989,30 @@ export default function LoadingCards({
             } else if (mode === "resettle") {
                 const t = Math.min(1, (now - resettleStart) / resettleDur);
                 const keep = 1 - easeOutCubic(t);
-                mag.black = resettleFrom.black * keep;
-                mag.white = resettleFrom.white * keep;
                 (["black", "white"] as CardColor[]).forEach((color) => {
                     residualScale[color] +=
                         (1 - residualScale[color]) * Math.min(1, vdt * SHAKE_EASE_PER_S);
-                    slotOf(color).style.transform =
-                        `translate(${resettleShift[color].x * keep}px, ` +
-                        `${resettleShift[color].y * keep}px) ` +
-                        `rotate(${signOf(color) * mag[color]}deg) ` +
-                        `scale(${residualScale[color]})`;
+                    if (color === resettlePendColor) {
+                        // Released swing card: ease its centre-origin translate
+                        // and rotation back to the flat, stacked roll pose.
+                        slotOf(color).style.transform =
+                            `translate(${resettlePendFrom.dx * keep}px, ` +
+                            `${resettlePendFrom.dy * keep}px) ` +
+                            `rotate(${(resettlePendFrom.theta * keep * 180) / Math.PI}deg) ` +
+                            `scale(${residualScale[color]})`;
+                    } else {
+                        mag[color] = resettleFrom[color] * keep;
+                        slotOf(color).style.transform =
+                            `translate(${resettleShift[color].x * keep}px, ` +
+                            `${resettleShift[color].y * keep}px) ` +
+                            `rotate(${signOf(color) * mag[color]}deg) ` +
+                            `scale(${residualScale[color]})`;
+                    }
                 });
-                if (t >= 1) resumeRolling(now);
+                if (t >= 1) {
+                    resettlePendColor = null;
+                    resumeRolling(now);
+                }
             }
 
             // Occlusion: shrink the back card by a hair so the front card's
@@ -831,6 +1034,7 @@ export default function LoadingCards({
         rafId = requestAnimationFrame(tick);
         return () => {
             resizeObserver.disconnect();
+            window.removeEventListener("pointermove", onWindowPointerMove);
             cancelAnimationFrame(rafId);
         };
     }, []);
@@ -859,7 +1063,7 @@ export default function LoadingCards({
                         name=""
                         monochrome="white"
                         grabOnly
-                        dragScale={initialScale}
+                        physicsGrab
                         onSwipe={() => { }}
                         onGrabChange={handleWhiteGrab}
                     />
@@ -870,7 +1074,7 @@ export default function LoadingCards({
                         name=""
                         monochrome="black"
                         grabOnly
-                        dragScale={initialScale}
+                        physicsGrab
                         onSwipe={() => { }}
                         onGrabChange={handleBlackGrab}
                     />

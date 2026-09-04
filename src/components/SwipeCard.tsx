@@ -4,6 +4,14 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./SwipeCard.module.css";
 import { useEmoji } from "./EmojiContext";
+import ParallaxCanvas, { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
+import {
+  DEFAULT_COLOR_ALGORITHM,
+  DEFAULT_MOTION_PARAMS,
+  type ColorAlgorithm,
+  type MotionParams,
+  type ParallaxCardKind,
+} from "../lib/parallaxPreview";
 import {
   SWIPE_THRESHOLD_PX,
   SWIPE_THRESHOLD_CARD_WIDTH_RATIO,
@@ -44,12 +52,28 @@ export type SwipeCardProps = {
   monochrome?: "black" | "white";
   // Grab and drag are kept, but releasing never swipes the card away.
   grabOnly?: boolean;
-  onGrabChange?: (grabbed: boolean) => void;
+  // Reports grab start/release so a host can drive the card itself. On grab
+  // it passes the pointer-down screen coords (the pin point); on release it
+  // passes no coords.
+  onGrabChange?: (grabbed: boolean, clientX?: number, clientY?: number) => void;
+  // The host owns the card's transform (e.g. the loading pendulum drives the
+  // wrapper slot): skip the card's own drag translate/rotate and only report
+  // the grab, so the two transforms never fight.
+  physicsGrab?: boolean;
   // Rendered scale of the card relative to the screen (the loading loader
   // scales the whole deck). Pointer deltas are screen-space, so they are
   // divided by this to land in the card's local space and keep the dragged
   // card glued to the cursor instead of lagging back toward its rest spot.
   dragScale?: number;
+  // Parallax assets for processed cards. When `depthSrc` is present and the card
+  // is interactive (top card, not disabled), the flat image is replaced by the
+  // WebGL parallax surface; stacked/preload/unprocessed cards stay flat so only
+  // one WebGL context is ever live.
+  depthSrc?: string;
+  kind?: ParallaxCardKind;
+  params?: MotionParams;
+  colorAlgorithm?: ColorAlgorithm;
+  precomputed?: ParallaxPrecomputed;
 };
 
 export type SwipeCardHandle = {
@@ -64,7 +88,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, dragScale = 1 }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
@@ -415,7 +439,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       const onPointerDown = (e: PointerEvent) => {
         if (swipeAnimation) return;
         setIsDragging(true);
-        onGrabChange?.(true);
+        onGrabChange?.(true, e.clientX, e.clientY);
         startXRef.current = e.clientX;
         startYRef.current = e.clientY;
         lastMoveTimestampRef.current = performance.now();
@@ -428,6 +452,9 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
       const onPointerMove = (e: PointerEvent) => {
         if (!isDragging) return;
+        // The host drives the card's transform (loading pendulum): don't
+        // layer the card's own drag translate/rotate on top of it.
+        if (physicsGrab) return;
         // Screen-space pointer delta mapped into the card's local space so a
         // scaled card (loading loader) still tracks the cursor 1:1.
         const dx = (e.clientX - startXRef.current) / dragScale;
@@ -502,6 +529,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       onDrag,
       onGrabChange,
       onSwipeProgress,
+      physicsGrab,
       resetDrag,
       swipeAnimation,
       updateSwipeProgress,
@@ -566,6 +594,16 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               <div
                 className={styles.monochromeSurface}
                 style={{ backgroundColor: monochrome === "black" ? "#000" : "#fff" }}
+              />
+            ) : imageSrc && depthSrc && !disabled ? (
+              <ParallaxCanvas
+                imageSrc={imageSrc}
+                depthSrc={depthSrc}
+                kind={kind ?? "scene"}
+                params={params ?? DEFAULT_MOTION_PARAMS}
+                colorAlgorithm={colorAlgorithm ?? DEFAULT_COLOR_ALGORITHM}
+                invertDepth={false}
+                precomputed={precomputed}
               />
             ) : imageSrc ? (
               <Image
