@@ -187,6 +187,15 @@ export default function PreviewLoadingPage() {
                     display={tuning.grabDamping.toFixed(1)}
                     onChange={(v) => set("grabDamping", v)}
                 />
+                <Slider
+                    label="Card weight"
+                    value={tuning.grabWeight}
+                    min={0.2}
+                    max={3}
+                    step={0.1}
+                    display={tuning.grabWeight.toFixed(1)}
+                    onChange={(v) => set("grabWeight", v)}
+                />
                 <label className="block">
                     <span className="text-xs">Random delay between combos (s)</span>
                     <div className="mt-1 flex items-center gap-2">

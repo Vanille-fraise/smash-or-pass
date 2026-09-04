@@ -81,6 +81,11 @@ export type LoadingCardsTuning = {
     // to the `scale` tuning.
     grabGravity: number;
     grabDamping: number;
+    // Card weight: an inertia multiplier on the whole swing. Heavier (>1)
+    // swings and topples more slowly and deliberately, resisting the cursor
+    // fling and keeping momentum longer; lighter (<1) is faster and
+    // twitchier. 1 is neutral (the feel before this knob existed).
+    grabWeight: number;
     // Held loop pair order: shake burst then hop pair (true) or hop pair
     // then shake burst (false); the pause always comes after both.
     shakeFirst: boolean;
@@ -122,6 +127,7 @@ const DEFAULT_SCALE = 0.3;
 const DEFAULT_GRAB_LEAD_S = 0.35;
 const DEFAULT_GRAB_GRAVITY = 18000;
 const DEFAULT_GRAB_DAMPING = 1.8;
+const DEFAULT_GRAB_WEIGHT = 1;
 const DEFAULT_HOP1_RATIO = 0.09;
 const DEFAULT_HOP2_RATIO = 0.045;
 const DEFAULT_SHAKE_FIRST = false;
@@ -138,6 +144,7 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     grabLeadS: DEFAULT_GRAB_LEAD_S,
     grabGravity: DEFAULT_GRAB_GRAVITY,
     grabDamping: DEFAULT_GRAB_DAMPING,
+    grabWeight: DEFAULT_GRAB_WEIGHT,
     shakeFirst: DEFAULT_SHAKE_FIRST,
     hop1Ratio: DEFAULT_HOP1_RATIO,
     hop2Ratio: DEFAULT_HOP2_RATIO,
@@ -950,14 +957,20 @@ export default function LoadingCards({
                 //   alpha = (g*armX + armY*ax - armX*ay)/k^2 - c*omega,
                 // where (armX, armY) = R(theta)*(centre - pin) is the pin->COM
                 // lever. Gravity hangs the COM below the pin; the pivot-accel
-                // terms make a wiggling cursor pump the swing.
+                // terms make a wiggling cursor pump the swing. The card weight
+                // is an inertia multiplier: since both the torques and the
+                // damping scale with 1/inertia, dividing alpha by it makes
+                // heavier cards swing and topple more slowly, resist the
+                // cursor fling, and keep momentum longer (1 = unchanged).
                 const cosT = Math.cos(pendTheta);
                 const sinT = Math.sin(pendTheta);
                 const armX = cosT * pendR.x - sinT * pendR.y;
                 const armY = sinT * pendR.x + cosT * pendR.y;
+                const weightScale = 1 / Math.max(0.05, tun.grabWeight);
                 const alpha =
-                    (tun.grabGravity * armX + armY * aX - armX * aY) / pendK2 -
-                    tun.grabDamping * pendOmega;
+                    ((tun.grabGravity * armX + armY * aX - armX * aY) / pendK2 -
+                        tun.grabDamping * pendOmega) *
+                    weightScale;
                 pendOmega += alpha * dtP;
                 pendTheta += pendOmega * dtP;
                 // Displayed pose: rotation = swing + shake vibration, scale =
