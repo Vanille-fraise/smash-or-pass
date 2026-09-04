@@ -190,6 +190,7 @@ export default function LoadingCards({
     tuning?: Partial<LoadingCardsTuning>;
 }) {
     const containerRef = useRef<HTMLDivElement | null>(null);
+    const outerRef = useRef<HTMLDivElement | null>(null);
     const blackRef = useRef<HTMLDivElement | null>(null);
     const whiteRef = useRef<HTMLDivElement | null>(null);
     // Grab state written by the SwipeCard callbacks, read by the frame loop.
@@ -222,9 +223,10 @@ export default function LoadingCards({
 
     useEffect(() => {
         const container = containerRef.current;
+        const outer = outerRef.current;
         const black = blackRef.current;
         const white = whiteRef.current;
-        if (!container || !black || !white) return;
+        if (!container || !outer || !black || !white) return;
 
         const slotOf = (color: CardColor) => (color === "black" ? black : white);
         const otherOf = (color: CardColor): CardColor =>
@@ -235,10 +237,23 @@ export default function LoadingCards({
         let maxRollDeg = (Math.acos(0.5) * 180) / Math.PI;
         let cardWidth = 0;
         // Tracks which slot is currently the occluded (back) card so the
-        // occlusion inset is only rewritten when front/back or size change.
+        // 1px inset is only rewritten when front/back actually swap.
         let occludedBack: HTMLElement | null = null;
+        // Overall size: the outer box reserves the true footprint (scale x
+        // parent width) so the loader no longer leaves the full-size dead
+        // space an in-place transform reserved; the inner stage renders at
+        // full parent geometry and transform-scales to fit the outer exactly
+        // (origin top-left), keeping the cards' shape and size identical.
         let appliedScale = -1;
-        let occlusionScale = -1;
+        const applyScale = (s: number) => {
+            appliedScale = s;
+            outer.style.width = `${s * 100}%`;
+            container.style.width = `${100 / s}%`;
+            container.style.transform = `scale(${s})`;
+        };
+        // Apply once before measuring so cardWidth reads the full parent
+        // width, keeping the geometry identical to the in-place scale.
+        applyScale(tuningRef.current.scale);
         const updateSize = () => {
             const width = container.offsetWidth;
             if (width > 0) {
@@ -518,15 +533,7 @@ export default function LoadingCards({
             vnow += dt * 1000 * tun.speed;
             const vdt = dt * tun.speed;
             const now = vnow;
-            // Overall size: a CSS zoom on the container (real layout size);
-            // the roll geometry stays in local coordinates.
-            if (tun.scale !== appliedScale) {
-                appliedScale = tun.scale;
-                // Real layout size, not a transform: zoom scales the box,
-                // the corner radius and the raster together, so the loader
-                // occupies its true dimensions and stays crisp.
-                container.style.zoom = `${tun.scale}`;
-            }
+            if (tun.scale !== appliedScale) applyScale(tun.scale);
             const grabRequest = grabbedRef.current;
             if (grabRequest !== heldColor) {
                 if (grabRequest) {
@@ -812,12 +819,9 @@ export default function LoadingCards({
             const zWhite = Number(white.style.zIndex) || 0;
             const back = zBlack >= zWhite ? white : black;
             const front = back === white ? black : white;
-            // The inset must equal ~1 rendered px; under the container zoom
-            // one rendered px is 1/scale local px.
-            if (back !== occludedBack || tun.scale !== occlusionScale) {
+            if (back !== occludedBack) {
                 occludedBack = back;
-                occlusionScale = tun.scale;
-                back.style.inset = `${1 / tun.scale}px`;
+                back.style.inset = "1px";
                 front.style.inset = "0px";
             }
 
@@ -831,27 +835,44 @@ export default function LoadingCards({
         };
     }, []);
 
+    const initialScale = { ...DEFAULT_TUNING, ...tuning }.scale;
+
     return (
-        <div ref={containerRef} className={styles.container} role="status" aria-label="Loading">
-            <div ref={whiteRef} className={styles.cardSlot}>
-                <SwipeCard
-                    id="loading-white"
-                    name=""
-                    monochrome="white"
-                    grabOnly
-                    onSwipe={() => { }}
-                    onGrabChange={handleWhiteGrab}
-                />
-            </div>
-            <div ref={blackRef} className={styles.cardSlot}>
-                <SwipeCard
-                    id="loading-black"
-                    name=""
-                    monochrome="black"
-                    grabOnly
-                    onSwipe={() => { }}
-                    onGrabChange={handleBlackGrab}
-                />
+        <div
+            ref={outerRef}
+            className={styles.outer}
+            style={{ width: `${initialScale * 100}%` }}
+            role="status"
+            aria-label="Loading"
+        >
+            <div
+                ref={containerRef}
+                className={styles.container}
+                style={{
+                    width: `${100 / initialScale}%`,
+                    transform: `scale(${initialScale})`,
+                }}
+            >
+                <div ref={whiteRef} className={styles.cardSlot}>
+                    <SwipeCard
+                        id="loading-white"
+                        name=""
+                        monochrome="white"
+                        grabOnly
+                        onSwipe={() => { }}
+                        onGrabChange={handleWhiteGrab}
+                    />
+                </div>
+                <div ref={blackRef} className={styles.cardSlot}>
+                    <SwipeCard
+                        id="loading-black"
+                        name=""
+                        monochrome="black"
+                        grabOnly
+                        onSwipe={() => { }}
+                        onGrabChange={handleBlackGrab}
+                    />
+                </div>
             </div>
         </div>
     );

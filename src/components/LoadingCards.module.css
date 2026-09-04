@@ -1,12 +1,20 @@
 @reference "../app/globals.css";
 
-/* Parent decides the base width, same contract as SwipeCard. The overall
-   size is a CSS zoom (real layout footprint; radius and raster scale with
-   it), so the box is inline-level and centered by the host's text
-   alignment rather than transform-scaled in place. */
+/* Outer box: the true layout footprint (scale x parent width), centered, so
+   the loader reserves only the space it visually occupies (no dead space).
+   Width is set from JS by the `scale` tuning. */
+.outer {
+    @apply relative mx-auto aspect-[3/4];
+}
+
+/* Inner stage: renders the cards at full parent geometry, then transform-
+   scales to fit the outer exactly (origin top-left). Keeps the corner radius
+   proportional and the visual identical to the previous in-place scale, while
+   the outer holds the real footprint. Absolute so it never stretches the
+   outer's height. Width and transform set from JS. */
 .container {
-    @apply relative inline-block aspect-[3/4] w-full;
-    vertical-align: top;
+    @apply absolute top-0 left-0 aspect-[3/4];
+    transform-origin: 0 0;
 }
 
 /* Wrapper slot receiving the rolling motion; the SwipeCard inside owns its
