@@ -859,6 +859,7 @@ export default function LoadingCards({
                         name=""
                         monochrome="white"
                         grabOnly
+                        dragScale={initialScale}
                         onSwipe={() => { }}
                         onGrabChange={handleWhiteGrab}
                     />
@@ -869,6 +870,7 @@ export default function LoadingCards({
                         name=""
                         monochrome="black"
                         grabOnly
+                        dragScale={initialScale}
                         onSwipe={() => { }}
                         onGrabChange={handleBlackGrab}
                     />

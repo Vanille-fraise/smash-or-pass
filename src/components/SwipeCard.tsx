@@ -45,6 +45,11 @@ export type SwipeCardProps = {
   // Grab and drag are kept, but releasing never swipes the card away.
   grabOnly?: boolean;
   onGrabChange?: (grabbed: boolean) => void;
+  // Rendered scale of the card relative to the screen (the loading loader
+  // scales the whole deck). Pointer deltas are screen-space, so they are
+  // divided by this to land in the card's local space and keep the dragged
+  // card glued to the cursor instead of lagging back toward its rest spot.
+  dragScale?: number;
 };
 
 export type SwipeCardHandle = {
@@ -59,7 +64,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, dragScale = 1 }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
@@ -423,8 +428,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
       const onPointerMove = (e: PointerEvent) => {
         if (!isDragging) return;
-        const dx = e.clientX - startXRef.current;
-        const dy = e.clientY - startYRef.current;
+        // Screen-space pointer delta mapped into the card's local space so a
+        // scaled card (loading loader) still tracks the cursor 1:1.
+        const dx = (e.clientX - startXRef.current) / dragScale;
+        const dy = (e.clientY - startYRef.current) / dragScale;
         const now = performance.now();
         const elapsedMs = now - lastMoveTimestampRef.current;
 
@@ -454,8 +461,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
       const onPointerUp = (e: PointerEvent) => {
         if (!isDragging) return;
-        const dx = e.clientX - startXRef.current;
-        const dy = e.clientY - startYRef.current;
+        const dx = (e.clientX - startXRef.current) / dragScale;
+        const dy = (e.clientY - startYRef.current) / dragScale;
         const swipeThreshold = getSwipeThreshold();
         const direction: SwipeDirection | null =
           Math.abs(dx) > swipeThreshold ? (dx > 0 ? "right" : "left") : null;
@@ -487,6 +494,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     }, [
       beginSwipe,
       disabled,
+      dragScale,
       getDragFeedbackIntensity,
       getSwipeThreshold,
       grabOnly,
