@@ -1,10 +1,20 @@
 "use client";
 
 import { useCallback, useState, useMemo, useRef } from "react";
-import type { CardItem } from "../types";
+import type { CardColorStats, CardItem } from "../types";
+import type { ParallaxCardKind } from "../lib/parallaxPreview";
 import { optionalAuthFetch } from "../lib/authFetch";
 import { auth } from "../lib/firebase";
 // Deck persistence is intentionally disabled to avoid cross-list data bleed.
+
+// The pipeline emits three kinds; the parallax layer only distinguishes floating
+// subjects ("cutout", which also covers already-transparent art) from full
+// scenes ("scene").
+function toParallaxKind(kind?: string): ParallaxCardKind | undefined {
+  if (kind === "scene") return "scene";
+  if (kind === "cutout" || kind === "transparent") return "cutout";
+  return undefined;
+}
 
 export function useDeck() {
   const [deck, setDeck] = useState<CardItem[]>([]);
@@ -131,14 +141,31 @@ export function useDeck() {
         return;
       }
       const data = await res.json();
-      const items: Array<{ id: string; name: string; description?: string; imageURL?: string }> = data.items ?? [];
+      const items: Array<{
+        id: string;
+        name: string;
+        description?: string;
+        imageURL?: string;
+        foregroundUrl?: string;
+        depthUrl?: string;
+        kind?: string;
+        colorStats?: CardColorStats;
+        depthMin?: number;
+        depthRange?: number;
+      }> = data.items ?? [];
       const mapped: CardItem[] = items.map((it) => {
-        // Image is now a full path (either API route, external URL, or data URL)
-        const imageSrc = it.imageURL || undefined;
+        // Prefer the processed parallax foreground; fall back to the flat image
+        // (API route, external URL, or data URL) when it has not been generated.
+        const imageSrc = it.foregroundUrl || it.imageURL || undefined;
         return {
           id: it.id,
           name: it.name,
           imageSrc,
+          depthSrc: it.depthUrl || undefined,
+          kind: toParallaxKind(it.kind),
+          colorStats: it.colorStats,
+          depthMin: it.depthMin,
+          depthRange: it.depthRange,
         };
       });
       setActiveList(listId);

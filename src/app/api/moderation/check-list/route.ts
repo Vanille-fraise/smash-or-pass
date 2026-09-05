@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
 import { getListById, getCardsForModeration, getAllCardsForList, updateCardVerified, updateListVerified, deleteCard, updateListVerifiedMetadata, getFirstVerifiedCard } from '@/db/repositories/lists';
 import { incrementInappropriateAttempts, getUserById } from '@/db/repositories/users';
 import { checkCardContent, checkListMetadata } from '@/lib/gemini';
+import { processCards } from '@/lib/cardImagePipeline';
 import { db } from '@/db';
 import { moderationLog } from '@/db/schema';
 
@@ -148,6 +149,26 @@ export async function POST(request: NextRequest) {
         }
 
         await updateListVerified(listId, listStatus);
+
+        // Once a list is verified, generate its parallax assets in the
+        // background (Modal L4 GPU). This never blocks the response: cards are
+        // playable immediately with the flat image and gain depth/parallax when
+        // the pipeline finishes. Failures stay queued/failed for the backfill
+        // script (scripts/backfill-card-images.ts) to retry.
+        if (listStatus === 'verified') {
+            after(async () => {
+                try {
+                    const verifiedCards = (await getAllCardsForList(listId))
+                        .filter((card) => card.verified === 'verified' && card.imageURL)
+                        .map((card) => ({ id: card.id, imageURL: card.imageURL }));
+                    if (verifiedCards.length > 0) {
+                        await processCards(verifiedCards);
+                    }
+                } catch (error) {
+                    console.error('[check-list] card image pipeline failed:', error);
+                }
+            });
+        }
 
         return NextResponse.json({
             listId,

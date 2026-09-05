@@ -1,9 +1,13 @@
 import { and, desc, eq, ilike, inArray, notInArray, or, sql } from 'drizzle-orm';
 import { db } from '../index';
-import { lists, cards, users, reviews } from '../schema';
+import { lists, cards, users, reviews, cardImages } from '../schema';
+
+export type DbCard = typeof cards.$inferSelect & {
+    cardImage?: typeof cardImages.$inferSelect | null;
+};
 
 export type DbList = typeof lists.$inferSelect & {
-    cards: (typeof cards.$inferSelect)[];
+    cards: DbCard[];
     creator?: typeof users.$inferSelect;
 };
 
@@ -185,6 +189,7 @@ export async function getListById(id: string): Promise<DbList | null> {
         where: eq(lists.id, id),
         with: {
             cards: {
+                with: { cardImage: true },
                 orderBy: (cards, { asc }) => [asc(cards.position)],
             },
             creator: true,
@@ -214,6 +219,7 @@ export async function getListByIdWithVerifiedCards(id: string, excludeCardIds?: 
         where: eq(lists.id, id),
         with: {
             cards: {
+                with: { cardImage: true },
                 where: (cardsTable, { eq, and: andOp }) => {
                     const conditions = [eq(cardsTable.verified, 'verified')];
                     if (excludeCardIds && excludeCardIds.length > 0) {
@@ -283,12 +289,19 @@ export async function getListByIdWithFilteredCards(
         cardConditions.push(notInArray(cards.id, swipedCardIds));
     }
 
-    // Fetch cards with all filters applied
-    const filteredCards = await db
-        .select()
+    // Fetch cards with all filters applied, joined to their processed image
+    // assets (parallax foreground/depth + scalars) when present.
+    const filteredRows = await db
+        .select({ card: cards, cardImage: cardImages })
         .from(cards)
+        .leftJoin(cardImages, eq(cards.cardImageId, cardImages.id))
         .where(and(...cardConditions))
         .orderBy(cards.position);
+
+    const filteredCards: DbCard[] = filteredRows.map(({ card, cardImage }) => ({
+        ...card,
+        cardImage,
+    }));
 
     const list: DbList = {
         ...listResult,

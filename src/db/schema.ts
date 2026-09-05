@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, pgEnum, unique } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, boolean, integer, pgEnum, unique, jsonb, real } from 'drizzle-orm/pg-core';
 import { sql, relations } from 'drizzle-orm';
 
 // Enums
@@ -38,6 +38,26 @@ export const lists = pgTable('lists', {
     version: integer('version').default(1).notNull(),
 });
 
+// Card Images Table (processed parallax assets + precomputed scalars).
+// One row per processed card image; cards.cardImageId points here once ready.
+export const cardImages = pgTable('card_images', {
+    id: text('id').primaryKey().default(sql`gen_random_uuid()::text`),
+    originalUrl: text('original_url').notNull(),
+    foregroundUrl: text('foreground_url'),
+    depthUrl: text('depth_url'),
+    kind: text('kind').notNull(), // 'transparent' | 'cutout' | 'scene'
+    width: integer('width'),
+    height: integer('height'),
+    colorStats: jsonb('color_stats'), // { hist: number[256], total, chanSum: [r,g,b], logLumSum }
+    depthMin: real('depth_min').default(0).notNull(),
+    depthRange: real('depth_range').default(1).notNull(),
+    status: text('status').default('queued').notNull(), // 'queued' | 'processing' | 'ready' | 'failed'
+    error: text('error'),
+    pipelineVersion: text('pipeline_version'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
 // Cards Table
 export const cards = pgTable('cards', {
     id: text('id').primaryKey().default(sql`gen_random_uuid()::text`),
@@ -46,6 +66,7 @@ export const cards = pgTable('cards', {
     name: text('name').notNull(),
     description: text('description'),
     imageURL: text('image_url').notNull(),
+    cardImageId: text('card_image_id').references(() => cardImages.id, { onDelete: 'set null' }),
     position: integer('position').default(0).notNull(),
     verified: verifiedEnum('verified').default('not_checked').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -113,7 +134,18 @@ export const cardsRelations = relations(cards, ({ one, many }) => ({
         fields: [cards.creatorId],
         references: [users.id],
     }),
+    cardImage: one(cardImages, {
+        fields: [cards.cardImageId],
+        references: [cardImages.id],
+    }),
     votes: many(reviewVotes),
+}));
+
+export const cardImagesRelations = relations(cardImages, ({ one }) => ({
+    card: one(cards, {
+        fields: [cardImages.id],
+        references: [cards.cardImageId],
+    }),
 }));
 
 export const reviewsRelations = relations(reviews, ({ one, many }) => ({

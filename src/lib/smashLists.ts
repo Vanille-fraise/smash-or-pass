@@ -2,8 +2,9 @@
 import { getUser as getServiceUser } from "./users"; // Use the service we just refactored
 import * as listRepo from "../db/repositories/lists";
 import * as reviewRepo from "../db/repositories/reviews";
-import { DbList, DbOwnedListSummary, DbPublicListPreview, ListPrivacy, PUBLIC_LIST_PREVIEW_LIMIT } from "../db/repositories/lists";
+import { DbCard, DbList, DbOwnedListSummary, DbPublicListPreview, ListPrivacy, PUBLIC_LIST_PREVIEW_LIMIT } from "../db/repositories/lists";
 import { deleteFileFromR2, deleteFilesFromR2 } from "./r2";
+import type { CardImageColorStats, CardImageKind } from "./cardImagePipeline";
 
 // Re-export this for use in other files if needed, or keep internal
 import { updateCardPositions } from "../db/repositories/lists";
@@ -73,6 +74,14 @@ export type SmashCard = {
   creatorId: string;
   createdAt: string;
   updatedAt?: string;
+  // Parallax assets, present only once the card image has been processed by the
+  // Modal pipeline (card_images.status === 'ready'). imageURL stays the fallback.
+  foregroundUrl?: string;
+  depthUrl?: string;
+  kind?: CardImageKind;
+  colorStats?: CardImageColorStats;
+  depthMin?: number;
+  depthRange?: number;
 };
 
 export type ListReview = {
@@ -107,6 +116,33 @@ function mapDbListToSmashList(dbList: DbList): SmashList {
     updatedAt: dbList.updatedAt.toISOString(),
     version: dbList.version,
   };
+}
+
+// Maps a DB card (plus its processed image row, when ready) to the API shape.
+// Parallax fields are attached only when the pipeline produced a `ready` row, so
+// unprocessed cards fall back to the flat imageURL on the client.
+function mapDbCardToSmashCard(c: DbCard): SmashCard {
+  const smashCard: SmashCard = {
+    id: c.id,
+    name: c.name,
+    description: c.description || undefined,
+    imageURL: c.imageURL,
+    listId: c.listId,
+    creatorId: c.creatorId,
+    createdAt: c.createdAt.toISOString(),
+  };
+
+  const image = c.cardImage;
+  if (image && image.status === 'ready') {
+    if (image.foregroundUrl) smashCard.foregroundUrl = image.foregroundUrl;
+    if (image.depthUrl) smashCard.depthUrl = image.depthUrl;
+    smashCard.kind = image.kind as CardImageKind;
+    if (image.colorStats) smashCard.colorStats = image.colorStats as CardImageColorStats;
+    smashCard.depthMin = image.depthMin;
+    smashCard.depthRange = image.depthRange;
+  }
+
+  return smashCard;
 }
 
 async function populateCreator(list: SmashList): Promise<PublicSmashList> {
@@ -215,15 +251,7 @@ export async function getListWithCards(id: string): Promise<{ list: PublicSmashL
   }
 
   // Map cards directly from the already-fetched dbList.cards
-  const items: SmashCard[] = dbList.cards.map(c => ({
-    id: c.id,
-    name: c.name,
-    description: c.description || undefined,
-    imageURL: c.imageURL,
-    listId: c.listId,
-    creatorId: c.creatorId,
-    createdAt: c.createdAt.toISOString(),
-  }));
+  const items: SmashCard[] = dbList.cards.map(mapDbCardToSmashCard);
 
   let publicList: PublicSmashList;
   if (dbList.creator) {
@@ -260,15 +288,7 @@ export async function getListWithVerifiedCards(id: string, excludeCardIds?: stri
   }
 
   // Map cards directly from the already-fetched dbList.cards (already filtered to verified only)
-  const items: SmashCard[] = dbList.cards.map(c => ({
-    id: c.id,
-    name: c.name,
-    description: c.description || undefined,
-    imageURL: c.imageURL,
-    listId: c.listId,
-    creatorId: c.creatorId,
-    createdAt: c.createdAt.toISOString(),
-  }));
+  const items: SmashCard[] = dbList.cards.map(mapDbCardToSmashCard);
 
   let publicList: PublicSmashList;
   if (dbList.creator) {
@@ -310,15 +330,7 @@ export async function getListWithFilteredCards(
   }
 
   // Map cards directly from the already-fetched dbList.cards (already filtered)
-  const items: SmashCard[] = dbList.cards.map(c => ({
-    id: c.id,
-    name: c.name,
-    description: c.description || undefined,
-    imageURL: c.imageURL,
-    listId: c.listId,
-    creatorId: c.creatorId,
-    createdAt: c.createdAt.toISOString(),
-  }));
+  const items: SmashCard[] = dbList.cards.map(mapDbCardToSmashCard);
 
   let publicList: PublicSmashList;
   if (dbList.creator) {

@@ -1,0 +1,6 @@
+- Animation timing constants (ROLL_PHASE_MS, SHAKE_PULSE_DUR_S, HOP_1_MS, etc.) are declared as module-level `const` values near the top of the file rather than inline literals.
+- Tunable parameters are grouped into a single `LoadingCardsTuning` type and a `DEFAULT_TUNING` object, then merged into a `tuningRef` that the frame loop reads live so slider changes take effect without re-rendering.
+- Each animation phase is represented by a string-literal state variable (`mode`, `phase`, `heldPhase`) with explicit transitions between states inside the single `tick` function instead of separate timers or effects.
+- Per-frame visual updates are applied directly via imperative `style.transform` / `style.zIndex` writes on refs to the slot DOM nodes, keeping React out of the hot path.
+- Geometry-sensitive calculations (contact angle, local pointer mapping, slot pose reading) are derived from the rendered `getBoundingClientRect` / `getComputedStyle` at runtime so responsive widths keep the feel invariant.
+- The preview page wires every `LoadingCardsTuning` field to a `<Slider>` or toggle component using a generic `set(key, value)` helper typed over `keyof LoadingCardsTuning`.

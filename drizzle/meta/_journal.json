@@ -50,6 +50,13 @@
       "when": 1787502093947,
       "tag": "0006_kind_victor_mancha",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1788544663869,
+      "tag": "0007_breezy_bedlam",
+      "breakpoints": true
     }
   ]
 }

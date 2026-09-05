@@ -36,8 +36,12 @@ Mark all server-side credentials as Sensitive in Vercel:
 - `GEMINI_API_KEY`
 - `SMTP_PASS`
 - `SMTP_USER`
+- `CARD_IMAGE_MODAL_URL`
+- `CARD_IMAGE_MODAL_SECRET`
 
 Variables prefixed with `NEXT_PUBLIC_` are bundled for browser access by design. Do not put secrets in `NEXT_PUBLIC_*` variables.
+
+The card-image pipeline runs on Modal serverless GPU. The Next.js server only needs `CARD_IMAGE_MODAL_URL` (the deployed endpoint) and `CARD_IMAGE_MODAL_SECRET` (its bearer token, which must equal the Modal secret `PROCESS_ENDPOINT_SECRET`). `MODAL_TOKEN_ID`/`MODAL_TOKEN_SECRET` are local-only credentials for `modal deploy` and must not be added to Vercel. See `AGENTS.md` → "Image pipeline (Modal)".
 
 ## Learn More
 

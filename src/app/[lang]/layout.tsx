@@ -6,6 +6,7 @@ import { NotificationProvider } from '../../context/NotificationContext';
 import { EmojiProvider } from '../../components/EmojiContext';
 import TopNav from '../../components/TopNav';
 import LanguageRedirectGuard from '../../components/LanguageRedirectGuard';
+import { Analytics } from "@vercel/analytics/next"
 
 // Generate static params for all locales to enable static optimization where possible
 export async function generateStaticParams() {
@@ -27,6 +28,7 @@ export default async function LocalizedLayout({
             <LanguageProvider dictionary={dictionary} lang={lang}>
                 <AuthProvider>
                     <EmojiProvider>
+                        <Analytics />
                         <LanguageRedirectGuard />
                         <TopNav />
                         {children}

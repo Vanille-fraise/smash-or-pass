@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import SwipeCard, { type SwipeDirection, type SwipeCardHandle } from "./SwipeCard";
 import { useDeck } from "../hooks/useDeck";
 import styles from "./Deck.module.css";
@@ -12,6 +12,8 @@ import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
 import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "./LoadingCards";
 import { useEmoji } from "./EmojiContext";
+import { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
+import { DEFAULT_COLOR_ALGORITHM, DEFAULT_MOTION_PARAMS } from "../lib/parallaxPreview";
 import {
   PHONE_SWIPE_MAX_WIDTH_PX,
   STACKED_CARD_FULL_SCALE,
@@ -54,6 +56,21 @@ export default function Deck({ initialListId }: DeckProps) {
   const activeCardId = topCard?.id ?? null;
 
   activeCardIdRef.current = activeCardId;
+
+  // Production parallax consumes the scalars the Modal pipeline precomputed and
+  // stored per card, so the top card's WebGL surface never runs getImageData.
+  // Only the top (interactive) card gets them; stacked/preload cards stay flat.
+  const topCardPrecomputed = useMemo<ParallaxPrecomputed | undefined>(() => {
+    if (!topCard?.depthSrc) return undefined;
+    if (typeof topCard.depthMin !== "number" || typeof topCard.depthRange !== "number") {
+      return undefined;
+    }
+    return {
+      colorStats: topCard.colorStats ?? null,
+      depthMin: topCard.depthMin,
+      depthRange: topCard.depthRange,
+    };
+  }, [topCard]);
 
   // Register the card stack as emoji anchor
   useEffect(() => {
@@ -264,6 +281,11 @@ export default function Deck({ initialListId }: DeckProps) {
                   priority={true}
                   onDrag={setDragVelocity}
                   onSwipeProgress={handleActiveCardSwipeProgress}
+                  depthSrc={topCard.depthSrc}
+                  kind={topCard.kind}
+                  params={DEFAULT_MOTION_PARAMS}
+                  colorAlgorithm={DEFAULT_COLOR_ALGORITHM}
+                  precomputed={topCardPrecomputed}
                 />
               ) : authLoading || isLoading || (initialListId && !hasAttemptedLoad) ? (
                 <div className={styles.emptyState}>

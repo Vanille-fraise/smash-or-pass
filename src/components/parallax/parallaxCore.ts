@@ -1,0 +1,480 @@
+// Shared parallax render core.
+//
+// Everything here is pure (no React, no DOM ownership): the depth-displacement
+// vertex shader, the per-algorithm fragment shader, the CPU pixel-statistics
+// passes, the adaptive grading derivation, and the Three.js scene factory. It is
+// consumed by both the self-contained <ParallaxCanvas> (production top card) and
+// the dev preview card, so the shaders and the scalar math stay in ONE place and
+// can never drift from the values the Modal pipeline precomputes.
+//
+// The statistic formulas (computeImageStats / computeDepthStats) mirror the
+// Modal pipeline (scripts/image-pipeline/modal/modal_app.py) exactly. When the
+// pipeline already produced those scalars they are fed in via imageStatsFromWire
+// and the getImageData passes are skipped entirely (the mobile-light path).
+
+import * as THREE from "three";
+import {
+    FLOAT_BASE_CUTOUT,
+    PLANE_SEGMENTS,
+    type ColorAlgorithm,
+} from "../../lib/parallaxPreview";
+import type { CardColorStats } from "../../types";
+
+export const CAMERA_Z = 100;
+
+// Depth-parallax shaders, identical to local-work/parallax/index.html.
+export const VERTEX_SHADER = /* glsl */ `
+  uniform sampler2D uDepth;
+  uniform vec2 uShift;
+  uniform float uFloatBase;
+  uniform float uDepthGain;
+  uniform float uDepthMin;
+  uniform float uDepthScale;
+  uniform float uInvert;
+  uniform float uHasDepth;
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    vec3 pos = position;
+    if (uHasDepth > 0.5) {
+      vec4 dm = texture2D(uDepth, uv);
+      // Max-depth compression: strong depth maps get their near-far range
+      // linearly shrunk to the threshold (offset + scale, 1 = untouched).
+      float raw = clamp(dm.r * dm.a - uDepthMin, 0.0, 1.0) * uDepthScale;
+      // Combined parallax: a rigid float base makes the whole layer drift
+      // over the card body (floating feel) while the depth term adds the
+      // internal differential motion (near parts slide more than far parts).
+      // The inverted map is the default look (far parts of the subject move
+      // more, near parts stay put); the toggle swaps back to the raw map.
+      float d = 1.0 - raw;
+      d = mix(d, 1.0 - d, uInvert);
+      pos.x += uShift.x * (uFloatBase + d * uDepthGain);
+      pos.y += uShift.y * (uFloatBase + d * uDepthGain);
+    }
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+  }
+`;
+
+// Builds the fragment shader for one color algorithm. Everything renders in
+// linear light and is re-encoded to sRGB on output, except the legacy
+// "linear" entry (encodeOutput=false), which reproduces the dark look by
+// writing linear values straight to the canvas. The proven tone mappers
+// (ACES / AgX / Khronos Neutral) come from three's own tonemapping chunk.
+export function buildFragmentShader(encodeOutput: boolean): string {
+    return /* glsl */ `
+  uniform sampler2D uFg;
+  uniform sampler2D uDepth;
+  uniform float uHasDepth;
+  uniform int uAlgorithm;
+  uniform float uGamma;
+  uniform float uExposure;
+  uniform vec3 uWbGains;
+  uniform vec2 uBlackWhite;
+  uniform float uLumWhite;
+  varying vec2 vUv;
+
+  #include <tonemapping_pars_fragment>
+
+  float colorLuminance(vec3 c) {
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
+  }
+
+  vec3 hableCurve(vec3 x) {
+    float a = 0.15, b = 0.50, k = 0.10, d = 0.20, e = 0.02, f = 0.30;
+    return ((x * (a * x + k * b) + d * e) / (x * (a * x + b) + d * f)) - e / f;
+  }
+
+  vec3 applyColorAlgorithm(vec3 c) {
+    if (uAlgorithm == 1) {
+      // Auto Tone: histogram-derived gamma keying the median to middle gray.
+      return pow(max(c, vec3(0.0)), vec3(uGamma));
+    }
+    if (uAlgorithm == 2) {
+      // Auto Levels: percentile black/white stretch on luminance, hue kept.
+      float lum = colorLuminance(c);
+      float stretched = clamp((lum - uBlackWhite.x) / max(uBlackWhite.y - uBlackWhite.x, 1e-4), 0.0, 1.0);
+      return c * (stretched / max(lum, 1e-4));
+    }
+    if (uAlgorithm == 3) {
+      // Gray World white balance + median-key exposure.
+      return c * uWbGains * uExposure;
+    }
+    if (uAlgorithm == 4) {
+      // Reinhard (2002) extended operator, key from the log-average luminance.
+      float lum = colorLuminance(c);
+      float kL = uExposure * lum;
+      float mapped = min((kL * (1.0 + kL / (uLumWhite * uLumWhite))) / (1.0 + kL), 1.0);
+      return c * (mapped / max(lum, 1e-4));
+    }
+    if (uAlgorithm == 5) {
+      // ACES filmic (three's implementation), normalized to reference white.
+      vec3 white = ACESFilmicToneMapping(vec3(1.0));
+      return ACESFilmicToneMapping(c) / max(white, vec3(1e-4));
+    }
+    if (uAlgorithm == 6) {
+      // Uncharted 2 (Hable) with the classic 11.2 white point.
+      return hableCurve(c * uExposure) / max(hableCurve(vec3(11.2)), vec3(1e-4));
+    }
+    if (uAlgorithm == 7) {
+      // AgX (Blender's default mapper, three's implementation).
+      return AgXToneMapping(c);
+    }
+    if (uAlgorithm == 8) {
+      // Khronos PBR Neutral (three's implementation).
+      return NeutralToneMapping(c);
+    }
+    return c;
+  }
+
+  void main() {
+    vec4 fg = texture2D(uFg, vUv);
+    vec3 c = applyColorAlgorithm(max(fg.rgb, vec3(0.0)));
+    if (uHasDepth > 0.5) {
+      vec4 dm = texture2D(uDepth, vUv);
+      gl_FragColor = vec4(c, dm.a);
+    } else {
+      gl_FragColor = vec4(c, fg.a);
+    }${encodeOutput ? "\n    #include <colorspace_fragment>" : ""}
+  }
+`;
+}
+
+export type ThreeObjects = {
+    renderer: THREE.WebGLRenderer;
+    scene: THREE.Scene;
+    camera: THREE.OrthographicCamera;
+    material: THREE.ShaderMaterial;
+    mesh: THREE.Mesh;
+    hasDepth: boolean;
+    depthMin: number;
+    depthRange: number;
+    stats: ImageStats;
+};
+
+export function loadImage(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(`Failed to load ${src}`));
+        img.src = src;
+    });
+}
+
+export function makeTexture(img: HTMLImageElement, srgb: boolean): THREE.Texture {
+    const tex = new THREE.Texture(img);
+    tex.needsUpdate = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+// CPU-side depth extremes over the masked foreground (alpha > 0.5), used to
+// linearly compress maps whose near-far range exceeds the max-depth slider.
+export function computeDepthStats(img: HTMLImageElement): { min: number; range: number } {
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) {
+        return { min: 0, range: 1 };
+    }
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, w, h);
+    let min = 1;
+    let max = 0;
+    let found = false;
+    for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] <= 127) continue;
+        const v = data[i] / 255;
+        if (v < min) min = v;
+        if (v > max) max = v;
+        found = true;
+    }
+    if (!found) {
+        return { min: 0, range: 1 };
+    }
+    return { min, range: Math.max(max - min, 1e-4) };
+}
+
+// --- Adaptive color algorithms -----------------------------------------------
+// Every card derives its own grading parameters from its pixel statistics
+// (histogram medians/percentiles, per-channel means, log-average luminance),
+// so no algorithm is ever "one baked value". Shader ids match the uAlgorithm
+// branches in buildFragmentShader.
+export const SRGB_TO_LINEAR_EXPONENT = 2.2;
+const AUTO_TONE_MIDTONE_TARGET = 0.5;
+const AUTO_TONE_GAMMA_MIN = 1 / SRGB_TO_LINEAR_EXPONENT;
+const AUTO_TONE_GAMMA_MAX = SRGB_TO_LINEAR_EXPONENT;
+const AUTO_LEVELS_BLACK_PERCENTILE = 0.005;
+const AUTO_LEVELS_WHITE_PERCENTILE = 0.995;
+const EXPOSURE_KEY_TARGET = 0.18;
+const EXPOSURE_MIN = 0.5;
+const EXPOSURE_MAX = 2;
+
+export const ALGORITHM_IDS: Record<ColorAlgorithm, number> = {
+    original: 0,
+    linear: 0,
+    autoTone: 1,
+    autoLevels: 2,
+    grayWorld: 3,
+    reinhard: 4,
+    aces: 5,
+    uncharted2: 6,
+    agx: 7,
+    pbrNeutral: 8,
+};
+
+export type ImageStats = {
+    hist: Uint32Array; // 256-bin sRGB-encoded luminance histogram
+    total: number;
+    chanSum: Float64Array; // per-channel sums in linear light (s^2.2)
+    logLumSum: number; // sum of log(linear luminance), for Reinhard's key
+};
+
+// s^2.2 lookup so the per-pixel stats pass stays cheap.
+const SRGB_TO_LINEAR_LUT = new Float32Array(256);
+for (let i = 0; i < 256; i++) SRGB_TO_LINEAR_LUT[i] = Math.pow(i / 255, SRGB_TO_LINEAR_EXPONENT);
+
+export function computeImageStats(img: HTMLImageElement): ImageStats {
+    const hist = new Uint32Array(256);
+    const chanSum = new Float64Array(3);
+    let total = 0;
+    let logLumSum = 0;
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) {
+        return { hist, total, chanSum, logLumSum };
+    }
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, w, h);
+    for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] <= 127) continue;
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const lumEnc = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        hist[Math.min(255, (lumEnc * 256) | 0)]++;
+        const lr = SRGB_TO_LINEAR_LUT[r];
+        const lg = SRGB_TO_LINEAR_LUT[g];
+        const lb = SRGB_TO_LINEAR_LUT[b];
+        chanSum[0] += lr;
+        chanSum[1] += lg;
+        chanSum[2] += lb;
+        logLumSum += Math.log(Math.max(0.2126 * lr + 0.7152 * lg + 0.0722 * lb, 1e-6));
+        total++;
+    }
+    return { hist, total, chanSum, logLumSum };
+}
+
+// Rebuilds the typed-array ImageStats from the JSON scalars the Modal pipeline
+// stored, so production never runs getImageData. The wire histogram is a plain
+// number[] and chanSum a [r,g,b] tuple; the math expects Uint32/Float64 arrays.
+export function imageStatsFromWire(wire?: CardColorStats | null): ImageStats {
+    const hist = new Uint32Array(256);
+    const chanSum = new Float64Array(3);
+    if (!wire) {
+        return { hist, total: 0, chanSum, logLumSum: 0 };
+    }
+    const src = wire.hist ?? [];
+    for (let i = 0; i < 256 && i < src.length; i++) hist[i] = src[i] >>> 0;
+    chanSum[0] = wire.chanSum?.[0] ?? 0;
+    chanSum[1] = wire.chanSum?.[1] ?? 0;
+    chanSum[2] = wire.chanSum?.[2] ?? 0;
+    return { hist, total: wire.total ?? 0, chanSum, logLumSum: wire.logLumSum ?? 0 };
+}
+
+// Encoded-luminance value at percentile p (0..1), as a 0..1 encoded level.
+function histogramPercentile(hist: Uint32Array, total: number, p: number): number {
+    const target = total * p;
+    let acc = 0;
+    for (let i = 0; i < 256; i++) {
+        acc += hist[i];
+        if (acc >= target) return Math.min(1, (i + 0.5) / 256);
+    }
+    return 1;
+}
+
+// Brightest populated bin, scanned from the top (Reinhard's white point).
+function histogramMax(hist: Uint32Array): number {
+    for (let i = 255; i >= 0; i--) {
+        if (hist[i] > 0) return (i + 0.5) / 256;
+    }
+    return 1;
+}
+
+export type GradingUniforms = {
+    algorithm: number;
+    gamma: number;
+    exposure: number;
+    toneMappingExposure: number;
+    wbGains: [number, number, number];
+    black: number;
+    white: number;
+    lumWhite: number;
+};
+
+export const IDENTITY_GRADING: GradingUniforms = {
+    algorithm: 0,
+    gamma: 1,
+    exposure: 1,
+    toneMappingExposure: 1,
+    wbGains: [1, 1, 1],
+    black: 0,
+    white: 1,
+    lumWhite: 1,
+};
+
+function clampExposure(value: number): number {
+    return Math.min(EXPOSURE_MAX, Math.max(EXPOSURE_MIN, value));
+}
+
+// Maps the image statistics onto the parameter set of one algorithm. Median,
+// percentiles and the log-average all come off the histogram / pixel sums.
+export function deriveGradingUniforms(stats: ImageStats, algorithm: ColorAlgorithm): GradingUniforms {
+    const base: GradingUniforms = { ...IDENTITY_GRADING, algorithm: ALGORITHM_IDS[algorithm] };
+    if (stats.total === 0) return base;
+
+    const medianEnc = histogramPercentile(stats.hist, stats.total, 0.5);
+    const medianLinear = Math.pow(medianEnc, SRGB_TO_LINEAR_EXPONENT);
+    const keyExposure = clampExposure(EXPOSURE_KEY_TARGET / Math.max(medianLinear, 1e-4));
+
+    switch (algorithm) {
+        case "autoTone": {
+            // Photoshop-style auto gamma: key the median luminance to middle
+            // gray, clamped so it never blows out or over-darkens.
+            if (medianEnc <= 0) return { ...base, gamma: AUTO_TONE_GAMMA_MIN };
+            const gamma = Math.log(AUTO_TONE_MIDTONE_TARGET) / Math.log(medianEnc);
+            return { ...base, gamma: Math.min(AUTO_TONE_GAMMA_MAX, Math.max(AUTO_TONE_GAMMA_MIN, gamma)) };
+        }
+        case "autoLevels": {
+            // Auto Contrast style: remap black/white to the measured
+            // percentiles (in linear light), luminance-scaled so hue is kept.
+            const black = Math.pow(
+                histogramPercentile(stats.hist, stats.total, AUTO_LEVELS_BLACK_PERCENTILE),
+                SRGB_TO_LINEAR_EXPONENT
+            );
+            let white = Math.pow(
+                histogramPercentile(stats.hist, stats.total, AUTO_LEVELS_WHITE_PERCENTILE),
+                SRGB_TO_LINEAR_EXPONENT
+            );
+            white = Math.max(white, black + 1e-3);
+            return { ...base, black, white };
+        }
+        case "grayWorld": {
+            // Buchsbaum (1980): channel gains equalize the linear means,
+            // killing color casts, plus a median-key exposure.
+            const meanGray = (stats.chanSum[0] + stats.chanSum[1] + stats.chanSum[2]) / (3 * stats.total);
+            const gains: [number, number, number] = [1, 1, 1];
+            for (let c = 0; c < 3; c++) {
+                gains[c] = Math.min(2, Math.max(0.5, meanGray / Math.max(stats.chanSum[c] / stats.total, 1e-6)));
+            }
+            return { ...base, wbGains: gains, exposure: keyExposure };
+        }
+        case "reinhard": {
+            // Reinhard (2002) photographic: key scale from the log-average
+            // luminance, extended operator with the measured white point.
+            const logAvg = Math.exp(stats.logLumSum / stats.total);
+            const lumWhite = Math.max(Math.pow(histogramMax(stats.hist), SRGB_TO_LINEAR_EXPONENT), 1e-3);
+            return { ...base, exposure: clampExposure(EXPOSURE_KEY_TARGET / Math.max(logAvg, 1e-6)), lumWhite };
+        }
+        case "aces":
+        case "uncharted2":
+        case "agx": {
+            // Filmic curves normalized by a median-luminance auto exposure.
+            // three's built-in mappers apply toneMappingExposure themselves.
+            return { ...base, exposure: keyExposure, toneMappingExposure: keyExposure };
+        }
+        default:
+            // original / linear (identity) and pbrNeutral (per-pixel by design).
+            return base;
+    }
+}
+
+export type ParallaxSceneInput = {
+    canvas: HTMLCanvasElement;
+    fgImg: HTMLImageElement;
+    depthImg: HTMLImageElement | null;
+    stats: ImageStats;
+    depthMin: number;
+    depthRange: number;
+    encodeOutput: boolean;
+};
+
+// Builds the orthographic Three.js scene: one foreground plane displaced by the
+// depth map in the vertex shader and graded by the algorithm fragment shader.
+export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
+    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, encodeOutput } = input;
+
+    const W = fgImg.naturalWidth;
+    const H = fgImg.naturalHeight;
+    canvas.width = W;
+    canvas.height = H;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setClearColor(0x000000, 0);
+    renderer.setSize(W, H, false);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 500);
+    camera.position.z = CAMERA_Z;
+
+    const uniforms = {
+        uFg: { value: makeTexture(fgImg, true) },
+        uDepth: { value: depthImg ? makeTexture(depthImg, false) : null },
+        uShift: { value: new THREE.Vector2(0, 0) },
+        uFloatBase: { value: FLOAT_BASE_CUTOUT },
+        uDepthGain: { value: 1 },
+        uDepthMin: { value: 0 },
+        uDepthScale: { value: 1 },
+        uAlgorithm: { value: 0 },
+        uGamma: { value: 1 },
+        uExposure: { value: 1 },
+        uWbGains: { value: new THREE.Vector3(1, 1, 1) },
+        uBlackWhite: { value: new THREE.Vector2(0, 1) },
+        uLumWhite: { value: 1 },
+        toneMappingExposure: { value: 1 },
+        uInvert: { value: 0 },
+        uHasDepth: { value: depthImg ? 1 : 0 },
+    };
+    const material = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader: VERTEX_SHADER,
+        fragmentShader: buildFragmentShader(encodeOutput),
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+    });
+
+    const segments = depthImg ? PLANE_SEGMENTS : 1;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H, segments, segments), material);
+    scene.add(mesh);
+
+    return {
+        renderer,
+        scene,
+        camera,
+        material,
+        mesh,
+        hasDepth: Boolean(depthImg),
+        depthMin,
+        depthRange,
+        stats,
+    };
+}
+
+export function disposeParallaxScene(three: ThreeObjects): void {
+    three.mesh.geometry.dispose();
+    (three.material.uniforms.uFg.value as THREE.Texture | null)?.dispose();
+    (three.material.uniforms.uDepth.value as THREE.Texture | null)?.dispose();
+    three.material.dispose();
+    three.renderer.dispose();
+}

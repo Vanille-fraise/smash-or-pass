@@ -1,0 +1,6 @@
+- Client components use the `'use client'` directive at the top of every file that reads browser APIs or React state.
+- Per-component styles are co-located as `<Component>.module.css` alongside the component and imported via `import styles from './X.module.css'`.
+- Route handlers in `src/app/api/.../route.ts` follow Next.js Route Handlers conventions, with nested folders mapping to URL segments (e.g., `api/reviews/[id]/cards/route.ts`).
+- Internationalized routes are grouped under `src/app/[lang]/` so the language segment is dynamic and shared layouts/pages apply per-language.
+- Database access goes through Drizzle models defined under `src/db/` rather than raw queries, with migrations tracked as numbered SQL files in `drizzle/`.
+- Server-side configuration (DB credentials, API keys) is loaded via `dotenv` and consumed by scripts and route handlers instead of being hard-coded.

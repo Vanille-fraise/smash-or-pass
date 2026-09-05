@@ -1,0 +1,523 @@
+# External Integrations
+
+<cite>
+**Referenced Files in This Document**
+- [firebase.ts](file://src/lib/firebase.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [auth.ts](file://src/lib/auth.ts)
+- [authFetch.ts](file://src/lib/authFetch.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [imageUpload.ts](file://src/lib/imageUpload.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+- [contact.ts](file://src/lib/contact.ts)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
+- [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [AuthModal.tsx](file://src/components/AuthModal.tsx)
+- [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
+- [MultiImageUpload.tsx](file://src/components/MultiImageUpload.tsx)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [useAuthPrompt.ts](file://src/hooks/useAuthPrompt.ts)
+</cite>
+
+## Table of Contents
+1. [Introduction](#introduction)
+2. [Project Structure](#project-structure)
+3. [Core Components](#core-components)
+4. [Architecture Overview](#architecture-overview)
+5. [Detailed Component Analysis](#detailed-component-analysis)
+6. [Dependency Analysis](#dependency-analysis)
+7. [Performance Considerations](#performance-considerations)
+8. [Troubleshooting Guide](#troubleshooting-guide)
+9. [Conclusion](#conclusion)
+
+## Introduction
+This document explains how the Smash or Pass application integrates with external services: Firebase Authentication, Cloudflare R2 storage, Google Gemini AI, and email/contact systems. It covers setup and configuration, authentication flows, security considerations, error handling, SDK usage patterns, API call examples, data synchronization, caching strategies, offline handling, limitations, rate limiting, cost optimization, and troubleshooting.
+
+## Project Structure
+The integrations are implemented across server-side API routes and shared libraries:
+- Firebase Auth client and admin SDKs for user identity and token verification
+- Cloudflare R2 client for object storage operations
+- Google Gemini client for AI-powered moderation and content analysis
+- Contact/email utilities for reporting and outreach
+- Next.js API routes that orchestrate uploads, moderation, and user management
+- UI components and hooks that trigger auth prompts and file uploads
+
+```mermaid
+graph TB
+subgraph "Client"
+A["AuthModal.tsx"]
+B["ImageUpload.tsx"]
+C["MultiImageUpload.tsx"]
+D["AuthContext.tsx"]
+E["useAuthPrompt.ts"]
+end
+subgraph "Server APIs"
+F["/api/upload/route.ts"]
+G["/api/users/[uid]/avatar/route.ts"]
+H["/api/static/images/[filename]/route.ts"]
+end
+subgraph "Libraries"
+I["firebase.ts"]
+J["firebaseAdmin.ts"]
+K["r2.ts"]
+L["imageUpload.ts"]
+M["gemini.ts"]
+N["contact.ts"]
+O["auth.ts"]
+P["authFetch.ts"]
+end
+A --> D
+B --> L
+C --> L
+D --> O
+E --> O
+L --> F
+L --> G
+F --> K
+F --> M
+G --> K
+H --> K
+F --> J
+F --> I
+G --> I
+F --> N
+```
+
+**Diagram sources**
+- [AuthModal.tsx](file://src/components/AuthModal.tsx)
+- [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
+- [MultiImageUpload.tsx](file://src/components/MultiImageUpload.tsx)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [useAuthPrompt.ts](file://src/hooks/useAuthPrompt.ts)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
+- [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [firebase.ts](file://src/lib/firebase.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [imageUpload.ts](file://src/lib/imageUpload.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+- [contact.ts](file://src/lib/contact.ts)
+- [auth.ts](file://src/lib/auth.ts)
+- [authFetch.ts](file://src/lib/authFetch.ts)
+
+**Section sources**
+- [firebase.ts](file://src/lib/firebase.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [imageUpload.ts](file://src/lib/imageUpload.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+- [contact.ts](file://src/lib/contact.ts)
+- [auth.ts](file://src/lib/auth.ts)
+- [authFetch.ts](file://src/lib/authFetch.ts)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
+- [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [AuthModal.tsx](file://src/components/AuthModal.tsx)
+- [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
+- [MultiImageUpload.tsx](file://src/components/MultiImageUpload.tsx)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [useAuthPrompt.ts](file://src/hooks/useAuthPrompt.ts)
+
+## Core Components
+- Firebase Authentication
+  - Client SDK initialization and sign-in/sign-out flows
+  - Admin SDK for server-side token verification and user management
+- Cloudflare R2 Storage
+  - Upload, delete, and presigned URL generation
+  - Content-type handling and metadata preservation
+- Google Gemini AI
+  - Moderation checks and content analysis via API calls
+- Email/Contact
+  - Report submission and contact workflows
+- Auth Utilities
+  - Token passing to server requests and error mapping
+
+**Section sources**
+- [firebase.ts](file://src/lib/firebase.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+- [contact.ts](file://src/lib/contact.ts)
+- [auth.ts](file://src/lib/auth.ts)
+- [authFetch.ts](file://src/lib/authFetch.ts)
+
+## Architecture Overview
+The application uses a client-server model where the frontend triggers actions through UI components and hooks. Serverless API routes validate tokens, interact with R2 and Gemini, and return results to clients.
+
+```mermaid
+sequenceDiagram
+participant UI as "UI Components"
+participant Auth as "Auth Context/Hooks"
+participant API as "Next.js API Routes"
+participant FB as "Firebase Admin"
+participant R2 as "Cloudflare R2"
+participant AI as "Google Gemini"
+participant Mail as "Email/Contact"
+UI->>Auth : Trigger upload or action
+Auth->>API : POST /api/upload with token
+API->>FB : Verify ID token
+FB-->>API : User context
+API->>R2 : Upload image (multipart/form-data)
+R2-->>API : Object key + metadata
+API->>AI : Send image for moderation
+AI-->>API : Moderation result
+API-->>UI : Success response with object URL
+UI->>API : Optional report via /api/contact-report
+API->>Mail : Send contact email
+Mail-->>API : Delivery status
+API-->>UI : Confirmation
+```
+
+**Diagram sources**
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
+- [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+- [contact.ts](file://src/lib/contact.ts)
+
+## Detailed Component Analysis
+
+### Firebase Authentication Integration
+- Purpose: Manage user identity, secure sessions, and server-side token validation.
+- Key responsibilities:
+  - Initialize Firebase client and configure providers
+  - Sign-in/sign-out flows and session persistence
+  - Admin SDK token verification on server endpoints
+  - Error mapping for common auth failures
+
+```mermaid
+flowchart TD
+Start(["User initiates login"]) --> ChooseProvider["Choose provider<br/>email/password, Google, etc."]
+ChooseProvider --> ClientFlow["Client SDK flow<br/>signInWithPopup/Redirect"]
+ClientFlow --> GetIDToken["Get ID token"]
+GetIDToken --> StoreToken["Store token in context/state"]
+StoreToken --> ServerCall["Call protected API with token"]
+ServerCall --> VerifyToken["Verify ID token via Admin SDK"]
+VerifyToken --> |Valid| Proceed["Proceed with request"]
+VerifyToken --> |Invalid| HandleError["Handle auth error<br/>redirect to login"]
+HandleError --> End(["Exit"])
+Proceed --> End
+```
+
+**Diagram sources**
+- [auth.ts](file://src/lib/auth.ts)
+- [authFetch.ts](file://src/lib/authFetch.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [useAuthPrompt.ts](file://src/hooks/useAuthPrompt.ts)
+
+Best practices:
+- Always verify tokens server-side using Admin SDK before processing sensitive operations
+- Use short-lived ID tokens and refresh them transparently
+- Map Firebase error codes to user-friendly messages
+- Restrict access by checking user roles or custom claims when applicable
+
+Security configurations:
+- Enable appropriate providers and set redirect URIs
+- Configure CORS and allowed domains for Firebase project
+- Enforce minimum password policies and multi-factor authentication if needed
+
+Error handling strategies:
+- Network errors: retry once with exponential backoff
+- Invalid token: prompt re-authentication
+- Provider-specific errors: display localized messages
+
+Data synchronization and offline handling:
+- Persist auth state in memory and optionally in secure storage
+- Queue network requests while offline; process when online
+
+Limitations and rate limits:
+- Provider-specific rate limits (e.g., Google OAuth quotas)
+- Firebase Auth quota constraints; monitor usage in console
+
+Cost optimization:
+- Avoid unnecessary token refreshes
+- Cache user profile data client-side when safe
+
+**Section sources**
+- [auth.ts](file://src/lib/auth.ts)
+- [authFetch.ts](file://src/lib/authFetch.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [useAuthPrompt.ts](file://src/hooks/useAuthPrompt.ts)
+
+### Cloudflare R2 Storage Integration
+- Purpose: Store and serve images and other assets securely and efficiently.
+- Key responsibilities:
+  - Upload files from multipart form data
+  - Generate presigned URLs for direct browser uploads
+  - Delete objects and manage metadata
+  - Serve static images via API route
+
+```mermaid
+sequenceDiagram
+participant UI as "ImageUpload.tsx"
+participant API as "/api/upload/route.ts"
+participant R2 as "R2 Client"
+participant CDN as "CDN/Caching"
+UI->>API : POST multipart/form-data with image
+API->>R2 : PutObject(key, body, metadata)
+R2-->>API : {key, url}
+API-->>UI : {url, metadata}
+UI->>CDN : GET /api/static/images/[filename]
+CDN-->>UI : Image bytes
+```
+
+**Diagram sources**
+- [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [r2.ts](file://src/lib/r2.ts)
+
+SDK usage patterns:
+- Use multipart upload for large files
+- Set correct content-type and cache-control headers
+- Validate file size and type server-side before upload
+
+Caching strategies:
+- Use CDN caching for public assets
+- Implement cache-busting via unique keys or versioning
+
+Offline handling:
+- Queue uploads locally and retry when connectivity is restored
+- Show progress indicators and allow cancellation
+
+Limitations and rate limits:
+- Request quotas per second; implement retries with backoff
+- Maximum object sizes; split large files if necessary
+
+Cost optimization:
+- Compress images before upload
+- Use lifecycle rules to archive or delete old objects
+- Minimize egress by leveraging CDN caching
+
+**Section sources**
+- [r2.ts](file://src/lib/r2.ts)
+- [imageUpload.ts](file://src/lib/imageUpload.ts)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
+- [MultiImageUpload.tsx](file://src/components/MultiImageUpload.tsx)
+
+### Google Gemini AI Integration
+- Purpose: Moderate images and analyze content to enforce community guidelines.
+- Key responsibilities:
+  - Send image payloads to Gemini API
+  - Parse moderation results and flag unsafe content
+  - Return structured responses to API routes
+
+```mermaid
+flowchart TD
+Start(["Moderation Request"]) --> PreparePayload["Prepare payload<br/>image + instructions"]
+PreparePayload --> CallGemini["Call Gemini API"]
+CallGemini --> Response{"Response valid?"}
+Response --> |Yes| ParseResult["Parse moderation result"]
+Response --> |No| RetryOrFail["Retry with backoff or fail"]
+ParseResult --> ApplyPolicy["Apply policy<br/>allow/block/flag"]
+ApplyPolicy --> End(["Return decision"])
+RetryOrFail --> End
+```
+
+**Diagram sources**
+- [gemini.ts](file://src/lib/gemini.ts)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+
+Best practices:
+- Sanitize inputs and limit payload size
+- Use timeouts and retries with exponential backoff
+- Log moderation decisions for auditability
+
+Error handling strategies:
+- Network errors: retry up to N times
+- Rate limiting: implement queueing and backoff
+- Policy violations: block upload and notify user
+
+Data synchronization:
+- Cache moderation results keyed by image hash to avoid repeated checks
+
+Limitations and rate limits:
+- API quotas per minute/hour; monitor usage and scale accordingly
+
+Cost optimization:
+- Batch requests when possible
+- Cache results to reduce redundant calls
+
+**Section sources**
+- [gemini.ts](file://src/lib/gemini.ts)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+
+### Email/Contact Systems Integration
+- Purpose: Allow users to submit reports or contact support.
+- Key responsibilities:
+  - Collect user input and validate it
+  - Send emails via configured provider
+  - Return confirmation to the client
+
+```mermaid
+sequenceDiagram
+participant UI as "ReportBugModal.tsx"
+participant API as "/api/contact-report/route.ts"
+participant Mail as "Email Provider"
+UI->>API : POST {subject, message, attachments?}
+API->>API : Validate input
+API->>Mail : Send email
+Mail-->>API : Delivery status
+API-->>UI : {success, messageId}
+```
+
+**Diagram sources**
+- [contact.ts](file://src/lib/contact.ts)
+- [route.ts (contact-report)](file://src/app/api/contact-report/route.ts)
+
+Best practices:
+- Validate and sanitize all inputs
+- Use templates for consistent messaging
+- Include correlation IDs for tracing
+
+Error handling strategies:
+- Retry transient failures
+- Provide user feedback on delivery status
+
+Rate limits and costs:
+- Monitor email provider quotas
+- Use batching for high-volume scenarios
+
+**Section sources**
+- [contact.ts](file://src/lib/contact.ts)
+- [route.ts (contact-report)](file://src/app/api/contact-report/route.ts)
+
+### Authenticated File Upload Flow
+This sequence shows how authenticated uploads work end-to-end.
+
+```mermaid
+sequenceDiagram
+participant UI as "ImageUpload.tsx"
+participant Auth as "AuthContext.tsx"
+participant API as "/api/upload/route.ts"
+participant FB as "Firebase Admin"
+participant R2 as "R2 Client"
+participant AI as "Gemini Client"
+UI->>Auth : Get current user token
+Auth-->>UI : ID token
+UI->>API : POST /api/upload with token + image
+API->>FB : Verify ID token
+FB-->>API : User context
+API->>R2 : Upload image
+R2-->>API : Object key + URL
+API->>AI : Moderate image
+AI-->>API : Moderation decision
+API-->>UI : {url, status}
+```
+
+**Diagram sources**
+- [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+
+**Section sources**
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
+
+## Dependency Analysis
+The following diagram maps dependencies between integration modules and API routes.
+
+```mermaid
+graph LR
+AuthModal["AuthModal.tsx"] --> AuthCtx["AuthContext.tsx"]
+ImageUpload["ImageUpload.tsx"] --> ImgUploadLib["imageUpload.ts"]
+MultiImgUpload["MultiImageUpload.tsx"] --> ImgUploadLib
+AuthCtx --> AuthLib["auth.ts"]
+AuthLib --> AuthFetch["authFetch.ts"]
+ImgUploadLib --> UploadAPI["/api/upload/route.ts"]
+UploadAPI --> FirebaseAdmin["firebaseAdmin.ts"]
+UploadAPI --> R2["r2.ts"]
+UploadAPI --> Gemini["gemini.ts"]
+StaticImages["/api/static/images/[filename]/route.ts"] --> R2
+UsersAvatar["/api/users/[uid]/avatar/route.ts"] --> Firebase["firebase.ts"]
+UsersAvatar --> R2
+```
+
+**Diagram sources**
+- [AuthModal.tsx](file://src/components/AuthModal.tsx)
+- [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
+- [MultiImageUpload.tsx](file://src/components/MultiImageUpload.tsx)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [auth.ts](file://src/lib/auth.ts)
+- [authFetch.ts](file://src/lib/authFetch.ts)
+- [imageUpload.ts](file://src/lib/imageUpload.ts)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [firebase.ts](file://src/lib/firebase.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+
+**Section sources**
+- [auth.ts](file://src/lib/auth.ts)
+- [authFetch.ts](file://src/lib/authFetch.ts)
+- [imageUpload.ts](file://src/lib/imageUpload.ts)
+- [route.ts (upload)](file://src/app/api/upload/route.ts)
+- [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [firebase.ts](file://src/lib/firebase.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+
+## Performance Considerations
+- Reduce payload sizes by compressing images before upload
+- Use CDN caching for static assets served via API routes
+- Implement request deduplication for identical moderation checks
+- Batch API calls where supported to minimize latency
+- Use connection pooling for external SDKs
+- Monitor cold start times for serverless functions and optimize initialization
+
+[No sources needed since this section provides general guidance]
+
+## Troubleshooting Guide
+Common issues and debugging approaches:
+- Firebase Auth failures
+  - Verify provider configuration and redirect URIs
+  - Check token validity and expiration
+  - Inspect error codes and map to user messages
+- R2 upload errors
+  - Validate content-type and size limits
+  - Ensure proper credentials and bucket permissions
+  - Review network timeouts and retry behavior
+- Gemini moderation failures
+  - Confirm API key and region settings
+  - Handle rate limits with backoff and queues
+  - Log payloads and responses for auditing
+- Email delivery problems
+  - Validate recipient addresses and template variables
+  - Check provider logs and bounce handling
+  - Implement retry logic for transient failures
+
+Debugging tips:
+- Enable detailed logging in development
+- Use correlation IDs to trace requests across services
+- Mock external services during local testing
+- Monitor quotas and usage dashboards
+
+**Section sources**
+- [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [gemini.ts](file://src/lib/gemini.ts)
+- [contact.ts](file://src/lib/contact.ts)
+- [auth.ts](file://src/lib/auth.ts)
+- [authFetch.ts](file://src/lib/authFetch.ts)
+
+## Conclusion
+The Smash or Pass application integrates Firebase Authentication, Cloudflare R2, Google Gemini, and email/contact systems to deliver a secure, scalable, and user-friendly experience. By following the outlined best practices, security configurations, and troubleshooting strategies, teams can maintain reliability, optimize costs, and provide robust functionality across all integrated services.
