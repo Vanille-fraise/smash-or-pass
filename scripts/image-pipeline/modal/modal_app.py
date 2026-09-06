@@ -411,6 +411,22 @@ def compute_depth_stats(depth_rgba: np.ndarray) -> dict:
 # ---------------------------------------------------------------------------
 # IO helpers
 # ---------------------------------------------------------------------------
+# A full-list run downloads thousands of source images in one burst, so transient
+# network blips (connect/read timeouts, connection resets, CDN 429 rate-limits,
+# 5xx) are expected and were the dominant cause of per-image failures. Retry those
+# a bounded number of times with exponential backoff. A 4xx like 404/403 is a
+# PERMANENT condition (missing/forbidden source) and must NOT be retried -- it
+# fails fast so the watchdog budget is not wasted on a dead URL.
+_RETRY_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
+_FETCH_ATTEMPTS = 3
+_PUT_ATTEMPTS = 3
+
+
+def _retry_backoff(attempt: int) -> float:
+    """Exponential backoff (0.5s, 1s, 2s, ... capped at 4s) before retry `attempt`."""
+    return min(0.5 * (2 ** attempt), 4.0)
+
+
 def fetch_source(url: str) -> Image.Image:
     if not url:
         raise ValueError("empty sourceUrl")
@@ -419,9 +435,21 @@ def fetch_source(url: str) -> Image.Image:
         return Image.open(io.BytesIO(base64.b64decode(b64)))
     import requests
 
-    resp = requests.get(url, timeout=60)
-    resp.raise_for_status()
-    return Image.open(io.BytesIO(resp.content))
+    last_exc: Exception | None = None
+    for attempt in range(_FETCH_ATTEMPTS):
+        try:
+            resp = requests.get(url, timeout=(10, 60))
+            if resp.status_code in _RETRY_STATUS:
+                last_exc = RuntimeError(f"transient HTTP {resp.status_code}")
+            else:
+                resp.raise_for_status()   # 404/403 -> HTTPError, permanent, no retry
+                return Image.open(io.BytesIO(resp.content))
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+            last_exc = exc
+        if attempt < _FETCH_ATTEMPTS - 1:
+            time.sleep(_retry_backoff(attempt))
+    assert last_exc is not None
+    raise last_exc
 
 
 def pil_to_png_bytes(img: Image.Image) -> bytes:
@@ -433,9 +461,22 @@ def pil_to_png_bytes(img: Image.Image) -> bytes:
 def put_bytes(url: str, data: bytes, content_type: str = "image/png") -> None:
     import requests
 
-    resp = requests.put(url, data=data, headers={"Content-Type": content_type}, timeout=120)
-    if resp.status_code >= 300:
-        raise RuntimeError(f"R2 PUT failed {resp.status_code}: {resp.text[:200]}")
+    last_exc: Exception | None = None
+    for attempt in range(_PUT_ATTEMPTS):
+        try:
+            resp = requests.put(url, data=data, headers={"Content-Type": content_type}, timeout=(10, 120))
+            if resp.status_code in _RETRY_STATUS:
+                last_exc = RuntimeError(f"R2 PUT transient {resp.status_code}: {resp.text[:200]}")
+            elif resp.status_code >= 300:
+                raise RuntimeError(f"R2 PUT failed {resp.status_code}: {resp.text[:200]}")
+            else:
+                return
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+            last_exc = exc
+        if attempt < _PUT_ATTEMPTS - 1:
+            time.sleep(_retry_backoff(attempt))
+    assert last_exc is not None
+    raise last_exc
 
 
 # ---------------------------------------------------------------------------
@@ -742,7 +783,10 @@ async def accept(request: Request, authorization: str = Header(default="")) -> d
 async def result(call_id: str, authorization: str = Header(default="")):
     _require_auth(authorization)
     try:
-        function_call = await modal.FunctionCall.from_id.aio(call_id)
+        # from_id is a synchronous handle constructor (Modal deprecated its .aio
+        # variant on 2025-11-14): it does no network I/O, so calling it plainly
+        # here never stalls the event loop. The result peek below stays .aio.
+        function_call = modal.FunctionCall.from_id(call_id)
     except Exception as exc:  # noqa: BLE001 - bad/expired call id
         raise HTTPException(status_code=404, detail=f"unknown call_id: {exc}") from exc
     try:

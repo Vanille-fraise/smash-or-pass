@@ -354,6 +354,20 @@ def compute_depth_stats(depth_rgba: np.ndarray) -> dict:
 # IO helpers (same contract as modal_app.py, but via stdlib urllib -- the local
 # venv has no `requests`; the HTTP library does not affect pixel/scalar output)
 # ---------------------------------------------------------------------------
+# Mirror modal_app.py's bounded retry: a full-list local run downloads thousands
+# of sources in one burst, so transient blips (timeouts, resets, CDN 429/5xx) are
+# expected and were the dominant cause of per-image failures. Retry those; NEVER
+# retry a permanent 4xx (404/403) -- fail fast so a dead URL is not re-attempted.
+_RETRY_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
+_FETCH_ATTEMPTS = 3
+_PUT_ATTEMPTS = 3
+
+
+def _retry_backoff(attempt: int) -> float:
+    """Exponential backoff (0.5s, 1s, 2s, ... capped at 4s) before retry `attempt`."""
+    return min(0.5 * (2 ** attempt), 4.0)
+
+
 def fetch_source(url: str) -> Image.Image:
     if not url:
         raise ValueError("empty sourceUrl")
@@ -361,9 +375,23 @@ def fetch_source(url: str) -> Image.Image:
         _header, _sep, b64 = url.partition(",")
         return Image.open(io.BytesIO(base64.b64decode(b64)))
     req = urllib.request.Request(url, headers={"User-Agent": "smash-or-pass-local-pipeline"})
-    with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310 - http(s) only
-        data = resp.read()
-    return Image.open(io.BytesIO(data))
+    last_exc: Exception | None = None
+    for attempt in range(_FETCH_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310 - http(s) only
+                data = resp.read()
+            return Image.open(io.BytesIO(data))
+        except urllib.error.HTTPError as exc:
+            if exc.code in _RETRY_STATUS:
+                last_exc = exc
+            else:
+                raise   # 404/403 permanent -> no retry
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            last_exc = exc
+        if attempt < _FETCH_ATTEMPTS - 1:
+            time.sleep(_retry_backoff(attempt))
+    assert last_exc is not None
+    raise last_exc
 
 
 def pil_to_png_bytes(img: Image.Image) -> bytes:
@@ -379,14 +407,29 @@ def put_bytes(url: str, data: bytes, content_type: str = "image/png") -> None:
     req = urllib.request.Request(
         url, data=data, method="PUT", headers={"Content-Type": content_type}
     )
-    try:
-        with urllib.request.urlopen(req, timeout=120) as resp:  # noqa: S310 - http(s) only
-            status = resp.getcode()
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", "replace")[:200]
-        raise RuntimeError(f"R2 PUT failed {exc.code}: {body}") from exc
-    if status >= 300:
-        raise RuntimeError(f"R2 PUT failed {status}")
+    last_exc: Exception | None = None
+    for attempt in range(_PUT_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:  # noqa: S310 - http(s) only
+                status = resp.getcode()
+            if status in _RETRY_STATUS:
+                last_exc = RuntimeError(f"R2 PUT transient {status}")
+            elif status >= 300:
+                raise RuntimeError(f"R2 PUT failed {status}")
+            else:
+                return
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", "replace")[:200]
+            if exc.code in _RETRY_STATUS:
+                last_exc = RuntimeError(f"R2 PUT transient {exc.code}: {body}")
+            else:
+                raise RuntimeError(f"R2 PUT failed {exc.code}: {body}") from exc
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            last_exc = exc
+        if attempt < _PUT_ATTEMPTS - 1:
+            time.sleep(_retry_backoff(attempt))
+    assert last_exc is not None
+    raise last_exc
 
 
 # ---------------------------------------------------------------------------
