@@ -101,6 +101,13 @@ export type ProcessCardsOptions = {
     force?: boolean;
     /** Optional progress callback fired once per card after persistence. */
     onResult?: (outcome: ProcessCardOutcome) => void;
+    /**
+     * Compute backend for the presigned batch. Defaults to the Modal L4 web
+     * endpoint; the local transition backfill injects a subprocess transport
+     * that runs the identical compute on the Mac. R2 presigning and DB
+     * persistence are shared by every transport, so outputs stay identical.
+     */
+    transport?: PipelineTransport;
 };
 
 export type ProcessCardOutcome = {
@@ -137,11 +144,29 @@ type ModalResultItem = {
     error?: string;
 };
 
-type ModalProcessResponse = {
+export type ModalProcessResponse = {
     results: ModalResultItem[];
     pipelineVersion?: string;
     truncated?: boolean;
 };
+
+/** One presigned work item handed to a transport (Modal HTTP or local runner). */
+export type PipelineItem = {
+    id: string;
+    sourceUrl: string;
+    foregroundPutUrl: string;
+    foregroundPublicUrl: string;
+    depthPutUrl: string;
+    depthPublicUrl: string;
+};
+
+/**
+ * Submits presigned items to a compute backend and returns the result payload.
+ * The default is `modalHttpTransport` (Modal L4); the local transition backfill
+ * injects a transport that spawns scripts/image-pipeline/local_runner.py so the
+ * SAME presign + persist path runs Modal's compute on the Mac instead.
+ */
+export type PipelineTransport = (items: PipelineItem[]) => Promise<ModalProcessResponse>;
 
 function readModalConfig(): { url: string; secret: string } {
     const url = process.env.CARD_IMAGE_MODAL_URL;
@@ -155,7 +180,88 @@ function readModalConfig(): { url: string; secret: string } {
 }
 
 /**
- * Runs the Modal image pipeline for a batch of cards and persists the results.
+ * Default transport: submit the presigned batch to the Modal CPU web front
+ * (`POST /accept` -> { call_id }), which spawns the L4 GPU worker, then poll
+ * `GET /result/{call_id}` (short requests) until the batch finishes.
+ *
+ * WHY accept+poll: every Modal Web Function has a HARD 150s HTTP request
+ * timeout, but an L4 cold start (GPU scheduling + model load) plus a 10-100
+ * image batch can exceed it. Polling keeps every HTTP call short and immune to
+ * the cap. Billing stays bounded server-side by the watchdog + function
+ * `timeout` + `max_containers=1`; a client abort never cancels Modal
+ * provisioning. Reads CARD_IMAGE_MODAL_URL/SECRET lazily so a local transport
+ * never requires Modal config.
+ */
+async function modalHttpTransport(items: PipelineItem[]): Promise<ModalProcessResponse> {
+    const { url, secret } = readModalConfig();
+
+    // 1. Accept the batch (fast; the CPU front has no GPU to schedule).
+    const acceptResponse = await fetch(`${url}/accept`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${secret}`,
+        },
+        body: JSON.stringify({ items }),
+        signal: AbortSignal.timeout(MODAL_HTTP_TIMEOUT_MS),
+    });
+    if (!acceptResponse.ok) {
+        const text = await acceptResponse.text().catch(() => '');
+        throw new Error(`Modal /accept responded ${acceptResponse.status}: ${text.slice(0, 300)}`);
+    }
+    const { call_id: callId } = (await acceptResponse.json()) as { call_id?: string };
+    if (!callId) {
+        throw new Error('Modal /accept did not return a call_id');
+    }
+    console.warn(`[card-image-pipeline] Modal job accepted: ${callId} (n=${items.length}); polling /result`);
+
+    // 2. Poll /result/{call_id} until the batch finishes. 202 = still
+    //    queued/running (cold start or mid-batch); 200 = done, or a reported job
+    //    error. Transient network/5xx hiccups are retried until the overall
+    //    deadline, so a web-front restart never loses the job (the call_id stays
+    //    resolvable).
+    const deadline = Date.now() + MODAL_BATCH_TIMEOUT_MS;
+    let payload: ModalProcessResponse | undefined;
+    for (;;) {
+        await new Promise((resolve) => setTimeout(resolve, MODAL_POLL_INTERVAL_MS));
+        if (Date.now() > deadline) {
+            throw new Error(`Modal job ${callId} did not finish within ${MODAL_BATCH_TIMEOUT_MS / 1000}s`);
+        }
+        let poll: Response;
+        try {
+            poll = await fetch(`${url}/result/${callId}`, {
+                headers: { Authorization: `Bearer ${secret}` },
+                signal: AbortSignal.timeout(MODAL_HTTP_TIMEOUT_MS),
+            });
+        } catch {
+            continue; // transient network error -> keep polling until the deadline
+        }
+        if (poll.status === 202 || poll.status >= 500) continue; // pending, or front restarting
+        if (!poll.ok) {
+            const text = await poll.text().catch(() => '');
+            throw new Error(`Modal /result responded ${poll.status}: ${text.slice(0, 300)}`);
+        }
+        const body = (await poll.json()) as ModalProcessResponse & { status?: string; error?: string };
+        if (body.status === 'error') {
+            throw new Error(`Modal job ${callId} failed: ${body.error ?? 'unknown error'}`);
+        }
+        payload = body;
+        break;
+    }
+    const finished = payload;
+    if (!finished) {
+        throw new Error(`Modal job ${callId} returned no payload`);
+    }
+    return finished;
+}
+
+/**
+ * Runs the card-image pipeline for a batch of cards and persists the results.
+ *
+ * The compute backend is pluggable via `opts.transport` (default: the Modal L4
+ * web endpoint above); the local transition backfill injects a subprocess
+ * transport that runs the identical compute on the Mac. R2 presigning and DB
+ * persistence below are shared by every transport, so outputs are identical.
  *
  * Safe to call repeatedly: already-`ready` cards are skipped unless `force`.
  * Individual card failures are recorded (`status='failed'`) and never throw, so
@@ -165,13 +271,11 @@ export async function processCards(
     inputCards: ProcessCardInput[],
     opts: ProcessCardsOptions = {}
 ): Promise<ProcessCardsResult> {
-    const { force = false, onResult } = opts;
+    const { force = false, onResult, transport = modalHttpTransport } = opts;
 
     if (inputCards.length === 0) {
         return { total: 0, processed: 0, skipped: 0, ready: 0, failed: 0, outcomes: [] };
     }
-
-    const { url, secret } = readModalConfig();
 
     // 1. Load the current pipeline state for these cards (one round-trip).
     const ids = inputCards.map((card) => card.id);
@@ -277,7 +381,7 @@ export async function processCards(
         const batch = toProcess.slice(offset, offset + MAX_BATCH);
 
         // Presign R2 PUT URLs (foreground + depth) for this sub-batch.
-        const items = await Promise.all(
+        const items: PipelineItem[] = await Promise.all(
             batch.map(async (card) => {
                 const fgKey = `card-images/${card.id}/fg.png`;
                 const depthKey = `card-images/${card.id}/depth.png`;
@@ -296,77 +400,16 @@ export async function processCards(
             })
         );
 
-        // Submit this sub-batch as an async Modal job, then poll for its result.
-        //
-        // WHY: every Modal Web Function has a HARD 150s HTTP request timeout, but
-        // an L4 cold start (GPU scheduling + model load) is ~165s, so a
-        // synchronous POST would 303 before the GPU is ready. Instead the CPU web
-        // front accepts the batch instantly (POST /accept -> { call_id }), spawns
-        // the GPU worker, and we poll GET /result/{call_id} (short requests) until
-        // it finishes. Billing stays bounded server-side by the watchdog +
-        // function `timeout` + `max_containers=1`; a client abort never cancels
-        // Modal provisioning.
+        // Hand the presigned batch to the compute transport. The default runs it
+        // on the Modal L4 (accept + poll); the local backfill injects a
+        // subprocess transport that runs the identical compute on the Mac. Either
+        // backend returns the same { results, truncated } shape, so the
+        // persistence below is shared and outputs are identical.
         let modalResults: ModalResultItem[];
         try {
-            // 1. Accept the batch (fast; the CPU front has no GPU to schedule).
-            const acceptResponse = await fetch(`${url}/accept`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${secret}`,
-                },
-                body: JSON.stringify({ items }),
-                signal: AbortSignal.timeout(MODAL_HTTP_TIMEOUT_MS),
-            });
-            if (!acceptResponse.ok) {
-                const text = await acceptResponse.text().catch(() => '');
-                throw new Error(`Modal /accept responded ${acceptResponse.status}: ${text.slice(0, 300)}`);
-            }
-            const { call_id: callId } = (await acceptResponse.json()) as { call_id?: string };
-            if (!callId) {
-                throw new Error('Modal /accept did not return a call_id');
-            }
-            console.warn(`[card-image-pipeline] Modal job accepted: ${callId} (n=${items.length}); polling /result`);
-
-            // 2. Poll /result/{call_id} until the batch finishes. 202 = still
-            //    queued/running (cold start or mid-batch); 200 = done, or a
-            //    reported job error. Transient network/5xx hiccups are retried
-            //    until the overall deadline, so a web-front restart never loses
-            //    the job (the call_id stays resolvable).
-            const deadline = Date.now() + MODAL_BATCH_TIMEOUT_MS;
-            let payload: ModalProcessResponse | undefined;
-            for (;;) {
-                await new Promise((resolve) => setTimeout(resolve, MODAL_POLL_INTERVAL_MS));
-                if (Date.now() > deadline) {
-                    throw new Error(`Modal job ${callId} did not finish within ${MODAL_BATCH_TIMEOUT_MS / 1000}s`);
-                }
-                let poll: Response;
-                try {
-                    poll = await fetch(`${url}/result/${callId}`, {
-                        headers: { Authorization: `Bearer ${secret}` },
-                        signal: AbortSignal.timeout(MODAL_HTTP_TIMEOUT_MS),
-                    });
-                } catch {
-                    continue; // transient network error -> keep polling until the deadline
-                }
-                if (poll.status === 202 || poll.status >= 500) continue; // pending, or front restarting
-                if (!poll.ok) {
-                    const text = await poll.text().catch(() => '');
-                    throw new Error(`Modal /result responded ${poll.status}: ${text.slice(0, 300)}`);
-                }
-                const body = (await poll.json()) as ModalProcessResponse & { status?: string; error?: string };
-                if (body.status === 'error') {
-                    throw new Error(`Modal job ${callId} failed: ${body.error ?? 'unknown error'}`);
-                }
-                payload = body;
-                break;
-            }
-            const finished = payload;
-            if (!finished) {
-                throw new Error(`Modal job ${callId} returned no payload`);
-            }
+            const finished = await transport(items);
             if (finished.truncated) {
-                console.warn(`[card-image-pipeline] Modal job ${callId} was TRUNCATED by the cost watchdog (partial results)`);
+                console.warn('[card-image-pipeline] batch was TRUNCATED by the cost watchdog (partial results)');
             }
             modalResults = Array.isArray(finished.results) ? finished.results : [];
         } catch (error) {
