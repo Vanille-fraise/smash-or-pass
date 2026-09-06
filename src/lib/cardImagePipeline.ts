@@ -41,12 +41,13 @@ import { generateUuid } from './uuid';
 export const CARD_IMAGE_PIPELINE_VERSION = 'modal-1.0.0';
 
 /**
- * Presigned PUT lifetime. Must outlast the WHOLE batch: the L4 cold start
- * (~165s GPU scheduling + model load) plus processing every image, because Modal
- * uploads each PNG to R2 as it processes that item. Sized for a MAX_BATCH=100
- * batch at the calibration avg/img with generous headroom.
+ * Presigned PUT lifetime. Must outlast the WHOLE list: every URL is presigned up
+ * front (one transport call now), then the L4 cold start (~165s GPU scheduling +
+ * model load) plus processing every image, because Modal uploads each PNG to R2
+ * as it processes that item. 6h covers a multi-hour list at the measured
+ * ~2.13s/img with generous headroom (R2 allows up to 7 days).
  */
-const PRESIGNED_UPLOAD_EXPIRES_SECONDS = 3600;
+const PRESIGNED_UPLOAD_EXPIRES_SECONDS = 21600;
 
 /**
  * Per-HTTP-request timeout for a single `/accept` or `/result` call. These are
@@ -58,25 +59,16 @@ const PRESIGNED_UPLOAD_EXPIRES_SECONDS = 3600;
 const MODAL_HTTP_TIMEOUT_MS = 160_000;
 
 /**
- * Overall bound for one sub-batch: from `POST /accept` until `GET /result`
- * returns the finished batch. Must exceed the GPU worker's own `timeout`
- * (the server-side cost guard) plus the L4 scheduling wait, so the client never
- * gives up before the server does. CALIBRATION-TEMPORARY (generous for a
- * 20-image batch); re-sized for MAX_BATCH=100 once avg/img is measured.
+ * Overall bound for the WHOLE list: from `POST /accept` until `GET /result`
+ * returns the finished list. The server now owns chunking (run_list feeds the
+ * GPU back-to-back), so one poll covers an arbitrarily long list; this must
+ * exceed run_list's own `timeout` (21600s) plus the L4 scheduling wait so the
+ * client never gives up before the server does. 6h matches the presign lifetime.
  */
-const MODAL_BATCH_TIMEOUT_MS = 1_800_000;
+const MODAL_BATCH_TIMEOUT_MS = 21_600_000;
 
 /** Poll cadence for `/result`; keeps the CPU web front warm (its scaledown_window=10s sits just over this). */
 const MODAL_POLL_INTERVAL_MS = 5_000;
-
-/**
- * Largest batch sent as a single Modal job. The GPU worker's `timeout` and the
- * server-side cost watchdog are sized for this many images, so a larger list is
- * split into consecutive sub-batches (the warm GPU container serves them
- * back-to-back with no extra cold start). Real lists are 10-100 images, so this
- * is normally a single job; it only guards an unexpectedly large list.
- */
-const MAX_BATCH = 100;
 
 /** Placeholder kind used while a row is claimed but Modal has not reported yet. */
 const CLAIM_PLACEHOLDER_KIND = 'scene';
@@ -367,68 +359,70 @@ export async function processCards(
             .where(inArray(cardImages.id, existingImageIds));
     }
 
-    // 4-6. Presign R2 PUT URLs, call Modal, and persist results -- in
-    //      MAX_BATCH-sized sub-batches. Real lists are 10-100 images, so this is
-    //      normally a SINGLE POST / single cold start; the loop only splits an
-    //      unexpectedly large list so no POST exceeds the Modal function
-    //      `timeout` (sized for MAX_BATCH). The warm container (scaledown_window)
-    //      serves consecutive sub-batches back-to-back with no extra cold start.
+    // 4-6. Presign R2 PUT URLs for the WHOLE list, hand it to the compute
+    //      transport in ONE call, and persist the results. The server owns
+    //      chunking now (run_list slices into SERVER_CHUNK chunks and feeds the
+    //      single warm GPU back-to-back), so the client sends the entire list at
+    //      once and polls one job to completion -- no client-side sub-batching,
+    //      no per-100 cold start / model reload.
     const outcomes: ProcessCardOutcome[] = [];
     let ready = 0;
     let failed = 0;
 
-    for (let offset = 0; offset < toProcess.length; offset += MAX_BATCH) {
-        const batch = toProcess.slice(offset, offset + MAX_BATCH);
+    // Presign R2 PUT URLs (foreground + depth) for every card up front. These
+    // must stay valid for the whole (possibly multi-hour) list, hence the 6h
+    // PRESIGNED_UPLOAD_EXPIRES_SECONDS.
+    const items: PipelineItem[] = await Promise.all(
+        toProcess.map(async (card) => {
+            const fgKey = `card-images/${card.id}/fg.png`;
+            const depthKey = `card-images/${card.id}/depth.png`;
+            const [fg, depth] = await Promise.all([
+                getPresignedUploadUrl(fgKey, 'image/png', PRESIGNED_UPLOAD_EXPIRES_SECONDS),
+                getPresignedUploadUrl(depthKey, 'image/png', PRESIGNED_UPLOAD_EXPIRES_SECONDS),
+            ]);
+            return {
+                id: card.id,
+                sourceUrl: card.imageURL,
+                foregroundPutUrl: fg.uploadUrl,
+                foregroundPublicUrl: fg.publicUrl,
+                depthPutUrl: depth.uploadUrl,
+                depthPublicUrl: depth.publicUrl,
+            };
+        })
+    );
 
-        // Presign R2 PUT URLs (foreground + depth) for this sub-batch.
-        const items: PipelineItem[] = await Promise.all(
-            batch.map(async (card) => {
-                const fgKey = `card-images/${card.id}/fg.png`;
-                const depthKey = `card-images/${card.id}/depth.png`;
-                const [fg, depth] = await Promise.all([
-                    getPresignedUploadUrl(fgKey, 'image/png', PRESIGNED_UPLOAD_EXPIRES_SECONDS),
-                    getPresignedUploadUrl(depthKey, 'image/png', PRESIGNED_UPLOAD_EXPIRES_SECONDS),
-                ]);
-                return {
-                    id: card.id,
-                    sourceUrl: card.imageURL,
-                    foregroundPutUrl: fg.uploadUrl,
-                    foregroundPublicUrl: fg.publicUrl,
-                    depthPutUrl: depth.uploadUrl,
-                    depthPublicUrl: depth.publicUrl,
-                };
-            })
-        );
-
-        // Hand the presigned batch to the compute transport. The default runs it
-        // on the Modal L4 (accept + poll); the local backfill injects a
-        // subprocess transport that runs the identical compute on the Mac. Either
-        // backend returns the same { results, truncated } shape, so the
-        // persistence below is shared and outputs are identical.
-        let modalResults: ModalResultItem[];
-        try {
-            const finished = await transport(items);
-            if (finished.truncated) {
-                console.warn('[card-image-pipeline] batch was TRUNCATED by the cost watchdog (partial results)');
-            }
-            modalResults = Array.isArray(finished.results) ? finished.results : [];
-        } catch (error) {
-            // Total sub-batch failure: mark THIS sub-batch's rows failed so the
-            // backfill script retries later instead of leaving them stuck in
-            // `processing`, then continue with the next sub-batch.
-            const message = error instanceof Error ? error.message : String(error);
-            const batchImageIds = batch
-                .map((card) => imageIdByCardId.get(card.id))
-                .filter((imageId): imageId is string => Boolean(imageId));
-            await markAllFailed(batchImageIds, message);
-            batch.forEach((card) => {
-                outcomes.push({ id: card.id, ok: false, error: message });
-            });
-            failed += batch.length;
-            continue;
+    // Hand the presigned list to the compute transport. The default runs it on
+    // the Modal L4 (accept + poll); the local backfill injects a subprocess
+    // transport that runs the identical compute on the Mac. Either backend
+    // returns the same { results, truncated } shape, so the persistence below is
+    // shared and outputs are identical.
+    let modalResults: ModalResultItem[] = [];
+    let transportFailed = false;
+    try {
+        const finished = await transport(items);
+        if (finished.truncated) {
+            console.warn('[card-image-pipeline] list was TRUNCATED by the cost watchdog (partial results)');
         }
+        modalResults = Array.isArray(finished.results) ? finished.results : [];
+    } catch (error) {
+        // Total transport failure: mark the WHOLE list's rows failed so the
+        // backfill script retries later instead of leaving them stuck in
+        // `processing`. Per-LIST resumability is the trade-off for one
+        // continuous warm job; a mid-list failure re-runs the whole list.
+        transportFailed = true;
+        const message = error instanceof Error ? error.message : String(error);
+        const listImageIds = toProcess
+            .map((card) => imageIdByCardId.get(card.id))
+            .filter((imageId): imageId is string => Boolean(imageId));
+        await markAllFailed(listImageIds, message);
+        toProcess.forEach((card) => {
+            outcomes.push({ id: card.id, ok: false, error: message });
+        });
+        failed += toProcess.length;
+    }
 
-        // Persist each result (ready / failed) for this sub-batch.
+    if (!transportFailed) {
+        // Persist each result (ready / failed) for the whole list.
         await Promise.all(
             modalResults.map(async (result) => {
                 const imageId = imageIdByCardId.get(result.id);

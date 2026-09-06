@@ -21,20 +21,28 @@ Modal never touches the database and never holds long-lived R2 credentials: the
 caller presigns short-lived PUT URLs and persists the returned scalars itself.
 
 Transport is an async job + poll, NOT one long request: a CPU-only
-`@modal.asgi_app()` web front (`POST /accept`) spawns the GPU `process_batch`
-worker and returns a `call_id` in <1s; the caller polls `GET /result/{call_id}`
-(202 pending / 200 done). Modal hard-caps every web-function HTTP request at
-150s, but an L4 cold start (~15-20s) plus a 10-100 image batch can exceed it,
-and the old single-request/redirect-re-POST design cold-started a fresh GPU that
-never served the retry (the $24.52 container-cycling runaway). Polling keeps
-every HTTP call short and immune to the cap.
+`@modal.asgi_app()` web front (`POST /accept`) spawns a CPU orchestrator
+(`run_list`) for the WHOLE list and returns a `call_id` in <1s; the caller polls
+`GET /result/{call_id}` (202 pending / 200 done). `run_list` slices the list into
+`SERVER_CHUNK` (100) chunks and feeds them to the GPU `process_batch` worker
+back-to-back (depth-1 pipelined), so a list of ANY size loads Lucida + DA3
+EXACTLY ONCE on the single warm GPU and never idles mid-list; `scaledown_window`
+then reclaims both containers seconds after the LAST chunk. Modal hard-caps every
+web-function HTTP request at 150s, but an L4 cold start (~15-20s) plus a large
+list can exceed it, and the old single-request/redirect-re-POST design
+cold-started a fresh GPU that never served the retry (the $24.52
+container-cycling runaway). Polling keeps every HTTP call short and immune to
+the cap.
 
-Cost-safety: `max_containers=1` on both functions (never parallel GPUs); a
-per-batch watchdog arms a kill-budget (`STARTUP_S + AVG_PER_IMAGE_S * n *
-BUDGET_BUFFER + BUDGET_GRACE_S`, logged `[pipeline] batch n=.. budget=..s`);
-`scaledown_window` is short (3s GPU / 10s front): sporadic 1-3 batches/day never
-reuse a warm GPU, so a long window only idly bills the L4; the front stays over
-the 5s poll cadence so polls never cold-start. Keep-warm is NOT the routing fix.
+Cost-safety: `max_containers=1` on the GPU worker and orchestrator (never
+parallel GPUs); a per-CALL watchdog arms a kill-budget (`startup_s +
+AVG_PER_IMAGE_S * n * BUDGET_BUFFER + BUDGET_GRACE_S`, where `startup_s` is
+`STARTUP_S` only on the cold call that loads the models and 0 on warm chunks,
+logged `[pipeline] batch n=.. budget=..s`); `scaledown_window` is short (3s GPU /
+orchestrator, 10s front): sporadic lists never reuse a warm GPU across calls, so
+a long window only idly bills the L4; the front stays over the 5s poll cadence so
+polls never cold-start. Keep-warm is NOT the routing fix -- back-to-back
+server-side feeding is.
 Real `opencv-python-headless` is installed and cv2 is NOT
 shimmed: DA3's `InputProcessor._resize_*_side` runs `cv2.resize(np.asarray(img))`
 then `Image.fromarray(...)` on every image, and a MagicMock cv2 raised
@@ -96,15 +104,19 @@ DA3_MODEL = "depth-anything/DA3-SMALL"
 # Cost-safety watchdog (see AGENTS.md -> "Image pipeline (Modal)")
 # ---------------------------------------------------------------------------
 # A container hard-kills itself if a batch runs past
-#   _CONTAINER_START + STARTUP_S + AVG_PER_IMAGE_S * n * BUDGET_BUFFER + BUDGET_GRACE_S
-# for n items. STARTUP_S / AVG_PER_IMAGE_S are measured on the L4 and baked in
-# with headroom so the watchdog never false-trips a legit batch yet still caps a
-# runaway. `max_containers=1` and the function `timeout` are the outer guards;
-# `modal app stop` while idle is the ultimate one.
+#   call_start + startup_s + AVG_PER_IMAGE_S * n * BUDGET_BUFFER + BUDGET_GRACE_S
+# for n items, where startup_s is STARTUP_S only on the COLD call that loads the
+# models and 0 on a WARM call (models already cached). This per-CALL base is what
+# lets one warm GPU serve many back-to-back chunks: with the old _CONTAINER_START
+# (import-time) base, chunk 2+ inherited a stale start and looked already over
+# budget, so it false-truncated / self-killed. STARTUP_S / AVG_PER_IMAGE_S are
+# measured on the L4 and baked in with headroom so the watchdog never false-trips
+# a legit batch yet still caps a runaway. `max_containers=1` and the function
+# `timeout` are the outer guards; `modal app stop` while idle is the ultimate one.
 # Measured on a watched n=20 ok=20 run: startup=13.5s (13.5-16.7s across runs),
 # avg=2.13s/img (incl. real R2 uploads). Values below are ~2x that for slower cold
 # starts, heavier images, and solid-bg cards needing a 2nd (Lucida fg) upload.
-# Resulting budget: n=20 -> 131s, n=100 -> 515s (both < the 600s function timeout).
+# Resulting budget: cold n=100 -> 515s, warm n=100 -> 485s (both < the 600s timeout).
 STARTUP_S = 30.0            # budgeted cold start (boot + model load); 13.5-16.7s measured, ~2x headroom
 AVG_PER_IMAGE_S = 4.0       # budgeted per-image processing; 2.13s/img measured, ~1.9x headroom
 BUDGET_BUFFER = 1.2         # +20% per-image slack for slower images
@@ -506,10 +518,12 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
 
 
 # ---------------------------------------------------------------------------
-# GPU worker: one batch per call. Spawned by the CPU web front (POST /accept)
-# and polled via GET /result/{call_id}, so this call is NEVER bound by Modal's
-# 150s web-function HTTP timeout -- it can absorb the ~165s L4 cold start (GPU
-# scheduling + model load) and process 10-100 images at its own pace.
+# GPU worker: one chunk per call. Spawned back-to-back by the run_list
+# orchestrator (below), which is itself spawned by the CPU web front
+# (POST /accept) and polled via GET /result/{call_id}. So this call is NEVER
+# bound by Modal's 150s web-function HTTP timeout -- it can absorb the ~165s L4
+# cold start (GPU scheduling + model load) and process up to SERVER_CHUNK images
+# at its own pace, and a warm container serves the next chunk with no reload.
 # ---------------------------------------------------------------------------
 MODELS: dict[str, Any] = {}
 
@@ -551,23 +565,31 @@ def _ensure_models() -> tuple[LucidaRemover, DA3Depth]:
     volumes={"/models": models_volume},
 )
 def process_batch(items: list) -> dict:
+    # Per-CALL timing (NOT _CONTAINER_START): one warm GPU now serves many chunks
+    # back-to-back for a single list, so the cold-start allowance must apply only
+    # to the call that ACTUALLY loads the models. Snapshot the cache state before
+    # _ensure_models() -- else chunk 2+ inherits a stale import-time base and the
+    # watchdog below false-truncates / self-kills a healthy warm batch.
+    call_start = time.time()
+    was_cold = "remover" not in MODELS
     remover, depth_model = _ensure_models()
+    startup_s = STARTUP_S if was_cold else 0.0
 
     # Cost-safety watchdog: bound this batch to
-    #   start + STARTUP_S + AVG_PER_IMAGE_S * n * buffer + grace.
+    #   call_start + startup_s + AVG_PER_IMAGE_S * n * buffer + grace.
     # Graceful tier returns partials between items; the hard tier (a thread,
     # because process_item is sync and blocks) covers a single hung item by
     # killing the container so billing stops.
     n = len(items)
     deadline = (
-        _CONTAINER_START + STARTUP_S
+        call_start + startup_s
         + AVG_PER_IMAGE_S * n * BUDGET_BUFFER + BUDGET_GRACE_S
     )
     budget_s = deadline - time.time()
     print(
         f"[pipeline] batch n={n} budget={budget_s:.1f}s "
-        f"(STARTUP_S={STARTUP_S} AVG={AVG_PER_IMAGE_S} "
-        f"buf={BUDGET_BUFFER} grace={BUDGET_GRACE_S})",
+        f"({'cold' if was_cold else 'warm'} startup_s={startup_s:.0f} "
+        f"AVG={AVG_PER_IMAGE_S} buf={BUDGET_BUFFER} grace={BUDGET_GRACE_S})",
         flush=True,
     )
 
@@ -623,6 +645,58 @@ def process_batch(items: list) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# CPU orchestrator: one call per LIST. Owns the chunking so a list of ANY size
+# loads the models EXACTLY ONCE and keeps the single warm GPU (max_containers=1)
+# busy back-to-back. It slices the list into SERVER_CHUNK chunks and feeds them
+# to process_batch with depth-1 pipelining -- chunk k+1 is spawned (queued on the
+# warm GPU) before chunk k's result is fetched -- so the GPU never idles between
+# chunks and never scales down mid-list. `scaledown_window=3` then only applies
+# AFTER the last chunk, so both this orchestrator and the GPU worker are gone
+# within seconds of completion. Server-side replacement for the old client-side
+# MAX_BATCH split, which re-spawned a cold GPU (model reload) every 100 images.
+# ---------------------------------------------------------------------------
+SERVER_CHUNK = 100   # images per GPU call; keeps one chunk under timeout=600 (cold n=100 budget 515s)
+
+
+@app.function(
+    image=image,             # needs the module-level torch/PIL imports, but NEVER calls _ensure_models -> loads no models
+    cpu=1,
+    memory=4096,             # same heavy module import as the web front (torch/torchvision/DA3 at load); default memory would OOM at import
+    max_containers=1,        # one orchestrator at a time (matches the single GPU worker it feeds)
+    scaledown_window=3,      # exits as soon as the last chunk returns; no idle billing
+    timeout=21600,           # 6h ceiling for a very long list (SERVER_CHUNK chunks * ~2.13s/img + one cold start)
+)
+def run_list(items: list) -> dict:
+    total = len(items)
+    chunks = [items[i:i + SERVER_CHUNK] for i in range(0, total, SERVER_CHUNK)]
+    print(
+        f"[pipeline] run_list n={total} chunks={len(chunks)} (SERVER_CHUNK={SERVER_CHUNK})",
+        flush=True,
+    )
+    results: list = []
+    truncated = False
+    # Depth-1 pipeline: always keep the NEXT chunk queued on the warm GPU so it
+    # never goes idle (and thus never scales down / reloads) between chunks.
+    pending = process_batch.spawn(chunks[0]) if chunks else None
+    for idx in range(len(chunks)):
+        current = pending
+        if idx + 1 < len(chunks):
+            pending = process_batch.spawn(chunks[idx + 1])
+        out = current.get()
+        results.extend(out.get("results", []))
+        truncated = truncated or bool(out.get("truncated"))
+    print(
+        f"[pipeline] run_list done n={total} results={len(results)} truncated={truncated}",
+        flush=True,
+    )
+    return {
+        "results": results,
+        "pipelineVersion": PIPELINE_VERSION,
+        "truncated": truncated,
+    }
+
+
+# ---------------------------------------------------------------------------
 # CPU web front (no GPU): schedules in seconds, so it never waits on the L4
 # queue. Accepts a batch, spawns the GPU worker, and serves short result polls
 # -- Modal's documented pattern for requests that outlive the 150s web timeout:
@@ -652,12 +726,14 @@ async def accept(request: Request, authorization: str = Header(default="")) -> d
     items = body.get("items") or []
     if not isinstance(items, list) or not items:
         raise HTTPException(status_code=400, detail="items must be a non-empty list")
-    # Spawn the GPU batch and return its call id in <1s. The L4 cold start +
+    # Spawn the CPU orchestrator (run_list) for the WHOLE list and return its
+    # call id in <1s. run_list owns the chunking and feeds the GPU worker
+    # back-to-back so the models load ONCE per list; the L4 cold start +
     # processing happen server-side and are polled via /result, so they never
     # ride this HTTP connection (which Modal caps at 150s). Use the .aio
     # variants: this handler is async, and Modal's blocking sync proxies would
     # emit an AsyncUsageWarning and stall the event loop.
-    call = await process_batch.spawn.aio(items)
+    call = await run_list.spawn.aio(items)
     print(f"[pipeline] accepted n={len(items)} call_id={call.object_id}", flush=True)
     return {"call_id": call.object_id}
 
