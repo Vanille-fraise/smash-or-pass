@@ -1,13 +1,21 @@
 @reference "../app/globals.css";
 
 .card {
-  @apply relative w-full max-w-sm aspect-[3/4] rounded-xl select-none touch-none bg-white dark:bg-zinc-900 cursor-grab active:cursor-grabbing;
+  @apply relative w-full max-w-sm aspect-[3/4] rounded-xl select-none touch-none cursor-grab active:cursor-grabbing;
+  /* Hover-tilt perspective. The tilting surface (.innerContent) is a direct
+     child, so its rotateX/rotateY foreshorten with a proper 3D keystone like
+     the dev preview's card body. The white surface moved onto .innerContent so
+     it rotates with the artwork instead of peeking out from behind the tilt. */
+  perspective: 900px;
   transition: transform 220ms ease, opacity 220ms ease;
 }
 
 .innerContent {
-  @apply relative w-full h-full overflow-hidden rounded-xl;
+  @apply relative w-full h-full overflow-hidden rounded-xl bg-white dark:bg-zinc-900;
   user-select: none;
+  /* rotateX/rotateY are written imperatively each frame by the card's hover-tilt
+     rAF loop, but only while the card is the interactive parallax card. */
+  will-change: transform;
 }
 
 .card.dragging {

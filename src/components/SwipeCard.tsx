@@ -90,6 +90,7 @@ type SwipeAnimation = {
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
   ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
+    const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
     const lastDragDxRef = useRef<number>(0);
@@ -107,6 +108,24 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const [isStamping, setIsStamping] = useState(false);
     const { triggerEmojis } = useEmoji();
     const { playLikeSound, playNopeSound, playStampSound } = useSoundEffects();
+
+    // Card-body 3D hover tilt (rotateX/rotateY written to .innerContent). This
+    // is the counterpart to the internal depth parallax that <ParallaxCanvas>
+    // drives: the pointer over the card steers the tilt, and once it leaves an
+    // idle auto-orbit (the same math ParallaxCanvas uses) keeps the card alive,
+    // so the body tilt and the parallax slide stay in phase. Gated to the
+    // interactive parallax card; stacked/preload/loading/flat cards never tilt.
+    const tiltEnabled = Boolean(imageSrc && depthSrc && !disabled);
+    const tiltParamsRef = useRef(params ?? DEFAULT_MOTION_PARAMS);
+    useEffect(() => {
+      tiltParamsRef.current = params ?? DEFAULT_MOTION_PARAMS;
+    });
+    const tiltMotion = useRef({
+      tilt: { x: 0, y: 0 },
+      tiltTarget: { x: 0, y: 0 },
+      hovering: false,
+      orbitPhase: 0,
+    });
 
     const resetVelocityTracking = useCallback(() => {
       lastDragDxRef.current = 0;
@@ -535,6 +554,97 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       updateSwipeProgress,
     ]);
 
+    // --- Card-body hover tilt: pointer tracking -------------------------------
+    // Window-level (like ParallaxCanvas) so it keeps steering the tilt while the
+    // card is dragged around; normalized against the card rect and only active
+    // while the pointer is actually over the card.
+    useEffect(() => {
+      if (!tiltEnabled) return;
+      const el = cardRef.current;
+      if (!el) return;
+
+      const onPointerMove = (event: PointerEvent) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const m = tiltMotion.current;
+        const inside =
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom;
+        if (inside) {
+          m.tiltTarget.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+          m.tiltTarget.y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+          m.hovering = true;
+        } else {
+          m.tiltTarget.x = 0;
+          m.tiltTarget.y = 0;
+          m.hovering = false;
+        }
+      };
+      const reset = () => {
+        const m = tiltMotion.current;
+        m.tiltTarget.x = 0;
+        m.tiltTarget.y = 0;
+        m.hovering = false;
+      };
+
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("pointerleave", reset);
+      window.addEventListener("blur", reset);
+      return () => {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerleave", reset);
+        window.removeEventListener("blur", reset);
+      };
+    }, [tiltEnabled]);
+
+    // --- Card-body hover tilt: frame loop (writes rotateX/rotateY) ------------
+    useEffect(() => {
+      if (!tiltEnabled) return;
+      const inner = innerContentRef.current;
+      if (!inner) return;
+      let rafId = 0;
+      let last = performance.now();
+
+      const frame = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const t = now / 1000;
+        const m = tiltMotion.current;
+        const p = tiltParamsRef.current;
+
+        // Idle auto-orbit whenever the pointer isn't steering the card. This is
+        // identical to ParallaxCanvas's orbit so the body tilt and the internal
+        // depth slide stay in phase.
+        m.orbitPhase += dt * p.speed;
+        if (!m.hovering) {
+          m.tiltTarget.x = p.orbitAmp * 0.7 * Math.cos(m.orbitPhase * 0.9);
+          m.tiltTarget.y = p.orbitAmp * 0.5 * Math.sin(m.orbitPhase * 1.4);
+        }
+
+        const eTilt = Math.exp(-8 * dt);
+        m.tilt.x = m.tilt.x * eTilt + m.tiltTarget.x * (1 - eTilt);
+        m.tilt.y = m.tilt.y * eTilt + m.tiltTarget.y * (1 - eTilt);
+
+        // Ambient idle sway on the yaw, matching the preview's card body.
+        const swayRot = p.ambient * 1.2 * Math.sin(t * 1.2);
+        const rotY = m.tilt.x * p.maxTilt + swayRot;
+        const rotX = -m.tilt.y * p.maxTilt * 0.79;
+
+        inner.style.transform =
+          `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+
+        rafId = requestAnimationFrame(frame);
+      };
+
+      rafId = requestAnimationFrame(frame);
+      return () => {
+        cancelAnimationFrame(rafId);
+        inner.style.transform = "";
+      };
+    }, [tiltEnabled]);
+
     React.useImperativeHandle(ref, () => ({
       triggerSwipe: (direction: SwipeDirection) => {
         if (swipeAnimation || isStamping) return;
@@ -589,7 +699,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           }
           aria-disabled={disabled}
         >
-          <div className={styles.innerContent}>
+          <div ref={innerContentRef} className={styles.innerContent}>
             {monochrome ? (
               <div
                 className={styles.monochromeSurface}
