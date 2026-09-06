@@ -20,6 +20,28 @@ Per item it:
 Modal never touches the database and never holds long-lived R2 credentials: the
 caller presigns short-lived PUT URLs and persists the returned scalars itself.
 
+Transport is an async job + poll, NOT one long request: a CPU-only
+`@modal.asgi_app()` web front (`POST /accept`) spawns the GPU `process_batch`
+worker and returns a `call_id` in <1s; the caller polls `GET /result/{call_id}`
+(202 pending / 200 done). Modal hard-caps every web-function HTTP request at
+150s, but an L4 cold start (~15-20s) plus a 10-100 image batch can exceed it,
+and the old single-request/redirect-re-POST design cold-started a fresh GPU that
+never served the retry (the $24.52 container-cycling runaway). Polling keeps
+every HTTP call short and immune to the cap.
+
+Cost-safety: `max_containers=1` on both functions (never parallel GPUs); a
+per-batch watchdog arms a kill-budget (`STARTUP_S + AVG_PER_IMAGE_S * n *
+BUDGET_BUFFER + BUDGET_GRACE_S`, logged `[pipeline] batch n=.. budget=..s`);
+`scaledown_window` is short (3s GPU / 10s front): sporadic 1-3 batches/day never
+reuse a warm GPU, so a long window only idly bills the L4; the front stays over
+the 5s poll cadence so polls never cold-start. Keep-warm is NOT the routing fix.
+Real `opencv-python-headless` is installed and cv2 is NOT
+shimmed: DA3's `InputProcessor._resize_*_side` runs `cv2.resize(np.asarray(img))`
+then `Image.fromarray(...)` on every image, and a MagicMock cv2 raised
+`AttributeError: __array_interface__` on all items. Uploads PUT to presigned R2
+URLs, so the caller's `CLOUDFLARE_R2_*` token MUST have Object Read & Write on
+the bucket or every PUT fails 403 AccessDenied.
+
 Deploy (needs the `modal` client, >= 0.64, and MODAL_TOKEN_ID/MODAL_TOKEN_SECRET
 in the environment or .env.local):
 
@@ -41,7 +63,6 @@ import os
 import sys
 import threading
 import time
-from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Any
 
@@ -52,6 +73,7 @@ from torchvision import transforms
 
 import modal
 from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 # ---------------------------------------------------------------------------
 # Constants (thresholds mirrored from pipeline.py so results are identical)
@@ -75,12 +97,16 @@ DA3_MODEL = "depth-anything/DA3-SMALL"
 # ---------------------------------------------------------------------------
 # A container hard-kills itself if a batch runs past
 #   _CONTAINER_START + STARTUP_S + AVG_PER_IMAGE_S * n * BUDGET_BUFFER + BUDGET_GRACE_S
-# for n items. STARTUP_S / AVG_PER_IMAGE_S are measured on the L4 and baked in;
-# the placeholders below are deliberately generous so they never false-trip yet
-# still cap a runaway. `max_containers=1` and the function `timeout` are the
-# outer guards; `modal app stop` while idle is the ultimate one.
-STARTUP_S = 30.0            # budgeted cold start (boot + model load); ~14s observed
-AVG_PER_IMAGE_S = 5.0       # budgeted per-image processing; tuned after measurement
+# for n items. STARTUP_S / AVG_PER_IMAGE_S are measured on the L4 and baked in
+# with headroom so the watchdog never false-trips a legit batch yet still caps a
+# runaway. `max_containers=1` and the function `timeout` are the outer guards;
+# `modal app stop` while idle is the ultimate one.
+# Measured on a watched n=20 ok=20 run: startup=13.5s (13.5-16.7s across runs),
+# avg=2.13s/img (incl. real R2 uploads). Values below are ~2x that for slower cold
+# starts, heavier images, and solid-bg cards needing a 2nd (Lucida fg) upload.
+# Resulting budget: n=20 -> 131s, n=100 -> 515s (both < the 600s function timeout).
+STARTUP_S = 30.0            # budgeted cold start (boot + model load); 13.5-16.7s measured, ~2x headroom
+AVG_PER_IMAGE_S = 4.0       # budgeted per-image processing; 2.13s/img measured, ~1.9x headroom
 BUDGET_BUFFER = 1.2         # +20% per-image slack for slower images
 BUDGET_GRACE_S = 5.0        # flat grace before the hard kill
 _CONTAINER_START = time.time()   # captured at import == container process start
@@ -115,6 +141,13 @@ image = (
     # HF weights cache lives on a persistent volume so cold starts never
     # re-download multi-GB weights (see lifespan -> models_volume.commit()).
     .env({"HF_HOME": "/models"})
+    # Real OpenCV, appended as its OWN final layer so every layer above stays
+    # cached (no re-resolve of the working torch/pillow/numpy, no DA3 re-clone).
+    # DA3's InputProcessor._resize_*_side runs cv2.resize(np.asarray(img), ...) on
+    # EVERY image, so cv2 must be the real library: the MagicMock stub returned a
+    # mock, and Image.fromarray(mock) failed with `AttributeError:
+    # __array_interface__` (see _install_da3_shims). headless == no GUI/libGL need.
+    .pip_install("opencv-python-headless")
 )
 
 models_volume = modal.Volume.from_name("card-image-models", create_if_missing=True)
@@ -195,10 +228,14 @@ def _install_da3_shims() -> None:
     if "numpy.math" not in sys.modules:
         sys.modules["numpy.math"] = math
 
-    # cv2 is imported at module load by DA3's GS-export chain
-    # (utils.export.gs -> gs_renderer -> camera_trj_helpers) but is never used by
-    # monocular depth inference, so stub it like the other export-only deps.
-    for name in ("cv2", "moviepy", "moviepy.editor", "pycolmap", "open3d", "evo",
+    # moviepy/pycolmap/open3d/evo are imported at module load by DA3's GS-export
+    # and eval chains but are never used by monocular depth inference, so stub
+    # them. cv2 is NOT stubbed: DA3's InputProcessor._resize_*_side calls
+    # cv2.resize on EVERY image, and a MagicMock there made
+    # Image.fromarray(cv2.resize(...)) raise `AttributeError: __array_interface__`.
+    # Real OpenCV (opencv-python-headless) is installed in the image, so DA3's
+    # `import cv2` resolves to it instead of a stub.
+    for name in ("moviepy", "moviepy.editor", "pycolmap", "open3d", "evo",
                  "evo.core", "evo.core.trajectory"):
         sys.modules.setdefault(name, MagicMock(name=name))
 
@@ -469,13 +506,20 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
 
 
 # ---------------------------------------------------------------------------
-# FastAPI web app (models loaded once per container in the lifespan)
+# GPU worker: one batch per call. Spawned by the CPU web front (POST /accept)
+# and polled via GET /result/{call_id}, so this call is NEVER bound by Modal's
+# 150s web-function HTTP timeout -- it can absorb the ~165s L4 cold start (GPU
+# scheduling + model load) and process 10-100 images at its own pace.
 # ---------------------------------------------------------------------------
 MODELS: dict[str, Any] = {}
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
+def _ensure_models() -> tuple[LucidaRemover, DA3Depth]:
+    """Load Lucida + DA3 once per GPU container (cached in MODELS). Weights live
+    on the `card-image-models` volume (HF_HOME=/models), so a cold start reads
+    them from cache in ~15s and never re-downloads."""
+    if "remover" in MODELS and "depth" in MODELS:
+        return MODELS["remover"], MODELS["depth"]
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     t0 = time.time()
     print(f"[pipeline] loading models on {device}...", flush=True)
@@ -490,46 +534,30 @@ async def lifespan(_app: FastAPI):
         flush=True,
     )
     try:
-        await models_volume.commit.aio()  # persist freshly downloaded HF weights
+        models_volume.commit()  # persist freshly downloaded HF weights (sync ctx)
     except Exception as exc:  # noqa: BLE001 - never fail startup on cache commit
         print(f"[pipeline] volume commit skipped: {exc}", flush=True)
-    try:
-        yield
-    finally:
-        MODELS.clear()
+    return MODELS["remover"], MODELS["depth"]
 
 
-web_app = FastAPI(lifespan=lifespan)
-
-
-@web_app.get("/health")
-async def health() -> dict:
-    return {"ok": "remover" in MODELS and "depth" in MODELS, "version": PIPELINE_VERSION}
-
-
-@web_app.post("/process")
-async def process(request: Request, authorization: str = Header(default="")) -> dict:
-    secret = os.environ.get("PROCESS_ENDPOINT_SECRET", "")
-    if not secret:
-        raise HTTPException(status_code=500, detail="PROCESS_ENDPOINT_SECRET not configured")
-    if authorization != f"Bearer {secret}":
-        raise HTTPException(status_code=401, detail="unauthorized")
-
-    remover = MODELS.get("remover")
-    depth_model = MODELS.get("depth")
-    if remover is None or depth_model is None:
-        raise HTTPException(status_code=503, detail="models not loaded yet")
-
-    body = await request.json()
-    items = body.get("items") or []
-    if not isinstance(items, list):
-        raise HTTPException(status_code=400, detail="items must be a list")
+@app.function(
+    image=image,
+    gpu="L4",
+    cpu=4,                   # small: single-image inference is GPU-bound
+    memory=8192,             # host RAM for torch/PIL/numpy + checkpoint load (weights live in the L4's 24GB VRAM); kept high to avoid OOM -- cold-start scheduling speed is not a concern
+    max_containers=1,        # cost guard: never more than ONE GPU container alive
+    scaledown_window=3,      # sporadic 1-3 batches/day never reuse a warm GPU, and 60s idle can ~double a small batch's billed time; 3s trims that waste (chunk reuse is rare/best-effort)
+    timeout=600,             # backstop > the n=100 watchdog budget (30 + 4*100*1.2 + 5 = 515s), so the watchdog below -- not this hard timeout -- is the real per-batch guard
+    volumes={"/models": models_volume},
+)
+def process_batch(items: list) -> dict:
+    remover, depth_model = _ensure_models()
 
     # Cost-safety watchdog: bound this batch to
     #   start + STARTUP_S + AVG_PER_IMAGE_S * n * buffer + grace.
     # Graceful tier returns partials between items; the hard tier (a thread,
-    # because process_item is sync and blocks the event loop) covers a single
-    # hung item by killing the container so billing stops.
+    # because process_item is sync and blocks) covers a single hung item by
+    # killing the container so billing stops.
     n = len(items)
     deadline = (
         _CONTAINER_START + STARTUP_S
@@ -545,7 +573,7 @@ async def process(request: Request, authorization: str = Header(default="")) -> 
 
     def _hard_kill() -> None:
         print("[pipeline] WATCHDOG: batch exceeded budget -> terminating container", flush=True)
-        os._exit(1)  # uvicorn dies -> Modal terminates the container -> billing stops
+        os._exit(1)  # container dies -> Modal stops billing; the /result poll returns an error
 
     watchdog = threading.Timer(max(1.0, budget_s + BUDGET_GRACE_S), _hard_kill)
     watchdog.daemon = True
@@ -594,22 +622,76 @@ async def process(request: Request, authorization: str = Header(default="")) -> 
     }
 
 
+# ---------------------------------------------------------------------------
+# CPU web front (no GPU): schedules in seconds, so it never waits on the L4
+# queue. Accepts a batch, spawns the GPU worker, and serves short result polls
+# -- Modal's documented pattern for requests that outlive the 150s web timeout:
+# https://modal.com/docs/guide/webhook-timeouts#polling-solutions
+# ---------------------------------------------------------------------------
+web_app = FastAPI()
+
+
+def _require_auth(authorization: str) -> None:
+    secret = os.environ.get("PROCESS_ENDPOINT_SECRET", "")
+    if not secret:
+        raise HTTPException(status_code=500, detail="PROCESS_ENDPOINT_SECRET not configured")
+    if authorization != f"Bearer {secret}":
+        raise HTTPException(status_code=401, detail="unauthorized")
+
+
+@web_app.get("/health")
+async def health() -> dict:
+    # Liveness for the CPU web front only (the models live in the GPU worker).
+    return {"ok": True, "version": PIPELINE_VERSION}
+
+
+@web_app.post("/accept")
+async def accept(request: Request, authorization: str = Header(default="")) -> dict:
+    _require_auth(authorization)
+    body = await request.json()
+    items = body.get("items") or []
+    if not isinstance(items, list) or not items:
+        raise HTTPException(status_code=400, detail="items must be a non-empty list")
+    # Spawn the GPU batch and return its call id in <1s. The L4 cold start +
+    # processing happen server-side and are polled via /result, so they never
+    # ride this HTTP connection (which Modal caps at 150s). Use the .aio
+    # variants: this handler is async, and Modal's blocking sync proxies would
+    # emit an AsyncUsageWarning and stall the event loop.
+    call = await process_batch.spawn.aio(items)
+    print(f"[pipeline] accepted n={len(items)} call_id={call.object_id}", flush=True)
+    return {"call_id": call.object_id}
+
+
+@web_app.get("/result/{call_id}")
+async def result(call_id: str, authorization: str = Header(default="")):
+    _require_auth(authorization)
+    try:
+        function_call = await modal.FunctionCall.from_id.aio(call_id)
+    except Exception as exc:  # noqa: BLE001 - bad/expired call id
+        raise HTTPException(status_code=404, detail=f"unknown call_id: {exc}") from exc
+    try:
+        payload = await function_call.get.aio(timeout=0)   # non-blocking peek
+    except TimeoutError:
+        # Still queued/running (cold start or mid-batch): client polls again.
+        return JSONResponse({"status": "pending"}, status_code=202)
+    except Exception as exc:  # noqa: BLE001 - spawned call failed (watchdog kill, OOM, ...)
+        print(f"[pipeline] call {call_id} failed: {exc}", flush=True)
+        return JSONResponse(
+            {"status": "error", "error": f"{exc.__class__.__name__}: {exc}"},
+            status_code=200,
+        )
+    return JSONResponse(payload)   # 200: {results, pipelineVersion, truncated}
+
+
 @app.function(
     image=image,
-    gpu="L4",
-    cpu=4,                   # small: single-image inference is GPU-bound
-    memory=8192,             # modest slice schedules faster on scarce L4 capacity
-    max_containers=1,        # cost guard: never more than ONE GPU container alive
-    scaledown_window=3,      # sporadic lists, each one batched request: keep-warm would only idle-bill the GPU
-    timeout=300,             # outer backstop: Modal kills/recycles the container at 300s no matter what
-    volumes={"/models": models_volume},
+    cpu=2,                   # CPU-only front: no GPU -> schedules in seconds, never waits on the L4 queue
+    memory=4096,             # enough to import torch/fastapi at module load (models load only in the GPU worker)
+    max_containers=1,        # one cheap web front
+    scaledown_window=10,     # must outlast the 5s poll cadence (MODAL_POLL_INTERVAL_MS) so the front never cold-starts mid-loop; cheap CPU, but 10s reclaims ~50s sooner than 60
+    timeout=3600,            # /accept + /result are sub-second; high ceiling so a long batch's poll loop is never cut (call_id polling survives a front restart anyway)
     secrets=[modal.Secret.from_name("card-image-pipeline")],
 )
-@modal.web_server(port=8000, startup_timeout=120)   # models load in ~14s; fail fast, never bill a 10-min startup
-def web() -> None:
-    import uvicorn
-
-    # `@modal.web_server` requires a synchronous, nullary function that blocks
-    # while serving. uvicorn.run() owns the event loop and blocks for us; the
-    # FastAPI lifespan still loads the models into the shared volume on startup.
-    uvicorn.run(web_app, host="0.0.0.0", port=8000, log_level="info")
+@modal.asgi_app()
+def web():
+    return web_app
