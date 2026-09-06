@@ -282,7 +282,17 @@ export default function ParallaxCanvas({
                     three.mesh.position.x = m.tilt.x * m.strength * 0.6;
                     three.mesh.position.y = -m.tilt.y * m.strength * 0.35;
                 }
-                three.renderer.render(three.scene, three.camera);
+                try {
+                    three.renderer.render(three.scene, three.camera);
+                } catch (err) {
+                    // Defensive: if a tainted image ever reaches the GPU the texture
+                    // upload throws SecurityError. Tear down WebGL and show the flat
+                    // fallback instead of crashing the frame loop on every rAF tick.
+                    disposeParallaxScene(three);
+                    threeRef.current = null;
+                    setLoadError(err instanceof Error ? err.message : "Render failed");
+                    return;
+                }
             }
 
             // Hologram-style desync: cutout subjects float on their own (damped

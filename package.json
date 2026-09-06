@@ -10,6 +10,7 @@
     "data:add-hand-subject-lists": "npx tsx scripts/add-hand-subject-lists.ts",
     "data:apr-lists": "npx tsx scripts/build-apr-lists.ts",
     "data:backfill-card-images": "npx tsx scripts/backfill-card-images.ts",
+    "data:backfill-foreground": "npx tsx scripts/foreground-backfill.ts",
     "data:hand-subjects": "npx tsx scripts/download-hand-subjects.ts",
     "data:import-local-lists": "npx tsx scripts/import-local-lists-to-db.ts",
     "data:music-hand-subjects": "npx tsx scripts/build-music-hand-subjects.ts",

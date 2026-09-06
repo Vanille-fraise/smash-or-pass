@@ -154,6 +154,12 @@ export type ThreeObjects = {
 export function loadImage(src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
         const img = new Image();
+        // Load in CORS mode so the pixels can be uploaded to a WebGL texture
+        // without tainting the context. Hosts that omit Access-Control-Allow-Origin
+        // (Cloudflare r2.dev public buckets do) then fail cleanly here and the card
+        // falls back to the flat <img>, instead of throwing SecurityError ("The
+        // operation is insecure") from texSubImage2D inside renderer.render().
+        img.crossOrigin = "anonymous";
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error(`Failed to load ${src}`));
         img.src = src;

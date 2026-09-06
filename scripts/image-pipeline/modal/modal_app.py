@@ -504,7 +504,15 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
         depth = depth_model.predict(img)
         own_alpha = np.asarray(rgba)[:, :, 3] / 255.0
         depth_img = depth_to_png(depth, own_alpha, fg_size)
-        foreground_url = None
+        # Upload the foreground to R2 (same-origin/CORS-clean) so the browser can
+        # read its pixels into a WebGL texture. Without this the client falls back
+        # to the external imageURL, which has no CORS header -> load fails -> flat
+        # fallback -> no parallax ("only the no-background ones have it").
+        if fg_put:
+            put_bytes(fg_put, pil_to_png_bytes(rgba))
+            foreground_url = fg_public
+        else:
+            foreground_url = None
     elif kind_class in ("solid-black-bg", "solid-white-bg"):
         # Lucida matte + trim; upload the cutout foreground.
         kind = "cutout"
@@ -526,11 +534,18 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
         # Real background: keep artwork untouched (foreground == original),
         # full-scene depth only.
         kind = "scene"
-        fg_for_stats = img.convert("RGBA")
+        rgba = img.convert("RGBA")
+        fg_for_stats = rgba
         fg_size = img.size
         depth = depth_model.predict(img)
         depth_img = depth_to_png(depth, None, img.size)
-        foreground_url = None
+        # Upload the foreground (the artwork itself, uncut) to R2 for the same
+        # CORS/WebGL reason as the transparent branch above.
+        if fg_put:
+            put_bytes(fg_put, pil_to_png_bytes(rgba))
+            foreground_url = fg_public
+        else:
+            foreground_url = None
 
     depth_url = None
     if depth_put:

@@ -22,22 +22,19 @@
 
 .canvas {
     display: block;
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     pointer-events: none;
 }
 
 /* Flat fallback shown only if the WebGL scene fails to build/load, so a
-   processed card never renders blank. Matches the canvas contain-fit. */
+   processed card never renders blank. Matches the canvas cover-fit. */
 .fallbackImage {
     display: block;
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     pointer-events: none;
     user-select: none;
     -webkit-user-drag: none;
