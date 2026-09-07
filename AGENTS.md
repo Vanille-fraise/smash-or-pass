@@ -16,6 +16,14 @@ Database change workflow:
 * If the UI is not satisfactory, keep working and re-test it.
 * If the task includes multiple UI sub-tasks, verify each one individually.
 
+Preview adjustments (tuning panel):
+
+- When the user asks for a preview / parallax / motion / display adjustment (any tunable value), drive it through the dev-only TuningPanel instead of guessing or hand-editing numbers. It is rendered on the swipe preview page (`/[lang]/preview/swipe`) by `src/components/preview/PreviewDeck.tsx` via the reusable `src/components/preview/TuningPanel.tsx`.
+- Panel values ARE the production defaults: every control is bound to a real declaration in `src/lib/parallaxPreview.ts` (`DEFAULT_MOTION_PARAMS`, `DEFAULT_COLOR_ALGORITHM`, `DEFAULT_INVERT_DEPTH`, `DEFAULT_SHOW_SUBJECT_SHADOW`) through the registry `src/lib/tuning/groups.ts`, so preview and production can never diverge.
+- Workflow: run `npm run dev`, open the preview, adjust (number = 0.1x-10x log slider, enum = dropdown, bool = checkbox), watch it live, then click "Set as default". That POSTs to the dev-only endpoint `/api/preview/tuning/persist` (`src/app/api/preview/tuning/persist/route.ts`), which rewrites only the value tokens in place via the TypeScript compiler API (`src/lib/tuning/writeDefaults.ts`) so the change is real in code; review `git diff` and commit. "Reset" restores the current code defaults.
+- Never satisfy a preview-adjustment request with inline literals or one-off sliders: declare the default as a named constant that production consumes, register it in `groups.ts`, and tune it through the panel. To expose a new variable or scenario, add a field/group to `src/lib/tuning/groups.ts` and its file to `ALLOWED_FILES` in `writeDefaults.ts`.
+- The persist route is development-only (returns 404 otherwise) and writes only allowlisted files; it never runs in production.
+
 Image pipeline (Modal):
 
 - The entire card-image pipeline (background classification, Lucida matting, Depth-Anything-3 depth, and the color/depth scalar precompute) runs on Modal serverless GPU (L4), defined in `scripts/image-pipeline/modal/modal_app.py`. Never run heavy image processing locally or on Vercel/Next.js; the app and its serverless functions only orchestrate and persist results.
