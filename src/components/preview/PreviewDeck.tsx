@@ -15,13 +15,11 @@ import {
     DEFAULT_COLOR_ALGORITHM,
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
-    DEFAULT_RENDER_MODE,
     DEFAULT_SHOW_SUBJECT_SHADOW,
     fetchPreviewCards,
     type ColorAlgorithm,
     type MotionParams,
     type PreviewCard,
-    type RenderMode,
 } from "../../lib/parallaxPreview";
 import {
     STACKED_CARD_FULL_SCALE,
@@ -69,7 +67,6 @@ export default function PreviewDeck() {
     const [invertDepth, setInvertDepth] = useState(DEFAULT_INVERT_DEPTH);
     const [colorAlgorithm, setColorAlgorithm] = useState<ColorAlgorithm>(DEFAULT_COLOR_ALGORITHM);
     const [showSubjectShadow, setShowSubjectShadow] = useState(DEFAULT_SHOW_SUBJECT_SHADOW);
-    const [renderMode, setRenderMode] = useState<RenderMode>(DEFAULT_RENDER_MODE);
 
     const [dragVelocity, setDragVelocity] = useState(0);
     const [swipeProgress, setSwipeProgress] = useState(0);
@@ -172,11 +169,10 @@ export default function PreviewDeck() {
             depthGain: params.depthGain,
             maxDepth: params.maxDepth,
             colorAlgorithm,
-            renderMode,
             invertDepth,
             showSubjectShadow,
         }),
-        [params, colorAlgorithm, renderMode, invertDepth, showSubjectShadow]
+        [params, colorAlgorithm, invertDepth, showSubjectShadow]
     );
 
     const applyPanelValues = useCallback((next: Record<string, TunableValue>) => {
@@ -190,7 +186,6 @@ export default function PreviewDeck() {
             maxDepth: Number(next.maxDepth),
         });
         setColorAlgorithm(next.colorAlgorithm as ColorAlgorithm);
-        setRenderMode(next.renderMode as RenderMode);
         setInvertDepth(Boolean(next.invertDepth));
         setShowSubjectShadow(Boolean(next.showSubjectShadow));
     }, []);
@@ -259,7 +254,6 @@ export default function PreviewDeck() {
                                     invertDepth={invertDepth}
                                     showSubjectShadow={showSubjectShadow}
                                     colorAlgorithm={colorAlgorithm}
-                                    renderMode={renderMode}
                                     dealIn
                                     stageRef={stageRef}
                                     onSwipe={handleSwipe}

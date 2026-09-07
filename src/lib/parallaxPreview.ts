@@ -105,14 +105,6 @@ export const COLOR_ALGORITHM_OPTIONS: { value: ColorAlgorithm; label: string; ti
 
 export const DEFAULT_COLOR_ALGORITHM: ColorAlgorithm = "pbrNeutral";
 
-// How the depth displacement is rendered. "mesh" displaces the PLANE_SEGMENTS
-// vertex grid (current production look); "warp" keeps the quad static and solves
-// the displacement per fragment with an occlusion test, which removes the
-// silhouette staircase and the disocclusion stretch of the mesh path.
-export type RenderMode = "mesh" | "warp";
-
-export const DEFAULT_RENDER_MODE: RenderMode = "mesh";
-
 // Display-type defaults shared by the production card and the preview so the
 // dev-only tuning panel can persist changes back here (see src/lib/tuning).
 export const DEFAULT_INVERT_DEPTH: boolean = false;
