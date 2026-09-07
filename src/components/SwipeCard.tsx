@@ -7,7 +7,9 @@ import { useEmoji } from "./EmojiContext";
 import ParallaxCanvas, { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import {
   DEFAULT_COLOR_ALGORITHM,
+  DEFAULT_INVERT_DEPTH,
   DEFAULT_MOTION_PARAMS,
+  DEFAULT_SHOW_SUBJECT_SHADOW,
   type ColorAlgorithm,
   type MotionParams,
   type ParallaxCardKind,
@@ -712,7 +714,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 kind={kind ?? "scene"}
                 params={params ?? DEFAULT_MOTION_PARAMS}
                 colorAlgorithm={colorAlgorithm ?? DEFAULT_COLOR_ALGORITHM}
-                invertDepth={false}
+                invertDepth={DEFAULT_INVERT_DEPTH}
+                showSubjectShadow={DEFAULT_SHOW_SUBJECT_SHADOW}
                 precomputed={precomputed}
               />
             ) : imageSrc ? (

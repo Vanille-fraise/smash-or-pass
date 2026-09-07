@@ -105,6 +105,11 @@ export const COLOR_ALGORITHM_OPTIONS: { value: ColorAlgorithm; label: string; ti
 
 export const DEFAULT_COLOR_ALGORITHM: ColorAlgorithm = "pbrNeutral";
 
+// Display-type defaults shared by the production card and the preview so the
+// dev-only tuning panel can persist changes back here (see src/lib/tuning).
+export const DEFAULT_INVERT_DEPTH: boolean = false;
+export const DEFAULT_SHOW_SUBJECT_SHADOW: boolean = false;
+
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
 // while the pointer hovers, eased between the two so it never jumps.
 export const STRENGTH_ORBIT = 30;

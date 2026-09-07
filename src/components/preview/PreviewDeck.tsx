@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./PreviewDeck.module.css";
 import ParallaxSwipeCard, {
@@ -12,9 +12,10 @@ import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../LoadingCards";
 import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
-    COLOR_ALGORITHM_OPTIONS,
     DEFAULT_COLOR_ALGORITHM,
+    DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
+    DEFAULT_SHOW_SUBJECT_SHADOW,
     fetchPreviewCards,
     type ColorAlgorithm,
     type MotionParams,
@@ -26,28 +27,12 @@ import {
     SWIPE_PROGRESS_MAX,
     SWIPE_PROGRESS_MIN,
 } from "../../lib/constants";
+import { PARALLAX_GROUP } from "../../lib/tuning/groups";
+import type { TunableValue } from "../../lib/tuning/types";
+import TuningPanel from "./TuningPanel";
 
 const PRELOAD_COUNT = 3;
 const PREVIEW_BACKGROUND_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
-
-type SliderConfig = {
-    key: keyof MotionParams;
-    label: string;
-    min: number;
-    max: number;
-    step: number;
-    title: string;
-};
-
-const SLIDERS: SliderConfig[] = [
-    { key: "orbitAmp", label: "Orbit", min: 0, max: 2, step: 0.1, title: "Amplitude of the automatic orbit motion when not hovered" },
-    { key: "maxTilt", label: "Max tilt", min: 0, max: 30, step: 1, title: "Maximum tilt of the card in degrees" },
-    { key: "speed", label: "Speed", min: 0, max: 3, step: 0.1, title: "Speed of the automatic orbit motion" },
-    { key: "ambient", label: "Ambient", min: 0, max: 3, step: 0.05, title: "Natural idle motion (sway + breathe), hovered or not" },
-    { key: "floatAmt", label: "Float", min: 0, max: 3, step: 0.1, title: "Independent float of the foreground over the card body (no-background cards only)" },
-    { key: "depthGain", label: "Depth", min: 0, max: 3, step: 0.1, title: "How strongly the depth map drives the internal parallax" },
-    { key: "maxDepth", label: "Max depth", min: 0.05, max: 1, step: 0.05, title: "Compresses strong depth maps so the near-far range never exceeds this value" },
-];
 
 function StaticCard({ card }: { card: PreviewCard }) {
     return (
@@ -79,8 +64,9 @@ export default function PreviewDeck() {
     const [isLoading, setIsLoading] = useState(true);
 
     const [params, setParams] = useState<MotionParams>(DEFAULT_MOTION_PARAMS);
-    const [invertDepth, setInvertDepth] = useState(false);
+    const [invertDepth, setInvertDepth] = useState(DEFAULT_INVERT_DEPTH);
     const [colorAlgorithm, setColorAlgorithm] = useState<ColorAlgorithm>(DEFAULT_COLOR_ALGORITHM);
+    const [showSubjectShadow, setShowSubjectShadow] = useState(DEFAULT_SHOW_SUBJECT_SHADOW);
 
     const [dragVelocity, setDragVelocity] = useState(0);
     const [swipeProgress, setSwipeProgress] = useState(0);
@@ -171,6 +157,39 @@ export default function PreviewDeck() {
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [activeCardId, handleSwipeLeft, handleSwipeRight]);
 
+    // Bridge between the generic TuningPanel (a flat key -> value map) and the
+    // preview's typed state: the panel both live-previews and resets through here.
+    const panelValues = useMemo<Record<string, TunableValue>>(
+        () => ({
+            orbitAmp: params.orbitAmp,
+            maxTilt: params.maxTilt,
+            speed: params.speed,
+            ambient: params.ambient,
+            floatAmt: params.floatAmt,
+            depthGain: params.depthGain,
+            maxDepth: params.maxDepth,
+            colorAlgorithm,
+            invertDepth,
+            showSubjectShadow,
+        }),
+        [params, colorAlgorithm, invertDepth, showSubjectShadow]
+    );
+
+    const applyPanelValues = useCallback((next: Record<string, TunableValue>) => {
+        setParams({
+            orbitAmp: Number(next.orbitAmp),
+            maxTilt: Number(next.maxTilt),
+            speed: Number(next.speed),
+            ambient: Number(next.ambient),
+            floatAmt: Number(next.floatAmt),
+            depthGain: Number(next.depthGain),
+            maxDepth: Number(next.maxDepth),
+        });
+        setColorAlgorithm(next.colorAlgorithm as ColorAlgorithm);
+        setInvertDepth(Boolean(next.invertDepth));
+        setShowSubjectShadow(Boolean(next.showSubjectShadow));
+    }, []);
+
     const stackedCardScale =
         STACKED_CARD_REST_SCALE + (STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE) * swipeProgress;
 
@@ -233,6 +252,7 @@ export default function PreviewDeck() {
                                     kind={activeCard.kind}
                                     params={params}
                                     invertDepth={invertDepth}
+                                    showSubjectShadow={showSubjectShadow}
                                     colorAlgorithm={colorAlgorithm}
                                     dealIn
                                     stageRef={stageRef}
@@ -295,52 +315,12 @@ export default function PreviewDeck() {
                     >
                         ← Previous card
                     </button>
-                    {SLIDERS.map((slider) => (
-                        <label key={slider.key} className={styles.tuningControl} title={slider.title}>
-                            <span>{slider.label}</span>
-                            <input
-                                type="range"
-                                min={slider.min}
-                                max={slider.max}
-                                step={slider.step}
-                                value={params[slider.key]}
-                                onChange={(event) =>
-                                    setParams((current) => ({
-                                        ...current,
-                                        [slider.key]: Number(event.target.value),
-                                    }))
-                                }
-                            />
-                            <span className={styles.tuningValue}>
-                                {slider.step >= 1 ? params[slider.key] : params[slider.key].toFixed(2)}
-                            </span>
-                        </label>
-                    ))}
-                    <label className={styles.tuningControl} title="Swap near and far in the depth map">
-                        <span>Invert depth</span>
-                        <input
-                            type="checkbox"
-                            checked={invertDepth}
-                            onChange={(event) => setInvertDepth(event.target.checked)}
-                        />
-                    </label>
-                    <label
-                        className={styles.tuningControl}
-                        title="Color algorithm applied to the card, adaptive per image"
-                    >
-                        <span>Color algorithm</span>
-                        <select
-                            value={colorAlgorithm}
-                            onChange={(event) => setColorAlgorithm(event.target.value as ColorAlgorithm)}
-                        >
-                            {COLOR_ALGORITHM_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value} title={option.title}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
                 </div>
+                <TuningPanel
+                    group={PARALLAX_GROUP}
+                    values={panelValues}
+                    onChange={applyPanelValues}
+                />
             </details>
 
             <DynamicBackground colors={PREVIEW_BACKGROUND_COLORS} velocity={dragVelocity} />

@@ -1,0 +1,31 @@
+// Shared, pure types for the dev-only tuning panel pipeline. Imported by both
+// the client (panel UI + registry) and the server (persist route + writer), so
+// this module must stay free of fs, Next.js and React imports.
+
+export type TunableValue = number | string | boolean;
+
+export type TunableFieldType = "number" | "enum" | "bool";
+
+// Where a field's default lives in the source tree. `symbol` is the exported
+// const name; when `property` is set the symbol is an object literal and the
+// field maps to one of its properties.
+export type TunableTarget = {
+    file: string;
+    symbol: string;
+    property?: string;
+};
+
+export type TunableField = {
+    key: string;
+    label: string;
+    type: TunableFieldType;
+    options?: { value: string; label: string }[];
+    target: TunableTarget;
+};
+
+export type TunableGroup = {
+    id: string;
+    label: string;
+    fields: TunableField[];
+    getDefaults: () => Record<string, TunableValue>;
+};
