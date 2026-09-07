@@ -43,6 +43,7 @@ export const VERTEX_SHADER = /* glsl */ `
   uniform float uHasDepth;
   uniform float uEdgeLod;
   uniform float uEdgeCov;
+  uniform float uEdgeJump;
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -57,9 +58,16 @@ export const VERTEX_SHADER = /* glsl */ `
       // compiles to GLSL ES 3.00 on WebGL2, hence textureLod.)
       vec4 mL = textureLod(uDepth, uv, uEdgeLod);
       float dL = mL.r / max(mL.a, uEdgeCov);
-      // Ring weight: interior keeps mip-0 detail, only the band around the
-      // mask edge (where the mip alpha drops) uses the smoothed field.
-      float w = 1.0 - smoothstep(0.75, 0.95, mL.a);
+      // Ring weight: interior keeps mip-0 detail, only the bands around depth
+      // discontinuities use the smoothed field. The mask-edge band keys on the
+      // mip alpha (cutout outlines); scene cards carry their silhouette as a
+      // depth step inside an opaque mask (alpha = 1, so that band is dead),
+      // hence a second weight keyed on the mip-0 vs mip-L divergence, which
+      // peaks exactly at a jump whatever the alpha.
+      float w = max(
+        1.0 - smoothstep(0.75, 0.95, mL.a),
+        smoothstep(uEdgeJump, uEdgeJump * 2.0, abs(d0 - dL))
+      );
       float dRaw = mix(d0, dL, w);
       // Max-depth compression: strong depth maps get their near-far range
       // linearly shrunk to the threshold (offset + scale, 1 = untouched).
@@ -521,6 +529,7 @@ export type ParallaxSceneInput = {
     depthRange: number;
     edgeJump: number;
     edgeSmoothCells: number;
+    edgeJumpSmooth: number;
     encodeOutput: boolean;
 };
 
@@ -533,7 +542,7 @@ export function edgeSmoothLod(cells: number, width: number): number {
 // Builds the orthographic Three.js scene: one foreground plane displaced by the
 // depth map in the vertex shader and graded by the algorithm fragment shader.
 export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
-    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, edgeJump, edgeSmoothCells, encodeOutput } = input;
+    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, edgeJump, edgeSmoothCells, edgeJumpSmooth, encodeOutput } = input;
 
     const W = fgImg.naturalWidth;
     const H = fgImg.naturalHeight;
@@ -567,6 +576,7 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         uHasDepth: { value: depthImg ? 1 : 0 },
         uEdgeLod: { value: edgeSmoothLod(edgeSmoothCells, fgImg.naturalWidth) },
         uEdgeCov: { value: EDGE_COVERAGE },
+        uEdgeJump: { value: edgeJumpSmooth },
     };
     const material = new THREE.ShaderMaterial({
         uniforms,

@@ -54,6 +54,7 @@ export type ParallaxSwipeCardProps = {
     invertDepth: boolean;
     showSubjectShadow: boolean;
     edgeSmoothCells: number;
+    edgeJumpSmooth: number;
     colorAlgorithm: ColorAlgorithm;
     dealIn: boolean;
     stageRef: React.RefObject<HTMLDivElement | null>;
@@ -81,6 +82,7 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
             invertDepth,
             showSubjectShadow,
             edgeSmoothCells,
+            edgeJumpSmooth,
             colorAlgorithm,
             dealIn,
             stageRef,
@@ -503,6 +505,7 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                         invertDepth={invertDepth}
                         showSubjectShadow={showSubjectShadow}
                         edgeSmoothCells={edgeSmoothCells}
+                        edgeJumpSmooth={edgeJumpSmooth}
                     />
 
                     <div

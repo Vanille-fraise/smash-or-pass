@@ -14,6 +14,7 @@ import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
     DEFAULT_COLOR_ALGORITHM,
+    DEFAULT_EDGE_JUMP_SMOOTH,
     DEFAULT_EDGE_SMOOTH_CELLS,
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
@@ -70,6 +71,7 @@ export default function PreviewDeck() {
     const [colorAlgorithm, setColorAlgorithm] = useState<ColorAlgorithm>(DEFAULT_COLOR_ALGORITHM);
     const [showSubjectShadow, setShowSubjectShadow] = useState(DEFAULT_SHOW_SUBJECT_SHADOW);
     const [edgeSmoothCells, setEdgeSmoothCells] = useState(DEFAULT_EDGE_SMOOTH_CELLS);
+    const [edgeJumpSmooth, setEdgeJumpSmooth] = useState(DEFAULT_EDGE_JUMP_SMOOTH);
 
     const [dragVelocity, setDragVelocity] = useState(0);
     const [swipeProgress, setSwipeProgress] = useState(0);
@@ -185,8 +187,9 @@ export default function PreviewDeck() {
             invertDepth,
             showSubjectShadow,
             edgeSmoothCells,
+            edgeJumpSmooth,
         }),
-        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells]
+        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth]
     );
 
     const applyPanelValues = useCallback((next: Record<string, TunableValue>) => {
@@ -204,6 +207,7 @@ export default function PreviewDeck() {
         setInvertDepth(Boolean(next.invertDepth));
         setShowSubjectShadow(Boolean(next.showSubjectShadow));
         setEdgeSmoothCells(Number(next.edgeSmoothCells));
+        setEdgeJumpSmooth(Number(next.edgeJumpSmooth));
     }, []);
 
     const stackedCardScale =
@@ -273,6 +277,7 @@ export default function PreviewDeck() {
                                     invertDepth={invertDepth}
                                     showSubjectShadow={showSubjectShadow}
                                     edgeSmoothCells={cardEdgeSmoothCells}
+                                    edgeJumpSmooth={edgeJumpSmooth}
                                     colorAlgorithm={colorAlgorithm}
                                     dealIn
                                     stageRef={stageRef}

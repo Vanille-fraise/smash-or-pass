@@ -6,6 +6,7 @@
 import {
     COLOR_ALGORITHM_OPTIONS,
     DEFAULT_COLOR_ALGORITHM,
+    DEFAULT_EDGE_JUMP_SMOOTH,
     DEFAULT_EDGE_SMOOTH_CELLS,
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
@@ -43,6 +44,12 @@ export const PARALLAX_GROUP: TunableGroup = {
             target: { file: PARALLAX_FILE, symbol: "DEFAULT_EDGE_SMOOTH_CELLS" },
         },
         {
+            key: "edgeJumpSmooth",
+            label: "Edge jump smooth",
+            type: "number",
+            target: { file: PARALLAX_FILE, symbol: "DEFAULT_EDGE_JUMP_SMOOTH" },
+        },
+        {
             key: "colorAlgorithm",
             label: "Color algorithm",
             type: "enum",
@@ -75,6 +82,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         maxDepth: DEFAULT_MOTION_PARAMS.maxDepth,
         maxEdgeStep: DEFAULT_MOTION_PARAMS.maxEdgeStep,
         edgeSmoothCells: DEFAULT_EDGE_SMOOTH_CELLS,
+        edgeJumpSmooth: DEFAULT_EDGE_JUMP_SMOOTH,
         colorAlgorithm: DEFAULT_COLOR_ALGORITHM,
         invertDepth: DEFAULT_INVERT_DEPTH,
         showSubjectShadow: DEFAULT_SHOW_SUBJECT_SHADOW,

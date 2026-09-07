@@ -91,6 +91,13 @@ export const DEFAULT_MOTION_PARAMS: MotionParams = {
 // plane tessellation, whatever the image resolution.
 export const DEFAULT_EDGE_SMOOTH_CELLS = 2.5;
 
+// Jump-keyed smoothing threshold in stored-depth units: the ring-limited band
+// keys on the mask edge via mip alpha, but scene cards carry their silhouette
+// as a depth step INSIDE an opaque mask (alpha = 1 everywhere), so a second
+// weight keys on the mip-0 vs mip-L divergence, which peaks exactly at depth
+// discontinuities whatever the alpha. The band ramps over [T, 2T] of the jump.
+export const DEFAULT_EDGE_JUMP_SMOOTH = 0.06;
+
 // Proven color algorithms selectable per card in the preview. All render in
 // linear light with a correct sRGB re-encode; the adaptive entries derive
 // their parameters from the card's own pixel statistics at load time, so
