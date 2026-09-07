@@ -80,6 +80,15 @@ export default function PreviewDeck() {
     const nextCard = cards.length > 1 ? cards[(index + 1) % cards.length] : null;
     const activeCardId = activeCard?.id ?? null;
 
+    // Per-card artifact-control overrides (the A/B demo entries in the manifest)
+    // take precedence over the panel state while that card is on top.
+    const cardTuning = activeCard?.tuning;
+    const cardParams =
+        cardTuning?.maxEdgeStep !== undefined
+            ? { ...params, maxEdgeStep: cardTuning.maxEdgeStep }
+            : params;
+    const cardEdgeSmoothCells = cardTuning?.edgeSmoothCells ?? edgeSmoothCells;
+
     useEffect(() => {
         setAnchorRef(cardStackRef);
     }, [setAnchorRef]);
@@ -260,10 +269,10 @@ export default function PreviewDeck() {
                                     imageSrc={activeCard.imageSrc}
                                     depthSrc={activeCard.depthSrc}
                                     kind={activeCard.kind}
-                                    params={params}
+                                    params={cardParams}
                                     invertDepth={invertDepth}
                                     showSubjectShadow={showSubjectShadow}
-                                    edgeSmoothCells={edgeSmoothCells}
+                                    edgeSmoothCells={cardEdgeSmoothCells}
                                     colorAlgorithm={colorAlgorithm}
                                     dealIn
                                     stageRef={stageRef}

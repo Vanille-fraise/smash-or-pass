@@ -10,6 +10,9 @@ type ManifestCard = {
     fg: string;
     depth?: string;
     kind?: ParallaxCardKind;
+    // Per-card override of the artifact controls, for A/B demo entries in the
+    // deck (e.g. a duplicate card rendered with smoothing/clamp disabled).
+    tuning?: { edgeSmoothCells?: number; maxEdgeStep?: number };
 };
 
 type Manifest = {
@@ -23,6 +26,7 @@ export type PreviewCard = {
     imageSrc: string;
     depthSrc?: string;
     kind: ParallaxCardKind;
+    tuning?: { edgeSmoothCells?: number; maxEdgeStep?: number };
 };
 
 const FILE_ROUTE = "/api/preview/parallax/file";
@@ -50,6 +54,7 @@ export async function fetchPreviewCards(): Promise<PreviewCard[]> {
         imageSrc: toFileUrl(card.fg),
         depthSrc: card.depth ? toFileUrl(card.depth) : undefined,
         kind: card.kind ?? "scene",
+        tuning: card.tuning,
     }));
 }
 
