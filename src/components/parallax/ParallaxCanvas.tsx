@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./ParallaxCanvas.module.css";
 import {
+    DEFAULT_EDGE_SMOOTH_CELLS,
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
     STRENGTH_HOVER,
@@ -34,6 +35,7 @@ import {
     computeImageStats,
     deriveGradingUniforms,
     disposeParallaxScene,
+    edgeSmoothLod,
     imageStatsFromWire,
     initParallaxScene,
     loadImage,
@@ -57,6 +59,7 @@ export type ParallaxCanvasProps = {
     invertDepth: boolean;
     precomputed?: ParallaxPrecomputed;
     showSubjectShadow?: boolean;
+    edgeSmoothCells?: number;
     className?: string;
 };
 
@@ -69,6 +72,7 @@ export default function ParallaxCanvas({
     invertDepth,
     precomputed,
     showSubjectShadow = false,
+    edgeSmoothCells = DEFAULT_EDGE_SMOOTH_CELLS,
     className,
 }: ParallaxCanvasProps) {
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -89,9 +93,9 @@ export default function ParallaxCanvas({
     const encodeOutput = colorAlgorithm !== "linear";
 
     // Live values read by the frame loop without re-registering it.
-    const propsRef = useRef({ params, invertDepth, colorAlgorithm, kind });
+    const propsRef = useRef({ params, invertDepth, colorAlgorithm, kind, edgeSmoothCells });
     useEffect(() => {
-        propsRef.current = { params, invertDepth, colorAlgorithm, kind };
+        propsRef.current = { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells };
     });
 
     // precomputed is stable per card; hold it in a ref so the scene effect can
@@ -200,6 +204,7 @@ export default function ParallaxCanvas({
                     depthMin: depthStats.min,
                     depthRange: depthStats.range,
                     edgeJump,
+                    edgeSmoothCells: propsRef.current.edgeSmoothCells,
                     encodeOutput,
                 });
                 threeRef.current = three;
@@ -229,7 +234,7 @@ export default function ParallaxCanvas({
             last = now;
             const t = now / 1000;
             const m = motion.current;
-            const { params, invertDepth, colorAlgorithm, kind } = propsRef.current;
+            const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells } = propsRef.current;
             const isCutout = kind !== "scene";
 
             // Auto-orbit whenever the pointer is not steering the surface.
@@ -283,6 +288,9 @@ export default function ParallaxCanvas({
                     const predicted = STRENGTH_HOVER * 0.4 * gain * three.edgeJump * scale;
                     const edgeClamp = Math.min(1, params.maxEdgeStep / Math.max(predicted, 1e-4));
                     uniforms.uDepthGain.value = gain * edgeClamp;
+                    // Live edge-smoothing band: grid-relative footprint so the
+                    // slider works without rebuilding the scene.
+                    uniforms.uEdgeLod.value = edgeSmoothLod(edgeSmoothCells, three.width);
                     // Max-depth compression only kicks in when the map's own
                     // near-far range exceeds the slider threshold.
                     if (three.depthRange > params.maxDepth) {

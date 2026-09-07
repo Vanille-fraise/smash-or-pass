@@ -79,6 +79,13 @@ export const DEFAULT_MOTION_PARAMS: MotionParams = {
     maxEdgeStep: 1.5,
 };
 
+// Silhouette edge smoothing footprint, in vertex-grid cells: the displaced
+// field blends to a mip-averaged, coverage-renormalized depth in a ring around
+// the mask edge so the outline stays a smooth curve instead of quantizing to
+// the grid. Sized in cells (not px) so the band is always resolved by the
+// plane tessellation, whatever the image resolution.
+export const DEFAULT_EDGE_SMOOTH_CELLS = 2.5;
+
 // Proven color algorithms selectable per card in the preview. All render in
 // linear light with a correct sRGB re-encode; the adaptive entries derive
 // their parameters from the card's own pixel statistics at load time, so

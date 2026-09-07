@@ -22,7 +22,13 @@ import type { CardColorStats } from "../../types";
 
 export const CAMERA_Z = 100;
 
-// Depth-parallax shaders, identical to local-work/parallax/index.html.
+// Alpha floor for the coverage-renormalized edge smoothing: below this mip
+// alpha the smoothed depth ramps linearly to 0 instead of jumping, which is
+// what keeps the displaced silhouette a continuous curve.
+export const EDGE_COVERAGE = 0.3;
+
+// Depth-parallax shaders. The standalone visualizer
+// (local-work/parallax/index.html) predates the edge-smoothing term below.
 export const VERTEX_SHADER = /* glsl */ `
   uniform sampler2D uDepth;
   uniform vec2 uShift;
@@ -32,15 +38,29 @@ export const VERTEX_SHADER = /* glsl */ `
   uniform float uDepthScale;
   uniform float uInvert;
   uniform float uHasDepth;
+  uniform float uEdgeLod;
+  uniform float uEdgeCov;
   varying vec2 vUv;
   void main() {
     vUv = uv;
     vec3 pos = position;
     if (uHasDepth > 0.5) {
-      vec4 dm = texture2D(uDepth, uv);
+      // Sharp field: the depth the silhouette would quantize to per vertex.
+      vec4 m0 = texture2D(uDepth, uv);
+      float d0 = m0.r * m0.a;
+      // Smoothed field: the stored map is RGB = depth, A = mask, so the mip
+      // average renormalized by its alpha is coverage-independent depth, and
+      // the alpha floor turns the outside jump into a linear ramp. (three
+      // compiles to GLSL ES 3.00 on WebGL2, hence textureLod.)
+      vec4 mL = textureLod(uDepth, uv, uEdgeLod);
+      float dL = mL.r / max(mL.a, uEdgeCov);
+      // Ring weight: interior keeps mip-0 detail, only the band around the
+      // mask edge (where the mip alpha drops) uses the smoothed field.
+      float w = 1.0 - smoothstep(0.75, 0.95, mL.a);
+      float dRaw = mix(d0, dL, w);
       // Max-depth compression: strong depth maps get their near-far range
       // linearly shrunk to the threshold (offset + scale, 1 = untouched).
-      float raw = clamp(dm.r * dm.a - uDepthMin, 0.0, 1.0) * uDepthScale;
+      float raw = clamp(dRaw - uDepthMin, 0.0, 1.0) * uDepthScale;
       // Combined parallax: a rigid float base makes the whole layer drift
       // over the card body (floating feel) while the depth term adds the
       // internal differential motion (near parts slide more than far parts).
@@ -149,6 +169,7 @@ export type ThreeObjects = {
     depthMin: number;
     depthRange: number;
     edgeJump: number;
+    width: number;
     stats: ImageStats;
 };
 
@@ -496,13 +517,20 @@ export type ParallaxSceneInput = {
     depthMin: number;
     depthRange: number;
     edgeJump: number;
+    edgeSmoothCells: number;
     encodeOutput: boolean;
 };
+
+// Smoothing footprint in texture px for a grid-relative band, as the mip LOD
+// the vertex shader samples the smoothed field at.
+export function edgeSmoothLod(cells: number, width: number): number {
+    return Math.log2(Math.max(1, cells * (width / PLANE_SEGMENTS)));
+}
 
 // Builds the orthographic Three.js scene: one foreground plane displaced by the
 // depth map in the vertex shader and graded by the algorithm fragment shader.
 export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
-    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, edgeJump, encodeOutput } = input;
+    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, edgeJump, edgeSmoothCells, encodeOutput } = input;
 
     const W = fgImg.naturalWidth;
     const H = fgImg.naturalHeight;
@@ -534,6 +562,8 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         toneMappingExposure: { value: 1 },
         uInvert: { value: 0 },
         uHasDepth: { value: depthImg ? 1 : 0 },
+        uEdgeLod: { value: edgeSmoothLod(edgeSmoothCells, fgImg.naturalWidth) },
+        uEdgeCov: { value: EDGE_COVERAGE },
     };
     const material = new THREE.ShaderMaterial({
         uniforms,
@@ -559,6 +589,7 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         depthMin,
         depthRange,
         edgeJump,
+        width: W,
         stats,
     };
 }

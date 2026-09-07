@@ -6,6 +6,7 @@
 import {
     COLOR_ALGORITHM_OPTIONS,
     DEFAULT_COLOR_ALGORITHM,
+    DEFAULT_EDGE_SMOOTH_CELLS,
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
     DEFAULT_SHOW_SUBJECT_SHADOW,
@@ -35,6 +36,12 @@ export const PARALLAX_GROUP: TunableGroup = {
         motionField("depthGain", "Depth"),
         motionField("maxDepth", "Max depth"),
         motionField("maxEdgeStep", "Max edge step"),
+        {
+            key: "edgeSmoothCells",
+            label: "Edge smooth",
+            type: "number",
+            target: { file: PARALLAX_FILE, symbol: "DEFAULT_EDGE_SMOOTH_CELLS" },
+        },
         {
             key: "colorAlgorithm",
             label: "Color algorithm",
@@ -67,6 +74,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         depthGain: DEFAULT_MOTION_PARAMS.depthGain,
         maxDepth: DEFAULT_MOTION_PARAMS.maxDepth,
         maxEdgeStep: DEFAULT_MOTION_PARAMS.maxEdgeStep,
+        edgeSmoothCells: DEFAULT_EDGE_SMOOTH_CELLS,
         colorAlgorithm: DEFAULT_COLOR_ALGORITHM,
         invertDepth: DEFAULT_INVERT_DEPTH,
         showSubjectShadow: DEFAULT_SHOW_SUBJECT_SHADOW,

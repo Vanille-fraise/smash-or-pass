@@ -13,6 +13,7 @@ import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
     DEFAULT_COLOR_ALGORITHM,
+    DEFAULT_EDGE_SMOOTH_CELLS,
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
     DEFAULT_SHOW_SUBJECT_SHADOW,
@@ -67,6 +68,7 @@ export default function PreviewDeck() {
     const [invertDepth, setInvertDepth] = useState(DEFAULT_INVERT_DEPTH);
     const [colorAlgorithm, setColorAlgorithm] = useState<ColorAlgorithm>(DEFAULT_COLOR_ALGORITHM);
     const [showSubjectShadow, setShowSubjectShadow] = useState(DEFAULT_SHOW_SUBJECT_SHADOW);
+    const [edgeSmoothCells, setEdgeSmoothCells] = useState(DEFAULT_EDGE_SMOOTH_CELLS);
 
     const [dragVelocity, setDragVelocity] = useState(0);
     const [swipeProgress, setSwipeProgress] = useState(0);
@@ -172,8 +174,9 @@ export default function PreviewDeck() {
             colorAlgorithm,
             invertDepth,
             showSubjectShadow,
+            edgeSmoothCells,
         }),
-        [params, colorAlgorithm, invertDepth, showSubjectShadow]
+        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells]
     );
 
     const applyPanelValues = useCallback((next: Record<string, TunableValue>) => {
@@ -190,6 +193,7 @@ export default function PreviewDeck() {
         setColorAlgorithm(next.colorAlgorithm as ColorAlgorithm);
         setInvertDepth(Boolean(next.invertDepth));
         setShowSubjectShadow(Boolean(next.showSubjectShadow));
+        setEdgeSmoothCells(Number(next.edgeSmoothCells));
     }, []);
 
     const stackedCardScale =
@@ -255,6 +259,7 @@ export default function PreviewDeck() {
                                     params={params}
                                     invertDepth={invertDepth}
                                     showSubjectShadow={showSubjectShadow}
+                                    edgeSmoothCells={edgeSmoothCells}
                                     colorAlgorithm={colorAlgorithm}
                                     dealIn
                                     stageRef={stageRef}
