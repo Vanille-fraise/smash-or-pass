@@ -9,6 +9,7 @@ import ParallaxSwipeCard, {
 } from "./ParallaxSwipeCard";
 import DynamicBackground from "../DynamicBackground";
 import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../LoadingCards";
+import { useLoaderReveal } from "../../hooks/useLoaderReveal";
 import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
@@ -199,11 +200,14 @@ export default function PreviewDeck() {
     const stackedCardScale =
         STACKED_CARD_REST_SCALE + (STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE) * swipeProgress;
 
-    if (isLoading) {
+    // Keep the loader animating until it completes a cycle, then reveal.
+    const { showLoader, loaderProps } = useLoaderReveal(isLoading);
+
+    if (showLoader) {
         return (
             <div className={styles.emptyState}>
                 <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
-                    <LoadingCards />
+                    <LoadingCards {...loaderProps} />
                 </div>
                 <div className={styles.emptyStateTitle}>{dictionary.deck.loading || "Loading"}</div>
             </div>

@@ -9,6 +9,8 @@ import DashboardLayout from "../../../components/layout/DashboardLayout";
 import Sidebar from "../../../components/layout/Sidebar";
 import SidebarItem from "../../../components/layout/SidebarItem";
 import SwipeCard from "../../../components/SwipeCard";
+import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../../../components/LoadingCards";
+import { useLoaderReveal } from "../../../hooks/useLoaderReveal";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 
@@ -50,6 +52,8 @@ export default function SmashedListsPage() {
     const [loadingItems, setLoadingItems] = useState(false);
     const { notification, showNotification } = useNotification();
     const [, startTransition] = useTransition();
+    // Keep the loader animating until it completes a cycle, then reveal the grid.
+    const { showLoader: showItemsLoader, loaderProps: itemsLoaderProps } = useLoaderReveal(loadingItems);
 
 
     // Load User Reviews
@@ -316,9 +320,11 @@ export default function SmashedListsPage() {
 
                     {/* Content */}
                     <div className="flex-1 overflow-y-auto p-8">
-                        {loadingItems ? (
+                        {showItemsLoader ? (
                             <div className="flex h-full items-center justify-center">
-                                <div className="animate-spin text-4xl">💿</div>
+                                <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
+                                    <LoadingCards {...itemsLoaderProps} />
+                                </div>
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">

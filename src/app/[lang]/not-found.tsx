@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { useGlobalNotification } from "../../context/NotificationContext";
 import { i18n } from "../../i18n-config";
+import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../../components/LoadingCards";
 
 export default function NotFound() {
     const { language: preferredLang, loading: authLoading } = useAuth();
@@ -12,11 +13,11 @@ export default function NotFound() {
     const { showNotification } = useGlobalNotification();
     const hasRedirected = useRef(false);
 
-    useEffect(() => {
-        // Wait for auth to load before deciding where to redirect
-        if (authLoading) return;
+    // Redirect only once the loading animation has completed a full cycle and
+    // come to rest, so the transition never cuts the cards mid-roll. Gated on
+    // auth (via `finishing`) so the preferred language is known before nav.
+    const handleFinished = useCallback(() => {
         if (hasRedirected.current) return;
-
         hasRedirected.current = true;
 
         // Determine the target language
@@ -26,11 +27,13 @@ export default function NotFound() {
 
         showNotification("Page doesn't exist, redirected to home", "info");
         router.replace(`/${targetLang}/home`);
-    }, [authLoading, preferredLang, router, showNotification]);
+    }, [preferredLang, router, showNotification]);
 
     return (
         <div className="flex h-dvh w-full items-center justify-center bg-zinc-50 dark:bg-black">
-            <div className="animate-spin text-4xl">💿</div>
+            <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
+                <LoadingCards finishing={!authLoading} onFinished={handleFinished} />
+            </div>
         </div>
     );
 }

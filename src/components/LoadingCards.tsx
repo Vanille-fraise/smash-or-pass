@@ -211,8 +211,17 @@ export const LOADING_CARDS_WIDTH_CSS =
 // resumes.
 export default function LoadingCards({
     tuning,
+    finishing = false,
+    onFinished,
 }: {
     tuning?: Partial<LoadingCardsTuning>;
+    // Request the loader to complete its current cycle, come to rest flat in
+    // the middle, then call onFinished. Lets a host defer revealing loaded
+    // content (or navigating) until the animation naturally stops.
+    finishing?: boolean;
+    // Fired once when the cards reach the flat, stacked rest pose after a
+    // `finishing` request.
+    onFinished?: () => void;
 }) {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const outerRef = useRef<HTMLDivElement | null>(null);
@@ -229,6 +238,16 @@ export default function LoadingCards({
     const tuningRef = useRef<LoadingCardsTuning>({ ...DEFAULT_TUNING, ...tuning });
     useEffect(() => {
         tuningRef.current = { ...DEFAULT_TUNING, ...tuning };
+    });
+    // Finish request + completion callback, mirrored into refs so the rAF loop
+    // reads them live (the loop itself never restarts).
+    const finishingRef = useRef(finishing);
+    useEffect(() => {
+        finishingRef.current = finishing;
+    }, [finishing]);
+    const onFinishedRef = useRef(onFinished);
+    useEffect(() => {
+        onFinishedRef.current = onFinished;
     });
 
     // Lift the grabbed card to the front synchronously on pointer down, so
@@ -346,6 +365,8 @@ export default function LoadingCards({
         let rollAngle = 0;
         // Completed roll cycles, used by the pauseEvery tuning.
         let cycleCount = 0;
+        // Set once the finish gate hands off, so onFinished fires exactly once.
+        let finished = false;
         // Pause-to-pause block state: blockRolls round trips eased as one
         // stretch; blockPrevX tracks the previous frame's position to
         // detect peak / flat crossings.
@@ -441,6 +462,18 @@ export default function LoadingCards({
             bottom.style.zIndex = "1";
             top.style.transform = "rotate(0deg)";
             bottom.style.transform = "rotate(0deg)";
+        };
+
+        // Finish gate: when the host requests `finishing`, freeze at the next
+        // natural rest pose (cards flat and stacked in the middle) and hand off
+        // exactly once, so loaded content is revealed only after a full cycle.
+        // Returns true when it fired, signalling tick to stop rescheduling.
+        const tryFinish = () => {
+            if (!finishingRef.current || finished) return false;
+            finished = true;
+            applyCycleStart();
+            onFinishedRef.current?.();
+            return true;
         };
 
         // Balatro juice_up burst: damped sine vibration in scale (decay^3)
@@ -747,6 +780,9 @@ export default function LoadingCards({
                         phaseStart = now;
                     }
                 } else if (phase === "pause") {
+                    // Already resting flat in the middle: a pending finish
+                    // request completes right away.
+                    if (tryFinish()) return;
                     if (elapsed >= tun.pauseS * 1000) {
                         if (blockModeActive()) {
                             startBlock(now);
@@ -787,6 +823,9 @@ export default function LoadingCards({
                         rollAngle = 0;
                         phase = "pause";
                         phaseStart = now;
+                        // Block ended flat in the middle: a pending finish
+                        // request completes here.
+                        if (tryFinish()) return;
                     }
                 } else {
                     // Return half, mirroring the outgoing one.
@@ -814,6 +853,9 @@ export default function LoadingCards({
                             }
                             phaseStart = now;
                         }
+                        // Natural rest: the cards are flat and stacked in the
+                        // middle, so a pending finish request completes here.
+                        if (tryFinish()) return;
                     }
                 }
                 mag.black = rollAngle;

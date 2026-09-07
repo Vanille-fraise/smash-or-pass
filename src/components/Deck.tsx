@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import SwipeCard, { type SwipeDirection, type SwipeCardHandle } from "./SwipeCard";
 import { useDeck } from "../hooks/useDeck";
+import { useLoaderReveal } from "../hooks/useLoaderReveal";
 import styles from "./Deck.module.css";
 import Link from "next/link";
 import { useLanguage } from "../context/LanguageContext";
@@ -165,7 +166,6 @@ export default function Deck({ initialListId }: DeckProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [topCard, handleSwipeLeft, handleSwipeRight]);
 
-  const disabled = !topCard;
   const isFinished = activeList && !topCard && (liked.length > 0 || disliked.length > 0);
   const activeCardSwipeProgress =
     swipeProgressState.cardId === activeCardId
@@ -174,6 +174,15 @@ export default function Deck({ initialListId }: DeckProps) {
   const stackedCardScaleRange = STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE;
   const stackedCardScale =
     STACKED_CARD_REST_SCALE + stackedCardScaleRange * activeCardSwipeProgress;
+
+  // Keep the loading animation on screen until it completes a cycle, even after
+  // the deck data is ready, so the card is revealed at the natural rest pose.
+  const deckLoading = authLoading || isLoading || (!!initialListId && !hasAttemptedLoad);
+  const contentReady = !!topCard || !deckLoading;
+  const { showLoader, loaderProps } = useLoaderReveal(!contentReady);
+  // Buttons stay disabled while the loader finishes its cycle (the card isn't
+  // mounted yet, so swiping would be a no-op).
+  const disabled = !topCard || showLoader;
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
@@ -252,7 +261,7 @@ export default function Deck({ initialListId }: DeckProps) {
             ))}
 
             {/* Next card (visible behind top card) */}
-            {nextCard && (
+            {!showLoader && nextCard && (
               <div
                 className={styles.stackedCard}
                 style={{
@@ -271,7 +280,14 @@ export default function Deck({ initialListId }: DeckProps) {
             )}
 
             <div className={styles.activeCardContainer}>
-              {topCard ? (
+              {showLoader ? (
+                <div className={styles.emptyState}>
+                  <div className={styles.emptyStateContent}>
+                    <LoadingCards {...loaderProps} />
+                    <div className={styles.emptyStateTitle}>{dictionary.deck.loading || "Loading"}</div>
+                  </div>
+                </div>
+              ) : topCard ? (
                 <SwipeCard
                   key={topCard.id}
                   ref={cardRef}
@@ -288,13 +304,6 @@ export default function Deck({ initialListId }: DeckProps) {
                   colorAlgorithm={DEFAULT_COLOR_ALGORITHM}
                   precomputed={topCardPrecomputed}
                 />
-              ) : authLoading || isLoading || (initialListId && !hasAttemptedLoad) ? (
-                <div className={styles.emptyState}>
-                  <div className={styles.emptyStateContent}>
-                    <LoadingCards />
-                    <div className={styles.emptyStateTitle}>{dictionary.deck.loading || "Loading"}</div>
-                  </div>
-                </div>
               ) : (
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateContent}>

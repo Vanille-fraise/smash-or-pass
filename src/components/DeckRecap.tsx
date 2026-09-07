@@ -5,6 +5,8 @@ import { type Dictionary } from "../get-dictionary";
 import { optionalAuthFetch } from "../lib/authFetch";
 import { useAuth } from "../context/AuthContext";
 import { SortIcon, type SortMode } from "./SortIcon";
+import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "./LoadingCards";
+import { useLoaderReveal } from "../hooks/useLoaderReveal";
 
 const POPULARITY_PERCENT_BASE = 100;
 const POPULARITY_NEUTRAL_PERCENT = 50;
@@ -217,10 +219,15 @@ export default function DeckRecap({
         }
     };
 
-    if (loading) {
+    // Keep the loader animating until it completes a cycle, then reveal.
+    const { showLoader, loaderProps } = useLoaderReveal(loading);
+
+    if (showLoader) {
         return (
             <div className="flex h-full w-full items-center justify-center">
-                <div className="animate-spin text-4xl">💿</div>
+                <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
+                    <LoadingCards {...loaderProps} />
+                </div>
             </div>
         );
     }
