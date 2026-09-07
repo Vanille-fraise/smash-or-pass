@@ -155,10 +155,14 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
         const img = new Image();
         // Load in CORS mode so the pixels can be uploaded to a WebGL texture
-        // without tainting the context. Hosts that omit Access-Control-Allow-Origin
-        // (Cloudflare r2.dev public buckets do) then fail cleanly here and the card
-        // falls back to the flat <img>, instead of throwing SecurityError ("The
-        // operation is insecure") from texSubImage2D inside renderer.render().
+        // without tainting the context. The r2.dev public buckets do send
+        // Access-Control-Allow-Origin: *, so this succeeds; what matters is that
+        // every request for a card's foreground uses the SAME CORS mode. If the
+        // flat preload <img> fetched it in no-cors mode first, Chrome caches a
+        // response without ACAO and this CORS re-fetch of the identical URL then
+        // fails, dropping the card to the flat fallback. SwipeCard's <Image> and
+        // ParallaxCanvas's fallback <img> therefore also set crossOrigin="anonymous"
+        // to keep the shared cache entry CORS-clean.
         img.crossOrigin = "anonymous";
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error(`Failed to load ${src}`));

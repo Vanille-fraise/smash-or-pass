@@ -342,7 +342,7 @@ export default function ParallaxCanvas({
                 {loadError ? (
                     // WebGL unavailable or a broken asset: still show the artwork.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageSrc} alt="" className={styles.fallbackImage} draggable={false} />
+                    <img src={imageSrc} alt="" className={styles.fallbackImage} draggable={false} crossOrigin="anonymous" />
                 ) : (
                     <canvas ref={canvasRef} className={styles.canvas} />
                 )}

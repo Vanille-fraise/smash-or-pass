@@ -727,6 +727,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 fill
                 sizes="(max-width: 768px) 100vw, 384px"
                 priority={priority}
+                crossOrigin="anonymous"
               />
             ) : (
               <div className={styles.placeholder} >
