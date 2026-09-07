@@ -168,6 +168,7 @@ export default function PreviewDeck() {
             floatAmt: params.floatAmt,
             depthGain: params.depthGain,
             maxDepth: params.maxDepth,
+            maxEdgeStep: params.maxEdgeStep,
             colorAlgorithm,
             invertDepth,
             showSubjectShadow,
@@ -184,6 +185,7 @@ export default function PreviewDeck() {
             floatAmt: Number(next.floatAmt),
             depthGain: Number(next.depthGain),
             maxDepth: Number(next.maxDepth),
+            maxEdgeStep: Number(next.maxEdgeStep),
         });
         setColorAlgorithm(next.colorAlgorithm as ColorAlgorithm);
         setInvertDepth(Boolean(next.invertDepth));

@@ -350,6 +350,44 @@ def compute_depth_stats(depth_rgba: np.ndarray) -> dict:
     return {"min": v_min, "range": max(v_max - v_min, 1e-4)}
 
 
+def _dilate1(b: np.ndarray) -> np.ndarray:
+    """One 8-neighbourhood (Chebyshev radius 1) dilation of a boolean map,
+    matching the separable 3-tap max passes of the TS/client mirrors."""
+    out = b.copy()
+    out[1:, :] |= b[:-1, :]
+    out[:-1, :] |= b[1:, :]
+    out[:, 1:] |= b[:, :-1]
+    out[:, :-1] |= b[:, 1:]
+    out[1:, 1:] |= b[:-1, :-1]
+    out[:-1, :-1] |= b[1:, 1:]
+    out[1:, :-1] |= b[:-1, 1:]
+    out[:-1, 1:] |= b[1:, :-1]
+    return out
+
+
+def compute_edge_jump(depth_rgba: np.ndarray, is_cutout: bool) -> float:
+    """Silhouette depth discontinuity (0..1 in stored depth units), the
+    per-image term of the frontend artifact predictor (parallaxCore.ts
+    computeEdgeJump mirrors this): cutouts take p90 of the depth over the mask
+    edge ring (Chebyshev distance <=2 of the background; outside is 0 by
+    construction), scenes p99.5 of the strongest forward-difference gradient."""
+    d = depth_rgba[:, :, 0].astype(np.float64) / 255.0
+    mask = depth_rgba[:, :, 3] > 127
+    if not mask.any():
+        return 0.0
+    if is_cutout:
+        dil = _dilate1(_dilate1(~mask))
+        ring = mask & dil
+        if not ring.any():
+            return 0.0
+        return float(np.percentile(d[ring], 90))
+    gx = np.zeros_like(d)
+    gy = np.zeros_like(d)
+    gx[:, :-1] = np.abs(np.diff(d, axis=1))
+    gy[:-1, :] = np.abs(np.diff(d, axis=0))
+    return float(np.percentile(np.maximum(gx, gy), 99.5))
+
+
 # ---------------------------------------------------------------------------
 # IO helpers (same contract as modal_app.py, but via stdlib urllib -- the local
 # venv has no `requests`; the HTTP library does not affect pixel/scalar output)
@@ -490,8 +528,10 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
         put_bytes(depth_put, pil_to_png_bytes(depth_img))
         depth_url = depth_public
 
+    depth_rgba = np.asarray(depth_img.convert("RGBA"))
     color_stats = compute_image_stats(np.asarray(fg_for_stats.convert("RGBA")))
-    depth_stats = compute_depth_stats(np.asarray(depth_img.convert("RGBA")))
+    depth_stats = compute_depth_stats(depth_rgba)
+    edge_jump = compute_edge_jump(depth_rgba, kind != "scene")
     w, h = fg_size
 
     return {
@@ -505,6 +545,7 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
         "colorStats": color_stats,
         "depthMin": depth_stats["min"],
         "depthRange": depth_stats["range"],
+        "edgeJump": edge_jump,
         "width": int(w),
         "height": int(h),
         "durationS": round(time.time() - t0, 2),

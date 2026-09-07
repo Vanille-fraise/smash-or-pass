@@ -62,6 +62,10 @@ export type MotionParams = {
     floatAmt: number;
     depthGain: number;
     maxDepth: number;
+    // Safety budget (px) for the predicted silhouette step/stretch amplitude
+    // (shift x depth gain x edgeJump). Cards whose prediction exceeds it get
+    // their depth term scaled down so the artifact can never appear.
+    maxEdgeStep: number;
 };
 
 export const DEFAULT_MOTION_PARAMS: MotionParams = {
@@ -72,6 +76,7 @@ export const DEFAULT_MOTION_PARAMS: MotionParams = {
     floatAmt: 1.7,
     depthGain: 3,
     maxDepth: 1,
+    maxEdgeStep: 1.5,
 };
 
 // Proven color algorithms selectable per card in the preview. All render in

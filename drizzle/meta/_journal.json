@@ -57,6 +57,13 @@
       "when": 1788544663869,
       "tag": "0007_breezy_bedlam",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1788814432414,
+      "tag": "0008_sweet_white_queen",
+      "breakpoints": true
     }
   ]
 }

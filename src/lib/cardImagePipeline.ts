@@ -131,6 +131,7 @@ type ModalResultItem = {
     colorStats?: CardImageColorStats | null;
     depthMin?: number;
     depthRange?: number;
+    edgeJump?: number | null;
     width?: number;
     height?: number;
     error?: string;
@@ -440,6 +441,7 @@ export async function processCards(
                             colorStats: (result.colorStats ?? null) as CardImageColorStats | null,
                             depthMin: result.depthMin ?? 0,
                             depthRange: result.depthRange ?? 1,
+                            edgeJump: result.edgeJump ?? null,
                             status: 'ready',
                             error: null,
                             pipelineVersion: CARD_IMAGE_PIPELINE_VERSION,

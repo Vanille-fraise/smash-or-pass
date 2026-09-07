@@ -51,6 +51,9 @@ export const cardImages = pgTable('card_images', {
     colorStats: jsonb('color_stats'), // { hist: number[256], total, chanSum: [r,g,b], logLumSum }
     depthMin: real('depth_min').default(0).notNull(),
     depthRange: real('depth_range').default(1).notNull(),
+    // Silhouette depth discontinuity (0..1): per-image term of the parallax
+    // artifact predictor; null until backfilled (renderer falls back to measuring).
+    edgeJump: real('edge_jump'),
     status: text('status').default('queued').notNull(), // 'queued' | 'processing' | 'ready' | 'failed'
     error: text('error'),
     pipelineVersion: text('pipeline_version'),

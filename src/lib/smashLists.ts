@@ -82,6 +82,7 @@ export type SmashCard = {
   colorStats?: CardImageColorStats;
   depthMin?: number;
   depthRange?: number;
+  edgeJump?: number;
 };
 
 export type ListReview = {
@@ -140,6 +141,7 @@ function mapDbCardToSmashCard(c: DbCard): SmashCard {
     if (image.colorStats) smashCard.colorStats = image.colorStats as CardImageColorStats;
     smashCard.depthMin = image.depthMin;
     smashCard.depthRange = image.depthRange;
+    if (typeof image.edgeJump === 'number') smashCard.edgeJump = image.edgeJump;
   }
 
   return smashCard;

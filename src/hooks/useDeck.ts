@@ -152,6 +152,7 @@ export function useDeck() {
         colorStats?: CardColorStats;
         depthMin?: number;
         depthRange?: number;
+        edgeJump?: number;
       }> = data.items ?? [];
       const mapped: CardItem[] = items.map((it) => {
         // Prefer the processed parallax foreground; fall back to the flat image
@@ -166,6 +167,7 @@ export function useDeck() {
           colorStats: it.colorStats,
           depthMin: it.depthMin,
           depthRange: it.depthRange,
+          edgeJump: it.edgeJump,
         };
       });
       setActiveList(listId);

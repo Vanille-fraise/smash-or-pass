@@ -34,6 +34,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         motionField("floatAmt", "Float"),
         motionField("depthGain", "Depth"),
         motionField("maxDepth", "Max depth"),
+        motionField("maxEdgeStep", "Max edge step"),
         {
             key: "colorAlgorithm",
             label: "Color algorithm",
@@ -65,6 +66,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         floatAmt: DEFAULT_MOTION_PARAMS.floatAmt,
         depthGain: DEFAULT_MOTION_PARAMS.depthGain,
         maxDepth: DEFAULT_MOTION_PARAMS.maxDepth,
+        maxEdgeStep: DEFAULT_MOTION_PARAMS.maxEdgeStep,
         colorAlgorithm: DEFAULT_COLOR_ALGORITHM,
         invertDepth: DEFAULT_INVERT_DEPTH,
         showSubjectShadow: DEFAULT_SHOW_SUBJECT_SHADOW,

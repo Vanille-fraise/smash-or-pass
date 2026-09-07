@@ -148,6 +148,7 @@ export type ThreeObjects = {
     hasDepth: boolean;
     depthMin: number;
     depthRange: number;
+    edgeJump: number;
     stats: ImageStats;
 };
 
@@ -208,6 +209,85 @@ export function computeDepthStats(img: HTMLImageElement): { min: number; range: 
         return { min: 0, range: 1 };
     }
     return { min, range: Math.max(max - min, 1e-4) };
+}
+
+// Per-image silhouette depth discontinuity in stored depth units (0..1): the
+// jump the renderer must bridge at the drawn outline. The displaced vertex
+// grid quantizes that jump into staircase steps (and stretches texels across
+// it) with amplitude ~ shift * uDepthGain * edgeJump, so it is exactly the
+// per-image term of the artifact predictor. Cutouts measure p90 of the depth
+// over the mask edge ring (outside is 0 by construction); scenes measure p99.5
+// of the strongest forward-difference gradient. Mirrors the pipeline's
+// compute_edge_jump (scripts/image-pipeline/modal/modal_app.py) exactly.
+export function computeEdgeJump(img: HTMLImageElement, isCutout: boolean): number {
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return 0;
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, w, h);
+    const n = w * h;
+    const d = new Float32Array(n);
+    const mask = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+        d[i] = data[i * 4] / 255;
+        mask[i] = data[i * 4 + 3] > 127 ? 1 : 0;
+    }
+    if (isCutout) {
+        // Ring = mask pixels within Chebyshev distance 2 of the background:
+        // dilate the complement twice (separable 3-tap max per axis).
+        let dil = new Uint8Array(n);
+        for (let i = 0; i < n; i++) dil[i] = mask[i] ? 0 : 1;
+        for (let pass = 0; pass < 2; pass++) {
+            const src = dil;
+            const tmp = new Uint8Array(n);
+            for (let y = 0; y < h; y++) {
+                const row = y * w;
+                for (let x = 0; x < w; x++) {
+                    const c = src[row + x];
+                    const l = x > 0 ? src[row + x - 1] : 0;
+                    const r = x < w - 1 ? src[row + x + 1] : 0;
+                    tmp[row + x] = c || l || r ? 1 : 0;
+                }
+            }
+            const out = new Uint8Array(n);
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const i2 = y * w + x;
+                    const u = y > 0 ? tmp[i2 - w] : 0;
+                    const dn = y < h - 1 ? tmp[i2 + w] : 0;
+                    out[i2] = tmp[i2] || u || dn ? 1 : 0;
+                }
+            }
+            dil = out;
+        }
+        const vals: number[] = [];
+        for (let i = 0; i < n; i++) if (mask[i] && dil[i]) vals.push(d[i]);
+        return percentile(vals, 0.9);
+    }
+    const vals: number[] = [];
+    for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+            const i2 = y * w + x;
+            const gx = x < w - 1 ? Math.abs(d[i2 + 1] - d[i2]) : 0;
+            const gy = y < h - 1 ? Math.abs(d[i2 + w] - d[i2]) : 0;
+            vals.push(gx > gy ? gx : gy);
+        }
+    }
+    return percentile(vals, 0.995);
+}
+
+// Linear-interpolated percentile, matching numpy's default method.
+function percentile(values: number[], p: number): number {
+    if (values.length === 0) return 0;
+    values.sort((a, b) => a - b);
+    const idx = p * (values.length - 1);
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    return values[lo] + (values[hi] - values[lo]) * (idx - lo);
 }
 
 // --- Adaptive color algorithms -----------------------------------------------
@@ -415,13 +495,14 @@ export type ParallaxSceneInput = {
     stats: ImageStats;
     depthMin: number;
     depthRange: number;
+    edgeJump: number;
     encodeOutput: boolean;
 };
 
 // Builds the orthographic Three.js scene: one foreground plane displaced by the
 // depth map in the vertex shader and graded by the algorithm fragment shader.
 export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
-    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, encodeOutput } = input;
+    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, edgeJump, encodeOutput } = input;
 
     const W = fgImg.naturalWidth;
     const H = fgImg.naturalHeight;
@@ -477,6 +558,7 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         hasDepth: Boolean(depthImg),
         depthMin,
         depthRange,
+        edgeJump,
         stats,
     };
 }

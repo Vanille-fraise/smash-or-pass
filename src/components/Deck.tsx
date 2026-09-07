@@ -69,6 +69,7 @@ export default function Deck({ initialListId }: DeckProps) {
       colorStats: topCard.colorStats ?? null,
       depthMin: topCard.depthMin,
       depthRange: topCard.depthRange,
+      edgeJump: topCard.edgeJump ?? null,
     };
   }, [topCard]);
 

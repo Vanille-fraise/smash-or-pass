@@ -30,6 +30,7 @@ import {
 import type { CardColorStats } from "../../types";
 import {
     computeDepthStats,
+    computeEdgeJump,
     computeImageStats,
     deriveGradingUniforms,
     disposeParallaxScene,
@@ -44,6 +45,7 @@ export type ParallaxPrecomputed = {
     colorStats?: CardColorStats | null;
     depthMin: number;
     depthRange: number;
+    edgeJump?: number | null;
 };
 
 export type ParallaxCanvasProps = {
@@ -180,6 +182,15 @@ export default function ParallaxCanvas({
                         ? computeDepthStats(depthImg)
                         : { min: 0, range: 1 };
                 const imageStats = pc ? imageStatsFromWire(pc.colorStats) : computeImageStats(fgImg);
+                // Per-image term of the artifact predictor: prefer the scalar the
+                // pipeline stored; without it measure the pixels exactly like the
+                // pipeline did (dev preview, or rows not yet backfilled).
+                const edgeJump =
+                    typeof pc?.edgeJump === "number"
+                        ? pc.edgeJump
+                        : depthImg
+                            ? computeEdgeJump(depthImg, propsRef.current.kind !== "scene")
+                            : 0;
 
                 three = initParallaxScene({
                     canvas,
@@ -188,6 +199,7 @@ export default function ParallaxCanvas({
                     stats: imageStats,
                     depthMin: depthStats.min,
                     depthRange: depthStats.range,
+                    edgeJump,
                     encodeOutput,
                 });
                 threeRef.current = three;
@@ -262,7 +274,15 @@ export default function ParallaxCanvas({
                     // base slide to avoid exposing the card edges. Cutouts get
                     // the rigid float base plus a gentler depth differential.
                     uniforms.uFloatBase.value = isCutout ? FLOAT_BASE_CUTOUT : FLOAT_BASE_SCENE;
-                    uniforms.uDepthGain.value = 2.6 * params.depthGain * (isCutout ? 0.2 : 1);
+                    // Per-card safety clamp: the silhouette staircase/stretch amplitude
+                    // is predicted by shiftMax * gain * edgeJump * scale, so scale the
+                    // depth term down until the prediction fits params.maxEdgeStep.
+                    // The rigid float base is untouched, so the float feel survives.
+                    const gain = 2.6 * params.depthGain * (isCutout ? 0.2 : 1);
+                    const scale = three.depthRange > params.maxDepth ? params.maxDepth / three.depthRange : 1;
+                    const predicted = STRENGTH_HOVER * 0.4 * gain * three.edgeJump * scale;
+                    const edgeClamp = Math.min(1, params.maxEdgeStep / Math.max(predicted, 1e-4));
+                    uniforms.uDepthGain.value = gain * edgeClamp;
                     // Max-depth compression only kicks in when the map's own
                     // near-far range exceeds the slider threshold.
                     if (three.depthRange > params.maxDepth) {

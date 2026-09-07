@@ -18,6 +18,7 @@ export type CardItem = {
   colorStats?: CardColorStats;
   depthMin?: number;
   depthRange?: number;
+  edgeJump?: number;
 };
 
 
