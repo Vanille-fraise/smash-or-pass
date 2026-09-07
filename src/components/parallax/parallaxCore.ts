@@ -22,10 +22,13 @@ import type { CardColorStats } from "../../types";
 
 export const CAMERA_Z = 100;
 
-// Alpha floor for the coverage-renormalized edge smoothing: below this mip
-// alpha the smoothed depth ramps linearly to 0 instead of jumping, which is
-// what keeps the displaced silhouette a continuous curve.
-export const EDGE_COVERAGE = 0.3;
+// Alpha floor for the coverage-renormalized edge smoothing. Kept tiny on
+// purpose: every vertex straddling the mask edge then renormalizes to the full
+// local depth (its mip alpha stays above the floor), so the displaced edge
+// offset is constant along the silhouette whatever the sub-cell position - any
+// larger floor re-introduces a floor-proportional fraction of the staircase.
+// Below the floor the smoothed depth ramps linearly to 0, outside drawn pixels.
+export const EDGE_COVERAGE = 0.05;
 
 // Depth-parallax shaders. The standalone visualizer
 // (local-work/parallax/index.html) predates the edge-smoothing term below.
