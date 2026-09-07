@@ -17,10 +17,16 @@ import {
     FLOAT_BASE_CUTOUT,
     PLANE_SEGMENTS,
     type ColorAlgorithm,
+    type RenderMode,
 } from "../../lib/parallaxPreview";
 import type { CardColorStats } from "../../types";
 
 export const CAMERA_Z = 100;
+
+// Forward-consistency tolerance (px) of the warp mode's occlusion test: a solved
+// source pixel whose own forward map misses the screen pixel by more than this
+// lies across a depth discontinuity (disocclusion), never from solve noise.
+export const HOLE_TOL_PX = 1.25;
 
 // Depth-parallax shaders, identical to local-work/parallax/index.html.
 export const VERTEX_SHADER = /* glsl */ `
@@ -55,13 +61,23 @@ export const VERTEX_SHADER = /* glsl */ `
   }
 `;
 
-// Builds the fragment shader for one color algorithm. Everything renders in
-// linear light and is re-encoded to sRGB on output, except the legacy
-// "linear" entry (encodeOutput=false), which reproduces the dark look by
-// writing linear values straight to the canvas. The proven tone mappers
-// (ACES / AgX / Khronos Neutral) come from three's own tonemapping chunk.
-export function buildFragmentShader(encodeOutput: boolean): string {
-    return /* glsl */ `
+// Warp mode keeps the quad static: all displacement happens per fragment by
+// solving the source texel, so the silhouette never quantizes to a vertex grid
+// and no triangle ever stretches across a depth discontinuity.
+export const PASSTHROUGH_VERTEX_SHADER = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+// Shared fragment-shader prelude: the grading uniforms and the proven color
+// algorithms. Everything renders in linear light and is re-encoded to sRGB on
+// output, except the legacy "linear" entry (encodeOutput=false), which
+// reproduces the dark look by writing linear values straight to the canvas.
+// The tone mappers (ACES / AgX / Khronos Neutral) come from three's own chunk.
+const FRAGMENT_PRELUDE = /* glsl */ `
   uniform sampler2D uFg;
   uniform sampler2D uDepth;
   uniform float uHasDepth;
@@ -125,7 +141,59 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     }
     return c;
   }
+`;
 
+export function buildFragmentShader(encodeOutput: boolean, renderMode: RenderMode = "mesh"): string {
+    const encode = encodeOutput ? "\n    #include <colorspace_fragment>" : "";
+    if (renderMode === "warp") {
+        // Backward warp: for each screen pixel q solve the source texel p with
+        // q = p + off(p), off being the same float-base + depth displacement the
+        // mesh vertex shader applies (plus one refinement iteration). A solved
+        // source whose own forward map misses q lies across a depth
+        // discontinuity (disocclusion): cutouts fall out naturally because p
+        // lands outside the alpha mask, scene cards fill the band with the
+        // at-rest texel instead of stretching the last foreground pixels.
+        return FRAGMENT_PRELUDE + /* glsl */ `
+  uniform vec2 uShift;
+  uniform float uFloatBase;
+  uniform float uDepthGain;
+  uniform float uDepthMin;
+  uniform float uDepthScale;
+  uniform float uInvert;
+  uniform vec2 uRes;
+  uniform float uHoleTol;
+
+  float warpDepth(vec2 uv) {
+    vec4 dm = texture2D(uDepth, uv);
+    float raw = clamp(dm.r * dm.a - uDepthMin, 0.0, 1.0) * uDepthScale;
+    float d = 1.0 - raw;
+    return mix(d, 1.0 - d, uInvert);
+  }
+
+  vec2 warpOffset(vec2 uv) {
+    return uShift * (uFloatBase + warpDepth(uv) * uDepthGain) / uRes;
+  }
+
+  void main() {
+    vec2 q = vUv;
+    vec2 p = q - warpOffset(q);
+    p = q - warpOffset(p);
+    vec4 fg = texture2D(uFg, p);
+    vec3 c = applyColorAlgorithm(max(fg.rgb, vec3(0.0)));
+    float a = fg.a;
+    if (uHasDepth > 0.5) {
+      a = texture2D(uDepth, p).a;
+      vec2 q2 = p + warpOffset(p);
+      if (length((q2 - q) * uRes) > uHoleTol && a > 0.5) {
+        vec4 rest = texture2D(uFg, q);
+        c = applyColorAlgorithm(max(rest.rgb, vec3(0.0)));
+      }
+    }
+    gl_FragColor = vec4(c, a);${encode}
+  }
+`;
+    }
+    return FRAGMENT_PRELUDE + /* glsl */ `
   void main() {
     vec4 fg = texture2D(uFg, vUv);
     vec3 c = applyColorAlgorithm(max(fg.rgb, vec3(0.0)));
@@ -134,7 +202,7 @@ export function buildFragmentShader(encodeOutput: boolean): string {
       gl_FragColor = vec4(c, dm.a);
     } else {
       gl_FragColor = vec4(c, fg.a);
-    }${encodeOutput ? "\n    #include <colorspace_fragment>" : ""}
+    }${encode}
   }
 `;
 }
@@ -416,12 +484,14 @@ export type ParallaxSceneInput = {
     depthMin: number;
     depthRange: number;
     encodeOutput: boolean;
+    renderMode?: RenderMode;
 };
 
 // Builds the orthographic Three.js scene: one foreground plane displaced by the
-// depth map in the vertex shader and graded by the algorithm fragment shader.
+// depth map in the vertex shader (mesh mode) or solved per fragment (warp
+// mode), graded by the algorithm fragment shader.
 export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
-    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, encodeOutput } = input;
+    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, encodeOutput, renderMode = "mesh" } = input;
 
     const W = fgImg.naturalWidth;
     const H = fgImg.naturalHeight;
@@ -453,18 +523,24 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         toneMappingExposure: { value: 1 },
         uInvert: { value: 0 },
         uHasDepth: { value: depthImg ? 1 : 0 },
+        // Warp mode only: canvas size (px) to convert the px shift into uv, and
+        // the occlusion-test tolerance.
+        uRes: { value: new THREE.Vector2(W, H) },
+        uHoleTol: { value: HOLE_TOL_PX },
     };
     const material = new THREE.ShaderMaterial({
         uniforms,
-        vertexShader: VERTEX_SHADER,
-        fragmentShader: buildFragmentShader(encodeOutput),
+        vertexShader: renderMode === "warp" ? PASSTHROUGH_VERTEX_SHADER : VERTEX_SHADER,
+        fragmentShader: buildFragmentShader(encodeOutput, renderMode),
         transparent: true,
         depthTest: false,
         depthWrite: false,
         side: THREE.DoubleSide,
     });
 
-    const segments = depthImg ? PLANE_SEGMENTS : 1;
+    // Warp mode displaces per fragment, so a single quad suffices; mesh mode
+    // needs the vertex grid to carry the depth-proportional shift.
+    const segments = renderMode === "warp" || !depthImg ? 1 : PLANE_SEGMENTS;
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, H, segments, segments), material);
     scene.add(mesh);
 

@@ -26,6 +26,7 @@ import {
     type ColorAlgorithm,
     type MotionParams,
     type ParallaxCardKind,
+    type RenderMode,
 } from "../../lib/parallaxPreview";
 import type { CardColorStats } from "../../types";
 import {
@@ -55,6 +56,9 @@ export type ParallaxCanvasProps = {
     invertDepth: boolean;
     precomputed?: ParallaxPrecomputed;
     showSubjectShadow?: boolean;
+    // "mesh" displaces the vertex grid (production look); "warp" solves the
+    // displacement per fragment with an occlusion test (dev preview A/B).
+    renderMode?: RenderMode;
     className?: string;
 };
 
@@ -67,6 +71,7 @@ export default function ParallaxCanvas({
     invertDepth,
     precomputed,
     showSubjectShadow = false,
+    renderMode = "mesh",
     className,
 }: ParallaxCanvasProps) {
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -189,6 +194,7 @@ export default function ParallaxCanvas({
                     depthMin: depthStats.min,
                     depthRange: depthStats.range,
                     encodeOutput,
+                    renderMode,
                 });
                 threeRef.current = three;
             } catch (error) {
@@ -205,7 +211,7 @@ export default function ParallaxCanvas({
                 threeRef.current = null;
             }
         };
-    }, [imageSrc, depthSrc, encodeOutput]);
+    }, [imageSrc, depthSrc, encodeOutput, renderMode]);
 
     // --- Frame loop: orbit + depth shift + ambient float + shadow -------------
     useEffect(() => {

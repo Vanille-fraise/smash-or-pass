@@ -8,6 +8,7 @@ import {
     DEFAULT_COLOR_ALGORITHM,
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
+    DEFAULT_RENDER_MODE,
     DEFAULT_SHOW_SUBJECT_SHADOW,
 } from "../parallaxPreview";
 import type { TunableField, TunableGroup, TunableValue } from "./types";
@@ -45,6 +46,16 @@ export const PARALLAX_GROUP: TunableGroup = {
             target: { file: PARALLAX_FILE, symbol: "DEFAULT_COLOR_ALGORITHM" },
         },
         {
+            key: "renderMode",
+            label: "Render mode",
+            type: "enum",
+            options: [
+                { value: "mesh", label: "Displaced grid (current)" },
+                { value: "warp", label: "Occlusion-aware warp" },
+            ],
+            target: { file: PARALLAX_FILE, symbol: "DEFAULT_RENDER_MODE" },
+        },
+        {
             key: "invertDepth",
             label: "Invert depth",
             type: "bool",
@@ -66,6 +77,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         depthGain: DEFAULT_MOTION_PARAMS.depthGain,
         maxDepth: DEFAULT_MOTION_PARAMS.maxDepth,
         colorAlgorithm: DEFAULT_COLOR_ALGORITHM,
+        renderMode: DEFAULT_RENDER_MODE,
         invertDepth: DEFAULT_INVERT_DEPTH,
         showSubjectShadow: DEFAULT_SHOW_SUBJECT_SHADOW,
     }),

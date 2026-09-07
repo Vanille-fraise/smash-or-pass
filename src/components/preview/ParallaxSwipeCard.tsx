@@ -40,6 +40,7 @@ import {
     type ColorAlgorithm,
     type MotionParams,
     type ParallaxCardKind,
+    type RenderMode,
 } from "../../lib/parallaxPreview";
 
 export type SwipeDirection = "left" | "right";
@@ -54,6 +55,7 @@ export type ParallaxSwipeCardProps = {
     invertDepth: boolean;
     showSubjectShadow: boolean;
     colorAlgorithm: ColorAlgorithm;
+    renderMode: RenderMode;
     dealIn: boolean;
     stageRef: React.RefObject<HTMLDivElement | null>;
     onSwipe: (direction: SwipeDirection, id: string) => void;
@@ -80,6 +82,7 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
             invertDepth,
             showSubjectShadow,
             colorAlgorithm,
+            renderMode,
             dealIn,
             stageRef,
             onSwipe,
@@ -500,6 +503,7 @@ const ParallaxSwipeCard = forwardRef<ParallaxSwipeCardHandle, ParallaxSwipeCardP
                         colorAlgorithm={colorAlgorithm}
                         invertDepth={invertDepth}
                         showSubjectShadow={showSubjectShadow}
+                        renderMode={renderMode}
                     />
 
                     <div
