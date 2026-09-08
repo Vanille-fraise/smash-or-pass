@@ -100,6 +100,11 @@ export type LoadingCardsTuning = {
     // Exponent of the smooth out curve (t^p); higher means slower near
     // 0deg and a snappier mid-roll.
     smoothPower: number;
+    // Duration of the release settle (drop -> flat home pose) as a multiple
+    // of one roll half-phase at the same amplitude: 1 settles at exactly the
+    // roll's return-half speed, below 1 is quicker. The decay curve is always
+    // the roll's mirrored easing; only the time scale changes.
+    resettleRatio: number;
     // Seconds spent paused in the flat resting pose, right between two
     // cycles, when pauseEvery triggers.
     pauseS: number;
@@ -115,6 +120,7 @@ export type LoadingCardsTuning = {
 // Default rolling feel, also used by the production loader.
 const DEFAULT_ROLL_EASING: RollEasing = "smoothOut";
 const DEFAULT_SMOOTH_POWER = 3;
+const DEFAULT_RESETTLE_RATIO = 0.7;
 const DEFAULT_PAUSE_S = 0.6;
 const DEFAULT_PAUSE_EVERY = 2;
 const DEFAULT_PAUSE_TO_PAUSE = true;
@@ -152,6 +158,7 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     shakeScaleAmt: DEFAULT_SHAKE_SCALE_AMT,
     rollEasing: DEFAULT_ROLL_EASING,
     smoothPower: DEFAULT_SMOOTH_POWER,
+    resettleRatio: DEFAULT_RESETTLE_RATIO,
     pauseS: DEFAULT_PAUSE_S,
     pauseEvery: DEFAULT_PAUSE_EVERY,
     pauseToPause: DEFAULT_PAUSE_TO_PAUSE,
@@ -759,10 +766,10 @@ export default function LoadingCards({
                         Math.abs(mag.white)
                     );
                     resettleDur = Math.min(
-                        700,
+                        ROLL_PHASE_MS,
                         Math.max(
                             SETTLE_MIN_MS,
-                            0.7 * ROLL_PHASE_MS * (maxAng / maxRollDeg)
+                            tun.resettleRatio * ROLL_PHASE_MS * (maxAng / maxRollDeg)
                         )
                     );
                     mode = "resettle";

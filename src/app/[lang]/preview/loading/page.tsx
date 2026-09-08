@@ -312,6 +312,15 @@ export default function PreviewLoadingPage() {
                     onChange={(v) => set("smoothPower", v)}
                 />
                 <Slider
+                    label="Release settle time"
+                    value={tuning.resettleRatio}
+                    min={0.2}
+                    max={1.5}
+                    step={0.05}
+                    display={`${tuning.resettleRatio.toFixed(2)}x`}
+                    onChange={(v) => set("resettleRatio", v)}
+                />
+                <Slider
                     label="Pause time"
                     value={tuning.pauseS}
                     min={0}
