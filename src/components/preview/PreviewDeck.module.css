@@ -20,12 +20,13 @@
 
 /* Raw-image reference card for comparison: no WebGL, no color change,
    exactly the source artwork. Anchored fully to the left of the parallax
-   card (its right edge sits just left of the card's left edge) and slightly
-   smaller so the two never overlap. */
+   card (its right edge sits just left of the card's left edge) at the SAME
+   box size and object-fit as the main card, so both rasters display at an
+   identical scale for pixel-accurate quality comparison. */
 .vanillaArea {
     @apply absolute top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-3;
     right: calc(50% + var(--actual-card-width) / 2 + 1rem);
-    width: calc(var(--actual-card-width) * 0.75);
+    width: var(--actual-card-width);
 }
 
 .vanillaCard {
@@ -63,6 +64,15 @@
 
 .staticImage {
     @apply object-contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/* Vanilla reference variant: matches the main card canvas object-fit so the
+   artwork rasterizes at exactly the same display scale on both sides. */
+.staticImageCover {
+    @apply object-cover;
     user-select: none;
     -webkit-user-drag: none;
     pointer-events: none;

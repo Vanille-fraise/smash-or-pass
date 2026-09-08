@@ -37,7 +37,7 @@ import TuningPanel from "./TuningPanel";
 const PRELOAD_COUNT = 3;
 const PREVIEW_BACKGROUND_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
 
-function StaticCard({ card }: { card: PreviewCard }) {
+function StaticCard({ card, cover = false }: { card: PreviewCard; cover?: boolean }) {
     return (
         <div className={styles.staticCard}>
             <div className={styles.staticBody} />
@@ -46,7 +46,7 @@ function StaticCard({ card }: { card: PreviewCard }) {
                 alt={card.name}
                 fill
                 sizes="(max-width: 768px) 100vw, 384px"
-                className={styles.staticImage}
+                className={cover ? styles.staticImageCover : styles.staticImage}
                 draggable={false}
             />
         </div>
@@ -245,9 +245,10 @@ export default function PreviewDeck() {
                 {activeCard && (
                     <div className={styles.vanillaArea}>
                         <div className={styles.vanillaCard}>
-                            <StaticCard card={activeCard} />
+                            <StaticCard card={activeCard} cover />
                         </div>
                         <div className={styles.caption}>
+                            <div className={styles.captionName}>{activeCard.name}</div>
                             <div className={styles.captionList}>Vanilla — raw image</div>
                         </div>
                     </div>
