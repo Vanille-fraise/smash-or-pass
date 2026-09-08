@@ -676,6 +676,11 @@ export default function LoadingCards({
             releasedColor = null;
             rollAngle = 0;
             mode = "rolling";
+            // The released cards are flat and stacked in the middle again, the
+            // same rest pose the rolling checkpoints use, so honour a pending
+            // finish request here instead of rolling a cycle nobody is waiting
+            // for. tryFinish performs the applyCycleStart snap itself.
+            if (tryFinish()) return;
             applyCycleStart();
             if (blockModeActive()) {
                 startBlock(now);
@@ -1082,6 +1087,10 @@ export default function LoadingCards({
                 back.style.inset = "1px";
                 front.style.inset = "0px";
             }
+
+            // tryFinish handed off on this frame (the post-release rest pose),
+            // so stop instead of scheduling a cycle nobody is waiting for.
+            if (finished) return;
 
             rafId = requestAnimationFrame(tick);
         };
