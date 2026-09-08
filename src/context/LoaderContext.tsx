@@ -240,25 +240,36 @@ export function LoaderProvider({ children }: { children: React.ReactNode }) {
         subscribeFinished,
     }), [acquire, release, beginNavigation, revealAfterCycle, subscribeFinished]);
 
+    // On screen and interactive. `hiding` keeps the loader mounted only so the
+    // opacity can transition out, so it must not capture pointer events: the
+    // content underneath is being revealed at that exact moment, and the loader
+    // unmounts a beat later, which would tear a card out of the user's hand.
+    const loaderActive = phase === "visible" || phase === "finishing";
+
     return (
         <LoaderContext.Provider value={api}>
             {children}
             {/* Persistent on-top loader. Always mounted so the opacity can
                 transition; the animation itself only mounts while active, so
-                idle pages run no frame loop. Transparent and pointer-events-none
-                so it never blocks the page. Sits below the notification toasts
-                (z-[9999]) but above the nav and all page content. */}
+                idle pages run no frame loop. The full-screen layer stays
+                pointer-events-none so it never blocks the page, while the card
+                box below re-enables pointer events so the loader cards remain
+                grabbable. Sits below the notification toasts (z-[9999]) but
+                above the nav and all page content. */}
             <div
                 aria-hidden
                 className="pointer-events-none fixed inset-0 z-[9990] flex items-center justify-center transition-opacity duration-200"
-                style={{ opacity: phase === "visible" || phase === "finishing" ? 1 : 0 }}
+                style={{ opacity: loaderActive ? 1 : 0 }}
             >
                 {phase !== "idle" && (
                     // The root layout has no app providers, but the loader's
                     // SwipeCards consume useEmoji, so provide it locally. This is
                     // SSG-safe: EmojiProvider's useAuth falls back to {}.
                     <EmojiProvider>
-                        <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
+                        <div
+                            className={loaderActive ? "pointer-events-auto" : undefined}
+                            style={{ width: LOADING_CARDS_WIDTH_CSS }}
+                        >
                             <LoadingCards
                                 key={mountId}
                                 finishing={phase === "finishing"}
