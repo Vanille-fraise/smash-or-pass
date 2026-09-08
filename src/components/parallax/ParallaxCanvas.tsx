@@ -15,7 +15,7 @@
 // keeps card entry light on old phones. Without it (the dev preview, which loads
 // loose local files) the stats are computed from the pixels as before.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./ParallaxCanvas.module.css";
 import {
@@ -53,6 +53,55 @@ export type ParallaxPrecomputed = {
     edgeJump?: number | null;
 };
 
+// --- Promotion handoff -------------------------------------------------------
+// The stacked card and the top card are separate component instances, so on
+// promotion the stacked instance's built, graded scene used to be disposed and
+// rebuilt from scratch - and until the rebuild drew its first graded frame the
+// flat raw underlay flashed for ~200ms (the white-ish blink). A frozen surface
+// therefore deposits its live scene here on unmount instead of disposing it,
+// and the instance mounting for the same source adopts it (a canvas element
+// can be reparented without losing its WebGL context), so promotion carries the
+// graded frame across with zero rebuild. Bounded: evicted scenes are disposed.
+type HandedOffScene = {
+    three: ThreeObjects;
+    canvas: HTMLCanvasElement;
+    signature: string;
+};
+const HANDED_OFF_MAX = 2;
+const handedOffScenes = new Map<string, HandedOffScene>();
+
+function handoffSignature(
+    imageSrc: string,
+    depthSrc: string | undefined,
+    encodeOutput: boolean,
+    props: ParallaxCanvasProps
+): string {
+    return [
+        imageSrc,
+        depthSrc ?? "",
+        props.kind,
+        props.colorAlgorithm,
+        props.invertDepth ? 1 : 0,
+        props.edgeSmoothCells,
+        props.edgeJumpSmooth,
+        encodeOutput ? 1 : 0,
+        JSON.stringify(props.params),
+    ].join("|");
+}
+
+function depositHandedOffScene(key: string, entry: HandedOffScene) {
+    const stale = handedOffScenes.get(key);
+    if (stale && stale !== entry) disposeParallaxScene(stale.three);
+    handedOffScenes.set(key, entry);
+    while (handedOffScenes.size > HANDED_OFF_MAX) {
+        const oldestKey = handedOffScenes.keys().next().value;
+        if (oldestKey === undefined) break;
+        const oldest = handedOffScenes.get(oldestKey);
+        handedOffScenes.delete(oldestKey);
+        if (oldest && oldest !== entry) disposeParallaxScene(oldest.three);
+    }
+}
+
 export type ParallaxCanvasProps = {
     imageSrc: string;
     depthSrc?: string;
@@ -87,7 +136,7 @@ export default function ParallaxCanvas({
 }: ParallaxCanvasProps) {
     const rootRef = useRef<HTMLDivElement | null>(null);
     const floatLayerRef = useRef<HTMLDivElement | null>(null);
-    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+    const canvasHostRef = useRef<HTMLDivElement | null>(null);
     const subjectShadowRef = useRef<HTMLDivElement | null>(null);
     const threeRef = useRef<ThreeObjects | null>(null);
     // Derived grading memoized per scene + algorithm (stats are per image).
@@ -104,6 +153,9 @@ export default function ParallaxCanvas({
     // no setState inside the scene effect.
     const [readySrc, setReadySrc] = useState<string | null>(null);
     const readySrcRef = useRef<string | null>(null);
+    // Message of a fatal render blow-up, carried out of the state-free
+    // renderFrame so the adoption path can draw synchronously pre-paint.
+    const renderErrorRef = useRef<string | null>(null);
     // Frozen surfaces draw one rest frame and never animate; held in a ref so
     // the async scene build and the effects below always read the latest value.
     const frozenRef = useRef(frozen);
@@ -142,13 +194,14 @@ export default function ParallaxCanvas({
 
     // Draws one frame of the WebGL surface: adaptive grading, the depth/no-depth
     // displacement, the overscan that keeps a tilt from uncovering the canvas
-    // edge, and the render itself. Shared by the animated frame loop and the
-    // single rest frame a frozen card draws once its scene builds. Returns false
-    // on a fatal render error so the caller can stop looping.
-    const drawScene = useCallback((): boolean => {
+    // edge, and the render itself. Pure render step with NO React state, so the
+    // promotion adoption below can draw synchronously inside the layout effect
+    // (pre-paint). Status: "ok" drawn, "empty" no scene yet, "error" fatal (the
+    // message lands in renderErrorRef for drawScene to surface).
+    const renderFrame = useCallback((): "ok" | "empty" | "error" => {
         const three = threeRef.current;
-        if (!three) return true; // scene not built yet; nothing to draw
-        const { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth } = propsRef.current;
+        if (!three) return "empty"; // scene not built yet; nothing to draw
+        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth } = propsRef.current;
         const isCutout = kind !== "scene";
         const uniforms = three.material.uniforms;
         const m = motion.current;
@@ -248,22 +301,37 @@ export default function ParallaxCanvas({
             three.renderer.render(three.scene, three.camera);
         } catch (err) {
             // Defensive: if a tainted image ever reaches the GPU the texture upload
-            // throws SecurityError. Tear down WebGL and show the flat fallback
-            // instead of crashing the frame loop on every rAF tick.
+            // throws SecurityError. Tear down WebGL and let drawScene surface the
+            // flat fallback instead of crashing the frame loop on every rAF tick.
             disposeParallaxScene(three);
             threeRef.current = null;
-            setLoadError(err instanceof Error ? err.message : "Render failed");
+            renderErrorRef.current = err instanceof Error ? err.message : "Render failed";
+            return "error";
+        }
+        renderErrorRef.current = null;
+        return "ok";
+    }, []);
+
+    // Stateful wrapper shared by the animated frame loop, the frozen rest frame
+    // and the promotion adoption: renders one frame, then on the first graded
+    // frame for this source drops the flat underlay (guarded by the ref so the
+    // rAF loop fires the state change once per source, not every frame). Returns
+    // false on a fatal render error so the caller can stop looping.
+    const drawScene = useCallback((): boolean => {
+        const status = renderFrame();
+        if (status === "error") {
+            setLoadError(renderErrorRef.current ?? "Render failed");
             return false;
         }
-        // First graded frame for this source: drop the flat underlay so the
-        // processed canvas shows. Guarded by the ref so the rAF loop fires the
-        // state change once per source, not on every frame.
-        if (readySrcRef.current !== imageSrc) {
-            readySrcRef.current = imageSrc;
-            setReadySrc(imageSrc);
+        if (status === "ok") {
+            const src = propsRef.current.imageSrc;
+            if (readySrcRef.current !== src) {
+                readySrcRef.current = src;
+                setReadySrc(src);
+            }
         }
         return true;
-    }, []);
+    }, [renderFrame]);
 
     useEffect(() => {
         // Frozen surfaces are static: no pointer steering, so no listeners.
@@ -308,75 +376,117 @@ export default function ParallaxCanvas({
     }, []);
 
     // --- Three.js scene setup -------------------------------------------------
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
+    // Layout effect (pre-paint) so the promotion adoption below draws its first
+    // graded frame before the browser paints: the promoted card never shows the
+    // raw underlay, not even for one frame. The canvas node is effect-owned (a
+    // built or adopted element inside the host div), so React never reconciles
+    // it and reparenting on promotion cannot break its unmount bookkeeping.
+    useLayoutEffect(() => {
+        const host = canvasHostRef.current;
+        if (!host) return;
 
         let cancelled = false;
         let three: ThreeObjects | null = null;
+        const signature = handoffSignature(imageSrc, depthSrc, encodeOutput, propsRef.current);
 
-        (async () => {
-            try {
-                const [fgImg, depthImg] = await Promise.all([
-                    loadImage(imageSrc),
-                    depthSrc ? loadImage(depthSrc) : Promise.resolve(null),
-                ]);
-                if (cancelled) return;
-                // Clear any stale error from a previous source once the new assets
-                // start loading. Deferred (post-await) so it never fires a
-                // synchronous cascading render inside the effect body.
-                setLoadError(null);
-
-                const pc = precomputedRef.current;
-                // With precomputed scalars we never touch getImageData; without
-                // them we measure the pixels exactly like the pipeline did.
-                const depthStats = pc
-                    ? { min: pc.depthMin, range: pc.depthRange }
-                    : depthImg
-                        ? computeDepthStats(depthImg)
-                        : { min: 0, range: 1 };
-                const imageStats = pc ? imageStatsFromWire(pc.colorStats) : computeImageStats(fgImg);
-                // Per-image term of the artifact predictor: prefer the scalar the
-                // pipeline stored; without it measure the pixels exactly like the
-                // pipeline did (dev preview, or rows not yet backfilled).
-                const edgeJump =
-                    typeof pc?.edgeJump === "number"
-                        ? pc.edgeJump
-                        : depthImg
-                            ? computeEdgeJump(depthImg, propsRef.current.kind !== "scene")
-                            : 0;
-
-                three = initParallaxScene({
-                    canvas,
-                    fgImg,
-                    depthImg,
-                    stats: imageStats,
-                    depthMin: depthStats.min,
-                    depthRange: depthStats.range,
-                    edgeJump,
-                    edgeSmoothCells: propsRef.current.edgeSmoothCells,
-                    edgeJumpSmooth: propsRef.current.edgeJumpSmooth,
-                    encodeOutput,
-                });
-                threeRef.current = three;
-                // A frozen surface runs no frame loop, so draw its single rest
-                // frame here (tilt 0) - the pose the promoted top card starts from.
-                if (frozenRef.current) drawScene();
-            } catch (error) {
-                if (!cancelled) {
-                    setLoadError(error instanceof Error ? error.message : "Failed to load card");
-                }
+        // Promotion handoff: reuse the graded scene the frozen stacked instance
+        // deposited when it unmounted for this exact source. Reparent its canvas
+        // (the GL context survives) and draw one state-free frame so the underlay
+        // never shows - the promoted card starts from the very pixels it had
+        // below. The ready-mark state flip is deferred a microtask: paint #1
+        // already shows the graded canvas because the positioned host stacks
+        // above the absolute underlay.
+        const handedOff = handedOffScenes.get(imageSrc);
+        if (handedOff && handedOff.signature === signature) {
+            handedOffScenes.delete(imageSrc);
+            if (handedOff.canvas.parentNode !== host) host.appendChild(handedOff.canvas);
+            three = handedOff.three;
+            threeRef.current = three;
+            renderFrame();
+            queueMicrotask(() => {
+                if (!cancelled) drawScene();
+            });
+        } else {
+            if (handedOff) {
+                // Stale deposit for this key (props changed): reclaim it.
+                handedOffScenes.delete(imageSrc);
+                disposeParallaxScene(handedOff.three);
             }
-        })();
+            (async () => {
+                try {
+                    const [fgImg, depthImg] = await Promise.all([
+                        loadImage(imageSrc),
+                        depthSrc ? loadImage(depthSrc) : Promise.resolve(null),
+                    ]);
+                    if (cancelled) return;
+                    // Clear any stale error from a previous source once the new assets
+                    // start loading. Deferred (post-await) so it never fires a
+                    // synchronous cascading render inside the effect body.
+                    setLoadError(null);
+
+                    const pc = precomputedRef.current;
+                    // With precomputed scalars we never touch getImageData; without
+                    // them we measure the pixels exactly like the pipeline did.
+                    const depthStats = pc
+                        ? { min: pc.depthMin, range: pc.depthRange }
+                        : depthImg
+                            ? computeDepthStats(depthImg)
+                            : { min: 0, range: 1 };
+                    const imageStats = pc ? imageStatsFromWire(pc.colorStats) : computeImageStats(fgImg);
+                    // Per-image term of the artifact predictor: prefer the scalar the
+                    // pipeline stored; without it measure the pixels exactly like the
+                    // pipeline did (dev preview, or rows not yet backfilled).
+                    const edgeJump =
+                        typeof pc?.edgeJump === "number"
+                            ? pc.edgeJump
+                            : depthImg
+                                ? computeEdgeJump(depthImg, propsRef.current.kind !== "scene")
+                                : 0;
+
+                    const built = document.createElement("canvas");
+                    built.className = `${styles.canvas}${propsRef.current.kind !== "scene" ? ` ${styles.contain}` : ""}`;
+                    host.appendChild(built);
+                    three = initParallaxScene({
+                        canvas: built,
+                        fgImg,
+                        depthImg,
+                        stats: imageStats,
+                        depthMin: depthStats.min,
+                        depthRange: depthStats.range,
+                        edgeJump,
+                        edgeSmoothCells: propsRef.current.edgeSmoothCells,
+                        edgeJumpSmooth: propsRef.current.edgeJumpSmooth,
+                        encodeOutput,
+                    });
+                    threeRef.current = three;
+                    // A frozen surface runs no frame loop, so draw its single rest
+                    // frame here (tilt 0) - the pose the promoted top card starts from.
+                    if (frozenRef.current) drawScene();
+                } catch (error) {
+                    if (!cancelled) {
+                        setLoadError(error instanceof Error ? error.message : "Failed to load card");
+                    }
+                }
+            })();
+        }
 
         return () => {
             cancelled = true;
-            if (three) {
-                disposeParallaxScene(three);
+            // Deposit (don't dispose) whenever this instance still owns the live
+            // scene, frozen or not: the stacked card leaving the deck window
+            // (usually: promotion) hands it to whoever mounts this source next,
+            // and StrictMode's remount re-adopts its own deposit. The registry
+            // cap bounds the held GL contexts; evicted scenes are disposed.
+            if (three && threeRef.current === three) {
+                depositHandedOffScene(imageSrc, {
+                    three,
+                    canvas: three.renderer.domElement,
+                    signature,
+                });
                 threeRef.current = null;
             }
         };
-    }, [imageSrc, depthSrc, encodeOutput, drawScene]);
+    }, [imageSrc, depthSrc, encodeOutput, drawScene, renderFrame]);
 
     // --- Frame loop: orbit + depth shift + ambient float + shadow -------------
     useEffect(() => {
@@ -480,7 +590,11 @@ export default function ParallaxCanvas({
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={imageSrc} alt="" className={`${styles.underlayImage}${fitClass}`} draggable={false} crossOrigin="anonymous" />
                         )}
-                        <canvas ref={canvasRef} className={`${styles.canvas}${fitClass}`} />
+                        {/* Canvas host: the canvas node itself is effect-owned
+                            (built or adopted on promotion), so React never
+                            reconciles it. Positioned, so the adopted canvas
+                            paints above the absolute underlay from frame one. */}
+                        <div ref={canvasHostRef} className={styles.canvasHost} />
                     </>
                 )}
             </div>

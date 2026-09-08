@@ -28,6 +28,16 @@
     pointer-events: none;
 }
 
+/* Host for the effect-owned canvas node (built, or adopted from the frozen
+   stacked instance on promotion, so React never reconciles the canvas itself).
+   Positioned so the canvas paints above the absolute underlay from the very
+   first frame after adoption. */
+.canvasHost {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
 /* Flat fallback shown only if the WebGL scene fails to build/load, so a
    processed card never renders blank. Matches the canvas cover-fit. */
 .fallbackImage {
