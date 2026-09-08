@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { LoaderProvider } from "../context/LoaderContext";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,7 +32,9 @@ export default async function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        {/* Mounted here (not in [lang]/layout) so one loader instance persists
+            across every navigation, including the global /_not-found. */}
+        <LoaderProvider>{children}</LoaderProvider>
       </body>
     </html>
   );

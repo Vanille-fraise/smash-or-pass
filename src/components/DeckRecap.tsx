@@ -5,8 +5,7 @@ import { type Dictionary } from "../get-dictionary";
 import { optionalAuthFetch } from "../lib/authFetch";
 import { useAuth } from "../context/AuthContext";
 import { SortIcon, type SortMode } from "./SortIcon";
-import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "./LoadingCards";
-import { useLoaderReveal } from "../hooks/useLoaderReveal";
+import { useLoaderGate } from "../context/LoaderContext";
 
 const POPULARITY_PERCENT_BASE = 100;
 const POPULARITY_NEUTRAL_PERCENT = 50;
@@ -219,17 +218,13 @@ export default function DeckRecap({
         }
     };
 
-    // Keep the loader animating until it completes a cycle, then reveal.
-    const { showLoader, loaderProps } = useLoaderReveal(loading);
+    // The recap reports its loading to the persistent on-top overlay and keeps
+    // its content hidden until that overlay has come to rest.
+    const { showContent } = useLoaderGate(loading, "recap");
 
-    if (showLoader) {
-        return (
-            <div className="flex h-full w-full items-center justify-center">
-                <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
-                    <LoadingCards {...loaderProps} />
-                </div>
-            </div>
-        );
+    if (!showContent) {
+        // Layout-preserving spacer: the overlay is the loader now.
+        return <div className="h-full w-full" />;
     }
 
     if (notAccessible) {

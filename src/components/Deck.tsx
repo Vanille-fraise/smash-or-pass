@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import SwipeCard, { type SwipeDirection, type SwipeCardHandle } from "./SwipeCard";
 import { useDeck } from "../hooks/useDeck";
-import { useLoaderReveal } from "../hooks/useLoaderReveal";
+import { useLoader, useLoaderGate } from "../context/LoaderContext";
 import styles from "./Deck.module.css";
 import Link from "next/link";
 import { useLanguage } from "../context/LanguageContext";
@@ -11,7 +11,6 @@ import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
-import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "./LoadingCards";
 import { useEmoji } from "./EmojiContext";
 import { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import { DEFAULT_COLOR_ALGORITHM, DEFAULT_MOTION_PARAMS } from "../lib/parallaxPreview";
@@ -175,14 +174,18 @@ export default function Deck({ initialListId }: DeckProps) {
   const stackedCardScale =
     STACKED_CARD_REST_SCALE + stackedCardScaleRange * activeCardSwipeProgress;
 
-  // Keep the loading animation on screen until it completes a cycle, even after
-  // the deck data is ready, so the card is revealed at the natural rest pose.
+  // The deck reports its loading to the persistent on-top overlay and keeps its
+  // content hidden until that overlay completes a rest cycle, so the card is
+  // revealed at the natural flat pose instead of popping in.
   const deckLoading = authLoading || isLoading || (!!initialListId && !hasAttemptedLoad);
   const contentReady = !!topCard || !deckLoading;
-  const { showLoader, loaderProps } = useLoaderReveal(!contentReady);
-  // Buttons stay disabled while the loader finishes its cycle (the card isn't
-  // mounted yet, so swiping would be a no-op).
-  const disabled = !topCard || showLoader;
+  const { showContent } = useLoaderGate(!contentReady, "deck");
+  // Holds the overlay across the deck-complete redirect so the review page can
+  // take over without the loader dipping out in between.
+  useLoaderGate(!!isFinished, "deck-finish");
+  const { beginNavigation } = useLoader();
+  // Buttons stay disabled while the overlay is still covering the deck.
+  const disabled = !topCard || !showContent;
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
@@ -209,6 +212,7 @@ export default function Deck({ initialListId }: DeckProps) {
             const data = await res.json();
             setReviewId(data.id);
             hasSavedReview.current = true;
+            beginNavigation();
             router.push(`/${navLang}/list-reviews/${data.id}`);
           } else {
             console.error("Failed to fetch review ID");
@@ -222,16 +226,14 @@ export default function Deck({ initialListId }: DeckProps) {
 
       fetchExistingReview();
     }
-  }, [isFinished, activeList, user, reviewId, isSaving, navLang, router, waitForPendingVotes]);
+  }, [isFinished, activeList, user, reviewId, isSaving, navLang, router, waitForPendingVotes, beginNavigation]);
 
   if (isFinished) {
+    // The persistent overlay is the loader now; this only holds the layout open
+    // while the review redirect is fetched.
     return (
       <>
-        <div className="flex h-full w-full items-center justify-center">
-          <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
-            <LoadingCards />
-          </div>
-        </div>
+        <div className="flex h-full w-full items-center justify-center" />
         <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
       </>
     );
@@ -261,7 +263,7 @@ export default function Deck({ initialListId }: DeckProps) {
             ))}
 
             {/* Next card (visible behind top card) */}
-            {!showLoader && nextCard && (
+            {showContent && nextCard && (
               <div
                 className={styles.stackedCard}
                 style={{
@@ -280,31 +282,29 @@ export default function Deck({ initialListId }: DeckProps) {
             )}
 
             <div className={styles.activeCardContainer}>
-              {showLoader ? (
-                <div className={styles.emptyState}>
-                  <div className={styles.emptyStateContent}>
-                    <LoadingCards {...loaderProps} />
-                    <div className={styles.emptyStateTitle}>{dictionary.deck.loading || "Loading"}</div>
-                  </div>
-                </div>
-              ) : topCard ? (
-                <SwipeCard
-                  key={topCard.id}
-                  ref={cardRef}
-                  id={topCard.id}
-                  name={topCard.name}
-                  imageSrc={topCard.imageSrc}
-                  onSwipe={onSwipe}
-                  priority={true}
-                  onDrag={setDragVelocity}
-                  onSwipeProgress={handleActiveCardSwipeProgress}
-                  depthSrc={topCard.depthSrc}
-                  kind={topCard.kind}
-                  params={DEFAULT_MOTION_PARAMS}
-                  colorAlgorithm={DEFAULT_COLOR_ALGORITHM}
-                  precomputed={topCardPrecomputed}
-                />
-              ) : (
+              {topCard ? (
+                showContent ? (
+                  <SwipeCard
+                    key={topCard.id}
+                    ref={cardRef}
+                    id={topCard.id}
+                    name={topCard.name}
+                    imageSrc={topCard.imageSrc}
+                    onSwipe={onSwipe}
+                    priority={true}
+                    onDrag={setDragVelocity}
+                    onSwipeProgress={handleActiveCardSwipeProgress}
+                    depthSrc={topCard.depthSrc}
+                    kind={topCard.kind}
+                    params={DEFAULT_MOTION_PARAMS}
+                    colorAlgorithm={DEFAULT_COLOR_ALGORITHM}
+                    precomputed={topCardPrecomputed}
+                  />
+                ) : (
+                  // Placeholder keeps the slot sized while the overlay covers it.
+                  <div className="aspect-[3/4] w-full" />
+                )
+              ) : contentReady ? (
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateContent}>
                     <div className={styles.emptyStateTitle}>{dictionary.deck.list_not_found || "List not found"}</div>
@@ -319,6 +319,8 @@ export default function Deck({ initialListId }: DeckProps) {
                     </div>
                   </div>
                 </div>
+              ) : (
+                <div className="aspect-[3/4] w-full" />
               )}
             </div>
           </div>

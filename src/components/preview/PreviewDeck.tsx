@@ -8,8 +8,7 @@ import ParallaxSwipeCard, {
     type SwipeDirection,
 } from "./ParallaxSwipeCard";
 import DynamicBackground from "../DynamicBackground";
-import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../LoadingCards";
-import { useLoaderReveal } from "../../hooks/useLoaderReveal";
+import { useLoaderGate } from "../../context/LoaderContext";
 import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
@@ -213,18 +212,13 @@ export default function PreviewDeck() {
     const stackedCardScale =
         STACKED_CARD_REST_SCALE + (STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE) * swipeProgress;
 
-    // Keep the loader animating until it completes a cycle, then reveal.
-    const { showLoader, loaderProps } = useLoaderReveal(isLoading);
+    // The preview reports its loading to the persistent on-top overlay and keeps
+    // its content hidden until that overlay has come to rest.
+    const { showContent } = useLoaderGate(isLoading, "preview");
 
-    if (showLoader) {
-        return (
-            <div className={styles.emptyState}>
-                <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
-                    <LoadingCards {...loaderProps} />
-                </div>
-                <div className={styles.emptyStateTitle}>{dictionary.deck.loading || "Loading"}</div>
-            </div>
-        );
+    if (!showContent) {
+        // Layout-preserving spacer: the overlay is the loader now.
+        return <div className={styles.emptyState} />;
     }
 
     if (loadError || cards.length === 0) {

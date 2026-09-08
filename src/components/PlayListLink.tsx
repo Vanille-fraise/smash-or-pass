@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import React, { useCallback, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useAuthPrompt } from "../hooks/useAuthPrompt";
+import { useLoader } from "../context/LoaderContext";
 import { GUEST_AUTH_MODAL_PROMPT } from "../lib/authPrompts";
 import AuthModal from "./AuthModal";
 
@@ -17,14 +18,18 @@ type PlayListLinkProps = {
 export default function PlayListLink({ children, className, href }: PlayListLinkProps) {
   const router = useRouter();
   const { isGuest, loading } = useAuth();
+  const { beginNavigation } = useLoader();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const { canShowPrompt: canShowGuestAuthPrompt, markPromptShown: markGuestAuthPromptShown } = useAuthPrompt(
     GUEST_AUTH_MODAL_PROMPT
   );
 
   const navigateToList = useCallback(() => {
+    // Bridge the loader across the navigation so the deck can take over the
+    // hold without the overlay dipping out in between.
+    beginNavigation();
     router.push(href);
-  }, [href, router]);
+  }, [beginNavigation, href, router]);
 
   const handleClick = useCallback((event: React.MouseEvent<HTMLAnchorElement>) => {
     if (loading) {
@@ -33,6 +38,16 @@ export default function PlayListLink({ children, className, href }: PlayListLink
     }
 
     if (!isGuest) {
+      // <Link> performs this navigation itself, so bridge it here. Restricted to
+      // a plain primary click: modifier/secondary clicks open the URL elsewhere
+      // and would otherwise leave the overlay holding a navigation key forever.
+      const isPlainClick =
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey;
+      if (isPlainClick) beginNavigation();
       return;
     }
 
@@ -44,7 +59,7 @@ export default function PlayListLink({ children, className, href }: PlayListLink
 
     markGuestAuthPromptShown();
     setIsAuthModalOpen(true);
-  }, [canShowGuestAuthPrompt, isGuest, loading, markGuestAuthPromptShown, navigateToList]);
+  }, [beginNavigation, canShowGuestAuthPrompt, isGuest, loading, markGuestAuthPromptShown, navigateToList]);
 
   return (
     <>

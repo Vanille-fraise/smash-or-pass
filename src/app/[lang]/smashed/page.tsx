@@ -9,8 +9,7 @@ import DashboardLayout from "../../../components/layout/DashboardLayout";
 import Sidebar from "../../../components/layout/Sidebar";
 import SidebarItem from "../../../components/layout/SidebarItem";
 import SwipeCard from "../../../components/SwipeCard";
-import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../../../components/LoadingCards";
-import { useLoaderReveal } from "../../../hooks/useLoaderReveal";
+import { useLoaderGate } from "../../../context/LoaderContext";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 
@@ -52,8 +51,9 @@ export default function SmashedListsPage() {
     const [loadingItems, setLoadingItems] = useState(false);
     const { notification, showNotification } = useNotification();
     const [, startTransition] = useTransition();
-    // Keep the loader animating until it completes a cycle, then reveal the grid.
-    const { showLoader: showItemsLoader, loaderProps: itemsLoaderProps } = useLoaderReveal(loadingItems);
+    // The grid reports its loading to the persistent on-top overlay and stays
+    // hidden until that overlay has come to rest. Re-arms per review selection.
+    const { showContent: showItems } = useLoaderGate(loadingItems, "smashed-items");
 
 
     // Load User Reviews
@@ -320,12 +320,9 @@ export default function SmashedListsPage() {
 
                     {/* Content */}
                     <div className="flex-1 overflow-y-auto p-8">
-                        {showItemsLoader ? (
-                            <div className="flex h-full items-center justify-center">
-                                <div style={{ width: LOADING_CARDS_WIDTH_CSS }}>
-                                    <LoadingCards {...itemsLoaderProps} />
-                                </div>
-                            </div>
+                        {!showItems ? (
+                            // Layout-preserving spacer: the overlay is the loader now.
+                            <div className="h-full" />
                         ) : (
                             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                                 {selectedReviewItems.map((item) => (
