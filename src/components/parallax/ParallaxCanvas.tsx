@@ -456,6 +456,12 @@ export default function ParallaxCanvas({
     // newly promoted card's source mismatches, so it re-reveals automatically.
     const sceneReady = readySrc === imageSrc;
 
+    // Cutout/transparent artwork floats on emptiness: the fit must never crop
+    // the subject, so the surface letterboxes inside the card box instead of
+    // covering it. The leftover bands stay transparent, which is the intended
+    // look, and a tilt can then never expose a slice through the subject.
+    const fitClass = kind !== "scene" ? ` ${styles.contain}` : "";
+
     return (
         <div ref={rootRef} className={className ? `${styles.root} ${className}` : styles.root}>
             {showSubjectShadow && kind !== "scene" && (
@@ -465,16 +471,16 @@ export default function ParallaxCanvas({
                 {loadError ? (
                     // WebGL unavailable or a broken asset: still show the artwork.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageSrc} alt="" className={styles.fallbackImage} draggable={false} crossOrigin="anonymous" />
+                    <img src={imageSrc} alt="" className={`${styles.fallbackImage}${fitClass}`} draggable={false} crossOrigin="anonymous" />
                 ) : (
                     <>
                         {/* Flat underlay until the first graded frame lands, so the
                             async build (and card promotion) never flashes white. */}
                         {!sceneReady && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={imageSrc} alt="" className={styles.underlayImage} draggable={false} crossOrigin="anonymous" />
+                            <img src={imageSrc} alt="" className={`${styles.underlayImage}${fitClass}`} draggable={false} crossOrigin="anonymous" />
                         )}
-                        <canvas ref={canvasRef} className={styles.canvas} />
+                        <canvas ref={canvasRef} className={`${styles.canvas}${fitClass}`} />
                     </>
                 )}
             </div>

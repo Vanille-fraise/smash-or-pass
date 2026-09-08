@@ -56,6 +56,14 @@
     -webkit-user-drag: none;
 }
 
+/* Cutout/transparent override for the three fit rules above: their subject
+   must never be cropped, so the surface letterboxes inside the card box and
+   the leftover bands stay transparent (the intended emptiness). Declared last
+   so it wins over .canvas/.fallbackImage/.underlayImage at equal specificity. */
+.contain {
+    object-fit: contain;
+}
+
 /* Balatro-style soft shadow cast on the card body by floating no-background
    subjects (cutouts). Hidden for full-scene artwork. */
 .subjectShadow {
