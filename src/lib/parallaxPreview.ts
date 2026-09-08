@@ -144,6 +144,19 @@ export const STRENGTH_HOVER = 8;
 export const FLOAT_BASE_CUTOUT = 0.45;
 export const FLOAT_BASE_SCENE = 0.15;
 
+// Card box aspect (width / height). The canvas is cover-fit into this fixed
+// ratio, so an image whose natural aspect differs is cropped on one axis; that
+// crop margin is real hidden artwork a tilt can reveal instead of uncovering
+// transparent canvas. Mirrors the `aspect-[3/4]` on the production and preview
+// cards (SwipeCard.module.css / ParallaxSwipeCard.module.css).
+export const CARD_ASPECT = 3 / 4;
+
+// A cover margin below this many canvas pixels is aspect-rounding noise, not a
+// real crop (e.g. a 415x554 image in a 3:4 box yields ~0.3px). Such an axis is
+// treated as non-cropped: no reveal zoom, and any transparency a tilt exposes
+// at that edge is the artwork's true boundary, which is the intended look.
+export const COVER_CROP_EPSILON = 2;
+
 export const PLANE_SEGMENTS = 160;
 
 export const DEAL_IN_OFFSET_Y_PX = 220;

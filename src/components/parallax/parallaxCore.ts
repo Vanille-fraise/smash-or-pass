@@ -44,6 +44,7 @@ export const VERTEX_SHADER = /* glsl */ `
   uniform float uEdgeLod;
   uniform float uEdgeCov;
   uniform float uEdgeJump;
+  uniform vec2 uInvPlaneScale;
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -79,8 +80,12 @@ export const VERTEX_SHADER = /* glsl */ `
       // more, near parts stay put); the toggle swaps back to the raw map.
       float d = 1.0 - raw;
       d = mix(d, 1.0 - d, uInvert);
-      pos.x += uShift.x * (uFloatBase + d * uDepthGain);
-      pos.y += uShift.y * (uFloatBase + d * uDepthGain);
+      // The plane is overscanned by mesh.scale (see ParallaxCanvas) so a tilt
+      // never uncovers the canvas edge; dividing the displacement by that same
+      // scale keeps the world-space motion pixel-exact (the scale would
+      // otherwise amplify it), so the overscan reads as a static zoom only.
+      pos.x += uShift.x * (uFloatBase + d * uDepthGain) * uInvPlaneScale.x;
+      pos.y += uShift.y * (uFloatBase + d * uDepthGain) * uInvPlaneScale.y;
     }
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
@@ -181,6 +186,7 @@ export type ThreeObjects = {
     depthRange: number;
     edgeJump: number;
     width: number;
+    height: number;
     stats: ImageStats;
 };
 
@@ -577,6 +583,7 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         uEdgeLod: { value: edgeSmoothLod(edgeSmoothCells, fgImg.naturalWidth) },
         uEdgeCov: { value: EDGE_COVERAGE },
         uEdgeJump: { value: edgeJumpSmooth },
+        uInvPlaneScale: { value: new THREE.Vector2(1, 1) },
     };
     const material = new THREE.ShaderMaterial({
         uniforms,
@@ -603,6 +610,7 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         depthRange,
         edgeJump,
         width: W,
+        height: H,
         stats,
     };
 }

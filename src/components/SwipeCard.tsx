@@ -67,10 +67,11 @@ export type SwipeCardProps = {
   // divided by this to land in the card's local space and keep the dragged
   // card glued to the cursor instead of lagging back toward its rest spot.
   dragScale?: number;
-  // Parallax assets for processed cards. When `depthSrc` is present and the card
-  // is interactive (top card, not disabled), the flat image is replaced by the
-  // WebGL parallax surface; stacked/preload/unprocessed cards stay flat so only
-  // one WebGL context is ever live.
+  // Parallax assets for processed cards. When `depthSrc` is present the flat
+  // image is replaced by the WebGL parallax surface: the interactive top card
+  // animates it, while a disabled card (the stacked one below) renders it frozen
+  // at rest so it already shows the same graded artwork and promotion only
+  // activates motion, invisibly. Preload/unprocessed cards (no depthSrc) stay flat.
   depthSrc?: string;
   kind?: ParallaxCardKind;
   params?: MotionParams;
@@ -707,7 +708,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 className={styles.monochromeSurface}
                 style={{ backgroundColor: monochrome === "black" ? "#000" : "#fff" }}
               />
-            ) : imageSrc && depthSrc && !disabled ? (
+            ) : imageSrc && depthSrc ? (
               <ParallaxCanvas
                 imageSrc={imageSrc}
                 depthSrc={depthSrc}
@@ -717,6 +718,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 invertDepth={DEFAULT_INVERT_DEPTH}
                 showSubjectShadow={DEFAULT_SHOW_SUBJECT_SHADOW}
                 precomputed={precomputed}
+                frozen={Boolean(disabled)}
               />
             ) : imageSrc ? (
               <Image

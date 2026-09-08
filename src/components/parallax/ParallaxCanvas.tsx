@@ -15,10 +15,12 @@
 // keeps card entry light on old phones. Without it (the dev preview, which loads
 // loose local files) the stats are computed from the pixels as before.
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import styles from "./ParallaxCanvas.module.css";
 import {
+    CARD_ASPECT,
+    COVER_CROP_EPSILON,
     DEFAULT_EDGE_JUMP_SMOOTH,
     DEFAULT_EDGE_SMOOTH_CELLS,
     FLOAT_BASE_CUTOUT,
@@ -59,6 +61,10 @@ export type ParallaxCanvasProps = {
     colorAlgorithm: ColorAlgorithm;
     invertDepth: boolean;
     precomputed?: ParallaxPrecomputed;
+    // Render the graded surface once at rest with no pointer tracking, orbit or
+    // rAF loop. The stacked card below the top one uses it to show the already
+    // processed image, so promotion only "activates" motion - invisibly.
+    frozen?: boolean;
     showSubjectShadow?: boolean;
     edgeSmoothCells?: number;
     edgeJumpSmooth?: number;
@@ -73,6 +79,7 @@ export default function ParallaxCanvas({
     colorAlgorithm,
     invertDepth,
     precomputed,
+    frozen = false,
     showSubjectShadow = false,
     edgeSmoothCells = DEFAULT_EDGE_SMOOTH_CELLS,
     edgeJumpSmooth = DEFAULT_EDGE_JUMP_SMOOTH,
@@ -90,15 +97,28 @@ export default function ParallaxCanvas({
         uniforms: GradingUniforms | null;
     }>({ three: null, algorithm: null, uniforms: null });
     const [loadError, setLoadError] = useState<string | null>(null);
+    // Flat underlay shown until the scene has rendered its first graded frame,
+    // so the async build never flashes the white card background on promotion.
+    // Tracked as the source that has drawn (not a toggled flag), so sceneReady is
+    // derived and a rebuild for a new card re-reveals the underlay on its own -
+    // no setState inside the scene effect.
+    const [readySrc, setReadySrc] = useState<string | null>(null);
+    const readySrcRef = useRef<string | null>(null);
+    // Frozen surfaces draw one rest frame and never animate; held in a ref so
+    // the async scene build and the effects below always read the latest value.
+    const frozenRef = useRef(frozen);
+    useEffect(() => {
+        frozenRef.current = frozen;
+    }, [frozen]);
 
     // Every algorithm renders in linear light and re-encodes to sRGB on output,
     // except "linear" which writes straight to the canvas (the legacy dark look).
     const encodeOutput = colorAlgorithm !== "linear";
 
     // Live values read by the frame loop without re-registering it.
-    const propsRef = useRef({ params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth });
+    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth });
     useEffect(() => {
-        propsRef.current = { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth };
+        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth };
     });
 
     // precomputed is stable per card; hold it in a ref so the scene effect can
@@ -120,7 +140,134 @@ export default function ParallaxCanvas({
         floatPos: { x: 0, y: 0 },
     });
 
+    // Draws one frame of the WebGL surface: adaptive grading, the depth/no-depth
+    // displacement, the overscan that keeps a tilt from uncovering the canvas
+    // edge, and the render itself. Shared by the animated frame loop and the
+    // single rest frame a frozen card draws once its scene builds. Returns false
+    // on a fatal render error so the caller can stop looping.
+    const drawScene = useCallback((): boolean => {
+        const three = threeRef.current;
+        if (!three) return true; // scene not built yet; nothing to draw
+        const { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth } = propsRef.current;
+        const isCutout = kind !== "scene";
+        const uniforms = three.material.uniforms;
+        const m = motion.current;
+        uniforms.uInvert.value = invertDepth ? 1 : 0;
+        // Adaptive grading: derived from this image's statistics, recomputed only
+        // when the scene or algorithm changes.
+        const cache = gradingCache.current;
+        if (cache.three !== three || cache.algorithm !== colorAlgorithm || !cache.uniforms) {
+            cache.three = three;
+            cache.algorithm = colorAlgorithm;
+            cache.uniforms = deriveGradingUniforms(three.stats, colorAlgorithm);
+        }
+        const g = cache.uniforms;
+        uniforms.uAlgorithm.value = g.algorithm;
+        uniforms.uGamma.value = g.gamma;
+        uniforms.uExposure.value = g.exposure;
+        (uniforms.uWbGains.value as THREE.Vector3).set(g.wbGains[0], g.wbGains[1], g.wbGains[2]);
+        (uniforms.uBlackWhite.value as THREE.Vector2).set(g.black, g.white);
+        uniforms.uLumWhite.value = g.lumWhite;
+        uniforms.toneMappingExposure.value = g.toneMappingExposure;
+        if (three.hasDepth) {
+            // Scene cards (full artwork): amplified depth term, reduced base slide
+            // to avoid exposing the card edges. Cutouts get the rigid float base
+            // plus a gentler depth differential.
+            const floatBase = isCutout ? FLOAT_BASE_CUTOUT : FLOAT_BASE_SCENE;
+            uniforms.uFloatBase.value = floatBase;
+            // Per-card safety clamp: the silhouette staircase/stretch amplitude is
+            // predicted by shiftMax * gain * edgeJump * scale, so scale the depth
+            // term down until the prediction fits params.maxEdgeStep. The rigid
+            // float base is untouched, so the float feel survives.
+            const gain = 2.6 * params.depthGain * (isCutout ? 0.2 : 1);
+            const scale = three.depthRange > params.maxDepth ? params.maxDepth / three.depthRange : 1;
+            const predicted = STRENGTH_HOVER * 0.4 * gain * three.edgeJump * scale;
+            const edgeClamp = Math.min(1, params.maxEdgeStep / Math.max(predicted, 1e-4));
+            const depthGain = gain * edgeClamp;
+            uniforms.uDepthGain.value = depthGain;
+            // Live edge-smoothing band: grid-relative footprint so the slider works
+            // without rebuilding the scene.
+            uniforms.uEdgeLod.value = edgeSmoothLod(edgeSmoothCells, three.width);
+            uniforms.uEdgeJump.value = edgeJumpSmooth;
+            // Max-depth compression only kicks in when the map's own near-far range
+            // exceeds the slider threshold.
+            if (three.depthRange > params.maxDepth) {
+                uniforms.uDepthMin.value = three.depthMin;
+                uniforms.uDepthScale.value = params.maxDepth / three.depthRange;
+            } else {
+                uniforms.uDepthMin.value = 0;
+                uniforms.uDepthScale.value = 1;
+            }
+            // Reveal-on-tilt instead of a crop line (Bug 2). The canvas is
+            // cover-fit into the fixed CARD_ASPECT card box, so an image whose
+            // natural aspect differs is already cropped on one axis - and that
+            // crop margin is REAL artwork sitting just outside the box. A tilt
+            // slides the surface within that margin, so the box reveals more of
+            // the cropped image instead of uncovering transparent canvas. Zoom is
+            // therefore only needed for the shortfall where the steady-hover
+            // displacement exceeds the crop margin, and only on the cropped axis:
+            // cutouts (transparent background) and the non-cropped axis get none,
+            // because there is no hidden data there and transparency is the
+            // intended look. uInvPlaneScale cancels the scale's amplification of
+            // the displacement so the parallax stays pixel-exact, and the shift is
+            // clamped to the steady-hover maximum so the brief orbit->hover entry
+            // transient can never push past the coverage.
+            const dispMax = floatBase + depthGain;
+            const shiftMaxX = STRENGTH_HOVER * 0.4;
+            const shiftMaxY = STRENGTH_HOVER * 0.25;
+            // Steady-hover maximum displacement per axis, in plane (pixel) units.
+            const reqX = shiftMaxX * dispMax;
+            const reqY = shiftMaxY * dispMax;
+            // Cover-fit crop margin per axis: the half-span of artwork the card box
+            // hides on each side. Zero on the axis that is not cropped, and forced
+            // to zero for cutouts (their subject floats on transparency anyway).
+            const coverX = isCutout ? 0 : Math.max(0, (three.width - three.height * CARD_ASPECT) / 2);
+            const coverY = isCutout ? 0 : Math.max(0, (three.height - three.width / CARD_ASPECT) / 2);
+            // Zoom back in only the displacement the crop margin cannot hide - and
+            // only when the margin is a real crop: sub-pixel margins from aspect
+            // rounding (COVER_CROP_EPSILON) mean the axis is effectively uncropped,
+            // so a near-3:4 image keeps its vanilla framing with no rest zoom.
+            const extraX = coverX >= COVER_CROP_EPSILON ? Math.max(0, reqX - coverX) : 0;
+            const extraY = coverY >= COVER_CROP_EPSILON ? Math.max(0, reqY - coverY) : 0;
+            const sx = 1 + (2 * extraX) / three.width;
+            const sy = 1 + (2 * extraY) / three.height;
+            three.mesh.scale.set(sx, sy, 1);
+            (uniforms.uInvPlaneScale.value as THREE.Vector2).set(1 / sx, 1 / sy);
+            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * m.strength * 0.4));
+            const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * m.strength * 0.25));
+            (uniforms.uShift.value as THREE.Vector2).set(shiftX, shiftY);
+            three.mesh.position.x = 0;
+            three.mesh.position.y = 0;
+        } else {
+            // No depth map (ParallaxCanvas only mounts with a depthSrc, so this is
+            // a safety fallback): translate the whole plane, exactly as before.
+            three.mesh.position.x = m.tilt.x * m.strength * 0.6;
+            three.mesh.position.y = -m.tilt.y * m.strength * 0.35;
+        }
+        try {
+            three.renderer.render(three.scene, three.camera);
+        } catch (err) {
+            // Defensive: if a tainted image ever reaches the GPU the texture upload
+            // throws SecurityError. Tear down WebGL and show the flat fallback
+            // instead of crashing the frame loop on every rAF tick.
+            disposeParallaxScene(three);
+            threeRef.current = null;
+            setLoadError(err instanceof Error ? err.message : "Render failed");
+            return false;
+        }
+        // First graded frame for this source: drop the flat underlay so the
+        // processed canvas shows. Guarded by the ref so the rAF loop fires the
+        // state change once per source, not on every frame.
+        if (readySrcRef.current !== imageSrc) {
+            readySrcRef.current = imageSrc;
+            setReadySrc(imageSrc);
+        }
+        return true;
+    }, []);
+
     useEffect(() => {
+        // Frozen surfaces are static: no pointer steering, so no listeners.
+        if (frozenRef.current) return;
         const rootEl = rootRef.current;
         if (!rootEl) return;
 
@@ -212,6 +359,9 @@ export default function ParallaxCanvas({
                     encodeOutput,
                 });
                 threeRef.current = three;
+                // A frozen surface runs no frame loop, so draw its single rest
+                // frame here (tilt 0) - the pose the promoted top card starts from.
+                if (frozenRef.current) drawScene();
             } catch (error) {
                 if (!cancelled) {
                     setLoadError(error instanceof Error ? error.message : "Failed to load card");
@@ -226,10 +376,13 @@ export default function ParallaxCanvas({
                 threeRef.current = null;
             }
         };
-    }, [imageSrc, depthSrc, encodeOutput]);
+    }, [imageSrc, depthSrc, encodeOutput, drawScene]);
 
     // --- Frame loop: orbit + depth shift + ambient float + shadow -------------
     useEffect(() => {
+        // Frozen surfaces (the stacked preview) drew their single rest frame in
+        // the scene-setup effect and never animate, so they run no rAF loop.
+        if (frozenRef.current) return;
         let rafId = 0;
         let last = performance.now();
 
@@ -238,7 +391,7 @@ export default function ParallaxCanvas({
             last = now;
             const t = now / 1000;
             const m = motion.current;
-            const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth } = propsRef.current;
+            const { params, kind } = propsRef.current;
             const isCutout = kind !== "scene";
 
             // Auto-orbit whenever the pointer is not steering the surface.
@@ -257,76 +410,9 @@ export default function ParallaxCanvas({
             m.tilt.x = m.tilt.x * eTilt + m.tiltTarget.x * (1 - eTilt);
             m.tilt.y = m.tilt.y * eTilt + m.tiltTarget.y * (1 - eTilt);
 
-            // Depth parallax rendering.
-            const three = threeRef.current;
-            if (three) {
-                const uniforms = three.material.uniforms;
-                uniforms.uInvert.value = invertDepth ? 1 : 0;
-                // Adaptive grading: derived from this image's statistics,
-                // recomputed only when the scene or algorithm changes.
-                const cache = gradingCache.current;
-                if (cache.three !== three || cache.algorithm !== colorAlgorithm || !cache.uniforms) {
-                    cache.three = three;
-                    cache.algorithm = colorAlgorithm;
-                    cache.uniforms = deriveGradingUniforms(three.stats, colorAlgorithm);
-                }
-                const g = cache.uniforms;
-                uniforms.uAlgorithm.value = g.algorithm;
-                uniforms.uGamma.value = g.gamma;
-                uniforms.uExposure.value = g.exposure;
-                (uniforms.uWbGains.value as THREE.Vector3).set(g.wbGains[0], g.wbGains[1], g.wbGains[2]);
-                (uniforms.uBlackWhite.value as THREE.Vector2).set(g.black, g.white);
-                uniforms.uLumWhite.value = g.lumWhite;
-                uniforms.toneMappingExposure.value = g.toneMappingExposure;
-                if (three.hasDepth) {
-                    // Scene cards (full artwork): amplified depth term, reduced
-                    // base slide to avoid exposing the card edges. Cutouts get
-                    // the rigid float base plus a gentler depth differential.
-                    uniforms.uFloatBase.value = isCutout ? FLOAT_BASE_CUTOUT : FLOAT_BASE_SCENE;
-                    // Per-card safety clamp: the silhouette staircase/stretch amplitude
-                    // is predicted by shiftMax * gain * edgeJump * scale, so scale the
-                    // depth term down until the prediction fits params.maxEdgeStep.
-                    // The rigid float base is untouched, so the float feel survives.
-                    const gain = 2.6 * params.depthGain * (isCutout ? 0.2 : 1);
-                    const scale = three.depthRange > params.maxDepth ? params.maxDepth / three.depthRange : 1;
-                    const predicted = STRENGTH_HOVER * 0.4 * gain * three.edgeJump * scale;
-                    const edgeClamp = Math.min(1, params.maxEdgeStep / Math.max(predicted, 1e-4));
-                    uniforms.uDepthGain.value = gain * edgeClamp;
-                    // Live edge-smoothing band: grid-relative footprint so the
-                    // slider works without rebuilding the scene.
-                    uniforms.uEdgeLod.value = edgeSmoothLod(edgeSmoothCells, three.width);
-                    uniforms.uEdgeJump.value = edgeJumpSmooth;
-                    // Max-depth compression only kicks in when the map's own
-                    // near-far range exceeds the slider threshold.
-                    if (three.depthRange > params.maxDepth) {
-                        uniforms.uDepthMin.value = three.depthMin;
-                        uniforms.uDepthScale.value = params.maxDepth / three.depthRange;
-                    } else {
-                        uniforms.uDepthMin.value = 0;
-                        uniforms.uDepthScale.value = 1;
-                    }
-                    (uniforms.uShift.value as THREE.Vector2).set(
-                        m.tilt.x * m.strength * 0.4,
-                        -m.tilt.y * m.strength * 0.25
-                    );
-                    three.mesh.position.x = 0;
-                    three.mesh.position.y = 0;
-                } else {
-                    three.mesh.position.x = m.tilt.x * m.strength * 0.6;
-                    three.mesh.position.y = -m.tilt.y * m.strength * 0.35;
-                }
-                try {
-                    three.renderer.render(three.scene, three.camera);
-                } catch (err) {
-                    // Defensive: if a tainted image ever reaches the GPU the texture
-                    // upload throws SecurityError. Tear down WebGL and show the flat
-                    // fallback instead of crashing the frame loop on every rAF tick.
-                    disposeParallaxScene(three);
-                    threeRef.current = null;
-                    setLoadError(err instanceof Error ? err.message : "Render failed");
-                    return;
-                }
-            }
+            // Depth parallax rendering (grading, overscan, shift, render). A
+            // fatal render error tears down WebGL and stops the loop.
+            if (!drawScene()) return;
 
             // Hologram-style desync: cutout subjects float on their own (damped
             // follow + ambient sway/scale), independent of the card body.
@@ -364,7 +450,11 @@ export default function ParallaxCanvas({
 
         rafId = requestAnimationFrame(frame);
         return () => cancelAnimationFrame(rafId);
-    }, []);
+    }, [drawScene]);
+
+    // The underlay stays until THIS source has drawn its first graded frame; a
+    // newly promoted card's source mismatches, so it re-reveals automatically.
+    const sceneReady = readySrc === imageSrc;
 
     return (
         <div ref={rootRef} className={className ? `${styles.root} ${className}` : styles.root}>
@@ -377,7 +467,15 @@ export default function ParallaxCanvas({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageSrc} alt="" className={styles.fallbackImage} draggable={false} crossOrigin="anonymous" />
                 ) : (
-                    <canvas ref={canvasRef} className={styles.canvas} />
+                    <>
+                        {/* Flat underlay until the first graded frame lands, so the
+                            async build (and card promotion) never flashes white. */}
+                        {!sceneReady && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={imageSrc} alt="" className={styles.underlayImage} draggable={false} crossOrigin="anonymous" />
+                        )}
+                        <canvas ref={canvasRef} className={styles.canvas} />
+                    </>
                 )}
             </div>
         </div>

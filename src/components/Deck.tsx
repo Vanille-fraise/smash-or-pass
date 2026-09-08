@@ -58,8 +58,9 @@ export default function Deck({ initialListId }: DeckProps) {
   activeCardIdRef.current = activeCardId;
 
   // Production parallax consumes the scalars the Modal pipeline precomputed and
-  // stored per card, so the top card's WebGL surface never runs getImageData.
-  // Only the top (interactive) card gets them; stacked/preload cards stay flat.
+  // stored per card, so a card's WebGL surface never runs getImageData. The top
+  // (interactive) card and the stacked card below both get them, so the stacked
+  // card renders the same graded artwork frozen at rest; preload cards stay flat.
   const topCardPrecomputed = useMemo<ParallaxPrecomputed | undefined>(() => {
     if (!topCard?.depthSrc) return undefined;
     if (typeof topCard.depthMin !== "number" || typeof topCard.depthRange !== "number") {
@@ -72,6 +73,21 @@ export default function Deck({ initialListId }: DeckProps) {
       edgeJump: topCard.edgeJump ?? null,
     };
   }, [topCard]);
+
+  // Same scalars for the card below the top one, so its frozen preview matches
+  // the graded surface it becomes on promotion (no vanilla-to-graded jump).
+  const nextCardPrecomputed = useMemo<ParallaxPrecomputed | undefined>(() => {
+    if (!nextCard?.depthSrc) return undefined;
+    if (typeof nextCard.depthMin !== "number" || typeof nextCard.depthRange !== "number") {
+      return undefined;
+    }
+    return {
+      colorStats: nextCard.colorStats ?? null,
+      depthMin: nextCard.depthMin,
+      depthRange: nextCard.depthRange,
+      edgeJump: nextCard.edgeJump ?? null,
+    };
+  }, [nextCard]);
 
   // Register the card stack as emoji anchor
   useEffect(() => {
@@ -277,6 +293,11 @@ export default function Deck({ initialListId }: DeckProps) {
                   onSwipe={() => { }}
                   disabled={true}
                   priority={true}
+                  depthSrc={nextCard.depthSrc}
+                  kind={nextCard.kind}
+                  params={DEFAULT_MOTION_PARAMS}
+                  colorAlgorithm={DEFAULT_COLOR_ALGORITHM}
+                  precomputed={nextCardPrecomputed}
                 />
               </div>
             )}
