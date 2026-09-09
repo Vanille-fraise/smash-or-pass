@@ -32,6 +32,12 @@ const HOP_EVENT_MS = HOP_1_MS + HOP_2_MS;
 
 const SETTLE_MIN_MS = 160;
 
+// Ceiling on the normalised travel used to budget the release settle (~4 roll
+// angles, ~4 corner distances). Capping the travel rather than the duration
+// keeps resettleDur strictly proportional to resettleRatio so the slider can
+// never go dead; it only stops a multi-spin fling from budgeting seconds.
+const SETTLE_MAX_TRAVEL = 4;
+
 // Smoothing rate (1/s) of the EMA applied to the cursor velocity before it is
 // differenced into the pendulum's pivot acceleration; higher tracks fast
 // flicks more tightly, lower filters pointer noise into a cleaner swing.
@@ -105,6 +111,12 @@ export type LoadingCardsTuning = {
     // roll's return-half speed, below 1 is quicker. The decay curve is always
     // the roll's mirrored easing; only the time scale changes.
     resettleRatio: number;
+    // Exponent applied to the normalised travel when budgeting the release
+    // settle: 1 spends time in direct proportion to travel (the settle's peak
+    // speed then equals the roll's at any amplitude), 0 spends a constant time
+    // whatever the travel. 0.5 makes peak speed grow with the square root of
+    // travel -- the constant-acceleration law the pendulum swing itself follows.
+    resettleCurve: number;
     // Seconds spent paused in the flat resting pose, right between two
     // cycles, when pauseEvery triggers.
     pauseS: number;
@@ -121,6 +133,7 @@ export type LoadingCardsTuning = {
 const DEFAULT_ROLL_EASING: RollEasing = "smoothOut";
 const DEFAULT_SMOOTH_POWER = 3;
 const DEFAULT_RESETTLE_RATIO = 0.7;
+const DEFAULT_RESETTLE_CURVE = 0.5;
 const DEFAULT_PAUSE_S = 0.6;
 const DEFAULT_PAUSE_EVERY = 2;
 const DEFAULT_PAUSE_TO_PAUSE = true;
@@ -159,6 +172,7 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     rollEasing: DEFAULT_ROLL_EASING,
     smoothPower: DEFAULT_SMOOTH_POWER,
     resettleRatio: DEFAULT_RESETTLE_RATIO,
+    resettleCurve: DEFAULT_RESETTLE_CURVE,
     pauseS: DEFAULT_PAUSE_S,
     pauseEvery: DEFAULT_PAUSE_EVERY,
     pauseToPause: DEFAULT_PAUSE_TO_PAUSE,
@@ -303,6 +317,10 @@ export default function LoadingCards({
         // responsive, so the contact angle depends on the rendered size.
         let maxRollDeg = (Math.acos(0.5) * 180) / Math.PI;
         let cardWidth = 0;
+        // Distance the card's farthest point (a corner) travels while the roll
+        // sweeps one maxRollDeg half-phase: the positional counterpart of
+        // maxRollDeg, so rotation and distance budget the same duration.
+        let rollArcPx = 0;
         // Tracks which slot is currently the occluded (back) card so the
         // 1px inset is only rewritten when front/back actually swap.
         let occludedBack: HTMLElement | null = null;
@@ -343,6 +361,9 @@ export default function LoadingCards({
             if (width > 0) {
                 cardWidth = width;
                 maxRollDeg = minContactAngleDeg(width);
+                rollArcPx =
+                    Math.hypot(width / 2, (width * CARD_HEIGHT_WIDTH_RATIO) / 2) *
+                    ((maxRollDeg * Math.PI) / 180);
             }
             updateStageRect();
         };
@@ -757,20 +778,35 @@ export default function LoadingCards({
                     releasedColor = heldColor;
                     heldColor = null;
                     resettleStart = now;
-                    // Span both the swing angle and any residual roll so a
-                    // toppled card still resettles promptly (capped).
+                    // Budget the settle from whichever channel has the most
+                    // ground to cover, normalised against what the roll itself
+                    // covers in one half-phase, so the card arrives home at a
+                    // speed linked to the back-and-forth motion. Rotation and
+                    // translation share this one duration and the same
+                    // (1 - t)^3 decay, so they finish on the same frame.
                     const pendDeg = (Math.abs(resettlePendFrom.theta) * 180) / Math.PI;
                     const maxAng = Math.max(
                         pendDeg,
                         Math.abs(mag.black),
                         Math.abs(mag.white)
                     );
-                    resettleDur = Math.min(
-                        ROLL_PHASE_MS,
+                    const maxDist = Math.max(
+                        Math.hypot(resettlePendFrom.dx, resettlePendFrom.dy),
+                        Math.hypot(resettleShift.black.x, resettleShift.black.y),
+                        Math.hypot(resettleShift.white.x, resettleShift.white.y)
+                    );
+                    const travel = Math.min(
+                        SETTLE_MAX_TRAVEL,
                         Math.max(
-                            SETTLE_MIN_MS,
-                            tun.resettleRatio * ROLL_PHASE_MS * (maxAng / maxRollDeg)
+                            maxAng / maxRollDeg,
+                            rollArcPx > 0 ? maxDist / rollArcPx : 0
                         )
+                    );
+                    resettleDur = Math.max(
+                        SETTLE_MIN_MS,
+                        tun.resettleRatio *
+                            ROLL_PHASE_MS *
+                            Math.pow(travel, tun.resettleCurve)
                     );
                     mode = "resettle";
                 }
