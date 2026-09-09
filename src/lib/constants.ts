@@ -17,6 +17,9 @@ export const STAMP_OFFSET_PX = 50;
 export const ROTATION_REFERENCE_DISTANCE_PX = 200;
 export const DRAG_INTENSITY_REFERENCE_DISTANCE_PX = 300;
 export const DRAG_VELOCITY_MAX_PX_PER_MS = 1.8;
+// Bubbly grab pop: the card body scale eases to this while the card is held
+// (pointer down) and settles back to 1 on release.
+export const GRAB_BUBBLE_SCALE = 1.1;
 export const STACKED_CARD_REST_SCALE = 0.98;
 export const STACKED_CARD_FULL_SCALE = 1;
 export const SWIPE_PROGRESS_MIN = 0;

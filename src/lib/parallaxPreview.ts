@@ -71,6 +71,12 @@ export type MotionParams = {
     // (shift x depth gain x edgeJump). Cards whose prediction exceeds it get
     // their depth term scaled down so the artifact can never appear.
     maxEdgeStep: number;
+    // Seconds over which the auto-orbit amplitude eases in after a card mounts
+    // (or is promoted). The orbit curve starts at its x extreme, so without the
+    // ramp a fresh surface visibly pulls sideways the moment it appears; the
+    // ramp grows it out of the rest pose instead (and keeps the promotion
+    // handoff continuous, frozen rest pose -> ramp start).
+    entryRamp: number;
 };
 
 export const DEFAULT_MOTION_PARAMS: MotionParams = {
@@ -82,6 +88,7 @@ export const DEFAULT_MOTION_PARAMS: MotionParams = {
     depthGain: 3,
     maxDepth: 1,
     maxEdgeStep: 1.5,
+    entryRamp: 1.2,
 };
 
 // Silhouette edge smoothing footprint, in vertex-grid cells: the displaced
@@ -147,8 +154,7 @@ export const FLOAT_BASE_SCENE = 0.15;
 // Card box aspect (width / height). The canvas is cover-fit into this fixed
 // ratio, so an image whose natural aspect differs is cropped on one axis; that
 // crop margin is real hidden artwork a tilt can reveal instead of uncovering
-// transparent canvas. Mirrors the `aspect-[3/4]` on the production and preview
-// cards (SwipeCard.module.css / ParallaxSwipeCard.module.css).
+// transparent canvas. Mirrors the `aspect-[3/4]` on the card (SwipeCard).
 export const CARD_ASPECT = 3 / 4;
 
 // A cover margin below this many canvas pixels is aspect-rounding noise, not a
@@ -158,6 +164,3 @@ export const CARD_ASPECT = 3 / 4;
 export const COVER_CROP_EPSILON = 2;
 
 export const PLANE_SEGMENTS = 160;
-
-export const DEAL_IN_OFFSET_Y_PX = 220;
-export const DEAL_IN_SCALE = 0.9;

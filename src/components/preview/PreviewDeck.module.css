@@ -1,121 +1,11 @@
 @reference "../../app/globals.css";
 
+/* Preview page chrome only: the card stack itself uses the production Deck
+   layout classes (Deck.module.css) so preview and production can never drift. */
+
 .container {
     @apply flex w-full h-full max-w-3xl flex-col items-center justify-center gap-2 py-2;
     position: relative;
-}
-
-.cardArea {
-    --max-card-height: calc(100dvh - var(--navbar-height, 68px) - 160px);
-    --card-width-from-height: calc(var(--max-card-height) * 0.75);
-    --actual-card-width: min(var(--card-width), var(--card-width-from-height));
-
-    @apply relative flex flex-1 min-h-[0px] w-full items-center justify-center;
-    perspective: 900px;
-}
-
-.cardWrapper {
-    @apply absolute inset-0 flex flex-col items-center justify-center gap-3;
-}
-
-/* Raw-image reference card for comparison: no WebGL, no color change,
-   exactly the source artwork. Anchored fully to the left of the parallax
-   card (its right edge sits just left of the card's left edge) at the SAME
-   box size and object-fit as the main card, so both rasters display at an
-   identical scale for pixel-accurate quality comparison. */
-.vanillaArea {
-    @apply absolute top-1/2 z-20 flex -translate-y-1/2 flex-col items-center gap-3;
-    right: calc(50% + var(--actual-card-width) / 2 + 1rem);
-    width: var(--actual-card-width);
-}
-
-.vanillaCard {
-    @apply relative aspect-[3/4] w-full;
-}
-
-.cardStack {
-    @apply relative;
-}
-
-/* Visible stacked card behind the active card */
-.stackedCard {
-    @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4];
-    width: var(--actual-card-width);
-    z-index: 19;
-    transform: scale(var(--stacked-card-scale));
-    transform-origin: center;
-    will-change: transform;
-}
-
-.activeCardContainer {
-    @apply mx-auto relative;
-    width: var(--actual-card-width);
-    z-index: 20;
-}
-
-.staticCard {
-    @apply relative w-full h-full;
-}
-
-.staticBody {
-    @apply absolute inset-0 rounded-xl bg-white dark:bg-zinc-900;
-    border: 1px solid rgb(0 0 0 / 0.06);
-}
-
-.staticImage {
-    @apply object-contain;
-    user-select: none;
-    -webkit-user-drag: none;
-    pointer-events: none;
-}
-
-/* Vanilla reference variant: matches the main card canvas object-fit so the
-   artwork rasterizes at exactly the same display scale on both sides. */
-.staticImageCover {
-    @apply object-cover;
-    user-select: none;
-    -webkit-user-drag: none;
-    pointer-events: none;
-}
-
-.caption {
-    @apply text-center px-4;
-}
-
-.captionName {
-    @apply text-sm font-semibold text-zinc-800 dark:text-zinc-200;
-}
-
-.captionList {
-    @apply text-xs text-zinc-500 dark:text-zinc-400 mt-0.5;
-}
-
-.controls {
-    @apply flex items-center gap-4;
-    position: relative;
-    z-index: 20;
-}
-
-.button {
-    @apply h-12 w-12 rounded-full text-white text-xl leading-none disabled:opacity-40;
-}
-
-.dislikeButton {
-    @apply bg-red-500;
-}
-
-.likeButton {
-    @apply bg-green-500;
-}
-
-.stats {
-    @apply flex flex-col items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400 mt-0;
-    position: relative;
-    z-index: 20;
-}
-
-.progress {
-    @apply font-semibold text-zinc-800 dark:text-zinc-200;
 }
 
 .emptyState {
@@ -130,7 +20,7 @@
     @apply text-sm text-zinc-600 dark:text-zinc-400 max-w-md;
 }
 
-/* Preview-only motion tuning strip */
+/* Preview-only motion tuning strip, kept on top of the deck */
 .tuning {
     @apply w-full max-w-3xl px-4 pb-2 text-xs text-zinc-500 dark:text-zinc-400;
     position: relative;

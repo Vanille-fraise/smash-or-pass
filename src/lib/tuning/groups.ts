@@ -37,6 +37,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         motionField("depthGain", "Depth"),
         motionField("maxDepth", "Max depth"),
         motionField("maxEdgeStep", "Max edge step"),
+        motionField("entryRamp", "Entry ramp"),
         {
             key: "edgeSmoothCells",
             label: "Edge smooth",
@@ -81,6 +82,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         depthGain: DEFAULT_MOTION_PARAMS.depthGain,
         maxDepth: DEFAULT_MOTION_PARAMS.maxDepth,
         maxEdgeStep: DEFAULT_MOTION_PARAMS.maxEdgeStep,
+        entryRamp: DEFAULT_MOTION_PARAMS.entryRamp,
         edgeSmoothCells: DEFAULT_EDGE_SMOOTH_CELLS,
         edgeJumpSmooth: DEFAULT_EDGE_JUMP_SMOOTH,
         colorAlgorithm: DEFAULT_COLOR_ALGORITHM,

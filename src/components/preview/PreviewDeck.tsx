@@ -1,12 +1,16 @@
 "use client";
 
+// Dev-only preview of the PRODUCTION swipe deck: it renders the exact same
+// SwipeCard + ParallaxCanvas code path as /[lang]/smash-list (interactive top
+// card, frozen graded stacked card behind it, same stack layout classes), so
+// tuning here is tuning production. The only additions over the main swiping
+// page are the TuningPanel on top (live values + persist-to-source) and the
+// local parallax manifest as the card source instead of the database.
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import deckStyles from "../Deck.module.css";
 import styles from "./PreviewDeck.module.css";
-import ParallaxSwipeCard, {
-    type ParallaxSwipeCardHandle,
-    type SwipeDirection,
-} from "./ParallaxSwipeCard";
+import SwipeCard, { type SwipeCardHandle, type SwipeDirection } from "../SwipeCard";
 import DynamicBackground from "../DynamicBackground";
 import { useLoaderGate } from "../../context/LoaderContext";
 import { useEmoji } from "../EmojiContext";
@@ -36,29 +40,12 @@ import TuningPanel from "./TuningPanel";
 const PRELOAD_COUNT = 3;
 const PREVIEW_BACKGROUND_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
 
-function StaticCard({ card, cover = false }: { card: PreviewCard; cover?: boolean }) {
-    return (
-        <div className={styles.staticCard}>
-            <div className={styles.staticBody} />
-            <Image
-                src={card.imageSrc}
-                alt={card.name}
-                fill
-                sizes="(max-width: 768px) 100vw, 384px"
-                className={cover ? styles.staticImageCover : styles.staticImage}
-                draggable={false}
-            />
-        </div>
-    );
-}
-
 export default function PreviewDeck() {
     const { dictionary } = useLanguage();
     const { setAnchorRef } = useEmoji();
 
-    const cardRef = useRef<ParallaxSwipeCardHandle>(null);
+    const cardRef = useRef<SwipeCardHandle>(null);
     const cardStackRef = useRef<HTMLDivElement>(null);
-    const stageRef = useRef<HTMLDivElement>(null);
 
     const [cards, setCards] = useState<PreviewCard[]>([]);
     const [index, setIndex] = useState(0);
@@ -182,6 +169,7 @@ export default function PreviewDeck() {
             depthGain: params.depthGain,
             maxDepth: params.maxDepth,
             maxEdgeStep: params.maxEdgeStep,
+            entryRamp: params.entryRamp,
             colorAlgorithm,
             invertDepth,
             showSubjectShadow,
@@ -201,6 +189,7 @@ export default function PreviewDeck() {
             depthGain: Number(next.depthGain),
             maxDepth: Number(next.maxDepth),
             maxEdgeStep: Number(next.maxEdgeStep),
+            entryRamp: Number(next.entryRamp),
         });
         setColorAlgorithm(next.colorAlgorithm as ColorAlgorithm);
         setInvertDepth(Boolean(next.invertDepth));
@@ -235,95 +224,6 @@ export default function PreviewDeck() {
 
     return (
         <div className={styles.container}>
-            <div ref={stageRef} className={styles.cardArea}>
-                {activeCard && (
-                    <div className={styles.vanillaArea}>
-                        <div className={styles.vanillaCard}>
-                            <StaticCard card={activeCard} cover />
-                        </div>
-                        <div className={styles.caption}>
-                            <div className={styles.captionName}>{activeCard.name}</div>
-                            <div className={styles.captionList}>Vanilla — raw image</div>
-                        </div>
-                    </div>
-                )}
-                <div className={styles.cardWrapper}>
-                    <div ref={cardStackRef} className={`${styles.cardStack} max-h-full`}>
-                        {nextCard && (
-                            <div
-                                className={styles.stackedCard}
-                                style={{ "--stacked-card-scale": stackedCardScale } as React.CSSProperties}
-                            >
-                                <StaticCard card={nextCard} />
-                            </div>
-                        )}
-
-                        <div className={styles.activeCardContainer}>
-                            {activeCard && (
-                                <ParallaxSwipeCard
-                                    key={activeCard.id}
-                                    ref={cardRef}
-                                    id={activeCard.id}
-                                    name={activeCard.name}
-                                    imageSrc={activeCard.imageSrc}
-                                    depthSrc={activeCard.depthSrc}
-                                    kind={activeCard.kind}
-                                    params={cardParams}
-                                    invertDepth={invertDepth}
-                                    showSubjectShadow={showSubjectShadow}
-                                    edgeSmoothCells={cardEdgeSmoothCells}
-                                    edgeJumpSmooth={edgeJumpSmooth}
-                                    colorAlgorithm={colorAlgorithm}
-                                    dealIn
-                                    stageRef={stageRef}
-                                    onSwipe={handleSwipe}
-                                    onDrag={setDragVelocity}
-                                    onSwipeProgress={handleSwipeProgress}
-                                />
-                            )}
-                        </div>
-                    </div>
-
-                    {activeCard && (
-                        <div className={styles.caption}>
-                            <div className={styles.captionName}>{activeCard.name}</div>
-                            <div className={styles.captionList}>
-                                {activeCard.list}
-                                {activeCard.depthSrc ? "" : " (no depth map)"}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
-
-            <div className={styles.controls}>
-                <button
-                    type="button"
-                    onClick={handleSwipeLeft}
-                    className={`${styles.button} ${styles.dislikeButton}`}
-                    aria-label="Dislike"
-                >
-                    ×
-                </button>
-                <button
-                    type="button"
-                    onClick={handleSwipeRight}
-                    className={`${styles.button} ${styles.likeButton}`}
-                    aria-label="Like"
-                >
-                    ❤
-                </button>
-            </div>
-
-            <div className={styles.stats}>
-                <span className={styles.progress}>
-                    {(index % cards.length) + 1}/{cards.length}
-                </span>
-                <span>
-                    {dictionary.deck.pass}: {dislikedCount} · {dictionary.deck.smash}: {likedCount}
-                </span>
-            </div>
-
             <details className={styles.tuning} open>
                 <summary>Tuning</summary>
                 <div className={styles.tuningControls}>
@@ -342,6 +242,90 @@ export default function PreviewDeck() {
                     onChange={applyPanelValues}
                 />
             </details>
+
+            <div className={deckStyles.cardArea}>
+                <div className={deckStyles.cardWrapper}>
+                    <div ref={cardStackRef} className={`${deckStyles.cardStack} max-h-full`}>
+                        {/* Next card (visible behind top card): frozen graded surface,
+                            exactly like the production stacked card. */}
+                        {nextCard && (
+                            <div
+                                className={deckStyles.stackedCard}
+                                style={{ "--stacked-card-scale": stackedCardScale } as React.CSSProperties}
+                            >
+                                <SwipeCard
+                                    id={nextCard.id}
+                                    name={nextCard.name}
+                                    imageSrc={nextCard.imageSrc}
+                                    onSwipe={() => { }}
+                                    disabled={true}
+                                    priority={true}
+                                    depthSrc={nextCard.depthSrc}
+                                    kind={nextCard.kind}
+                                    params={cardParams}
+                                    colorAlgorithm={colorAlgorithm}
+                                    invertDepth={invertDepth}
+                                    showSubjectShadow={showSubjectShadow}
+                                    edgeSmoothCells={cardEdgeSmoothCells}
+                                    edgeJumpSmooth={edgeJumpSmooth}
+                                />
+                            </div>
+                        )}
+
+                        <div className={deckStyles.activeCardContainer}>
+                            {activeCard && (
+                                <SwipeCard
+                                    key={activeCard.id}
+                                    ref={cardRef}
+                                    id={activeCard.id}
+                                    name={activeCard.name}
+                                    imageSrc={activeCard.imageSrc}
+                                    onSwipe={handleSwipe}
+                                    priority={true}
+                                    onDrag={setDragVelocity}
+                                    onSwipeProgress={handleSwipeProgress}
+                                    depthSrc={activeCard.depthSrc}
+                                    kind={activeCard.kind}
+                                    params={cardParams}
+                                    colorAlgorithm={colorAlgorithm}
+                                    invertDepth={invertDepth}
+                                    showSubjectShadow={showSubjectShadow}
+                                    edgeSmoothCells={cardEdgeSmoothCells}
+                                    edgeJumpSmooth={edgeJumpSmooth}
+                                />
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className={deckStyles.controls}>
+                <button
+                    type="button"
+                    onClick={handleSwipeLeft}
+                    className={`${deckStyles.button} ${deckStyles.dislikeButton}`}
+                    aria-label="Dislike"
+                >
+                    ×
+                </button>
+                <button
+                    type="button"
+                    onClick={handleSwipeRight}
+                    className={`${deckStyles.button} ${deckStyles.likeButton}`}
+                    aria-label="Like"
+                >
+                    ❤
+                </button>
+            </div>
+
+            <div className={deckStyles.stats}>
+                <span className={deckStyles.progress}>
+                    {(index % cards.length) + 1}/{cards.length}
+                </span>
+                <span>
+                    {dictionary.deck.pass}: {dislikedCount} · {dictionary.deck.smash}: {likedCount}
+                </span>
+            </div>
 
             <DynamicBackground colors={PREVIEW_BACKGROUND_COLORS} velocity={dragVelocity} />
         </div>

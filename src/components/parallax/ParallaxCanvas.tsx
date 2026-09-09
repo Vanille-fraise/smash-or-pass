@@ -6,8 +6,8 @@
 // owns everything about the animated image: the Three.js scene, the pointer
 // driven depth shift, the idle auto-orbit, the ambient hologram float and the
 // soft subject shadow. It deliberately knows NOTHING about swiping, dragging the
-// card body, stamps, emoji or sound - the surrounding card (SwipeCard in
-// production, ParallaxSwipeCard in the preview) keeps owning those.
+// card body, stamps, emoji or sound - the surrounding card (SwipeCard, shared
+// by production and the dev preview) keeps owning those.
 //
 // When `precomputed` is supplied (production: the scalars the Modal pipeline
 // stored in card_images) the getImageData statistics passes are skipped entirely
@@ -189,6 +189,7 @@ export default function ParallaxCanvas({
         hovering: false,
         strength: STRENGTH_ORBIT as number,
         orbitPhase: 0,
+        entryT: 0,
         floatPos: { x: 0, y: 0 },
     });
 
@@ -504,12 +505,20 @@ export default function ParallaxCanvas({
             const { params, kind } = propsRef.current;
             const isCutout = kind !== "scene";
 
-            // Auto-orbit whenever the pointer is not steering the surface.
+            // Auto-orbit whenever the pointer is not steering the surface. The
+            // orbit curve starts at its x extreme, so a fresh (or promoted)
+            // surface would visibly pull sideways the moment it appears: ramp
+            // the amplitude in over params.entryRamp so it grows out of the
+            // rest pose instead - which also keeps the promotion handoff
+            // continuous (frozen rest pose == ramp start).
             const orbiting = !m.hovering;
             m.orbitPhase += dt * params.speed;
+            m.entryT += dt;
+            const entryE = params.entryRamp > 0 ? Math.min(1, m.entryT / params.entryRamp) : 1;
+            const entry = entryE * entryE * (3 - 2 * entryE);
             if (orbiting) {
-                m.tiltTarget.x = params.orbitAmp * 0.7 * Math.cos(m.orbitPhase * 0.9);
-                m.tiltTarget.y = params.orbitAmp * 0.5 * Math.sin(m.orbitPhase * 1.4);
+                m.tiltTarget.x = entry * params.orbitAmp * 0.7 * Math.cos(m.orbitPhase * 0.9);
+                m.tiltTarget.y = entry * params.orbitAmp * 0.5 * Math.sin(m.orbitPhase * 1.4);
             }
 
             // Parallax strength: stronger orbiting, gentle hovered, eased between.

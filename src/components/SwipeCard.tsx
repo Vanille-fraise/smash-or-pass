@@ -33,6 +33,7 @@ import {
   ROTATION_REFERENCE_DISTANCE_PX,
   DRAG_INTENSITY_REFERENCE_DISTANCE_PX,
   DRAG_VELOCITY_MAX_PX_PER_MS,
+  GRAB_BUBBLE_SCALE,
   SWIPE_PROGRESS_MAX,
   SWIPE_PROGRESS_MIN,
 } from "../lib/constants";
@@ -77,6 +78,13 @@ export type SwipeCardProps = {
   params?: MotionParams;
   colorAlgorithm?: ColorAlgorithm;
   precomputed?: ParallaxPrecomputed;
+  // Optional parallax-surface overrides. Production leaves them unset (the
+  // canvas falls back to the shared defaults); the dev preview panel steers
+  // them live so preview and production render through the same code path.
+  invertDepth?: boolean;
+  showSubjectShadow?: boolean;
+  edgeSmoothCells?: number;
+  edgeJumpSmooth?: number;
 };
 
 export type SwipeCardHandle = {
@@ -91,7 +99,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -128,6 +136,13 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       tiltTarget: { x: 0, y: 0 },
       hovering: false,
       orbitPhase: 0,
+      scale: 1,
+    });
+    // Ref mirror so the tilt frame loop reads the held state live: the bubbly
+    // grab pop eases the body scale toward it every frame.
+    const isDraggingRef = useRef(isDragging);
+    useEffect(() => {
+      isDraggingRef.current = isDragging;
     });
 
     const resetVelocityTracking = useCallback(() => {
@@ -630,13 +645,20 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         m.tilt.x = m.tilt.x * eTilt + m.tiltTarget.x * (1 - eTilt);
         m.tilt.y = m.tilt.y * eTilt + m.tiltTarget.y * (1 - eTilt);
 
+        // Bubbly grab pop: the body eases up while the card is held (pointer
+        // down) and settles back out on release.
+        const desScale = isDraggingRef.current ? GRAB_BUBBLE_SCALE : 1;
+        const eScale = Math.exp(-60 * dt);
+        m.scale = m.scale * eScale + desScale * (1 - eScale);
+
         // Ambient idle sway on the yaw, matching the preview's card body.
         const swayRot = p.ambient * 1.2 * Math.sin(t * 1.2);
         const rotY = m.tilt.x * p.maxTilt + swayRot;
         const rotX = -m.tilt.y * p.maxTilt * 0.79;
 
         inner.style.transform =
-          `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`;
+          `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) ` +
+          `scale(${m.scale.toFixed(4)})`;
 
         rafId = requestAnimationFrame(frame);
       };
@@ -715,8 +737,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 kind={kind ?? "scene"}
                 params={params ?? DEFAULT_MOTION_PARAMS}
                 colorAlgorithm={colorAlgorithm ?? DEFAULT_COLOR_ALGORITHM}
-                invertDepth={DEFAULT_INVERT_DEPTH}
-                showSubjectShadow={DEFAULT_SHOW_SUBJECT_SHADOW}
+                invertDepth={invertDepth ?? DEFAULT_INVERT_DEPTH}
+                showSubjectShadow={showSubjectShadow ?? DEFAULT_SHOW_SUBJECT_SHADOW}
+                edgeSmoothCells={edgeSmoothCells}
+                edgeJumpSmooth={edgeJumpSmooth}
                 precomputed={precomputed}
                 frozen={Boolean(disabled)}
               />
