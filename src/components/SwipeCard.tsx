@@ -11,6 +11,8 @@ import {
   DEFAULT_MOTION_PARAMS,
   DEFAULT_SHOW_SUBJECT_SHADOW,
   type ColorAlgorithm,
+  type EditionId,
+  type HoloParams,
   type MotionParams,
   type ParallaxCardKind,
 } from "../lib/parallaxPreview";
@@ -41,6 +43,7 @@ import {
 export type SwipeDirection = "left" | "right";
 
 import { useSoundEffects } from "../hooks/useSoundEffects";
+import { useCardHoverTracking } from "../hooks/useCardHoverTracking";
 
 export type SwipeCardProps = {
   id: string;
@@ -85,6 +88,10 @@ export type SwipeCardProps = {
   showSubjectShadow?: boolean;
   edgeSmoothCells?: number;
   edgeJumpSmooth?: number;
+  // Edition (holo foil) finish for the parallax surface; omitted in production
+  // so cards keep the plain graded render.
+  edition?: EditionId;
+  holoParams?: HoloParams;
 };
 
 export type SwipeCardHandle = {
@@ -99,7 +106,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, edition, holoParams }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -134,10 +141,13 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const tiltMotion = useRef({
       tilt: { x: 0, y: 0 },
       tiltTarget: { x: 0, y: 0 },
-      hovering: false,
       orbitPhase: 0,
       scale: 1,
     });
+    // Shared hover source: ONE window pointermove listener keyed on the card
+    // rect (the tilting box). Both this body tilt and <ParallaxCanvas>'s depth
+    // parallax read it, so they can never disagree about the hover region.
+    const hoverMotion = useCardHoverTracking(cardRef, tiltEnabled);
     // Ref mirror so the tilt frame loop reads the held state live: the bubbly
     // grab pop eases the body scale toward it every frame.
     const isDraggingRef = useRef(isDragging);
@@ -572,51 +582,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       updateSwipeProgress,
     ]);
 
-    // --- Card-body hover tilt: pointer tracking -------------------------------
-    // Window-level (like ParallaxCanvas) so it keeps steering the tilt while the
-    // card is dragged around; normalized against the card rect and only active
-    // while the pointer is actually over the card.
-    useEffect(() => {
-      if (!tiltEnabled) return;
-      const el = cardRef.current;
-      if (!el) return;
-
-      const onPointerMove = (event: PointerEvent) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
-        const m = tiltMotion.current;
-        const inside =
-          event.clientX >= rect.left &&
-          event.clientX <= rect.right &&
-          event.clientY >= rect.top &&
-          event.clientY <= rect.bottom;
-        if (inside) {
-          m.tiltTarget.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-          m.tiltTarget.y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-          m.hovering = true;
-        } else {
-          m.tiltTarget.x = 0;
-          m.tiltTarget.y = 0;
-          m.hovering = false;
-        }
-      };
-      const reset = () => {
-        const m = tiltMotion.current;
-        m.tiltTarget.x = 0;
-        m.tiltTarget.y = 0;
-        m.hovering = false;
-      };
-
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-      window.addEventListener("pointerleave", reset);
-      window.addEventListener("blur", reset);
-      return () => {
-        window.removeEventListener("pointermove", onPointerMove);
-        window.removeEventListener("pointerleave", reset);
-        window.removeEventListener("blur", reset);
-      };
-    }, [tiltEnabled]);
-
     // --- Card-body hover tilt: frame loop (writes rotateX/rotateY) ------------
     useEffect(() => {
       if (!tiltEnabled) return;
@@ -636,7 +601,11 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         // identical to ParallaxCanvas's orbit so the body tilt and the internal
         // depth slide stay in phase.
         m.orbitPhase += dt * p.speed;
-        if (!m.hovering) {
+        const hover = hoverMotion.current;
+        if (hover.hovering) {
+          m.tiltTarget.x = hover.pointer.x;
+          m.tiltTarget.y = hover.pointer.y;
+        } else {
           m.tiltTarget.x = p.orbitAmp * 0.7 * Math.cos(m.orbitPhase * 0.9);
           m.tiltTarget.y = p.orbitAmp * 0.5 * Math.sin(m.orbitPhase * 1.4);
         }
@@ -668,7 +637,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         cancelAnimationFrame(rafId);
         inner.style.transform = "";
       };
-    }, [tiltEnabled]);
+    }, [tiltEnabled, hoverMotion]);
 
     React.useImperativeHandle(ref, () => ({
       triggerSwipe: (direction: SwipeDirection) => {
@@ -734,6 +703,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               <ParallaxCanvas
                 imageSrc={imageSrc}
                 depthSrc={depthSrc}
+                hoverMotion={hoverMotion}
                 kind={kind ?? "scene"}
                 params={params ?? DEFAULT_MOTION_PARAMS}
                 colorAlgorithm={colorAlgorithm ?? DEFAULT_COLOR_ALGORITHM}
@@ -741,6 +711,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 showSubjectShadow={showSubjectShadow ?? DEFAULT_SHOW_SUBJECT_SHADOW}
                 edgeSmoothCells={edgeSmoothCells}
                 edgeJumpSmooth={edgeJumpSmooth}
+                edition={edition}
+                holoParams={holoParams}
                 precomputed={precomputed}
                 frozen={Boolean(disabled)}
               />

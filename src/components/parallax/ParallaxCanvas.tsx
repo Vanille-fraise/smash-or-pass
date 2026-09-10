@@ -15,7 +15,7 @@
 // keeps card entry light on old phones. Without it (the dev preview, which loads
 // loose local files) the stats are computed from the pixels as before.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import * as THREE from "three";
 import styles from "./ParallaxCanvas.module.css";
 import {
@@ -23,15 +23,21 @@ import {
     COVER_CROP_EPSILON,
     DEFAULT_EDGE_JUMP_SMOOTH,
     DEFAULT_EDGE_SMOOTH_CELLS,
+    DEFAULT_EDITION,
+    DEFAULT_HOLO_PARAMS,
+    EDITION_SHADER_IDS,
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
     STRENGTH_HOVER,
     STRENGTH_ORBIT,
     type ColorAlgorithm,
+    type EditionId,
+    type HoloParams,
     type MotionParams,
     type ParallaxCardKind,
 } from "../../lib/parallaxPreview";
 import type { CardColorStats } from "../../types";
+import type { CardHoverMotion } from "../../hooks/useCardHoverTracking";
 import {
     computeDepthStats,
     computeEdgeJump,
@@ -74,7 +80,12 @@ function handoffSignature(
     imageSrc: string,
     depthSrc: string | undefined,
     encodeOutput: boolean,
-    props: ParallaxCanvasProps
+    // Only the fields that identify the built scene; typed as a subset so it can
+    // be called with the partial propsRef snapshot (which excludes hoverMotion).
+    props: Pick<
+        ParallaxCanvasProps,
+        "kind" | "colorAlgorithm" | "invertDepth" | "edgeSmoothCells" | "edgeJumpSmooth" | "params"
+    >
 ): string {
     return [
         imageSrc,
@@ -109,6 +120,11 @@ export type ParallaxCanvasProps = {
     params: MotionParams;
     colorAlgorithm: ColorAlgorithm;
     invertDepth: boolean;
+    // Shared hover source owned by the surrounding card (useCardHoverTracking):
+    // the single pointer-over-card rect that also drives the card-body tilt, so
+    // the parallax and the tilt can never disagree about the hover region.
+    // Required - there is no self-tracked fallback.
+    hoverMotion: RefObject<CardHoverMotion>;
     precomputed?: ParallaxPrecomputed;
     // Render the graded surface once at rest with no pointer tracking, orbit or
     // rAF loop. The stacked card below the top one uses it to show the already
@@ -117,6 +133,13 @@ export type ParallaxCanvasProps = {
     showSubjectShadow?: boolean;
     edgeSmoothCells?: number;
     edgeJumpSmooth?: number;
+    // Edition (holo foil) finish and its look parameters. "none" (the default)
+    // renders bit-identically to the plain graded surface. Live-switchable: the
+    // values are uniform writes, never a scene rebuild - and deliberately NOT
+    // part of the handoff signature, so a promoted card still adopts the frozen
+    // stacked scene and starts applying the foil from the very next frame.
+    edition?: EditionId;
+    holoParams?: HoloParams;
     className?: string;
 };
 
@@ -127,11 +150,14 @@ export default function ParallaxCanvas({
     params,
     colorAlgorithm,
     invertDepth,
+    hoverMotion,
     precomputed,
     frozen = false,
     showSubjectShadow = false,
     edgeSmoothCells = DEFAULT_EDGE_SMOOTH_CELLS,
     edgeJumpSmooth = DEFAULT_EDGE_JUMP_SMOOTH,
+    edition = DEFAULT_EDITION,
+    holoParams = DEFAULT_HOLO_PARAMS,
     className,
 }: ParallaxCanvasProps) {
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -168,9 +194,9 @@ export default function ParallaxCanvas({
     const encodeOutput = colorAlgorithm !== "linear";
 
     // Live values read by the frame loop without re-registering it.
-    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth });
+    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams });
     useEffect(() => {
-        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth };
+        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams };
     });
 
     // precomputed is stable per card; hold it in a ref so the scene effect can
@@ -180,13 +206,13 @@ export default function ParallaxCanvas({
         precomputedRef.current = precomputed;
     }, [precomputed]);
 
-    // Pointer-driven tilt: hover over the surface steers the parallax, anywhere
-    // else (and on leave/blur) the idle auto-orbit takes back over. Window-level
-    // so it still tracks the pointer while the surrounding card drags it around.
+    // Parallax motion state. The hover source (pointer over the card + where) is
+    // the shared `hoverMotion` ref owned by the surrounding card, so the depth
+    // slide and the card-body tilt always agree on the hover region; this ref
+    // only holds the parallax-local eased values.
     const motion = useRef({
         tilt: { x: 0, y: 0 },
         tiltTarget: { x: 0, y: 0 },
-        hovering: false,
         strength: STRENGTH_ORBIT as number,
         orbitPhase: 0,
         entryT: 0,
@@ -202,11 +228,22 @@ export default function ParallaxCanvas({
     const renderFrame = useCallback((): "ok" | "empty" | "error" => {
         const three = threeRef.current;
         if (!three) return "empty"; // scene not built yet; nothing to draw
-        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth } = propsRef.current;
+        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams } = propsRef.current;
         const isCutout = kind !== "scene";
         const uniforms = three.material.uniforms;
         const m = motion.current;
         uniforms.uInvert.value = invertDepth ? 1 : 0;
+        // Edition foil: branch id plus the live tilt (the same eased pointer/
+        // orbit signal that steers the depth shift and the card-body rotation)
+        // and the wall clock for the glint twinkle. Uniform writes only.
+        uniforms.uEdition.value = EDITION_SHADER_IDS[edition];
+        (uniforms.uTilt.value as THREE.Vector2).set(m.tilt.x, m.tilt.y);
+        uniforms.uTime.value = performance.now() / 1000;
+        uniforms.uHoloIntensity.value = holoParams.intensity;
+        uniforms.uHoloSheen.value = holoParams.sheen;
+        uniforms.uHoloSparkle.value = holoParams.sparkle;
+        uniforms.uHoloScale.value = holoParams.patternScale;
+        uniforms.uHoloDepth.value = holoParams.depthCoupling;
         // Adaptive grading: derived from this image's statistics, recomputed only
         // when the scene or algorithm changes.
         const cache = gradingCache.current;
@@ -333,48 +370,6 @@ export default function ParallaxCanvas({
         }
         return true;
     }, [renderFrame]);
-
-    useEffect(() => {
-        // Frozen surfaces are static: no pointer steering, so no listeners.
-        if (frozenRef.current) return;
-        const rootEl = rootRef.current;
-        if (!rootEl) return;
-
-        const onPointerMove = (event: PointerEvent) => {
-            const rect = rootEl.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) return;
-            const m = motion.current;
-            const inside =
-                event.clientX >= rect.left &&
-                event.clientX <= rect.right &&
-                event.clientY >= rect.top &&
-                event.clientY <= rect.bottom;
-            if (inside) {
-                m.tiltTarget.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-                m.tiltTarget.y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-                m.hovering = true;
-            } else {
-                m.tiltTarget.x = 0;
-                m.tiltTarget.y = 0;
-                m.hovering = false;
-            }
-        };
-        const reset = () => {
-            const m = motion.current;
-            m.tiltTarget.x = 0;
-            m.tiltTarget.y = 0;
-            m.hovering = false;
-        };
-
-        window.addEventListener("pointermove", onPointerMove, { passive: true });
-        window.addEventListener("pointerleave", reset);
-        window.addEventListener("blur", reset);
-        return () => {
-            window.removeEventListener("pointermove", onPointerMove);
-            window.removeEventListener("pointerleave", reset);
-            window.removeEventListener("blur", reset);
-        };
-    }, []);
 
     // --- Three.js scene setup -------------------------------------------------
     // Layout effect (pre-paint) so the promotion adoption below draws its first
@@ -511,18 +506,24 @@ export default function ParallaxCanvas({
             // the amplitude in over params.entryRamp so it grows out of the
             // rest pose instead - which also keeps the promotion handoff
             // continuous (frozen rest pose == ramp start).
-            const orbiting = !m.hovering;
+            const hover = hoverMotion.current;
+            const hovering = hover.hovering;
             m.orbitPhase += dt * params.speed;
             m.entryT += dt;
             const entryE = params.entryRamp > 0 ? Math.min(1, m.entryT / params.entryRamp) : 1;
             const entry = entryE * entryE * (3 - 2 * entryE);
-            if (orbiting) {
+            if (hovering) {
+                // Pointer over the card steers the parallax from the SAME shared
+                // hover source that drives the card-body tilt.
+                m.tiltTarget.x = hover.pointer.x;
+                m.tiltTarget.y = hover.pointer.y;
+            } else {
                 m.tiltTarget.x = entry * params.orbitAmp * 0.7 * Math.cos(m.orbitPhase * 0.9);
                 m.tiltTarget.y = entry * params.orbitAmp * 0.5 * Math.sin(m.orbitPhase * 1.4);
             }
 
             // Parallax strength: stronger orbiting, gentle hovered, eased between.
-            const strengthTarget = m.hovering ? STRENGTH_HOVER : STRENGTH_ORBIT;
+            const strengthTarget = hovering ? STRENGTH_HOVER : STRENGTH_ORBIT;
             m.strength += (strengthTarget - m.strength) * (1 - Math.exp(-6 * dt));
 
             const eTilt = Math.exp(-8 * dt);
@@ -551,7 +552,7 @@ export default function ParallaxCanvas({
                     // tracks the float with a lag and softens as the card lifts.
                     const shadowEl = subjectShadowRef.current;
                     if (shadowEl) {
-                        const lift = m.hovering ? 0.4 : 0;
+                        const lift = hovering ? 0.4 : 0;
                         shadowEl.style.opacity = (0.32 - 0.1 * lift).toFixed(2);
                         shadowEl.style.filter = `blur(${(10 + 6 * lift).toFixed(1)}px)`;
                         shadowEl.style.transform =
@@ -569,7 +570,7 @@ export default function ParallaxCanvas({
 
         rafId = requestAnimationFrame(frame);
         return () => cancelAnimationFrame(rafId);
-    }, [drawScene]);
+    }, [drawScene, hoverMotion]);
 
     // The underlay stays until THIS source has drawn its first graded frame; a
     // newly promoted card's source mismatches, so it re-reveals automatically.
