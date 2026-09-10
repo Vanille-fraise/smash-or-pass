@@ -2,13 +2,15 @@ import { useEffect, useRef, type RefObject } from "react";
 
 // Single source of truth for "is the pointer over the card, and where".
 //
-// Both the card-body 3D tilt (SwipeCard) and the internal depth parallax
-// (ParallaxCanvas) read this, so they can never disagree about the hover
-// region. The rect is the CARD element's (the perspective box that tilts), NOT
-// the parallax surface inside it: the surface lives inside the rotated
-// .innerContent, so its getBoundingClientRect() is the foreshortened,
-// perspective-projected quad, which pulls in several px at the far edge of a
-// tilt and used to drop the parallax to "flat" while the body stayed tilted.
+// SwipeCard's body-tilt loop reads this to steer the card rotation, then
+// publishes the resulting tilt angle for <ParallaxCanvas> to follow - so the
+// hover region is decided once, here, and the parallax is driven by the card
+// tilt rather than a second pointer tracker. The rect is the CARD element's
+// (the perspective box that tilts), NOT the parallax surface inside it: the
+// surface lives inside the rotated .innerContent, so its getBoundingClientRect()
+// is the foreshortened, perspective-projected quad, which pulls in several px
+// at the far edge of a tilt and used to drop the parallax to "flat" while the
+// body stayed tilted.
 export type CardHoverMotion = {
     hovering: boolean;
     // Pointer normalized to -1..1 across the card rect (x right, y down).

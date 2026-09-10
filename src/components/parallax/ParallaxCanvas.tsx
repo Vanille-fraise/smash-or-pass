@@ -29,7 +29,6 @@ import {
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
     STRENGTH_HOVER,
-    STRENGTH_ORBIT,
     type ColorAlgorithm,
     type EditionId,
     type HoloParams,
@@ -37,7 +36,6 @@ import {
     type ParallaxCardKind,
 } from "../../lib/parallaxPreview";
 import type { CardColorStats } from "../../types";
-import type { CardHoverMotion } from "../../hooks/useCardHoverTracking";
 import {
     computeDepthStats,
     computeEdgeJump,
@@ -57,6 +55,18 @@ export type ParallaxPrecomputed = {
     depthMin: number;
     depthRange: number;
     edgeJump?: number | null;
+};
+
+// The card-body tilt published by SwipeCard's single tilt loop each frame. The
+// parallax reads THIS instead of tracking the pointer itself, so its depth
+// shift is always exactly the angle the card body is rotated to (pointer hover
+// + idle orbit + ambient sway) - one source of truth that can never drift out
+// of phase with the visible tilt.
+export type CardTiltMotion = {
+    hovering: boolean;
+    // Normalized applied body tilt in -1..1: x is the yaw (rotateY / maxTilt,
+    // sway included), y is the pitch (rotateX / -maxTilt*0.79).
+    tilt: { x: number; y: number };
 };
 
 // --- Promotion handoff -------------------------------------------------------
@@ -81,7 +91,7 @@ function handoffSignature(
     depthSrc: string | undefined,
     encodeOutput: boolean,
     // Only the fields that identify the built scene; typed as a subset so it can
-    // be called with the partial propsRef snapshot (which excludes hoverMotion).
+    // be called with the partial propsRef snapshot (which excludes cardTilt).
     props: Pick<
         ParallaxCanvasProps,
         "kind" | "colorAlgorithm" | "invertDepth" | "edgeSmoothCells" | "edgeJumpSmooth" | "params"
@@ -120,11 +130,11 @@ export type ParallaxCanvasProps = {
     params: MotionParams;
     colorAlgorithm: ColorAlgorithm;
     invertDepth: boolean;
-    // Shared hover source owned by the surrounding card (useCardHoverTracking):
-    // the single pointer-over-card rect that also drives the card-body tilt, so
-    // the parallax and the tilt can never disagree about the hover region.
-    // Required - there is no self-tracked fallback.
-    hoverMotion: RefObject<CardHoverMotion>;
+    // Card-body tilt published by the surrounding card's single tilt loop. The
+    // parallax is driven by the actual tilt angle, so it can never disagree
+    // with (or drift out of phase from) the visible card rotation. Required -
+    // there is no self-tracked fallback.
+    cardTilt: RefObject<CardTiltMotion>;
     precomputed?: ParallaxPrecomputed;
     // Render the graded surface once at rest with no pointer tracking, orbit or
     // rAF loop. The stacked card below the top one uses it to show the already
@@ -150,7 +160,7 @@ export default function ParallaxCanvas({
     params,
     colorAlgorithm,
     invertDepth,
-    hoverMotion,
+    cardTilt,
     precomputed,
     frozen = false,
     showSubjectShadow = false,
@@ -206,16 +216,12 @@ export default function ParallaxCanvas({
         precomputedRef.current = precomputed;
     }, [precomputed]);
 
-    // Parallax motion state. The hover source (pointer over the card + where) is
-    // the shared `hoverMotion` ref owned by the surrounding card, so the depth
-    // slide and the card-body tilt always agree on the hover region; this ref
-    // only holds the parallax-local eased values.
+    // Parallax motion state. The tilt is NOT eased here: it is copied straight
+    // from the card body's published `cardTilt` each frame, so the depth slide
+    // is always exactly the angle the card is rotated to. Only the cutout float
+    // keeps a local damped-follow value.
     const motion = useRef({
         tilt: { x: 0, y: 0 },
-        tiltTarget: { x: 0, y: 0 },
-        strength: STRENGTH_ORBIT as number,
-        orbitPhase: 0,
-        entryT: 0,
         floatPos: { x: 0, y: 0 },
     });
 
@@ -324,16 +330,16 @@ export default function ParallaxCanvas({
             const sy = 1 + (2 * extraY) / three.height;
             three.mesh.scale.set(sx, sy, 1);
             (uniforms.uInvPlaneScale.value as THREE.Vector2).set(1 / sx, 1 / sy);
-            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * m.strength * 0.4));
-            const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * m.strength * 0.25));
+            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * STRENGTH_HOVER * 0.4));
+            const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * STRENGTH_HOVER * 0.25));
             (uniforms.uShift.value as THREE.Vector2).set(shiftX, shiftY);
             three.mesh.position.x = 0;
             three.mesh.position.y = 0;
         } else {
             // No depth map (ParallaxCanvas only mounts with a depthSrc, so this is
             // a safety fallback): translate the whole plane, exactly as before.
-            three.mesh.position.x = m.tilt.x * m.strength * 0.6;
-            three.mesh.position.y = -m.tilt.y * m.strength * 0.35;
+            three.mesh.position.x = m.tilt.x * STRENGTH_HOVER * 0.6;
+            three.mesh.position.y = -m.tilt.y * STRENGTH_HOVER * 0.35;
         }
         try {
             three.renderer.render(three.scene, three.camera);
@@ -484,7 +490,7 @@ export default function ParallaxCanvas({
         };
     }, [imageSrc, depthSrc, encodeOutput, drawScene, renderFrame]);
 
-    // --- Frame loop: orbit + depth shift + ambient float + shadow -------------
+    // --- Frame loop: card-tilt-driven depth shift + ambient float + shadow -----
     useEffect(() => {
         // Frozen surfaces (the stacked preview) drew their single rest frame in
         // the scene-setup effect and never animate, so they run no rAF loop.
@@ -500,35 +506,16 @@ export default function ParallaxCanvas({
             const { params, kind } = propsRef.current;
             const isCutout = kind !== "scene";
 
-            // Auto-orbit whenever the pointer is not steering the surface. The
-            // orbit curve starts at its x extreme, so a fresh (or promoted)
-            // surface would visibly pull sideways the moment it appears: ramp
-            // the amplitude in over params.entryRamp so it grows out of the
-            // rest pose instead - which also keeps the promotion handoff
-            // continuous (frozen rest pose == ramp start).
-            const hover = hoverMotion.current;
-            const hovering = hover.hovering;
-            m.orbitPhase += dt * params.speed;
-            m.entryT += dt;
-            const entryE = params.entryRamp > 0 ? Math.min(1, m.entryT / params.entryRamp) : 1;
-            const entry = entryE * entryE * (3 - 2 * entryE);
-            if (hovering) {
-                // Pointer over the card steers the parallax from the SAME shared
-                // hover source that drives the card-body tilt.
-                m.tiltTarget.x = hover.pointer.x;
-                m.tiltTarget.y = hover.pointer.y;
-            } else {
-                m.tiltTarget.x = entry * params.orbitAmp * 0.7 * Math.cos(m.orbitPhase * 0.9);
-                m.tiltTarget.y = entry * params.orbitAmp * 0.5 * Math.sin(m.orbitPhase * 1.4);
-            }
-
-            // Parallax strength: stronger orbiting, gentle hovered, eased between.
-            const strengthTarget = hovering ? STRENGTH_HOVER : STRENGTH_ORBIT;
-            m.strength += (strengthTarget - m.strength) * (1 - Math.exp(-6 * dt));
-
-            const eTilt = Math.exp(-8 * dt);
-            m.tilt.x = m.tilt.x * eTilt + m.tiltTarget.x * (1 - eTilt);
-            m.tilt.y = m.tilt.y * eTilt + m.tiltTarget.y * (1 - eTilt);
+            // The parallax is driven by the card body's ACTUAL tilt. SwipeCard
+            // owns the single tilt loop (pointer hover + idle orbit + ambient
+            // sway) and publishes the normalized angle it rotated the body to;
+            // copying it here means the depth shift is always in phase with the
+            // visible rotation - no independent easing, orbit or entry ramp that
+            // could drift and leave the parallax flat while the card is tilted.
+            const card = cardTilt.current;
+            m.tilt.x = card.tilt.x;
+            m.tilt.y = card.tilt.y;
+            const hovering = card.hovering;
 
             // Depth parallax rendering (grading, overscan, shift, render). A
             // fatal render error tears down WebGL and stops the loop.
@@ -570,7 +557,7 @@ export default function ParallaxCanvas({
 
         rafId = requestAnimationFrame(frame);
         return () => cancelAnimationFrame(rafId);
-    }, [drawScene, hoverMotion]);
+    }, [drawScene, cardTilt]);
 
     // The underlay stays until THIS source has drawn its first graded frame; a
     // newly promoted card's source mismatches, so it re-reveals automatically.

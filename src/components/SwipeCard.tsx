@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./SwipeCard.module.css";
 import { useEmoji } from "./EmojiContext";
-import ParallaxCanvas, { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
+import ParallaxCanvas, { type CardTiltMotion, type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import {
   DEFAULT_COLOR_ALGORITHM,
   DEFAULT_INVERT_DEPTH,
@@ -128,10 +128,11 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const { playLikeSound, playNopeSound, playStampSound } = useSoundEffects();
 
     // Card-body 3D hover tilt (rotateX/rotateY written to .innerContent). This
-    // is the counterpart to the internal depth parallax that <ParallaxCanvas>
-    // drives: the pointer over the card steers the tilt, and once it leaves an
-    // idle auto-orbit (the same math ParallaxCanvas uses) keeps the card alive,
-    // so the body tilt and the parallax slide stay in phase. Gated to the
+    // is the SINGLE tilt source: the pointer over the card steers it, and once
+    // the pointer leaves an idle auto-orbit keeps the card alive. Each frame it
+    // publishes the angle it rotated the body to (cardTilt) and <ParallaxCanvas>
+    // drives its depth shift straight off that, so the parallax is always based
+    // on the card tilt and can never drift out of phase with it. Gated to the
     // interactive parallax card; stacked/preload/loading/flat cards never tilt.
     const tiltEnabled = Boolean(imageSrc && depthSrc && !disabled);
     const tiltParamsRef = useRef(params ?? DEFAULT_MOTION_PARAMS);
@@ -144,10 +145,13 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       orbitPhase: 0,
       scale: 1,
     });
-    // Shared hover source: ONE window pointermove listener keyed on the card
-    // rect (the tilting box). Both this body tilt and <ParallaxCanvas>'s depth
-    // parallax read it, so they can never disagree about the hover region.
+    // Hover input for the body tilt: ONE window pointermove listener keyed on
+    // the card rect (the tilting box, not the foreshortened parallax surface).
     const hoverMotion = useCardHoverTracking(cardRef, tiltEnabled);
+    // Published tilt output: the body tilt loop below writes the exact angle it
+    // rotated the card to here every frame, and <ParallaxCanvas> reads it to
+    // drive its depth shift - so the parallax is always based on the card tilt.
+    const cardTilt = useRef<CardTiltMotion>({ hovering: false, tilt: { x: 0, y: 0 } });
     // Ref mirror so the tilt frame loop reads the held state live: the bubbly
     // grab pop eases the body scale toward it every frame.
     const isDraggingRef = useRef(isDragging);
@@ -597,9 +601,9 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         const m = tiltMotion.current;
         const p = tiltParamsRef.current;
 
-        // Idle auto-orbit whenever the pointer isn't steering the card. This is
-        // identical to ParallaxCanvas's orbit so the body tilt and the internal
-        // depth slide stay in phase.
+        // Idle auto-orbit whenever the pointer isn't steering the card. The
+        // parallax reads the resulting tilt (published below), so it inherits
+        // this orbit automatically and stays in phase with the body.
         m.orbitPhase += dt * p.speed;
         const hover = hoverMotion.current;
         if (hover.hovering) {
@@ -628,6 +632,14 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         inner.style.transform =
           `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) ` +
           `scale(${m.scale.toFixed(4)})`;
+
+        // Publish the exact angle the body is rotated to, normalized back to the
+        // -1..1 tilt units the parallax expects (yaw carries the ambient sway).
+        // This is what makes the parallax a pure function of the card tilt.
+        const out = cardTilt.current;
+        out.hovering = hover.hovering;
+        out.tilt.x = p.maxTilt !== 0 ? rotY / p.maxTilt : m.tilt.x;
+        out.tilt.y = m.tilt.y;
 
         rafId = requestAnimationFrame(frame);
       };
@@ -703,7 +715,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               <ParallaxCanvas
                 imageSrc={imageSrc}
                 depthSrc={depthSrc}
-                hoverMotion={hoverMotion}
+                cardTilt={cardTilt}
                 kind={kind ?? "scene"}
                 params={params ?? DEFAULT_MOTION_PARAMS}
                 colorAlgorithm={colorAlgorithm ?? DEFAULT_COLOR_ALGORITHM}
