@@ -141,6 +141,49 @@ export const DEFAULT_COLOR_ALGORITHM: ColorAlgorithm = "pbrNeutral";
 export const DEFAULT_INVERT_DEPTH: boolean = false;
 export const DEFAULT_SHOW_SUBJECT_SHADOW: boolean = false;
 
+// --- Card editions (holo foil) ------------------------------------------------
+// Editions are alternate surface finishes for the parallax card, inspired by
+// physical trading-card foils (Pokemon holo, Balatro editions). The value is a
+// shader-branch id: "none" leaves the surface exactly as authored (bit-identical
+// render), every other entry composites a procedural foil inside the same WebGL
+// pass (see parallaxCore). New editions are one enum entry + one shader branch.
+export type EditionId = "none" | "circleHolo" | "fireworkHolo";
+
+export const EDITION_OPTIONS: { value: EditionId; label: string; title: string }[] = [
+    { value: "none", label: "No edition", title: "The plain graded surface, exactly as authored" },
+    { value: "circleHolo", label: "Circle holo (cosmo rings)", title: "Rainbow rings and star sparkles sweeping the whole face with the tilt" },
+    { value: "fireworkHolo", label: "Firework holo (crystal burst)", title: "Crystalline radial burst foil, iridescent and grain-textured" },
+];
+
+// Fragment-shader branch ids; must match the uEdition comparisons in parallaxCore.
+export const EDITION_SHADER_IDS: Record<EditionId, number> = {
+    none: 0,
+    circleHolo: 1,
+    fireworkHolo: 2,
+};
+
+export const DEFAULT_EDITION: EditionId = "none";
+
+// Foil look parameters, tunable through the dev panel like the motion params.
+// intensity: overall foil strength; sheen: tilt-driven specular sweep; sparkle:
+// glint texture amount; patternScale: pattern frequency; depthCoupling: how much
+// the depth parallax shifts the iridescence (near vs far catch different hues).
+export type HoloParams = {
+    intensity: number;
+    sheen: number;
+    sparkle: number;
+    patternScale: number;
+    depthCoupling: number;
+};
+
+export const DEFAULT_HOLO_PARAMS: HoloParams = {
+    intensity: 0.5,
+    sheen: 0.3,
+    sparkle: 0.3,
+    patternScale: 1,
+    depthCoupling: 0.6,
+};
+
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
 // while the pointer hovers, eased between the two so it never jumps.
 export const STRENGTH_ORBIT = 30;

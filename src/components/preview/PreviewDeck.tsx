@@ -19,11 +19,16 @@ import {
     DEFAULT_COLOR_ALGORITHM,
     DEFAULT_EDGE_JUMP_SMOOTH,
     DEFAULT_EDGE_SMOOTH_CELLS,
+    DEFAULT_EDITION,
+    DEFAULT_HOLO_PARAMS,
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
     DEFAULT_SHOW_SUBJECT_SHADOW,
+    EDITION_OPTIONS,
     fetchPreviewCards,
     type ColorAlgorithm,
+    type EditionId,
+    type HoloParams,
     type MotionParams,
     type PreviewCard,
 } from "../../lib/parallaxPreview";
@@ -58,6 +63,10 @@ export default function PreviewDeck() {
     const [showSubjectShadow, setShowSubjectShadow] = useState(DEFAULT_SHOW_SUBJECT_SHADOW);
     const [edgeSmoothCells, setEdgeSmoothCells] = useState(DEFAULT_EDGE_SMOOTH_CELLS);
     const [edgeJumpSmooth, setEdgeJumpSmooth] = useState(DEFAULT_EDGE_JUMP_SMOOTH);
+    // Edition (holo foil) under test. Applied to the currently visible card only:
+    // the frozen stacked surface keeps the plain render, exactly like production.
+    const [edition, setEdition] = useState<EditionId>(DEFAULT_EDITION);
+    const [holoParams, setHoloParams] = useState<HoloParams>(DEFAULT_HOLO_PARAMS);
 
     const [dragVelocity, setDragVelocity] = useState(0);
     const [swipeProgress, setSwipeProgress] = useState(0);
@@ -175,8 +184,13 @@ export default function PreviewDeck() {
             showSubjectShadow,
             edgeSmoothCells,
             edgeJumpSmooth,
+            holoIntensity: holoParams.intensity,
+            holoSheen: holoParams.sheen,
+            holoSparkle: holoParams.sparkle,
+            holoPatternScale: holoParams.patternScale,
+            holoDepthCoupling: holoParams.depthCoupling,
         }),
-        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth]
+        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, holoParams]
     );
 
     const applyPanelValues = useCallback((next: Record<string, TunableValue>) => {
@@ -196,6 +210,13 @@ export default function PreviewDeck() {
         setShowSubjectShadow(Boolean(next.showSubjectShadow));
         setEdgeSmoothCells(Number(next.edgeSmoothCells));
         setEdgeJumpSmooth(Number(next.edgeJumpSmooth));
+        setHoloParams({
+            intensity: Number(next.holoIntensity),
+            sheen: Number(next.holoSheen),
+            sparkle: Number(next.holoSparkle),
+            patternScale: Number(next.holoPatternScale),
+            depthCoupling: Number(next.holoDepthCoupling),
+        });
     }, []);
 
     const stackedCardScale =
@@ -235,6 +256,21 @@ export default function PreviewDeck() {
                     >
                         ← Previous card
                     </button>
+                    <label className={styles.tuningLabel} title="Edition (preview only)">
+                        <span>Edition</span>
+                        <select
+                            className={styles.tuningSelect}
+                            title="Edition (preview only)"
+                            value={edition}
+                            onChange={(event) => setEdition(event.target.value as EditionId)}
+                        >
+                            {EDITION_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value} title={option.title}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
                 </div>
                 <TuningPanel
                     group={PARALLAX_GROUP}
@@ -268,6 +304,7 @@ export default function PreviewDeck() {
                                     showSubjectShadow={showSubjectShadow}
                                     edgeSmoothCells={cardEdgeSmoothCells}
                                     edgeJumpSmooth={edgeJumpSmooth}
+                                    holoParams={holoParams}
                                 />
                             </div>
                         )}
@@ -292,6 +329,8 @@ export default function PreviewDeck() {
                                     showSubjectShadow={showSubjectShadow}
                                     edgeSmoothCells={cardEdgeSmoothCells}
                                     edgeJumpSmooth={edgeJumpSmooth}
+                                    edition={edition}
+                                    holoParams={holoParams}
                                 />
                             )}
                         </div>

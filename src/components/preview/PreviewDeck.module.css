@@ -38,3 +38,12 @@
 .tuningButton {
     @apply cursor-pointer select-none rounded-md border border-zinc-300 px-2 py-0.5 text-zinc-600 dark:border-zinc-600 dark:text-zinc-300;
 }
+
+/* Edition (holo) selector: same tokens as the tuning panel controls. */
+.tuningLabel {
+    @apply flex items-center gap-1.5;
+}
+
+.tuningSelect {
+    @apply cursor-pointer rounded-md border border-zinc-300 bg-transparent px-1 py-0.5 text-zinc-600 dark:border-zinc-600 dark:text-zinc-300;
+}

@@ -8,6 +8,7 @@ import {
     DEFAULT_COLOR_ALGORITHM,
     DEFAULT_EDGE_JUMP_SMOOTH,
     DEFAULT_EDGE_SMOOTH_CELLS,
+    DEFAULT_HOLO_PARAMS,
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
     DEFAULT_SHOW_SUBJECT_SHADOW,
@@ -22,6 +23,25 @@ function motionField(key: keyof typeof DEFAULT_MOTION_PARAMS, label: string): Tu
         label,
         type: "number",
         target: { file: PARALLAX_FILE, symbol: "DEFAULT_MOTION_PARAMS", property: key },
+    };
+}
+
+// Holo foil look parameters. The panel keys are prefixed so they stay distinct
+// from the motion params in the flat values map.
+const HOLO_KEYS = {
+    intensity: "holoIntensity",
+    sheen: "holoSheen",
+    sparkle: "holoSparkle",
+    patternScale: "holoPatternScale",
+    depthCoupling: "holoDepthCoupling",
+} as const;
+
+function holoField(key: keyof typeof DEFAULT_HOLO_PARAMS, label: string): TunableField {
+    return {
+        key: HOLO_KEYS[key],
+        label,
+        type: "number",
+        target: { file: PARALLAX_FILE, symbol: "DEFAULT_HOLO_PARAMS", property: key },
     };
 }
 
@@ -72,6 +92,11 @@ export const PARALLAX_GROUP: TunableGroup = {
             type: "bool",
             target: { file: PARALLAX_FILE, symbol: "DEFAULT_SHOW_SUBJECT_SHADOW" },
         },
+        holoField("intensity", "Holo intensity"),
+        holoField("sheen", "Holo sheen"),
+        holoField("sparkle", "Holo sparkle"),
+        holoField("patternScale", "Holo scale"),
+        holoField("depthCoupling", "Holo depth"),
     ],
     getDefaults: (): Record<string, TunableValue> => ({
         orbitAmp: DEFAULT_MOTION_PARAMS.orbitAmp,
@@ -88,6 +113,11 @@ export const PARALLAX_GROUP: TunableGroup = {
         colorAlgorithm: DEFAULT_COLOR_ALGORITHM,
         invertDepth: DEFAULT_INVERT_DEPTH,
         showSubjectShadow: DEFAULT_SHOW_SUBJECT_SHADOW,
+        holoIntensity: DEFAULT_HOLO_PARAMS.intensity,
+        holoSheen: DEFAULT_HOLO_PARAMS.sheen,
+        holoSparkle: DEFAULT_HOLO_PARAMS.sparkle,
+        holoPatternScale: DEFAULT_HOLO_PARAMS.patternScale,
+        holoDepthCoupling: DEFAULT_HOLO_PARAMS.depthCoupling,
     }),
 };
 

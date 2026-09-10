@@ -46,6 +46,7 @@ export const VERTEX_SHADER = /* glsl */ `
   uniform float uEdgeJump;
   uniform vec2 uInvPlaneScale;
   varying vec2 vUv;
+  varying float vDepth;
   void main() {
     vUv = uv;
     vec3 pos = position;
@@ -80,12 +81,17 @@ export const VERTEX_SHADER = /* glsl */ `
       // more, near parts stay put); the toggle swaps back to the raw map.
       float d = 1.0 - raw;
       d = mix(d, 1.0 - d, uInvert);
+      // Carried to the fragment stage so the foil iridescence can key on the
+      // same displaced depth (near vs far artwork catch different hues).
+      vDepth = d;
       // The plane is overscanned by mesh.scale (see ParallaxCanvas) so a tilt
       // never uncovers the canvas edge; dividing the displacement by that same
       // scale keeps the world-space motion pixel-exact (the scale would
       // otherwise amplify it), so the overscan reads as a static zoom only.
       pos.x += uShift.x * (uFloatBase + d * uDepthGain) * uInvPlaneScale.x;
       pos.y += uShift.y * (uFloatBase + d * uDepthGain) * uInvPlaneScale.y;
+    } else {
+      vDepth = 0.5;
     }
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
@@ -107,7 +113,16 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   uniform vec3 uWbGains;
   uniform vec2 uBlackWhite;
   uniform float uLumWhite;
+  uniform int uEdition;
+  uniform vec2 uTilt;
+  uniform float uTime;
+  uniform float uHoloIntensity;
+  uniform float uHoloSheen;
+  uniform float uHoloSparkle;
+  uniform float uHoloScale;
+  uniform float uHoloDepth;
   varying vec2 vUv;
+  varying float vDepth;
 
   #include <tonemapping_pars_fragment>
 
@@ -162,15 +177,126 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     return c;
   }
 
+  // --- Card editions (holo foil) ---------------------------------------------
+  // Procedural foils composited over the graded artwork in this same pass: no
+  // extra textures, no extra draw call, constant-bound loops only, so phones
+  // keep the single cheap fragment program. uEdition == 0 never enters here,
+  // which keeps the no-edition render bit-identical.
+
+  float holoHash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float holoNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = holoHash(i);
+    float b = holoHash(i + vec2(1.0, 0.0));
+    float c = holoHash(i + vec2(0.0, 1.0));
+    float d = holoHash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  // Cosine palette: one smooth iridescent hue cycle.
+  vec3 holoRainbow(float t) {
+    return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));
+  }
+
+  // Circle holo (cosmo rings): a few aspect-corrected rainbow rings with a soft
+  // glow, hue cycling around each ring and with the reflection coordinate.
+  vec3 circleHolo(vec2 uv, vec2 rc) {
+    vec3 acc = vec3(0.0);
+    vec2 asp = vec2(0.75, 1.0);
+    for (int i = 0; i < 4; i++) {
+      float fi = float(i);
+      vec2 c = vec2(holoHash(vec2(fi, 3.7)), holoHash(vec2(fi, 9.1)));
+      float rad = 0.16 + 0.2 * holoHash(vec2(fi, 5.3));
+      float dist = length((uv - c) * asp);
+      float hue = atan(uv.y - c.y, uv.x - c.x) / 6.28318 + rc.x * 0.9 + dist * 1.4;
+      float band = abs(dist - rad);
+      // Crisp thin ring with a tight halo, so the artwork keeps its contrast.
+      float ring = smoothstep(0.012, 0.0, band);
+      float glow = smoothstep(0.05, 0.0, band) * 0.12;
+      acc += holoRainbow(hue) * (ring + glow);
+    }
+    return acc;
+  }
+
+  // Firework holo (crystal burst): polar spoke bursts around a few centers,
+  // sharpened into shards and broken up by a crystalline micro grain.
+  vec3 fireworkHolo(vec2 uv, vec2 rc) {
+    vec3 acc = vec3(0.0);
+    vec2 asp = vec2(0.75, 1.0);
+    for (int i = 0; i < 5; i++) {
+      float fi = float(i);
+      vec2 c = vec2(holoHash(vec2(fi, 1.3)), holoHash(vec2(fi, 8.2)));
+      vec2 d = (uv - c) * asp;
+      float rad = length(d);
+      float ang = atan(d.y, d.x);
+      // Dense fine needles: high ANGULAR frequency with only a slow radial
+      // modulation, so each burst reads as radial shards from its centre (a
+      // fast radial term turns the whole face into a concentric moire mesh).
+      float spokes = 0.5 + 0.5 * sin(ang * (48.0 + 40.0 * holoHash(vec2(fi, 4.4))) + rad * 24.0 * uHoloScale);
+      float burst = pow(spokes, 10.0) * smoothstep(0.40, 0.06, rad);
+      float hue = ang / 6.28318 + rad * 1.3 + rc.x * 0.8 + vDepth * uHoloDepth * 0.5;
+      // Silver-biased tint: real crystal foil reads metallic with rainbow glints.
+      acc += mix(holoRainbow(hue), vec3(0.85), 0.45) * burst;
+    }
+    acc *= 0.55 + 0.75 * holoNoise(uv * 320.0 * uHoloScale);
+    return acc;
+  }
+
+  // Star-glint texture: hashed grid cells, a 4-point cross falloff and a twinkle
+  // keyed on time and the reflection coordinate, so glints fire as the card tilts.
+  float holoSparkle(vec2 uv, vec2 rc) {
+    vec2 g = uv * 110.0 * uHoloScale;
+    vec2 cell = floor(g);
+    vec2 f = fract(g) - 0.5;
+    float h = holoHash(cell);
+    float tw = 0.5 + 0.5 * sin(uTime * 2.2 + h * 40.0 + rc.x * 7.0);
+    float star = pow(max(0.0, 1.0 - (abs(f.x) + abs(f.y)) * 2.4), 3.0);
+    return star * step(0.93, h) * tw;
+  }
+
+  vec3 applyEdition(vec3 c, float alpha) {
+    // Reflection coordinate: face position + live card tilt + per-depth offset,
+    // so hue and sheen sweep with the body tilt AND with the 3D parallax (near
+    // and far artwork catch different iridescence).
+    vec2 rc = (vUv - 0.5) + uTilt * 0.45 + vDepth * uHoloDepth * 0.18;
+    float lum = colorLuminance(c);
+    vec3 holo;
+    if (uEdition == 1) {
+      holo = circleHolo(vUv, rc);
+    } else {
+      holo = fireworkHolo(vUv, rc);
+    }
+    // Foil reads strongest in mid/dark ink; highlights stay clean.
+    float foil = mix(1.0, 1.0 - lum * 0.75, 0.7);
+    // Specular sweep: a narrow rainbow band crossing the face with the tilt.
+    float sweep = pow(max(0.0, 1.0 - abs((rc.x + rc.y) * 2.2)), 8.0);
+    vec3 add = holo * uHoloIntensity * foil
+      + holoRainbow(rc.x * 1.5 + rc.y) * sweep * uHoloSheen
+      + vec3(holoSparkle(vUv, rc) * uHoloSparkle);
+    // Alpha-masked so cutout subjects keep their transparency.
+    return c + add * alpha;
+  }
+
   void main() {
     vec4 fg = texture2D(uFg, vUv);
     vec3 c = applyColorAlgorithm(max(fg.rgb, vec3(0.0)));
+    float a;
     if (uHasDepth > 0.5) {
-      vec4 dm = texture2D(uDepth, vUv);
-      gl_FragColor = vec4(c, dm.a);
+      a = texture2D(uDepth, vUv).a;
     } else {
-      gl_FragColor = vec4(c, fg.a);
-    }${encodeOutput ? "\n    #include <colorspace_fragment>" : ""}
+      a = fg.a;
+    }
+    if (uEdition != 0) {
+      c = applyEdition(c, a);
+    }
+    gl_FragColor = vec4(c, a);${encodeOutput ? "\n    #include <colorspace_fragment>" : ""}
   }
 `;
 }
@@ -584,6 +710,17 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         uEdgeCov: { value: EDGE_COVERAGE },
         uEdgeJump: { value: edgeJumpSmooth },
         uInvPlaneScale: { value: new THREE.Vector2(1, 1) },
+        // Edition (holo foil) uniforms. uEdition 0 = no foil: the fragment stage
+        // then skips the holo block entirely. The live values are written every
+        // frame by ParallaxCanvas, so switching edition is a uniform write only.
+        uEdition: { value: 0 },
+        uTilt: { value: new THREE.Vector2(0, 0) },
+        uTime: { value: 0 },
+        uHoloIntensity: { value: 0 },
+        uHoloSheen: { value: 0 },
+        uHoloSparkle: { value: 0 },
+        uHoloScale: { value: 1 },
+        uHoloDepth: { value: 0 },
     };
     const material = new THREE.ShaderMaterial({
         uniforms,
