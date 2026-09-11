@@ -168,9 +168,10 @@ export const DEFAULT_EDITION: EditionId = "none";
 // extra 3D variation on top of the card's real depth displacement. These are
 // the canonical topography heightfields from 3D map generation (Perlin first,
 // the standard one); the fragment shader branches on the matching id.
-export type HoloTextureId = "perlin" | "simplex" | "fbm" | "ridged" | "voronoi";
+export type HoloTextureId = "none" | "perlin" | "simplex" | "fbm" | "ridged" | "voronoi";
 
 export const HOLO_TEXTURE_OPTIONS: { value: HoloTextureId; label: string; title: string }[] = [
+    { value: "none", label: "No extra texture", title: "Plain foil: no topographic micro-relief layered on top" },
     { value: "perlin", label: "Perlin noise", title: "Classic gradient noise - the standard 3D map generation heightfield" },
     { value: "simplex", label: "Simplex noise", title: "Perlin's simplex lattice: smoother, fewer directional artifacts" },
     { value: "fbm", label: "Fractal Brownian motion", title: "Layered Perlin octaves: natural terrain-like relief" },
@@ -180,6 +181,7 @@ export const HOLO_TEXTURE_OPTIONS: { value: HoloTextureId; label: string; title:
 
 // Fragment-shader branch ids; must match the uTexture comparisons in parallaxCore.
 export const HOLO_TEXTURE_SHADER_IDS: Record<HoloTextureId, number> = {
+    none: 0,
     perlin: 1,
     simplex: 2,
     fbm: 3,
@@ -187,7 +189,7 @@ export const HOLO_TEXTURE_SHADER_IDS: Record<HoloTextureId, number> = {
     voronoi: 5,
 };
 
-export const DEFAULT_HOLO_TEXTURE: HoloTextureId = "perlin";
+export const DEFAULT_HOLO_TEXTURE: HoloTextureId = "none";
 
 // Foil look parameters, tunable through the dev panel like the motion params.
 // intensity: overall foil strength; sheen: tilt-driven specular sweep; texture:
@@ -319,7 +321,18 @@ export const DEFAULT_VORONOI_PARAMS: HoloTextureFormulaParams = {
     jitter: 1,
 };
 
+// "No extra texture": the relief is off, so every key stays dormant forever.
+export const DEFAULT_NO_TEXTURE_PARAMS: HoloTextureFormulaParams = {
+    scale: 1,
+    octaves: 4,
+    lacunarity: 2,
+    gain: 0.5,
+    sharpness: 2,
+    jitter: 1,
+};
+
 export const DEFAULT_HOLO_TEXTURE_FORMULAS: Record<HoloTextureId, HoloTextureFormulaParams> = {
+    none: DEFAULT_NO_TEXTURE_PARAMS,
     perlin: DEFAULT_PERLIN_PARAMS,
     simplex: DEFAULT_SIMPLEX_PARAMS,
     fbm: DEFAULT_FBM_PARAMS,

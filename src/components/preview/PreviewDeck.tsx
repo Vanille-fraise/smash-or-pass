@@ -282,6 +282,7 @@ export default function PreviewDeck() {
         // Each texture entry keeps its dormant keys from the current state; only
         // the keys its formula exposes come from the panel.
         setTextureFormula((current) => ({
+            none: current.none,
             perlin: { ...current.perlin, scale: Number(next.tfPerlinScale) },
             simplex: { ...current.simplex, scale: Number(next.tfSimplexScale) },
             fbm: {

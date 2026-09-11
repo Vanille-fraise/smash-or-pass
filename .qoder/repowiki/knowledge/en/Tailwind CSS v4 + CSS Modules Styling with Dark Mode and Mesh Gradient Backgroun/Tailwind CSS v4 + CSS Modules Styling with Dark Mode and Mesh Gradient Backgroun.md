@@ -7,69 +7,58 @@ scope:
 source_files:
     - src/app/globals.css
     - postcss.config.mjs
+    - src/app/layout.tsx
     - package.json
-    - next.config.ts
     - src/components/SwipeCard.module.css
-    - src/components/LoadingCards.module.css
+    - src/components/Deck.module.css
     - src/components/DynamicBackground.tsx
     - src/app/[lang]/dashboard/page.tsx
 ---
 
-## What system/approach is used
+## System Overview
 
-The project uses **Tailwind CSS v4** (via `@tailwindcss/postcss` in PostCSS) as the primary styling framework, combined with **CSS Modules** for component-scoped styles. The build pipeline is configured through `postcss.config.mjs`, which registers only the Tailwind v4 plugin — there is no separate `tailwind.config.js` file; configuration lives inline via the `@theme` directive.
+The Smash-or-Pass Next.js app uses **Tailwind CSS v4** (via `@tailwindcss/postcss`) as its primary styling system, combined with **CSS Modules** for component-scoped styles. There is no separate `tailwind.config.js` — configuration lives in the single global stylesheet.
 
-Key libraries supporting the visual layer:
-- **framer-motion** (`^12`) for motion/animation primitives
-- **three** (`^0.185`) for 3D effects
-- **colorthief** (`^2.6`) to extract dominant colors from images for dynamic theming
-- **@dnd-kit** suite for drag-and-drop/swipe interactions that drive visual feedback
+## Core Setup
 
-## Key files and packages
+- **PostCSS plugin**: `@tailwindcss/postcss` configured in `postcss.config.mjs`.
+- **Global stylesheet**: `src/app/globals.css` imports Tailwind via `@import "tailwindcss"` and defines the design token surface.
+- **Fonts**: Geist Sans and Geist Mono are loaded via `next/font/google` in `src/app/layout.tsx` and exposed as CSS variables (`--font-geist-sans`, `--font-geist-mono`).
+- **Theme tokens**: The root `:root` block declares `--background` and `--foreground` colors, plus `--card-width`, `--mobile-form-control-font-size`, and `--mobile-form-control-line-height`. An `@theme inline` block maps these to Tailwind's semantic color tokens (`--color-background`, `--color-foreground`) and font families.
+- **Dark mode**: A `prefers-color-scheme: dark` media query overrides `--background` to `#0a0a0a` and `--foreground` to `ededed`; components use the `dark:` variant throughout (e.g. `dark:border-zinc-700`, `dark:bg-zinc-900`).
+- **Body defaults**: Arial/Helvetica sans-serif fallback, `max-width: 100vw`, `overflow-x: hidden`, and a mobile form zoom prevention rule for iOS Safari.
 
-- `src/app/globals.css` — global stylesheet: imports Tailwind via `@import "tailwindcss"`, defines CSS custom properties for background/foreground, declares the `@theme inline` block mapping design tokens, sets dark mode via `prefers-color-scheme`, and defines a shared `mesh-drift` keyframe animation.
-- `package.json` — declares `tailwindcss: ^4` and `@tailwindcss/postcss: ^4` as devDependencies; Next.js 16 + React 19 runtime.
-- `postcss.config.mjs` — minimal PostCSS config registering only the Tailwind v4 PostCSS plugin.
-- `next.config.ts` — image optimization disabled (`unoptimized: true`) so images render directly from R2/Google URLs without Next.js processing.
-- Component-scoped CSS modules under `src/components/`: `SwipeCard.module.css`, `LoadingCards.module.css`, `PreviewDeck.module.css`, `EmojiOverlay.module.css`, `ImageUpload.module.css`, `TopNav.module.css`, `Deck.module.css`, `ParallaxSwipeCard.module.css`.
-- `src/components/DynamicBackground.tsx` — client component that builds multi-layer radial gradients at runtime based on extracted image colors.
+## Component-Level Styling Pattern
 
-## Architecture and conventions
+Components under `src/components/` follow a consistent pattern:
 
-### Design tokens
-Tokens are declared once in `globals.css` using CSS custom properties and exposed via Tailwind's `@theme inline` block:
-- `--background`, `--foreground` — theme colors that flip between light (`#ffffff` / `#171717`) and dark (`#0a0a0a` / `#ededed`) via `prefers-color-scheme`.
-- `--font-sans`, `--font-mono` — mapped to Geist fonts.
-- `--card-width`, `--mobile-form-control-font-size`, `--mobile-form-control-line-height` — layout and mobile UX tokens.
+1. **CSS Modules per component** — each component has a sibling `.module.css` file (e.g. `SwipeCard.module.css`, `Deck.module.css`, `ParallaxCanvas.module.css`, `TuningPanel.module.css`, `TopNav.module.css`, `ImageUpload.module.css`, `LoadingCards.module.css`, `EmojiOverlay.module.css`).
+2. **`@reference` directive** — modules begin with `@reference "../app/globals.css";` so they can consume global tokens without re-importing them.
+3. **Utility-first composition** — module classes compose Tailwind utilities via `@apply` (e.g. `@apply flex w-full h-full max-w-3xl flex-col items-center justify-center gap-2 py-2;`) and layer custom properties on top (e.g. `--max-card-height`, `--actual-card-width`, `--stacked-card-scale`).
+4. **Scoped animations** — keyframes and animation classes live inside the module (e.g. `stampIn`, `floatUp`, particle effects) rather than globally.
+5. **Page-level JSX still uses inline `className` strings** — pages like `src/app/[lang]/dashboard/page.tsx` mix Tailwind utility classes directly in JSX alongside component props, using conditional class concatenation (template literals with `${active ? ... : ...}` patterns).
 
-Components reference these tokens through Tailwind utilities like `bg-background`, `text-foreground`, `font-sans`, etc., rather than hard-coded hex values.
+## Animation & Motion Library
 
-### Global vs component styles
-- **Global styles** (`globals.css`) handle base resets (`html`, `body` max-width/overflow), default button cursor, iOS form zoom prevention via `@media (hover: none) and (pointer: coarse)`, and the shared `animate-mesh-drift` keyframe.
-- **Component styles** use CSS Modules (`.module.css`) with `@reference "../app/globals.css"` to access global tokens/animations while keeping class names scoped. Within modules, utility classes are composed via Tailwind's `@apply` directive (e.g., `.card { @apply relative w-full max-w-sm aspect-[3/4] rounded-xl ... }`).
-- **Inline className strings** are used throughout page components (e.g., `dashboard/page.tsx`) for one-off layouts, mixing Tailwind utilities directly in JSX.
+- **Framer Motion** (`framer-motion`) is the only animation library used, imported in edit pages for `AnimatePresence` and `motion` transitions.
+- **Custom CSS animations** coexist: `animate-mesh-drift` keyframe in `globals.css` drives a slow mesh gradient drift; stamp/particle keyframes live in `SwipeCard.module.css`.
+- **Three.js** is present in dependencies but not part of the styling pipeline — it powers the parallax canvas separately from CSS.
 
-### Color and theming strategy
-- Default palette is zinc-based (`zinc-100` through `zinc-950`) with semantic accents (`emerald-400` for verified states, `green-500`/`red-500` for swipe stamps).
-- Dark mode is automatic via `prefers-color-scheme: dark`; many components apply both light and dark variants (e.g., `bg-white dark:bg-zinc-900`).
-- Dynamic per-image theming: `DynamicBackground.tsx` uses `colorthief` to extract up to 3 dominant colors from an image and composes a multi-layer radial gradient mesh with configurable opacity, blur, and ellipse sizes. Playback rate of the mesh drift animation scales with swipe velocity.
+## Design Tokens & Color Strategy
 
-### Animation approach
-- Shared keyframes live in `globals.css` (`mesh-drift`, 40s ease-in-out infinite).
-- Component-specific animations live in their CSS modules: stamp-in effect for swipe decisions (`stampIn`), particle float-up (`floatUp`), and card transitions (`transform 220ms ease, opacity 220ms ease`).
-- Framer Motion is available but not heavily referenced in the snippets examined; most motion is CSS-driven.
+- **Semantic color tokens** come from Tailwind's zinc palette (`zinc-100` through `zinc-950`) plus accent colors (`emerald-400`, `green-500`, `red-500`).
+- **No centralized token file** beyond `globals.css` — brand colors are hardcoded hex values in modules (e.g. `border-color: #22c55e` for the like stamp, `#ef4444` for the nope stamp).
+- **Dynamic backgrounds**: `DynamicBackground.tsx` generates multi-layer radial gradients at runtime based on extracted image colors (via `colorthief`), animated by the shared `animate-mesh-drift` keyframe.
 
-### Responsive strategy
-- Mobile-first responsive breakpoints via Tailwind utilities (`sm:grid-cols-3 md:grid-cols-4`, `max-w-sm`, `w-full`).
-- Touch-specific behavior: `touch-none` on cards to prevent scroll interference during swipe; iOS form zoom prevention via media query in globals.
-- Card dimensions use `aspect-[3/4]` ratio to maintain consistent proportions across devices.
+## Responsive Strategy
 
-## Conventions and constraints
+- **Mobile-first breakpoints** via Tailwind utilities (`sm:grid-cols-3`, `md:grid-cols-4`).
+- **CSS custom properties** drive responsive sizing: `--card-width-from-height` computes card width from viewport height, `--mobile-form-control-font-size` prevents iOS auto-zoom.
+- **Touch-specific rules**: `touch-none` on swipe cards, `(hover: none) and (pointer: coarse)` media query for touch-only form behavior.
 
-- **No `tailwind.config.js`**: All customization goes through `@theme inline` in `globals.css` and CSS variables — this is enforced by the absence of any config file and the presence of the `@theme` block.
-- **Tailwind v4 syntax**: Uses `@import "tailwindcss"` (v4 style) instead of the older `@tailwind base/components/utilities` directives.
-- **CSS Modules for complex components**: Any component with multiple interdependent styles (cards, overlays, uploads, navigation) gets a `.module.css` file and references globals via `@reference`.
-- **Dark mode via `prefers-color-scheme`**: No JS toggle; themes switch automatically based on OS preference, with explicit `dark:` variants applied in components.
-- **Zinc color scale as default palette**: Most UI elements use `zinc-*` shades for surfaces, borders, and text, reserving accent colors for semantic states.
-- **Images unoptimized**: `next.config.ts` sets `images.unoptimized = true`, meaning `<img>` tags render raw URLs (from R2 or Google) without Next Image optimization — this is a deliberate constraint for serving preprocessed assets.
-- **Mobile form control sizing**: A dedicated media query forces minimum font size and line height on touch devices to prevent iOS Safari auto-zoom, applied globally via CSS variables.
+## Constraints Observed
+
+- No `tailwind.config.js` exists — all theme customization is done through `@theme inline` in `globals.css`.
+- Components do not use a shared UI kit (no shadcn/radix/ui primitives); every visual element is built from raw Tailwind utilities and CSS Modules.
+- Global CSS is intentionally minimal — layout resets, fonts, and one reusable `animate-mesh-drift` animation; everything else is scoped to modules or inline JSX.
+- Images are served unoptimized (`images.unoptimized: true` in `next.config.ts`) from R2 and Google avatars via `remotePatterns`.

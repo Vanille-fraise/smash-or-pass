@@ -7,36 +7,33 @@ scope:
 source_files:
     - package.json
     - package-lock.json
-    - .gitignore
     - drizzle.config.ts
 ---
 
-## System/Approach
+## System / Approach
 
-This Next.js project uses **npm** as its package manager. Dependencies are declared in `package.json` under both `dependencies` (runtime) and `devDependencies` (build/tooling), and a `package-lock.json` is committed to the repository, pinning exact resolved versions for reproducible installs.
+This repository uses **npm** as its package manager for a Next.js (React) application. Dependencies are declared in `package.json` and resolved against the public npm registry (`https://registry.npmjs.org/`). A `package-lock.json` (lockfileVersion 3) is committed to the repo, pinning every transitive dependency to an exact version and integrity hash so that installs are reproducible across environments.
 
-There is no vendoring of npm packages (no `vendor/`, no Yarn PnP, no pnpm store). The only vendored assets are static data under `local-work/` (game asset lists, images, etc.), which are not npm-managed dependencies.
+There is no vendoring of JS libraries — all third-party code is installed into `node_modules` at install time. There is no private npm registry configured, no `.npmrc`, no `GOPRIVATE`, and no Go module files; the project is purely Node/TypeScript.
 
 ## Key Files
 
-- `package.json` — single source of truth for all third-party packages, scripts, and version ranges.
-- `package-lock.json` — committed lockfile that pins every transitive dependency to an exact version; used by npm to ensure deterministic builds.
-- `.gitignore` — explicitly ignores `/node_modules` and various package-manager caches (`.pnp`, `.yarn/*`, debug logs), confirming npm is the chosen tool and that the node_modules tree is never checked in.
-- `drizzle.config.ts` — Drizzle ORM configuration (not a package manifest), but paired with `drizzle-kit` from `package.json` for schema migrations stored under `drizzle/`.
+- `package.json` — declares runtime dependencies (Next.js, React, Three.js, Firebase, Drizzle ORM, dnd-kit, Framer Motion, etc.) and dev dependencies (TypeScript, ESLint, Tailwind CSS v4, type packages). It also centralizes scripts that invoke tooling via `npx tsx ...` (e.g. `db:setup`, `db:migrate`, data importers).
+- `package-lock.json` — full lockfile recording exact resolved versions, integrity digests, and dependency graph for both `dependencies` and `devDependencies`. All `resolved` URLs point to `registry.npmjs.org`.
+- `drizzle.config.ts` — configuration for the Drizzle ORM migration tool (`drizzle-kit`), which is itself a dev dependency.
+- `scripts/*.ts` — CLI-style scripts invoked through `npm run` scripts; they depend on runtime packages like `dotenv`, `firebase-admin`, `@neondatabase/serverless`, `cheerio`, and `aws4fetch` rather than bundling their own deps.
 
 ## Architecture and Conventions
 
-- **Single workspace**: There is one `package.json` at the repo root; no per-package manifests or monorepo setup.
-- **Runtime vs dev split**: All production-facing libraries (Next.js, React, Three.js, Firebase, Drizzle ORM, Framer Motion, DnD Kit, Recharts, etc.) live in `dependencies`; build-time tooling (TypeScript, ESLint, Tailwind v4, PostCSS, type definitions) lives in `devDependencies`.
-- **Version strategy**: Runtime dependencies use caret (`^`) ranges (e.g. `next: "16.0.10"`, `react: "19.2.0"`, `three: ^0.185.1`), allowing minor/patch updates within the major version. Dev dependencies similarly use `^` ranges (e.g. `typescript: ^5`, `eslint: ^9`). The lockfile then resolves these to exact versions.
-- **Scripts as entry points**: `package.json` scripts orchestrate the full lifecycle — `dev` runs DB setup + migration + Next dev server; `build` runs DB setup + migration + Next build; `db:*` commands wrap `drizzle-kit`; data ingestion tasks are exposed via `data:*` scripts using `npx tsx` to run TypeScript directly.
-- **No private registry or proxy config**: No `.npmrc`, `npmrc`, or `packageManager` field was found; the project relies on the default public npm registry.
-- **Node/TS toolchain**: TypeScript is configured via `tsconfig.json` and executed through `tsx` (invoked via `npx tsx` in scripts); types for external packages are installed as separate `@types/*` dev dependencies where available.
+- **Semver ranges**: Runtime dependencies use caret ranges (`^`) for most packages (e.g. `next: "16.0.10"`, `react: "19.2.0"`, `three: ^0.185.1`), allowing minor/patch updates while keeping major versions stable. Dev dependencies follow the same pattern (`eslint: ^9`, `typescript: ^5`, `tailwindcss: ^4`).
+- **Lockfile-driven installs**: Because `package-lock.json` is present, `npm ci` or `npm install` will resolve exactly the versions recorded there, ensuring deterministic builds.
+- **No workspace/multi-package setup**: The repo is a single npm package named `smash-or-pass`; there are no `workspaces`, `pnpm-workspace.yaml`, or nested `package.json` manifests.
+- **Tooling via npx**: Scripts in `package.json` call tools directly with `npx tsx ...` and `npx drizzle-kit ...` rather than installing them globally, keeping tool versions tied to the local `devDependencies`.
+- **Database migrations**: Drizzle migrations live under `drizzle/` as numbered SQL files plus `drizzle/meta/_journal.json`, generated by `drizzle-kit generate` and applied via `drizzle-kit push` / `migrate.ts`. This is part of the build-time dependency workflow but not a JS dependency per se.
 
 ## Conventions and Constraints
 
-- `node_modules` must never be committed (enforced by `.gitignore`).
-- Lockfile (`package-lock.json`) is the authoritative source for exact dependency resolution and should be updated alongside `package.json` changes.
-- Scripts assume Node/npm availability; there is no explicit `engines` field restricting Node versions in this snapshot.
-- Database migrations are managed via Drizzle (`drizzle-kit generate` / `push`) and stored as SQL files under `drizzle/`, versioned incrementally — this is part of the project's broader dependency on the database layer but not an npm dependency concern.
-- Local development data and test fixtures under `local-work/` are treated as internal artifacts, not npm dependencies.
+- All third-party JavaScript/TypeScript dependencies are managed exclusively through `package.json` + `package-lock.json` on the npm registry. No alternative registries, scoped private packages, or vendored source trees are used.
+- Lockfile is committed, so CI and local installs must produce identical dependency trees when using the same Node/npm version.
+- Scripts rely on `tsx` to execute TypeScript directly (no separate compile step before running scripts), with `typescript` listed as a dev dependency.
+- There is no explicit policy documented in this repo about how to bump versions (e.g. weekly audits, Renovate, Dependabot); version changes are made manually by editing `package.json` and regenerating the lockfile.

@@ -170,23 +170,38 @@ export default function TuningPanel({ group, values, onChange }: Props) {
         }
     }, [group.id, values]);
 
+    // Fields fold into one collapsible category panel per section header, so
+    // the strip stays compact: categories are closed until opened. Consecutive
+    // fields share a section, so one pass buckets them in registry order.
+    const sections = useMemo(() => {
+        const buckets: { section: string; fields: TunableField[] }[] = [];
+        for (const field of group.fields) {
+            const name = field.section ?? "General";
+            const last = buckets[buckets.length - 1];
+            if (last && last.section === name) last.fields.push(field);
+            else buckets.push({ section: name, fields: [field] });
+        }
+        return buckets;
+    }, [group]);
+
     return (
         <div className={styles.panel}>
-            <div className={styles.fields}>
-                {group.fields.map((field, index) => (
-                    <React.Fragment key={field.key}>
-                        {field.section && field.section !== group.fields[index - 1]?.section && (
-                            <div className={styles.section}>{field.section}</div>
-                        )}
-                        <FieldControl
-                            field={field}
-                            value={values[field.key]}
-                            defaultValue={defaults[field.key]}
-                            onChange={setField}
-                        />
-                    </React.Fragment>
-                ))}
-            </div>
+            {sections.map((bucket) => (
+                <details key={bucket.section} className={styles.fold}>
+                    <summary className={styles.foldSummary}>{bucket.section}</summary>
+                    <div className={styles.fields}>
+                        {bucket.fields.map((field) => (
+                            <FieldControl
+                                key={field.key}
+                                field={field}
+                                value={values[field.key]}
+                                defaultValue={defaults[field.key]}
+                                onChange={setField}
+                            />
+                        ))}
+                    </div>
+                </details>
+            ))}
             <div className={styles.footer}>
                 <button
                     type="button"

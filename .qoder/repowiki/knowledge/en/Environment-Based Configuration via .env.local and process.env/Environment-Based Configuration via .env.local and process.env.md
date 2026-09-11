@@ -1,60 +1,63 @@
 ---
 kind: configuration_system
-name: Environment-Based Configuration via .env.local and process.env
+name: Environment-based Configuration via .env.local and process.env
 category: configuration_system
 scope:
     - '**'
 source_files:
     - .env.local
+    - next.config.ts
     - drizzle.config.ts
     - src/db/index.ts
     - src/lib/firebase.ts
+    - src/lib/r2.ts
     - src/app/api/contact-report/route.ts
-    - next.config.ts
     - package.json
 ---
 
-## Overview
+## What system/approach is used
 
-This Next.js 16 application uses a straightforward environment-variable-based configuration system. There is no centralized config module or framework (e.g., `@vercel/feature-flags`, `conf`, `config`); instead, runtime settings are loaded directly from Node's `process.env`, with values defined in `.env.local`. The project follows Next.js conventions for client/server secret separation using the `NEXT_PUBLIC_` prefix.
+The application uses a plain **`.env`-based configuration system** driven by Node.js `process.env` variables, with no centralized config module or framework. Secrets and runtime settings are stored in `.env.local` at the repository root and loaded automatically by Next.js for client/server code, plus explicitly via `dotenv.config()` in tooling scripts (e.g. `drizzle.config.ts`, preview-shot helpers). There is no feature-flag system, no YAML/TOML/JSON config files, and no typed configuration loader — every value is read as a string from `process.env` at import or call time.
 
-## Key Files and Where Configuration Is Loaded
+## Key files and packages
 
-- **`.env.local`** — single source of truth for all secrets and runtime options: Firebase, Cloudflare R2, Neon Postgres, SMTP, Google APIs, Wikimedia, admin email, etc. It also defines both dev (`DATABASE_URL`) and prod (`PROD_DATABASE_URL`) connection strings.
-- **`drizzle.config.ts`** — loads `.env.local` explicitly via `dotenv.config({ path: '.env.local' })` before reading `DATABASE_URL` to configure Drizzle Kit migrations.
-- **`src/db/index.ts`** — requires `DATABASE_URL` at import time; throws `Error('DATABASE_URL is not defined in environment variables')` if missing, then constructs the Neon/Drizzle client.
-- **`src/lib/firebase.ts`** — reads `NEXT_PUBLIC_FIREBASE_*` keys into a `firebaseConfig` object and initializes Firebase once via `getApps()` guard.
-- **`src/app/api/contact-report/route.ts`** — centralizes SMTP/config loading through a local `getRequiredEnvValue(name)` helper that trims whitespace and throws on missing values; builds a `MailConfiguration` object consumed by nodemailer.
-- **`next.config.ts`** — hardcodes image remote patterns for `*.r2.cloudflarestorage.com`, `*.r2.dev`, and `lh3.googleusercontent.com`; no env-driven toggles here.
-- **`package.json` scripts** — `dev` and `build` invoke `scripts/db-setup.ts` and `scripts/migrate.ts` before starting/building, ensuring DB state is ready.
+- `.env.local` — single source of all secrets and runtime values (Firebase, Cloudflare R2, Neon Postgres, SMTP, Gemini, Google Search, Modal pipeline, Vercel Stack auth, admin email, contact email).
+- `next.config.ts` — Next.js build/runtime config; contains only static options (`turbopack.root`, `images.unoptimized`, `images.remotePatterns` for R2/Google image hosts). No env reads here.
+- `drizzle.config.ts` — Drizzle Kit migration config that calls `config({ path: '.env.local' })` then reads `DATABASE_URL` to connect to Neon Postgres.
+- `src/db/index.ts` — DB client factory that throws if `DATABASE_URL` is missing, then constructs a Neon HTTP client.
+- `src/lib/firebase.ts` — Firebase SDK init using `NEXT_PUBLIC_*` env vars; exports singleton `auth` and `db` instances.
+- `src/lib/r2.ts` — Cloudflare R2 S3-compatible client built from `CLOUDFLARE_R2_*` and `PROD_CLOUDFLARE_R2_*` env vars; includes an `assertR2Configured` guard that throws when credentials/bucket/public URL are absent.
+- `src/app/api/contact-report/route.ts` — Nodemailer transport configured from `SMTP_*` and `CONTACT_EMAIL`; enforces required env vars via a `getRequiredEnvValue` helper that throws on missing values.
+- `package.json` scripts — `dev` and `build` both run `scripts/db-setup.ts` and `scripts/migrate.ts` before starting/building, ensuring DB migrations are applied with env-driven credentials.
 
-## Architecture and Conventions
+## Architecture and conventions
 
-1. **Single-file env store**: All secrets live in one `.env.local` file. There are no per-environment files (no `.env.production`, `.env.development`) — environment differentiation is done by choosing different variable names (e.g., `DATABASE_URL` vs `PROD_DATABASE_URL`).
+1. **Single `.env.local` file** holds all environment variables. There is no `.env.example` committed; instead, variable names act as documentation. Variables are grouped by service (Firebase, R2, Postgres/Neon, SMTP, Gemini, Google, Modal, Vercel Stack) with comments separating sections.
 
-2. **Next.js public/private split**: Client-facing keys use the `NEXT_PUBLIC_` prefix (Firebase keys, Stack project ID/publishable key) so they are bundled into the browser. Server-only secrets (SMTP credentials, private keys, `FIREBASE_ADMIN_PRIVATE_KEY`, `PROD_CLOUDFLARE_R2_*`) have no such prefix.
+2. **Client vs server secret scoping via Next.js naming convention**: Public-facing keys use the `NEXT_PUBLIC_` prefix (Firebase web SDK config) so they are bundled into the browser bundle; server-only secrets (admin keys, SMTP password, database URLs, R2 access keys, Modal tokens) are read directly without the prefix and only exist in server-side code.
 
-3. **Fail-fast initialization**: `src/db/index.ts` throws immediately when `DATABASE_URL` is absent, preventing the app from running with an invalid database connection. This is the only explicit validation in the codebase.
+3. **Per-module env reading**: Each library module imports `process.env` directly where needed rather than passing a config object. This means:
+   - `src/lib/firebase.ts` reads Firebase env vars at module load.
+   - `src/lib/r2.ts` reads R2 env vars at module load and builds a client instance conditionally based on whether credentials are present.
+   - `src/db/index.ts` validates `DATABASE_URL` exists at import time and throws.
+   - Route handlers construct their own transport/config objects per request.
 
-4. **Per-feature env groups**: Variables are grouped by service in `.env.local` with comments (Firebase, Cloudflare R2, Neon/Postgres, Vercel Postgres templates, Neon Auth, SMTP, Google, Wikimedia). This is purely organizational — there is no programmatic grouping.
+4. **Fail-fast validation**: Missing critical env vars cause immediate errors:
+   - `src/db/index.ts` throws `'DATABASE_URL is not defined in environment variables'`.
+   - `src/lib/r2.ts` `assertR2Configured` throws `'Cloudflare R2 is not fully configured on the server.'`.
+   - Contact route's `getRequiredEnvValue` throws `'Missing required environment variable: <name>'` and the route returns a 500 with a user-friendly message.
 
-5. **Optional fallbacks**: Some values fall back to defaults within the same request scope. For example, `fromEmail` falls back to `SMTP_USER` if `SMTP_FROM` is unset; `SMTP_SECURE` is coerced via a `Set` of true-like strings.
+5. **Dev/prod separation via env var variants**: The same logical setting has dev and prod variants (e.g. `CLOUDFLARE_R2_BUCKET_NAME` vs `PROD_CLOUDFLARE_R2_BUCKET_NAME`, `DATABASE_URL` vs `PROD_DATABASE_URL`, `PUBLIC_URL` vs `PROD_PUBLIC_URL`). Code chooses between them explicitly (e.g. `extractR2Key` checks both public URLs).
 
-6. **Dev-only guards**: Two preview routes (`src/app/api/preview/parallax/file/[...path]/route.ts`, `src/app/api/preview/parallax/manifest/route.ts`) gate functionality behind `process.env.NODE_ENV !== "development"`, effectively disabling them outside development.
+6. **Tooling scripts load dotenv explicitly**: `drizzle.config.ts` and several `.preview-shots/*.ts` scripts call `config({ path: '.env.local' })` before accessing `process.env`, because they run outside Next.js's automatic env loading.
 
-7. **Script-time env loading**: Drizzle CLI config (`drizzle.config.ts`) manually calls `dotenv.config({ path: '.env.local' })` because it runs outside Next.js's built-in env loader. Application code does not do this — it relies on Next.js's automatic `process.env` injection.
+7. **Build-time remote resource allowlist**: `next.config.ts` hardcodes allowed `remotePatterns` for image optimization to `*.r2.cloudflarestorage.com`, `*.r2.dev`, and `lh3.googleusercontent.com` — these are effectively compile-time configuration for which external images can be processed.
 
-## Constraints and Enforced Rules
+## Conventions and constraints
 
-- **`DATABASE_URL` is mandatory** for server-side DB access; absence causes an immediate thrown error at module load time (`src/db/index.ts`).
-- **Contact SMTP must be fully configured**; the contact route wraps every required SMTP variable in a `getRequiredEnvValue` helper that throws on missing input, and the catch block returns a 500 JSON response indicating delivery is unconfigured.
-- **Client-bundled keys must use `NEXT_PUBLIC_`**: All Firebase client keys in `src/lib/firebase.ts` are read via `process.env.NEXT_PUBLIC_FIREBASE_*`, following Next.js convention for exposing env vars to the browser.
-- **Image remote origins are whitelisted in `next.config.ts`**: Only the three specified hostnames are allowed for `next/image` fetching; other domains will be rejected at build/runtime by Next.js's image optimization.
-- **No feature flags or toggle system**: The codebase has no runtime feature flag mechanism; behavior differences are controlled solely by environment variables (e.g., `NODE_ENV` checks).
-
-## What Is NOT Present
-
-- No dedicated `config/` directory or typed configuration module.
-- No schema validation for env vars beyond the single `DATABASE_URL` check and the SMTP helper.
-- No separate staging/prod env files — environment switching is done by swapping which variables are set in the deployment platform's environment settings (Vercel), while `.env.local` serves as the local reference.
-- No secrets rotation or vault integration; secrets are stored as plain text in `.env.local`.
+- All secrets live in `.env.local`; nothing is hardcoded in source. The repo does not commit secrets but the checked-in `.env.local` contains real credentials (development/dev-prod mix), which is a security concern.
+- Required server-side env vars must be present at startup/import; missing values throw rather than returning defaults, except for optional toggles like `NODE_ENV` checks in preview routes.
+- Client-bundled configuration is exclusively through `NEXT_PUBLIC_*` variables; there is no other mechanism to expose env to the browser.
+- Environment-driven feature toggles are minimal: `MODAL_ACTIVE=true` controls whether the card-image Modal pipeline is used, and `NODE_ENV !== 'development'` guards block preview/debug endpoints in production.
+- Database connection strings support both pooled and unpooled variants (`DATABASE_URL` / `DATABASE_URL_UNPOOLED`, `POSTGRES_URL` / `POSTGRES_URL_NON_POOLING`) but only the pooled variant is actively used in code.
+- Scripts in `package.json` enforce that DB setup and migrations run before `next dev` and `next build`, tying configuration availability to the build/start lifecycle.

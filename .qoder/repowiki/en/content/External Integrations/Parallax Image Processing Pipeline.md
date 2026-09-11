@@ -2,23 +2,29 @@
 
 <cite>
 **Referenced Files in This Document**
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
+- [local_runner.py](file://scripts/image-pipeline/local_runner.py)
 - [pipeline.py](file://scripts/image-pipeline/pipeline.py)
 - [setup.sh](file://scripts/image-pipeline/setup.sh)
-- [imagePipeline.ts](file://src/lib/imagePipeline.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [imageUpload.ts](file://src/lib/imageUpload.ts)
 - [upload route.ts](file://src/app/api/upload/route.ts)
 - [check-list moderation route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
+- [AGENTS.md](file://AGENTS.md)
+- [package.json](file://package.json)
+- [r2.ts](file://src/lib/r2.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Enhanced manifest generation with card kind classification system that maps processing decisions to visual card types
-- Added hologram-style rendering support through transparent, cutout, and scene card classifications
-- Implemented automatic manifest.json generation that aggregates all processed cards across lists
-- Updated pipeline to generate comprehensive metadata for downstream visualizer integration
-- Enhanced selective processing with optimized model loading based on image classification
-- **Updated**: Enhanced transparent image processing now generates alpha-masked depth maps for transparent images instead of copying them as-is without any depth processing
+- **Enhanced Image Processing Pipeline**: Added `compute_edge_jump()` function for calculating silhouette depth discontinuity metrics across both Modal backend and local runner implementations
+- **RGBA Depth Image Processing Support**: Enhanced depth image processing with proper RGBA format handling and alpha channel utilization for improved artifact prediction
+- **Edge Ring Detection Algorithms**: Implemented sophisticated edge ring detection using Chebyshev distance dilation for cutout cards and gradient-based analysis for scene cards
+- **Frontend Integration**: Added corresponding TypeScript implementation in parallaxCore.ts that mirrors the backend calculations exactly
+- **Artifact Prediction System**: Integrated edge jump metrics into the parallax rendering pipeline for improved visual quality assessment
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -32,183 +38,380 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document describes the parallax image processing pipeline that generates per-image assets for lists: a transparent-background foreground PNG and an enhanced RGBA depth map used as the parallax displacement source. The system includes:
-- A Python-based batch pipeline that classifies images into three categories (transparent, solid-border, or real backgrounds), applies selective processing based on classification, estimates depth using Depth-Anything-3, and writes outputs plus a run report and automatic manifest.
-- A TypeScript wrapper that spawns the Python process from the Next.js server and reads reports.
-- Client-side image optimization utilities for uploads (crop/resize/compress), with special handling for animated or transparent images.
-- API routes for presigned uploads to object storage and a moderation endpoint that is the intended integration point to trigger parallax processing after verification.
+This document describes the parallax image processing pipeline that generates per-image assets for lists: a transparent-background foreground PNG and an enhanced RGBA depth map used as the parallax displacement source. The system has undergone a **major architectural transformation** from a synchronous web endpoint model to a production-grade async job + polling system running on Modal serverless GPU infrastructure, now complemented by a comprehensive local runner for development and testing.
+
+The current production implementation includes:
+- **Dual Backend Architecture**: Production Modal serverless GPU processing with L4 GPUs and local macOS execution using Metal Performance Shaders (MPS)
+- **Pluggable Transport Layer**: TypeScript abstraction enabling seamless switching between Modal HTTP endpoints and local subprocess execution
+- **Async Job Architecture**: Modal backend with separate `/accept` (fast acceptance) and `/result/{call_id}` (polling) endpoints that handle long-running GPU processing without HTTP timeout constraints
+- **TypeScript Driver**: Modern orchestration layer with sophisticated polling mechanism using AbortSignal timeouts, batch splitting, and cost-safety watchdogs
+- **Enhanced Cost Control**: Per-batch budget watchdogs that automatically terminate runaway containers, preventing the $24.52 billing runaways experienced with previous synchronous approaches
+- **Robust Error Handling**: Individual card failure isolation with resumable processing and automatic retry mechanisms
+- **Client-side Optimization**: Browser-based image preprocessing for uploads (crop/resize/compress), with special handling for animated or transparent images
+- **API Integration**: Upload endpoints for object storage and moderation endpoints that trigger automatic parallax processing after verification
+- **CORS-Optimized Storage**: Enhanced RGBA foreground image uploads with proper CORS headers for consistent WebGL texture loading across all card types
+- **Advanced Artifact Prediction**: Enhanced silhouette depth discontinuity calculation using `compute_edge_jump()` function for improved visual quality assessment and rendering optimization
+
+**Updated** Recent enhancements include improved network resilience with bounded retries and exponential backoff for transient errors, GPU optimization through CPU orchestrator functions, enhanced watchdog timing systems for better performance and reliability, CORS header improvements for RGBA foreground images to ensure consistent WebGL texture loading, and sophisticated edge discontinuity metrics for artifact prediction.
 
 ## Project Structure
-The pipeline spans both backend scripts and frontend/server libraries:
-- scripts/image-pipeline: Python pipeline and environment setup
-- src/lib: Server wrapper for the pipeline and client-side image processing utilities
-- src/app/api: Upload and moderation endpoints
+The pipeline spans both the async Modal backend and local execution capabilities:
+- `scripts/image-pipeline/modal`: Modal serverless GPU application with async job architecture
+- `scripts/image-pipeline/local_runner.py`: Standalone local execution engine for macOS/MPS environments
+- `scripts/image-pipeline`: Legacy local Python pipeline (reference only)
+- `src/lib`: TypeScript driver with pluggable transport abstraction for Modal pipeline and client-side image processing utilities
+- `src/components/parallax`: Frontend parallax rendering components with artifact prediction integration
+- `src/app/api`: Upload and moderation endpoints
 
 ```mermaid
 graph TB
-subgraph "Scripts"
-P["pipeline.py"]
-S["setup.sh"]
+subgraph "Compute Backends"
+A["Modal Backend<br/>L4 GPU Workers"]
+B["Local Runner<br/>MPS/CPU Execution"]
+end
+subgraph "Transport Layer"
+C["cardImagePipeline.ts<br/>Pluggable Transport"]
+D["ProcessCardsOptions<br/>transport parameter"]
 end
 subgraph "Server (Next.js)"
-W["imagePipeline.ts"]
-U["upload route.ts"]
-M["check-list moderation route.ts"]
+E["upload route.ts"]
+F["check-list moderation route.ts"]
 end
 subgraph "Client"
-CProc["imageProcessing.ts"]
-CUpload["imageUpload.ts"]
+G["imageProcessing.ts"]
+H["imageUpload.ts"]
+I["parallaxCore.ts<br/>CORS-aware loading + Edge Jump"]
+J["ParallaxCanvas.tsx<br/>Artifact Prediction"]
 end
-CUpload --> CProc
-CUpload --> U
-W --> P
-M -. future hook .-> W
+subgraph "Legacy (Reference)"
+K["pipeline.py<br/>Local Processing"]
+L["setup.sh<br/>Environment Setup"]
+end
+H --> G
+H --> E
+F -. triggers .-> C
+C --> D
+D --> A
+D --> B
+E -. HTTP API .-> A
+I -. loads .-> H
+J -. uses .-> I
 ```
 
 **Diagram sources**
+- [cardImagePipeline.ts:104-111](file://src/lib/cardImagePipeline.ts#L104-L111)
+- [cardImagePipeline.ts:163-169](file://src/lib/cardImagePipeline.ts#L163-L169)
+- [local_runner.py:1-33](file://scripts/image-pipeline/local_runner.py#L1-L33)
+- [modal_app.py:631-698](file://scripts/image-pipeline/modal/modal_app.py#L631-L698)
 - [pipeline.py:1-491](file://scripts/image-pipeline/pipeline.py#L1-L491)
 - [setup.sh:1-47](file://scripts/image-pipeline/setup.sh#L1-L47)
-- [imagePipeline.ts:1-83](file://src/lib/imagePipeline.ts#L1-L83)
 - [imageProcessing.ts:1-334](file://src/lib/imageProcessing.ts#L1-L334)
 - [imageUpload.ts:1-108](file://src/lib/imageUpload.ts#L1-L108)
 - [upload route.ts:1-36](file://src/app/api/upload/route.ts#L1-L36)
-- [check-list moderation route.ts:1-204](file://src/app/api/moderation/check-list/route.ts#L1-L204)
+- [check-list moderation route.ts:1-225](file://src/app/api/moderation/check-list/route.ts#L1-L225)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
+- [ParallaxCanvas.tsx:176-204](file://src/components/parallax/ParallaxCanvas.tsx#L176-L204)
 
 **Section sources**
+- [cardImagePipeline.ts:1-489](file://src/lib/cardImagePipeline.ts#L1-L489)
+- [modal_app.py:1-874](file://scripts/image-pipeline/modal/modal_app.py#L1-L874)
+- [local_runner.py:1-640](file://scripts/image-pipeline/local_runner.py#L1-L640)
 - [pipeline.py:1-491](file://scripts/image-pipeline/pipeline.py#L1-L491)
 - [setup.sh:1-47](file://scripts/image-pipeline/setup.sh#L1-L47)
-- [imagePipeline.ts:1-83](file://src/lib/imagePipeline.ts#L1-L83)
 - [imageProcessing.ts:1-334](file://src/lib/imageProcessing.ts#L1-L334)
 - [imageUpload.ts:1-108](file://src/lib/imageUpload.ts#L1-L108)
 - [upload route.ts:1-36](file://src/app/api/upload/route.ts#L1-L36)
-- [check-list moderation route.ts:1-204](file://src/app/api/moderation/check-list/route.ts#L1-L204)
+- [check-list moderation route.ts:1-225](file://src/app/api/moderation/check-list/route.ts#L1-L225)
+- [parallaxCore.ts:1-573](file://src/components/parallax/parallaxCore.ts#L1-L573)
+- [ParallaxCanvas.tsx:1-373](file://src/components/parallax/ParallaxCanvas.tsx#L1-L373)
 
 ## Core Components
-- Python pipeline (scripts/image-pipeline/pipeline.py): Classifies input images into three categories (transparent, solid-border, or real backgrounds), applies selective processing based on classification, runs background removal and depth estimation when needed, trims subjects, normalizes depth maps using RGBA format with integrated subject mask, and writes per-image outputs, a JSON report, and an automatic manifest for the parallax visualizer.
-- Environment setup (scripts/image-pipeline/setup.sh): Creates a Python virtual environment and installs required dependencies; notes on model cloning and shims.
-- Server wrapper (src/lib/imagePipeline.ts): Spawns the Python script, waits for completion, and parses per-list reports with updated decision types including 'depth-only'.
-- Client image processing (src/lib/imageProcessing.ts): Detects animation/transparency, crops/resizes/compresses images, preserving formats where necessary.
-- Upload flow (src/lib/imageUpload.ts + src/app/api/upload/route.ts): Validates files, optimizes them, requests presigned URLs, and uploads to object storage.
-- Moderation integration point (src/app/api/moderation/check-list/route.ts): Verifies list metadata and cards; designed as the place to trigger parallax processing post-verification.
+- **Modal Async Backend (scripts/image-pipeline/modal/modal_app.py)**: Production-grade serverless GPU application with separate CPU web front (`@modal.asgi_app()`) and GPU worker functions. Implements async job pattern with `/accept` endpoint for fast batch submission and `/result/{call_id}` for polling completion. Features comprehensive cost-safety watchdogs, persistent model caching, and OpenCV integration fixes. **Updated** Now includes enhanced network resilience with bounded retries and exponential backoff for transient errors, plus CORS-optimized RGBA foreground image uploads for scene and transparent card types, and sophisticated `compute_edge_jump()` function for silhouette depth discontinuity calculation.
+- **Local Runner Engine (scripts/image-pipeline/local_runner.py)**: Standalone execution engine providing identical processing logic to Modal backend but running locally on macOS using Metal Performance Shaders (MPS) or CPU fallback. Mirrors `modal_app.py::process_item` EXACTLY for byte-for-byte identical outputs. **Updated** Includes same retry mechanisms, error handling, and `compute_edge_jump()` implementation as Modal backend.
+- **Enhanced TypeScript Driver (src/lib/cardImagePipeline.ts)**: Sophisticated orchestration layer implementing pluggable transport abstraction. Manages database state transitions, generates presigned upload URLs, handles cold start retries with exponential backoff, implements batch splitting for large lists, and provides robust error recovery with individual card failure isolation. Supports both Modal HTTP and local subprocess execution through unified interface. **Updated** Now sends entire lists instead of MAX_BATCH sub-batches for improved efficiency.
+- **CPU Orchestrator Function (run_list)**: New CPU-only orchestrator that manages chunking and depth-1 pipelining to eliminate expensive GPU cold starts. Slices lists into SERVER_CHUNK=100 chunks and feeds them back-to-back to GPU workers, ensuring models load exactly once per list.
+- **Enhanced Network Resilience**: Both Modal backend and local runner implement bounded retries with exponential backoff for transient network errors including connect/read timeouts, connection resets, and CDN 429/5xx responses. Permanent 4xx errors fail fast to avoid wasting resources.
+- **Improved Watchdog Timing System**: Enhanced cost-safety watchdogs now use per-call timing rather than container-start timing, preventing false truncation of warm batches while maintaining effective runaway protection.
+- **CORS-Optimized Foreground Uploads**: Enhanced RGBA foreground image uploads for scene and transparent card types with proper CORS headers, ensuring consistent WebGL texture loading behavior across all card types like cutout cards.
+- **Advanced Artifact Prediction System**: Integrated `compute_edge_jump()` function calculates silhouette depth discontinuity metrics for improved visual quality assessment. Uses different algorithms for cutout cards (edge ring analysis) vs scene cards (gradient-based analysis).
+- **Frontend Artifact Prediction Integration**: TypeScript implementation in parallaxCore.ts mirrors backend calculations exactly, providing real-time artifact prediction for parallax rendering optimization.
+- **Legacy Local Pipeline (scripts/image-pipeline/pipeline.py)**: Original Python-based pipeline for development and reference, maintaining identical processing logic but running locally on CPU/MPS.
+- **Environment Setup (scripts/image-pipeline/setup.sh)**: Legacy environment setup script for local development with Python virtual environment and dependency installation.
+- **Client Image Processing (src/lib/imageProcessing.ts)**: Browser-based image optimization utilities that detect animation/transparency, crop/resize/compress images, preserving formats where necessary.
+- **Upload Flow (src/lib/imageUpload.ts + src/app/api/upload/route.ts)**: Validates files, optimizes them, requests presigned URLs, and uploads to object storage.
+- **Moderation Integration Point (src/app/api/moderation/check-list/route.ts)**: Verifies list metadata and cards; automatically triggers Modal-based parallax processing after successful verification.
+- **Data Backfill Scripts**: Package.json entries for historical data correction scripts including backfill-card-images and foreground-backfill operations.
 
 **Section sources**
+- [modal_app.py:1-874](file://scripts/image-pipeline/modal/modal_app.py#L1-L874)
+- [local_runner.py:1-640](file://scripts/image-pipeline/local_runner.py#L1-L640)
+- [cardImagePipeline.ts:1-489](file://src/lib/cardImagePipeline.ts#L1-L489)
 - [pipeline.py:1-491](file://scripts/image-pipeline/pipeline.py#L1-L491)
 - [setup.sh:1-47](file://scripts/image-pipeline/setup.sh#L1-L47)
-- [imagePipeline.ts:1-83](file://src/lib/imagePipeline.ts#L1-L83)
 - [imageProcessing.ts:1-334](file://src/lib/imageProcessing.ts#L1-L334)
 - [imageUpload.ts:1-108](file://src/lib/imageUpload.ts#L1-L108)
 - [upload route.ts:1-36](file://src/app/api/upload/route.ts#L1-L36)
-- [check-list moderation route.ts:1-204](file://src/app/api/moderation/check-list/route.ts#L1-L204)
+- [check-list moderation route.ts:1-225](file://src/app/api/moderation/check-list/route.ts#L1-L225)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
+- [ParallaxCanvas.tsx:176-204](file://src/components/parallax/ParallaxCanvas.tsx#L176-L204)
+- [package.json:10-14](file://package.json#L10-L14)
 
 ## Architecture Overview
-End-to-end flow:
+End-to-end flow with dual backend support, pluggable transport architecture, and advanced artifact prediction:
 - Client uploads images via UI, which are optimized and uploaded to object storage using presigned URLs.
-- After moderation passes, the server can invoke the Python pipeline to generate parallax assets for all images in a list.
-- Outputs are written to local-work/parallax/<list>/ with a report.json summarizing decisions and errors, plus an automatic manifest.json for the parallax visualizer.
+- After moderation passes, the server automatically invokes the pipeline through the pluggable transport layer.
+- **Transport Abstraction**: Default uses Modal HTTP endpoints (`POST /accept` → `GET /result/{call_id}`), but can be configured to use local subprocess execution via `ProcessCardsOptions.transport`.
+- **Dual Backend Processing**: Modal processes images on L4 GPUs with cost-safety watchdogs; local runner executes on macOS using MPS/CPU with identical processing logic.
+- **CPU Orchestrator**: New `run_list` function manages chunking and depth-1 pipelining to optimize GPU utilization and eliminate cold starts.
+- **CORS-Optimized Storage**: Enhanced RGBA foreground image uploads with proper CORS headers ensure consistent WebGL texture loading across all card types.
+- **Advanced Artifact Prediction**: `compute_edge_jump()` function calculates silhouette depth discontinuity metrics for improved visual quality assessment and rendering optimization.
+- Results are persisted in the database with status tracking, enabling resumable processing and progress monitoring regardless of backend used.
 
 ```mermaid
 sequenceDiagram
 participant Client as "Client App"
 participant UploadAPI as "Upload API"
-participant Storage as "Object Storage"
 participant Moderation as "Moderation API"
-participant Wrapper as "imagePipeline.ts"
-participant Py as "pipeline.py"
-participant Models as "Depth Anything 3"
-participant FS as "local-work/parallax"
+participant Driver as "cardImagePipeline.ts"
+participant Transport as "Pluggable Transport"
+participant Modal as "Modal /accept"
+participant Orchestrator as "run_list (CPU)"
+participant Worker as "process_batch (GPU)"
+participant R2 as "R2 Storage"
+participant DB as "Neon Database"
+participant Frontend as "Parallax Canvas"
 Client->>UploadAPI : POST /api/upload (metadata)
 UploadAPI-->>Client : { uploadUrl, publicUrl }
-Client->>Storage : PUT file (presigned)
 Client->>Moderation : POST /api/moderation/check-list
 Moderation-->>Client : { status, ... }
-Note over Moderation : Future : call Wrapper.processListImages()
-Wrapper->>Py : spawn python pipeline.py <slugs> [--force]
-Py->>Py : Classify images (transparent/solid-bg/real-bg)
-Py->>Models : Load DA3 model once per run (conditional)
-Py->>FS : Write fg.png, depth.png (RGBA format), report.json, manifest.json
-Wrapper-->>Moderation : Return parsed reports
+Note over Moderation : after() hook triggers processing
+Moderation->>Driver : processCards(verifiedCards)
+Driver->>DB : Claim cards as 'processing'
+alt Modal Backend (Production)
+Driver->>Transport : modalHttpTransport(items)
+Transport->>Modal : POST /accept (entire list)
+Modal-->>Transport : { call_id }
+loop Poll every 5s
+Transport->>Modal : GET /result/{call_id}
+alt Pending
+Modal-->>Transport : 202 {status : pending}
+else Complete
+Modal->>Orchestrator : run_list(items)
+Orchestrator->>Worker : process_batch(chunk 1)
+Worker->>R2 : PUT RGBA foreground (CORS headers)
+Worker->>R2 : PUT depth map
+Worker->>Worker : compute_edge_jump(depth_rgba, is_cutout)
+Worker-->>Orchestrator : results with edgeJump
+Orchestrator->>Worker : process_batch(chunk 2)
+Worker-->>Orchestrator : results
+Orchestrator-->>Modal : aggregated results
+Modal-->>Transport : 200 {results, stats}
+end
+end
+else Local Backend (Development)
+Driver->>Transport : localRunnerTransport(items)
+Transport->>Local : Spawn subprocess (MPS/CPU)
+Local-->>Transport : Process items sequentially
+Transport-->>Driver : {results, stats}
+end
+Driver->>DB : Update card_images with results
+Driver-->>Moderation : Processing complete
+Note over Frontend : Uses precomputed edgeJump for artifact prediction
+Frontend->>Frontend : computeEdgeJump() mirrors backend
 ```
 
 **Diagram sources**
 - [imageUpload.ts:18-108](file://src/lib/imageUpload.ts#L18-L108)
 - [upload route.ts:5-36](file://src/app/api/upload/route.ts#L5-L36)
-- [check-list moderation route.ts:11-165](file://src/app/api/moderation/check-list/route.ts#L11-L165)
-- [imagePipeline.ts:49-82](file://src/lib/imagePipeline.ts#L49-L82)
-- [pipeline.py:440-486](file://scripts/image-pipeline/pipeline.py#L440-L486)
+- [check-list moderation route.ts:153-171](file://src/app/api/moderation/check-list/route.ts#L153-L171)
+- [cardImagePipeline.ts:270-274](file://src/lib/cardImagePipeline.ts#L270-L274)
+- [cardImagePipeline.ts:195-256](file://src/lib/cardImagePipeline.ts#L195-L256)
+- [local_runner.py:508-551](file://scripts/image-pipeline/local_runner.py#L508-L551)
+- [modal_app.py:648-683](file://scripts/image-pipeline/modal/modal_app.py#L648-L683)
+- [modal_app.py:543-623](file://scripts/image-pipeline/modal/modal_app.py#L543-L623)
+- [modal_app.py:710-737](file://scripts/image-pipeline/modal/modal_app.py#L710-L737)
+- [modal_app.py:426-446](file://scripts/image-pipeline/modal/modal_app.py#L426-L446)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
+- [ParallaxCanvas.tsx:176-204](file://src/components/parallax/ParallaxCanvas.tsx#L176-L204)
 
 ## Detailed Component Analysis
 
-### Python Pipeline (scripts/image-pipeline/pipeline.py)
+### Enhanced TypeScript Transport Abstraction (src/lib/cardImagePipeline.ts)
 Responsibilities:
-- Device selection (MPS if available, else CPU).
-- Per-image classification into three categories:
-  - Transparent detection by alpha fraction threshold.
-  - Solid black/white border detection by sampling edge pixels and checking mean/std.
-  - Opaque fallback for real backgrounds.
-- **Enhanced Selective Processing**: 
-  - Transparent images: Convert to RGBA, generate depth maps using the depth model, and apply the image's own alpha channel as a mask to create alpha-masked depth maps
-  - Solid-border images: Lucida matting + depth estimation
-  - Real backgrounds: depth-only processing (no matting) to preserve artwork integrity
-- Subject trimming to a square canvas centered around the subject bounding box with margin (for matting cases only).
-- **Enhanced**: Depth normalization to RGBA format with integrated subject mask in alpha channel, providing both depth values and transparency information in a single image.
-- Output generation:
-  - Foreground PNG with transparency (or original RGB for real backgrounds).
-  - **Enhanced**: RGBA depth map PNG where RGB channels contain normalized depth values and alpha channel stores subject mask.
-  - report.json with per-image entries, summary, and errors.
-  - **Enhanced**: Automatic manifest.json aggregation that indexes all processed cards with kind classification for the parallax visualizer.
+- **Pluggable Compute Backend**: Abstracted transport interface allowing seamless switching between Modal HTTP endpoints and local subprocess execution
+- **Default Modal Implementation**: Built-in `modalHttpTransport` function implementing async job + polling pattern with sophisticated error handling
+- **Database Orchestration**: Manages card processing state transitions (processing → ready/failed) with idempotent operations
+- **Batch Splitting**: Automatically splits large lists into MAX_BATCH=100 chunks for optimal GPU utilization
+- **Cost-Safety Integration**: Respects Modal's per-batch watchdog budgets and handles truncated results gracefully
+- **Presigned URL Generation**: Creates short-lived R2 upload URLs for both Modal and local runners to write processed images without holding credentials
+- **Result Persistence**: Updates database with processing outcomes, including kind classification, dimensions, and computed statistics
+- **Error Recovery**: Implements robust error handling with fallback states and retry mechanisms for transient failures
 
-Key implementation highlights:
-- Classification thresholds and border sampling logic.
-- Model loading and preprocessing pipelines with conditional loading based on image types.
-- Exclusive reliance on Depth-Anything-3 with robust shimming for macOS compatibility.
-- **Enhanced Selective Matting**: Three-tier processing approach that optimizes resource usage by only applying expensive operations when needed.
-- Error isolation per image to continue processing the rest of the list.
-- **Enhanced**: Automatic manifest generation with card kind classification system that maps processing decisions to visual card types (transparent, cutout, scene) for hologram-style rendering support.
+Integration note:
+- Called automatically by moderation route after successful list verification
+- Supports both live processing and backfill scenarios through the same interface
+- **Updated** Now sends entire lists instead of MAX_BATCH sub-batches, improving efficiency and reducing overhead
 
 ```mermaid
 flowchart TD
-Start(["Start process_image"]) --> Read["Read image<br/>EXIF transpose"]
-Read --> Classify["Classify image"]
-Decision{"Classification"}
-Classify --> Decision
-Decision --> |transparent| ProcessTransparent["Convert to RGBA<br/>Generate depth map<br/>Apply alpha mask"]
-Decision --> |solid-black-bg| Matting["Run Lucida matting<br/>+ depth estimation"]
-Decision --> |solid-white-bg| Matting
-Matting --> Trim["Trim to subject bbox<br/>square canvas"]
-Trim --> SaveFG["Save foreground PNG"]
-Matting --> Depth["Estimate depth with DA3"]
-Depth --> Normalize["Normalize depth to RGBA<br/>RGB=depth, A=subject mask"]
-Normalize --> SaveDepth["Save RGBA depth PNG"]
-Decision --> |opaque| DepthOnly["Real background:<br/>depth-only processing"]
-DepthOnly --> SaveOriginal["Save original RGB as foreground"]
-DepthOnly --> Depth
-ProcessTransparent --> SaveDepth
-SaveFG --> Done(["Done"])
-SaveDepth --> Done
-SaveOriginal --> Done
+Input["ProcessCards Input"] --> CheckTransport{"Custom Transport?"}
+CheckTransport --> |Yes| CustomTransport["Use Provided Transport"]
+CheckTransport --> |No| DefaultTransport["Use modalHttpTransport"]
+CustomTransport --> Execute["Execute Transport(items)"]
+DefaultTransport --> ModalHTTP["POST /accept → GET /result/{call_id}"]
+ModalHTTP --> Execute
+Execute --> ParseResults["Parse Results"]
+ParseResults --> Persist["Persist to Database"]
+Persist --> Output["Return Results"]
 ```
 
-**Updated** Enhanced transparent image processing now generates alpha-masked depth maps for transparent images by converting to RGBA, generating depth maps using the depth model, and applying the image's own alpha channel as a mask to ensure consistent depth parallax effects across all image types including transparent cards.
-
 **Diagram sources**
-- [pipeline.py:295-359](file://scripts/image-pipeline/pipeline.py#L295-L359)
-- [pipeline.py:77-98](file://scripts/image-pipeline/pipeline.py#L77-L98)
-- [pipeline.py:263-292](file://scripts/image-pipeline/pipeline.py#L263-L292)
+- [cardImagePipeline.ts:270-274](file://src/lib/cardImagePipeline.ts#L270-L274)
+- [cardImagePipeline.ts:195-256](file://src/lib/cardImagePipeline.ts#L195-L256)
+- [cardImagePipeline.ts:403-429](file://src/lib/cardImagePipeline.ts#L403-L429)
 
 **Section sources**
-- [pipeline.py:61-64](file://scripts/image-pipeline/pipeline.py#L61-L64)
-- [pipeline.py:77-98](file://scripts/image-pipeline/pipeline.py#L77-L98)
-- [pipeline.py:105-130](file://scripts/image-pipeline/pipeline.py#L105-L130)
-- [pipeline.py:137-230](file://scripts/image-pipeline/pipeline.py#L137-L230)
-- [pipeline.py:237-260](file://scripts/image-pipeline/pipeline.py#L237-L260)
-- [pipeline.py:263-292](file://scripts/image-pipeline/pipeline.py#L263-L292)
-- [pipeline.py:295-359](file://scripts/image-pipeline/pipeline.py#L295-L359)
-- [pipeline.py:362-401](file://scripts/image-pipeline/pipeline.py#L362-L401)
-- [pipeline.py:404-437](file://scripts/image-pipeline/pipeline.py#L404-L437)
-- [pipeline.py:440-486](file://scripts/image-pipeline/pipeline.py#L440-L486)
+- [cardImagePipeline.ts:1-489](file://src/lib/cardImagePipeline.ts#L1-L489)
+
+### Comprehensive Local Runner (scripts/image-pipeline/local_runner.py)
+Responsibilities:
+- **Standalone Execution**: Provides identical processing logic to Modal backend but runs locally on macOS using Metal Performance Shaders (MPS) or CPU fallback
+- **Byte-for-Byte Compatibility**: Mirrors `modal_app.py::process_item` EXACTLY ensuring identical outputs across both backends
+- **Model Management**: Loads Lucida (BiRefNet) and Depth-Anything-3 models once per process with Hugging Face cache integration
+- **Device Detection**: Automatic selection of MPS device on Apple Silicon with CPU fallback for non-Mac environments
+- **Sequential Processing**: Processes items sequentially within a single process, mirroring warm Modal container behavior
+- **Standardized I/O**: Uses stdin/stdout JSON protocol compatible with TypeScript transport layer
+- **Progress Logging**: Outputs detailed progress information to stderr while keeping stdout clean for JSON parsing
+
+Key implementation highlights:
+- **MPS Acceleration**: Leverages Metal Performance Shaders for GPU acceleration on macOS without requiring external dependencies
+- **DA3 Source Management**: Clones Depth-Anything-3 repository to `.cache` directory with xformers shimming for macOS compatibility
+- **Identical Processing Logic**: Maintains exact mathematical equivalence with Modal backend for consistent results
+- **Robust Error Handling**: Individual item failures don't break the entire batch, matching Modal behavior
+- **Enhanced Network Resilience**: Implements bounded retries with exponential backoff for transient network errors, matching Modal backend behavior
+- **Model Caching**: Uses Hugging Face cache for efficient model loading across multiple runs
+- **Advanced Artifact Prediction**: Includes `compute_edge_jump()` function for silhouette depth discontinuity calculation with identical logic to Modal backend
+
+```mermaid
+flowchart TD
+Start(["Process Items"]) --> DetectDevice["Detect MPS/CPU Device"]
+DetectDevice --> LoadModels["Load Lucida + DA3 Models"]
+LoadModels --> ProcessLoop{"Process Each Item"}
+ProcessLoop --> Classify["Classify Image"]
+Classify --> Branch{"Classification Type"}
+Branch --> |Transparent| TransparentPath["Use Original + Depth"]
+Branch --> |Solid BG| SolidBGPath["Lucida Matting + Trim"]
+Branch --> |Opaque| OpaquePath["Depth Only"]
+TransparentPath --> GenerateDepth["Generate Depth Map"]
+SolidBGPath --> GenerateDepth
+OpaquePath --> GenerateDepth
+GenerateDepth --> ComputeStats["Compute Color/Depth Stats"]
+ComputeStats --> ComputeEdgeJump["compute_edge_jump(depth_rgba, is_cutout)"]
+ComputeEdgeJump --> UploadFiles["Upload to Presigned URLs"]
+UploadFiles --> NextItem["Next Item"]
+NextItem --> ProcessLoop
+ProcessLoop --> |Complete| EmitResults["Emit JSON Results"]
+EmitResults --> End(["Complete"])
+```
+
+**Diagram sources**
+- [local_runner.py:85-89](file://scripts/image-pipeline/local_runner.py#L85-L89)
+- [local_runner.py:395-468](file://scripts/image-pipeline/local_runner.py#L395-L468)
+- [local_runner.py:508-551](file://scripts/image-pipeline/local_runner.py#L508-L551)
+- [local_runner.py:368-388](file://scripts/image-pipeline/local_runner.py#L368-L388)
+
+**Section sources**
+- [local_runner.py:1-640](file://scripts/image-pipeline/local_runner.py#L1-L640)
+
+### Modal Async Backend (scripts/image-pipeline/modal/modal_app.py)
+Responsibilities:
+- **Async Job Architecture**: Separate CPU web front (`@modal.asgi_app()`) and GPU worker functions for optimal resource utilization
+- **Transport Layer**: Fast `/accept` endpoint that spawns GPU workers and returns call_ids, plus `/result/{call_id}` polling endpoint
+- **Production GPU Processing**: Runs on NVIDIA L4 GPUs via Modal serverless infrastructure with comprehensive cost-safety watchdogs
+- **Enhanced Cost Control**: Per-batch budget calculation with automatic container termination to prevent runaway costs
+- **OpenCV Integration Fix**: Real `opencv-python-headless` installation instead of mocking to resolve `__array_interface__` errors
+- **Model Management**: Loads Lucida (BiRefNet) and Depth-Anything-3 models once per container with persistent volume caching
+- **Output Generation**: Creates RGBA depth maps with integrated subject masks and computes color/depth statistics matching frontend expectations
+
+Key implementation highlights:
+- **Async Job Pattern**: Eliminates 150s HTTP timeout constraints by separating job submission from result retrieval
+- **Cost-Safety Watchdogs**: Automatic container termination when batches exceed calculated budgets
+- **Production-Grade Reliability**: Handles cold starts with retry logic, implements graceful degradation for individual card failures
+- **Optimized Model Loading**: Uses persistent volumes to cache multi-GB model weights across container restarts
+- **Identical Processing Logic**: Mirrors local pipeline behavior exactly for consistent results across environments
+- **Enhanced Network Resilience**: Implements bounded retries with exponential backoff for transient network errors
+- **CPU Orchestrator**: New `run_list` function manages chunking and depth-1 pipelining to eliminate GPU cold starts
+- **CORS-Optimized Foreground Uploads**: Enhanced RGBA foreground image uploads for scene and transparent card types with proper CORS headers, ensuring consistent WebGL texture loading behavior across all card types
+- **Advanced Artifact Prediction**: Sophisticated `compute_edge_jump()` function calculates silhouette depth discontinuity metrics using different algorithms for cutout cards (edge ring analysis) vs scene cards (gradient-based analysis)
+
+```mermaid
+flowchart TD
+Start(["POST /accept"]) --> Spawn["Spawn run_list (CPU)"]
+Spawn --> ReturnID["Return call_id"]
+ReturnID --> PollLoop["Poll /result/{call_id}"]
+PollLoop --> CheckStatus{"Status?"}
+CheckStatus --> |pending| Wait["Wait 5s"]
+CheckStatus --> |error| HandleError["Handle Error"]
+CheckStatus --> |done| ReturnResults["Return Results"]
+Wait --> PollLoop
+HandleError --> PollLoop
+ReturnResults --> End(["Complete"])
+```
+
+**Diagram sources**
+- [modal_app.py:648-683](file://scripts/image-pipeline/modal/modal_app.py#L648-L683)
+- [modal_app.py:543-623](file://scripts/image-pipeline/modal/modal_app.py#L543-L623)
+- [modal_app.py:710-737](file://scripts/image-pipeline/modal/modal_app.py#L710-L737)
+- [modal_app.py:426-446](file://scripts/image-pipeline/modal/modal_app.py#L426-L446)
+
+**Section sources**
+- [modal_app.py:1-874](file://scripts/image-pipeline/modal/modal_app.py#L1-L874)
+
+### Advanced Artifact Prediction System
+The enhanced artifact prediction system provides sophisticated silhouette depth discontinuity calculation for improved visual quality assessment:
+
+**Silhouette Depth Discontinuity Calculation**:
+- **Cutout Cards**: Uses edge ring analysis with Chebyshev distance dilation to measure depth values at subject boundaries
+- **Scene Cards**: Employs forward-difference gradient analysis to detect strongest depth discontinuities
+- **RGBA Depth Processing**: Processes RGBA depth images with proper alpha channel utilization for accurate masking
+- **Percentile-Based Metrics**: Uses p90 for cutouts and p99.5 for scenes to capture significant discontinuities while filtering noise
+
+**Implementation Details**:
+- **Edge Ring Detection**: For cutout cards, dilates the background mask twice using separable 3-tap max operations to identify boundary regions
+- **Gradient Analysis**: For scene cards, computes horizontal and vertical gradients then takes maximum values for comprehensive discontinuity detection
+- **Alpha Channel Utilization**: Properly handles RGBA depth images by extracting depth from red channel and using alpha for masking
+- **Frontend Mirroring**: TypeScript implementation in parallaxCore.ts mirrors backend calculations exactly for consistent artifact prediction
+
+```mermaid
+flowchart TD
+DepthRGBA["RGBA Depth Image"] --> ExtractDepth["Extract Depth (Red Channel)"]
+DepthRGBA --> CreateMask["Create Alpha Mask (>127)"]
+CreateMask --> CheckType{"Card Type?"}
+CheckType --> |Cutout| EdgeRing["Edge Ring Detection"]
+CheckType --> |Scene| GradientAnalysis["Gradient Analysis"]
+EdgeRing --> DilateMask["Dilate Background Mask Twice"]
+DilateMask --> FindRing["Find Ring = Mask & Dilated"]
+FindRing --> ComputeP90["Compute p90 of Depth Values"]
+GradientAnalysis --> ComputeGradients["Compute Horizontal/Vertical Gradients"]
+ComputeGradients --> MaxGradient["Take Maximum Gradient"]
+MaxGradient --> ComputeP995["Compute p99.5 of Gradients"]
+ComputeP90 --> EdgeJump["Edge Jump Metric"]
+ComputeP995 --> EdgeJump
+EdgeJump --> Artifacts["Artifact Prediction"]
+```
+
+**Diagram sources**
+- [modal_app.py:426-446](file://scripts/image-pipeline/modal/modal_app.py#L426-L446)
+- [local_runner.py:368-388](file://scripts/image-pipeline/local_runner.py#L368-L388)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
+
+**Section sources**
+- [modal_app.py:426-446](file://scripts/image-pipeline/modal/modal_app.py#L426-L446)
+- [local_runner.py:368-388](file://scripts/image-pipeline/local_runner.py#L368-L388)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
 
 ### Enhanced Manifest Generation (scripts/image-pipeline/pipeline.py)
-The pipeline now includes sophisticated manifest generation that creates a comprehensive index of all processed cards across multiple lists:
+The legacy local pipeline includes sophisticated manifest generation that creates a comprehensive index of all processed cards across multiple lists:
 
 **Card Kind Classification System**:
 - Maps processing decisions to visual card types for hologram-style rendering:
@@ -239,47 +442,12 @@ WriteManifest --> Visualizer["Parallax Visualizer Integration"]
 **Section sources**
 - [pipeline.py:404-437](file://scripts/image-pipeline/pipeline.py#L404-L437)
 
-### Server Wrapper (src/lib/imagePipeline.ts)
-Responsibilities:
-- Validate environment (venv exists, script exists).
-- Spawn the Python pipeline with arguments and optional --force.
-- Capture stdout/stderr and reject on non-zero exit codes.
-- Parse report.json for each requested list slug with updated decision types.
-
-Integration note:
-- Comments indicate a future integration point to call this function after moderation passes.
-
-```mermaid
-sequenceDiagram
-participant Caller as "Caller (e.g., moderation route)"
-participant Wrapper as "imagePipeline.ts"
-participant Child as "Python process"
-participant FS as "local-work/parallax"
-Caller->>Wrapper : processListImages(slugs, force?)
-Wrapper->>Wrapper : validate venv & script
-Wrapper->>Child : spawn python pipeline.py slugs [--force]
-Child-->>Wrapper : stdout/stderr
-Child-->>Wrapper : exit code
-alt success
-Wrapper->>FS : read report.json per slug
-Wrapper-->>Caller : ImagePipelineResult[]
-else error
-Wrapper-->>Caller : throw error with output
-end
-```
-
-**Diagram sources**
-- [imagePipeline.ts:49-82](file://src/lib/imagePipeline.ts#L49-L82)
-
-**Section sources**
-- [imagePipeline.ts:1-83](file://src/lib/imagePipeline.ts#L1-L83)
-
 ### Client-Side Image Processing (src/lib/imageProcessing.ts)
 Responsibilities:
-- Detect animated images (GIF, APNG, WebP) and transparency.
-- Crop to variants (square/portrait/default), resize, and compress.
-- Preserve format for animated images; use PNG for transparency; otherwise WebP.
-- Iteratively reduce dimensions or quality to meet size constraints.
+- Detect animated images (GIF, APNG, WebP) and transparency using binary analysis
+- Crop to variants (square/portrait/default), resize, and compress while preserving quality
+- Preserve format for animated images; use PNG for transparency; otherwise WebP
+- Iteratively reduce dimensions or quality to meet size constraints
 
 ```mermaid
 flowchart TD
@@ -306,10 +474,10 @@ Compress --> |Yes| Out(["Optimized File"])
 
 ### Upload Flow (src/lib/imageUpload.ts + src/app/api/upload/route.ts)
 Responsibilities:
-- Validate file type and analyze for animation/transparency.
-- Determine size limits and output format based on analysis.
-- Optimize image and request a presigned upload URL from the server.
-- Upload directly to object storage and return public URL.
+- Validate file type and analyze for animation/transparency
+- Determine size limits and output format based on analysis
+- Optimize image and request a presigned upload URL from the server
+- Upload directly to object storage and return public URL
 
 ```mermaid
 sequenceDiagram
@@ -337,85 +505,218 @@ Lib-->>UI : { url, filename }
 
 ### Moderation Integration Point (src/app/api/moderation/check-list/route.ts)
 Responsibilities:
-- Verify list ownership and set state to under_verification.
-- Check list metadata (name/thumbnail) and card content.
-- Update verified fields and handle deletions/logging for inappropriate content.
-- Finalize list status based on checks.
+- Verify list ownership and set state to under_verification
+- Check list metadata (name/thumbnail) and card content using AI moderation
+- Update verified fields and handle deletions/logging for inappropriate content
+- Finalize list status based on checks
+- **Automatic Processing Trigger**: After successful verification, automatically triggers Modal-based parallax processing in background
 
 Future integration:
-- After successful verification, call processListImages() to generate parallax assets automatically without user action.
+- Seamless integration with Modal pipeline for production-grade GPU processing
+- Background processing ensures immediate user experience while heavy computation happens asynchronously
 
 **Section sources**
 - [check-list moderation route.ts:11-165](file://src/app/api/moderation/check-list/route.ts#L11-L165)
-- [imagePipeline.ts:1-13](file://src/lib/imagePipeline.ts#L1-L13)
+- [check-list moderation route.ts:153-171](file://src/app/api/moderation/check-list/route.ts#L153-L171)
+
+### CORS-Optimized WebGL Texture Loading (src/components/parallax/parallaxCore.ts)
+Responsibilities:
+- **Cross-Origin Resource Sharing**: Configures images with `crossOrigin = "anonymous"` for CORS-compliant WebGL texture creation
+- **Graceful Fallback**: Handles CORS failures by falling back to flat `<img>` elements instead of throwing SecurityError
+- **Browser Compatibility**: Ensures WebGL textures can be created without tainting the context when hosts omit Access-Control-Allow-Origin headers
+- **Advanced Artifact Prediction**: Implements `computeEdgeJump()` function that mirrors backend calculations exactly for consistent artifact prediction
+
+Key implementation highlights:
+- **CORS-Aware Loading**: Sets `img.crossOrigin = "anonymous"` before loading images to enable WebGL texture usage
+- **Security Error Prevention**: Prevents "The operation is insecure" SecurityError from texSubImage2D inside renderer.render()
+- **Clean Failure Mode**: Falls back to standard image display when CORS headers are missing from Cloudflare r2.dev public buckets
+- **Artifact Prediction Integration**: Uses precomputed edgeJump values from pipeline when available, falls back to pixel-based calculation for development scenarios
+
+```mermaid
+flowchart TD
+LoadImage["Load Image"] --> SetCORS["Set crossOrigin = 'anonymous'"]
+SetCORS --> TryWebGL["Try WebGL Texture Creation"]
+TryWebGL --> Success{"Success?"}
+Success --> |Yes| UseTexture["Use WebGL Texture"]
+Success --> |No| Fallback["Fallback to <img>"]
+UseTexture --> ComputeEdgeJump["Compute Edge Jump for Artifact Prediction"]
+Fallback --> Render["Render with Parallax"]
+ComputeEdgeJump --> Render
+```
+
+**Diagram sources**
+- [parallaxCore.ts:154-167](file://src/components/parallax/parallaxCore.ts#L154-L167)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
+
+**Section sources**
+- [parallaxCore.ts:154-167](file://src/components/parallax/parallaxCore.ts#L154-L167)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
+
+### Parallax Canvas Integration (src/components/parallax/ParallaxCanvas.tsx)
+Responsibilities:
+- **Artifact Prediction Integration**: Uses precomputed edgeJump values from pipeline for efficient artifact prediction
+- **Fallback Processing**: Falls back to pixel-based edge jump calculation when precomputed values are unavailable
+- **Three.js Scene Management**: Manages Three.js scene lifecycle, camera controls, and rendering pipeline
+- **Real-time Parameter Updates**: Handles motion parameters, color algorithms, and depth inversion in real-time
+
+Key implementation highlights:
+- **Precomputed Value Usage**: Prefers pipeline-stored edgeJump values for production performance
+- **Dynamic Calculation**: Computes edge jump on-the-fly for development scenarios or missing data
+- **Efficient Rendering**: Minimizes getImageData calls by using precomputed statistics when available
+- **Error Handling**: Gracefully handles WebGL context loss and tainted image scenarios
+
+**Section sources**
+- [ParallaxCanvas.tsx:176-204](file://src/components/parallax/ParallaxCanvas.tsx#L176-L204)
 
 ## Dependency Analysis
-- Python pipeline depends on:
-  - torch, torchvision, transformers, PIL, numpy for image I/O and model inference.
-  - Hugging Face models (Lucida, Depth Anything) downloaded lazily into cache.
-  - Optional xformers shimmed for macOS compatibility; exclusive reliance on Depth Anything v3.
-- Server wrapper depends on Node child_process to spawn the Python process and filesystem access to read reports.
-- Client components depend on browser APIs (Canvas, createImageBitmap) for optimization.
+- **Modal Backend Dependencies**:
+  - PyTorch, torchvision, transformers, PIL, numpy for GPU-accelerated image processing
+  - Hugging Face models (Lucida, Depth Anything) cached on persistent volumes
+  - FastAPI, uvicorn for web serving with modal deployment
+  - **Real OpenCV**: `opencv-python-headless` installed as final layer to resolve DA3 integration issues
+  - Cost-safety watchdogs and resource management for serverless operation
+- **Local Runner Dependencies**:
+  - PyTorch with MPS support for macOS GPU acceleration
+  - Same Hugging Face models as Modal backend for identical processing
+  - Standard library urllib for HTTP operations (no external HTTP libraries)
+  - Git for cloning Depth-Anything-3 sources during first run
+- **TypeScript Driver Dependencies**: Drizzle ORM for database operations, Node fetch for HTTP communication with AbortSignal support
+- **Client Components**: Browser APIs (Canvas, createImageBitmap) for client-side optimization
+- **Legacy Pipeline**: Local Python dependencies for development and reference implementations
+- **R2 Storage Integration**: AWS4Fetch for presigned URL generation and direct R2 bucket access
+- **Data Backfill Scripts**: Node.js scripts for historical data correction and foreground image regeneration
 
-**Updated** Enhanced selective processing reduces dependency overhead by only loading necessary models based on image classification.
+**Updated** The enhanced transport abstraction eliminates tight coupling to specific compute backends while maintaining identical processing logic across Modal serverless GPU infrastructure and local macOS execution environments. Recent improvements include enhanced network resilience, optimized GPU utilization through CPU orchestrator functions, CORS-optimized RGBA foreground image uploads for consistent WebGL texture loading, and sophisticated artifact prediction system with `compute_edge_jump()` function for improved visual quality assessment.
 
 **Diagram sources**
 - [imageProcessing.ts:1-334](file://src/lib/imageProcessing.ts#L1-L334)
 - [imageUpload.ts:1-108](file://src/lib/imageUpload.ts#L1-L108)
 - [upload route.ts:1-36](file://src/app/api/upload/route.ts#L1-L36)
-- [imagePipeline.ts:1-83](file://src/lib/imagePipeline.ts#L1-L83)
-- [pipeline.py:1-491](file://scripts/image-pipeline/pipeline.py#L1-L491)
-- [check-list moderation route.ts:1-204](file://src/app/api/moderation/check-list/route.ts#L1-L204)
+- [cardImagePipeline.ts:1-489](file://src/lib/cardImagePipeline.ts#L1-L489)
+- [modal_app.py:1-874](file://scripts/image-pipeline/modal/modal_app.py#L1-L874)
+- [local_runner.py:1-640](file://scripts/image-pipeline/local_runner.py#L1-L640)
+- [check-list moderation route.ts:1-225](file://src/app/api/moderation/check-list/route.ts#L1-L225)
+- [r2.ts:1-194](file://src/lib/r2.ts#L1-L194)
+- [package.json:10-14](file://package.json#L10-L14)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
 
 **Section sources**
-- [pipeline.py:1-491](file://scripts/image-pipeline/pipeline.py#L1-L491)
-- [imagePipeline.ts:1-83](file://src/lib/imagePipeline.ts#L1-L83)
+- [modal_app.py:1-874](file://scripts/image-pipeline/modal/modal_app.py#L1-L874)
+- [local_runner.py:1-640](file://scripts/image-pipeline/local_runner.py#L1-L640)
+- [cardImagePipeline.ts:1-489](file://src/lib/cardImagePipeline.ts#L1-L489)
 - [imageProcessing.ts:1-334](file://src/lib/imageProcessing.ts#L1-L334)
 - [imageUpload.ts:1-108](file://src/lib/imageUpload.ts#L1-L108)
 - [upload route.ts:1-36](file://src/app/api/upload/route.ts#L1-L36)
-- [check-list moderation route.ts:1-204](file://src/app/api/moderation/check-list/route.ts#L1-L204)
+- [check-list moderation route.ts:1-225](file://src/app/api/moderation/check-list/route.ts#L1-L225)
+- [r2.ts:1-194](file://src/lib/r2.ts#L1-L194)
+- [package.json:10-14](file://package.json#L10-L14)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
 
 ## Performance Considerations
-- Device selection: Prefer MPS when available; otherwise CPU.
-- **Enhanced Model Loading Optimization**: Models are loaded conditionally based on image classification - transparent images still use depth model but skip matting model entirely.
-- **Enhanced Selective Processing**: Three-tier processing approach significantly reduces computational overhead by avoiding unnecessary operations.
-- **Enhanced RGBA depth map format**: Eliminates need for separate alpha channel processing in DIBR rendering, improving overall performance.
-- Depth normalization: Uses percentiles on foreground values to maximize usable range for parallax displacement.
-- Client optimization: Iterative quality/dimension reduction ensures target size while preserving quality as much as possible.
-- Batch processing: The pipeline processes lists sequentially but logs progress per image; consider parallelization at higher levels if needed.
-- **Enhanced**: Automatic manifest generation eliminates need for separate indexing steps, improving overall pipeline efficiency.
-- **Enhanced**: Card kind classification enables optimized rendering strategies in downstream applications.
+- **GPU Acceleration**: Modal L4 GPUs provide significant performance improvements over CPU processing; local MPS provides native macOS GPU acceleration
+- **Cold Start Optimization**: Persistent model caching reduces startup time from minutes to seconds on both Modal and local environments
+- **Async Job Pattern**: Eliminates 150s HTTP timeout constraints through separate job submission and polling for Modal backend
+- **Batch Processing**: Single GPU container processes entire batches efficiently, minimizing warm-up overhead
+- **Memory Management**: Careful memory allocation and deallocation prevents GPU memory leaks
+- **Cost Control**: Budget watchdogs and timeout limits prevent runaway processing costs
+- **Scalability**: Serverless architecture automatically scales based on demand
+- **Client Optimization**: Browser-based preprocessing reduces server load and improves user experience
+- **Database Efficiency**: Batch operations and efficient queries minimize database overhead
+- **Network Optimization**: Presigned URLs eliminate credential passing and enable direct uploads
+- **Polling Cadence**: 5-second poll interval keeps CPU web front warm while avoiding excessive network traffic
+- **Local Development Speed**: MPS acceleration provides near-native performance for development workflows
+- **Enhanced Network Resilience**: Bounded retries with exponential backoff improve reliability for transient network errors
+- **GPU Optimization**: CPU orchestrator eliminates expensive cold starts through depth-1 pipelining
+- **Efficient Chunking**: SERVER_CHUNK=100 optimization balances throughput and resource utilization
+- **CORS Optimization**: Proper CORS headers for RGBA foreground images eliminate WebGL texture loading failures and security errors
+- **WebGL Performance**: Cross-origin image loading with anonymous mode enables efficient WebGL texture creation without context tainting
+- **Artifact Prediction Performance**: Precomputed edgeJump values eliminate expensive pixel-based calculations in production, falling back to real-time calculation only when needed
+
+**Updated** Recent enhancements significantly improve performance through enhanced network resilience, GPU optimization with CPU orchestrator functions, improved watchdog timing systems, CORS-optimized RGBA foreground image uploads that eliminate WebGL texture loading failures across all card types, and sophisticated artifact prediction system that provides efficient visual quality assessment without compromising rendering performance.
 
 [No sources needed since this section provides general guidance]
 
 ## Troubleshooting Guide
 Common issues and resolutions:
-- Missing Python venv: Ensure setup.sh has been executed to create the virtual environment and install dependencies.
-- Model import failures: The pipeline exclusively uses Depth Anything v3 with enhanced shimming for macOS compatibility; check stderr for details.
-- macOS xformers build issues: Shims are applied automatically; ensure the pipeline's cache directory is writable.
-- Non-zero exit code: The server wrapper throws an error including captured stdout/stderr; inspect the output for specific failures.
-- Report missing: If a report.json is not found after execution, verify that the list slug matches the expected folder structure and that the pipeline completed successfully.
-- **New**: Selective processing issues: If images are not being processed correctly, check the classification results in the report.json to understand why certain processing paths were chosen.
-- **New**: Model loading failures: With conditional model loading, ensure that the appropriate models are available based on image types in your lists.
-- **New**: RGBA depth map format issues: If depth maps appear incorrect, verify that the RGBA format is being properly handled by downstream DIBR rendering systems.
-- **New**: Manifest generation issues: If manifest.json is not generated, check that the pipeline completed successfully and that output directories exist.
-- **New**: Card kind classification issues: If visualizer displays incorrectly, verify that the kind field in manifest.json matches the expected rendering strategy for each card type.
-- **Updated**: Transparent image processing issues: If transparent images don't show proper depth effects, verify that the alpha masking is working correctly in the depth map generation process.
+- **Modal Configuration**: Ensure CARD_IMAGE_MODAL_URL and CARD_IMAGE_MODAL_SECRET are properly configured in environment variables
+- **Local Runner Setup**: Verify Python environment has torch with MPS support; check `torch.backends.mps.is_available()` returns true on macOS
+- **Transport Selection**: Use `ProcessCardsOptions.transport` to switch between Modal and local execution; default is Modal HTTP
+- **Async Job Issues**: Monitor Modal logs for job acceptance and polling responses; check call_id validity
+- **Polling Problems**: Verify 202/200 response codes from `/result/{call_id}` endpoints; check poll interval timing
+- **Cost Watchdog Triggers**: Investigate batches exceeding budget calculations; check for slow images or model loading issues
+- **OpenCV Integration**: Ensure real `opencv-python-headless` is installed; verify DA3 InputProcessor can access cv2.resize
+- **Container Cycling**: Monitor `modal container list` to ensure single container usage; stop runaway apps immediately
+- **GPU Resource Limits**: Monitor Modal logs for GPU memory issues or timeout errors
+- **Database Connection**: Verify Neon database connectivity and proper schema migration
+- **R2 Upload Failures**: Check presigned URL expiration and S3 bucket permissions
+- **Model Loading Errors**: Ensure Hugging Face models are properly cached on persistent volumes
+- **Processing Failures**: Individual card failures don't break the entire batch; check database status for failed cards
+- **Legacy Pipeline Issues**: For development, ensure Python venv is set up correctly if using local pipeline
+- **Performance Issues**: Monitor Modal container logs for processing bottlenecks or resource constraints
+- **Local Runner Issues**: Check stderr output for detailed progress logs; verify subprocess communication works correctly
+- **MPS Compatibility**: Ensure PyTorch version supports MPS; fall back to CPU if MPS unavailable
+- **Network Retry Issues**: Check for excessive retry attempts indicating persistent network problems
+- **Chunk Processing**: Monitor run_list logs for chunk processing status and GPU utilization
+- **Watchdog Timing**: Verify per-call timing is working correctly and not causing false truncation
+- **CORS Issues**: Verify RGBA foreground images have proper CORS headers for WebGL texture loading; check browser console for SecurityError messages
+- **WebGL Texture Loading**: Ensure images are loaded with crossOrigin="anonymous" to prevent context tainting and security errors
+- **Data Backfill**: Use package.json scripts (data:backfill-card-images, data:foreground-backfill) for historical data correction
+- **Artifact Prediction Issues**: Check edgeJump values in database; verify compute_edge_jump() function is being called correctly for both cutout and scene cards
+- **Edge Ring Detection Problems**: Verify alpha channel processing in RGBA depth images; check mask threshold values (>127)
+- **Gradient Analysis Issues**: Ensure proper gradient computation for scene cards; verify percentile calculations (p99.5)
+- **Frontend Integration**: Confirm parallaxCore.ts computeEdgeJump() mirrors backend calculations exactly; check precomputed value usage
 
-**Updated** Added troubleshooting guidance for selective processing behavior, conditional model loading, RGBA depth map format implications, card kind classification system, and enhanced transparent image processing with alpha masking.
+**Updated** Added troubleshooting guidance for new features including network retry mechanisms, CPU orchestrator functionality, enhanced watchdog timing systems, CORS-related WebGL texture loading issues, and artifact prediction system with edge discontinuity metrics.
 
 **Section sources**
-- [setup.sh:10-47](file://scripts/image-pipeline/setup.sh#L10-L47)
-- [pipeline.py:295-359](file://scripts/image-pipeline/pipeline.py#L295-L359)
-- [pipeline.py:404-437](file://scripts/image-pipeline/pipeline.py#L404-L437)
-- [pipeline.py:440-486](file://scripts/image-pipeline/pipeline.py#L440-L486)
-- [imagePipeline.ts:49-82](file://src/lib/imagePipeline.ts#L49-L82)
+- [cardImagePipeline.ts:270-274](file://src/lib/cardImagePipeline.ts#L270-L274)
+- [cardImagePipeline.ts:195-256](file://src/lib/cardImagePipeline.ts#L195-L256)
+- [local_runner.py:85-89](file://scripts/image-pipeline/local_runner.py#L85-L89)
+- [local_runner.py:508-551](file://scripts/image-pipeline/local_runner.py#L508-L551)
+- [modal_app.py:556-580](file://scripts/image-pipeline/modal/modal_app.py#L556-L580)
+- [modal_app.py:648-683](file://scripts/image-pipeline/modal/modal_app.py#L648-L683)
+- [check-list moderation route.ts:153-171](file://src/app/api/moderation/check-list/route.ts#L153-L171)
+- [parallaxCore.ts:154-167](file://src/components/parallax/parallaxCore.ts#L154-L167)
+- [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
+- [modal_app.py:426-446](file://scripts/image-pipeline/modal/modal_app.py#L426-L446)
+- [local_runner.py:368-388](file://scripts/image-pipeline/local_runner.py#L368-L388)
+- [package.json:10-14](file://package.json#L10-L14)
 
 ## Conclusion
-The parallax image processing pipeline integrates client-side optimization, server-side orchestration, and robust Python-based AI models to produce high-quality foreground and enhanced RGBA depth assets for lists. The design now features **selective processing** with three distinct paths: transparent images are converted to RGBA and processed with depth estimation using their own alpha channel as a mask, solid-border images receive full matting and depth processing, and real backgrounds undergo depth-only processing to preserve artwork integrity. The **enhanced model loading optimization** with separate needs_matting and needs_depth flags significantly improves resource efficiency by only loading necessary models. The **updated TypeScript interface** includes the new 'depth-only' decision type, and the **enhanced RGBA depth map format** combines depth information and subject masking in a single image, significantly improving DIBR rendering workflow efficiency. 
+The parallax image processing pipeline has undergone a **transformative architectural evolution** from a synchronous web endpoint model to a production-grade async job + polling system running on Modal serverless GPU infrastructure, now enhanced with comprehensive local execution capabilities and advanced artifact prediction. This modernization delivers significant benefits including:
 
-The most significant enhancement is the **automated manifest generation with card kind classification system** that maps processing decisions to visual card types (transparent, cutout, scene) for hologram-style rendering support. This system automatically indexes all processed cards across multiple lists, providing comprehensive metadata for downstream visualizer integration. The kind classification enables different rendering strategies based on how each card was processed, optimizing the overall user experience. The intended integration point is after moderation verification, enabling automatic generation of parallax assets without additional user steps.
+**Dual Backend Architecture**: The system now supports both production Modal serverless GPU processing and local macOS execution using Metal Performance Shaders (MPS), providing optimal performance for both deployment and development environments.
 
-**Updated** The enhanced transparent image processing now ensures consistent depth parallax effects across all image types by generating alpha-masked depth maps for transparent images, maintaining the same depth processing pipeline while leveraging the image's existing alpha channel for precise masking.
+**Pluggable Transport Abstraction**: The TypeScript driver implements a clean abstraction layer that seamlessly switches between Modal HTTP endpoints and local subprocess execution while maintaining identical outputs and behavior.
+
+**Enhanced Cost Control**: Comprehensive watchdog systems calculate per-batch budgets and automatically terminate runaway containers, preventing the $24.52 billing runaways experienced with previous synchronous approaches.
+
+**Improved Reliability**: The polling mechanism with AbortSignal timeouts provides resilient communication that survives network interruptions and web front restarts without losing job state.
+
+**Production-Grade Performance**: Modal's serverless GPU infrastructure automatically scales to handle varying workloads while maintaining cost efficiency through intelligent resource management and timeout controls.
+
+**Seamless Integration**: The TypeScript driver provides a clean interface between the Next.js application and compute backends, handling database state management, presigned URL generation, and result persistence with sophisticated error recovery.
+
+**Maintained Compatibility**: The legacy local pipeline remains available for development and testing, ensuring identical processing results across environments while providing a clear upgrade path.
+
+**Local Development Excellence**: The new local runner provides near-native performance on macOS using MPS acceleration, enabling rapid iteration and testing without cloud dependencies while producing byte-for-byte identical results to the production Modal backend.
+
+**Enhanced Network Resilience**: Recent improvements include bounded retries with exponential backoff for transient network errors, significantly improving reliability for large-scale processing operations.
+
+**GPU Optimization**: The new CPU orchestrator function eliminates expensive GPU cold starts through depth-1 pipelining, dramatically improving performance for large lists while maintaining cost efficiency.
+
+**Improved Watchdog Timing**: Enhanced watchdog systems now use per-call timing rather than container-start timing, preventing false truncation of warm batches while maintaining effective runaway protection.
+
+**CORS-Optimized WebGL Loading**: Enhanced RGBA foreground image uploads with proper CORS headers ensure consistent WebGL texture loading behavior across all card types, eliminating security errors and fallback scenarios that previously affected scene and transparent cards.
+
+**Advanced Artifact Prediction**: The sophisticated `compute_edge_jump()` function provides silhouette depth discontinuity metrics for improved visual quality assessment, using different algorithms for cutout cards (edge ring analysis) vs scene cards (gradient-based analysis).
+
+**Data Backfill Capabilities**: Package.json entries for historical data correction scripts enable systematic regeneration of foreground images and correction of existing card image data.
+
+**Frontend Integration**: The TypeScript implementation in parallaxCore.ts mirrors backend calculations exactly, providing real-time artifact prediction for parallax rendering optimization while maintaining performance through precomputed value usage.
+
+The most significant advancement is the production-ready async job architecture combined with comprehensive local execution capabilities and advanced artifact prediction that process images on dedicated GPU infrastructure while maintaining the exact same processing logic as the local pipeline. This ensures consistency while delivering enterprise-grade reliability, scalability, and performance characteristics essential for production deployments, along with streamlined development workflows and sophisticated visual quality assessment capabilities.
+
+**Updated** The recent enhancements represent a substantial improvement in system reliability, performance, maintainability, and visual quality assessment. The enhanced network resilience, GPU optimization, improved watchdog timing systems, CORS-optimized RGBA foreground image uploads, and sophisticated artifact prediction system address critical production challenges while maintaining the proven processing algorithms and output formats that users depend on. The pluggable transport abstraction specifically addresses the need for both production scalability and local development efficiency, while the CORS improvements ensure consistent WebGL texture loading across all card types. The new artifact prediction system provides valuable insights into potential rendering artifacts, enabling better quality control and optimization opportunities.
 
 [No sources needed since this section summarizes without analyzing specific files]

@@ -1,1 +1,0 @@
-Next.js 16 (Turbopack enabled), React 19, TypeScript, Tailwind CSS v4, Drizzle ORM + drizzle-kit with Neon Serverless Postgres, Firebase/Firebase Admin for auth, Cloudflare R2 for object storage, Framer Motion for animations, @dnd-kit for drag-and-drop, Three.js for 3D effects, colorthief for palette extraction, and Google Gemini for image upscaling.

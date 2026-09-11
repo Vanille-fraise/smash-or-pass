@@ -1,1 +1,0 @@
-A dual-card rolling loader with pendulum grab physics, shake/hop idle animations, and a live-tuning preview page used to tune the deck's loading state.

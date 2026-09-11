@@ -13,14 +13,18 @@
 - [LoadingCards.module.css](file://src/components/LoadingCards.module.css)
 - [PreviewDeck.tsx](file://src/components/preview/PreviewDeck.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
+- [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
+- [constants.ts](file://src/lib/constants.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Updated SwipeCard component documentation to reflect restored white background and innerContent wrapper structure for proper border-radius handling and design specification compliance
-- Documented the use of transform-based scaling instead of width-based sizing for LoadingCards to prevent corner rendering issues
-- Enhanced documentation for improved visual quality during animations with transparent background implementation
-- Updated rendering structure details to reflect the innerContent wrapper div for optimal border-radius handling
+- Added comprehensive documentation for the new 3D hover tilt functionality in SwipeCard component
+- Documented sophisticated pointer tracking system with window-level event listeners
+- Detailed the requestAnimationFrame-based animation loop with idle auto-orbit mechanism
+- Explained CSS perspective transforms and rotateX/rotateY implementation
+- Updated SwipeCard component section to reflect production-ready 3D hover tilt behavior
+- Enhanced visual feedback documentation with ambient sway and smooth interpolation
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -56,6 +60,10 @@ end
 subgraph "Hooks"
 UseDeck["useDeck.ts"]
 end
+subgraph "Libraries"
+ParallaxPreview["parallaxPreview.ts"]
+Constants["constants.ts"]
+end
 Deck --> SwipeCard
 Deck --> UseDeck
 Deck --> LoadingCards
@@ -65,6 +73,8 @@ SwipeCard --> SwipeCardCSS
 LoadingCards --> LoadingCardsCSS
 LoadingCards --> SwipeCard
 CopyLinkButton --> |Clipboard API| Clipboard["Browser Clipboard API"]
+SwipeCard --> ParallaxPreview
+SwipeCard --> Constants
 ```
 
 **Diagram sources**
@@ -79,6 +89,8 @@ CopyLinkButton --> |Clipboard API| Clipboard["Browser Clipboard API"]
 - [LoadingCards.module.css](file://src/components/LoadingCards.module.css)
 - [PreviewDeck.tsx](file://src/components/preview/PreviewDeck.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
+- [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
+- [constants.ts](file://src/lib/constants.ts)
 
 **Section sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
@@ -94,7 +106,7 @@ CopyLinkButton --> |Clipboard API| Clipboard["Browser Clipboard API"]
 This section outlines the primary interactive components and their responsibilities:
 
 - Deck: Orchestrates the swipeable card stack, manages gestures, animations, and state transitions, and exposes callbacks to parent components. Now includes enhanced loading states with sophisticated animated card rotation supporting interactive grab/swipe/stamp gestures.
-- SwipeCard: Renders an individual card with touch/mouse interactions, visual feedback (e.g., rotation, opacity), and accessibility attributes. Supports both regular swipe operations and grab-only mode for loading scenarios. **Updated**: Received visual refinements including restored white background and innerContent wrapper structure for proper border-radius handling and design specification compliance.
+- SwipeCard: Renders an individual card with touch/mouse interactions, visual feedback (e.g., rotation, opacity), and accessibility attributes. Supports both regular swipe operations and grab-only mode for loading scenarios. **Updated**: Now includes comprehensive 3D hover tilt functionality with sophisticated pointer tracking, requestAnimationFrame animation loops, idle auto-orbit mechanisms, and proper CSS perspective transforms for immersive card interaction.
 - Badge: Displays concise status or metadata labels with semantic markup and accessible color contrast.
 - TextButton: Provides consistent button styling and keyboard navigation support.
 - CopyLinkButton: Implements clipboard copy operations with user feedback and error handling.
@@ -107,6 +119,7 @@ Key implementation aspects include:
 - Accessibility attributes such as aria-* roles, labels, and focus management.
 - Enhanced loading experiences with contextually appropriate animations and interactive feedback.
 - Sophisticated mathematical calculations for optimal card contact angles and smooth animations.
+- **Updated**: Comprehensive 3D hover tilt system with window-level pointer tracking, smooth interpolation using exponential decay, and synchronized auto-orbit motion matching parallax canvas behavior.
 - **Updated**: Optimized rendering structure with innerContent wrapper for proper border-radius handling and transform-based scaling for LoadingCards.
 
 **Section sources**
@@ -136,6 +149,9 @@ Loader-->>Deck : Provide interactive loading feedback
 else Active Card
 Deck->>Card : Mount top card with props
 Card->>Card : Handle pointer/touch events
+Card->>Card : Initialize 3D hover tilt system
+Card->>Card : Start requestAnimationFrame loop
+Card->>Card : Track pointer position for tilt
 Card-->>Deck : Emit action (swipe/discard/review)
 Deck->>Hook : Update state and trigger animations
 Deck-->>Parent : Invoke callback with result
@@ -265,6 +281,14 @@ Responsibilities:
 - Exposes accessibility attributes and keyboard interactions.
 - **Enhanced**: Supports grab-only mode for loading scenarios where cards should be interactive but not swipable.
 
+**Updated 3D Hover Tilt Functionality**:
+- **Comprehensive Pointer Tracking**: Window-level pointer event listeners track mouse position relative to card boundaries for precise tilt calculation.
+- **RequestAnimationFrame Animation Loop**: Smooth 60fps animation loop with delta time calculations for frame-rate independent motion.
+- **Idle Auto-Orbit Mechanism**: Continuous subtle rotation when not actively hovered, using identical math to ParallaxCanvas for synchronized motion.
+- **CSS Perspective Transforms**: Proper 3D perspective setup with rotateX/rotateY transforms applied to innerContent element.
+- **Smooth Interpolation**: Exponential decay smoothing for natural-feeling tilt transitions with configurable parameters.
+- **Ambient Sway**: Additional subtle breathing motion that enhances the organic feel of card movement.
+
 **Updated Visual Refinements**:
 - **Restored White Background**: Implemented proper white background with innerContent wrapper structure for consistent design specification compliance.
 - **InnerContent Wrapper Structure**: Added dedicated innerContent wrapper div for proper border-radius handling and overflow management.
@@ -282,18 +306,25 @@ Prop Interface (summary):
 - monochrome?: "black" | "white" for monochrome mode.
 - grabOnly?: Boolean to enable grab-only mode without swipe functionality.
 - onGrabChange?: Callback to notify when card grab state changes.
+- depthSrc?: Depth map source for parallax effects.
+- kind?: Type of parallax card ("cutout" | "scene").
+- params?: Motion parameters for tilt and orbit behavior.
+- colorAlgorithm?: Color processing algorithm for parallax rendering.
+- precomputed?: Precomputed parallax data for performance optimization.
 
 Interaction Behavior:
 - Prevents default scrolling during drag.
 - Uses transform-based movement for smooth performance.
 - Triggers action callbacks when thresholds are exceeded.
 - **Enhanced**: In grab-only mode, supports full interaction feedback without triggering swipe actions.
+- **Updated**: 3D hover tilt activates only for interactive parallax cards with depth maps enabled.
 
 Visual Feedback:
 - Dynamic opacity and rotation based on drag distance.
 - Highlight states for hover/focus.
 - **Enhanced**: Stamp animation for right swipes with sound effects and emoji triggers.
 - **Updated**: Improved visual quality with restored white background and proper border-radius handling through innerContent wrapper.
+- **New**: Real-time 3D tilt response to pointer position with smooth interpolation and ambient motion.
 
 Accessibility:
 - Semantic HTML structure with appropriate headings and descriptions.
@@ -306,50 +337,39 @@ Rendering Structure:
 - Monochrome mode uses direct div with backgroundColor for optimal performance.
 - Image/placeholder logic is handled within the innerContent wrapper.
 - Stamp overlays are conditionally rendered only when not in grab-only mode.
+- **New**: 3D perspective transforms applied to card container with innerContent receiving rotateX/rotateY transforms.
 
 Usage Example Pattern:
 - Render SwipeCard inside renderItem of Deck with isActive set according to index.
 - Handle onAction to integrate with parent logic.
 - **Enhanced**: Use grabOnly mode for loading scenarios with onGrabChange for state synchronization.
+- **Updated**: Enable 3D hover tilt by providing depthSrc and ensuring card is not disabled.
 
 **Section sources**
-- [SwipeCard.tsx:1-614](file://src/components/SwipeCard.tsx#L1-L614)
-- [SwipeCard.module.css:1-142](file://src/components/SwipeCard.module.css#L1-L142)
+- [SwipeCard.tsx:1-770](file://src/components/SwipeCard.tsx#L1-L770)
+- [SwipeCard.module.css:1-150](file://src/components/SwipeCard.module.css#L1-L150)
 
-#### SwipeCard Gesture Handling
+#### SwipeCard 3D Hover Tilt System
 ```mermaid
-classDiagram
-class SwipeCard {
-+id : string
-+name : string
-+imageSrc? : string
-+onSwipe(direction, id)
-+disabled? : boolean
-+priority? : boolean
-+onDrag(intensity)
-+onSwipeProgress(progress)
-+monochrome? : "black" | "white"
-+grabOnly? : boolean
-+onGrabChange(grabbed)
--computeTransform(offset)
--applyFeedback(progress)
-}
-class Badge {
-+label : string
-+variant : string
-}
-class TextButton {
-+label : string
-+onClick()
-}
-SwipeCard --> Badge : "renders status"
-SwipeCard --> TextButton : "renders actions"
+flowchart TD
+HoverEnter["Pointer Enters Card"] --> TrackPosition["Track Pointer Position"]
+TrackPosition --> CalculateTilt["Calculate Tilt Targets"]
+CalculateTilt --> StartLoop["Start Animation Loop"]
+StartLoop --> FrameUpdate["Frame Update"]
+FrameUpdate --> AutoOrbit["Auto-Orbit When Not Hovering"]
+FrameUpdate --> SmoothInterp["Smooth Interpolation"]
+SmoothInterp --> ApplyTransform["Apply rotateX/rotateY"]
+ApplyTransform --> NextFrame["Next Frame"]
+NextFrame --> FrameUpdate
+AutoOrbit --> NextFrame
+HoverLeave["Pointer Leaves Card"] --> ResetTargets["Reset Tilt Targets"]
+ResetTargets --> ContinueOrbit["Continue Auto-Orbit"]
+ContinueOrbit --> NextFrame
 ```
 
 **Diagram sources**
-- [SwipeCard.tsx:34-48](file://src/components/SwipeCard.tsx#L34-L48)
-- [Badge.tsx](file://src/components/Badge.tsx)
-- [TextButton.tsx](file://src/components/TextButton.tsx)
+- [SwipeCard.tsx:557-646](file://src/components/SwipeCard.tsx#L557-L646)
+- [SwipeCard.module.css:3-19](file://src/components/SwipeCard.module.css#L3-L19)
 
 ### Badge Component
 Purpose:
@@ -467,6 +487,8 @@ LoadingCards --> SwipeCard
 SwipeCard --> Badge["Badge.tsx"]
 SwipeCard --> TextButton["TextButton.tsx"]
 SwipeCard --> CopyLinkButton["CopyLinkButton.tsx"]
+SwipeCard --> ParallaxPreview["parallaxPreview.ts"]
+SwipeCard --> Constants["constants.ts"]
 CopyLinkButton --> ClipboardAPI["Browser Clipboard API"]
 LoadingCards --> CSSModules["CSS Modules"]
 ```
@@ -480,6 +502,8 @@ LoadingCards --> CSSModules["CSS Modules"]
 - [LoadingCards.tsx](file://src/components/LoadingCards.tsx)
 - [PreviewDeck.tsx](file://src/components/preview/PreviewDeck.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
+- [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
+- [constants.ts](file://src/lib/constants.ts)
 
 **Section sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
@@ -504,6 +528,10 @@ LoadingCards --> CSSModules["CSS Modules"]
 - **Updated**: InnerContent wrapper structure in SwipeCard improves border-radius handling and reduces visual artifacts during animations.
 - **Updated**: Transform-based scaling in LoadingCards prevents corner rendering issues and maintains visual consistency across different screen sizes.
 - **Updated**: Restored white background implementation ensures proper design specification compliance and consistent visual appearance.
+- **New**: 3D hover tilt system uses requestAnimationFrame for smooth 60fps animations with exponential decay interpolation for natural motion.
+- **New**: Window-level pointer tracking avoids expensive DOM queries by caching card boundaries and using efficient hit testing.
+- **New**: Idle auto-orbit mechanism runs continuously but with minimal CPU overhead through delta time calculations and exponential smoothing.
+- **New**: Perspective transforms are applied only to interactive cards with depth maps, reducing unnecessary 3D rendering overhead.
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -519,6 +547,10 @@ Common issues and resolutions:
 - **Updated**: Border-radius rendering issues: If experiencing visual artifacts with card borders, ensure the innerContent wrapper structure is properly applied and check for CSS conflicts affecting overflow handling.
 - **Updated**: Corner rendering problems: For LoadingCards corner issues, verify that transform-based scaling is being used instead of width-based sizing and check for any conflicting CSS rules.
 - **Updated**: Background color inconsistencies: Ensure the restored white background implementation is properly applied and check for theme-related CSS overrides.
+- **New**: 3D hover tilt not working: Verify that depthSrc is provided, card is not disabled, and innerContent ref is properly attached.
+- **New**: Tilt animation stuttering: Check for excessive DOM queries in pointer move handlers and ensure requestAnimationFrame cleanup on unmount.
+- **New**: Auto-orbit not functioning: Verify that tiltEnabled flag is true and orbit parameters are properly configured in motion params.
+- **New**: Perspective transforms not visible: Ensure CSS perspective is set on card container and innerContent has will-change: transform for GPU acceleration.
 
 **Section sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
@@ -529,4 +561,4 @@ Common issues and resolutions:
 ## Conclusion
 The interactive components form a cohesive system for engaging users through swipeable cards and accessible utilities. By leveraging gesture-driven animations, clear state management, robust accessibility practices, and significantly enhanced loading experiences with interactive capabilities, developers can deliver responsive and inclusive experiences. The enhanced LoadingCards component provides sophisticated animated feedback with grab/swipe/stamp interactions that matches the application's visual language while maintaining excellent performance. The wrapper slot approach ensures that individual card interactions remain smooth while the overall loading animation continues seamlessly. 
 
-**Updated**: The recent visual refinements to the SwipeCard component further enhance the user experience by restoring the white background and implementing the innerContent wrapper structure for proper border-radius handling and design specification compliance. These improvements ensure consistent visual appearance across different themes and screen sizes while maintaining optimal performance. The LoadingCards component's transition to transform-based scaling instead of width-based sizing prevents corner rendering issues and provides smoother animations. The enhanced rendering structure with proper wrapper elements improves code maintainability and ensures consistent visual quality throughout the application. Follow the usage patterns and performance recommendations outlined here to integrate these enhanced components effectively into parent applications.
+**Updated**: The recent addition of comprehensive 3D hover tilt functionality to the SwipeCard component represents a significant enhancement to the user experience. This production-ready feature includes sophisticated pointer tracking with window-level event listeners, smooth requestAnimationFrame-based animation loops, idle auto-orbit mechanisms that synchronize with parallax canvas behavior, and proper CSS perspective transforms for authentic 3D card interaction. The tilt system activates only for interactive parallax cards with depth maps, ensuring optimal performance while delivering immersive visual feedback. The exponential decay interpolation provides natural-feeling motion transitions, while ambient sway adds organic breathing motion that enhances the overall card presence. These improvements bring the production experience in line with development previews, offering users a more engaging and responsive card interaction model that feels alive and responsive to their presence. The implementation maintains backward compatibility while providing a foundation for future enhancements to the card interaction model. Follow the usage patterns and performance recommendations outlined here to integrate these enhanced components effectively into parent applications.

@@ -10,54 +10,67 @@ source_files:
     - drizzle.config.ts
     - scripts/migrate.ts
     - scripts/db-setup.ts
-    - drizzle/0000_round_shaman.sql
-    - drizzle/meta/_journal.json
-    - README.md
+    - scripts/image-pipeline/setup.sh
+    - scripts/image-pipeline/pipeline.py
+    - scripts/image-pipeline/modal/modal_app.py
+    - drizzle/_journal.json
     - AGENTS.md
-    - .gitignore
+    - README.md
 ---
 
-## Build System Overview
+## What system/approach is used
 
-This project is a Next.js 16 application built and deployed via npm scripts, with database migrations managed by Drizzle Kit. There are no Makefiles, Dockerfiles, or CI/CD pipeline files in the repository — the build system is entirely script-driven.
+This project is a **Next.js 16 (App Router)** application built and deployed as a serverless app on **Vercel**. The build pipeline is driven entirely by `package.json` scripts executed via `npm run <script>` / `npx tsx`, with no Makefile or shell-based build orchestration at the repository root.
 
-## Core Build Scripts (`package.json`)
+- **Application build**: `next build` (Next.js Turbopack enabled via `next.config.ts`).
+- **Database migrations**: Drizzle ORM (`drizzle-kit`) with SQL migration files under `drizzle/`, applied automatically before dev/build/start.
+- **Image processing pipeline**: A separate Python toolchain (Depth Anything 3, PyTorch, Pillow) invoked from Node scripts; it uses `uv` for environment management and deploys its inference endpoint to **Modal** serverless GPUs.
+- **Deployment target**: Vercel for the Next.js app; Modal for the image-processing endpoint. No Dockerfiles or CI YAMLs are present in the repo — deployment is documented in `README.md` and `AGENTS.md`.
 
-- **`npm run dev`** — Runs `scripts/db-setup.ts`, then `scripts/migrate.ts`, then `next dev`. This bootstraps the local development environment, applying any pending database migrations before starting the dev server.
-- **`npm run build`** — Runs `scripts/db-setup.ts`, then `scripts/migrate.ts`, then `next build`. The production build applies migrations as part of the build step (not at runtime), ensuring the compiled output assumes a migrated database.
-- **`npm run start`** — Runs `next start` to serve the production build.
-- **`npm run lint`** — Runs ESLint (configured via `eslint.config.mjs`).
-- **Database scripts**: `db:push` (`drizzle-kit push`), `db:generate` (`drizzle-kit generate`), `db:setup` (`scripts/db-setup.ts`), `db:studio` (`drizzle-kit studio`).
-- **Data ingestion scripts**: `data:add-hand-subject-lists`, `data:apr-lists`, `data:hand-subjects`, `data:import-local-lists`, `data:music-hand-subjects` — all invoked via `npx tsx scripts/*.ts`.
+## Key files and packages
 
-## Database Migration System
+- `package.json` — defines all entry points: `dev`, `build`, `start`, `lint`, `db:*`, and data-prep scripts (`data:add-hand-subject-lists`, `data:apr-lists`, `data:hand-subjects`, etc.).
+- `next.config.ts` — enables Turbopack (`turbopack.root`), disables Next.js image optimization (`images.unoptimized: true`), and whitelists Cloudflare R2 (`*.r2.cloudflarestorage.com`, `*.r2.dev`) plus Google user content as allowed remote image sources.
+- `drizzle.config.ts` — configures Drizzle Kit against a PostgreSQL database using `DATABASE_URL` from `.env.local`; schema lives at `./src/db/schema.ts`, generated migrations go to `./drizzle/`.
+- `scripts/` — ad-hoc Node/TypeScript utilities run via `tsx` (e.g. `migrate.ts`, `db-setup.ts`, `download-hand-subjects.ts`, `build-apr-lists.ts`, `backfill-card-images.ts`).
+- `scripts/image-pipeline/` — self-contained Python pipeline with `setup.sh` (creates a `uv` venv with Python 3.12, installs torch/torchvision/transformers/pillow/numpy/einops/kornia/timm/...), `pipeline.py`, and a Modal web app (`modal/modal_app.py`) deployed via `modal deploy`.
+- `drizzle/*.sql` — versioned migration files (0000–0008) plus `_journal.json` tracking their order.
+- `AGENTS.md` and `README.md` — document credential layout (`.env.local`, Vercel secrets, Modal tokens, R2 token scopes) and deployment steps.
 
-- Schema lives in `src/db/schema.ts`.
-- Migrations are stored under `drizzle/` as numbered SQL files (`0000_round_shaman.sql` through `0006_kind_victor_mancha.sql`) plus metadata snapshots in `drizzle/meta/`.
-- `drizzle.config.ts` reads `DATABASE_URL` from `.env.local` and targets a PostgreSQL dialect.
-- The `AGENTS.md` workflow requires that after any DB change, both `npm run dev` and production deployment work from committed migrations only — enforcing that migrations are self-contained and forward-compatible.
+## Architecture and conventions
 
-## Next.js Configuration
+### Build chain
+1. `npm run dev` → runs `scripts/db-setup.ts` → runs `scripts/migrate.ts` (Drizzle push) → starts `next dev`.
+2. `npm run build` → runs `scripts/db-setup.ts` → runs `scripts/migrate.ts` → runs `next build`.
+3. `npm run start` → runs the production Next.js server.
 
-`next.config.ts` configures:
-- Turbopack with root set to `process.cwd()`.
-- Image optimization disabled (`images.unoptimized: true`) because images are served from Cloudflare R2 (`*.r2.cloudflarestorage.com`, `*.r2.dev`) and Google user content (`lh3.googleusercontent.com`), which are whitelisted via `remotePatterns`.
+Migrations are applied **before every dev session and every build**, ensuring the running code always matches committed migrations. The convention documented in `AGENTS.md` is that production deployments must work from committed migrations only.
 
-## Deployment Target
+### Database
+- Schema is defined in TypeScript (`src/db/schema.ts`) and pushed to the live Neon Postgres instance via `drizzle-kit push`.
+- Migration snapshots live under `drizzle/meta/`; individual SQL migrations live under `drizzle/`.
+- `drizzle-kit studio` provides a local DB UI.
 
-- The README documents Vercel as the deployment platform; `.vercel` is listed in `.gitignore`.
-- Environment variables such as `BLOB_READ_WRITE_TOKEN` must be configured as **Sensitive** in Vercel for blob storage operations.
-- No `Dockerfile`, `docker-compose.yml`, GitHub Actions workflows, or other CI/CD configuration files exist in the repository — deployment is expected to be handled by Vercel's native Next.js integration using the `package.json` scripts.
+### Image pipeline (separate runtime)
+- The heavy GPU inference (depth-map generation) is offloaded to a Modal serverless endpoint. The Next.js app calls it over HTTP using `CARD_IMAGE_MODAL_URL` and `CARD_IMAGE_MODAL_SECRET`.
+- Local development of the pipeline uses `uv` to create an isolated Python 3.12 venv under `scripts/image-pipeline/.venv`; Depth Anything 3 is cloned lazily into `scripts/image-pipeline/.cache/depth-anything-3` because its `xformers` dependency cannot be pip-installed on macOS.
+- The Modal endpoint is deployed with `modal deploy scripts/image-pipeline/modal/modal_app.py`; the printed URL is then copied into `CARD_IMAGE_MODAL_URL`.
 
-## Data/Image Pipelines
+### Environment & secrets
+- `.env.local` holds local-only credentials (`DATABASE_URL`, `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`, `CARD_IMAGE_MODAL_URL`, `CARD_IMAGE_MODAL_SECRET`, `CLOUDFLARE_R2_*`).
+- Vercel secrets include `BLOB_READ_WRITE_TOKEN` (marked Sensitive) for Vercel Blob storage and the same Modal endpoint credentials.
+- R2 token scope is explicitly validated in docs: it must grant Object Read & Write; otherwise uploads fail with `403 AccessDenied` while public GET/ListObjects still succeed — a documented asymmetry used to diagnose bad tokens.
 
-- `scripts/image-pipeline/pipeline.py` and `scripts/image-pipeline/setup.sh` handle image processing outside the main build flow.
-- Additional data preparation scripts live directly under `scripts/` (e.g., `build-apr-lists.ts`, `download-hand-subjects.ts`, `migrate.ts`, `test-db.ts`, `repair-r2-urls.ts`).
+### Linting
+- ESLint 9 via `eslint-config-next` is configured through `eslint.config.mjs`; invoked with `npm run lint`.
 
-## Conventions
+## Conventions and constraints
 
-- Development and production builds both apply database migrations before starting/building — migrations are treated as a prerequisite, not optional runtime behavior.
-- All Node-side scripts are executed via `npx tsx`, so TypeScript can be used directly without a separate compilation step.
-- Dependencies are pinned via `package-lock.json`; there is no monorepo structure or workspace configuration.
-- Linting uses ESLint 9 with the Next.js flat config (`eslint.config.mjs`, `eslint-config-next`).
-- Tailwind CSS v4 is configured via PostCSS (`postcss.config.mjs`, `@tailwindcss/postcss`).
+- **No Makefile / no Dockerfile**: the repository relies on npm scripts and platform-native tooling (`next`, `tsx`, `drizzle-kit`, `uv`, `modal`).
+- **Migrations-first deployment**: per `AGENTS.md`, before finishing any DB-related task you must verify both `npm run dev` and production deployment work from committed migrations only — meaning new schema changes require a committed migration file.
+- **Dev/build parity**: `dev` and `build` share the same pre-step sequence (`db-setup.ts` → `migrate.ts`), so local dev mirrors the production build process.
+- **Remote images disabled**: `next.config.ts` sets `images.unoptimized: true`, deferring image optimization to the CDN/R2 layer rather than Next.js's built-in optimizer.
+- **Allowed image hosts are explicit**: only `*.r2.cloudflarestorage.com`, `*.r2.dev`, and `lh3.googleusercontent.com` are permitted as remote image origins.
+- **Python pipeline isolation**: the image pipeline never shares the Node dependencies; it requires its own `uv` venv created by `scripts/image-pipeline/setup.sh` and pins Python 3.12.
+- **Modal secret alignment**: the Modal secret named `PROCESS_ENDPOINT_SECRET` must equal the value of `CARD_IMAGE_MODAL_SECRET` consumed by the Next.js app — enforced by documentation in `AGENTS.md`.
+- **R2 token scoping rule**: the R2 token must have Object Read & Write; read-only tokens produce a specific failure mode (403 on presigned PUT while public URLs still return 200) that is called out as the signature of a mis-scoped token.

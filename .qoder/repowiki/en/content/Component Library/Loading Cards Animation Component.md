@@ -11,13 +11,18 @@
 - [DynamicBackground.tsx](file://src/components/DynamicBackground.tsx)
 - [constants.ts](file://src/lib/constants.ts)
 - [Deck.module.css](file://src/components/Deck.module.css)
+- [LoaderContext.tsx](file://src/context/LoaderContext.tsx)
+- [not-found.tsx](file://src/app/not-found.tsx)
+- [not-found.tsx (Language-specific)](file://src/app/[lang]/not-found.tsx)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- **Updated DEFAULT_GRAB_WEIGHT constant** from 1.0 to 1.7, representing a 70% increase in card grab resistance for more substantial physical sensation during loading animations
-- **Enhanced pendulum physics behavior** with heavier default weight affecting swing dynamics, momentum retention, and toppling characteristics
-- **Updated preview interface** to reflect new default weight value in card weight slider controls
+- **Enhanced release settling physics**: Implemented travel distance-based budgeting system with SETTLE_MAX_TRAVEL constant for extreme multi-spin flings
+- **New resettleCurve parameter**: Added exponent control for tuning settle time scaling behavior based on rotation and translation distance
+- **Improved physics calculations**: Enhanced duration calculation using both angular and positional travel metrics normalized against roll phase
+- **Advanced preview controls**: Added dedicated slider for resettleCurve parameter with range from 0 to 1.2 for fine-tuning settle behavior
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -29,18 +34,25 @@
 7. [Animation System](#animation-system)
 8. [Live Tuning System](#live-tuning-system)
 9. [Physical Pendulum Physics](#physical-pendulum-physics)
-10. [Dependency Analysis](#dependency-analysis)
-11. [Performance Considerations](#performance-considerations)
-12. [Troubleshooting Guide](#troubleshooting-guide)
-13. [Conclusion](#conclusion)
+10. [Finish-Cycle Reveal Gate](#finish-cycle-reveal-gate)
+11. [Dependency Analysis](#dependency-analysis)
+12. [Performance Considerations](#performance-considerations)
+13. [Troubleshooting Guide](#troubleshooting-guide)
+14. [Conclusion](#conclusion)
 
 ## Introduction
 The Loading Cards Animation component has evolved into a sophisticated interactive system that combines loading feedback with user engagement and comprehensive live tuning capabilities. Rather than a simple rolling animation, it now features two stacked SwipeCard instances operating in grab-only mode with monochrome styling, enhanced with an advanced animation system featuring within-combo delays, randomized between-combos timing, and a complete live tuning interface that allows real-time parameter adjustment during animation playback. The component provides rich interactive feedback through a sophisticated 'joker-ready shake' animation system when cards are grabbed, impatient hopping for waiting cards, seamless integration with the application's card system, and an intuitive preview panel for fine-tuning animation parameters with precise numerical controls.
 
-**Updated** Enhanced with a comprehensive physical pendulum physics system that transforms card grabbing from simple drag interactions into realistic gravitational swinging behavior. When users grab cards, they now hang from a pin point under the cursor and swing naturally under gravity, with angular momentum, torque calculations, and damping effects. The system includes sophisticated pendulum variables (pendTheta, pendOmega, pendR, pendK2), gravity controls (grabGravity default 18000 px/s²), damping (grabDamping default 1.8 1/s), and weight simulation (grabWeight now 1.7). Additionally, the latest enhancement includes a reduced default scale of 0.3x (changed from 1.0x) that makes loading indicators significantly less intrusive during card transitions while maintaining all existing animation tuning capabilities and interactive features. This change addresses critical visual rendering problems where edges would resample incorrectly, creating soft corners and border slivers during card animations by implementing a new nested wrapper architecture with CSS transform-based scaling instead of transform-based sizing. Additionally, an advanced occlusion technique has been implemented using flat 1px inset styling to eliminate anti-aliased edge artifacts that were visible between stacked cards during animations.
+**Updated** The loading state management has been completely refactored to use a centralized LoaderContext approach instead of component-local hooks. The useLoaderReveal hook has been removed entirely, and loading coordination is now handled through the LoaderProvider and useLoaderGate hook, providing more robust and consistent loading state management across all application components.
+
+**New Addition** The most recent enhancement introduces a sophisticated finish-cycle reveal gate mechanism that ensures content is revealed only after the loading animation completes its current cycle and reaches a natural rest pose. This prevents jarring mid-animation transitions and provides a polished user experience. The system integrates seamlessly with the centralized LoaderContext for intelligent loading state management across multiple application components including the main Deck component and not-found pages.
+
+**Latest Enhancement** The finish-cycle coordination has been significantly optimized with enhanced card release animation flow and improved loading overlay responsiveness. When cards are released during the loading process, the system now includes early exit checks for the finished flag and integrated tryFinish() calls at critical transition points to reduce unnecessary animation cycles. This optimization ensures that when a finish request is pending, the animation loop exits immediately upon reaching natural rest poses, eliminating redundant processing and providing faster response times for content reveals.
+
+**Most Recent Enhancement** A sophisticated travel distance-based release settling system has been implemented with the new SETTLE_MAX_TRAVEL constant (value: 4) and resettleCurve parameter (default: 0.5). This enhancement provides precise control over release animation duration by calculating normalized travel from both rotation angle and translation distance, then applying exponential scaling via the resettleCurve exponent. The system budgets settle duration proportionally to the maximum travel achieved during the grab interaction, ensuring consistent feel across different swing magnitudes while preventing excessive durations for extreme multi-spin flings.
 
 ## Project Structure
-The enhanced Loading Cards system is built around the existing SwipeCard component but extends its functionality through specialized configuration, wrapper logic, and a comprehensive live tuning interface with integrated physical pendulum physics:
+The enhanced Loading Cards system is built around the existing SwipeCard component but extends its functionality through specialized configuration, wrapper logic, and a comprehensive live tuning interface with integrated physical pendulum physics and centralized loading state management:
 
 ```mermaid
 graph TB
@@ -49,6 +61,23 @@ LC["LoadingCards.tsx"]
 LCCSS["LoadingCards.module.css"]
 SWIPE["SwipeCard.tsx"]
 SWIPESCSS["SwipeCard.module.css"]
+end
+subgraph "Centralized Loading Control"
+LOADER_CTX["LoaderContext<br/>Central State Management"]
+USE_LOADER_GATE["useLoaderGate Hook<br/>Content Gating"]
+LOADER_PROVIDER["LoaderProvider<br/>Global Loader Control"]
+FINISH_GATE["Finish Gate Logic<br/>Natural Rest Pose Detection"]
+ON_FINISHED["Callback System<br/>Content Reveal Trigger"]
+EARLY_EXIT["Early Exit Logic<br/>Finished Flag Checks"]
+end
+subgraph "Enhanced Release Settling Physics"
+SETTLE_MAX_TRAVEL["SETTLE_MAX_TRAVEL<br/>Constant: 4"]
+RESATTLE_RATIO["resettleRatio<br/>Default: 0.7"]
+RESATTLE_CURVE["resettleCurve<br/>Default: 0.5"]
+TRAVEL_CALC["Travel Calculation<br/>max(rAng, rPos)"]
+DURATION_FORMULA["Duration Formula<br/>max(MIN_MS, ratio * PHASE_MS * r^curve)"]
+ROTATION_DISTANCE["Rotation Distance<br/>maxAng / maxRollDeg"]
+TRANSLATION_DISTANCE["Translation Distance<br/>maxDist / rollArcPx"]
 end
 subgraph "Physical Pendulum Physics"
 PEND_THETA["pendTheta<br/>Swing Angle (rad)"]
@@ -75,18 +104,13 @@ OUTER["Outer Container<br/>True Layout Footprint"]
 INNER["Inner Stage<br/>Transform-Scaled Content"]
 WRAPPER["Wrapper Slots<br/>Rolling Motion"]
 end
-subgraph "Live Tuning Interface"
-PREVIEW["Preview Loading Page"]
-SLIDERS["Real-time Sliders"]
-NUMERIC_INPUTS["Numeric Inputs"]
-TUNING["LoadingCardsTuning Interface"]
-SHAKE_FIRST["Shake First Toggle<br/>(default: false)"]
-DYNAMIC_BG["DynamicBackground Integration"]
-DECK_STYLES["deckStyles Integration"]
-end
 subgraph "Integration Points"
 DECK["Deck.tsx"]
 CONST["constants.ts"]
+PREVIEW["Preview Loading Page"]
+DYNAMIC_BG["DynamicBackground.tsx"]
+NOT_FOUND["Not Found Pages"]
+PARALLAX["ParallaxCanvas<br/>Cutout Artwork Handling"]
 end
 LC --> SWIPE
 LC --> LCCSS
@@ -109,37 +133,61 @@ LC --> TORQUE
 LC --> OUTER
 LC --> INNER
 LC --> WRAPPER
+LC --> SETTLE_MAX_TRAVEL
+LC --> RESATTLE_RATIO
+LC --> RESATTLE_CURVE
+LC --> TRAVEL_CALC
+LC --> DURATION_FORMULA
+LC --> ROTATION_DISTANCE
+LC --> TRANSLATION_DISTANCE
+LOADER_CTX --> LC
+LOADER_CTX --> DECK
+LOADER_CTX --> NOT_FOUND
+USE_LOADER_GATE --> DECK
+USE_LOADER_GATE --> NOT_FOUND
+LOADER_PROVIDER --> LOADER_CTX
+FINISH_GATE --> ON_FINISHED
+EARLY_EXIT --> FINISH_GATE
+DECK --> LC
+DECK --> USE_LOADER_GATE
 PREVIEW --> LC
 PREVIEW --> SLIDERS
 PREVIEW --> NUMERIC_INPUTS
 PREVIEW --> TUNING
 PREVIEW --> SHAKE_FIRST
 PREVIEW --> DYNAMIC_BG
-PREVIEW --> DECK_STYLES
-DECK --> LC
 DECK --> CONST
 SWIPE --> SWIPESCSS
+NOT_FOUND --> LOADER_CTX
+PARALLAX --> PREVIEW
 ```
 
 **Diagram sources**
-- [LoadingCards.tsx:1-1099](file://src/components/LoadingCards.tsx#L1-L1099)
+- [LoadingCards.tsx:1-1193](file://src/components/LoadingCards.tsx#L1-L1193)
 - [LoadingCards.module.css:1-26](file://src/components/LoadingCards.module.css#L1-L26)
 - [SwipeCard.tsx:1-660](file://src/components/SwipeCard.tsx#L1-L660)
 - [SwipeCard.module.css:1-142](file://src/components/SwipeCard.module.css#L1-L142)
-- [page.tsx (Preview Loading):1-347](file://src/app/[lang]/preview/loading/page.tsx#L1-L347)
+- [LoaderContext.tsx:1-285](file://src/context/LoaderContext.tsx#L1-L285)
+- [Deck.tsx:1-363](file://src/components/Deck.tsx#L1-L363)
+- [page.tsx (Preview Loading):1-365](file://src/app/[lang]/preview/loading/page.tsx#L1-L365)
 - [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
+- [not-found.tsx:1-45](file://src/app/not-found.tsx#L1-L45)
+- [not-found.tsx (Language-specific):1-51](file://src/app/[lang]/not-found.tsx#L1-L51)
+- [ParallaxCanvas.tsx:170-369](file://src/components/parallax/ParallaxCanvas.tsx#L170-L369)
 
 **Section sources**
-- [LoadingCards.tsx:1-1099](file://src/components/LoadingCards.tsx#L1-L1099)
+- [LoadingCards.tsx:1-1193](file://src/components/LoadingCards.tsx#L1-L1193)
 - [LoadingCards.module.css:1-26](file://src/components/LoadingCards.module.css#L1-L26)
 - [SwipeCard.tsx:1-660](file://src/components/SwipeCard.tsx#L1-L660)
 - [SwipeCard.module.css:1-142](file://src/components/SwipeCard.module.css#L1-L142)
-- [page.tsx (Preview Loading):1-347](file://src/app/[lang]/preview/loading/page.tsx#L1-L347)
+- [LoaderContext.tsx:1-285](file://src/context/LoaderContext.tsx#L1-L285)
+- [Deck.tsx:1-363](file://src/components/Deck.tsx#L1-L363)
+- [page.tsx (Preview Loading):1-365](file://src/app/[lang]/preview/loading/page.tsx#L1-L365)
 
 ## Core Components
 
 ### Enhanced LoadingCards Component
-The LoadingCards component now serves as an intelligent wrapper around two SwipeCard instances, providing sophisticated animation orchestration, state management, and live tuning capabilities with advanced timing controls, dynamic scaling, and comprehensive physical pendulum physics:
+The LoadingCards component now serves as an intelligent wrapper around two SwipeCard instances, providing sophisticated animation orchestration, state management, and live tuning capabilities with advanced timing controls, dynamic scaling, comprehensive physical pendulum physics, and centralized loading state coordination:
 
 - **Interactive Grab Detection**: Monitors grab states from both cards to pause rolling animations and trigger interactive feedback
 - **Monochrome Display Mode**: Configures SwipeCards with black and white monochrome styling for visual distinction
@@ -158,6 +206,8 @@ The LoadingCards component now serves as an intelligent wrapper around two Swipe
 - **Grab Lead-In Timing**: Static delay applied before first combo plays after grab (grabLeadS: 0.4s default) for enhanced user interaction feedback
 - **Advanced Occlusion Technique**: Intelligent flat 1px inset styling applied to the back card to eliminate anti-aliased edge artifacts and prevent visible seams between stacked cards during animations, with zoom-aware calculations
 - **Physical Pendulum Physics**: Comprehensive gravitational swinging system with pendulum variables (pendTheta, pendOmega, pendR, pendK2), gravity controls (grabGravity default 18000 px/s²), damping (grabDamping default 1.8 1/s), and weight simulation (grabWeight now 1.7)
+- **Enhanced Travel-Based Release Settling**: New travel distance-based budgeting system with SETTLE_MAX_TRAVEL constant (4) and resettleCurve parameter (0.5) for proportional duration scaling based on maximum rotation and translation distance achieved during grab
+- **Finish-Cycle Coordination**: Centralized loading state management through LoaderContext integration, ensuring content is revealed only after the animation completes its current cycle and reaches a natural rest pose with optimized early exit logic
 
 ### Enhanced SwipeCard Integration
 The underlying SwipeCard component has been extended with new capabilities:
@@ -172,7 +222,7 @@ The underlying SwipeCard component has been extended with new capabilities:
 - **Window-Level Pointer Tracking**: Enhanced pointer event handling with window-level tracking for pendulum physics to follow cursor anywhere on screen
 
 **Section sources**
-- [LoadingCards.tsx:212-1099](file://src/components/LoadingCards.tsx#L212-L1099)
+- [LoadingCards.tsx:234-1193](file://src/components/LoadingCards.tsx#L234-L1193)
 - [SwipeCard.tsx:42-77](file://src/components/SwipeCard.tsx#L42-L77)
 - [SwipeCard.tsx:91-92](file://src/components/SwipeCard.tsx#L91-L92)
 - [SwipeCard.tsx:455-457](file://src/components/SwipeCard.tsx#L455-L457)
@@ -180,7 +230,7 @@ The underlying SwipeCard component has been extended with new capabilities:
 - [SwipeCard.tsx:592-610](file://src/components/SwipeCard.tsx#L592-L610)
 
 ## Architecture Overview
-The enhanced system implements a multi-state animation engine that responds to user interactions while maintaining smooth loading feedback and supporting real-time parameter adjustments with advanced timing controls, nested wrapper architecture, occlusion techniques, and comprehensive physical pendulum physics:
+The enhanced system implements a multi-state animation engine that responds to user interactions while maintaining smooth loading feedback and supporting real-time parameter adjustments with advanced timing controls, nested wrapper architecture, occlusion techniques, comprehensive physical pendulum physics, and centralized loading state coordination with optimized finish-cycle coordination and travel-based release settling:
 
 ```mermaid
 stateDiagram-v2
@@ -204,27 +254,43 @@ Within --> Gap : Within Delay Elapsed
 Gap --> ShakeOrHop : Gap Duration Elapsed (0.6-1.8s random)
 }
 state Resettle {
-[*] --> SmoothReturn
+[*] --> CalculateTravel
+CalculateTravel --> BudgetDuration
+BudgetDuration --> SmoothReturn
 SmoothReturn --> Rolling : Return Complete
+}
+state FinishGate {
+[*] --> CheckRestPose
+CheckRestPose --> |At Rest| FireCallback
+CheckRestPose --> |Not Rest| WaitCycle
+WaitCycle --> CheckRestPose
+}
+state EarlyExit {
+[*] --> CheckFinishedFlag
+CheckFinishedFlag --> |Finished| StopAnimation
+CheckFinishedFlag --> |Not Finished| ContinueAnimation
 }
 ```
 
 **Diagram sources**
-- [LoadingCards.tsx:674-1045](file://src/components/LoadingCards.tsx#L674-L1045)
+- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:467-477](file://src/components/LoadingCards.tsx#L467-L477)
+- [LoadingCards.tsx:1091-1093](file://src/components/LoadingCards.tsx#L1091-L1093)
 
-The animation system operates through three primary modes with enhanced live tuning support, advanced timing controls, nested wrapper architecture, occlusion techniques, and physical pendulum physics:
+The animation system operates through three primary modes with enhanced live tuning support, advanced timing controls, nested wrapper architecture, occlusion techniques, comprehensive physical pendulum physics, and centralized loading state coordination with optimized finish-cycle coordination and travel-based release settling:
 
 1. **Rolling Mode**: Continuous cycle of cards rotating outward, holding at contact angle, then rotating back with configurable easing and nested wrapper scaling
 2. **Held Mode**: Interactive feedback with pendulum physics for grabbed card, re-orientation, sophisticated shake animations for grabbed card and settling/hopping/gap cycling for the other, with configurable shake/jump order, grab lead-in delay, and within-combo delays
-3. **Resettle Mode**: Smooth transition back to rolling animation after user release
+3. **Resettle Mode**: Smooth transition back to rolling animation after user release with travel-based duration budgeting using SETTLE_MAX_TRAVEL constant and resettleCurve parameter for proportional scaling
+4. **Finish-Gate Mode**: Coordinated state management through LoaderContext that ensures content is revealed only after animation completes its current cycle and reaches natural rest pose with optimized early exit logic
 
 **Section sources**
-- [LoadingCards.tsx:674-1045](file://src/components/LoadingCards.tsx#L674-L1045)
+- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
 
 ## Detailed Component Analysis
 
-### Advanced Animation Engine
-The core animation system implements sophisticated mathematical calculations for smooth, responsive behavior with live tuning support, enhanced timing precision, nested wrapper architecture, occlusion techniques, and comprehensive physical pendulum physics:
+### Enhanced Travel-Based Release Settling System
+The core animation system now implements sophisticated mathematical calculations for smooth, responsive behavior with live tuning support, enhanced timing precision, nested wrapper architecture, occlusion techniques, comprehensive physical pendulum physics, and centralized loading state coordination with optimized finish-cycle coordination and travel-based release settling:
 
 - **Contact Angle Calculation**: Precise geometric computation ensuring cards touch at exactly one point during rotation
 - **Enhanced Re-orientation Logic**: Smooth transitions back to vertical position when cards are grabbed mid-animation using precise transform calculations
@@ -242,9 +308,11 @@ The core animation system implements sophisticated mathematical calculations for
 - **Grab Lead-In Timing**: Static delay applied before first combo plays after grab (grabLeadS: 0.4s default) for enhanced user interaction feedback
 - **Intelligent Occlusion Management**: Automatic detection of front/back card positioning with dynamic flat 1px inset styling applied to the back card to eliminate anti-aliased edge artifacts and prevent visible seams during stacking animations, with zoom-aware calculations
 - **Physical Pendulum Physics**: Comprehensive gravitational swinging system with pendulum variables (pendTheta, pendOmega, pendR, pendK2), gravity controls (grabGravity default 18000 px/s²), damping (grabDamping default 1.8 1/s), and weight simulation (grabWeight now 1.7)
+- **Enhanced Travel-Based Release Settling**: New travel distance-based budgeting system that calculates normalized travel from both rotation angle (maxAng/maxRollDeg) and translation distance (maxDist/rollArcPx), applies SETTLE_MAX_TRAVEL constant (4) to cap extreme multi-spin flings, then uses resettleCurve parameter (0.5) to apply exponential scaling for proportional duration calculation: `Math.max(SETTLE_MIN_MS, tun.resettleRatio * ROLL_PHASE_MS * Math.pow(travel, tun.resettleCurve))`
+- **Centralized Loading Coordination**: Intelligent detection of natural rest poses and coordinated content reveal timing through LoaderContext integration to prevent mid-animation cuts with optimized early exit logic
 
 ### Enhanced Live Tuning System
-The system now incorporates comprehensive real-time parameter adjustment through the LoadingCardsTuning interface with advanced timing controls, nested wrapper scaling, and physical pendulum physics parameters:
+The system now incorporates comprehensive real-time parameter adjustment through the LoadingCardsTuning interface with advanced timing controls, nested wrapper scaling, comprehensive physical pendulum physics parameters, and centralized loading coordination with travel-based release settling:
 
 - **Animation Size Control**: Configurable scale from 0.3x to 2x with fine-grained control (0.05 step increments) for precise visual sizing, with default value set to 0.3x for optimal loading experience and improved visual quality, using nested wrapper architecture
 - **Within-Combo Delay Control**: Configurable delay between shake and hop animations within each combo (withinGapS: -0.5 to 5 seconds, default: -0.05s for overlap)
@@ -261,9 +329,11 @@ The system now incorporates comprehensive real-time parameter adjustment through
 - **Pause-to-Pause Toggle**: Advanced mode that creates smooth transitions between pause points
 - **Shake/Jump Order Toggle**: shakeFirst boolean property controlling animation sequence order (default: false)
 - **Physical Pendulum Controls**: Gravity (grabGravity: 0-40000 px/s², default: 18000), damping (grabDamping: 0-8 1/s, default: 1.8), and weight (grabWeight: 0.2-3, now 1.7)
+- **Release Settle Time Control**: New resettleRatio parameter (0.2 to 1.5, default: 0.7) controlling release animation duration with proportional scaling based on maximum angle and roll phase
+- **Release Settle Curve Control**: New resettleCurve parameter (0 to 1.2, default: 0.5) controlling the exponential scaling applied to normalized travel distance for proportional duration calculation
 
 ### Interactive State Management
-The component maintains complex state across multiple dimensions with live tuning integration, enhanced timing precision, nested wrapper architecture, occlusion management, and physical pendulum physics:
+The component maintains complex state across multiple dimensions with live tuning integration, enhanced timing precision, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, and centralized loading coordination with optimized finish-cycle coordination and travel-based release settling:
 
 - **Grab State Tracking**: Real-time monitoring of which card is currently being interacted with
 - **Animation Phase Coordination**: Synchronized state management across rolling, shaking, settling, gap, within, and grab lead-in phases
@@ -276,10 +346,12 @@ The component maintains complex state across multiple dimensions with live tunin
 - **Drag Scale State Management**: Proper propagation of scale values to child SwipeCard components for accurate cursor tracking
 - **Occlusion State Tracking**: Intelligent tracking of which card is currently occluded to minimize DOM manipulation overhead
 - **Physical Pendulum State**: Comprehensive pendulum physics state management including pendTheta, pendOmega, pendR, pendK2, pivot tracking, and pose calculation
+- **Travel-Based Settling State**: Enhanced state management for travel distance calculations, normalized travel metrics, and duration budgeting using SETTLE_MAX_TRAVEL constant and resettleCurve parameter
+- **Centralized Loading State Management**: Coordinated state tracking for finish requests, natural rest pose detection, and callback execution through LoaderContext with optimized early exit logic
 
 ```mermaid
 flowchart TD
-Start(["Component Mount"]) --> Init["Initialize Animation State<br/>Setup ResizeObserver<br/>Configure SwipeCards<br/>Load Default Tuning<br/>(scale: 0.3x,<br/>shakeFirst: false,<br/>withinGapS: -0.05s,<br/>grabLeadS: 0.4s,<br/>gravity: 18000,<br/>damping: 1.8,<br/>weight: 1.7)"]
+Start(["Component Mount"]) --> Init["Initialize Animation State<br/>Setup ResizeObserver<br/>Configure SwipeCards<br/>Load Default Tuning<br/>(scale: 0.3x,<br/>shakeFirst: false,<br/>withinGapS: -0.05s,<br/>grabLeadS: 0.4s,<br/>gravity: 18000,<br/>damping: 1.8,<br/>weight: 1.7,<br/>resettleRatio: 0.7,<br/>resettleCurve: 0.5)"]
 Init --> Loop{"requestAnimationFrame Loop"}
 Loop --> CheckGrab{"Card Grabbed?"}
 CheckGrab --> |Yes| EnterHeld["Enter Held Mode<br/>Apply Grab Lead-In Delay<br/>Calculate Re-orientation<br/>Apply Z-Index Changes<br/>Read Live Tuning<br/>Set Combo Nominal End<br/>Apply Nested Wrapper Scale<br/>Update Occlusion<br/>Initialize Pendulum Physics"]
@@ -299,17 +371,27 @@ SettleCheck --> |Yes| Gap["Wait Configured Gap<br/>Use Live Gap Timing<br/>Apply
 Settle --> WithinCheck
 Gap --> ShakeOrHop
 CheckMode --> |Rolling| RollCycle["Continue Rolling Cycle<br/>Rotate Cards<br/>Handle Z-Order Swap<br/>Use Live Speed & Easing<br/>Apply Nested Wrapper Scale<br/>Update Occlusion"]
-CheckMode --> |Resettle| Resettle["Smoothly Return to Rolling<br/>Eased Animation"]
-RollCycle --> Loop
-Resettle --> Loop
+CheckMode --> |Resettle| CalculateTravel["Calculate Normalized Travel<br/>max(maxAng/maxRollDeg,<br/>maxDist/rollArcPx)"]
+CalculateTravel --> ApplyCap["Apply SETTLE_MAX_TRAVEL<br/>Cap: 4"]
+ApplyCap --> BudgetDuration["Budget Duration<br/>max(MIN_MS,<br/>ratio * PHASE_MS * r^curve)"]
+BudgetDuration --> SmoothReturn["Eased Animation<br/>Apply resettleRatio<br/>Duration Scaling"]
+CheckMode --> |FinishGate| CheckRestPose["Detect Natural Rest Pose<br/>Apply Cycle Start<br/>Fire onFinished Callback"]
+RollCycle --> EarlyExitCheck{"Finished Flag?<br/>tryFinish() Called?"}
+SmoothReturn --> EarlyExitCheck
+CheckRestPose --> EarlyExitCheck
+EarlyExitCheck --> |Yes| StopAnimation["Stop Animation Loop<br/>Prevent Unnecessary Cycles"]
+EarlyExitCheck --> |No| Loop
+StopAnimation --> Loop
 ```
 
 **Diagram sources**
-- [LoadingCards.tsx:674-1045](file://src/components/LoadingCards.tsx#L674-L1045)
+- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:467-477](file://src/components/LoadingCards.tsx#L467-L477)
+- [LoadingCards.tsx:1091-1093](file://src/components/LoadingCards.tsx#L1091-L1093)
 
 **Section sources**
 - [LoadingCards.tsx:51-133](file://src/components/LoadingCards.tsx#L51-L133)
-- [LoadingCards.tsx:674-1045](file://src/components/LoadingCards.tsx#L674-L1045)
+- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
 
 ### Styles and Visual Design
 The enhanced styling system supports both the wrapper container and individual card slots:
@@ -328,19 +410,22 @@ The enhanced styling system supports both the wrapper container and individual c
 - [SwipeCard.module.css:592-610](file://src/components/SwipeCard.module.css#L592-L610)
 
 ### Integration with Deck Component
-The enhanced LoadingCards integrates seamlessly with the existing Deck component:
+The enhanced LoadingCards integrates seamlessly with the existing Deck component using centralized loading state management:
 
 - **Width Contract**: Uses shared CSS variable-based width calculation for visual consistency
 - **State-Based Rendering**: Displays during loading states and finished states awaiting user action
 - **Accessibility**: Maintains proper ARIA attributes and screen reader announcements
 - **Responsive Behavior**: Adapts to different viewport sizes and device types
+- **Centralized Loading Integration**: Uses useLoaderGate hook to coordinate loading states and ensure smooth content reveals through LoaderContext
+- **Loader Lifecycle Management**: Integrates with LoaderProvider for consistent loading state management across application
 
 **Section sources**
 - [Deck.tsx:13](file://src/components/Deck.tsx#L13)
-- [Deck.tsx:268-275](file://src/components/Deck.tsx#L268-L275)
+- [Deck.tsx:178-185](file://src/components/Deck.tsx#L178-L185)
+- [Deck.tsx:282-289](file://src/components/Deck.tsx#L282-L289)
 
 ### Enhanced Preview Page Implementation
-The preview page demonstrates the enhanced functionality with comprehensive live tuning capabilities, precise numerical controls, direct deck styling integration, and physical pendulum physics controls:
+The preview page demonstrates the enhanced functionality with comprehensive live tuning capabilities, precise numerical controls, direct deck styling integration, and physical pendulum physics controls including travel-based release settling:
 
 - **Interactive Toggle**: Simple button to start/stop the enhanced animation
 - **Real-time Control Panel**: Sophisticated panel positioned in upper-left corner with labeled sliders and numeric inputs for each tunable parameter
@@ -355,9 +440,11 @@ The preview page demonstrates the enhanced functionality with comprehensive live
 - **Animation Size Slider**: Dedicated control for adjusting animation scale from 0.3x to 2x with 0.05 step increments and real-time preview, starting from the new 0.3x default
 - **Grab Lead-In Delay Slider**: New dedicated control for adjusting grab lead-in timing from 0 to 2 seconds with 0.05 step increments
 - **Physical Pendulum Controls**: New sliders for gravity (0-40000 px/s²), damping (0-8 1/s), and weight (0.2-3, now 1.7) with real-time preview
+- **Release Settle Time Slider**: New dedicated control for adjusting release settle duration from 0.2x to 1.5x with 0.05 step increments and real-time preview
+- **Release Settle Curve Slider**: New dedicated control for adjusting release settle curve from 0 to 1.2 with 0.05 step increments and real-time preview for fine-tuning exponential scaling behavior
 
 **Section sources**
-- [page.tsx (Preview Loading):1-347](file://src/app/[lang]/preview/loading/page.tsx#L1-L347)
+- [page.tsx (Preview Loading):1-365](file://src/app/[lang]/preview/loading/page.tsx#L1-L365)
 
 ## Interactive Features
 
@@ -439,18 +526,32 @@ New physical pendulum system provides realistic gravitational swinging behavior 
 - **Radius of Gyration**: Proper moment of inertia calculations using squared radius of gyration about the pin
 - **Pivot Acceleration**: EMA-smoothed cursor velocity tracking for natural pendulum driving
 - **Display Pose Calculation**: Real-time pose calculation combining pendulum swing with shake vibration effects
-- **Resettle Physics**: Smooth transition from pendulum swing back to rolling animation on release
+- **Resettle Physics**: Smooth transition from pendulum swing back to rolling animation on release with travel-based duration budgeting
+
+### Enhanced Travel-Based Release Settling
+New travel-based release settling system provides sophisticated duration budgeting based on actual movement achieved:
+
+- **Normalized Travel Calculation**: Computes normalized travel from both rotation angle (maxAng/maxRollDeg) and translation distance (maxDist/rollArcPx)
+- **SETTLE_MAX_TRAVEL Constant**: Caps normalized travel at 4 to prevent excessive durations for extreme multi-spin flings
+- **Exponential Scaling**: Applies resettleCurve parameter (default: 0.5) to normalize travel for proportional duration calculation
+- **Proportional Duration Budgeting**: Calculates settle duration as `Math.max(SETTLE_MIN_MS, tun.resettleRatio * ROLL_PHASE_MS * Math.pow(travel, tun.resettleCurve))`
+- **Angle-Based Adaptation**: Duration scales proportionally with maximum angle reached during grab for consistent feel
+- **Distance-Based Adaptation**: Duration also accounts for translation distance achieved during pendulum swing
+- **Minimum Duration Guarantee**: SETTLE_MIN_MS (160ms) ensures minimum settle time for snappy feel even with low travel values
+- **Maximum Duration Cap**: ROLL_PHASE_MS (700ms) caps maximum settle duration to prevent overly long animations
+- **Real-time Preview**: Changes to resettleRatio and resettleCurve immediately affect release animation timing without requiring animation restart
+- **Range Control**: Adjustable resettleRatio from 0.2x to 1.5x and resettleCurve from 0 to 1.2 with 0.05 step increments
 
 **Section sources**
 - [LoadingCards.tsx:51-133](file://src/components/LoadingCards.tsx#L51-L133)
-- [LoadingCards.tsx:674-1045](file://src/components/LoadingCards.tsx#L674-L1045)
-- [LoadingCards.tsx:1031-1042](file://src/components/LoadingCards.tsx#L1031-L1042)
-- [page.tsx (Preview Loading):164-171](file://src/app/[lang]/preview/loading/page.tsx#L164-L171)
+- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:781-813](file://src/components/LoadingCards.tsx#L781-L813)
+- [page.tsx (Preview Loading):320-331](file://src/app/[lang]/preview/loading/page.tsx#L320-L331)
 
 ## Animation System
 
 ### Mathematical Precision
-The animation system relies on precise mathematical calculations with live tuning integration, enhanced timing controls, nested wrapper architecture, occlusion management, and comprehensive physical pendulum physics:
+The animation system relies on precise mathematical calculations with live tuning integration, enhanced timing controls, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, and centralized loading coordination with optimized finish-cycle coordination and travel-based release settling:
 
 - **Contact Angle Computation**: Geometric formula ensures cards touch at exactly one point
 - **Enhanced Re-orientation Math**: Complex transform calculations for smooth vertical transitions
@@ -467,6 +568,8 @@ The animation system relies on precise mathematical calculations with live tunin
 - **Grab Lead-In Timing**: Static delay calculations for enhanced user interaction feedback
 - **Occlusion Mathematics**: Intelligent detection of front/back card relationships and efficient flat 1px inset style application with zoom-aware calculations
 - **Physical Pendulum Mathematics**: Comprehensive pendulum physics calculations including angular acceleration, torque, damping, and pose transformation with enhanced weight simulation
+- **Enhanced Travel-Based Settling Mathematics**: Sophisticated duration calculation using normalized travel from rotation and translation, capped by SETTLE_MAX_TRAVEL constant, with exponential scaling via resettleCurve parameter
+- **Centralized Loading Mathematics**: Natural rest pose detection algorithms and coordinated timing for content reveals through LoaderContext with optimized early exit logic
 
 ### Enhanced Animation Phases
 Each animation phase serves specific purposes with improved transitions and live parameter support:
@@ -486,9 +589,11 @@ Each animation phase serves specific purposes with improved transitions and live
 13. **Nested Wrapper Scale Phase**: Dynamic container scaling via transform with geometric consistency maintenance, starting from 0.3x default
 14. **Occlusion Phase**: Dynamic flat 1px inset styling application to eliminate anti-aliased edge artifacts between stacked cards
 15. **Physical Pendulum Phase**: Gravitational swinging with angular momentum, torque calculations, damping effects, and enhanced weight simulation (1.7)
+16. **Enhanced Travel-Based Settling Phase**: Proportional duration scaling based on normalized travel from rotation and translation, capped by SETTLE_MAX_TRAVEL and scaled by resettleCurve parameter
+17. **Centralized Loading Phase**: Natural rest pose detection and coordinated content reveal timing through LoaderContext with optimized early exit logic
 
 ### Performance Optimization
-The system is optimized for smooth performance with efficient live tuning updates, enhanced timing precision, nested wrapper architecture, occlusion management, and comprehensive physical pendulum physics:
+The system is optimized for smooth performance with efficient live tuning updates, enhanced timing precision, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, and centralized loading coordination with optimized finish-cycle coordination and travel-based release settling:
 
 - **Hardware Acceleration**: GPU-accelerated transforms and will-change hints
 - **Efficient Updates**: Direct DOM manipulation without React re-renders for animation loop
@@ -504,16 +609,18 @@ The system is optimized for smooth performance with efficient live tuning update
 - **Grab Lead-In Efficiency**: Static delay calculations without performance overhead
 - **Occlusion Optimization**: Minimal DOM manipulation with state tracking to prevent unnecessary inset style updates
 - **Physical Pendulum Optimization**: Efficient pendulum physics calculations with fixed timestep integration and minimal computational overhead, including enhanced weight simulation
+- **Enhanced Travel-Based Settling Optimization**: Efficient normalized travel calculation using pre-computed constants, capped by SETTLE_MAX_TRAVEL, with minimal mathematical operations for exponential scaling via resettleCurve
+- **Centralized Loading Optimization**: Lightweight rest pose detection and efficient callback execution through LoaderContext with optimized early exit logic
 
 **Section sources**
 - [LoadingCards.tsx:51-133](file://src/components/LoadingCards.tsx#L51-L133)
-- [LoadingCards.tsx:674-1045](file://src/components/LoadingCards.tsx#L674-L1045)
-- [LoadingCards.tsx:1031-1042](file://src/components/LoadingCards.tsx#L1031-L1042)
+- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:781-813](file://src/components/LoadingCards.tsx#L781-L813)
 
 ## Live Tuning System
 
 ### Enhanced LoadingCardsTuning Interface
-The comprehensive tuning interface provides granular control over all animation aspects with advanced timing features, nested wrapper scaling, and physical pendulum physics parameters:
+The comprehensive tuning interface provides granular control over all animation aspects with advanced timing features, nested wrapper scaling, comprehensive physical pendulum physics parameters, and centralized loading coordination with travel-based release settling:
 
 - **scale**: Animation size multiplier from 0.3x to 2x with fine-grained control (default: 0.3x for less intrusive loading and improved visual quality), using nested wrapper architecture
 - **withinGapS**: Delay between shake and hop animations within each combo (-0.5 to 5 seconds, default: -0.05s for overlap)
@@ -534,9 +641,11 @@ The comprehensive tuning interface provides granular control over all animation 
 - **grabGravity**: Physical pendulum gravity strength (0-40000 px/s², default: 18000)
 - **grabDamping**: Physical pendulum angular damping (0-8 1/s, default: 1.8)
 - **grabWeight**: Physical pendulum card weight/inertia (0.2-3, now 1.7)
+- **resettleRatio**: Release settle time multiplier (0.2 to 1.5, default: 0.7) controlling duration of release animation with proportional scaling
+- **resettleCurve**: Release settle curve exponent (0 to 1.2, default: 0.5) controlling exponential scaling applied to normalized travel distance for proportional duration calculation
 
 ### Virtual Time System
-The core animation engine uses a virtual time system that enables smooth speed scaling with enhanced timing precision, nested wrapper scaling, and physical pendulum physics:
+The core animation engine uses a virtual time system that enables smooth speed scaling with enhanced timing precision, nested wrapper scaling, comprehensive physical pendulum physics, and centralized loading coordination with travel-based release settling:
 
 - **Time Scaling**: Virtual time advances by dt × speed multiplier each frame
 - **Visual Continuity**: Animations scale smoothly without jumping or restarting
@@ -545,6 +654,8 @@ The core animation engine uses a virtual time system that enables smooth speed s
 - **Nominal End Tracking**: Consistent combo duration reference for precise animation handoff
 - **Nested Wrapper Scale Integration**: Dynamic scaling applied via transform without disrupting animation timing
 - **Physical Pendulum Integration**: Fixed timestep pendulum physics independent of animation speed multiplier
+- **Enhanced Travel-Based Settling Integration**: Proportional duration calculation independent of animation speed through resettleRatio and resettleCurve parameters
+- **Centralized Loading Integration**: Natural rest pose detection independent of animation speed through LoaderContext with optimized early exit logic
 
 ### Real-time Parameter Updates
 The system supports live parameter adjustment without animation interruption:
@@ -555,9 +666,11 @@ The system supports live parameter adjustment without animation interruption:
 - **State Preservation**: Current animation state maintained during parameter changes
 - **Nested Wrapper Scale Updates**: Real-time scale adjustments applied efficiently via transform properties
 - **Physical Pendulum Updates**: Real-time gravity, damping, and weight adjustments applied to pendulum physics calculations
+- **Enhanced Travel-Based Settling Updates**: Real-time resettleRatio and resettleCurve adjustments applied to release animation duration calculations
+- **Centralized Loading Updates**: Real-time finishing state updates without animation disruption through LoaderContext with optimized early exit logic
 
 ### Enhanced Preview Panel Implementation
-The sophisticated preview panel provides intuitive control over all tuning parameters with precise numerical inputs, deck styling integration, and physical pendulum physics controls:
+The sophisticated preview panel provides intuitive control over all tuning parameters with precise numerical inputs, deck styling integration, and comprehensive physical pendulum physics controls including travel-based release settling:
 
 - **Positioning**: Fixed position in upper-left corner with proper navbar offset
 - **Responsive Design**: Dark mode support with appropriate contrast and styling
@@ -573,12 +686,14 @@ The sophisticated preview panel provides intuitive control over all tuning param
 - **Randomized Delay Controls**: Min/max inputs for natural timing variation (0.6-1.8s default range)
 - **Deck Styling Integration**: Uses deckStyles for consistent container structure and DynamicBackground for visual consistency
 - **Physical Pendulum Controls**: New sliders for gravity (0-40000 px/s²), damping (0-8 1/s), and weight (0.2-3, now 1.7) with real-time preview
+- **Release Settle Time Slider**: New dedicated control for adjusting release settle duration from 0.2x to 1.5x with 0.05 step increments and real-time preview
+- **Release Settle Curve Slider**: New dedicated control for adjusting release settle curve from 0 to 1.2 with 0.05 step increments and real-time preview for fine-tuning exponential scaling behavior
 
 **Section sources**
 - [LoadingCards.tsx:51-133](file://src/components/LoadingCards.tsx#L51-L133)
 - [LoadingCards.tsx:137-158](file://src/components/LoadingCards.tsx#L137-L158)
-- [LoadingCards.tsx:674-682](file://src/components/LoadingCards.tsx#L674-L682)
-- [page.tsx (Preview Loading):164-171](file://src/app/[lang]/preview/loading/page.tsx#L164-L171)
+- [LoadingCards.tsx:740-748](file://src/components/LoadingCards.tsx#L740-L748)
+- [page.tsx (Preview Loading):320-331](file://src/app/[lang]/preview/loading/page.tsx#L320-L331)
 
 ## Physical Pendulum Physics
 
@@ -624,31 +739,138 @@ The pendulum physics calculate the final display pose by combining swing angle w
 - **Translation Calculation**: Precise translation to keep pin point glued to cursor while applying pendulum rotation
 - **Shake Integration**: Shake vibration effects combined with pendulum swing for realistic feedback
 
-### Resettle Physics
-When cards are released, the pendulum physics smoothly transition back to the rolling animation:
+### Enhanced Travel-Based Resettle Physics
+When cards are released, the pendulum physics smoothly transition back to the rolling animation with sophisticated travel-based duration budgeting:
 
 - **Pose Capture**: Exact capture of pendulum pose (translate + rotation) at release time
+- **Travel Distance Calculation**: Computes normalized travel from both rotation angle (maxAng/maxRollDeg) and translation distance (maxDist/rollArcPx)
+- **SETTLE_MAX_TRAVEL Application**: Caps normalized travel at 4 to prevent excessive durations for extreme multi-spin flings
+- **Exponential Scaling**: Applies resettleCurve parameter (default: 0.5) to normalize travel for proportional duration calculation
+- **Duration Budgeting**: Calculates settle duration as `Math.max(SETTLE_MIN_MS, tun.resettleRatio * ROLL_PHASE_MS * Math.pow(travel, tun.resettleCurve))`
 - **Eased Transition**: Smooth cubic easing from pendulum pose back to flat rolling position
-- **Duration Calculation**: Resettle duration based on swing angle magnitude and maximum roll angle
+- **Angle-Based Scaling**: Duration scales proportionally with maximum angle reached during grab for consistent feel
+- **Distance-Based Scaling**: Duration also accounts for translation distance achieved during pendulum swing
 - **State Management**: Proper state tracking for released pendulum color and source pose
 
 ### Performance Optimization
-The physical pendulum system is optimized for smooth performance with enhanced weight simulation:
+The physical pendulum system is optimized for smooth performance with enhanced weight simulation and travel-based settling:
 
 - **Fixed Timestep**: Consistent physics timestep (1/30 to 1/240 seconds) for stable simulations
 - **EMA Smoothing**: Exponentially weighted moving average for cursor velocity smoothing
 - **Efficient Calculations**: Minimal trigonometric operations and optimized math functions
 - **State Caching**: Cached pendulum pose calculations to avoid redundant computations
 - **Boundary Clamping**: Efficient pin point clamping to prevent physics errors at card edges
+- **Enhanced Travel-Based Settling Optimization**: Efficient normalized travel calculation using pre-computed constants, capped by SETTLE_MAX_TRAVEL, with minimal mathematical operations for exponential scaling
 
 **Section sources**
 - [LoadingCards.tsx:361-380](file://src/components/LoadingCards.tsx#L361-L380)
 - [LoadingCards.tsx:555-582](file://src/components/LoadingCards.tsx#L555-L582)
 - [LoadingCards.tsx:938-989](file://src/components/LoadingCards.tsx#L938-L989)
 - [LoadingCards.tsx:1002-1028](file://src/components/LoadingCards.tsx#L1002-L1028)
+- [LoadingCards.tsx:781-813](file://src/components/LoadingCards.tsx#L781-L813)
+
+## Finish-Cycle Reveal Gate
+
+### Centralized Loading State Coordination
+The finish-cycle reveal gate mechanism has been completely refactored to use centralized loading state management through LoaderContext instead of component-local hooks with optimized finish-cycle coordination:
+
+- **Natural Rest Pose Detection**: Algorithmically detects when cards are flat and stacked in the middle position, indicating a natural break point in the animation
+- **Centralized State Management**: Integrates with LoaderContext to manage loading phases and coordinate content reveals across all application components
+- **Callback Execution**: Fires onFinished callback exactly once when the finish gate hands off, ensuring loaded content is revealed only after a full cycle
+- **Multiple Integration Points**: Seamlessly integrates with Deck component for main application flow and not-found pages for navigation transitions
+- **Graceful Degradation**: Works correctly even when content is immediately available, revealing without forcing loader display
+- **Optimized Early Exit Logic**: Enhanced card release animation flow with improved loading overlay responsiveness through strategic tryFinish() integration at critical transition points
+
+### Enhanced Finish-Cycle Coordination
+The system now includes optimized finish-cycle coordination when cards are released during the loading process:
+
+- **Early Exit Checks**: Strategic placement of tryFinish() calls throughout the animation loop to detect natural rest poses and execute finish callbacks immediately
+- **Reduced Animation Cycles**: Prevention of unnecessary animation cycles when finish requests are pending through early exit logic
+- **Critical Transition Points**: Integration of tryFinish() at resumeRolling(), pause phases, block mode completion, and cycle completion points
+- **Finished Flag Management**: Internal finished flag prevents duplicate callback execution while enabling immediate animation termination
+- **Streamlined State Transitions**: Coordinated state management between card release events and finish gate detection for smoother loading transitions
+
+### LoaderContext Implementation
+The LoaderContext provides a centralized API for coordinating loading states across the entire application:
+
+- **Loading State Tracking**: Monitors acquire/release calls to determine when to show loader versus content
+- **Phase Management**: Manages loader phases (idle, visible, finishing, hiding) for consistent loading behavior
+- **Content Gating**: useLoaderGate hook provides clean API for components to gate their content until loader completes
+- **Navigation Bridging**: beginNavigation method ensures loader stays active during route transitions
+- **Cycle Completion**: revealAfterCycle method handles redirect flows with no data load requirements
+
+### Deck Component Integration
+The Deck component demonstrates sophisticated integration with the centralized loading system:
+
+- **Loading State Calculation**: Determines deckLoading state based on authentication, data loading, and initial list loading requirements
+- **Content Readiness Detection**: Calculates contentReady state to determine when content can be safely revealed
+- **Hook Integration**: Uses useLoaderGate hook to coordinate loading states and ensure smooth transitions
+- **Conditional Rendering**: Renders placeholder content while showContent is false, otherwise renders the actual content
+- **Button State Management**: Keeps navigation buttons disabled while loader is active to prevent interaction during transitions
+
+### Not-Found Page Integration
+The not-found pages demonstrate practical usage of the centralized loading system for navigation transitions:
+
+- **Authentication-Gated Navigation**: Waits for authentication to complete before initiating navigation
+- **Smooth Transitions**: Ensures navigation only occurs after loading animation completes, preventing jarring mid-animation cuts
+- **Language Handling**: Coordinates with language context to ensure proper routing after finish callback
+- **Notification Integration**: Provides user feedback during navigation process
+
+### Finish Gate Logic
+The core finish gate implementation provides robust state management through LoaderContext with optimized early exit logic:
+
+- **Natural Rest Pose Detection**: Checks if cards are at their flat, stacked resting position using phase and timing calculations
+- **Single Execution Guarantee**: Ensures onFinished callback fires exactly once per finish request using internal finished flag
+- **Cycle Start Application**: Applies proper cycle start state when finish gate triggers to ensure consistent visual state
+- **Request State Management**: Maintains finishing state through refs for live access in animation loop without React re-renders
+- **Optimized Early Exit**: Integrated tryFinish() calls at critical transition points to reduce unnecessary animation cycles
+
+```mermaid
+sequenceDiagram
+participant Host as Host Component
+participant LoaderCtx as LoaderContext
+participant Loader as LoadingCards
+participant Content as Content
+Host->>LoaderCtx : acquire(key)
+LoaderCtx->>Host : showContent = false
+Host->>Loader : Render with finishing props
+Loader->>Loader : Animate loading cycle
+Note over Loader : Enhanced finish-cycle coordination<br/>with early exit checks and travel-based settling
+Host->>LoaderCtx : release(key)
+LoaderCtx->>Loader : finishing = true
+Loader->>Loader : Detect natural rest pose<br/>Call tryFinish() at critical points
+Loader->>Loader : Check finished flag<br/>Early exit if needed
+Loader->>LoaderCtx : onFinished()
+LoaderCtx->>Host : showContent = true
+Host->>Content : Render content
+```
+
+**Diagram sources**
+- [LoaderContext.tsx:64-88](file://src/context/LoaderContext.tsx#L64-L88)
+- [LoaderContext.tsx:273-277](file://src/context/LoaderContext.tsx#L273-L277)
+- [Deck.tsx:178-185](file://src/components/Deck.tsx#L178-L185)
+- [LoadingCards.tsx:683](file://src/components/LoadingCards.tsx#L683)
+- [LoadingCards.tsx:790](file://src/components/LoadingCards.tsx#L790)
+- [LoadingCards.tsx:833](file://src/components/LoadingCards.tsx#L833)
+- [LoadingCards.tsx:863](file://src/components/LoadingCards.tsx#L863)
+- [LoadingCards.tsx:1091-1093](file://src/components/LoadingCards.tsx#L1091-L1093)
+
+**Section sources**
+- [LoaderContext.tsx:1-285](file://src/context/LoaderContext.tsx#L1-L285)
+- [LoadingCards.tsx:212-251](file://src/components/LoadingCards.tsx#L212-L251)
+- [LoadingCards.tsx:467-477](file://src/components/LoadingCards.tsx#L467-L477)
+- [LoadingCards.tsx:683](file://src/components/LoadingCards.tsx#L683)
+- [LoadingCards.tsx:790](file://src/components/LoadingCards.tsx#L790)
+- [LoadingCards.tsx:833](file://src/components/LoadingCards.tsx#L833)
+- [LoadingCards.tsx:863](file://src/components/LoadingCards.tsx#L863)
+- [LoadingCards.tsx:1091-1093](file://src/components/LoadingCards.tsx#L1091-L1093)
+- [Deck.tsx:178-185](file://src/components/Deck.tsx#L178-L185)
+- [Deck.tsx:282-289](file://src/components/Deck.tsx#L282-L289)
+- [not-found.tsx:19-36](file://src/app/not-found.tsx#L19-L36)
+- [not-found.tsx (Language-specific):16-36](file://src/app/[lang]/not-found.tsx#L16-L36)
 
 ## Dependency Analysis
-The enhanced system maintains clean dependency relationships with live tuning integration, advanced timing features, nested wrapper architecture, occlusion management, and comprehensive physical pendulum physics:
+The enhanced system maintains clean dependency relationships with centralized loading coordination, advanced timing features, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, sophisticated finish-cycle reveal gate coordination with optimized early exit logic, and travel-based release settling:
 
 ### Internal Dependencies
 - **SwipeCard Integration**: Leverages enhanced SwipeCard with grab-only, monochrome, and physicsGrab support
@@ -656,6 +878,7 @@ The enhanced system maintains clean dependency relationships with live tuning in
 - **CSS Modules**: Modular styling approach for maintainable styles
 - **DynamicBackground Integration**: Uses DynamicBackground for consistent visual styling in preview page
 - **Deck Styling Integration**: Integrates with deckStyles for consistent container structure
+- **LoaderContext Integration**: Centralized loading state management replaces component-local hooks
 
 ### External Dependencies
 - **Browser APIs**: Utilizes requestAnimationFrame, ResizeObserver, and performance.now()
@@ -671,7 +894,23 @@ LCCSS["LoadingCards.module.css"]
 SCCSS["SwipeCard.module.css"]
 DB["DynamicBackground.tsx"]
 DS["Deck.module.css"]
+PC["ParallaxCanvas.tsx"]
 end
+subgraph "Centralized Loading Control"
+LOADER_CTX["LoaderContext<br/>Central State Management"]
+USE_LOADER_GATE["useLoaderGate Hook<br/>Content Gating"]
+LOADER_PROVIDER["LoaderProvider<br/>Global Loader Control"]
+FINISH_GATE["Finish Gate Logic<br/>Natural Rest Pose Detection"]
+ON_FINISHED["Callback System<br/>Content Reveal Trigger"]
+EARLY_EXIT["Early Exit Logic<br/>Finished Flag Checks"]
+end
+subgraph "Enhanced Release Settling Physics"
+SETTLE_MAX_TRAVEL["SETTLE_MAX_TRAVEL<br/>Constant: 4"]
+RESATTLE_RATIO["resettleRatio<br/>Default: 0.7"]
+RESATTLE_CURVE["resettleCurve<br/>Default: 0.5"]
+TRAVEL_CALC["Travel Calculation<br/>max(rAng, rPos)"]
+DURATION_FORMULA["Duration Formula<br/>max(MIN_MS, ratio * PHASE_MS * r^curve)"]
+END
 subgraph "Physical Pendulum Physics"
 PEND_VARS["Pendulum Variables<br/>(pendTheta, pendOmega, pendR, pendK2)"]
 GRAVITY_SYS["Gravity System<br/>(grabGravity: 18000)"]
@@ -689,6 +928,8 @@ GRAB_LEAD["Grab Lead-In<br/>(0.4s default)"]
 SCALE["Nested Wrapper Scale<br/>(0.3x to 2x)<br/>Default: 0.3x"]
 OCCLUSION["Occlusion Technique<br/>Flat 1px Inset Styling"]
 DRAG_SCALE["Drag Scale Prop<br/>Cursor Tracking"]
+RESETTLE["Release Settle Time<br/>(resettleRatio: 0.7x)"]
+CURVE["Release Settle Curve<br/>(resettleCurve: 0.5)"]
 end
 subgraph "Enhanced Live Tuning"
 PREVIEW["Preview Page"]
@@ -699,6 +940,8 @@ SHAKE_TOGGLE["Shake First Toggle<br/>(default: false)"]
 SIZE_SLIDER["Animation Size Slider<br/>(0.3x to 2x)"]
 GRAB_SLIDER["Grab Lead-In Slider<br/>(0 to 2s)"]
 PHYSICS_CONTROLS["Physical Pendulum Controls<br/>(gravity, damping, weight)"]
+RESETTLE_SLIDER["Release Settle Slider<br/>(0.2x to 1.5x)"]
+CURVE_SLIDER["Release Settle Curve Slider<br/>(0 to 1.2)"]
 end
 subgraph "External APIs"
 RAF["requestAnimationFrame"]
@@ -709,11 +952,21 @@ end
 subgraph "Integration"
 DECK["Deck.tsx"]
 CONST["constants.ts"]
+NF_NOT_FOUND["Not Found Pages"]
 end
 LC --> SC
 LC --> LCCSS
 LC --> DB
 LC --> DS
+LC --> PC
+LC --> LOADER_CTX
+LC --> FINISH_GATE
+LC --> EARLY_EXIT
+LC --> SETTLE_MAX_TRAVEL
+LC --> RESATTLE_RATIO
+LC --> RESATTLE_CURVE
+LC --> TRAVEL_CALC
+LC --> DURATION_FORMULA
 LC --> PEND_VARS
 LC --> GRAVITY_SYS
 LC --> DAMPING_SYS
@@ -728,6 +981,13 @@ LC --> GRAB_LEAD
 LC --> SCALE
 LC --> OCCLUSION
 LC --> DRAG_SCALE
+LC --> RESETTLE
+LC --> CURVE
+LOADER_CTX --> DECK
+LOADER_CTX --> NF_NOT_FOUND
+USE_LOADER_GATE --> DECK
+USE_LOADER_GATE --> NF_NOT_FOUND
+LOADER_PROVIDER --> LOADER_CTX
 PREVIEW --> LC
 PREVIEW --> SLIDERS
 PREVIEW --> NUMERIC
@@ -736,37 +996,49 @@ PREVIEW --> SHAKE_TOGGLE
 PREVIEW --> SIZE_SLIDER
 PREVIEW --> GRAB_SLIDER
 PREVIEW --> PHYSICS_CONTROLS
+PREVIEW --> RESETTLE_SLIDER
+PREVIEW --> CURVE_SLIDER
 SC --> SCCSS
 LC --> RAF
 LC --> RO
 LC --> PN
 LC --> PE
 DECK --> LC
+DECK --> USE_LOADER_GATE
 DECK --> CONST
+NF_NOT_FOUND --> LOADER_CTX
+PC --> PREVIEW
 ```
 
 **Diagram sources**
-- [LoadingCards.tsx:1-1099](file://src/components/LoadingCards.tsx#L1-L1099)
+- [LoadingCards.tsx:1-1193](file://src/components/LoadingCards.tsx#L1-L1193)
 - [SwipeCard.tsx:1-660](file://src/components/SwipeCard.tsx#L1-L660)
 - [LoadingCards.module.css:1-26](file://src/components/LoadingCards.module.css#L1-L26)
 - [SwipeCard.module.css:1-142](file://src/components/SwipeCard.module.css#L1-L142)
-- [page.tsx (Preview Loading):1-347](file://src/app/[lang]/preview/loading/page.tsx#L1-L347)
+- [LoaderContext.tsx:1-285](file://src/context/LoaderContext.tsx#L1-L285)
+- [Deck.tsx:1-363](file://src/components/Deck.tsx#L1-L363)
+- [page.tsx (Preview Loading):1-365](file://src/app/[lang]/preview/loading/page.tsx#L1-L365)
 - [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
+- [not-found.tsx:1-45](file://src/app/not-found.tsx#L1-L45)
+- [not-found.tsx (Language-specific):1-51](file://src/app/[lang]/not-found.tsx#L1-L51)
+- [ParallaxCanvas.tsx:170-369](file://src/components/parallax/ParallaxCanvas.tsx#L170-L369)
 
 **Section sources**
-- [LoadingCards.tsx:1-1099](file://src/components/LoadingCards.tsx#L1-L1099)
+- [LoadingCards.tsx:1-1193](file://src/components/LoadingCards.tsx#L1-L1193)
 - [SwipeCard.tsx:1-660](file://src/components/SwipeCard.tsx#L1-L660)
-- [constants.ts:1-26](file://src/lib/constants.ts#L1-L26)
+- [LoaderContext.tsx:1-285](file://src/context/LoaderContext.tsx#L1-L285)
+- [Deck.tsx:1-363](file://src/components/Deck.tsx#L1-L363)
+- [constants.ts:1-29](file://src/lib/constants.ts#L1-L29)
 
 ## Performance Considerations
-The enhanced system prioritizes performance while adding complexity, live tuning capabilities, advanced timing features, nested wrapper architecture, occlusion management, and comprehensive physical pendulum physics:
+The enhanced system prioritizes performance while adding complexity, centralized loading coordination, live tuning capabilities, advanced timing features, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, sophisticated finish-cycle reveal gate coordination with optimized early exit logic, and travel-based release settling:
 
 ### Animation Efficiency
 - **Direct DOM Manipulation**: Bypasses React rendering cycle for optimal performance
 - **Hardware Acceleration**: Leverages GPU for smooth transform animations
 - **Efficient State Updates**: Minimizes unnecessary recalculations and updates
 - **Memory Management**: Proper cleanup prevents memory leaks
-- **Live Tuning Optimization**: Ref-based parameter updates avoid React re-renders
+- **Centralized Loading Optimization**: LoaderContext minimizes re-renders through ref-based state management
 
 ### Enhanced Interaction Performance
 - **Immediate Feedback**: Grab detection triggers instant visual response
@@ -809,6 +1081,31 @@ The enhanced system prioritizes performance while adding complexity, live tuning
 - **Real-time Physics Updates**: Physics calculations run efficiently within animation frame loop without blocking UI
 - **Enhanced Weight Simulation**: Optimized weight scaling calculations with 1.7 default value for improved performance
 
+### Enhanced Travel-Based Settling Performance
+- **Efficient Travel Calculation**: Normalized travel calculation using pre-computed constants (maxRollDeg, rollArcPx) with minimal mathematical operations
+- **SETTLE_MAX_TRAVEL Optimization**: Constant cap prevents excessive duration calculations for extreme multi-spin flings
+- **Exponential Scaling Efficiency**: resettleCurve parameter applied via Math.pow() with cached base values for optimal performance
+- **Minimal Overhead**: Travel-based duration calculation adds negligible computational cost to release animation timing
+- **Cache-Friendly**: Duration calculations leverage existing animation state without additional memory allocation
+- **Real-time Updates**: Changes to resettleRatio and resettleCurve apply immediately without animation restart or performance penalty
+
+### Centralized Loading Performance
+- **Efficient Rest Pose Detection**: Lightweight algorithmic checks for natural rest pose identification
+- **Minimal State Updates**: Finished state managed through refs to avoid React re-renders
+- **Single Execution Guarantee**: Optimized callback execution with internal state tracking to prevent duplicate calls
+- **Coordinated State Management**: Efficient coordination between LoaderContext and LoadingCards component
+- **Graceful Degradation**: Performance optimization for cases where content is immediately available
+- **Memory Efficiency**: Proper cleanup of finish gate state when components unmount
+- **Context Provider Optimization**: LoaderContext minimizes re-renders through strategic state placement
+- **Optimized Early Exit Logic**: Enhanced finish-cycle coordination with strategic tryFinish() integration reduces unnecessary animation cycles and improves loading overlay responsiveness
+
+### Enhanced Finish-Cycle Performance
+- **Strategic Early Exit Points**: tryFinish() calls placed at critical transition points (resumeRolling, pause phases, block completion, cycle completion) to immediately terminate animations when finish requests are pending
+- **Reduced Animation Cycles**: Early exit logic prevents continuation of animation loops when finish has been triggered, reducing CPU usage and improving responsiveness
+- **Optimized State Checking**: Efficient finished flag checks throughout the animation loop to minimize overhead
+- **Streamlined State Transitions**: Coordinated state management between card release events and finish gate detection for smoother loading transitions
+- **Performance Impact**: Significant reduction in unnecessary animation processing when content is ready to be revealed
+
 ### Responsive Performance
 - **Dynamic Recalculation**: Contact angle recalculated on resize for optimal geometry
 - **Viewport Adaptation**: Touch and mouse event handling optimized for different devices
@@ -817,7 +1114,7 @@ The enhanced system prioritizes performance while adding complexity, live tuning
 - **Panel Performance**: Scrollable control panel with minimal layout thrashing
 
 ## Troubleshooting Guide
-Common issues and their solutions for the enhanced system with advanced timing features, nested wrapper architecture, occlusion management, and comprehensive physical pendulum physics:
+Common issues and their solutions for the enhanced system with centralized loading coordination, advanced timing features, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, sophisticated finish-cycle reveal gate coordination with optimized early exit logic, and travel-based release settling:
 
 ### Animation Issues
 - **Cards not rolling correctly**: Verify container width is properly calculated; check ResizeObserver setup
@@ -874,6 +1171,38 @@ Common issues and their solutions for the enhanced system with advanced timing f
 - **Performance issues with pendulum**: Check fixed timestep implementation; verify EMA smoothing parameters
 - **Enhanced weight simulation issues**: Verify grabWeight value of 1.7 is properly applied; check weight scaling calculations
 
+### Enhanced Travel-Based Settling Issues
+- **Release settle time not working**: Verify resettleRatio parameter is properly configured (default: 0.7); check duration calculation logic
+- **Duration scaling incorrect**: Verify proportional scaling calculation using `Math.pow(travel, tun.resettleCurve)`; check travel-based scaling
+- **SETTLE_MAX_TRAVEL not capping**: Verify SETTLE_MAX_TRAVEL constant (4) enforcement; check Math.min() logic
+- **resettleCurve not applying**: Verify resettleCurve parameter (default: 0.5) is properly used in Math.pow() calculation
+- **Preview slider not responding**: Check resettleRatio and resettleCurve slider implementations in preview page; verify onChange handlers
+- **Real-time updates not working**: Ensure resettleRatio and resettleCurve changes apply immediately to duration calculations; check tuningRef updates
+- **Inconsistent feel across different swings**: Verify travel-based scaling is working correctly; check maxAng and maxDist calculations
+- **Too fast or too slow settles**: Adjust resettleRatio value (0.2x for fast, 1.5x for slow) and resettleCurve (0 for constant time, 1.2 for aggressive scaling); verify defaults
+- **Extreme multi-spin flings**: Verify SETTLE_MAX_TRAVEL constant prevents excessive durations; check travel calculation normalization
+
+### Centralized Loading Issues
+- **Content reveals too early**: Verify LoaderContext state management; check natural rest pose detection logic
+- **useLoaderGate not working**: Ensure LoaderProvider is wrapping the component tree; verify key parameter usage
+- **Loader stays visible indefinitely**: Check acquire/release balance; verify phase transitions in LoaderContext
+- **Multiple onFinished calls**: Verify internal finished flag prevents duplicate callbacks
+- **Integration with Deck component broken**: Check useLoaderGate usage in Deck; verify showContent state calculation
+- **Not-found page navigation problems**: Ensure revealAfterCycle is properly called; check router integration
+- **Authentication timing issues**: Verify LoaderContext state timing relative to authentication state
+- **Performance issues with loader context**: Check natural rest pose detection efficiency; verify state update frequency
+- **Loader not mounting**: Verify LoaderProvider is properly configured in app layout; check mountId management
+
+### Enhanced Finish-Cycle Issues
+- **Finish not triggering**: Verify finishing prop is properly passed to LoadingCards; check tryFinish() integration points
+- **Animation continues after finish**: Check finished flag logic; verify early exit conditions throughout animation loop
+- **Content reveals before animation completes**: Verify natural rest pose detection; check tryFinish() call placement
+- **Performance issues with finish coordination**: Check tryFinish() call frequency; verify early exit logic efficiency
+- **Duplicate finish callbacks**: Verify internal finished flag prevents multiple executions
+- **Missing finish at critical points**: Ensure tryFinish() is called at resumeRolling(), pause phases, block completion, and cycle completion
+- **Early exit not working**: Check finished flag checks throughout animation loop; verify early exit logic implementation
+- **Animation cycle not terminating**: Verify tryFinish() returns true when finish is executed; check animation loop termination logic
+
 ### Enhanced Interaction Problems
 - **Grab detection not working**: Verify pointer event listeners are attached; check grabOnly prop configuration
 - **Animation doesn't resume after release**: Confirm resettle mode completes properly; check animation state transitions
@@ -909,6 +1238,11 @@ Common issues and their solutions for the enhanced system with advanced timing f
 - **Physical pendulum controls not working**: Verify gravity, damping, and weight input handlers; check parameter ranges
 - **Pendulum physics not responding to tuning**: Check real-time parameter updates in animation loop; verify physics calculations use current tuning values
 - **Enhanced weight simulation not working**: Verify grabWeight value of 1.7 is properly applied; check weight scaling calculations in physics loop
+- **Release settle time slider not working**: Verify resettleRatio input handlers; check range validation (0.2 to 1.5)
+- **Release settle timing not applying**: Check resettle duration calculation logic; verify proportional scaling implementation
+- **Release settle curve slider not working**: Verify resettleCurve input handlers; check range validation (0 to 1.2)
+- **Release settle curve not applying**: Check resettleCurve parameter usage in Math.pow() calculation; verify exponential scaling implementation
+- **Preview panel missing release settle controls**: Verify resettleRatio and resettleCurve slider rendering; check DEFAULT_TUNING values (ratio: 0.7, curve: 0.5)
 
 ### Preview Panel Issues
 - **Panel not visible**: Check fixed positioning and z-index values
@@ -924,19 +1258,35 @@ Common issues and their solutions for the enhanced system with advanced timing f
 - **Deck styling not applied**: Ensure deckStyles import is correct; verify container structure matches expected format
 - **DynamicBackground not showing**: Check colors array configuration; verify velocity parameter (set to 0 for static background)
 - **Physical pendulum controls missing**: Verify gravity, damping, and weight slider rendering; check DEFAULT_TUNING values (gravity: 18000, damping: 1.8, weight: 1.7)
+- **Release settle time slider missing**: Verify resettleRatio slider rendering; check DEFAULT_TUNING.resettleRatio value (default: 0.7)
+- **Release settle curve slider missing**: Verify resettleCurve slider rendering; check DEFAULT_TUNING.resettleCurve value (default: 0.5)
 
 **Section sources**
-- [LoadingCards.tsx:674-1045](file://src/components/LoadingCards.tsx#L674-L1045)
-- [LoadingCards.tsx:1031-1042](file://src/components/LoadingCards.tsx#L1031-L1042)
+- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:781-813](file://src/components/LoadingCards.tsx#L781-L813)
+- [LoadingCards.tsx:467-477](file://src/components/LoadingCards.tsx#L467-L477)
+- [LoadingCards.tsx:683](file://src/components/LoadingCards.tsx#L683)
+- [LoadingCards.tsx:790](file://src/components/LoadingCards.tsx#L790)
+- [LoadingCards.tsx:833](file://src/components/LoadingCards.tsx#L833)
+- [LoadingCards.tsx:863](file://src/components/LoadingCards.tsx#L863)
+- [LoadingCards.tsx:1091-1093](file://src/components/LoadingCards.tsx#L1091-L1093)
+- [LoaderContext.tsx:64-88](file://src/context/LoaderContext.tsx#L64-L88)
+- [Deck.tsx:178-185](file://src/components/Deck.tsx#L178-L185)
 - [LoadingCards.module.css:3-26](file://src/components/LoadingCards.module.css#L3-L26)
 - [SwipeCard.tsx:592-610](file://src/components/SwipeCard.tsx#L592-L610)
-- [page.tsx (Preview Loading):164-171](file://src/app/[lang]/preview/loading/page.tsx#L164-L171)
+- [page.tsx (Preview Loading):320-331](file://src/app/[lang]/preview/loading/page.tsx#L320-L331)
 
 ## Conclusion
-The enhanced Loading Cards Animation component represents a significant evolution from a simple loading indicator to an engaging, interactive system with comprehensive live tuning capabilities, advanced timing controls, nested wrapper architecture features, sophisticated occlusion techniques, and comprehensive physical pendulum physics. By leveraging the SwipeCard component's capabilities and adding sophisticated animation logic, it provides both functional loading feedback and delightful user interactions. The recent enhancements include a sophisticated 'joker-ready shake' animation system that replaces the previous continuous tremble effect, featuring damped scale and rotation bursts every 0.8 seconds with realistic scaling effects using oscillating scale around normal size instead of squash effect. The system also includes improved card re-orientation logic with smooth transitions back to vertical position, refined stacking order management with proper z-index handling, and conditional stamp overlays that hide during grab-only mode for a cleaner interface.
+The enhanced Loading Cards Animation component represents a significant evolution from a simple loading indicator to an engaging, interactive system with comprehensive live tuning capabilities, advanced timing controls, nested wrapper architecture features, sophisticated occlusion techniques, comprehensive physical pendulum physics, and centralized loading state coordination with optimized finish-cycle coordination and travel-based release settling. By leveraging the SwipeCard component's capabilities and adding sophisticated animation logic, it provides both functional loading feedback and delightful user interactions. The recent enhancements include a sophisticated 'joker-ready shake' animation system that replaces the previous continuous tremble effect, featuring damped scale and rotation bursts every 0.8 seconds with realistic scaling effects using oscillating scale around normal size instead of squash effect. The system also includes improved card re-orientation logic with smooth transitions back to vertical position, refined stacking order management with proper z-index handling, and conditional stamp overlays that hide during grab-only mode for a cleaner interface.
 
-**Updated** The latest enhancements incorporate refined default tuning values that significantly improve animation fluidity and visual appeal, including negative within-gap timing (-0.05s) for overlapping animations, randomized between-combos delays (0.6-1.8s range) for natural timing variation, optimized hop ratios (0.09/0.045) for better anticipation effects, calibrated shake rotation (1.4°) for authentic game-like feedback, and adjusted shake-first behavior (now false by default) for smoother animation transitions. These tuning improvements create more organic and engaging loading experiences while maintaining performance and accessibility standards. The system features a sophisticated preview panel positioned in the upper-left corner with real-time sliders for each tunable parameter, enabling developers and designers to experiment with different animation behaviors without restarting the animation. The core animation engine has been refactored to support a virtual time system that scales animations by speed multiplier without visual jumps, ensuring smooth performance across all settings. The behavioral improvements ensure released cards maintain their top position, enhancing the overall user experience. 
+**Updated** The loading state management has been completely refactored to use a centralized LoaderContext approach instead of component-local hooks. The useLoaderReveal hook has been removed entirely, and loading coordination is now handled through the LoaderProvider and useLoaderGate hook, providing more robust and consistent loading state management across all application components. This architectural change eliminates component-local loading state complexity and provides a unified approach to loading coordination throughout the application.
 
-**New Addition** The most recent enhancement includes a comprehensive physical pendulum physics system that transforms card grabbing from simple drag interactions into realistic gravitational swinging behavior. When users grab cards, they now hang from a pin point under the cursor and swing naturally under gravity, with angular momentum, torque calculations, and damping effects. The system includes sophisticated pendulum variables (pendTheta, pendOmega, pendR, pendK2), gravity controls (grabGravity default 18000 px/s²), damping (grabDamping default 1.8 1/s), and weight simulation (grabWeight now 1.7). Additionally, the latest enhancement includes a reduced default scale of 0.3x (changed from 1.0x) that makes loading indicators significantly less intrusive during card transitions while maintaining all existing animation tuning capabilities and interactive features. This change addresses critical visual rendering problems where edges would resample incorrectly, creating soft corners and border slivers during card animations by implementing a new nested wrapper architecture with transform-based scaling instead of layout-based sizing. The nested wrapper approach eliminates dead space by having an outer container manage the true layout footprint while an inner stage applies transform scaling for optimal visual quality. Additionally, an advanced occlusion technique has been implemented using flat 1px inset styling to eliminate anti-aliased edge artifacts that were visible between stacked cards during animations. This occlusion technique intelligently detects front/back card relationships and applies appropriate inset styling to prevent visible seams and light slivers caused by anti-aliasing, with zoom-aware calculations to maintain consistent visual appearance. The system also includes a new dragScale prop that ensures proper cursor tracking at non-1.0 scale values, keeping cards glued to the cursor during drag interactions regardless of the animation scale. The grab lead-in timing parameter (grabLeadS: 0.4s default) provides enhanced user interaction feedback with a static delay before the first combo plays after a grab. The preview loading page now integrates directly with the deck styling system using DynamicBackground and deckStyles for visual consistency with the main application, and includes dedicated controls for physical pendulum physics including gravity, damping, and weight sliders for real-time tuning. These improvements significantly enhance both the development experience and the final user experience while maintaining excellent performance and accessibility standards. The modular architecture ensures maintainability and extensibility for future enhancements.
+**New Addition** The most recent enhancement introduces a sophisticated finish-cycle reveal gate mechanism that ensures content is revealed only after the loading animation completes its current cycle and reaches a natural rest pose. This prevents jarring mid-animation cuts and provides a polished user experience. The system integrates seamlessly with the centralized LoaderContext for intelligent loading state management across multiple application components including the main Deck component and not-found pages. The finish-cycle mechanism coordinates loading states, detects natural rest poses, and executes callbacks precisely when animations reach their intended stopping points, creating seamless transitions between loading and content states.
 
 **Latest Enhancement** The DEFAULT_GRAB_WEIGHT constant has been increased from 1.0 to 1.7, representing a 70% increase in card grab resistance for more substantial physical sensation during loading animations. This enhancement provides heavier, more deliberate pendulum swings that better simulate realistic card weight and inertia, making the grab interaction feel more substantial and physically grounded. The increased weight affects swing dynamics, momentum retention, and toppling characteristics, creating a more tactile and responsive user experience when interacting with the loading cards.
+
+**Most Recent Enhancement** The finish-cycle coordination has been significantly optimized with enhanced card release animation flow and improved loading overlay responsiveness. When cards are released during the loading process, the system now includes early exit checks for the finished flag and integrated tryFinish() calls at critical transition points to reduce unnecessary animation cycles. This optimization ensures that when a finish request is pending, the animation loop exits immediately upon reaching natural rest poses, eliminating redundant processing and providing faster response times for content reveals. The strategic placement of tryFinish() calls at resumeRolling(), pause phases, block mode completion, and cycle completion points ensures optimal performance while maintaining smooth user experiences.
+
+**Additional Enhancement** A sophisticated travel distance-based release settling system has been implemented with the new SETTLE_MAX_TRAVEL constant (value: 4) and resettleCurve parameter (default: 0.5). This enhancement provides precise control over release animation duration by calculating normalized travel from both rotation angle and translation distance, then applying exponential scaling via the resettleCurve exponent. The system budgets settle duration proportionally to the maximum travel achieved during the grab interaction, ensuring consistent feel across different swing magnitudes while preventing excessive durations for extreme multi-spin flings. The travel-based calculation uses the formula `Math.max(SETTLE_MIN_MS, tun.resettleRatio * ROLL_PHASE_MS * Math.pow(travel, tun.resettleCurve))` where travel is normalized against both maximum roll angle and roll arc distance, capped by SETTLE_MAX_TRAVEL to prevent unreasonable durations for extreme multi-spin scenarios. The preview panel includes dedicated sliders for both resettleRatio (0.2x to 1.5x) and resettleCurve (0 to 1.2) with 0.05 step increments for real-time adjustment and testing.
+
+The modular architecture ensures maintainability and extensibility for future enhancements while maintaining excellent performance and accessibility standards. The addition of the travel-based release settling system further enhances the component's flexibility, allowing for precise control over the user experience during card release interactions while maintaining the overall system's performance and visual quality standards. The SETTLE_MAX_TRAVEL constant ensures that even extreme multi-spin flings don't result in excessively long settle times, while the resettleCurve parameter provides fine-grained control over how aggressively the settle duration scales with travel distance, enabling developers to achieve the perfect balance between responsiveness and visual appeal for their specific use case.

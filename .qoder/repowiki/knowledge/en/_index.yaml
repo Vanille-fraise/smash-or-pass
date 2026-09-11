@@ -3,11 +3,11 @@ schema_version: 1
 locale: en-US
 branch: main
 nodes_managed: true
-exported_at: "2026-09-04T20:11:19Z"
+exported_at: "2026-09-11T15:37:14Z"
 modules:
     "":
-        dir_name: Smash-or-Pass Next.js App (Root)
-        title: Smash-or-Pass Next.js App (Root)
+        dir_name: Parallax Card Rendering & Holo Edition System
+        title: Parallax Card Rendering & Holo Edition System
         scope: []
         source_files: []
         children: []

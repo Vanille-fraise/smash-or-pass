@@ -1,1 +1,0 @@
-Next.js 16 application for a card-swipe deck review tool with parallax preview, loading animation, moderation dashboard, and Drizzle/Neon-backed user and list management.

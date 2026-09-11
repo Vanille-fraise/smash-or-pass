@@ -1,0 +1,1 @@
+Next.js 16 App Router + React 19 client components; Three.js 0.185 for the parallax WebGL surface with custom GLSL shaders; Drizzle ORM with SQL migrations under `drizzle/`; Tailwind CSS v4 via `@tailwindcss/postcss`; Firebase (client + admin SDK) for auth; Vercel Blob for storage; Modal serverless GPU endpoint for the image-processing pipeline.

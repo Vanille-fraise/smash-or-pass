@@ -315,6 +315,8 @@ export function buildFragmentShader(encodeOutput: boolean): string {
 
   float holoHeight(vec2 p) {
     p *= uTfScale;
+    // No extra texture: flat field, so the relief gradient and depth term stay 0.
+    if (uTexture == 0) return 0.5;
     if (uTexture == 1) return hPerlin(p);
     if (uTexture == 2) return hSimplex(p);
     if (uTexture == 3) return hFbm(p);

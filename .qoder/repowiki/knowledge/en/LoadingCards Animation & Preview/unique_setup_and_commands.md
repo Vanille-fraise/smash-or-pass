@@ -1,1 +1,0 @@
-Live tuning is done by navigating to `/en/preview/loading` (or `[lang]/preview/loading`) which mounts the animation inside the actual deck container so scale and aspect ratio match production; all tuning fields are exposed as sliders in the left panel and apply live without restarting the loop.

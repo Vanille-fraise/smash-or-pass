@@ -1,1 +1,0 @@
-React client component with a raw `requestAnimationFrame` loop and `ResizeObserver`; physics modelled as a damped physical pendulum about a pin point; CSS transforms with `will-change: transform` for GPU compositing; preview UI built with Tailwind utility classes.

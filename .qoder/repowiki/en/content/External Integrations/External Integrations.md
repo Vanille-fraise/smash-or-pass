@@ -10,9 +10,13 @@
 - [imageUpload.ts](file://src/lib/imageUpload.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
 - [contact.ts](file://src/lib/contact.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
+- [pipeline.py](file://scripts/image-pipeline/pipeline.py)
 - [route.ts (upload)](file://src/app/api/upload/route.ts)
 - [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
 - [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [route.ts (check-list moderation)](file://src/app/api/moderation/check-list/route.ts)
 - [AuthModal.tsx](file://src/components/AuthModal.tsx)
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
 - [MultiImageUpload.tsx](file://src/components/MultiImageUpload.tsx)
@@ -20,26 +24,36 @@
 - [useAuthPrompt.ts](file://src/hooks/useAuthPrompt.ts)
 </cite>
 
+## Update Summary
+**Changes Made**
+- Added comprehensive documentation for Modal serverless GPU service integration
+- Updated architecture diagrams to include Modal pipeline components
+- Added new section covering GPU-based image processing pipeline
+- Enhanced troubleshooting guide with Modal-specific issues
+- Updated performance considerations to include GPU optimization strategies
+
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
+6. [Modal Serverless GPU Integration](#modal-serverless-gpu-integration)
+7. [Dependency Analysis](#dependency-analysis)
+8. [Performance Considerations](#performance-considerations)
+9. [Troubleshooting Guide](#troubleshooting-guide)
+10. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains how the Smash or Pass application integrates with external services: Firebase Authentication, Cloudflare R2 storage, Google Gemini AI, and email/contact systems. It covers setup and configuration, authentication flows, security considerations, error handling, SDK usage patterns, API call examples, data synchronization, caching strategies, offline handling, limitations, rate limiting, cost optimization, and troubleshooting.
+This document explains how the Smash or Pass application integrates with external services: Firebase Authentication, Cloudflare R2 storage, Google Gemini AI, Modal serverless GPU services, and email/contact systems. It covers setup and configuration, authentication flows, security considerations, error handling, SDK usage patterns, API call examples, data synchronization, caching strategies, offline handling, limitations, rate limiting, cost optimization, and troubleshooting.
 
 ## Project Structure
 The integrations are implemented across server-side API routes and shared libraries:
 - Firebase Auth client and admin SDKs for user identity and token verification
 - Cloudflare R2 client for object storage operations
 - Google Gemini client for AI-powered moderation and content analysis
-- Contact/email utilities for reporting and outreach
+- **Modal serverless GPU service for production image processing pipeline**
+- Email/Contact utilities for reporting and outreach
 - Next.js API routes that orchestrate uploads, moderation, and user management
 - UI components and hooks that trigger auth prompts and file uploads
 
@@ -56,32 +70,47 @@ subgraph "Server APIs"
 F["/api/upload/route.ts"]
 G["/api/users/[uid]/avatar/route.ts"]
 H["/api/static/images/[filename]/route.ts"]
+I["/api/moderation/check-list/route.ts"]
 end
 subgraph "Libraries"
-I["firebase.ts"]
-J["firebaseAdmin.ts"]
-K["r2.ts"]
-L["imageUpload.ts"]
-M["gemini.ts"]
-N["contact.ts"]
-O["auth.ts"]
-P["authFetch.ts"]
+J["firebase.ts"]
+K["firebaseAdmin.ts"]
+L["r2.ts"]
+M["imageUpload.ts"]
+N["gemini.ts"]
+O["contact.ts"]
+P["auth.ts"]
+Q["authFetch.ts"]
+R["cardImagePipeline.ts"]
+end
+subgraph "Modal GPU Service"
+S["modal_app.py"]
+T["L4 GPU Processing"]
+U["Background Removal"]
+V["Depth Map Creation"]
+W["Statistics Calculation"]
 end
 A --> D
-B --> L
-C --> L
-D --> O
-E --> O
-L --> F
-L --> G
-F --> K
-F --> M
-G --> K
-H --> K
-F --> J
-F --> I
-G --> I
+B --> M
+C --> M
+D --> P
+E --> P
+M --> F
+M --> G
+F --> L
 F --> N
+G --> L
+H --> L
+F --> K
+F --> J
+G --> J
+F --> O
+I --> R
+R --> S
+S --> T
+T --> U
+T --> V
+T --> W
 ```
 
 **Diagram sources**
@@ -93,6 +122,7 @@ F --> N
 - [route.ts (upload)](file://src/app/api/upload/route.ts)
 - [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
 - [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [route.ts (check-list moderation)](file://src/app/api/moderation/check-list/route.ts)
 - [firebase.ts](file://src/lib/firebase.ts)
 - [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [r2.ts](file://src/lib/r2.ts)
@@ -101,6 +131,8 @@ F --> N
 - [contact.ts](file://src/lib/contact.ts)
 - [auth.ts](file://src/lib/auth.ts)
 - [authFetch.ts](file://src/lib/authFetch.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
 
 **Section sources**
 - [firebase.ts](file://src/lib/firebase.ts)
@@ -109,11 +141,14 @@ F --> N
 - [imageUpload.ts](file://src/lib/imageUpload.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
 - [contact.ts](file://src/lib/contact.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
 - [auth.ts](file://src/lib/auth.ts)
 - [authFetch.ts](file://src/lib/authFetch.ts)
 - [route.ts (upload)](file://src/app/api/upload/route.ts)
 - [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
 - [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [route.ts (check-list moderation)](file://src/app/api/moderation/check-list/route.ts)
 - [AuthModal.tsx](file://src/components/AuthModal.tsx)
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
 - [MultiImageUpload.tsx](file://src/components/MultiImageUpload.tsx)
@@ -129,6 +164,10 @@ F --> N
   - Content-type handling and metadata preservation
 - Google Gemini AI
   - Moderation checks and content analysis via API calls
+- **Modal Serverless GPU Service**
+  - Production image processing pipeline running on L4 GPUs
+  - Background removal, depth map creation, and statistics calculation
+  - Cost-safety watchdogs and resource management
 - Email/Contact
   - Report submission and contact workflows
 - Auth Utilities
@@ -139,18 +178,20 @@ F --> N
 - [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [r2.ts](file://src/lib/r2.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
 - [contact.ts](file://src/lib/contact.ts)
 - [auth.ts](file://src/lib/auth.ts)
 - [authFetch.ts](file://src/lib/authFetch.ts)
 
 ## Architecture Overview
-The application uses a client-server model where the frontend triggers actions through UI components and hooks. Serverless API routes validate tokens, interact with R2 and Gemini, and return results to clients.
+The application uses a client-server model where the frontend triggers actions through UI components and hooks. Serverless API routes validate tokens, interact with R2 and Gemini, and coordinate with Modal GPU services for heavy image processing tasks.
 
 ```mermaid
 sequenceDiagram
 participant UI as "UI Components"
 participant Auth as "Auth Context/Hooks"
 participant API as "Next.js API Routes"
+participant Modal as "Modal GPU Service"
 participant FB as "Firebase Admin"
 participant R2 as "Cloudflare R2"
 participant AI as "Google Gemini"
@@ -163,7 +204,11 @@ API->>R2 : Upload image (multipart/form-data)
 R2-->>API : Object key + metadata
 API->>AI : Send image for moderation
 AI-->>API : Moderation result
-API-->>UI : Success response with object URL
+Note over API,Modal : For verified lists, trigger GPU processing
+API->>Modal : POST /process with batch items
+Modal->>R2 : PUT foreground/depth PNGs
+Modal-->>API : Processed results + scalars
+API-->>UI : Success response with object URLs
 UI->>API : Optional report via /api/contact-report
 API->>Mail : Send contact email
 Mail-->>API : Delivery status
@@ -174,9 +219,12 @@ API-->>UI : Confirmation
 - [route.ts (upload)](file://src/app/api/upload/route.ts)
 - [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
 - [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
+- [route.ts (check-list moderation)](file://src/app/api/moderation/check-list/route.ts)
 - [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [r2.ts](file://src/lib/r2.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
 - [contact.ts](file://src/lib/contact.ts)
 
 ## Detailed Component Analysis
@@ -429,8 +477,160 @@ API-->>UI : {url, status}
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
 
+## Modal Serverless GPU Integration
+
+### Overview
+The Modal serverless GPU service provides production-grade image processing capabilities running on NVIDIA L4 GPUs. This service handles background classification, Lucida matting for background removal, Depth-Anything-3 depth estimation, and precomputed statistics calculation for optimal frontend rendering performance.
+
+### Architecture
+The Modal service operates as a compute-only endpoint that never holds database or R2 credentials. It processes images through a sophisticated pipeline:
+
+```mermaid
+sequenceDiagram
+participant TS as "TypeScript Driver"
+participant Modal as "Modal GPU Service"
+participant Models as "AI Models"
+participant R2 as "Cloudflare R2"
+TS->>Modal : POST /process with batch items
+Modal->>Models : Load classification models
+Models-->>Modal : Classification results
+Modal->>Models : Run Lucida matting (if needed)
+Models-->>Modal : Alpha masks
+Modal->>Models : Run Depth Anything 3
+Models-->>Modal : Depth maps
+Modal->>R2 : PUT foreground PNGs (presigned URLs)
+Modal->>R2 : PUT depth PNGs (presigned URLs)
+Modal-->>TS : Results with scalars + URLs
+```
+
+**Diagram sources**
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
+
+### Key Features
+
+#### Background Classification
+The service automatically classifies images into four categories:
+- **Transparent**: Already cut out cards with meaningful alpha channels
+- **Solid black/white background**: Cards suitable for background removal
+- **Opaque**: Real backgrounds requiring full-scene depth only
+
+#### Background Removal (Lucida Matting)
+For solid background images, the service applies advanced matting using the egeorcun/lucida model to create precise alpha masks and trim subjects to optimal bounding boxes.
+
+#### Depth Map Creation
+All images receive depth estimation using Depth-Anything-3 (DA3-SMALL), producing relative depth maps that enable parallax effects in the frontend.
+
+#### Precomputed Statistics
+The service calculates color and depth statistics that mirror the frontend's computation, allowing the browser to skip expensive getImageData passes and render optimized parallax effects.
+
+### Cost Safety and Resource Management
+
+#### Watchdog System
+The service implements multiple layers of cost protection:
+
+```mermaid
+flowchart TD
+Start(["Batch Processing Start"]) --> BudgetCalc["Calculate Time Budget:<br/>STARTUP_S + AVG_PER_IMAGE_S × n × BUFFER + GRACE"]
+BudgetCalc --> Monitor["Monitor Processing Time"]
+Monitor --> WithinBudget{"Within Budget?"}
+WithinBudget --> |Yes| Continue["Continue Processing"]
+WithinBudget --> |No| GracePeriod["Enter Grace Period"]
+GracePeriod --> HardKill{"Hard Kill Threshold?"}
+HardKill --> |No| Continue
+HardKill --> |Yes| Terminate["Terminate Container<br/>Stop Billing"]
+Continue --> NextItem["Process Next Item"]
+NextItem --> Monitor
+```
+
+**Diagram sources**
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
+
+Key safety parameters:
+- **Startup budget**: 30 seconds for cold start and model loading
+- **Per-image budget**: 5 seconds average with 20% buffer
+- **Grace period**: 5 seconds before hard termination
+- **Container limits**: Maximum 1 container, 300-second timeout
+
+#### Resource Optimization
+- **Model caching**: Hugging Face weights cached in persistent volumes
+- **GPU utilization**: Single warm GPU processes entire batches efficiently
+- **Memory management**: 8GB memory allocation optimized for L4 GPUs
+- **Cold start optimization**: ~14-second startup time with pre-loaded models
+
+### Integration with Application
+
+#### TypeScript Driver
+The `cardImagePipeline.ts` module orchestrates the Modal service:
+
+```mermaid
+flowchart TD
+Input["Card Images"] --> Presign["Generate R2 Presigned URLs"]
+Presign --> Claim["Claim Processing Rows"]
+Claim --> Batch["Create Batch Items"]
+Batch --> CallModal["POST /process to Modal"]
+CallModal --> HandleResults["Handle Results"]
+HandleResults --> UpdateDB["Update Database"]
+UpdateDB --> Complete["Processing Complete"]
+```
+
+**Diagram sources**
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+
+#### Automatic Triggering
+The pipeline automatically runs when lists become verified through the moderation system, ensuring processed images are available for parallax effects without blocking user interactions.
+
+### Configuration and Deployment
+
+#### Environment Setup
+Required environment variables:
+- `CARD_IMAGE_MODAL_URL`: Deployed Modal endpoint URL
+- `CARD_IMAGE_MODAL_SECRET`: Bearer token for endpoint authentication
+- `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`: For local deployment CLI
+
+#### Deployment Process
+```bash
+# Install Modal CLI
+pip install modal
+
+# Authenticate with Modal
+modal token set --token-id $MODAL_TOKEN_ID --token-secret $MODAL_TOKEN_SECRET
+
+# Create endpoint secret
+modal secret create card-image-pipeline PROCESS_ENDPOINT_SECRET=<your-secret>
+
+# Deploy the service
+modal deploy scripts/image-pipeline/modal/modal_app.py
+```
+
+### Performance Characteristics
+- **Processing speed**: ~5 seconds per image on L4 GPUs
+- **Batch efficiency**: Single cold start processes entire batches
+- **Memory usage**: Optimized for 8GB allocation
+- **Concurrent processing**: Sequential processing maximizes GPU utilization
+- **Error handling**: Individual item failures don't affect batch processing
+
+### Troubleshooting Modal Integration
+
+#### Common Issues
+- **Cold start delays**: Initial requests may take 14+ seconds for model loading
+- **Resource limits**: Excessive batch sizes may trigger cost watchdogs
+- **Network timeouts**: Large image processing requires extended timeouts
+- **Model loading failures**: Ensure proper dependencies and CUDA compatibility
+
+#### Monitoring and Debugging
+- Check Modal dashboard for container metrics and billing
+- Monitor processing times and success rates
+- Review error logs for specific failure patterns
+- Validate presigned URL expiration and R2 permissions
+
+**Section sources**
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [route.ts (check-list moderation)](file://src/app/api/moderation/check-list/route.ts)
+
 ## Dependency Analysis
-The following diagram maps dependencies between integration modules and API routes.
+The following diagram maps dependencies between integration modules and API routes, including the new Modal integration.
 
 ```mermaid
 graph LR
@@ -446,6 +646,10 @@ UploadAPI --> Gemini["gemini.ts"]
 StaticImages["/api/static/images/[filename]/route.ts"] --> R2
 UsersAvatar["/api/users/[uid]/avatar/route.ts"] --> Firebase["firebase.ts"]
 UsersAvatar --> R2
+CheckList["/api/moderation/check-list/route.ts"] --> CardPipeline["cardImagePipeline.ts"]
+CardPipeline --> ModalService["modal_app.py"]
+ModalService --> R2
+ModalService --> Models["AI Models"]
 ```
 
 **Diagram sources**
@@ -459,10 +663,13 @@ UsersAvatar --> R2
 - [route.ts (upload)](file://src/app/api/upload/route.ts)
 - [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
 - [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
+- [route.ts (check-list moderation)](file://src/app/api/moderation/check-list/route.ts)
 - [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [firebase.ts](file://src/lib/firebase.ts)
 - [r2.ts](file://src/lib/r2.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
 
 **Section sources**
 - [auth.ts](file://src/lib/auth.ts)
@@ -471,10 +678,13 @@ UsersAvatar --> R2
 - [route.ts (upload)](file://src/app/api/upload/route.ts)
 - [route.ts (static images)](file://src/app/api/static/images/[filename]/route.ts)
 - [route.ts (users avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
+- [route.ts (check-list moderation)](file://src/app/api/moderation/check-list/route.ts)
 - [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [firebase.ts](file://src/lib/firebase.ts)
 - [r2.ts](file://src/lib/r2.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
 
 ## Performance Considerations
 - Reduce payload sizes by compressing images before upload
@@ -483,8 +693,10 @@ UsersAvatar --> R2
 - Batch API calls where supported to minimize latency
 - Use connection pooling for external SDKs
 - Monitor cold start times for serverless functions and optimize initialization
-
-[No sources needed since this section provides general guidance]
+- **Optimize Modal GPU utilization**: Batch processing to maximize single GPU usage
+- **Implement intelligent caching**: Cache model weights and frequently accessed data
+- **Monitor processing costs**: Track GPU hours and implement cost alerts
+- **Scale horizontally**: Consider multiple Modal containers for high-volume scenarios
 
 ## Troubleshooting Guide
 Common issues and debugging approaches:
@@ -500,6 +712,11 @@ Common issues and debugging approaches:
   - Confirm API key and region settings
   - Handle rate limits with backoff and queues
   - Log payloads and responses for auditing
+- **Modal service issues**
+  - Verify endpoint availability and authentication
+  - Check GPU capacity and container scaling
+  - Monitor cost watchdog triggers and adjust budgets
+  - Validate model loading and dependency installation
 - Email delivery problems
   - Validate recipient addresses and template variables
   - Check provider logs and bounce handling
@@ -510,14 +727,22 @@ Debugging tips:
 - Use correlation IDs to trace requests across services
 - Mock external services during local testing
 - Monitor quotas and usage dashboards
+- **Use Modal dashboard**: Monitor container metrics, billing, and performance
+- **Test batch sizes**: Gradually increase batch sizes to find optimal performance
+- **Monitor GPU utilization**: Track GPU memory and processing times
+- **Implement circuit breakers**: Fail fast when Modal service is unavailable
 
 **Section sources**
 - [firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [r2.ts](file://src/lib/r2.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
+- [modal_app.py](file://scripts/image-pipeline/modal/modal_app.py)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [contact.ts](file://src/lib/contact.ts)
 - [auth.ts](file://src/lib/auth.ts)
 - [authFetch.ts](file://src/lib/authFetch.ts)
 
 ## Conclusion
-The Smash or Pass application integrates Firebase Authentication, Cloudflare R2, Google Gemini, and email/contact systems to deliver a secure, scalable, and user-friendly experience. By following the outlined best practices, security configurations, and troubleshooting strategies, teams can maintain reliability, optimize costs, and provide robust functionality across all integrated services.
+The Smash or Pass application integrates Firebase Authentication, Cloudflare R2, Google Gemini, Modal serverless GPU services, and email/contact systems to deliver a secure, scalable, and user-friendly experience. The addition of Modal GPU processing enables production-grade image manipulation with background removal, depth estimation, and optimized parallax rendering while maintaining cost controls and resource efficiency. By following the outlined best practices, security configurations, and troubleshooting strategies, teams can maintain reliability, optimize costs, and provide robust functionality across all integrated services.
+
+The Modal integration represents a significant architectural improvement, moving heavy computational tasks off the main application servers and onto specialized GPU infrastructure. This separation of concerns allows the core application to remain responsive while providing rich visual experiences through advanced image processing capabilities.

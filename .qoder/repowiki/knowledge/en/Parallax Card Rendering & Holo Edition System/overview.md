@@ -1,0 +1,1 @@
+Next.js swipe-deck app that renders cards with a Three.js depth-parallax surface and an in-shader holographic edition system (cosmo rings / crystal burst) driven by card tilt and procedural noise.

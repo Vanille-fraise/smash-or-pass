@@ -12,8 +12,31 @@
     @apply flex items-center gap-1.5;
 }
 
-.section {
-    @apply mt-1.5 w-full text-center text-[10px] uppercase tracking-wide text-zinc-400 dark:text-zinc-500;
+/* One collapsible category panel per section: closed by default so the strip
+   stays a thin row of category names. */
+.fold {
+    @apply mt-1.5 w-full;
+}
+
+.foldSummary {
+    @apply cursor-pointer select-none text-center text-[10px] uppercase tracking-wide text-zinc-400 dark:text-zinc-500;
+    list-style: none;
+}
+
+.foldSummary::-webkit-details-marker {
+    display: none;
+}
+
+.foldSummary::before {
+    content: "\25B8  ";
+}
+
+.fold[open] > .foldSummary::before {
+    content: "\25BE  ";
+}
+
+.fold[open] > .fields {
+    @apply mt-1;
 }
 
 .control input[type="range"] {
