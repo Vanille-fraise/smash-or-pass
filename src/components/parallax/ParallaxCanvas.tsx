@@ -25,13 +25,16 @@ import {
     DEFAULT_EDGE_SMOOTH_CELLS,
     DEFAULT_EDITION,
     DEFAULT_HOLO_PARAMS,
+    DEFAULT_HOLO_TEXTURE,
     EDITION_SHADER_IDS,
+    HOLO_TEXTURE_SHADER_IDS,
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
     STRENGTH_HOVER,
     type ColorAlgorithm,
     type EditionId,
     type HoloParams,
+    type HoloTextureId,
     type MotionParams,
     type ParallaxCardKind,
 } from "../../lib/parallaxPreview";
@@ -150,6 +153,7 @@ export type ParallaxCanvasProps = {
     // stacked scene and starts applying the foil from the very next frame.
     edition?: EditionId;
     holoParams?: HoloParams;
+    holoTexture?: HoloTextureId;
     className?: string;
 };
 
@@ -168,6 +172,7 @@ export default function ParallaxCanvas({
     edgeJumpSmooth = DEFAULT_EDGE_JUMP_SMOOTH,
     edition = DEFAULT_EDITION,
     holoParams = DEFAULT_HOLO_PARAMS,
+    holoTexture = DEFAULT_HOLO_TEXTURE,
     className,
 }: ParallaxCanvasProps) {
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -204,9 +209,9 @@ export default function ParallaxCanvas({
     const encodeOutput = colorAlgorithm !== "linear";
 
     // Live values read by the frame loop without re-registering it.
-    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams });
+    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture });
     useEffect(() => {
-        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams };
+        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture };
     });
 
     // precomputed is stable per card; hold it in a ref so the scene effect can
@@ -234,7 +239,7 @@ export default function ParallaxCanvas({
     const renderFrame = useCallback((): "ok" | "empty" | "error" => {
         const three = threeRef.current;
         if (!three) return "empty"; // scene not built yet; nothing to draw
-        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams } = propsRef.current;
+        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture } = propsRef.current;
         const isCutout = kind !== "scene";
         const uniforms = three.material.uniforms;
         const m = motion.current;
@@ -247,7 +252,8 @@ export default function ParallaxCanvas({
         uniforms.uTime.value = performance.now() / 1000;
         uniforms.uHoloIntensity.value = holoParams.intensity;
         uniforms.uHoloSheen.value = holoParams.sheen;
-        uniforms.uHoloSparkle.value = holoParams.sparkle;
+        uniforms.uTexture.value = HOLO_TEXTURE_SHADER_IDS[holoTexture];
+        uniforms.uHoloTexture.value = holoParams.texture;
         uniforms.uHoloScale.value = holoParams.patternScale;
         uniforms.uHoloDepth.value = holoParams.depthCoupling;
         // Adaptive grading: derived from this image's statistics, recomputed only

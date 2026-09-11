@@ -118,7 +118,8 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   uniform float uTime;
   uniform float uHoloIntensity;
   uniform float uHoloSheen;
-  uniform float uHoloSparkle;
+  uniform int uTexture;
+  uniform float uHoloTexture;
   uniform float uHoloScale;
   uniform float uHoloDepth;
   varying vec2 vUv;
@@ -205,29 +206,138 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));
   }
 
-  // Circle holo (cosmo rings): a few aspect-corrected rainbow rings with a soft
-  // glow, hue cycling around each ring and with the reflection coordinate.
-  vec3 circleHolo(vec2 uv, vec2 rc) {
+  // --- Topographic heightfields (foil micro-relief) --------------------------
+  // Deterministic, smooth heightfields - the canonical family used for 3D map
+  // generation. The foil relief is a VERY slight extra 3D variation layered on
+  // top of the card's real depth displacement: never random speckle.
+
+  // Unit gradient vector for a lattice point, from the lattice hash.
+  vec2 holoGradVec(vec2 p) {
+    float a = 6.28318 * holoHash(p);
+    return vec2(cos(a), sin(a));
+  }
+
+  // Classic Perlin gradient noise: lattice gradients interpolated by a quintic
+  // fade - the standard heightfield of 3D map generation.
+  float hPerlin(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float a = dot(holoGradVec(i), f);
+    float b = dot(holoGradVec(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
+    float c = dot(holoGradVec(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
+    float d = dot(holoGradVec(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) * 0.5 + 0.5;
+  }
+
+  // Simplex noise on the skewed 2D lattice (Gustavson's formulation).
+  float hSimplex(vec2 p) {
+    const vec2 C = vec2(0.211324865405187, 0.366025403784439);
+    vec2 i = floor(p + dot(p, C.yy));
+    vec2 x0 = p - i + dot(i, C.xx);
+    vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    vec2 x1 = x0 - i1 + C.xx;
+    vec2 x2 = x0 - 1.0 + 2.0 * C.xx;
+    vec3 w = max(0.5 - vec3(dot(x0, x0), dot(x1, x1), dot(x2, x2)), 0.0);
+    w = w * w * w * w;
+    float n = dot(w, vec3(
+      dot(holoGradVec(i), x0),
+      dot(holoGradVec(i + i1), x1),
+      dot(holoGradVec(i + 1.0), x2)));
+    return clamp(70.0 * n * 0.5 + 0.5, 0.0, 1.0);
+  }
+
+  // Fractal Brownian motion: four Perlin octaves, the terrain-workhorse sum.
+  float hFbm(vec2 p) {
+    float sum = 0.0;
+    float amp = 0.5;
+    for (int o = 0; o < 4; o++) {
+      sum += amp * (hPerlin(p) * 2.0 - 1.0);
+      p *= 2.03;
+      amp *= 0.5;
+    }
+    return sum * 0.5 + 0.5;
+  }
+
+  // Ridged multifractal: creased octaves, mountain-range contour relief.
+  float hRidged(vec2 p) {
+    float sum = 0.0;
+    float amp = 0.5;
+    for (int o = 0; o < 4; o++) {
+      float n = 1.0 - abs(hPerlin(p) * 2.0 - 1.0);
+      sum += n * n * amp;
+      p *= 2.17;
+      amp *= 0.5;
+    }
+    return clamp(sum, 0.0, 1.0);
+  }
+
+  // Voronoi (Worley F1): distance to the nearest feature point of a cellular
+  // lattice - cracked/cellular terrain relief.
+  float hVoronoi(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    float d = 2.0;
+    for (int y = -1; y <= 1; y++) {
+      for (int x = -1; x <= 1; x++) {
+        vec2 g = vec2(float(x), float(y));
+        vec2 o = vec2(holoHash(i + g), holoHash(i + g + 3.7));
+        d = min(d, length(g + o - f));
+      }
+    }
+    return clamp(d, 0.0, 1.0);
+  }
+
+  float holoHeight(vec2 p) {
+    if (uTexture == 1) return hPerlin(p);
+    if (uTexture == 2) return hSimplex(p);
+    if (uTexture == 3) return hFbm(p);
+    if (uTexture == 4) return hRidged(p);
+    return hVoronoi(p);
+  }
+
+  // One rainbow field over the whole face: every foil shape below is only a
+  // MASK on top of it, so shapes that intersect share the exact same colour at
+  // the shared coordinate. Tilt (rc), the depth term and time all move this
+  // single field, which keeps the foil glued to the card's 3D pose.
+  float holoHueField(vec2 uv, vec2 rc, float depthTerm) {
+    return uv.x * 0.55 + uv.y * 0.35
+      + rc.x * 1.1 + rc.y * 0.7
+      + depthTerm * uHoloDepth * 0.45
+      + uTime * 0.03;
+  }
+
+  // Circle holo (cosmo rings): sharp-edged, organically disturbed rings that
+  // mask the global rainbow field (no per-ring hue, so crossings agree).
+  vec3 circleHolo(vec2 uv, vec2 rc, float depthTerm) {
+    vec3 tint = holoRainbow(holoHueField(uv, rc, depthTerm));
     vec3 acc = vec3(0.0);
     vec2 asp = vec2(0.75, 1.0);
     for (int i = 0; i < 4; i++) {
       float fi = float(i);
       vec2 c = vec2(holoHash(vec2(fi, 3.7)), holoHash(vec2(fi, 9.1)));
-      float rad = 0.16 + 0.2 * holoHash(vec2(fi, 5.3));
-      float dist = length((uv - c) * asp);
-      float hue = atan(uv.y - c.y, uv.x - c.x) / 6.28318 + rc.x * 0.9 + dist * 1.4;
+      vec2 dv = (uv - c) * asp;
+      float dist = length(dv);
+      float ang = atan(dv.y, dv.x);
+      // Organic disturbance: smooth low-frequency wobble of the radius,
+      // sampled on the unit direction so it is periodic (no seam) and the
+      // shape reads as a hand-drawn circle, not a true one.
+      vec2 dir = vec2(cos(ang), sin(ang));
+      float wob = holoNoise(dir * 1.6 + fi * 7.0) - 0.5;
+      float rad = (0.16 + 0.2 * holoHash(vec2(fi, 5.3))) * (1.0 + 0.25 * wob);
       float band = abs(dist - rad);
-      // Crisp thin ring with a tight halo, so the artwork keeps its contrast.
-      float ring = smoothstep(0.012, 0.0, band);
-      float glow = smoothstep(0.05, 0.0, band) * 0.12;
-      acc += holoRainbow(hue) * (ring + glow);
+      // Very sharp border: a pixel or two of anti-aliasing, no halo at all.
+      float ring = 1.0 - smoothstep(0.002, 0.004, band);
+      acc += tint * ring;
     }
     return acc;
   }
 
   // Firework holo (crystal burst): polar spoke bursts around a few centers,
-  // sharpened into shards and broken up by a crystalline micro grain.
-  vec3 fireworkHolo(vec2 uv, vec2 rc) {
+  // sharpened into shards; like the rings they only mask the global field.
+  vec3 fireworkHolo(vec2 uv, vec2 rc, float depthTerm) {
+    // Silver-biased tint: real crystal foil reads metallic with rainbow glints.
+    vec3 tint = mix(holoRainbow(holoHueField(uv, rc, depthTerm)), vec3(0.85), 0.45);
     vec3 acc = vec3(0.0);
     vec2 asp = vec2(0.75, 1.0);
     for (int i = 0; i < 5; i++) {
@@ -241,45 +351,40 @@ export function buildFragmentShader(encodeOutput: boolean): string {
       // fast radial term turns the whole face into a concentric moire mesh).
       float spokes = 0.5 + 0.5 * sin(ang * (48.0 + 40.0 * holoHash(vec2(fi, 4.4))) + rad * 24.0 * uHoloScale);
       float burst = pow(spokes, 10.0) * smoothstep(0.40, 0.06, rad);
-      float hue = ang / 6.28318 + rad * 1.3 + rc.x * 0.8 + vDepth * uHoloDepth * 0.5;
-      // Silver-biased tint: real crystal foil reads metallic with rainbow glints.
-      acc += mix(holoRainbow(hue), vec3(0.85), 0.45) * burst;
+      acc += tint * burst;
     }
-    acc *= 0.55 + 0.75 * holoNoise(uv * 320.0 * uHoloScale);
     return acc;
   }
 
-  // Star-glint texture: hashed grid cells, a 4-point cross falloff and a twinkle
-  // keyed on time and the reflection coordinate, so glints fire as the card tilts.
-  float holoSparkle(vec2 uv, vec2 rc) {
-    vec2 g = uv * 110.0 * uHoloScale;
-    vec2 cell = floor(g);
-    vec2 f = fract(g) - 0.5;
-    float h = holoHash(cell);
-    float tw = 0.5 + 0.5 * sin(uTime * 2.2 + h * 40.0 + rc.x * 7.0);
-    float star = pow(max(0.0, 1.0 - (abs(f.x) + abs(f.y)) * 2.4), 3.0);
-    return star * step(0.93, h) * tw;
-  }
-
   vec3 applyEdition(vec3 c, float alpha) {
-    // Reflection coordinate: face position + live card tilt + per-depth offset,
-    // so hue and sheen sweep with the body tilt AND with the 3D parallax (near
-    // and far artwork catch different iridescence).
-    vec2 rc = (vUv - 0.5) + uTilt * 0.45 + vDepth * uHoloDepth * 0.18;
+    // Reflection coordinate: face position + live card tilt (strong weight so
+    // the colour sweep clearly follows the body rotation) + per-depth offset.
+    vec2 rc = (vUv - 0.5) + uTilt * 1.2 + vDepth * uHoloDepth * 0.18;
+    // Topographic micro-relief: a very slight extra 3D variation on top of the
+    // real depth displacement. The heightfield gradient bends the reflection
+    // like a bump map and the height nudges the depth term that drives hue.
+    vec2 hp = vUv * uHoloScale * 8.0;
+    float h = holoHeight(hp);
+    float e = 0.02;
+    vec2 grad = vec2(
+      holoHeight(hp + vec2(e, 0.0)) - h,
+      holoHeight(hp + vec2(0.0, e)) - h) / e;
+    rc += grad * uHoloTexture * 0.08;
+    float depthTerm = vDepth + (h - 0.5) * uHoloTexture * 1.2;
     float lum = colorLuminance(c);
     vec3 holo;
     if (uEdition == 1) {
-      holo = circleHolo(vUv, rc);
+      holo = circleHolo(vUv, rc, depthTerm);
     } else {
-      holo = fireworkHolo(vUv, rc);
+      holo = fireworkHolo(vUv, rc, depthTerm);
     }
     // Foil reads strongest in mid/dark ink; highlights stay clean.
     float foil = mix(1.0, 1.0 - lum * 0.75, 0.7);
-    // Specular sweep: a narrow rainbow band crossing the face with the tilt.
+    // Specular sweep: a narrow rainbow band crossing the face with the tilt,
+    // coloured by the same global field (offset by half a cycle).
     float sweep = pow(max(0.0, 1.0 - abs((rc.x + rc.y) * 2.2)), 8.0);
     vec3 add = holo * uHoloIntensity * foil
-      + holoRainbow(rc.x * 1.5 + rc.y) * sweep * uHoloSheen
-      + vec3(holoSparkle(vUv, rc) * uHoloSparkle);
+      + holoRainbow(holoHueField(vUv, rc, depthTerm) + 0.5) * sweep * uHoloSheen;
     // Alpha-masked so cutout subjects keep their transparency.
     return c + add * alpha;
   }
@@ -718,7 +823,8 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         uTime: { value: 0 },
         uHoloIntensity: { value: 0 },
         uHoloSheen: { value: 0 },
-        uHoloSparkle: { value: 0 },
+        uTexture: { value: 1 },
+        uHoloTexture: { value: 0 },
         uHoloScale: { value: 1 },
         uHoloDepth: { value: 0 },
     };

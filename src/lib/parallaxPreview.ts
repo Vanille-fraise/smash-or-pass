@@ -151,8 +151,8 @@ export type EditionId = "none" | "circleHolo" | "fireworkHolo";
 
 export const EDITION_OPTIONS: { value: EditionId; label: string; title: string }[] = [
     { value: "none", label: "No edition", title: "The plain graded surface, exactly as authored" },
-    { value: "circleHolo", label: "Circle holo (cosmo rings)", title: "Rainbow rings and star sparkles sweeping the whole face with the tilt" },
-    { value: "fireworkHolo", label: "Firework holo (crystal burst)", title: "Crystalline radial burst foil, iridescent and grain-textured" },
+    { value: "circleHolo", label: "Circle holo (cosmo rings)", title: "Sharp disturbed rainbow rings masking one time-evolving gradient, sweeping with the tilt" },
+    { value: "fireworkHolo", label: "Firework holo (crystal burst)", title: "Crystalline radial burst foil masking the same evolving rainbow gradient" },
 ];
 
 // Fragment-shader branch ids; must match the uEdition comparisons in parallaxCore.
@@ -164,14 +164,40 @@ export const EDITION_SHADER_IDS: Record<EditionId, number> = {
 
 export const DEFAULT_EDITION: EditionId = "none";
 
+// Foil micro-relief texture: the heightfield algorithm that adds a very slight
+// extra 3D variation on top of the card's real depth displacement. These are
+// the canonical topography heightfields from 3D map generation (Perlin first,
+// the standard one); the fragment shader branches on the matching id.
+export type HoloTextureId = "perlin" | "simplex" | "fbm" | "ridged" | "voronoi";
+
+export const HOLO_TEXTURE_OPTIONS: { value: HoloTextureId; label: string; title: string }[] = [
+    { value: "perlin", label: "Perlin noise", title: "Classic gradient noise - the standard 3D map generation heightfield" },
+    { value: "simplex", label: "Simplex noise", title: "Perlin's simplex lattice: smoother, fewer directional artifacts" },
+    { value: "fbm", label: "Fractal Brownian motion", title: "Layered Perlin octaves: natural terrain-like relief" },
+    { value: "ridged", label: "Ridged multifractal", title: "Ridge-crested octaves: mountain-range contour relief" },
+    { value: "voronoi", label: "Voronoi cells", title: "Worley cellular distance: cracked/cellular terrain relief" },
+];
+
+// Fragment-shader branch ids; must match the uTexture comparisons in parallaxCore.
+export const HOLO_TEXTURE_SHADER_IDS: Record<HoloTextureId, number> = {
+    perlin: 1,
+    simplex: 2,
+    fbm: 3,
+    ridged: 4,
+    voronoi: 5,
+};
+
+export const DEFAULT_HOLO_TEXTURE: HoloTextureId = "perlin";
+
 // Foil look parameters, tunable through the dev panel like the motion params.
-// intensity: overall foil strength; sheen: tilt-driven specular sweep; sparkle:
-// glint texture amount; patternScale: pattern frequency; depthCoupling: how much
-// the depth parallax shifts the iridescence (near vs far catch different hues).
+// intensity: overall foil strength; sheen: tilt-driven specular sweep; texture:
+// micro-relief strength (topographic heightfield bend); patternScale: pattern
+// frequency; depthCoupling: how much the depth parallax shifts the iridescence
+// (near vs far catch different hues).
 export type HoloParams = {
     intensity: number;
     sheen: number;
-    sparkle: number;
+    texture: number;
     patternScale: number;
     depthCoupling: number;
 };
@@ -179,7 +205,7 @@ export type HoloParams = {
 export const DEFAULT_HOLO_PARAMS: HoloParams = {
     intensity: 0.5,
     sheen: 0.3,
-    sparkle: 0.3,
+    texture: 0.25,
     patternScale: 1,
     depthCoupling: 0.6,
 };

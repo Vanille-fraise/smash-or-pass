@@ -13,6 +13,7 @@ import {
   type ColorAlgorithm,
   type EditionId,
   type HoloParams,
+  type HoloTextureId,
   type MotionParams,
   type ParallaxCardKind,
 } from "../lib/parallaxPreview";
@@ -92,6 +93,7 @@ export type SwipeCardProps = {
   // so cards keep the plain graded render.
   edition?: EditionId;
   holoParams?: HoloParams;
+  holoTexture?: HoloTextureId;
 };
 
 export type SwipeCardHandle = {
@@ -106,7 +108,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, edition, holoParams }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -725,6 +727,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 edgeJumpSmooth={edgeJumpSmooth}
                 edition={edition}
                 holoParams={holoParams}
+                holoTexture={holoTexture}
                 precomputed={precomputed}
                 frozen={Boolean(disabled)}
               />

@@ -31,7 +31,7 @@ function motionField(key: keyof typeof DEFAULT_MOTION_PARAMS, label: string): Tu
 const HOLO_KEYS = {
     intensity: "holoIntensity",
     sheen: "holoSheen",
-    sparkle: "holoSparkle",
+    texture: "holoTexture",
     patternScale: "holoPatternScale",
     depthCoupling: "holoDepthCoupling",
 } as const;
@@ -94,7 +94,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         },
         holoField("intensity", "Holo intensity"),
         holoField("sheen", "Holo sheen"),
-        holoField("sparkle", "Holo sparkle"),
+        holoField("texture", "Holo texture"),
         holoField("patternScale", "Holo scale"),
         holoField("depthCoupling", "Holo depth"),
     ],
@@ -115,7 +115,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         showSubjectShadow: DEFAULT_SHOW_SUBJECT_SHADOW,
         holoIntensity: DEFAULT_HOLO_PARAMS.intensity,
         holoSheen: DEFAULT_HOLO_PARAMS.sheen,
-        holoSparkle: DEFAULT_HOLO_PARAMS.sparkle,
+        holoTexture: DEFAULT_HOLO_PARAMS.texture,
         holoPatternScale: DEFAULT_HOLO_PARAMS.patternScale,
         holoDepthCoupling: DEFAULT_HOLO_PARAMS.depthCoupling,
     }),

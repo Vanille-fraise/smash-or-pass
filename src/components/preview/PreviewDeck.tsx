@@ -24,11 +24,14 @@ import {
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
     DEFAULT_SHOW_SUBJECT_SHADOW,
+    DEFAULT_HOLO_TEXTURE,
     EDITION_OPTIONS,
+    HOLO_TEXTURE_OPTIONS,
     fetchPreviewCards,
     type ColorAlgorithm,
     type EditionId,
     type HoloParams,
+    type HoloTextureId,
     type MotionParams,
     type PreviewCard,
 } from "../../lib/parallaxPreview";
@@ -66,6 +69,7 @@ export default function PreviewDeck() {
     // Edition (holo foil) under test. Applied to the currently visible card only:
     // the frozen stacked surface keeps the plain render, exactly like production.
     const [edition, setEdition] = useState<EditionId>(DEFAULT_EDITION);
+    const [holoTexture, setHoloTexture] = useState<HoloTextureId>(DEFAULT_HOLO_TEXTURE);
     const [holoParams, setHoloParams] = useState<HoloParams>(DEFAULT_HOLO_PARAMS);
 
     const [dragVelocity, setDragVelocity] = useState(0);
@@ -186,7 +190,7 @@ export default function PreviewDeck() {
             edgeJumpSmooth,
             holoIntensity: holoParams.intensity,
             holoSheen: holoParams.sheen,
-            holoSparkle: holoParams.sparkle,
+            holoTexture: holoParams.texture,
             holoPatternScale: holoParams.patternScale,
             holoDepthCoupling: holoParams.depthCoupling,
         }),
@@ -213,7 +217,7 @@ export default function PreviewDeck() {
         setHoloParams({
             intensity: Number(next.holoIntensity),
             sheen: Number(next.holoSheen),
-            sparkle: Number(next.holoSparkle),
+            texture: Number(next.holoTexture),
             patternScale: Number(next.holoPatternScale),
             depthCoupling: Number(next.holoDepthCoupling),
         });
@@ -271,6 +275,21 @@ export default function PreviewDeck() {
                             ))}
                         </select>
                     </label>
+                    <label className={styles.tuningLabel} title="Holo texture (preview only)">
+                        <span>Holo texture</span>
+                        <select
+                            className={styles.tuningSelect}
+                            title="Holo texture (preview only)"
+                            value={holoTexture}
+                            onChange={(event) => setHoloTexture(event.target.value as HoloTextureId)}
+                        >
+                            {HOLO_TEXTURE_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value} title={option.title}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
                 </div>
                 <TuningPanel
                     group={PARALLAX_GROUP}
@@ -305,6 +324,7 @@ export default function PreviewDeck() {
                                     edgeSmoothCells={cardEdgeSmoothCells}
                                     edgeJumpSmooth={edgeJumpSmooth}
                                     holoParams={holoParams}
+                                    holoTexture={holoTexture}
                                 />
                             </div>
                         )}
@@ -331,6 +351,7 @@ export default function PreviewDeck() {
                                     edgeJumpSmooth={edgeJumpSmooth}
                                     edition={edition}
                                     holoParams={holoParams}
+                                    holoTexture={holoTexture}
                                 />
                             )}
                         </div>
