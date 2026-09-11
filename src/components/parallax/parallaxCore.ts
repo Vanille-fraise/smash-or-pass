@@ -120,6 +120,29 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   uniform float uHoloSheen;
   uniform int uTexture;
   uniform float uHoloTexture;
+  // Per-option formula parameters (see parallaxPreview): the shape constants of
+  // each edition and heightfield, tunable from the dev panel. Counts break out
+  // of constant-bound loops, so the GLSL ES 1.00 loop rules still hold.
+  uniform int uCircleRings;
+  uniform float uCircleRadiusBase;
+  uniform float uCircleRadiusVar;
+  uniform float uCircleWobbleAmp;
+  uniform float uCircleWobbleFreq;
+  uniform float uCircleEdge;
+  uniform int uFwBursts;
+  uniform float uFwSpokeBase;
+  uniform float uFwSpokeVar;
+  uniform float uFwRadialFreq;
+  uniform float uFwShardSharp;
+  uniform float uFwBurstRadius;
+  uniform float uFwBurstCore;
+  uniform float uFwSilverMix;
+  uniform float uTfScale;
+  uniform int uTfOctaves;
+  uniform float uTfLacunarity;
+  uniform float uTfGain;
+  uniform float uTfSharpness;
+  uniform float uTfJitter;
   uniform float uHoloScale;
   uniform float uHoloDepth;
   varying vec2 vUv;
@@ -251,10 +274,11 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   float hFbm(vec2 p) {
     float sum = 0.0;
     float amp = 0.5;
-    for (int o = 0; o < 4; o++) {
+    for (int o = 0; o < 8; o++) {
+      if (o >= uTfOctaves) break;
       sum += amp * (hPerlin(p) * 2.0 - 1.0);
-      p *= 2.03;
-      amp *= 0.5;
+      p *= uTfLacunarity;
+      amp *= uTfGain;
     }
     return sum * 0.5 + 0.5;
   }
@@ -263,11 +287,12 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   float hRidged(vec2 p) {
     float sum = 0.0;
     float amp = 0.5;
-    for (int o = 0; o < 4; o++) {
+    for (int o = 0; o < 8; o++) {
+      if (o >= uTfOctaves) break;
       float n = 1.0 - abs(hPerlin(p) * 2.0 - 1.0);
-      sum += n * n * amp;
-      p *= 2.17;
-      amp *= 0.5;
+      sum += pow(n, uTfSharpness) * amp;
+      p *= uTfLacunarity;
+      amp *= uTfGain;
     }
     return clamp(sum, 0.0, 1.0);
   }
@@ -281,7 +306,7 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     for (int y = -1; y <= 1; y++) {
       for (int x = -1; x <= 1; x++) {
         vec2 g = vec2(float(x), float(y));
-        vec2 o = vec2(holoHash(i + g), holoHash(i + g + 3.7));
+        vec2 o = uTfJitter * vec2(holoHash(i + g), holoHash(i + g + 3.7));
         d = min(d, length(g + o - f));
       }
     }
@@ -289,6 +314,7 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   }
 
   float holoHeight(vec2 p) {
+    p *= uTfScale;
     if (uTexture == 1) return hPerlin(p);
     if (uTexture == 2) return hSimplex(p);
     if (uTexture == 3) return hFbm(p);
@@ -313,7 +339,8 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     vec3 tint = holoRainbow(holoHueField(uv, rc, depthTerm));
     vec3 acc = vec3(0.0);
     vec2 asp = vec2(0.75, 1.0);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 8; i++) {
+      if (i >= uCircleRings) break;
       float fi = float(i);
       vec2 c = vec2(holoHash(vec2(fi, 3.7)), holoHash(vec2(fi, 9.1)));
       vec2 dv = (uv - c) * asp;
@@ -323,11 +350,12 @@ export function buildFragmentShader(encodeOutput: boolean): string {
       // sampled on the unit direction so it is periodic (no seam) and the
       // shape reads as a hand-drawn circle, not a true one.
       vec2 dir = vec2(cos(ang), sin(ang));
-      float wob = holoNoise(dir * 1.6 + fi * 7.0) - 0.5;
-      float rad = (0.16 + 0.2 * holoHash(vec2(fi, 5.3))) * (1.0 + 0.25 * wob);
+      float wob = holoNoise(dir * uCircleWobbleFreq + fi * 7.0) - 0.5;
+      float rad = (uCircleRadiusBase + uCircleRadiusVar * holoHash(vec2(fi, 5.3)))
+        * (1.0 + uCircleWobbleAmp * wob);
       float band = abs(dist - rad);
       // Very sharp border: a pixel or two of anti-aliasing, no halo at all.
-      float ring = 1.0 - smoothstep(0.002, 0.004, band);
+      float ring = 1.0 - smoothstep(uCircleEdge, uCircleEdge * 2.0, band);
       acc += tint * ring;
     }
     return acc;
@@ -337,10 +365,11 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   // sharpened into shards; like the rings they only mask the global field.
   vec3 fireworkHolo(vec2 uv, vec2 rc, float depthTerm) {
     // Silver-biased tint: real crystal foil reads metallic with rainbow glints.
-    vec3 tint = mix(holoRainbow(holoHueField(uv, rc, depthTerm)), vec3(0.85), 0.45);
+    vec3 tint = mix(holoRainbow(holoHueField(uv, rc, depthTerm)), vec3(0.85), uFwSilverMix);
     vec3 acc = vec3(0.0);
     vec2 asp = vec2(0.75, 1.0);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 8; i++) {
+      if (i >= uFwBursts) break;
       float fi = float(i);
       vec2 c = vec2(holoHash(vec2(fi, 1.3)), holoHash(vec2(fi, 8.2)));
       vec2 d = (uv - c) * asp;
@@ -349,8 +378,8 @@ export function buildFragmentShader(encodeOutput: boolean): string {
       // Dense fine needles: high ANGULAR frequency with only a slow radial
       // modulation, so each burst reads as radial shards from its centre (a
       // fast radial term turns the whole face into a concentric moire mesh).
-      float spokes = 0.5 + 0.5 * sin(ang * (48.0 + 40.0 * holoHash(vec2(fi, 4.4))) + rad * 24.0 * uHoloScale);
-      float burst = pow(spokes, 10.0) * smoothstep(0.40, 0.06, rad);
+      float spokes = 0.5 + 0.5 * sin(ang * (uFwSpokeBase + uFwSpokeVar * holoHash(vec2(fi, 4.4))) + rad * uFwRadialFreq * uHoloScale);
+      float burst = pow(spokes, uFwShardSharp) * smoothstep(uFwBurstRadius, uFwBurstCore, rad);
       acc += tint * burst;
     }
     return acc;
@@ -825,6 +854,26 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         uHoloSheen: { value: 0 },
         uTexture: { value: 1 },
         uHoloTexture: { value: 0 },
+        uCircleRings: { value: 4 },
+        uCircleRadiusBase: { value: 0.16 },
+        uCircleRadiusVar: { value: 0.2 },
+        uCircleWobbleAmp: { value: 0.25 },
+        uCircleWobbleFreq: { value: 1.6 },
+        uCircleEdge: { value: 0.002 },
+        uFwBursts: { value: 5 },
+        uFwSpokeBase: { value: 48 },
+        uFwSpokeVar: { value: 40 },
+        uFwRadialFreq: { value: 24 },
+        uFwShardSharp: { value: 10 },
+        uFwBurstRadius: { value: 0.4 },
+        uFwBurstCore: { value: 0.06 },
+        uFwSilverMix: { value: 0.45 },
+        uTfScale: { value: 1 },
+        uTfOctaves: { value: 4 },
+        uTfLacunarity: { value: 2 },
+        uTfGain: { value: 0.5 },
+        uTfSharpness: { value: 2 },
+        uTfJitter: { value: 1 },
         uHoloScale: { value: 1 },
         uHoloDepth: { value: 0 },
     };

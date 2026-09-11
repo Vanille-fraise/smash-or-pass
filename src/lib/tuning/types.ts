@@ -4,7 +4,7 @@
 
 export type TunableValue = number | string | boolean;
 
-export type TunableFieldType = "number" | "enum" | "bool";
+export type TunableFieldType = "number" | "int" | "enum" | "bool";
 
 // Where a field's default lives in the source tree. `symbol` is the exported
 // const name; when `property` is set the symbol is an object literal and the
@@ -20,6 +20,15 @@ export type TunableField = {
     label: string;
     type: TunableFieldType;
     options?: { value: string; label: string }[];
+    // Integer slider bounds ("int" fields only); default 1..8.
+    min?: number;
+    max?: number;
+    // Header rendered above the field when it differs from the previous
+    // field's section, so dynamic field sets read as grouped blocks.
+    section?: string;
+    // Visibility tags (e.g. "edition:circleHolo", "texture:fbm"): untagged
+    // fields always show; tagged ones only when the view selects their tag.
+    tags?: string[];
     target: TunableTarget;
 };
 

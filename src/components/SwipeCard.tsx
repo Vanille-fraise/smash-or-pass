@@ -10,9 +10,12 @@ import {
   DEFAULT_INVERT_DEPTH,
   DEFAULT_MOTION_PARAMS,
   DEFAULT_SHOW_SUBJECT_SHADOW,
+  type CircleHoloParams,
   type ColorAlgorithm,
   type EditionId,
+  type FireworkHoloParams,
   type HoloParams,
+  type HoloTextureFormulaParams,
   type HoloTextureId,
   type MotionParams,
   type ParallaxCardKind,
@@ -94,6 +97,9 @@ export type SwipeCardProps = {
   edition?: EditionId;
   holoParams?: HoloParams;
   holoTexture?: HoloTextureId;
+  circleHoloParams?: CircleHoloParams;
+  fireworkHoloParams?: FireworkHoloParams;
+  textureFormulaParams?: HoloTextureFormulaParams;
 };
 
 export type SwipeCardHandle = {
@@ -108,7 +114,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -728,6 +734,9 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 edition={edition}
                 holoParams={holoParams}
                 holoTexture={holoTexture}
+                circleHoloParams={circleHoloParams}
+                fireworkHoloParams={fireworkHoloParams}
+                textureFormulaParams={textureFormulaParams}
                 precomputed={precomputed}
                 frozen={Boolean(disabled)}
               />

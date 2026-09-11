@@ -1,9 +1,11 @@
 "use client";
 
 // Reusable, dev-only tuning panel. Renders one control per field by type
-// (number -> 0.1x-10x log slider, enum -> dropdown, bool -> checkbox), streams
-// live changes up through onChange, and offers Reset (back to code defaults) and
-// Set as default (POST the tuned values so they are written into the source).
+// (number -> 0.1x-10x log slider, int -> bounded integer slider, enum ->
+// dropdown, bool -> checkbox), groups fields under section headers when the
+// schema tags them, streams live changes up through onChange, and offers
+// Reset (back to code defaults) and Set as default (POST the tuned values so
+// they are written into the source).
 
 import React, { useCallback, useMemo, useState } from "react";
 import styles from "./TuningPanel.module.css";
@@ -79,6 +81,27 @@ function FieldControl({
         );
     }
 
+    // int: linear slider over the field's bounds, whole steps only.
+    if (field.type === "int") {
+        const min = field.min ?? 1;
+        const max = field.max ?? 8;
+        const current = typeof value === "number" ? Math.round(value) : min;
+        return (
+            <label className={styles.control} title={`${field.label} (${min} - ${max})`}>
+                <span>{field.label}</span>
+                <input
+                    type="range"
+                    min={min}
+                    max={max}
+                    step={1}
+                    value={current}
+                    onChange={(event) => onChange(field.key, Number(event.target.value))}
+                />
+                <span className={styles.value}>{current}</span>
+            </label>
+        );
+    }
+
     // number: 0.1x-10x of the default. A zero default falls back to a base of 1.
     const base = typeof defaultValue === "number" && defaultValue !== 0 ? defaultValue : 1;
     const current = typeof value === "number" ? value : base;
@@ -150,14 +173,18 @@ export default function TuningPanel({ group, values, onChange }: Props) {
     return (
         <div className={styles.panel}>
             <div className={styles.fields}>
-                {group.fields.map((field) => (
-                    <FieldControl
-                        key={field.key}
-                        field={field}
-                        value={values[field.key]}
-                        defaultValue={defaults[field.key]}
-                        onChange={setField}
-                    />
+                {group.fields.map((field, index) => (
+                    <React.Fragment key={field.key}>
+                        {field.section && field.section !== group.fields[index - 1]?.section && (
+                            <div className={styles.section}>{field.section}</div>
+                        )}
+                        <FieldControl
+                            field={field}
+                            value={values[field.key]}
+                            defaultValue={defaults[field.key]}
+                            onChange={setField}
+                        />
+                    </React.Fragment>
                 ))}
             </div>
             <div className={styles.footer}>

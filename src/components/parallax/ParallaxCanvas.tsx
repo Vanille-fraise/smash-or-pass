@@ -23,17 +23,23 @@ import {
     COVER_CROP_EPSILON,
     DEFAULT_EDGE_JUMP_SMOOTH,
     DEFAULT_EDGE_SMOOTH_CELLS,
+    DEFAULT_CIRCLE_HOLO_PARAMS,
     DEFAULT_EDITION,
+    DEFAULT_FIREWORK_HOLO_PARAMS,
     DEFAULT_HOLO_PARAMS,
     DEFAULT_HOLO_TEXTURE,
+    DEFAULT_HOLO_TEXTURE_FORMULAS,
     EDITION_SHADER_IDS,
     HOLO_TEXTURE_SHADER_IDS,
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
     STRENGTH_HOVER,
     type ColorAlgorithm,
+    type CircleHoloParams,
     type EditionId,
+    type FireworkHoloParams,
     type HoloParams,
+    type HoloTextureFormulaParams,
     type HoloTextureId,
     type MotionParams,
     type ParallaxCardKind,
@@ -154,6 +160,11 @@ export type ParallaxCanvasProps = {
     edition?: EditionId;
     holoParams?: HoloParams;
     holoTexture?: HoloTextureId;
+    // Formula parameters of each foil and of the selected heightfield: uniform
+    // writes only, like the look params above.
+    circleHoloParams?: CircleHoloParams;
+    fireworkHoloParams?: FireworkHoloParams;
+    textureFormulaParams?: HoloTextureFormulaParams;
     className?: string;
 };
 
@@ -173,6 +184,9 @@ export default function ParallaxCanvas({
     edition = DEFAULT_EDITION,
     holoParams = DEFAULT_HOLO_PARAMS,
     holoTexture = DEFAULT_HOLO_TEXTURE,
+    circleHoloParams = DEFAULT_CIRCLE_HOLO_PARAMS,
+    fireworkHoloParams = DEFAULT_FIREWORK_HOLO_PARAMS,
+    textureFormulaParams = DEFAULT_HOLO_TEXTURE_FORMULAS[DEFAULT_HOLO_TEXTURE],
     className,
 }: ParallaxCanvasProps) {
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -209,9 +223,9 @@ export default function ParallaxCanvas({
     const encodeOutput = colorAlgorithm !== "linear";
 
     // Live values read by the frame loop without re-registering it.
-    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture });
+    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams });
     useEffect(() => {
-        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture };
+        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams };
     });
 
     // precomputed is stable per card; hold it in a ref so the scene effect can
@@ -239,7 +253,7 @@ export default function ParallaxCanvas({
     const renderFrame = useCallback((): "ok" | "empty" | "error" => {
         const three = threeRef.current;
         if (!three) return "empty"; // scene not built yet; nothing to draw
-        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture } = propsRef.current;
+        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams } = propsRef.current;
         const isCutout = kind !== "scene";
         const uniforms = three.material.uniforms;
         const m = motion.current;
@@ -256,6 +270,28 @@ export default function ParallaxCanvas({
         uniforms.uHoloTexture.value = holoParams.texture;
         uniforms.uHoloScale.value = holoParams.patternScale;
         uniforms.uHoloDepth.value = holoParams.depthCoupling;
+        // Per-option formula parameters: shape constants of the selected foil
+        // and heightfield, uniform writes like everything else above.
+        uniforms.uCircleRings.value = circleHoloParams.rings;
+        uniforms.uCircleRadiusBase.value = circleHoloParams.radiusBase;
+        uniforms.uCircleRadiusVar.value = circleHoloParams.radiusVar;
+        uniforms.uCircleWobbleAmp.value = circleHoloParams.wobbleAmp;
+        uniforms.uCircleWobbleFreq.value = circleHoloParams.wobbleFreq;
+        uniforms.uCircleEdge.value = circleHoloParams.edge;
+        uniforms.uFwBursts.value = fireworkHoloParams.bursts;
+        uniforms.uFwSpokeBase.value = fireworkHoloParams.spokeBase;
+        uniforms.uFwSpokeVar.value = fireworkHoloParams.spokeVar;
+        uniforms.uFwRadialFreq.value = fireworkHoloParams.radialFreq;
+        uniforms.uFwShardSharp.value = fireworkHoloParams.shardSharp;
+        uniforms.uFwBurstRadius.value = fireworkHoloParams.burstRadius;
+        uniforms.uFwBurstCore.value = fireworkHoloParams.burstCore;
+        uniforms.uFwSilverMix.value = fireworkHoloParams.silverMix;
+        uniforms.uTfScale.value = textureFormulaParams.scale;
+        uniforms.uTfOctaves.value = textureFormulaParams.octaves;
+        uniforms.uTfLacunarity.value = textureFormulaParams.lacunarity;
+        uniforms.uTfGain.value = textureFormulaParams.gain;
+        uniforms.uTfSharpness.value = textureFormulaParams.sharpness;
+        uniforms.uTfJitter.value = textureFormulaParams.jitter;
         // Adaptive grading: derived from this image's statistics, recomputed only
         // when the scene or algorithm changes.
         const cache = gradingCache.current;

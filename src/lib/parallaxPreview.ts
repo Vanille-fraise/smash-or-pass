@@ -210,6 +210,123 @@ export const DEFAULT_HOLO_PARAMS: HoloParams = {
     depthCoupling: 0.6,
 };
 
+// Per-edition formula parameters: the constants of each foil's shape formula,
+// exposed to the dev panel so the look of each edition is tunable per option.
+// rings/bursts count the masked shapes (the shader loops to a constant bound
+// and breaks on the count); the rest shape the disturbance, border and falloff.
+export type CircleHoloParams = {
+    rings: number;
+    radiusBase: number;
+    radiusVar: number;
+    wobbleAmp: number;
+    wobbleFreq: number;
+    edge: number;
+};
+
+export const DEFAULT_CIRCLE_HOLO_PARAMS: CircleHoloParams = {
+    rings: 4,
+    radiusBase: 0.16,
+    radiusVar: 0.2,
+    wobbleAmp: 0.25,
+    wobbleFreq: 1.6,
+    edge: 0.002,
+};
+
+// Firework holo (crystal burst) formula parameters: `bursts` radial burst
+// centres, each with hash-jittered spoke count (spokeBase + spokeVar) and a
+// slow radial modulation (radialFreq); shardSharp pow-sharpens the spokes into
+// needles, burstRadius/burstCore bound the radial falloff, silverMix biases the
+// shared rainbow tint towards metal.
+export type FireworkHoloParams = {
+    bursts: number;
+    spokeBase: number;
+    spokeVar: number;
+    radialFreq: number;
+    shardSharp: number;
+    burstRadius: number;
+    burstCore: number;
+    silverMix: number;
+};
+
+export const DEFAULT_FIREWORK_HOLO_PARAMS: FireworkHoloParams = {
+    bursts: 5,
+    spokeBase: 48,
+    spokeVar: 40,
+    radialFreq: 24,
+    shardSharp: 10,
+    burstRadius: 0.4,
+    burstCore: 0.06,
+    silverMix: 0.45,
+};
+
+// Per-texture heightfield formula parameters. One typed shape for every
+// algorithm: keys a given formula does not use stay dormant (never displayed,
+// never read by that shader branch) so the record stays uniformly typed.
+// scale multiplies the lattice frequency; octaves/lacunarity/gain shape the
+// multifractal sums; sharpness creases the ridges; jitter spreads the Voronoi
+// feature points.
+export type HoloTextureFormulaParams = {
+    scale: number;
+    octaves: number;
+    lacunarity: number;
+    gain: number;
+    sharpness: number;
+    jitter: number;
+};
+
+export const DEFAULT_PERLIN_PARAMS: HoloTextureFormulaParams = {
+    scale: 1,
+    octaves: 4,
+    lacunarity: 2,
+    gain: 0.5,
+    sharpness: 2,
+    jitter: 1,
+};
+
+export const DEFAULT_SIMPLEX_PARAMS: HoloTextureFormulaParams = {
+    scale: 1,
+    octaves: 4,
+    lacunarity: 2,
+    gain: 0.5,
+    sharpness: 2,
+    jitter: 1,
+};
+
+export const DEFAULT_FBM_PARAMS: HoloTextureFormulaParams = {
+    scale: 1,
+    octaves: 4,
+    lacunarity: 2.03,
+    gain: 0.5,
+    sharpness: 2,
+    jitter: 1,
+};
+
+export const DEFAULT_RIDGED_PARAMS: HoloTextureFormulaParams = {
+    scale: 1,
+    octaves: 4,
+    lacunarity: 2.17,
+    gain: 0.5,
+    sharpness: 2,
+    jitter: 1,
+};
+
+export const DEFAULT_VORONOI_PARAMS: HoloTextureFormulaParams = {
+    scale: 1,
+    octaves: 4,
+    lacunarity: 2,
+    gain: 0.5,
+    sharpness: 2,
+    jitter: 1,
+};
+
+export const DEFAULT_HOLO_TEXTURE_FORMULAS: Record<HoloTextureId, HoloTextureFormulaParams> = {
+    perlin: DEFAULT_PERLIN_PARAMS,
+    simplex: DEFAULT_SIMPLEX_PARAMS,
+    fbm: DEFAULT_FBM_PARAMS,
+    ridged: DEFAULT_RIDGED_PARAMS,
+    voronoi: DEFAULT_VORONOI_PARAMS,
+};
+
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
 // while the pointer hovers, eased between the two so it never jumps.
 export const STRENGTH_ORBIT = 30;

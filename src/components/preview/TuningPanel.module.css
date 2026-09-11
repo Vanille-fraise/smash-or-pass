@@ -12,6 +12,10 @@
     @apply flex items-center gap-1.5;
 }
 
+.section {
+    @apply mt-1.5 w-full text-center text-[10px] uppercase tracking-wide text-zinc-400 dark:text-zinc-500;
+}
+
 .control input[type="range"] {
     width: 90px;
     accent-color: #71717a;

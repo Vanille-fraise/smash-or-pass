@@ -39,12 +39,26 @@ export async function POST(request: Request) {
 
         const value = values[field.key];
         const expected =
-            field.type === "number" ? "number" : field.type === "bool" ? "boolean" : "string";
+            field.type === "number" || field.type === "int" ? "number" : field.type === "bool" ? "boolean" : "string";
         if (typeof value !== expected) {
             return NextResponse.json(
                 { error: `Field "${field.key}" must be a ${expected}` },
                 { status: 400 }
             );
+        }
+
+        // Integer fields stay integral and inside their slider bounds so the
+        // source constants never receive a fractional loop count.
+        if (field.type === "int") {
+            const int = value as number;
+            const min = field.min ?? 1;
+            const max = field.max ?? 8;
+            if (!Number.isInteger(int) || int < min || int > max) {
+                return NextResponse.json(
+                    { error: `Field "${field.key}" must be an integer in ${min}..${max}` },
+                    { status: 400 }
+                );
+            }
         }
 
         if (field.type === "enum") {
