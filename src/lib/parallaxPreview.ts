@@ -143,108 +143,49 @@ export const DEFAULT_SHOW_SUBJECT_SHADOW: boolean = false;
 
 // --- Card foils (holographic finishes) ---------------------------------------
 // Foils are alternate surface finishes for the parallax card, reproducing the
-// physical trading-card holograms of simeydotme/pokemon-cards-css (MIT). Unlike
-// the old in-shader editions, a foil is a DOM overlay (.card__shine/.card__glare)
-// rendered above the WebGL surface inside the tilting card body and driven by the
-// SAME single tilt source, so it rides the real 3D perspective. "none" renders no
-// overlay (bit-identical to the plain graded surface). Each option maps to the
-// data-* attributes the vendored stylesheet's selectors key on; the intentional
-// overlaps resolve by CSS source order exactly like the upstream demo.
+// physical trading-card holograms of simeydotme/pokemon-cards-css (MIT). Each is
+// a GLSL recipe composited inside the parallax fragment pass at the displaced
+// UV, so the foil wraps the depth-warped 3D surface, rides the parallax and is
+// alpha-masked to the silhouette. "none" renders no foil (bit-identical). Each
+// option maps to a GLSL recipe id (uFoil) in the parallax fragment pass.
 export type FoilId =
     | "none"
     | "regular-holo"
-    | "reverse-holo"
     | "cosmos-holo"
-    | "amazing-rare"
-    | "radiant-holo"
-    | "rainbow-holo"
-    | "rainbow-alt"
-    | "shiny-rare"
+    | "reverse-holo"
     | "secret-rare"
-    | "v-regular"
-    | "v-full-art"
-    | "v-max"
-    | "v-star"
-    | "shiny-v"
-    | "shiny-vmax"
-    | "swsh-pikachu"
-    | "trainer-full-art"
-    | "trainer-gallery-holo"
-    | "trainer-gallery-v-regular"
-    | "trainer-gallery-v-max"
-    | "trainer-gallery-secret-rare";
-
-// data-* attributes set on the foil root so the vendored attribute selectors
-// activate exactly this foil. `trainerGallery` maps to data-trainer-gallery.
-export type FoilAttrs = {
-    rarity: string;
-    subtypes?: string;
-    supertype?: string;
-    set?: string;
-    number?: string;
-    trainerGallery?: boolean;
-};
+    | "v-full-art";
 
 export type FoilOption = {
     id: FoilId;
     label: string;
     title: string;
-    attrs: FoilAttrs;
+    // The uFoil shader recipe id in parallaxCore (0 = none).
+    shaderId: number;
 };
 
 export const FOIL_OPTIONS: FoilOption[] = [
-    { id: "none", label: "No foil", title: "The plain graded surface, exactly as authored", attrs: { rarity: "common" } },
-    { id: "regular-holo", label: "Regular holo", title: "Classic rainbow holo: glittering foil masked to the artwork", attrs: { rarity: "rare holo", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "reverse-holo", label: "Reverse holo", title: "Reverse-holo foil across the whole card face", attrs: { rarity: "reverse holo", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "cosmos-holo", label: "Cosmos holo", title: "Cosmos holo: starfield layers drifting over the rainbow foil", attrs: { rarity: "rare holo cosmos", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "amazing-rare", label: "Amazing rare", title: "Amazing rare: dark prismatic foil", attrs: { rarity: "amazing rare", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "radiant-holo", label: "Radiant holo", title: "Radiant rare: radial sunburst foil", attrs: { rarity: "radiant rare", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "rainbow-holo", label: "Rainbow holo", title: "Rainbow rare: full-art rainbow foil", attrs: { rarity: "rare rainbow", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "rainbow-alt", label: "Rainbow alt", title: "Rainbow alt-art secret foil", attrs: { rarity: "rare rainbow alt", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "shiny-rare", label: "Shiny rare", title: "Shiny rare: glitter-heavy silver foil", attrs: { rarity: "rare shiny", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "secret-rare", label: "Secret rare", title: "Secret rare: gold/silver secret-art foil", attrs: { rarity: "rare secret", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "v-regular", label: "V (regular)", title: "Sword & Shield V: dark blue V foil", attrs: { rarity: "rare holo v", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "v-full-art", label: "V full art", title: "V full-art ultra-rare foil", attrs: { rarity: "rare ultra", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "v-max", label: "VMAX", title: "VMAX: prismatic vmax-background foil", attrs: { rarity: "rare holo vmax", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "v-star", label: "VSTAR", title: "VSTAR: golden star-pattern foil", attrs: { rarity: "rare holo vstar", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "shiny-v", label: "Shiny V", title: "Shiny V: glittering silver V foil", attrs: { rarity: "rare shiny v", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "shiny-vmax", label: "Shiny VMAX", title: "Shiny VMAX: glitter vmax foil", attrs: { rarity: "rare shiny vmax", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "swsh-pikachu", label: "Pikachu (SWSH secret)", title: "swsh12pt5 #160 Pikachu secret-art foil", attrs: { rarity: "rare secret", set: "swsh12pt5", number: "160", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
-    { id: "trainer-full-art", label: "Trainer full art", title: "Trainer/supporter full-art ultra foil", attrs: { rarity: "rare ultra", subtypes: "supporter", supertype: "trainer", trainerGallery: false } },
-    { id: "trainer-gallery-holo", label: "Trainer Gallery holo", title: "Trainer Gallery rare-holo foil", attrs: { rarity: "rare holo", subtypes: "basic", supertype: "trainer", trainerGallery: true } },
-    { id: "trainer-gallery-v-regular", label: "Trainer Gallery V", title: "Trainer Gallery V foil", attrs: { rarity: "rare holo v", subtypes: "basic", supertype: "trainer", trainerGallery: true } },
-    { id: "trainer-gallery-v-max", label: "Trainer Gallery VMAX", title: "Trainer Gallery VMAX (rainbow alt) foil", attrs: { rarity: "rare holo vmax", subtypes: "basic", supertype: "trainer", trainerGallery: true } },
-    { id: "trainer-gallery-secret-rare", label: "Trainer Gallery secret", title: "Trainer Gallery secret-rare foil", attrs: { rarity: "rare secret", subtypes: "basic", supertype: "trainer", trainerGallery: true } },
+    { id: "none", label: "No foil", title: "The plain graded surface, exactly as authored", shaderId: 0 },
+    { id: "regular-holo", label: "Regular holo", title: "Classic rainbow holo streaks masked to the artwork", shaderId: 1 },
+    { id: "cosmos-holo", label: "Cosmos holo", title: "Cosmos holo: starfield layers drifting over the rainbow foil", shaderId: 2 },
+    { id: "reverse-holo", label: "Reverse holo", title: "Reverse-holo geometric pattern across the whole card face", shaderId: 3 },
+    { id: "secret-rare", label: "Secret rare", title: "Secret rare: gold glitter secret-art foil", shaderId: 4 },
+    { id: "v-full-art", label: "V full art", title: "V full-art ultra-rare prismatic foil", shaderId: 5 },
 ];
 
 export const DEFAULT_FOIL: FoilId = "none";
 
-// Foil driver constants: the DOM-overlay adaptation of the repo's pointer model.
-// Our card has no per-pixel pointer over the foil, so the single body tilt drives
-// the repo's custom properties instead (see SwipeCard's tilt loop):
-// - opacity eases toward FOIL_HOVER_OPACITY while the pointer steers the card and
-//   toward FOIL_IDLE_OPACITY during the idle auto-orbit, mirroring the repo's own
-//   "showcase" value so the foil stays visible on the live top card at rest.
-// - the background percentages remap the 0..100 glare pointer through the repo's
-//   adjust() sweep (Card.svelte), so the foil shifts with the tilt like upstream.
-export const FOIL_IDLE_OPACITY = 0.8;
-export const FOIL_HOVER_OPACITY = 1;
-export const FOIL_BACKGROUND_X_RANGE: [number, number] = [37, 63];
-export const FOIL_BACKGROUND_Y_RANGE: [number, number] = [33, 67];
-
-// Two guards on the tilt->foil percent mapping (applied in SwipeCard's tilt loop)
-// that keep the vendored layers reading correctly across the whole tilt range:
-// - FOIL_POINTER_CLAMP narrows the 0..100 specular band so the hotspot never runs
-//   off the face at full tilt. The repo's shine layers fall off to black far from
-//   the hotspot (luminosity / black-edge radials), so an unclamped tilt extreme
-//   would wipe the foil to a sliver at one edge; clamping keeps the stack lit and
-//   also shortens the background translation, so the pattern rides the card
-//   instead of sliding across it.
-// - FOIL_FROM_CENTER_SCALE damps --pointer-from-center, which the repo uses to
-//   drive per-layer brightness/opacity. Scaling it down stops the foil collapsing
-//   toward the far edge as the tilt settles (the "goes dark on hover" artifact).
-export const FOIL_POINTER_CLAMP: [number, number] = [15, 85];
-export const FOIL_FROM_CENTER_SCALE = 0.75;
+// Foil id -> uFoil shader recipe id (parallaxCore). The foil is composited
+// inside the parallax fragment pass (depth-aware, wraps the 3D bend, alpha-
+// masked to the silhouette), so the old DOM-overlay driver constants are gone.
+export const FOIL_SHADER_IDS: Record<FoilId, number> = {
+    "none": 0,
+    "regular-holo": 1,
+    "cosmos-holo": 2,
+    "reverse-holo": 3,
+    "secret-rare": 4,
+    "v-full-art": 5,
+};
 
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
 // while the pointer hovers, eased between the two so it never jumps.

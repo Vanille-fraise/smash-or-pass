@@ -25,8 +25,10 @@ import {
     DEFAULT_EDGE_SMOOTH_CELLS,
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
+    FOIL_SHADER_IDS,
     STRENGTH_HOVER,
     type ColorAlgorithm,
+    type FoilId,
     type MotionParams,
     type ParallaxCardKind,
 } from "../../lib/parallaxPreview";
@@ -40,7 +42,9 @@ import {
     edgeSmoothLod,
     imageStatsFromWire,
     initParallaxScene,
+    loadFoilImages,
     loadImage,
+    type FoilImages,
     type GradingUniforms,
     type ThreeObjects,
 } from "./parallaxCore";
@@ -131,6 +135,10 @@ export type ParallaxCanvasProps = {
     // there is no self-tracked fallback.
     cardTilt: RefObject<CardTiltMotion>;
     precomputed?: ParallaxPrecomputed;
+    // Holographic foil recipe. Undefined = host is not foil-capable (the foil
+    // samplers stay 1x1 placeholders and uFoil is 0, so the render is identical
+    // to no-foil). "none" = capable but off. Production passes nothing.
+    foil?: FoilId;
     // Render the graded surface once at rest with no pointer tracking, orbit or
     // rAF loop. The stacked card below the top one uses it to show the already
     // processed image, so promotion only "activates" motion - invisibly.
@@ -150,6 +158,7 @@ export default function ParallaxCanvas({
     invertDepth,
     cardTilt,
     precomputed,
+    foil,
     frozen = false,
     showSubjectShadow = false,
     edgeSmoothCells = DEFAULT_EDGE_SMOOTH_CELLS,
@@ -190,9 +199,9 @@ export default function ParallaxCanvas({
     const encodeOutput = colorAlgorithm !== "linear";
 
     // Live values read by the frame loop without re-registering it.
-    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth });
+    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, foil });
     useEffect(() => {
-        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth };
+        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, foil };
     });
 
     // precomputed is stable per card; hold it in a ref so the scene effect can
@@ -209,6 +218,7 @@ export default function ParallaxCanvas({
     const motion = useRef({
         tilt: { x: 0, y: 0 },
         floatPos: { x: 0, y: 0 },
+        time: 0,
     });
 
     // Draws one frame of the WebGL surface: adaptive grading, the depth/no-depth
@@ -220,11 +230,16 @@ export default function ParallaxCanvas({
     const renderFrame = useCallback((): "ok" | "empty" | "error" => {
         const three = threeRef.current;
         if (!three) return "empty"; // scene not built yet; nothing to draw
-        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth } = propsRef.current;
+        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, foil } = propsRef.current;
         const isCutout = kind !== "scene";
         const uniforms = three.material.uniforms;
         const m = motion.current;
         uniforms.uInvert.value = invertDepth ? 1 : 0;
+        // Foil recipe + live tilt + time. Frozen surfaces (the stacked preview)
+        // never show a foil, so a deposited scene adopts cleanly on promotion.
+        uniforms.uFoil.value = frozenRef.current ? 0 : (foil ? FOIL_SHADER_IDS[foil] : 0);
+        (uniforms.uTilt.value as THREE.Vector2).set(m.tilt.x, m.tilt.y);
+        uniforms.uFoilTime.value = m.time;
         // Adaptive grading: derived from this image's statistics, recomputed only
         // when the scene or algorithm changes.
         const cache = gradingCache.current;
@@ -420,6 +435,17 @@ export default function ParallaxCanvas({
                                 ? computeEdgeJump(depthImg, propsRef.current.kind !== "scene")
                                 : 0;
 
+                    // Foil textures: only fetched when the host is foil-capable
+                    // (preview), cached module-level so repeat cards are free.
+                    let foilImgs: FoilImages | null = null;
+                    if (propsRef.current.foil !== undefined) {
+                        try {
+                            foilImgs = await loadFoilImages();
+                        } catch {
+                            foilImgs = null;
+                        }
+                    }
+
                     const built = document.createElement("canvas");
                     built.className = `${styles.canvas}${propsRef.current.kind !== "scene" ? ` ${styles.contain}` : ""}`;
                     host.appendChild(built);
@@ -434,6 +460,7 @@ export default function ParallaxCanvas({
                         edgeSmoothCells: propsRef.current.edgeSmoothCells,
                         edgeJumpSmooth: propsRef.current.edgeJumpSmooth,
                         encodeOutput,
+                        foilImgs,
                     });
                     threeRef.current = three;
                     // A frozen surface runs no frame loop, so draw its single rest
@@ -478,6 +505,7 @@ export default function ParallaxCanvas({
             last = now;
             const t = now / 1000;
             const m = motion.current;
+            m.time = t;
             const { params, kind } = propsRef.current;
             const isCutout = kind !== "scene";
 

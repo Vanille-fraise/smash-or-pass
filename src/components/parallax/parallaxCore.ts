@@ -114,6 +114,23 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   uniform vec2 uBlackWhite;
   uniform float uLumWhite;
   varying vec2 vUv;
+  varying float vDepth;
+
+  // --- Holographic foil (composited in this same pass) -----------------------
+  // uFoil: 0 none, 1 regular, 2 cosmos, 3 reverse, 4 secret, 5 v-full-art.
+  // The foil is evaluated at vUv, which is glued to the depth-displaced
+  // vertices, so it wraps the card's 3D bend and rides the parallax for free
+  // and is alpha-masked to the silhouette. uTilt is the live body tilt.
+  uniform int uFoil;
+  uniform vec2 uTilt;
+  uniform float uFoilTime;
+  uniform float uFoilStrength;
+  uniform sampler2D uFoilGlitter;
+  uniform sampler2D uFoilGeometric;
+  uniform sampler2D uFoilIllusion;
+  uniform sampler2D uFoilCosmosTop;
+  uniform sampler2D uFoilCosmosMid;
+  uniform sampler2D uFoilCosmosBot;
 
   #include <tonemapping_pars_fragment>
 
@@ -168,6 +185,178 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     return c;
   }
 
+  // --- Foil toolkit ----------------------------------------------------------
+  // Blend modes and gradients mirror the vendored pokemon-cards-css layer
+  // model; the darkening luminosity/exclusion stacks are deliberately replaced
+  // by additive/screen speculars so hover never nets darker.
+
+  float holoHash(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+  float holoNoise(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = holoHash(i);
+    float b = holoHash(i + vec2(1.0, 0.0));
+    float c = holoHash(i + vec2(0.0, 1.0));
+    float d = holoHash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+  vec3 holoRainbow(float t) {
+    return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));
+  }
+  float holoPerlin(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p);
+    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float a = holoHash(i);
+    float b = holoHash(i + vec2(1.0, 0.0));
+    float c = holoHash(i + vec2(0.0, 1.0));
+    float d = holoHash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+  }
+
+  // Photoshop blend formulas (b = backdrop, s = source).
+  vec3 blendScreen(vec3 b, vec3 s) { return 1.0 - (1.0 - b) * (1.0 - s); }
+  vec3 blendMultiply(vec3 b, vec3 s) { return b * s; }
+  vec3 blendOverlay(vec3 b, vec3 s) {
+    return mix(2.0 * b * s, 1.0 - 2.0 * (1.0 - b) * (1.0 - s), step(0.5, b));
+  }
+  vec3 blendHardLight(vec3 b, vec3 s) { return blendOverlay(s, b); }
+  vec3 blendSoftLight(vec3 b, vec3 s) {
+    return mix(
+      2.0 * b * s + b * b * (1.0 - 2.0 * s),
+      sqrt(max(b, vec3(0.0))) * (2.0 * s - 1.0) + 2.0 * b * (1.0 - s),
+      step(0.5, s));
+  }
+  vec3 blendLighten(vec3 b, vec3 s) { return max(b, s); }
+  vec3 blendColorDodge(vec3 b, vec3 s) {
+    return min(b / max(1.0 - s, vec3(1e-3)), vec3(1.0));
+  }
+  vec3 blendExclusion(vec3 b, vec3 s) { return b + s - 2.0 * b * s; }
+
+  // brightness/contrast/saturate, matching CSS filter() ordering.
+  vec3 fBCS(vec3 c, float br, float ct, float sa) {
+    c *= br;
+    c = (c - 0.5) * ct + 0.5;
+    float l = colorLuminance(max(c, vec3(0.0)));
+    return clamp(mix(vec3(l), c, sa), 0.0, 1.0);
+  }
+
+  // Repeating linear gradient sawtooth 0..1 along an angle, with a phase so the
+  // pattern slides with the tilt like CSS background-position.
+  float repLinear(vec2 uv, float deg, float freq, float phase) {
+    vec2 d = vec2(cos(radians(deg)), sin(radians(deg)));
+    return fract(dot(uv, d) * freq + phase);
+  }
+  float radialAt(vec2 uv, vec2 c, float asp) {
+    return length((uv - c) * vec2(asp, 1.0));
+  }
+  float conicAt(vec2 uv, vec2 c) {
+    return atan(uv.y - c.y, uv.x - c.x) / 6.28318 + 0.5;
+  }
+
+  // Reflection coordinate: face position + live tilt + per-depth offset, so the
+  // iridescence sweeps with the body rotation and the 3D bend.
+  vec2 foilRC() {
+    return (vUv - 0.5) + uTilt * 1.2 + vDepth * 0.18;
+  }
+  float foilHue(vec2 uv, vec2 rc) {
+    return uv.x * 0.55 + uv.y * 0.35 + rc.x * 1.1 + rc.y * 0.7
+      + vDepth * 0.2 + uFoilTime * 0.03;
+  }
+  // Micro-relief: a very slight bump that bends the reflection like real foil.
+  vec2 foilReliefGrad(vec2 uv) {
+    vec2 hp = uv * 24.0;
+    float e = 0.05;
+    float h = holoPerlin(hp);
+    vec2 g = vec2(holoPerlin(hp + vec2(e, 0.0)) - h, holoPerlin(hp + vec2(0.0, e)) - h) / e;
+    return g * 0.06;
+  }
+  // Narrow specular band crossing the face with the tilt (additive, never dark).
+  float foilSpecular(vec2 rc, vec2 center) {
+    float d = radialAt(rc + 0.5, center, 0.75);
+    return pow(max(0.0, 1.0 - d * 1.6), 3.0);
+  }
+
+  // --- Per-foil recipes (rgb + weight in .a) ---------------------------------
+  vec4 foilRegular(vec2 uv, vec2 rc) {
+    float t = repLinear(uv, 110.0, 4.0, rc.x * 1.5 + rc.y);
+    vec3 streak = holoRainbow(t);
+    float scan = 0.5 + 0.5 * sin(uv.x * 700.0);
+    vec3 col = blendOverlay(streak, vec3(scan));
+    float bars = smoothstep(0.55, 0.75, sin(uv.x * 40.0 + rc.y * 6.0) * 0.5 + 0.5);
+    col = blendHardLight(col, vec3(bars));
+    col = fBCS(col, 1.1, 1.1, 1.2);
+    return vec4(col, 0.45 + 0.45 * foilSpecular(rc, vec2(0.5) + uTilt * 0.3));
+  }
+  vec4 foilCosmos(vec2 uv, vec2 rc) {
+    vec3 base = holoRainbow(foilHue(uv, rc));
+    vec3 bot = texture2D(uFoilCosmosBot, uv + rc * 0.10).rgb;
+    vec3 mid = texture2D(uFoilCosmosMid, uv + rc * 0.18 + 0.31).rgb;
+    vec3 top = texture2D(uFoilCosmosTop, uv + rc * 0.26 + 0.62).rgb;
+    vec3 col = blendScreen(base * 0.5, bot);
+    col = blendScreen(col, mid);
+    col = blendLighten(col, top);
+    col = fBCS(col, 1.2, 1.4, 0.9);
+    return vec4(col, 0.5 + 0.5 * foilSpecular(rc, vec2(0.5) + uTilt * 0.3));
+  }
+  vec4 foilReverse(vec2 uv, vec2 rc) {
+    vec3 pat = texture2D(uFoilGeometric, uv + rc * 0.05).rgb;
+    vec3 tint = holoRainbow(foilHue(uv, rc));
+    vec3 col = blendOverlay(pat, tint);
+    col = blendHardLight(col, tint);
+    col = fBCS(col, 1.1, 1.5, 1.0);
+    return vec4(col, 0.45 + 0.4 * foilSpecular(rc, vec2(0.5)));
+  }
+  vec4 foilSecret(vec2 uv, vec2 rc) {
+    vec3 glit = texture2D(uFoilGlitter, uv * 3.0 + rc * 0.08).rgb;
+    vec3 glit2 = texture2D(uFoilGlitter, uv * 3.5 - rc * 0.05).rgb;
+    float cone = conicAt(uv, vec2(0.5) + uTilt * 0.2);
+    vec3 gold = mix(vec3(0.85, 0.65, 0.13), vec3(1.0, 0.9, 0.4), cone);
+    // glitter.png is white sparkles on black, so its luminance IS the sparkle
+    // mask: blend the gold conic through it and add the hot sparkle clusters
+    // on top (blending the black field in would just darken the gold). Mip-
+    // averaged, the mask reads as the dense fine grain of the CSS glitter.
+    float sp1 = colorLuminance(glit);
+    float sp2 = colorLuminance(glit2);
+    vec3 col = gold * (0.3 + 0.7 * smoothstep(0.12, 0.5, sp1));
+    col += gold * (pow(sp1, 2.0) + 0.5 * pow(sp2, 2.0)) * 1.4;
+    col = fBCS(col, 1.2, 1.3, 1.4);
+    return vec4(col, 0.65 + 0.35 * foilSpecular(rc, vec2(0.5)));
+  }
+  vec4 foilVFullArt(vec2 uv, vec2 rc) {
+    vec3 ill = texture2D(uFoilIllusion, uv + rc * 0.06).rgb;
+    vec3 sweep = holoRainbow(foilHue(uv, rc) + repLinear(uv, 0.0, 1.5, rc.y));
+    // Keep the artwork readable: the prismatic sweep is halved into both blends
+    // (exclusion toward mid-grey, overlay at half contrast) instead of recoloring.
+    vec3 col = blendExclusion(ill * 0.6, mix(vec3(0.5), sweep, 0.6));
+    col = blendOverlay(col, mix(vec3(0.5), sweep, 0.5));
+    col = fBCS(col, 1.1, 1.3, 1.2);
+    return vec4(col, 0.35 + 0.35 * foilSpecular(rc, vec2(0.5)));
+  }
+
+  vec3 applyFoil(vec3 c, float alpha) {
+    vec2 rc = foilRC() + foilReliefGrad(vUv);
+    vec4 f;
+    if (uFoil == 1) f = foilRegular(vUv, rc);
+    else if (uFoil == 2) f = foilCosmos(vUv, rc);
+    else if (uFoil == 3) f = foilReverse(vUv, rc);
+    else if (uFoil == 4) f = foilSecret(vUv, rc);
+    else f = foilVFullArt(vUv, rc);
+    // Foil reads strongest in mid/dark ink; highlights stay clean.
+    float lum = colorLuminance(c);
+    float ink = mix(1.0, 1.0 - lum * 0.7, 0.7);
+    float w = clamp(f.a * uFoilStrength * ink, 0.0, 1.0);
+    vec3 dodged = blendColorDodge(c, f.rgb * 0.7);
+    vec3 outc = mix(c, dodged, w);
+    outc += holoRainbow(foilHue(vUv, rc) + 0.5)
+      * foilSpecular(rc, vec2(0.5) + uTilt * 0.3) * 0.25 * uFoilStrength;
+    // Keep cutout transparency: no foil where the surface is transparent.
+    return mix(c, outc, alpha);
+  }
+
   void main() {
     vec4 fg = texture2D(uFg, vUv);
     vec3 c = applyColorAlgorithm(max(fg.rgb, vec3(0.0)));
@@ -176,6 +365,9 @@ export function buildFragmentShader(encodeOutput: boolean): string {
       a = texture2D(uDepth, vUv).a;
     } else {
       a = fg.a;
+    }
+    if (uFoil > 0) {
+      c = applyFoil(c, a);
     }
     gl_FragColor = vec4(c, a);${encodeOutput ? "\n    #include <colorspace_fragment>" : ""}
   }
@@ -224,6 +416,47 @@ export function makeTexture(img: HTMLImageElement, srgb: boolean): THREE.Texture
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
+}
+
+// A 1x1 white stand-in so the foil samplers are always bound (three warns and
+// substitutes an empty texture for null samplers). Only used when the host is
+// not foil-capable, in which case uFoil is 0 and they are never sampled.
+function makePlaceholderTexture(): THREE.Texture {
+    const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+    tex.needsUpdate = true;
+    return tex;
+}
+
+// The vendored pokemon-cards-css image assets, reused as foil samplers so the
+// shader recipes keep the library's textures (glitter / geometric / illusion /
+// cosmos starfield). Loaded once per page and cached.
+export const FOIL_TEXTURE_PATHS = {
+    glitter: "/foil/img/glitter.png",
+    geometric: "/foil/img/geometric.png",
+    illusion: "/foil/img/illusion.png",
+    cosmosTop: "/foil/img/cosmos-top-trans.png",
+    cosmosMid: "/foil/img/cosmos-middle-trans.png",
+    cosmosBot: "/foil/img/cosmos-bottom.png",
+} as const;
+
+export type FoilImages = Record<keyof typeof FOIL_TEXTURE_PATHS, HTMLImageElement>;
+
+let foilImagesCache: Promise<FoilImages> | null = null;
+export function loadFoilImages(): Promise<FoilImages> {
+    if (!foilImagesCache) {
+        foilImagesCache = (async () => {
+            const [glitter, geometric, illusion, cosmosTop, cosmosMid, cosmosBot] = await Promise.all([
+                loadImage(FOIL_TEXTURE_PATHS.glitter),
+                loadImage(FOIL_TEXTURE_PATHS.geometric),
+                loadImage(FOIL_TEXTURE_PATHS.illusion),
+                loadImage(FOIL_TEXTURE_PATHS.cosmosTop),
+                loadImage(FOIL_TEXTURE_PATHS.cosmosMid),
+                loadImage(FOIL_TEXTURE_PATHS.cosmosBot),
+            ]);
+            return { glitter, geometric, illusion, cosmosTop, cosmosMid, cosmosBot };
+        })();
+    }
+    return foilImagesCache;
 }
 
 // CPU-side depth extremes over the masked foreground (alpha > 0.5), used to
@@ -544,6 +777,10 @@ export type ParallaxSceneInput = {
     edgeSmoothCells: number;
     edgeJumpSmooth: number;
     encodeOutput: boolean;
+    // Foil texture sources. null/undefined = host is not foil-capable (the
+    // samplers get 1x1 placeholders and uFoil stays 0, so the no-foil render is
+    // untouched).
+    foilImgs?: FoilImages | null;
 };
 
 // Smoothing footprint in texture px for a grid-relative band, as the mip LOD
@@ -555,7 +792,7 @@ export function edgeSmoothLod(cells: number, width: number): number {
 // Builds the orthographic Three.js scene: one foreground plane displaced by the
 // depth map in the vertex shader and graded by the algorithm fragment shader.
 export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
-    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, edgeJump, edgeSmoothCells, edgeJumpSmooth, encodeOutput } = input;
+    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, edgeJump, edgeSmoothCells, edgeJumpSmooth, encodeOutput, foilImgs } = input;
 
     const W = fgImg.naturalWidth;
     const H = fgImg.naturalHeight;
@@ -591,6 +828,17 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         uEdgeCov: { value: EDGE_COVERAGE },
         uEdgeJump: { value: edgeJumpSmooth },
         uInvPlaneScale: { value: new THREE.Vector2(1, 1) },
+        // Foil: 0 = none (early-out in the fragment shader, pixel-identical).
+        uFoil: { value: 0 },
+        uTilt: { value: new THREE.Vector2(0, 0) },
+        uFoilTime: { value: 0 },
+        uFoilStrength: { value: 0.85 },
+        uFoilGlitter: { value: foilImgs ? makeTexture(foilImgs.glitter, true) : makePlaceholderTexture() },
+        uFoilGeometric: { value: foilImgs ? makeTexture(foilImgs.geometric, true) : makePlaceholderTexture() },
+        uFoilIllusion: { value: foilImgs ? makeTexture(foilImgs.illusion, true) : makePlaceholderTexture() },
+        uFoilCosmosTop: { value: foilImgs ? makeTexture(foilImgs.cosmosTop, true) : makePlaceholderTexture() },
+        uFoilCosmosMid: { value: foilImgs ? makeTexture(foilImgs.cosmosMid, true) : makePlaceholderTexture() },
+        uFoilCosmosBot: { value: foilImgs ? makeTexture(foilImgs.cosmosBot, true) : makePlaceholderTexture() },
     };
     const material = new THREE.ShaderMaterial({
         uniforms,
@@ -626,6 +874,9 @@ export function disposeParallaxScene(three: ThreeObjects): void {
     three.mesh.geometry.dispose();
     (three.material.uniforms.uFg.value as THREE.Texture | null)?.dispose();
     (three.material.uniforms.uDepth.value as THREE.Texture | null)?.dispose();
+    for (const key of ["uFoilGlitter", "uFoilGeometric", "uFoilIllusion", "uFoilCosmosTop", "uFoilCosmosMid", "uFoilCosmosBot"]) {
+        (three.material.uniforms[key].value as THREE.Texture | null)?.dispose();
+    }
     three.material.dispose();
     three.renderer.dispose();
 }
