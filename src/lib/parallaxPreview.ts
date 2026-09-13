@@ -232,6 +232,20 @@ export const FOIL_HOVER_OPACITY = 1;
 export const FOIL_BACKGROUND_X_RANGE: [number, number] = [37, 63];
 export const FOIL_BACKGROUND_Y_RANGE: [number, number] = [33, 67];
 
+// Two guards on the tilt->foil percent mapping (applied in SwipeCard's tilt loop)
+// that keep the vendored layers reading correctly across the whole tilt range:
+// - FOIL_POINTER_CLAMP narrows the 0..100 specular band so the hotspot never runs
+//   off the face at full tilt. The repo's shine layers fall off to black far from
+//   the hotspot (luminosity / black-edge radials), so an unclamped tilt extreme
+//   would wipe the foil to a sliver at one edge; clamping keeps the stack lit and
+//   also shortens the background translation, so the pattern rides the card
+//   instead of sliding across it.
+// - FOIL_FROM_CENTER_SCALE damps --pointer-from-center, which the repo uses to
+//   drive per-layer brightness/opacity. Scaling it down stops the foil collapsing
+//   toward the far edge as the tilt settles (the "goes dark on hover" artifact).
+export const FOIL_POINTER_CLAMP: [number, number] = [15, 85];
+export const FOIL_FROM_CENTER_SCALE = 0.75;
+
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
 // while the pointer hovers, eased between the two so it never jumps.
 export const STRENGTH_ORBIT = 30;

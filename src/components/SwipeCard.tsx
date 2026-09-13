@@ -13,8 +13,10 @@ import {
   DEFAULT_SHOW_SUBJECT_SHADOW,
   FOIL_BACKGROUND_X_RANGE,
   FOIL_BACKGROUND_Y_RANGE,
+  FOIL_FROM_CENTER_SCALE,
   FOIL_HOVER_OPACITY,
   FOIL_IDLE_OPACITY,
+  FOIL_POINTER_CLAMP,
   type ColorAlgorithm,
   type FoilId,
   type MotionParams,
@@ -653,31 +655,48 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
         // Drive the foil overlay off the SAME tilt (single source). The vendored
         // pokemon-cards-css layers key on pointer/background percentages, so map
-        // the normalized -1..1 tilt through the repo's own model: pointer percent
-        // = (tilt + 1) * 50, background = adjust(pointer, 0..100 -> 37..63 /
-        // 33..67), opacity eased to the hover/idle target. Written imperatively
-        // (not via React) so re-renders during drag never clobber the values.
+        // the normalized -1..1 tilt through the repo's model, with two adaptations
+        // to Card.svelte's own mapping:
+        //  1. INVERT the percent (fx = (1 - tilt.x) * 50). Our body tilts the
+        //     hovered side AWAY (positive rotateY recedes the right edge) - the
+        //     opposite sign the repo assumes - so without the flip the specular
+        //     and texture land on the receding side and read as sliding across
+        //     the card instead of riding the tilt. Inverting puts the highlight on
+        //     the side that turns toward the viewer, like a real hologram.
+        //  2. CLAMP into FOIL_POINTER_CLAMP and scale from-center by
+        //     FOIL_FROM_CENTER_SCALE so a tilt extreme never runs the hotspot off
+        //     the face (which would wipe the shine's black-edge radials to a
+        //     sliver and darken the card as the tilt settles).
+        // Written imperatively (not via React) so re-renders during drag never
+        // clobber the values.
         const foilRoot = foilRootRef.current;
         if (foilRoot) {
-          const gx = (m.tilt.x + 1) * 50;
-          const gy = (m.tilt.y + 1) * 50;
+          const fx = Math.min(
+            FOIL_POINTER_CLAMP[1],
+            Math.max(FOIL_POINTER_CLAMP[0], (1 - m.tilt.x) * 50)
+          );
+          const fy = Math.min(
+            FOIL_POINTER_CLAMP[1],
+            Math.max(FOIL_POINTER_CLAMP[0], (1 - m.tilt.y) * 50)
+          );
           const foilTarget = hover.hovering ? FOIL_HOVER_OPACITY : FOIL_IDLE_OPACITY;
           m.foilOpacity = m.foilOpacity * eTilt + foilTarget * (1 - eTilt);
           const bgx =
             FOIL_BACKGROUND_X_RANGE[0] +
-            (gx / 100) * (FOIL_BACKGROUND_X_RANGE[1] - FOIL_BACKGROUND_X_RANGE[0]);
+            (fx / 100) * (FOIL_BACKGROUND_X_RANGE[1] - FOIL_BACKGROUND_X_RANGE[0]);
           const bgy =
             FOIL_BACKGROUND_Y_RANGE[0] +
-            (gy / 100) * (FOIL_BACKGROUND_Y_RANGE[1] - FOIL_BACKGROUND_Y_RANGE[0]);
-          const fromCenter = Math.min(1, Math.max(0, Math.hypot(gx - 50, gy - 50) / 50));
+            (fy / 100) * (FOIL_BACKGROUND_Y_RANGE[1] - FOIL_BACKGROUND_Y_RANGE[0]);
+          const fromCenter =
+            Math.min(1, Math.max(0, Math.hypot(fx - 50, fy - 50) / 50)) * FOIL_FROM_CENTER_SCALE;
           const fs = foilRoot.style;
-          fs.setProperty("--pointer-x", `${gx.toFixed(2)}%`);
-          fs.setProperty("--pointer-y", `${gy.toFixed(2)}%`);
+          fs.setProperty("--pointer-x", `${fx.toFixed(2)}%`);
+          fs.setProperty("--pointer-y", `${fy.toFixed(2)}%`);
           fs.setProperty("--background-x", `${bgx.toFixed(2)}%`);
           fs.setProperty("--background-y", `${bgy.toFixed(2)}%`);
           fs.setProperty("--pointer-from-center", fromCenter.toFixed(3));
-          fs.setProperty("--pointer-from-top", (gy / 100).toFixed(3));
-          fs.setProperty("--pointer-from-left", (gx / 100).toFixed(3));
+          fs.setProperty("--pointer-from-top", (fy / 100).toFixed(3));
+          fs.setProperty("--pointer-from-left", (fx / 100).toFixed(3));
           fs.setProperty("--card-opacity", m.foilOpacity.toFixed(3));
           fs.setProperty("--rotate-x", `${rotY.toFixed(2)}deg`);
           fs.setProperty("--rotate-y", `${rotX.toFixed(2)}deg`);

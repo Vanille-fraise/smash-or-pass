@@ -1,14 +1,18 @@
 "use client";
 
 // DOM foil overlay (holographic surface finish) vendored from
-// simeydotme/pokemon-cards-css (MIT). It renders the repo's `.card__shine` /
-// `.card__glare` layer pair inside our tilting card body, above the WebGL
-// parallax surface, so the foil rides the SAME real 3D perspective as the card
-// instead of living in a shader. It is purely presentational: the foil variant
-// is chosen by the data-* attributes the vendored stylesheets key on, and every
-// dynamic custom property (--pointer-*, --background-*, --card-opacity,
-// --rotate-*) is written by SwipeCard's single body-tilt rAF through the
-// forwarded root ref - this component owns no pointer listener of its own.
+// simeydotme/pokemon-cards-css (MIT). It renders the repo's `.card__shine`
+// layer inside our tilting card body, above the WebGL parallax surface, so the
+// foil rides the SAME real 3D perspective as the card instead of living in a
+// shader. The repo's second layer, `.card__glare`, is intentionally NOT rendered:
+// it is a white-core / black-edge radial hotspot (`mix-blend-mode: overlay`) that
+// overexposed the centre and net-darkened the card as the tilt settled, so the
+// whole glare element is dropped (its vendored per-foil rules become dead). It is
+// purely presentational: the foil variant is chosen by the data-* attributes the
+// vendored stylesheets key on, and every dynamic custom property (--pointer-*,
+// --background-*, --card-opacity, --rotate-*) is written by SwipeCard's single
+// body-tilt rAF through the forwarded root ref - this component owns no pointer
+// listener of its own.
 
 import React, { forwardRef, useId, useMemo } from "react";
 import { FOIL_OPTIONS, type FoilId } from "../../lib/parallaxPreview";
@@ -81,7 +85,6 @@ const FoilOverlay = forwardRef<HTMLDivElement, FoilOverlayProps>(
         aria-hidden="true"
       >
         <div className="card__shine" />
-        <div className="card__glare" />
       </div>
     );
   }
