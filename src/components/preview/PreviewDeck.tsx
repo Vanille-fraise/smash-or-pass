@@ -16,28 +16,17 @@ import { useLoaderGate } from "../../context/LoaderContext";
 import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
-    DEFAULT_CIRCLE_HOLO_PARAMS,
     DEFAULT_COLOR_ALGORITHM,
     DEFAULT_EDGE_JUMP_SMOOTH,
     DEFAULT_EDGE_SMOOTH_CELLS,
-    DEFAULT_EDITION,
-    DEFAULT_FIREWORK_HOLO_PARAMS,
-    DEFAULT_HOLO_PARAMS,
+    DEFAULT_FOIL,
     DEFAULT_INVERT_DEPTH,
     DEFAULT_MOTION_PARAMS,
     DEFAULT_SHOW_SUBJECT_SHADOW,
-    DEFAULT_HOLO_TEXTURE,
-    DEFAULT_HOLO_TEXTURE_FORMULAS,
-    EDITION_OPTIONS,
-    HOLO_TEXTURE_OPTIONS,
+    FOIL_OPTIONS,
     fetchPreviewCards,
-    type CircleHoloParams,
     type ColorAlgorithm,
-    type EditionId,
-    type FireworkHoloParams,
-    type HoloParams,
-    type HoloTextureFormulaParams,
-    type HoloTextureId,
+    type FoilId,
     type MotionParams,
     type PreviewCard,
 } from "../../lib/parallaxPreview";
@@ -47,7 +36,7 @@ import {
     SWIPE_PROGRESS_MAX,
     SWIPE_PROGRESS_MIN,
 } from "../../lib/constants";
-import { parallaxGroupView } from "../../lib/tuning/groups";
+import { PARALLAX_GROUP } from "../../lib/tuning/groups";
 import type { TunableValue } from "../../lib/tuning/types";
 import TuningPanel from "./TuningPanel";
 
@@ -72,18 +61,10 @@ export default function PreviewDeck() {
     const [showSubjectShadow, setShowSubjectShadow] = useState(DEFAULT_SHOW_SUBJECT_SHADOW);
     const [edgeSmoothCells, setEdgeSmoothCells] = useState(DEFAULT_EDGE_SMOOTH_CELLS);
     const [edgeJumpSmooth, setEdgeJumpSmooth] = useState(DEFAULT_EDGE_JUMP_SMOOTH);
-    // Edition (holo foil) under test. Applied to the currently visible card only:
-    // the frozen stacked surface keeps the plain render, exactly like production.
-    const [edition, setEdition] = useState<EditionId>(DEFAULT_EDITION);
-    const [holoTexture, setHoloTexture] = useState<HoloTextureId>(DEFAULT_HOLO_TEXTURE);
-    const [holoParams, setHoloParams] = useState<HoloParams>(DEFAULT_HOLO_PARAMS);
-    // Formula parameters per foil and per heightfield algorithm: the panel only
-    // shows the set of the selected options, but every set stays live state so
-    // switching options keeps its tuned values.
-    const [circleHoloParams, setCircleHoloParams] = useState<CircleHoloParams>(DEFAULT_CIRCLE_HOLO_PARAMS);
-    const [fireworkHoloParams, setFireworkHoloParams] = useState<FireworkHoloParams>(DEFAULT_FIREWORK_HOLO_PARAMS);
-    const [textureFormula, setTextureFormula] =
-        useState<Record<HoloTextureId, HoloTextureFormulaParams>>(DEFAULT_HOLO_TEXTURE_FORMULAS);
+    // Foil (holographic surface finish) under test. Applied to the currently
+    // visible card only: the frozen stacked surface keeps the plain render,
+    // exactly like production (which passes no foil).
+    const [foil, setFoil] = useState<FoilId>(DEFAULT_FOIL);
 
     const [dragVelocity, setDragVelocity] = useState(0);
     const [swipeProgress, setSwipeProgress] = useState(0);
@@ -201,40 +182,8 @@ export default function PreviewDeck() {
             showSubjectShadow,
             edgeSmoothCells,
             edgeJumpSmooth,
-            holoIntensity: holoParams.intensity,
-            holoSheen: holoParams.sheen,
-            holoTexture: holoParams.texture,
-            holoPatternScale: holoParams.patternScale,
-            holoDepthCoupling: holoParams.depthCoupling,
-            cirRings: circleHoloParams.rings,
-            cirRadiusBase: circleHoloParams.radiusBase,
-            cirRadiusVar: circleHoloParams.radiusVar,
-            cirWobbleAmp: circleHoloParams.wobbleAmp,
-            cirWobbleFreq: circleHoloParams.wobbleFreq,
-            cirEdge: circleHoloParams.edge,
-            fwBursts: fireworkHoloParams.bursts,
-            fwSpokeBase: fireworkHoloParams.spokeBase,
-            fwSpokeVar: fireworkHoloParams.spokeVar,
-            fwRadialFreq: fireworkHoloParams.radialFreq,
-            fwShardSharp: fireworkHoloParams.shardSharp,
-            fwBurstRadius: fireworkHoloParams.burstRadius,
-            fwBurstCore: fireworkHoloParams.burstCore,
-            fwSilverMix: fireworkHoloParams.silverMix,
-            tfPerlinScale: textureFormula.perlin.scale,
-            tfSimplexScale: textureFormula.simplex.scale,
-            tfFbmScale: textureFormula.fbm.scale,
-            tfFbmOctaves: textureFormula.fbm.octaves,
-            tfFbmLacunarity: textureFormula.fbm.lacunarity,
-            tfFbmGain: textureFormula.fbm.gain,
-            tfRidgedScale: textureFormula.ridged.scale,
-            tfRidgedOctaves: textureFormula.ridged.octaves,
-            tfRidgedLacunarity: textureFormula.ridged.lacunarity,
-            tfRidgedGain: textureFormula.ridged.gain,
-            tfRidgedSharpness: textureFormula.ridged.sharpness,
-            tfVoronoiScale: textureFormula.voronoi.scale,
-            tfVoronoiJitter: textureFormula.voronoi.jitter,
         }),
-        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, holoParams, circleHoloParams, fireworkHoloParams, textureFormula]
+        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth]
     );
 
     const applyPanelValues = useCallback((next: Record<string, TunableValue>) => {
@@ -254,63 +203,7 @@ export default function PreviewDeck() {
         setShowSubjectShadow(Boolean(next.showSubjectShadow));
         setEdgeSmoothCells(Number(next.edgeSmoothCells));
         setEdgeJumpSmooth(Number(next.edgeJumpSmooth));
-        setHoloParams({
-            intensity: Number(next.holoIntensity),
-            sheen: Number(next.holoSheen),
-            texture: Number(next.holoTexture),
-            patternScale: Number(next.holoPatternScale),
-            depthCoupling: Number(next.holoDepthCoupling),
-        });
-        setCircleHoloParams({
-            rings: Number(next.cirRings),
-            radiusBase: Number(next.cirRadiusBase),
-            radiusVar: Number(next.cirRadiusVar),
-            wobbleAmp: Number(next.cirWobbleAmp),
-            wobbleFreq: Number(next.cirWobbleFreq),
-            edge: Number(next.cirEdge),
-        });
-        setFireworkHoloParams({
-            bursts: Number(next.fwBursts),
-            spokeBase: Number(next.fwSpokeBase),
-            spokeVar: Number(next.fwSpokeVar),
-            radialFreq: Number(next.fwRadialFreq),
-            shardSharp: Number(next.fwShardSharp),
-            burstRadius: Number(next.fwBurstRadius),
-            burstCore: Number(next.fwBurstCore),
-            silverMix: Number(next.fwSilverMix),
-        });
-        // Each texture entry keeps its dormant keys from the current state; only
-        // the keys its formula exposes come from the panel.
-        setTextureFormula((current) => ({
-            none: current.none,
-            perlin: { ...current.perlin, scale: Number(next.tfPerlinScale) },
-            simplex: { ...current.simplex, scale: Number(next.tfSimplexScale) },
-            fbm: {
-                ...current.fbm,
-                scale: Number(next.tfFbmScale),
-                octaves: Number(next.tfFbmOctaves),
-                lacunarity: Number(next.tfFbmLacunarity),
-                gain: Number(next.tfFbmGain),
-            },
-            ridged: {
-                ...current.ridged,
-                scale: Number(next.tfRidgedScale),
-                octaves: Number(next.tfRidgedOctaves),
-                lacunarity: Number(next.tfRidgedLacunarity),
-                gain: Number(next.tfRidgedGain),
-                sharpness: Number(next.tfRidgedSharpness),
-            },
-            voronoi: {
-                ...current.voronoi,
-                scale: Number(next.tfVoronoiScale),
-                jitter: Number(next.tfVoronoiJitter),
-            },
-        }));
     }, []);
-
-    // The panel shows only the formula fields of the selected edition and
-    // heightfield; the registry behind the persist route stays complete.
-    const tuningGroup = useMemo(() => parallaxGroupView(edition, holoTexture), [edition, holoTexture]);
 
     const stackedCardScale =
         STACKED_CARD_REST_SCALE + (STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE) * swipeProgress;
@@ -349,31 +242,16 @@ export default function PreviewDeck() {
                     >
                         ← Previous card
                     </button>
-                    <label className={styles.tuningLabel} title="Edition (preview only)">
-                        <span>Edition</span>
+                    <label className={styles.tuningLabel} title="Foil (preview only)">
+                        <span>Foil</span>
                         <select
                             className={styles.tuningSelect}
-                            title="Edition (preview only)"
-                            value={edition}
-                            onChange={(event) => setEdition(event.target.value as EditionId)}
+                            title="Foil (preview only)"
+                            value={foil}
+                            onChange={(event) => setFoil(event.target.value as FoilId)}
                         >
-                            {EDITION_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value} title={option.title}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label className={styles.tuningLabel} title="Holo texture (preview only)">
-                        <span>Holo texture</span>
-                        <select
-                            className={styles.tuningSelect}
-                            title="Holo texture (preview only)"
-                            value={holoTexture}
-                            onChange={(event) => setHoloTexture(event.target.value as HoloTextureId)}
-                        >
-                            {HOLO_TEXTURE_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value} title={option.title}>
+                            {FOIL_OPTIONS.map((option) => (
+                                <option key={option.id} value={option.id} title={option.title}>
                                     {option.label}
                                 </option>
                             ))}
@@ -381,7 +259,7 @@ export default function PreviewDeck() {
                     </label>
                 </div>
                 <TuningPanel
-                    group={tuningGroup}
+                    group={PARALLAX_GROUP}
                     values={panelValues}
                     onChange={applyPanelValues}
                 />
@@ -412,11 +290,6 @@ export default function PreviewDeck() {
                                     showSubjectShadow={showSubjectShadow}
                                     edgeSmoothCells={cardEdgeSmoothCells}
                                     edgeJumpSmooth={edgeJumpSmooth}
-                                    holoParams={holoParams}
-                                    holoTexture={holoTexture}
-                                    circleHoloParams={circleHoloParams}
-                                    fireworkHoloParams={fireworkHoloParams}
-                                    textureFormulaParams={textureFormula[holoTexture]}
                                 />
                             </div>
                         )}
@@ -441,12 +314,7 @@ export default function PreviewDeck() {
                                     showSubjectShadow={showSubjectShadow}
                                     edgeSmoothCells={cardEdgeSmoothCells}
                                     edgeJumpSmooth={edgeJumpSmooth}
-                                    edition={edition}
-                                    holoParams={holoParams}
-                                    holoTexture={holoTexture}
-                                    circleHoloParams={circleHoloParams}
-                                    fireworkHoloParams={fireworkHoloParams}
-                                    textureFormulaParams={textureFormula[holoTexture]}
+                                    foil={foil}
                                 />
                             )}
                         </div>

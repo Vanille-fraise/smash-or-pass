@@ -24,11 +24,8 @@ export type TunableField = {
     min?: number;
     max?: number;
     // Header rendered above the field when it differs from the previous
-    // field's section, so dynamic field sets read as grouped blocks.
+    // field's section, so the field list reads as grouped blocks.
     section?: string;
-    // Visibility tags (e.g. "edition:circleHolo", "texture:fbm"): untagged
-    // fields always show; tagged ones only when the view selects their tag.
-    tags?: string[];
     target: TunableTarget;
 };
 

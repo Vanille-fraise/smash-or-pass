@@ -141,204 +141,96 @@ export const DEFAULT_COLOR_ALGORITHM: ColorAlgorithm = "pbrNeutral";
 export const DEFAULT_INVERT_DEPTH: boolean = false;
 export const DEFAULT_SHOW_SUBJECT_SHADOW: boolean = false;
 
-// --- Card editions (holo foil) ------------------------------------------------
-// Editions are alternate surface finishes for the parallax card, inspired by
-// physical trading-card foils (Pokemon holo, Balatro editions). The value is a
-// shader-branch id: "none" leaves the surface exactly as authored (bit-identical
-// render), every other entry composites a procedural foil inside the same WebGL
-// pass (see parallaxCore). New editions are one enum entry + one shader branch.
-export type EditionId = "none" | "circleHolo" | "fireworkHolo";
+// --- Card foils (holographic finishes) ---------------------------------------
+// Foils are alternate surface finishes for the parallax card, reproducing the
+// physical trading-card holograms of simeydotme/pokemon-cards-css (MIT). Unlike
+// the old in-shader editions, a foil is a DOM overlay (.card__shine/.card__glare)
+// rendered above the WebGL surface inside the tilting card body and driven by the
+// SAME single tilt source, so it rides the real 3D perspective. "none" renders no
+// overlay (bit-identical to the plain graded surface). Each option maps to the
+// data-* attributes the vendored stylesheet's selectors key on; the intentional
+// overlaps resolve by CSS source order exactly like the upstream demo.
+export type FoilId =
+    | "none"
+    | "regular-holo"
+    | "reverse-holo"
+    | "cosmos-holo"
+    | "amazing-rare"
+    | "radiant-holo"
+    | "rainbow-holo"
+    | "rainbow-alt"
+    | "shiny-rare"
+    | "secret-rare"
+    | "v-regular"
+    | "v-full-art"
+    | "v-max"
+    | "v-star"
+    | "shiny-v"
+    | "shiny-vmax"
+    | "swsh-pikachu"
+    | "trainer-full-art"
+    | "trainer-gallery-holo"
+    | "trainer-gallery-v-regular"
+    | "trainer-gallery-v-max"
+    | "trainer-gallery-secret-rare";
 
-export const EDITION_OPTIONS: { value: EditionId; label: string; title: string }[] = [
-    { value: "none", label: "No edition", title: "The plain graded surface, exactly as authored" },
-    { value: "circleHolo", label: "Circle holo (cosmo rings)", title: "Sharp disturbed rainbow rings masking one time-evolving gradient, sweeping with the tilt" },
-    { value: "fireworkHolo", label: "Firework holo (crystal burst)", title: "Crystalline radial burst foil masking the same evolving rainbow gradient" },
+// data-* attributes set on the foil root so the vendored attribute selectors
+// activate exactly this foil. `trainerGallery` maps to data-trainer-gallery.
+export type FoilAttrs = {
+    rarity: string;
+    subtypes?: string;
+    supertype?: string;
+    set?: string;
+    number?: string;
+    trainerGallery?: boolean;
+};
+
+export type FoilOption = {
+    id: FoilId;
+    label: string;
+    title: string;
+    attrs: FoilAttrs;
+};
+
+export const FOIL_OPTIONS: FoilOption[] = [
+    { id: "none", label: "No foil", title: "The plain graded surface, exactly as authored", attrs: { rarity: "common" } },
+    { id: "regular-holo", label: "Regular holo", title: "Classic rainbow holo: glittering foil masked to the artwork", attrs: { rarity: "rare holo", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "reverse-holo", label: "Reverse holo", title: "Reverse-holo foil across the whole card face", attrs: { rarity: "reverse holo", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "cosmos-holo", label: "Cosmos holo", title: "Cosmos holo: starfield layers drifting over the rainbow foil", attrs: { rarity: "rare holo cosmos", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "amazing-rare", label: "Amazing rare", title: "Amazing rare: dark prismatic foil", attrs: { rarity: "amazing rare", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "radiant-holo", label: "Radiant holo", title: "Radiant rare: radial sunburst foil", attrs: { rarity: "radiant rare", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "rainbow-holo", label: "Rainbow holo", title: "Rainbow rare: full-art rainbow foil", attrs: { rarity: "rare rainbow", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "rainbow-alt", label: "Rainbow alt", title: "Rainbow alt-art secret foil", attrs: { rarity: "rare rainbow alt", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "shiny-rare", label: "Shiny rare", title: "Shiny rare: glitter-heavy silver foil", attrs: { rarity: "rare shiny", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "secret-rare", label: "Secret rare", title: "Secret rare: gold/silver secret-art foil", attrs: { rarity: "rare secret", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "v-regular", label: "V (regular)", title: "Sword & Shield V: dark blue V foil", attrs: { rarity: "rare holo v", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "v-full-art", label: "V full art", title: "V full-art ultra-rare foil", attrs: { rarity: "rare ultra", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "v-max", label: "VMAX", title: "VMAX: prismatic vmax-background foil", attrs: { rarity: "rare holo vmax", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "v-star", label: "VSTAR", title: "VSTAR: golden star-pattern foil", attrs: { rarity: "rare holo vstar", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "shiny-v", label: "Shiny V", title: "Shiny V: glittering silver V foil", attrs: { rarity: "rare shiny v", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "shiny-vmax", label: "Shiny VMAX", title: "Shiny VMAX: glitter vmax foil", attrs: { rarity: "rare shiny vmax", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "swsh-pikachu", label: "Pikachu (SWSH secret)", title: "swsh12pt5 #160 Pikachu secret-art foil", attrs: { rarity: "rare secret", set: "swsh12pt5", number: "160", subtypes: "basic", supertype: "pokémon", trainerGallery: false } },
+    { id: "trainer-full-art", label: "Trainer full art", title: "Trainer/supporter full-art ultra foil", attrs: { rarity: "rare ultra", subtypes: "supporter", supertype: "trainer", trainerGallery: false } },
+    { id: "trainer-gallery-holo", label: "Trainer Gallery holo", title: "Trainer Gallery rare-holo foil", attrs: { rarity: "rare holo", subtypes: "basic", supertype: "trainer", trainerGallery: true } },
+    { id: "trainer-gallery-v-regular", label: "Trainer Gallery V", title: "Trainer Gallery V foil", attrs: { rarity: "rare holo v", subtypes: "basic", supertype: "trainer", trainerGallery: true } },
+    { id: "trainer-gallery-v-max", label: "Trainer Gallery VMAX", title: "Trainer Gallery VMAX (rainbow alt) foil", attrs: { rarity: "rare holo vmax", subtypes: "basic", supertype: "trainer", trainerGallery: true } },
+    { id: "trainer-gallery-secret-rare", label: "Trainer Gallery secret", title: "Trainer Gallery secret-rare foil", attrs: { rarity: "rare secret", subtypes: "basic", supertype: "trainer", trainerGallery: true } },
 ];
 
-// Fragment-shader branch ids; must match the uEdition comparisons in parallaxCore.
-export const EDITION_SHADER_IDS: Record<EditionId, number> = {
-    none: 0,
-    circleHolo: 1,
-    fireworkHolo: 2,
-};
+export const DEFAULT_FOIL: FoilId = "none";
 
-export const DEFAULT_EDITION: EditionId = "none";
-
-// Foil micro-relief texture: the heightfield algorithm that adds a very slight
-// extra 3D variation on top of the card's real depth displacement. These are
-// the canonical topography heightfields from 3D map generation (Perlin first,
-// the standard one); the fragment shader branches on the matching id.
-export type HoloTextureId = "none" | "perlin" | "simplex" | "fbm" | "ridged" | "voronoi";
-
-export const HOLO_TEXTURE_OPTIONS: { value: HoloTextureId; label: string; title: string }[] = [
-    { value: "none", label: "No extra texture", title: "Plain foil: no topographic micro-relief layered on top" },
-    { value: "perlin", label: "Perlin noise", title: "Classic gradient noise - the standard 3D map generation heightfield" },
-    { value: "simplex", label: "Simplex noise", title: "Perlin's simplex lattice: smoother, fewer directional artifacts" },
-    { value: "fbm", label: "Fractal Brownian motion", title: "Layered Perlin octaves: natural terrain-like relief" },
-    { value: "ridged", label: "Ridged multifractal", title: "Ridge-crested octaves: mountain-range contour relief" },
-    { value: "voronoi", label: "Voronoi cells", title: "Worley cellular distance: cracked/cellular terrain relief" },
-];
-
-// Fragment-shader branch ids; must match the uTexture comparisons in parallaxCore.
-export const HOLO_TEXTURE_SHADER_IDS: Record<HoloTextureId, number> = {
-    none: 0,
-    perlin: 1,
-    simplex: 2,
-    fbm: 3,
-    ridged: 4,
-    voronoi: 5,
-};
-
-export const DEFAULT_HOLO_TEXTURE: HoloTextureId = "none";
-
-// Foil look parameters, tunable through the dev panel like the motion params.
-// intensity: overall foil strength; sheen: tilt-driven specular sweep; texture:
-// micro-relief strength (topographic heightfield bend); patternScale: pattern
-// frequency; depthCoupling: how much the depth parallax shifts the iridescence
-// (near vs far catch different hues).
-export type HoloParams = {
-    intensity: number;
-    sheen: number;
-    texture: number;
-    patternScale: number;
-    depthCoupling: number;
-};
-
-export const DEFAULT_HOLO_PARAMS: HoloParams = {
-    intensity: 0.5,
-    sheen: 0.3,
-    texture: 0.25,
-    patternScale: 1,
-    depthCoupling: 0.6,
-};
-
-// Per-edition formula parameters: the constants of each foil's shape formula,
-// exposed to the dev panel so the look of each edition is tunable per option.
-// rings/bursts count the masked shapes (the shader loops to a constant bound
-// and breaks on the count); the rest shape the disturbance, border and falloff.
-export type CircleHoloParams = {
-    rings: number;
-    radiusBase: number;
-    radiusVar: number;
-    wobbleAmp: number;
-    wobbleFreq: number;
-    edge: number;
-};
-
-export const DEFAULT_CIRCLE_HOLO_PARAMS: CircleHoloParams = {
-    rings: 4,
-    radiusBase: 0.16,
-    radiusVar: 0.2,
-    wobbleAmp: 0.25,
-    wobbleFreq: 1.6,
-    edge: 0.002,
-};
-
-// Firework holo (crystal burst) formula parameters: `bursts` radial burst
-// centres, each with hash-jittered spoke count (spokeBase + spokeVar) and a
-// slow radial modulation (radialFreq); shardSharp pow-sharpens the spokes into
-// needles, burstRadius/burstCore bound the radial falloff, silverMix biases the
-// shared rainbow tint towards metal.
-export type FireworkHoloParams = {
-    bursts: number;
-    spokeBase: number;
-    spokeVar: number;
-    radialFreq: number;
-    shardSharp: number;
-    burstRadius: number;
-    burstCore: number;
-    silverMix: number;
-};
-
-export const DEFAULT_FIREWORK_HOLO_PARAMS: FireworkHoloParams = {
-    bursts: 5,
-    spokeBase: 48,
-    spokeVar: 40,
-    radialFreq: 24,
-    shardSharp: 10,
-    burstRadius: 0.4,
-    burstCore: 0.06,
-    silverMix: 0.45,
-};
-
-// Per-texture heightfield formula parameters. One typed shape for every
-// algorithm: keys a given formula does not use stay dormant (never displayed,
-// never read by that shader branch) so the record stays uniformly typed.
-// scale multiplies the lattice frequency; octaves/lacunarity/gain shape the
-// multifractal sums; sharpness creases the ridges; jitter spreads the Voronoi
-// feature points.
-export type HoloTextureFormulaParams = {
-    scale: number;
-    octaves: number;
-    lacunarity: number;
-    gain: number;
-    sharpness: number;
-    jitter: number;
-};
-
-export const DEFAULT_PERLIN_PARAMS: HoloTextureFormulaParams = {
-    scale: 1,
-    octaves: 4,
-    lacunarity: 2,
-    gain: 0.5,
-    sharpness: 2,
-    jitter: 1,
-};
-
-export const DEFAULT_SIMPLEX_PARAMS: HoloTextureFormulaParams = {
-    scale: 1,
-    octaves: 4,
-    lacunarity: 2,
-    gain: 0.5,
-    sharpness: 2,
-    jitter: 1,
-};
-
-export const DEFAULT_FBM_PARAMS: HoloTextureFormulaParams = {
-    scale: 1,
-    octaves: 4,
-    lacunarity: 2.03,
-    gain: 0.5,
-    sharpness: 2,
-    jitter: 1,
-};
-
-export const DEFAULT_RIDGED_PARAMS: HoloTextureFormulaParams = {
-    scale: 1,
-    octaves: 4,
-    lacunarity: 2.17,
-    gain: 0.5,
-    sharpness: 2,
-    jitter: 1,
-};
-
-export const DEFAULT_VORONOI_PARAMS: HoloTextureFormulaParams = {
-    scale: 1,
-    octaves: 4,
-    lacunarity: 2,
-    gain: 0.5,
-    sharpness: 2,
-    jitter: 1,
-};
-
-// "No extra texture": the relief is off, so every key stays dormant forever.
-export const DEFAULT_NO_TEXTURE_PARAMS: HoloTextureFormulaParams = {
-    scale: 1,
-    octaves: 4,
-    lacunarity: 2,
-    gain: 0.5,
-    sharpness: 2,
-    jitter: 1,
-};
-
-export const DEFAULT_HOLO_TEXTURE_FORMULAS: Record<HoloTextureId, HoloTextureFormulaParams> = {
-    none: DEFAULT_NO_TEXTURE_PARAMS,
-    perlin: DEFAULT_PERLIN_PARAMS,
-    simplex: DEFAULT_SIMPLEX_PARAMS,
-    fbm: DEFAULT_FBM_PARAMS,
-    ridged: DEFAULT_RIDGED_PARAMS,
-    voronoi: DEFAULT_VORONOI_PARAMS,
-};
+// Foil driver constants: the DOM-overlay adaptation of the repo's pointer model.
+// Our card has no per-pixel pointer over the foil, so the single body tilt drives
+// the repo's custom properties instead (see SwipeCard's tilt loop):
+// - opacity eases toward FOIL_HOVER_OPACITY while the pointer steers the card and
+//   toward FOIL_IDLE_OPACITY during the idle auto-orbit, mirroring the repo's own
+//   "showcase" value so the foil stays visible on the live top card at rest.
+// - the background percentages remap the 0..100 glare pointer through the repo's
+//   adjust() sweep (Card.svelte), so the foil shifts with the tilt like upstream.
+export const FOIL_IDLE_OPACITY = 0.8;
+export const FOIL_HOVER_OPACITY = 1;
+export const FOIL_BACKGROUND_X_RANGE: [number, number] = [37, 63];
+export const FOIL_BACKGROUND_Y_RANGE: [number, number] = [33, 67];
 
 // Parallax strength is state-driven: stronger while auto-orbiting, gentle
 // while the pointer hovers, eased between the two so it never jumps.

@@ -5,18 +5,18 @@ import Image from "next/image";
 import styles from "./SwipeCard.module.css";
 import { useEmoji } from "./EmojiContext";
 import ParallaxCanvas, { type CardTiltMotion, type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
+import FoilOverlay from "./parallax/FoilOverlay";
 import {
   DEFAULT_COLOR_ALGORITHM,
   DEFAULT_INVERT_DEPTH,
   DEFAULT_MOTION_PARAMS,
   DEFAULT_SHOW_SUBJECT_SHADOW,
-  type CircleHoloParams,
+  FOIL_BACKGROUND_X_RANGE,
+  FOIL_BACKGROUND_Y_RANGE,
+  FOIL_HOVER_OPACITY,
+  FOIL_IDLE_OPACITY,
   type ColorAlgorithm,
-  type EditionId,
-  type FireworkHoloParams,
-  type HoloParams,
-  type HoloTextureFormulaParams,
-  type HoloTextureId,
+  type FoilId,
   type MotionParams,
   type ParallaxCardKind,
 } from "../lib/parallaxPreview";
@@ -92,14 +92,10 @@ export type SwipeCardProps = {
   showSubjectShadow?: boolean;
   edgeSmoothCells?: number;
   edgeJumpSmooth?: number;
-  // Edition (holo foil) finish for the parallax surface; omitted in production
-  // so cards keep the plain graded render.
-  edition?: EditionId;
-  holoParams?: HoloParams;
-  holoTexture?: HoloTextureId;
-  circleHoloParams?: CircleHoloParams;
-  fireworkHoloParams?: FireworkHoloParams;
-  textureFormulaParams?: HoloTextureFormulaParams;
+  // Foil (holographic surface finish) rendered as a DOM overlay above the
+  // parallax surface; omitted in production so cards keep the plain graded
+  // render. Only the interactive top card shows it (see tiltEnabled).
+  foil?: FoilId;
 };
 
 export type SwipeCardHandle = {
@@ -114,9 +110,13 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, foil }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
+    // Foil overlay root (FoilOverlay forwards it). The body-tilt rAF below writes
+    // the vendored CSS custom properties straight to it each frame, so the foil
+    // rides the SAME single tilt source as the parallax - no second listener.
+    const foilRootRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
     const startYRef = useRef<number>(0);
     const lastDragDxRef = useRef<number>(0);
@@ -152,6 +152,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       tiltTarget: { x: 0, y: 0 },
       orbitPhase: 0,
       scale: 1,
+      // Foil overlay opacity, eased toward the hover/idle target each frame.
+      foilOpacity: 0,
     });
     // Hover input for the body tilt: ONE window pointermove listener keyed on
     // the card rect (the tilting box, not the foreshortened parallax surface).
@@ -649,6 +651,38 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         out.tilt.x = p.maxTilt !== 0 ? rotY / p.maxTilt : m.tilt.x;
         out.tilt.y = m.tilt.y;
 
+        // Drive the foil overlay off the SAME tilt (single source). The vendored
+        // pokemon-cards-css layers key on pointer/background percentages, so map
+        // the normalized -1..1 tilt through the repo's own model: pointer percent
+        // = (tilt + 1) * 50, background = adjust(pointer, 0..100 -> 37..63 /
+        // 33..67), opacity eased to the hover/idle target. Written imperatively
+        // (not via React) so re-renders during drag never clobber the values.
+        const foilRoot = foilRootRef.current;
+        if (foilRoot) {
+          const gx = (m.tilt.x + 1) * 50;
+          const gy = (m.tilt.y + 1) * 50;
+          const foilTarget = hover.hovering ? FOIL_HOVER_OPACITY : FOIL_IDLE_OPACITY;
+          m.foilOpacity = m.foilOpacity * eTilt + foilTarget * (1 - eTilt);
+          const bgx =
+            FOIL_BACKGROUND_X_RANGE[0] +
+            (gx / 100) * (FOIL_BACKGROUND_X_RANGE[1] - FOIL_BACKGROUND_X_RANGE[0]);
+          const bgy =
+            FOIL_BACKGROUND_Y_RANGE[0] +
+            (gy / 100) * (FOIL_BACKGROUND_Y_RANGE[1] - FOIL_BACKGROUND_Y_RANGE[0]);
+          const fromCenter = Math.min(1, Math.max(0, Math.hypot(gx - 50, gy - 50) / 50));
+          const fs = foilRoot.style;
+          fs.setProperty("--pointer-x", `${gx.toFixed(2)}%`);
+          fs.setProperty("--pointer-y", `${gy.toFixed(2)}%`);
+          fs.setProperty("--background-x", `${bgx.toFixed(2)}%`);
+          fs.setProperty("--background-y", `${bgy.toFixed(2)}%`);
+          fs.setProperty("--pointer-from-center", fromCenter.toFixed(3));
+          fs.setProperty("--pointer-from-top", (gy / 100).toFixed(3));
+          fs.setProperty("--pointer-from-left", (gx / 100).toFixed(3));
+          fs.setProperty("--card-opacity", m.foilOpacity.toFixed(3));
+          fs.setProperty("--rotate-x", `${rotY.toFixed(2)}deg`);
+          fs.setProperty("--rotate-y", `${rotX.toFixed(2)}deg`);
+        }
+
         rafId = requestAnimationFrame(frame);
       };
 
@@ -731,12 +765,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 showSubjectShadow={showSubjectShadow ?? DEFAULT_SHOW_SUBJECT_SHADOW}
                 edgeSmoothCells={edgeSmoothCells}
                 edgeJumpSmooth={edgeJumpSmooth}
-                edition={edition}
-                holoParams={holoParams}
-                holoTexture={holoTexture}
-                circleHoloParams={circleHoloParams}
-                fireworkHoloParams={fireworkHoloParams}
-                textureFormulaParams={textureFormulaParams}
                 precomputed={precomputed}
                 frozen={Boolean(disabled)}
               />
@@ -781,6 +809,15 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                   NOPE
                 </div>
               </>
+            )}
+
+            {tiltEnabled && foil && foil !== "none" && (
+              <FoilOverlay
+                ref={foilRootRef}
+                foil={foil}
+                imageSrc={imageSrc}
+                cutout={(kind ?? "scene") === "cutout"}
+              />
             )}
           </div>
         </div >
