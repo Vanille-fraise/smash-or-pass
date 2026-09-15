@@ -218,7 +218,6 @@ export default function ParallaxCanvas({
     const motion = useRef({
         tilt: { x: 0, y: 0 },
         floatPos: { x: 0, y: 0 },
-        time: 0,
     });
 
     // Draws one frame of the WebGL surface: adaptive grading, the depth/no-depth
@@ -239,7 +238,6 @@ export default function ParallaxCanvas({
         // never show a foil, so a deposited scene adopts cleanly on promotion.
         uniforms.uFoil.value = frozenRef.current ? 0 : (foil ? FOIL_SHADER_IDS[foil] : 0);
         (uniforms.uTilt.value as THREE.Vector2).set(m.tilt.x, m.tilt.y);
-        uniforms.uFoilTime.value = m.time;
         // Adaptive grading: derived from this image's statistics, recomputed only
         // when the scene or algorithm changes.
         const cache = gradingCache.current;
@@ -310,18 +308,35 @@ export default function ParallaxCanvas({
             // to zero for cutouts (their subject floats on transparency anyway).
             const coverX = isCutout ? 0 : Math.max(0, (three.width - three.height * CARD_ASPECT) / 2);
             const coverY = isCutout ? 0 : Math.max(0, (three.height - three.width / CARD_ASPECT) / 2);
+            // The live clamped shift (needed below by both the zoom and uShift).
+            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * STRENGTH_HOVER * 0.4));
+            const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * STRENGTH_HOVER * 0.25));
             // Zoom back in only the displacement the crop margin cannot hide - and
             // only when the margin is a real crop: sub-pixel margins from aspect
             // rounding (COVER_CROP_EPSILON) mean the axis is effectively uncropped,
             // so a near-3:4 image keeps its vanilla framing with no rest zoom.
-            const extraX = coverX >= COVER_CROP_EPSILON ? Math.max(0, reqX - coverX) : 0;
-            const extraY = coverY >= COVER_CROP_EPSILON ? Math.max(0, reqY - coverY) : 0;
+            // Such a low-margin axis still has to cover the LIVE shift, or a strong
+            // tilt slides the surface out from under the box edge and exposes the
+            // card body as a dark border top/bottom (the re-introduced tilt border:
+            // landscape cards crop only horizontally, so the vertical axis has no
+            // margin to hide in and used to get no zoom at all). The surface moves
+            // by shift * (floatBase + d * depthGain) <= shift * dispMax, so zoom by
+            // exactly that live shortfall over the margin: 0 at rest (vanilla
+            // framing) and growing only as the tilt actually displaces.
+            const extraX = isCutout
+                ? 0
+                : coverX >= COVER_CROP_EPSILON
+                    ? Math.max(0, reqX - coverX)
+                    : Math.max(0, Math.abs(shiftX) * dispMax - coverX);
+            const extraY = isCutout
+                ? 0
+                : coverY >= COVER_CROP_EPSILON
+                    ? Math.max(0, reqY - coverY)
+                    : Math.max(0, Math.abs(shiftY) * dispMax - coverY);
             const sx = 1 + (2 * extraX) / three.width;
             const sy = 1 + (2 * extraY) / three.height;
             three.mesh.scale.set(sx, sy, 1);
             (uniforms.uInvPlaneScale.value as THREE.Vector2).set(1 / sx, 1 / sy);
-            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * STRENGTH_HOVER * 0.4));
-            const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * STRENGTH_HOVER * 0.25));
             (uniforms.uShift.value as THREE.Vector2).set(shiftX, shiftY);
             three.mesh.position.x = 0;
             three.mesh.position.y = 0;
@@ -505,7 +520,6 @@ export default function ParallaxCanvas({
             last = now;
             const t = now / 1000;
             const m = motion.current;
-            m.time = t;
             const { params, kind } = propsRef.current;
             const isCutout = kind !== "scene";
 

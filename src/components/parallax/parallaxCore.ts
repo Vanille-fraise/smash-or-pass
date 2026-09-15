@@ -123,7 +123,6 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   // and is alpha-masked to the silhouette. uTilt is the live body tilt.
   uniform int uFoil;
   uniform vec2 uTilt;
-  uniform float uFoilTime;
   uniform float uFoilStrength;
   uniform sampler2D uFoilGlitter;
   uniform sampler2D uFoilGeometric;
@@ -257,14 +256,19 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     return atan(uv.y - c.y, uv.x - c.x) / 6.28318 + 0.5;
   }
 
-  // Reflection coordinate: face position + live tilt + per-depth offset, so the
-  // iridescence sweeps with the body rotation and the 3D bend.
+  // Light coordinate: where the specular gloss sits on the face. Only the
+  // LIGHT travels with the tilt (a reflection crossing the surface); every
+  // printed pattern below stays glued to vUv so the foil reads as ink on the
+  // card, not as a layer sliding over it.
   vec2 foilRC() {
-    return (vUv - 0.5) + uTilt * 1.2 + vDepth * 0.18;
+    return (vUv - 0.5) + uTilt * 0.55 + vDepth * 0.10;
   }
-  float foilHue(vec2 uv, vec2 rc) {
-    return uv.x * 0.55 + uv.y * 0.35 + rc.x * 1.1 + rc.y * 0.7
-      + vDepth * 0.2 + uFoilTime * 0.03;
+  // In-place iridescence: the hue at each printed point cycles with the
+  // viewing angle (over a gentle static face gradient and depth offset), so
+  // tilting recolors the pattern in place instead of translating it.
+  float foilHue(vec2 uv) {
+    return uv.x * 0.5 + uv.y * 0.3 + dot(uTilt, vec2(0.4, 0.25))
+      + vDepth * 0.15;
   }
   // Micro-relief: a very slight bump that bends the reflection like real foil.
   vec2 foilReliefGrad(vec2 uv) {
@@ -282,59 +286,62 @@ export function buildFragmentShader(encodeOutput: boolean): string {
 
   // --- Per-foil recipes (rgb + weight in .a) ---------------------------------
   vec4 foilRegular(vec2 uv, vec2 rc) {
-    float t = repLinear(uv, 110.0, 4.0, rc.x * 1.5 + rc.y);
+    // Streak positions are printed (static phase); the tilt only cycles the
+    // color each streak shows, exactly like tilting a real holo card.
+    float t = repLinear(uv, 110.0, 4.0, 0.0) + foilHue(uv);
     vec3 streak = holoRainbow(t);
     float scan = 0.5 + 0.5 * sin(uv.x * 700.0);
     vec3 col = blendOverlay(streak, vec3(scan));
-    float bars = smoothstep(0.55, 0.75, sin(uv.x * 40.0 + rc.y * 6.0) * 0.5 + 0.5);
+    float bars = smoothstep(0.55, 0.75, sin(uv.x * 40.0) * 0.5 + 0.5);
     col = blendHardLight(col, vec3(bars));
-    col = fBCS(col, 1.1, 1.1, 1.2);
-    return vec4(col, 0.45 + 0.45 * foilSpecular(rc, vec2(0.5) + uTilt * 0.3));
+    col = fBCS(col, 1.1, 1.1, 1.6);
+    return vec4(col, 0.65 + 0.25 * foilSpecular(rc, vec2(0.5) + uTilt * 0.3));
   }
   vec4 foilCosmos(vec2 uv, vec2 rc) {
-    vec3 base = holoRainbow(foilHue(uv, rc));
-    vec3 bot = texture2D(uFoilCosmosBot, uv + rc * 0.10).rgb;
-    vec3 mid = texture2D(uFoilCosmosMid, uv + rc * 0.18 + 0.31).rgb;
-    vec3 top = texture2D(uFoilCosmosTop, uv + rc * 0.26 + 0.62).rgb;
+    vec3 base = holoRainbow(repLinear(uv, 70.0, 2.0, 0.0) + foilHue(uv));
+    // Starfield layers are printed at fixed offsets; only their hue reacts.
+    vec3 bot = texture2D(uFoilCosmosBot, uv).rgb;
+    vec3 mid = texture2D(uFoilCosmosMid, uv + 0.31).rgb;
+    vec3 top = texture2D(uFoilCosmosTop, uv + 0.62).rgb;
     vec3 col = blendScreen(base * 0.5, bot);
     col = blendScreen(col, mid);
     col = blendLighten(col, top);
-    col = fBCS(col, 1.2, 1.4, 0.9);
-    return vec4(col, 0.5 + 0.5 * foilSpecular(rc, vec2(0.5) + uTilt * 0.3));
+    col = fBCS(col, 1.2, 1.4, 1.2);
+    return vec4(col, 0.6 + 0.25 * foilSpecular(rc, vec2(0.5) + uTilt * 0.3));
   }
   vec4 foilReverse(vec2 uv, vec2 rc) {
-    vec3 pat = texture2D(uFoilGeometric, uv + rc * 0.05).rgb;
-    vec3 tint = holoRainbow(foilHue(uv, rc));
+    vec3 pat = texture2D(uFoilGeometric, uv).rgb;
+    vec3 tint = holoRainbow(repLinear(uv, 45.0, 1.5, 0.0) + foilHue(uv));
     vec3 col = blendOverlay(pat, tint);
     col = blendHardLight(col, tint);
-    col = fBCS(col, 1.1, 1.5, 1.0);
-    return vec4(col, 0.45 + 0.4 * foilSpecular(rc, vec2(0.5)));
+    col = fBCS(col, 1.1, 1.5, 1.4);
+    return vec4(col, 0.6 + 0.25 * foilSpecular(rc, vec2(0.5)));
   }
   vec4 foilSecret(vec2 uv, vec2 rc) {
-    vec3 glit = texture2D(uFoilGlitter, uv * 3.0 + rc * 0.08).rgb;
-    vec3 glit2 = texture2D(uFoilGlitter, uv * 3.5 - rc * 0.05).rgb;
+    vec3 glit = texture2D(uFoilGlitter, uv * 3.0).rgb;
+    vec3 glit2 = texture2D(uFoilGlitter, uv * 3.5 + 0.37).rgb;
     float cone = conicAt(uv, vec2(0.5) + uTilt * 0.2);
     vec3 gold = mix(vec3(0.85, 0.65, 0.13), vec3(1.0, 0.9, 0.4), cone);
     // glitter.png is white sparkles on black, so its luminance IS the sparkle
-    // mask: blend the gold conic through it and add the hot sparkle clusters
-    // on top (blending the black field in would just darken the gold). Mip-
-    // averaged, the mask reads as the dense fine grain of the CSS glitter.
+    // mask. The sparkle POSITIONS are printed; the viewing angle only chooses
+    // which of them catch the light (twinkle), like real glitter ink.
     float sp1 = colorLuminance(glit);
     float sp2 = colorLuminance(glit2);
+    float flick = 0.5 + 0.5 * sin(sp1 * 60.0 + dot(uTilt, vec2(7.0, 5.0)) * 3.0);
     vec3 col = gold * (0.3 + 0.7 * smoothstep(0.12, 0.5, sp1));
-    col += gold * (pow(sp1, 2.0) + 0.5 * pow(sp2, 2.0)) * 1.4;
+    col += gold * (pow(sp1, 2.0) * flick + 0.5 * pow(sp2, 2.0) * (1.0 - flick)) * 1.6;
     col = fBCS(col, 1.2, 1.3, 1.4);
-    return vec4(col, 0.65 + 0.35 * foilSpecular(rc, vec2(0.5)));
+    return vec4(col, 0.6 + 0.25 * foilSpecular(rc, vec2(0.5)));
   }
   vec4 foilVFullArt(vec2 uv, vec2 rc) {
-    vec3 ill = texture2D(uFoilIllusion, uv + rc * 0.06).rgb;
-    vec3 sweep = holoRainbow(foilHue(uv, rc) + repLinear(uv, 0.0, 1.5, rc.y));
+    vec3 ill = texture2D(uFoilIllusion, uv).rgb;
+    vec3 sweep = holoRainbow(repLinear(uv, 0.0, 1.5, 0.0) + foilHue(uv));
     // Keep the artwork readable: the prismatic sweep is halved into both blends
     // (exclusion toward mid-grey, overlay at half contrast) instead of recoloring.
     vec3 col = blendExclusion(ill * 0.6, mix(vec3(0.5), sweep, 0.6));
     col = blendOverlay(col, mix(vec3(0.5), sweep, 0.5));
     col = fBCS(col, 1.1, 1.3, 1.2);
-    return vec4(col, 0.35 + 0.35 * foilSpecular(rc, vec2(0.5)));
+    return vec4(col, 0.45 + 0.2 * foilSpecular(rc, vec2(0.5)));
   }
 
   vec3 applyFoil(vec3 c, float alpha) {
@@ -349,9 +356,9 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     float lum = colorLuminance(c);
     float ink = mix(1.0, 1.0 - lum * 0.7, 0.7);
     float w = clamp(f.a * uFoilStrength * ink, 0.0, 1.0);
-    vec3 dodged = blendColorDodge(c, f.rgb * 0.7);
+    vec3 dodged = blendColorDodge(c, f.rgb * 0.6);
     vec3 outc = mix(c, dodged, w);
-    outc += holoRainbow(foilHue(vUv, rc) + 0.5)
+    outc += holoRainbow(foilHue(vUv) + 0.5)
       * foilSpecular(rc, vec2(0.5) + uTilt * 0.3) * 0.25 * uFoilStrength;
     // Keep cutout transparency: no foil where the surface is transparent.
     return mix(c, outc, alpha);
@@ -831,7 +838,6 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         // Foil: 0 = none (early-out in the fragment shader, pixel-identical).
         uFoil: { value: 0 },
         uTilt: { value: new THREE.Vector2(0, 0) },
-        uFoilTime: { value: 0 },
         uFoilStrength: { value: 0.85 },
         uFoilGlitter: { value: foilImgs ? makeTexture(foilImgs.glitter, true) : makePlaceholderTexture() },
         uFoilGeometric: { value: foilImgs ? makeTexture(foilImgs.geometric, true) : makePlaceholderTexture() },
