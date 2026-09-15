@@ -20,6 +20,17 @@ export const DRAG_VELOCITY_MAX_PX_PER_MS = 1.8;
 // Bubbly grab pop: the card body scale eases to this while the card is held
 // (pointer down) and settles back to 1 on release.
 export const GRAB_BUBBLE_SCALE = 1.1;
+// Press-and-hold to drag (list editor on touch): a card must be held still for
+// HOLD_DURATION_MS before it lifts and becomes draggable, so a finger that
+// starts on a card can still scroll the grid. Movement beyond the tolerance
+// during the hold is treated as a scroll and aborts the drag.
+export const HOLD_DURATION_MS = 500;
+export const HOLD_DRAG_TOLERANCE_PX = 8;
+// Little bump that pops the card past its grabbed scale the instant the hold
+// completes, then settles back, paired with a short haptic vibration.
+export const HOLD_BUMP_OVERSHOOT = 1.06;
+export const HOLD_BUMP_MS = 140;
+export const HOLD_VIBRATE_MS = 12;
 export const STACKED_CARD_REST_SCALE = 0.98;
 export const STACKED_CARD_FULL_SCALE = 1;
 export const SWIPE_PROGRESS_MIN = 0;

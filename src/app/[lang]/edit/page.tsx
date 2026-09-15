@@ -25,7 +25,8 @@ import {
   DndContext,
   closestCenter,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   DragEndEvent
@@ -45,6 +46,15 @@ import { GUEST_AUTH_MODAL_PROMPT } from "../../../lib/authPrompts";
 import { authFetch } from "../../../lib/authFetch";
 import { processAndUploadImage } from "../../../lib/imageUpload";
 import { generateUuid } from "../../../lib/uuid";
+import { easeInOutCubic } from "../../../lib/easing";
+import {
+  GRAB_BUBBLE_SCALE,
+  HOLD_DURATION_MS,
+  HOLD_DRAG_TOLERANCE_PX,
+  HOLD_BUMP_OVERSHOOT,
+  HOLD_BUMP_MS,
+  HOLD_VIBRATE_MS,
+} from "../../../lib/constants";
 
 const ANIMATION_DURATION = 0.5;
 const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
@@ -146,6 +156,21 @@ function SortableItem(props: { id: string; children: React.ReactNode }) {
     isDragging
   } = useSortable({ id: props.id });
 
+  const nodeRef = useRef<HTMLDivElement | null>(null);
+  const scaleRef = useRef<HTMLDivElement | null>(null);
+  // Mirror isDragging into a ref so the (mounted-once) rAF loop can read the
+  // latest value without re-subscribing.
+  const isDraggingRef = useRef(isDragging);
+  useEffect(() => { isDraggingRef.current = isDragging; }, [isDragging]);
+  // Exposes the release animation to the isDragging effect below.
+  const releaseRef = useRef<() => void>(() => { });
+
+  // Stable ref that feeds dnd-kit's node ref and our local node ref at once.
+  const mergedRef = useCallback((el: HTMLDivElement | null) => {
+    setNodeRef(el);
+    nodeRef.current = el;
+  }, [setNodeRef]);
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -153,9 +178,126 @@ function SortableItem(props: { id: string; children: React.ReactNode }) {
     position: "relative" as const,
   };
 
+  // Press-and-hold growth (touch only): ramp the inner scale from 1 to
+  // GRAB_BUBBLE_SCALE over HOLD_DURATION_MS, pop a small bump + vibration the
+  // instant the hold completes (matching when the TouchSensor lifts the card),
+  // hold at that scale while dragging, then ease back to 1 on release. Moving
+  // beyond the tolerance during the hold (a scroll) or lifting early cancels the
+  // ramp. The dnd translate stays on the outer node so the two transforms compose.
+  useEffect(() => {
+    const node = nodeRef.current;
+    const scaleEl = scaleRef.current;
+    if (!node || !scaleEl) return;
+
+    const RELEASE_MS = 160;
+    type Phase = "idle" | "ramp" | "bump" | "held" | "release";
+    let phase: Phase = "idle";
+    let raf = 0;
+    let holdStart = 0;
+    let bumpStart = 0;
+    let releaseStart = 0;
+    let releaseFrom = 1;
+    let current = 1;
+    let originX = 0;
+    let originY = 0;
+
+    const apply = (s: number) => {
+      current = s;
+      scaleEl.style.transform = s === 1 ? "" : `scale(${s.toFixed(4)})`;
+    };
+
+    const frame = (now: number) => {
+      raf = 0;
+      if (phase === "ramp") {
+        const p = Math.min(1, (now - holdStart) / HOLD_DURATION_MS);
+        apply(1 + (GRAB_BUBBLE_SCALE - 1) * easeInOutCubic(p));
+        if (p >= 1) {
+          phase = "bump";
+          bumpStart = now;
+          navigator.vibrate?.(HOLD_VIBRATE_MS);
+        }
+      } else if (phase === "bump") {
+        const bp = Math.min(1, (now - bumpStart) / HOLD_BUMP_MS);
+        apply(GRAB_BUBBLE_SCALE * (1 + (HOLD_BUMP_OVERSHOOT - 1) * Math.sin(Math.PI * bp)));
+        if (bp >= 1) {
+          apply(GRAB_BUBBLE_SCALE);
+          phase = "held";
+          return; // stay lifted; pointerup / the isDragging effect releases it
+        }
+      } else if (phase === "release") {
+        const rp = Math.min(1, (now - releaseStart) / RELEASE_MS);
+        apply(releaseFrom + (1 - releaseFrom) * easeInOutCubic(rp));
+        if (rp >= 1) {
+          apply(1);
+          phase = "idle";
+          return;
+        }
+      } else {
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+
+    const startRelease = () => {
+      if (phase === "release" || phase === "idle") return;
+      phase = "release";
+      releaseStart = performance.now();
+      releaseFrom = current;
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    releaseRef.current = startRelease;
+
+    const onPointerDown = (e: PointerEvent) => {
+      // Desktop mouse keeps its distance-based drag with no hold growth, and the
+      // delete button (the only <button> in a card) must not trigger the ramp.
+      if (e.pointerType === "mouse" || phase !== "idle") return;
+      if ((e.target as HTMLElement).closest?.("button")) return;
+      originX = e.clientX;
+      originY = e.clientY;
+      holdStart = performance.now();
+      phase = "ramp";
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (phase !== "ramp") return;
+      if (Math.hypot(e.clientX - originX, e.clientY - originY) > HOLD_DRAG_TOLERANCE_PX) startRelease();
+    };
+    const onPointerUp = () => {
+      if (phase === "ramp" || phase === "bump") startRelease();
+      else if (phase === "held" && !isDraggingRef.current) startRelease();
+    };
+
+    node.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    return () => {
+      node.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      if (raf) cancelAnimationFrame(raf);
+      releaseRef.current = () => { };
+      scaleEl.style.transform = "";
+    };
+  }, []);
+
+  // Ease back to rest when a drag ends or is cancelled.
+  useEffect(() => {
+    if (!isDragging) releaseRef.current();
+  }, [isDragging]);
+
   return (
-    <div ref={setNodeRef} style={style} {...attributes} {...listeners} className="touch-none">
-      {props.children}
+    <div
+      ref={mergedRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className="touch-manipulation"
+    >
+      <div ref={scaleRef}>
+        {props.children}
+      </div>
     </div>
   );
 }
@@ -197,6 +339,17 @@ export default function EditSmashListsPage() {
   // Editing state
   const [editingCard, setEditingCard] = useState<Item | null>(null);
   const [originalValues, setOriginalValues] = useState<{ name: string; description: string; imageURL: string } | null>(null);
+
+  // Press-and-hold drag guard: true from onDragStart until the next press, so a
+  // reorder's trailing click does not also open the edit panel (a quick tap,
+  // which never starts a drag, still opens it).
+  const dragActivatedRef = useRef(false);
+
+  // Smooth scroll on panel open/close (Bugs 1, 2, 5).
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const savedScrollTopRef = useRef(0);
+  const userMovedWhileOpenRef = useRef(false);
+  const isProgrammaticScrollRef = useRef(false);
 
   const loadLists = useCallback(async () => {
     setLists(await listLists());
@@ -311,6 +464,12 @@ export default function EditSmashListsPage() {
 
   // Handler for clicking on a card to open edit mode (or close if same card)
   const handleCardClick = useCallback((card: Item) => {
+    // A hold-to-drag reorder can emit a trailing click; swallow it (and reset the
+    // guard) so dragging never opens the panel, while a quick tap still does.
+    if (dragActivatedRef.current) {
+      dragActivatedRef.current = false;
+      return;
+    }
     // If clicking the same card that's being edited, close the panel
     if (editingCard && editingCard.id === card.id) {
       handleCloseForm();
@@ -730,7 +889,16 @@ export default function EditSmashListsPage() {
 
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    // Touch: hold still for HOLD_DURATION_MS to lift and drag, so a finger that
+    // starts on a card can still scroll the grid (movement beyond the tolerance
+    // aborts the drag). Mouse keeps the responsive distance-based drag.
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: HOLD_DURATION_MS,
+        tolerance: HOLD_DRAG_TOLERANCE_PX,
+      },
+    }),
+    useSensor(MouseSensor, {
       activationConstraint: {
         distance: 5,
       },
@@ -779,7 +947,62 @@ export default function EditSmashListsPage() {
     }
   }, [selectedId, updateList, showNotification, selectedList?.thumbnail]);
 
+  // Mark that a real drag started so the card's trailing click is ignored.
+  const handleDragStart = useCallback(() => {
+    dragActivatedRef.current = true;
+  }, []);
 
+  // A cancelled drag (e.g. Esc) never reorders, so clear the guard immediately.
+  const handleDragCancel = useCallback(() => {
+    dragActivatedRef.current = false;
+  }, []);
+
+  // Smoothly animate the scroll container's scrollTop with the shared global
+  // easing curve over the panel's animation duration (Bug 5).
+  const animateScrollTop = useCallback((from: number, to: number) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (from === to) { el.scrollTop = to; return; }
+    const duration = ANIMATION_DURATION * 1000;
+    const start = performance.now();
+    isProgrammaticScrollRef.current = true;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      el.scrollTop = from + (to - from) * easeInOutCubic(t);
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        isProgrammaticScrollRef.current = false;
+      }
+    };
+    requestAnimationFrame(step);
+  }, []);
+
+  // Any scroll that is not ours means the user moved while editing; on close we
+  // then leave the view where they put it instead of fighting back to the saved
+  // offset (Bug 1).
+  const handlePanelScroll = useCallback(() => {
+    if (!isProgrammaticScrollRef.current) {
+      userMovedWhileOpenRef.current = true;
+    }
+  }, []);
+
+  // Open: remember the offset and glide to the top so the form is fully visible
+  // (Bug 2 starts at top, Bug 5 smooth scroll up). Close: glide back to the saved
+  // offset unless the user scrolled while editing (Bug 1 gentle slide, not a jump).
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (showAddForm) {
+      if (el) savedScrollTopRef.current = el.scrollTop;
+      userMovedWhileOpenRef.current = false;
+      if (el) animateScrollTop(el.scrollTop, 0);
+    } else {
+      if (el && !userMovedWhileOpenRef.current) {
+        animateScrollTop(el.scrollTop, savedScrollTopRef.current);
+      }
+      userMovedWhileOpenRef.current = false;
+    }
+  }, [showAddForm, animateScrollTop]);
 
   /* New state for Thumbnail Modal */
   const [showThumbnailModal, setShowThumbnailModal] = useState(false);
@@ -1192,7 +1415,7 @@ export default function EditSmashListsPage() {
           </div>
 
           {/* Scrollable Content */}
-          <div className="flex-1 overflow-y-auto p-8">
+          <div ref={scrollRef} onScroll={handlePanelScroll} className="flex-1 overflow-y-auto p-8">
             {/* Conflict Resolution */}
             {showConflictChoice && (
               <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
@@ -1319,7 +1542,9 @@ export default function EditSmashListsPage() {
               <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}
+                onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
+                onDragCancel={handleDragCancel}
               >
                 <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                   <div className="w-full max-w-[180px]">
@@ -1377,6 +1602,7 @@ export default function EditSmashListsPage() {
                           </button>
                           <div
                             className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105 cursor-pointer"
+                            onPointerDown={() => { dragActivatedRef.current = false; }}
                             onClick={() => handleCardClick(it)}
                           >
                             <SwipeCard

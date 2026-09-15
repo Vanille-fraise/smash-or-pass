@@ -71,7 +71,9 @@
 }
 
 .avatar {
-    @apply flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-xs font-bold text-background;
+    /* Solid bg + initials colors now come from UserAvatar (only for the initials
+       fallback), so a transparent avatar image is not covered by a solid disc. */
+    @apply flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold;
 }
 
 .username {

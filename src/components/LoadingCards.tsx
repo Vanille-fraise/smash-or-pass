@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import styles from "./LoadingCards.module.css";
 import SwipeCard from "./SwipeCard";
+import { easeInOutCubic, easeOutCubic } from "../lib/easing";
 
 type CardColor = "black" | "white";
 
@@ -47,10 +48,8 @@ const PIVOT_VEL_SMOOTH_PER_S = 30;
 const CARD_HEIGHT_WIDTH_RATIO = 4 / 3;
 const CARD_CORNER_RADIUS_PX = 12; // rounded-xl = 0.75rem
 
-const easeInOutCubic = (t: number) =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+// easeInOutCubic / easeOutCubic now live in ../lib/easing so the loader's card
+// angles and the list editor's scroll share one global curve.
 
 // How the cards change their angle while rolling back and forth.
 export type RollEasing =

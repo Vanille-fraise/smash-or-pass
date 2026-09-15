@@ -58,7 +58,7 @@ export default function UserAvatar({ user: propUser, className = "h-8 w-8" }: Us
 
     return (
         <div
-            className={`flex items-center justify-center overflow-hidden rounded-full bg-foreground text-xs font-bold text-background ${className}`}
+            className={`flex items-center justify-center overflow-hidden rounded-full text-xs font-bold ${!showImage ? "bg-foreground text-background" : ""} ${className}`}
         >
             {showImage ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
