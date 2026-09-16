@@ -11,43 +11,44 @@ source_files:
     - src/db/index.ts
     - src/lib/firebase.ts
     - src/lib/firebaseAdmin.ts
-    - src/lib/r2.ts
-    - src/lib/gemini.ts
     - src/lib/cardImagePipeline.ts
     - src/app/api/contact-report/route.ts
 ---
 
 ## What system/approach is used
 
-The application uses a flat, file-based configuration approach centered on a single `.env.local` file at the repository root. All runtime secrets and service endpoints are loaded directly from `process.env` (Next.js built-in environment variable loader) — there is no centralized config module, no YAML/JSON config files, and no feature-flag framework. The only explicit dotenv usage is in `drizzle.config.ts`, which calls `dotenv.config({ path: '.env.local' })` so Drizzle Kit can read `DATABASE_URL` outside of the Next.js runtime.
+The application uses a flat, environment-variable-based configuration system with no dedicated config framework. All runtime configuration is read directly from `process.env` at module load or request time, sourced primarily from a single `.env.local` file in the repository root (loaded by Node/Next.js automatically; Drizzle Kit explicitly loads it via `dotenv`). There are no YAML/JSON/TOML config files, no feature-flag service, and no centralized config loader — each subsystem reads only the variables it needs.
 
 ## Key files and packages
 
-- `.env.local` — the single source of truth for all secrets and service URLs (Firebase, Cloudflare R2, Neon Postgres, SMTP, Gemini, Modal, Google Search, Stack Auth, etc.).
-- `next.config.ts` — Next.js build/runtime configuration; image remotePatterns whitelist R2 domains and Google images; no env-driven toggles here.
-- `drizzle.config.ts` — loads `.env.local` explicitly via `dotenv` to resolve `DATABASE_URL` for schema migrations.
-- `src/db/index.ts` — constructs the Neon HTTP client; throws if `DATABASE_URL` is missing, enforcing that the DB connection string must be present.
-- `src/lib/firebase.ts` — initializes Firebase client with `NEXT_PUBLIC_*` variables (exposed to the browser).
-- `src/lib/firebaseAdmin.ts` — initializes Firebase Admin SDK with server-only `FIREBASE_ADMIN_*` variables.
-- `src/lib/r2.ts` — reads `CLOUDFLARE_R2_*` credentials for object storage.
-- `src/lib/gemini.ts` — reads `GEMINI_API_KEY` for Google AI.
-- `src/lib/cardImagePipeline.ts` — reads `CARD_IMAGE_MODAL_URL` / `CARD_IMAGE_MODAL_SECRET`; validates both are present before submitting work to the Modal backend.
-- `src/app/api/contact-report/route.ts` — defines a local `getRequiredEnvValue(name)` helper that throws when an SMTP-related env var is missing, then maps `SMTP_SECURE` through a `Set(['1','true','yes'])` boolean parser.
-- `src/app/api/preview/*` routes — gate development-only endpoints by checking `process.env.NODE_ENV !== 'development'`.
+- `.env.local` — the single source of all secrets and runtime settings (Firebase client/admin, Cloudflare R2, Neon database URLs, SMTP, Google/Gemini APIs, Modal pipeline credentials, admin email, etc.).
+- `next.config.ts` — Next.js build/runtime config: disables image optimization (`images.unoptimized: true`) and whitelists remote image domains for R2 and Google user avatars.
+- `drizzle.config.ts` — Drizzle Kit config that loads `.env.local` via `dotenv` and reads `DATABASE_URL` to connect to Neon Postgres.
+- `src/db/index.ts` — creates the Neon HTTP client; throws immediately if `DATABASE_URL` is missing.
+- `src/lib/firebase.ts` — initializes Firebase client SDK using `NEXT_PUBLIC_*` env vars; exported `auth` and `db` instances are singleton-initialized per app instance.
+- `src/lib/firebaseAdmin.ts` — server-side Firebase Admin SDK initialization using `FIREBASE_ADMIN_*` env vars; returns undefined gracefully when credentials are absent.
+- `src/lib/cardImagePipeline.ts` — reads `CARD_IMAGE_MODAL_URL` and `CARD_IMAGE_MODAL_SECRET` lazily via `readModalConfig()` before calling the Modal backend; enforces presence with an explicit thrown error.
+- `src/app/api/contact-report/route.ts` — constructs a `MailConfiguration` object from `SMTP_*`, `CONTACT_EMAIL` env vars; validates `SMTP_PORT` is numeric and `SMTP_SECURE` against a whitelist of truthy strings.
+- `scripts/*.ts` — data-prep scripts also consume `DATABASE_URL`, R2 credentials, and other env vars directly from `process.env`.
 
 ## Architecture and conventions
 
-- **Single-file secrets**: Every secret lives in `.env.local`. There are no per-environment files (no `.env.production`, `.env.development`) — environment separation is achieved by overriding values at deploy time (e.g. `PROD_DATABASE_URL`, `PROD_CLOUDFLARE_R2_*` keys exist alongside dev ones, but code typically reads the non-prefixed names).
-- **No config abstraction layer**: Modules import `process.env` directly rather than going through a shared config module. This means each consumer decides how to parse and validate its own variables (e.g. `SMTP_PORT` parsed via `Number.parseInt(..., 10)` in contact-report route; `SMTP_SECURE` normalized via a Set lookup).
-- **Browser vs server split via naming convention**: Variables prefixed `NEXT_PUBLIC_` (Firebase keys, Stack project ID/publishable key) are consumed in client-side code and compiled into the bundle; server-only variables (`FIREBASE_ADMIN_*`, `DATABASE_URL`, `SMTP_*`, `CARD_IMAGE_MODAL_*`) are only read inside API routes or server modules.
-- **Hard-fail on missing required vars**: `src/db/index.ts` throws immediately if `DATABASE_URL` is absent; `cardImagePipeline.ts` throws if `CARD_IMAGE_MODAL_URL` / `CARD_IMAGE_MODAL_SECRET` are missing; `contact-report/route.ts` wraps every SMTP/env read in `getRequiredEnvValue` which throws on empty strings. Missing configuration results in a startup-time or first-call error rather than silent fallbacks.
-- **Optional defaults**: A few variables have sensible defaults (e.g. `SMTP_FROM` falls back to `SMTP_USER`; `GEMINI_API_KEY` falls back to `''`; `NODE_ENV` checks guard dev-only routes). These are the only cases where absence does not cause failure.
-- **Development gating**: Several preview API routes (`/api/preview/parallax/file/[...path]`, `/api/preview/parallax/manifest`, `/api/preview/tuning/persist`) check `process.env.NODE_ENV !== 'development'` and reject requests otherwise, using the standard Next.js `NODE_ENV` rather than a custom flag.
+1. **Single-file secrets store**: `.env.local` is the canonical place for all configuration. It groups related keys into logical blocks (Firebase, Cloudflare R2, Database, SMTP, Google/Wikimedia, Modal) separated by comment headers.
+2. **Client vs server secret separation**: Public-facing values use the `NEXT_PUBLIC_` prefix (Firebase client config, Stack project ID/publishable key) so they are bundled into the browser bundle; sensitive values (admin private key, SMTP password, database URLs, R2 secrets) have no such prefix and are only available on the server side.
+3. **Fail-fast on missing required config**: Modules that absolutely need a variable throw or return early:
+   - `src/db/index.ts` throws `'DATABASE_URL is not defined in environment variables'` at import time.
+   - `cardImagePipeline.ts` throws `'Card image pipeline is not configured...'` when modal URL/secret are missing.
+   - `contact-report/route.ts` wraps every required SMTP/env var in a `getRequiredEnvValue` helper that throws on empty strings.
+4. **Graceful degradation for optional services**: `firebaseAdmin.ts` logs a warning and returns `{ app: undefined, auth: undefined }` when admin credentials are absent, rather than crashing — allowing the rest of the app to run without Firebase Admin features.
+5. **Per-service configuration objects**: Rather than scattering `process.env.X` calls everywhere, each subsystem builds a small typed config object once per request/module scope (e.g., `MailConfiguration` in the contact route, `firebaseConfig` in `firebase.ts`, `readModalConfig()` returning `{ url, secret }`).
+6. **Environment-specific variants**: The `.env.local` contains both dev and prod variants of some keys (e.g., `DATABASE_URL` vs `PROD_DATABASE_URL`, `CLOUDFLARE_R2_*` vs `PROD_CLOUDFLARE_R2_*`), suggesting deployment-time selection via platform environment variables (Vercel) overrides the local file.
+7. **Build-time vs runtime split**: `next.config.ts` holds immutable build-time configuration (image domains, Turbopack root). Runtime configuration flows exclusively through `process.env`.
 
 ## Conventions and constraints
 
-- Secrets are stored as plain text in `.env.local`; there is no encryption, secret manager integration, or template-based injection beyond dotenv.
-- Database connections support multiple naming conventions simultaneously (`DATABASE_URL`, `POSTGRES_URL*`, `PGHOST`, `PGUSER`, `PGPASSWORD`, `POSTGRES_PRISMA_URL`), suggesting the codebase was adapted across different tooling (Neon, Prisma, Drizzle) but currently only `DATABASE_URL` is actively consumed.
-- Production overrides use a `PROD_` prefix on some keys (`PROD_DATABASE_URL`, `PROD_CLOUDFLARE_R2_BUCKET_NAME`, `PROD_CLOUDFLARE_R2_PUBLIC_URL`, `PROD_CLOUDFLARE_R2_ACCESS_KEY_ID`, `PROD_CLOUDFLARE_R2_SECRET_ACCESS_KEY`); however, most modules still read the unprefixed names, so these `PROD_` variables appear unused by current code paths.
-- Feature flags do not exist; behavior switches are driven by `NODE_ENV` checks in specific routes rather than a general-purpose toggle system.
-- Validation is ad-hoc and per-module: each consumer parses and validates its own env vars inline instead of sharing a central validator.
+- **All secrets live in `.env.local`** — there are no other `.env.*` files committed to the repo. Scripts and tooling (Drizzle Kit) explicitly load this file.
+- **Public vs private boundary is enforced by the `NEXT_PUBLIC_` prefix** — anything prefixed is intentionally exposed to the browser bundle; everything else is server-only.
+- **Missing required env vars cause hard failures** — database connections, card-image pipeline, and SMTP sending all abort with descriptive errors rather than silently defaulting.
+- **Optional integrations degrade gracefully** — Firebase Admin SDK initialization checks for credential presence and warns instead of throwing, so the app can start even if admin features are disabled.
+- **Numeric and boolean env vars are parsed locally** — `SMTP_PORT` is parsed with `Number.parseInt(..., 10)` and validated; `SMTP_SECURE` is checked against a whitelist set `{'1','true','yes'}` rather than relying on loose truthiness.
+- **No feature flags or dynamic reload**: Configuration is loaded once per process/module lifecycle. There is no hot-reload of env changes at runtime, no feature flag toggles, and no config validation schema beyond manual checks.

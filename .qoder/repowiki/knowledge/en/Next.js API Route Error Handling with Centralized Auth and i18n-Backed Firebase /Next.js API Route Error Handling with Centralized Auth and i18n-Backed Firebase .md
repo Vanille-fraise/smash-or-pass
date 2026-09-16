@@ -7,49 +7,45 @@ scope:
 source_files:
     - src/lib/auth.ts
     - src/lib/firebaseAuthErrorMessage.ts
-    - src/lib/validators.ts
     - src/app/api/contact-report/route.ts
     - src/app/api/dashboard/drilldown/route.ts
+    - src/app/api/dashboard/moderation-verify/route.ts
     - src/app/not-found.tsx
 ---
 
-## Overview
+## What system/approach is used
 
-The Smashmaker platform uses a pragmatic, mostly ad-hoc error handling strategy built on top of Next.js App Router API routes. There is no centralized error class hierarchy or global error boundary for server-side code; instead, each route handles errors inline using `try/catch`, explicit `throw new Error(...)` for configuration failures, and `NextResponse.json({ error: ... }, { status })` for client-facing responses.
+The codebase uses a lightweight, per-route error handling pattern built on Next.js App Router server routes. There is no centralized error class hierarchy or global error middleware; instead, each route handler validates inputs, returns typed `NextResponse.json` objects with an `error` field and an explicit HTTP status code, and wraps risky operations in `try/catch` blocks that log via `console.error` and return a generic 500 response. Client-side authentication errors from Firebase are mapped to user-friendly messages through a dedicated helper.
 
-## Server-Side (API Routes)
+## Key files and packages
 
-### Authentication errors
-All protected routes go through a single shared helper in `src/lib/auth.ts`. The `verifyAuth(request)` function returns a discriminated union type `AuthResult`:
-- `{ authenticated: true, userId, email, isAnonymous, signInProvider }`
-- `{ authenticated: false, error: string }`
+- `src/lib/auth.ts` — central auth verification returning a discriminated union `{ authenticated: true, ... } | { authenticated: false; error: string }`, plus a shared `unauthorizedResponse()` helper that builds a 401 JSON response.
+- `src/lib/firebaseAuthErrorMessage.ts` — maps Firebase Auth error codes (e.g. `auth/invalid-login-credentials`, `auth/network-request-failed`) to localized message keys, falling back to English defaults defined in `DEFAULT_AUTH_ERROR_MESSAGES`. Uses the project's i18n dictionary type (`../dictionaries/en.json["auth"]["errors"]`).
+- `src/app/api/contact-report/route.ts` — example route that validates environment variables by throwing `Error` with a distinctive prefix, validates form fields, and catches errors to return 400/413/500 responses.
+- `src/app/api/dashboard/drilldown/route.ts` — admin-only route that gates access via `verifyAuth` + admin email check and returns 404 for unauthorized callers.
+- `src/app/api/dashboard/moderation-verify/route.ts` — another admin route using the same auth gate and returning domain-specific 400/404 validation errors.
+- `src/app/not-found.tsx` — client-side 404 page that shows a toast and redirects to home after the loader animation completes.
 
-Callers then return `unauthorizedResponse(authResult.error)`, which produces a `401` JSON response with `{ error: message }`. This pattern is used consistently across every protected route (`contact-report`, `dashboard/*`, `moderation/*`, `reviews/*`).
+## Architecture and conventions
 
-### Validation errors
-Route handlers validate inputs early and return `400` responses with human-readable messages, e.g. `"A contact topic is required."`, `"listId is required"`, `"Invalid type parameter"`. Input sanitization helpers like `sanitizeTextValue` and `sanitizeSubjectTopic` are used before validation to normalize data. A dedicated username validator exists in `src/lib/validators.ts` returning a boolean plus a constant `USERNAME_RULES_MESSAGE`.
+**Server routes (API layer)**
+- Input validation is done inline at the top of each handler, returning `NextResponse.json({ error: "..." }, { status: 400 })` for missing/invalid parameters.
+- Authorization is handled uniformly: call `verifyAuth(request)` first; if not authenticated, return `unauthorizedResponse(authResult.error)` (401). Admin-only routes additionally compare `authResult.email` against `process.env.ADMIN_EMAIL` and return 404 for non-admins.
+- Environment variable requirements use a small `getRequiredEnvValue(name)` helper that throws `new Error("Missing required environment variable: <name>")`; callers catch this specific message prefix to return a user-facing 500 (see contact report route).
+- All I/O-bound or exception-prone blocks are wrapped in `try/catch`; caught errors are logged with `console.error(...)` and converted into a generic `{ error: "Internal Server Error" }` 500 response. No stack traces are leaked to clients.
+- Validation errors consistently use 400, authorization failures 401/404, payload size issues 413, and unexpected failures 500.
 
-### Configuration / environment errors
-Missing SMTP/environment variables cause `throw new Error("Missing required environment variable: <name>")` inside `getRequiredEnvValue()`. The calling route catches this and maps it to a user-friendly `500` response (`"Contact email delivery is not configured."`) after checking `error.message.startsWith("Missing required environment variable")`.
+**Client-side / auth flow**
+- Firebase Auth errors thrown by the SDK are never surfaced raw. Instead, `getFirebaseAuthErrorMessage(error, authDictionary?)` extracts the `code` property, looks it up in `FIREBASE_AUTH_ERROR_MESSAGE_KEYS`, and resolves either a localized message from the current language dictionary or a hardcoded default in `DEFAULT_AUTH_ERROR_MESSAGES`. This keeps UI copy consistent and translatable.
 
-### Unhandled exceptions
-Each route wraps its body in `try/catch` and returns a generic `500` JSON response (`"Internal Server Error"` or `"Failed to send your report."`) while logging the original error via `console.error(...)`. No structured error objects are propagated — only the raw exception is logged.
+**Not found pages**
+- A single `src/app/not-found.tsx` client component handles unknown routes, showing a toast and redirecting to the home page once the loader cycle finishes.
 
-### Not-found pages
-The root `src/app/not-found.tsx` renders a loading animation and redirects to home after completion, showing a toast that says "Page doesn't exist, redirected to home". It does not use a standard HTTP 404 page; instead it performs a client-side redirect.
+## Conventions and constraints observed
 
-## Client-Side (Firebase Auth Errors)
-
-User-facing authentication error messages are localized. `src/lib/firebaseAuthErrorMessage.ts` defines a mapping from Firebase Auth error codes (e.g. `auth/wrong-password`, `auth/network-request-failed`) to i18n dictionary keys, falling back to English defaults in `DEFAULT_AUTH_ERROR_MESSAGES`. The exported `getFirebaseAuthErrorMessage(error, authDictionary?)` resolves a friendly message by extracting the `code` field from the thrown error object and looking it up in the current language dictionary under `errors.*`. If the code is unknown, it falls back to `errors.generic`.
-
-This means UI components call `getFirebaseAuthErrorMessage(err, dict)` rather than displaying raw Firebase codes, keeping error text translatable and consistent.
-
-## Conventions Observed
-
-1. **Every protected API route calls `verifyAuth(request)` first** and short-circuits with `unauthorizedResponse(...)` when unauthenticated.
-2. **Client-facing errors are plain JSON** with an `error` string field and an appropriate HTTP status (400, 401, 404, 413, 500).
-3. **Configuration failures throw typed `Error` objects** whose messages are inspected in the caller to produce a specific user-facing response.
-4. **Unhandled errors are caught per-route**, logged with `console.error`, and returned as a generic 500 message — there is no global error handler or custom error class.
-5. **Firebase auth errors are never surfaced verbatim**; they are always translated through `getFirebaseAuthErrorMessage` into i18n-backed strings.
-6. **Input validation happens at the route boundary** with early returns producing 400 responses; there is no shared validation middleware layer.
-7. **There is no `panic/recover` equivalent** — JavaScript exceptions are handled via `try/catch` blocks around individual route bodies.
+- **No custom error classes**: Errors are plain `Error` instances or ad-hoc strings; there is no shared base error type across modules.
+- **Every route handler is self-contained**: Each route performs its own auth check, input validation, and error wrapping rather than relying on middleware or an error-handling library.
+- **Consistent response shape**: Client-facing errors use `{ error: string }` as the body key, paired with an explicit HTTP status — this is the de facto contract between server routes and their callers.
+- **Environment misconfiguration is treated as a recoverable server error**: Missing SMTP/config env vars throw, then are caught and translated into a friendly 500 message rather than crashing the process.
+- **Admin endpoints hide 404 for unauthorized callers**: Rather than returning 401, admin-only routes return 404 when the caller lacks permission, reducing information leakage about protected endpoints.
+- **User-facing messages are localized where possible**: Firebase auth errors go through the i18n-aware mapper; other routes currently hard-code English strings but follow the same pattern of short, actionable messages.

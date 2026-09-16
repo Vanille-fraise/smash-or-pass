@@ -5,60 +5,59 @@ category: frontend_style
 scope:
     - '**'
 source_files:
-    - postcss.config.mjs
     - src/app/globals.css
-    - src/components/Deck.module.css
+    - postcss.config.mjs
+    - package.json
     - src/components/SwipeCard.module.css
-    - src/components/TopNav.module.css
+    - src/components/Deck.module.css
     - src/components/parallax/ParallaxCanvas.module.css
-    - src/components/preview/PreviewDeck.module.css
+    - src/components/TopNav.module.css
 ---
 
-## What system/approach is used
+## Styling System Overview
 
-The project uses **Tailwind CSS v4** (via `@tailwindcss/postcss`) as the primary styling engine, combined with **CSS Modules** for component-scoped styles. Global design tokens are declared in `src/app/globals.css` using CSS custom properties and Tailwind's new `@theme inline` directive. There is no separate design-system package — tokens live directly in CSS.
+The project uses **Tailwind CSS v4** (via `@tailwindcss/postcss` in PostCSS) as its primary styling framework, combined with **CSS Modules** for component-scoped styles. This is a Next.js App Router project built on Next.js 16 / React 19.
 
-## Key files and packages
+### Core Stack
+- **Tailwind CSS v4**: Installed via `tailwindcss: ^4` and `@tailwindcss/postcss: ^4`, configured through `postcss.config.mjs` with only the Tailwind plugin enabled — no custom config file, relying on Tailwind v4's new CSS-first configuration model.
+- **CSS Modules**: Every interactive or visually complex component ships with a sibling `.module.css` file (e.g. `SwipeCard.module.css`, `Deck.module.css`, `ParallaxCanvas.module.css`, `TopNav.module.css`, `TuningPanel.module.css`, `EmojiOverlay.module.css`, `ImageUpload.module.css`, `LoadingCards.module.css`).
+- **Global styles**: Centralized in `src/app/globals.css`, which imports Tailwind via `@import "tailwindcss"` and defines design tokens using CSS custom properties.
 
-- `postcss.config.mjs` — registers `@tailwindcss/postcss` (Tailwind v4 plugin).
-- `src/app/globals.css` — root token definitions, theme injection, dark-mode overrides, global resets, and a shared mesh-gradient animation.
-- Per-component `.module.css` files under `src/components/` — each UI component owns its scoped stylesheet.
-- `next.config.ts` — sets `images.unoptimized: true`, which affects how styled images render.
+### Design Tokens & Theming
+Design tokens are defined as CSS custom properties in `:root` within `globals.css`:
+- `--background`, `--foreground`: semantic color tokens used throughout components via Tailwind's `bg-foreground`, `text-foreground`, etc.
+- `--card-width: min(90vw, 24rem)`: shared card sizing token consumed by `Deck.module.css` to compute responsive card dimensions.
+- `--mobile-form-control-font-size`, `--mobile-form-control-line-height`: mobile-specific form control tokens.
+- `--navbar-height`: referenced by `Deck.module.css` to compute available card height.
 
-## Architecture and conventions
+Theming uses Tailwind v4's `@theme inline` directive to map semantic tokens (`--color-background`, `--color-foreground`, `--font-sans`, `--font-mono`) to CSS variables, enabling consistent usage across components. Dark mode is implemented via a `prefers-color-scheme: dark` media query that overrides `--background` and `--foreground` at the root level — there is no manual dark-mode toggle; it follows the system preference.
 
-### Token layer (`globals.css`)
-- Light/dark palette exposed via `--background` / `--foreground` on `:root`, toggled through a `prefers-color-scheme: dark` media query.
-- Semantic tokens `--color-background` and `--color-foreground` are mapped into Tailwind's theme via `@theme inline`, so utilities like `bg-background`, `text-foreground` work everywhere without class proliferation.
-- Typography tokens `--font-sans` and `--font-mono` point to `--font-geist-sans` / `--font-geist-mono`.
-- Layout tokens include `--card-width: min(90vw, 24rem)` and mobile form-control sizing variables (`--mobile-form-control-font-size`, `--mobile-form-control-line-height`).
-- A global `@keyframes mesh-drift` animation and `.animate-mesh-drift` utility are defined once and reused by dynamic backgrounds.
+### Typography
+- Default font stack declared in `body`: `Arial, Helvetica, sans-serif`.
+- Tailwind theme maps `--font-sans` to `var(--font-geist-sans)` and `--font-mono` to `var(--font-geist-mono)`, indicating Geist fonts are expected to be loaded elsewhere (likely via Next.js font optimization).
 
-### Component style layer
-- Every component has a co-located `.module.css` file imported via `import styles from "./X.module.css"` and applied with `className={styles.className}`.
-- Styles use the `@reference "../app/globals.css";` (or equivalent relative path) pragma at the top of each module so that `@apply` can reference Tailwind utilities and the global theme tokens without importing them at runtime.
-- Styling is predominantly done via Tailwind's `@apply` directive inside CSS Modules, mixing utility classes with small amounts of raw CSS for things like `perspective`, `will-change`, keyframes, and `object-fit` overrides.
-- The card stack layout lives in `Deck.module.css` and is intentionally reused by both production (`components/Deck.tsx`) and preview (`components/preview/PreviewDeck.tsx`) so the two surfaces never drift visually.
+### Responsive Strategy
+- Uses Tailwind's utility classes extensively for responsive layouts (e.g. `sm:px-6`, `w-full max-w-sm`, `max-w-3xl`).
+- Mobile-specific behavior is handled via `@media (hover: none) and (pointer: coarse)` in `globals.css` to prevent iOS Safari auto-zoom on focused inputs by setting `font-size: var(--mobile-form-control-font-size)`.
+- Card sizing is computed dynamically using CSS variables combining viewport units and aspect ratios (`calc(100dvh - var(--navbar-height, 68px) - 160px) * 0.75`).
 
-### Dark mode strategy
-- Automatic dark mode via `prefers-color-scheme: dark` in `globals.css` redefines `--background` and `--foreground`. Components then derive their colors from `text-foreground`, `bg-background`, and Tailwind's built-in `dark:` variants (e.g., `dark:border-zinc-700`, `dark:bg-zinc-900`).
-- Glassmorphism-style panels in `TopNav.module.css` use semi-transparent backgrounds (`bg-white/30`, `dark:bg-black/30`) plus `backdrop-blur-md` / `backdrop-blur-xl` to adapt to light/dark contexts.
+### Component Styling Conventions
+- Components use a hybrid approach: Tailwind utility classes via `@apply` inside CSS Modules (e.g. `@apply relative w-full max-w-sm aspect-[3/4] rounded-xl select-none touch-none cursor-grab active:cursor-grabbing;`) combined with direct CSS properties for performance-critical animations and transforms.
+- Components reference global tokens via `@reference "../app/globals.css"` at the top of each module so they can consume `--background`, `--foreground`, and other tokens without importing them directly.
+- Interactive states follow consistent patterns: hover effects use opacity transitions (`transition hover:bg-white/40`), disabled states use `disabled:opacity-40`, focus states rely on default browser focus rings.
+- Glassmorphism effects are achieved with `backdrop-blur-md`, `backdrop-blur-xl`, and semi-transparent backgrounds (`bg-white/30`, `dark:bg-black/30`).
 
-### Responsive strategy
-- Mobile-first responsive breakpoints are used via Tailwind utilities (e.g., `sm:px-6`, `max-w-sm`, `aspect-[3/4]`).
-- Card width adapts between viewport percentage and fixed rem via CSS variables computed in `Deck.module.css`: `--max-card-height: calc(100dvh - var(--navbar-height, 68px) - 160px)` → `--actual-card-width: min(var(--card-width), var(--card-width-from-height))`.
-- Touch-specific behavior is handled with `touch-none`, `cursor-grab`/`active:cursor-grabbing`, and an iOS auto-zoom prevention block targeting `input:not([type=...])` when `hover: none and pointer: coarse`.
+### Animation Approach
+- CSS `@keyframes` are defined locally in modules for component-specific animations: `stampIn` (for like/nope swipe stamps), `floatUp` (for particle effects), and `mesh-drift` (a dynamic mesh gradient animation in `globals.css`).
+- Performance optimizations include `will-change: transform` on animated elements and `transform`-only animations to leverage GPU acceleration.
+- Framer Motion (`framer-motion: ^12.23.26`) is listed as a dependency but appears to be used sparingly; most motion is handled via CSS transitions and keyframes.
 
-### Animation and motion
-- Animations are declared locally in the relevant `.module.css` files (e.g., `stampIn`, `floatUp` in `SwipeCard.module.css`; `mesh-drift` in `globals.css`).
-- Performance-sensitive transforms use `will-change: transform` on animated layers (`.innerContent`, `.floatLayer`, `.subjectShadow`).
-- The parallax canvas layer is explicitly `pointer-events: none` so it never intercepts drag/swipe events from the card wrapper.
+### Color Palette
+- The palette centers around Tailwind's zinc scale (`zinc-900`, `zinc-800`, `zinc-700`, `zinc-500`, `zinc-300`, `zinc-200`) for neutral UI elements.
+- Semantic colors are used for actions: green (`#22c55e` / `green-500`) for "like", red (`#ef4444` / `red-500`) for "nope".
+- All colors respect dark mode through Tailwind's `dark:` variant syntax applied consistently across components.
 
-## Conventions and constraints
-
-- **One stylesheet per component**: every React component in `src/components/` ships with a matching `.module.css` file; there are no global class names beyond those in `globals.css`.
-- **No inline `style={{}}` for visual rules**: visual presentation goes into CSS Modules; inline styles are reserved for imperative values driven by JS (e.g., per-frame `transform` during tilt).
-- **Theme tokens over magic strings**: colors, fonts, and spacing come from Tailwind utilities or the `--color-*` / `--font-*` tokens injected via `@theme inline`; hardcoded color literals appear only in stamp effects where brand colors are intentional.
-- **Dark mode via CSS variables**: components should not hardcode light/dark palettes; they rely on `text-foreground`, `bg-background`, and `dark:` variants.
-- **Shared deck layout reuse**: the preview page imports `Deck.module.css` rather than duplicating card-stack styles, enforced by the comment in `PreviewDeck.module.css` stating that preview and production must never drift.
-- **Canvas fallback contract**: `ParallaxCanvas.module.css` defines a flat `.fallbackImage` and `.underlayImage` that match the WebGL canvas dimensions exactly, ensuring a card never renders blank if Three.js fails to initialize.
+### Layout & Structure
+- Global layout constraints: `html, body { max-width: 100vw; overflow-x: hidden; }` prevents horizontal scroll.
+- Safe area handling via `margin-bottom: max(env(safe-area-inset-bottom), 1rem)` for mobile devices with notches.
+- Z-index layering is explicit: cards stack at z-index 19–20, overlays at z-index 2147483647 (maximum integer), navigation at z-index 40.

@@ -1,0 +1,6 @@
+- Per-frame animation state is held in refs (`useRef`) and updated inside `requestAnimationFrame` callbacks, while React state is only used for values that must trigger re-renders (drag coordinates, visibility flags).
+- The card's tilt is published once via a shared `cardTilt` ref object and consumed by `ParallaxCanvas` instead of each component tracking pointer position independently, keeping all motion sources in phase.
+- Heavy Three.js scenes are built asynchronously and guarded by a flat underlay `<img>` until the first graded frame lands, preventing white-background flashes on mount or promotion.
+- Foil finishes are selected by a string `FoilId` mapped to a numeric GLSL recipe id via `FOIL_SHADER_IDS`, and the shader is disabled by passing `undefined` foil rather than a special sentinel.
+- Dev-only preview data is isolated behind `/api/preview/*` routes that read from `local-work/parallax` and return JSON manifests, keeping production code paths free of filesystem access.
+- CSS modules are co-located with their components and imported with `styles.*` destructuring; Tailwind classes are applied via `@apply` directives inside those modules.

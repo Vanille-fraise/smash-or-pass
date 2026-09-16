@@ -50,3 +50,4 @@ scripts/image-pipeline/.venv/
 scripts/image-pipeline/.cache/
 scripts/image-pipeline/__pycache__/
 .env*.local
+.preview-shots/

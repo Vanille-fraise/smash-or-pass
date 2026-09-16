@@ -87,6 +87,11 @@ export type SwipeCardProps = {
   showSubjectShadow?: boolean;
   edgeSmoothCells?: number;
   edgeJumpSmooth?: number;
+  // Optional override for the bubbly grab pop scale (the body scale the card
+  // eases to while the pointer is held). Production leaves it unset and reads
+  // GRAB_BUBBLE_SCALE from constants; the dev preview panel steers it live so
+  // the tuning writes back into the same constant.
+  grabBubbleScale?: number;
   // Foil (holographic surface finish) composited inside the parallax fragment
   // pass, so it wraps the depth-warped 3D surface; omitted in production so
   // cards keep the plain graded render. Only the interactive top card shows it
@@ -106,7 +111,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, foil }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, foil }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -157,6 +162,13 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const isDraggingRef = useRef(isDragging);
     useEffect(() => {
       isDraggingRef.current = isDragging;
+    });
+    // Same pattern for the grab-pop target scale: the preview panel can steer
+    // it live without restarting the rAF loop, and production reads the shared
+    // GRAB_BUBBLE_SCALE constant when the prop is omitted.
+    const grabBubbleScaleRef = useRef(grabBubbleScale ?? GRAB_BUBBLE_SCALE);
+    useEffect(() => {
+      grabBubbleScaleRef.current = grabBubbleScale ?? GRAB_BUBBLE_SCALE;
     });
 
     const resetVelocityTracking = useCallback(() => {
@@ -620,7 +632,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
         // Bubbly grab pop: the body eases up while the card is held (pointer
         // down) and settles back out on release.
-        const desScale = isDraggingRef.current ? GRAB_BUBBLE_SCALE : 1;
+        const desScale = isDraggingRef.current ? grabBubbleScaleRef.current : 1;
         const eScale = Math.exp(-60 * dt);
         m.scale = m.scale * eScale + desScale * (1 - eScale);
 

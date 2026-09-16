@@ -10,11 +10,13 @@
 - [page.tsx (Preview Loading)](file://src/app/[lang]/preview/loading/page.tsx)
 - [DynamicBackground.tsx](file://src/components/DynamicBackground.tsx)
 - [constants.ts](file://src/lib/constants.ts)
+- [easing.ts](file://src/lib/easing.ts)
 - [Deck.module.css](file://src/components/Deck.module.css)
 - [LoaderContext.tsx](file://src/context/LoaderContext.tsx)
 - [not-found.tsx](file://src/app/not-found.tsx)
 - [not-found.tsx (Language-specific)](file://src/app/[lang]/not-found.tsx)
 - [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
+- [edit/page.tsx](file://src/app/[lang]/edit/page.tsx)
 </cite>
 
 ## Update Summary
@@ -23,6 +25,7 @@
 - **New resettleCurve parameter**: Added exponent control for tuning settle time scaling behavior based on rotation and translation distance
 - **Improved physics calculations**: Enhanced duration calculation using both angular and positional travel metrics normalized against roll phase
 - **Advanced preview controls**: Added dedicated slider for resettleCurve parameter with range from 0 to 1.2 for fine-tuning settle behavior
+- **Shared easing functions integration**: Updated LoadingCards component to use centralized easing functions from src/lib/easing.ts for consistent animation behavior across the application
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -50,6 +53,8 @@ The Loading Cards Animation component has evolved into a sophisticated interacti
 **Latest Enhancement** The finish-cycle coordination has been significantly optimized with enhanced card release animation flow and improved loading overlay responsiveness. When cards are released during the loading process, the system now includes early exit checks for the finished flag and integrated tryFinish() calls at critical transition points to reduce unnecessary animation cycles. This optimization ensures that when a finish request is pending, the animation loop exits immediately upon reaching natural rest poses, eliminating redundant processing and providing faster response times for content reveals.
 
 **Most Recent Enhancement** A sophisticated travel distance-based release settling system has been implemented with the new SETTLE_MAX_TRAVEL constant (value: 4) and resettleCurve parameter (default: 0.5). This enhancement provides precise control over release animation duration by calculating normalized travel from both rotation angle and translation distance, then applying exponential scaling via the resettleCurve exponent. The system budgets settle duration proportionally to the maximum travel achieved during the grab interaction, ensuring consistent feel across different swing magnitudes while preventing excessive durations for extreme multi-spin flings.
+
+**Easing Functions Integration** The LoadingCards component has been updated to use shared easing functions from src/lib/easing.ts, providing consistent animation behavior across the entire application. The easeInOutCubic and easeOutCubic functions are now centralized in a single source file, ensuring uniform motion curves for both the loading animation's card angles and other UI elements like list editor scroll animations. This architectural change eliminates duplicate easing implementations and maintains a cohesive visual experience throughout the application.
 
 ## Project Structure
 The enhanced Loading Cards system is built around the existing SwipeCard component but extends its functionality through specialized configuration, wrapper logic, and a comprehensive live tuning interface with integrated physical pendulum physics and centralized loading state management:
@@ -111,6 +116,8 @@ PREVIEW["Preview Loading Page"]
 DYNAMIC_BG["DynamicBackground.tsx"]
 NOT_FOUND["Not Found Pages"]
 PARALLAX["ParallaxCanvas<br/>Cutout Artwork Handling"]
+EASING["easing.ts<br/>Shared Easing Functions"]
+EDIT_PAGE["edit/page.tsx<br/>List Editor Scroll"]
 end
 LC --> SWIPE
 LC --> LCCSS
@@ -140,6 +147,7 @@ LC --> TRAVEL_CALC
 LC --> DURATION_FORMULA
 LC --> ROTATION_DISTANCE
 LC --> TRANSLATION_DISTANCE
+LC --> EASING
 LOADER_CTX --> LC
 LOADER_CTX --> DECK
 LOADER_CTX --> NOT_FOUND
@@ -160,10 +168,11 @@ DECK --> CONST
 SWIPE --> SWIPESCSS
 NOT_FOUND --> LOADER_CTX
 PARALLAX --> PREVIEW
+EDIT_PAGE --> EASING
 ```
 
 **Diagram sources**
-- [LoadingCards.tsx:1-1193](file://src/components/LoadingCards.tsx#L1-L1193)
+- [LoadingCards.tsx:1-1192](file://src/components/LoadingCards.tsx#L1-L1192)
 - [LoadingCards.module.css:1-26](file://src/components/LoadingCards.module.css#L1-L26)
 - [SwipeCard.tsx:1-660](file://src/components/SwipeCard.tsx#L1-L660)
 - [SwipeCard.module.css:1-142](file://src/components/SwipeCard.module.css#L1-L142)
@@ -174,9 +183,11 @@ PARALLAX --> PREVIEW
 - [not-found.tsx:1-45](file://src/app/not-found.tsx#L1-L45)
 - [not-found.tsx (Language-specific):1-51](file://src/app/[lang]/not-found.tsx#L1-L51)
 - [ParallaxCanvas.tsx:170-369](file://src/components/parallax/ParallaxCanvas.tsx#L170-L369)
+- [easing.ts:1-14](file://src/lib/easing.ts#L1-L14)
+- [edit/page.tsx:49-971](file://src/app/[lang]/edit/page.tsx#L49-L971)
 
 **Section sources**
-- [LoadingCards.tsx:1-1193](file://src/components/LoadingCards.tsx#L1-L1193)
+- [LoadingCards.tsx:1-1192](file://src/components/LoadingCards.tsx#L1-L1192)
 - [LoadingCards.module.css:1-26](file://src/components/LoadingCards.module.css#L1-L26)
 - [SwipeCard.tsx:1-660](file://src/components/SwipeCard.tsx#L1-L660)
 - [SwipeCard.module.css:1-142](file://src/components/SwipeCard.module.css#L1-L142)
@@ -208,6 +219,7 @@ The LoadingCards component now serves as an intelligent wrapper around two Swipe
 - **Physical Pendulum Physics**: Comprehensive gravitational swinging system with pendulum variables (pendTheta, pendOmega, pendR, pendK2), gravity controls (grabGravity default 18000 px/s²), damping (grabDamping default 1.8 1/s), and weight simulation (grabWeight now 1.7)
 - **Enhanced Travel-Based Release Settling**: New travel distance-based budgeting system with SETTLE_MAX_TRAVEL constant (4) and resettleCurve parameter (0.5) for proportional duration scaling based on maximum rotation and translation distance achieved during grab
 - **Finish-Cycle Coordination**: Centralized loading state management through LoaderContext integration, ensuring content is revealed only after the animation completes its current cycle and reaches a natural rest pose with optimized early exit logic
+- **Shared Easing Functions Integration**: Uses centralized easing functions from src/lib/easing.ts for consistent animation behavior across the application, including smoothInOut and smoothOut curves
 
 ### Enhanced SwipeCard Integration
 The underlying SwipeCard component has been extended with new capabilities:
@@ -222,7 +234,7 @@ The underlying SwipeCard component has been extended with new capabilities:
 - **Window-Level Pointer Tracking**: Enhanced pointer event handling with window-level tracking for pendulum physics to follow cursor anywhere on screen
 
 **Section sources**
-- [LoadingCards.tsx:234-1193](file://src/components/LoadingCards.tsx#L234-L1193)
+- [LoadingCards.tsx:233-1192](file://src/components/LoadingCards.tsx#L233-L1192)
 - [SwipeCard.tsx:42-77](file://src/components/SwipeCard.tsx#L42-L77)
 - [SwipeCard.tsx:91-92](file://src/components/SwipeCard.tsx#L91-L92)
 - [SwipeCard.tsx:455-457](file://src/components/SwipeCard.tsx#L455-L457)
@@ -273,7 +285,7 @@ CheckFinishedFlag --> |Not Finished| ContinueAnimation
 ```
 
 **Diagram sources**
-- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:739-1118](file://src/components/LoadingCards.tsx#L739-L1118)
 - [LoadingCards.tsx:467-477](file://src/components/LoadingCards.tsx#L467-L477)
 - [LoadingCards.tsx:1091-1093](file://src/components/LoadingCards.tsx#L1091-L1093)
 
@@ -285,7 +297,7 @@ The animation system operates through three primary modes with enhanced live tun
 4. **Finish-Gate Mode**: Coordinated state management through LoaderContext that ensures content is revealed only after animation completes its current cycle and reaches natural rest pose with optimized early exit logic
 
 **Section sources**
-- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:739-1118](file://src/components/LoadingCards.tsx#L739-L1118)
 
 ## Detailed Component Analysis
 
@@ -296,7 +308,7 @@ The core animation system now implements sophisticated mathematical calculations
 - **Enhanced Re-orientation Logic**: Smooth transitions back to vertical position when cards are grabbed mid-animation using precise transform calculations
 - **Sophisticated Shake Effects**: Balatro-inspired 'joker-ready shake' with damped scale and rotation vibration bursts using calibrated 1.4° rotation amplitude, repeated every 0.8 seconds with no positional jitter
 - **Impatient Hopping**: Multi-phase animation sequence with varying heights and timing, controlled by live tuning parameters with optimized hop ratios (0.09/0.045)
-- **Smooth Transitions**: Cubic easing functions for natural motion curves with configurable easing options
+- **Smooth Transitions**: Cubic easing functions for natural motion curves with configurable easing options, now using shared easing functions from src/lib/easing.ts
 - **Virtual Time System**: Frame-rate independent timing that scales with speed multiplier without visual jumps
 - **Pause-to-Pause Cycling**: Advanced mode where animation spans from one flat pause to the next with eased transitions
 - **Configurable Sequence Ordering**: shakeFirst boolean controls whether shake or hop occurs first in the held animation loop (default: false)
@@ -310,6 +322,7 @@ The core animation system now implements sophisticated mathematical calculations
 - **Physical Pendulum Physics**: Comprehensive gravitational swinging system with pendulum variables (pendTheta, pendOmega, pendR, pendK2), gravity controls (grabGravity default 18000 px/s²), damping (grabDamping default 1.8 1/s), and weight simulation (grabWeight now 1.7)
 - **Enhanced Travel-Based Release Settling**: New travel distance-based budgeting system that calculates normalized travel from both rotation angle (maxAng/maxRollDeg) and translation distance (maxDist/rollArcPx), applies SETTLE_MAX_TRAVEL constant (4) to cap extreme multi-spin flings, then uses resettleCurve parameter (0.5) to apply exponential scaling for proportional duration calculation: `Math.max(SETTLE_MIN_MS, tun.resettleRatio * ROLL_PHASE_MS * Math.pow(travel, tun.resettleCurve))`
 - **Centralized Loading Coordination**: Intelligent detection of natural rest poses and coordinated content reveal timing through LoaderContext integration to prevent mid-animation cuts with optimized early exit logic
+- **Shared Easing Functions**: Uses centralized easeInOutCubic and easeOutCubic functions from src/lib/easing.ts for consistent animation curves across the application
 
 ### Enhanced Live Tuning System
 The system now incorporates comprehensive real-time parameter adjustment through the LoadingCardsTuning interface with advanced timing controls, nested wrapper scaling, comprehensive physical pendulum physics parameters, and centralized loading coordination with travel-based release settling:
@@ -322,7 +335,7 @@ The system now incorporates comprehensive real-time parameter adjustment through
 - **Global Speed Multiplier**: Scales all animations uniformly without restarting (speed: 0.2-5x)
 - **Hop Height Ratios**: Independent control over first and second jump heights as percentages of card width (hop1Ratio: 0.09, hop2Ratio: 0.045)
 - **Vibration Intensity**: Separate controls for rotation amplitude (shakeRotDeg: 0-8 degrees, default: 1.4°) and scale reduction (shakeScaleAmt: 0-0.12)
-- **Configurable Roll Easing**: Multiple easing curves including linear, smooth out with tunable power, and smooth in-out
+- **Configurable Roll Easing**: Multiple easing curves including linear, smooth out with tunable power, and smooth in-out using shared easing functions
 - **Smooth Power Control**: Exponential power curve (smoothPower: 1-10) controlling the shape of smooth-out easing
 - **Cycle Pause Functionality**: Optional pause at maximum roll every N cycles (pauseEvery: 0-5, where 0 means never)
 - **Pause Duration Control**: Configurable pause time (pauseS: 0-5 seconds) for cycle pauses
@@ -385,13 +398,13 @@ StopAnimation --> Loop
 ```
 
 **Diagram sources**
-- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:739-1118](file://src/components/LoadingCards.tsx#L739-L1118)
 - [LoadingCards.tsx:467-477](file://src/components/LoadingCards.tsx#L467-L477)
 - [LoadingCards.tsx:1091-1093](file://src/components/LoadingCards.tsx#L1091-L1093)
 
 **Section sources**
 - [LoadingCards.tsx:51-133](file://src/components/LoadingCards.tsx#L51-L133)
-- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:739-1118](file://src/components/LoadingCards.tsx#L739-L1118)
 
 ### Styles and Visual Design
 The enhanced styling system supports both the wrapper container and individual card slots:
@@ -544,7 +557,7 @@ New travel-based release settling system provides sophisticated duration budgeti
 
 **Section sources**
 - [LoadingCards.tsx:51-133](file://src/components/LoadingCards.tsx#L51-L133)
-- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:739-1118](file://src/components/LoadingCards.tsx#L739-L1118)
 - [LoadingCards.tsx:781-813](file://src/components/LoadingCards.tsx#L781-L813)
 - [page.tsx (Preview Loading):320-331](file://src/app/[lang]/preview/loading/page.tsx#L320-L331)
 
@@ -555,7 +568,7 @@ The animation system relies on precise mathematical calculations with live tunin
 
 - **Contact Angle Computation**: Geometric formula ensures cards touch at exactly one point
 - **Enhanced Re-orientation Math**: Complex transform calculations for smooth vertical transitions
-- **Easing Functions**: Custom cubic easing functions provide natural motion curves with configurable options
+- **Easing Functions**: Custom cubic easing functions provide natural motion curves with configurable options, now using shared easing functions from src/lib/easing.ts for consistency
 - **Timing Calculations**: Performance-based timing ensures frame-rate independent animations
 - **Responsive Adaptation**: Dynamic recalculation based on container size changes
 - **Virtual Time Scaling**: Speed multiplier applied to virtual time without visual discontinuities
@@ -611,10 +624,11 @@ The system is optimized for smooth performance with efficient live tuning update
 - **Physical Pendulum Optimization**: Efficient pendulum physics calculations with fixed timestep integration and minimal computational overhead, including enhanced weight simulation
 - **Enhanced Travel-Based Settling Optimization**: Efficient normalized travel calculation using pre-computed constants, capped by SETTLE_MAX_TRAVEL, with minimal mathematical operations for exponential scaling via resettleCurve
 - **Centralized Loading Optimization**: Lightweight rest pose detection and efficient callback execution through LoaderContext with optimized early exit logic
+- **Shared Easing Optimization**: Centralized easing functions reduce bundle size and ensure consistent performance across the application
 
 **Section sources**
 - [LoadingCards.tsx:51-133](file://src/components/LoadingCards.tsx#L51-L133)
-- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:739-1118](file://src/components/LoadingCards.tsx#L739-L1118)
 - [LoadingCards.tsx:781-813](file://src/components/LoadingCards.tsx#L781-L813)
 
 ## Live Tuning System
@@ -633,7 +647,7 @@ The comprehensive tuning interface provides granular control over all animation 
 - **hop2Ratio**: Second jump height as percentage of card width (default: 0.045)
 - **shakeRotDeg**: Vibration rotation amplitude in degrees (default: 1.4°, range: 0-8 degrees)
 - **shakeScaleAmt**: Vibration scale reduction amount (range: 0-0.12)
-- **rollEasing**: Configurable easing curve selection (linear, smoothOut, smoothInOut)
+- **rollEasing**: Configurable easing curve selection (linear, smoothOut, smoothInOut) using shared easing functions
 - **smoothPower**: Exponential power for smooth-out curves (1-10), controlling curve shape
 - **pauseS**: Duration of pauses at cycle boundaries (0-5 seconds)
 - **pauseEvery**: Frequency of pauses at maximum roll (0-5, where 0 means never)
@@ -692,7 +706,7 @@ The sophisticated preview panel provides intuitive control over all tuning param
 **Section sources**
 - [LoadingCards.tsx:51-133](file://src/components/LoadingCards.tsx#L51-L133)
 - [LoadingCards.tsx:137-158](file://src/components/LoadingCards.tsx#L137-L158)
-- [LoadingCards.tsx:740-748](file://src/components/LoadingCards.tsx#L740-L748)
+- [LoadingCards.tsx:739-748](file://src/components/LoadingCards.tsx#L739-L748)
 - [page.tsx (Preview Loading):320-331](file://src/app/[lang]/preview/loading/page.tsx#L320-L331)
 
 ## Physical Pendulum Physics
@@ -870,7 +884,7 @@ Host->>Content : Render content
 - [not-found.tsx (Language-specific):16-36](file://src/app/[lang]/not-found.tsx#L16-L36)
 
 ## Dependency Analysis
-The enhanced system maintains clean dependency relationships with centralized loading coordination, advanced timing features, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, sophisticated finish-cycle reveal gate coordination with optimized early exit logic, and travel-based release settling:
+The enhanced system maintains clean dependency relationships with centralized loading coordination, advanced timing features, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, sophisticated finish-cycle reveal gate coordination with optimized early exit logic, travel-based release settling, and shared easing functions:
 
 ### Internal Dependencies
 - **SwipeCard Integration**: Leverages enhanced SwipeCard with grab-only, monochrome, and physicsGrab support
@@ -879,6 +893,7 @@ The enhanced system maintains clean dependency relationships with centralized lo
 - **DynamicBackground Integration**: Uses DynamicBackground for consistent visual styling in preview page
 - **Deck Styling Integration**: Integrates with deckStyles for consistent container structure
 - **LoaderContext Integration**: Centralized loading state management replaces component-local hooks
+- **Shared Easing Functions**: Uses centralized easing functions from src/lib/easing.ts for consistent animation behavior across the application
 
 ### External Dependencies
 - **Browser APIs**: Utilizes requestAnimationFrame, ResizeObserver, and performance.now()
@@ -930,6 +945,7 @@ OCCLUSION["Occlusion Technique<br/>Flat 1px Inset Styling"]
 DRAG_SCALE["Drag Scale Prop<br/>Cursor Tracking"]
 RESETTLE["Release Settle Time<br/>(resettleRatio: 0.7x)"]
 CURVE["Release Settle Curve<br/>(resettleCurve: 0.5)"]
+EASING["Shared Easing Functions<br/>(easeInOutCubic, easeOutCubic)"]
 end
 subgraph "Enhanced Live Tuning"
 PREVIEW["Preview Page"]
@@ -953,6 +969,8 @@ subgraph "Integration"
 DECK["Deck.tsx"]
 CONST["constants.ts"]
 NF_NOT_FOUND["Not Found Pages"]
+EDIT_PAGE["edit/page.tsx<br/>List Editor"]
+EASING_FILE["easing.ts<br/>Shared Easing"]
 end
 LC --> SC
 LC --> LCCSS
@@ -983,6 +1001,7 @@ LC --> OCCLUSION
 LC --> DRAG_SCALE
 LC --> RESETTLE
 LC --> CURVE
+LC --> EASING
 LOADER_CTX --> DECK
 LOADER_CTX --> NF_NOT_FOUND
 USE_LOADER_GATE --> DECK
@@ -1008,10 +1027,12 @@ DECK --> USE_LOADER_GATE
 DECK --> CONST
 NF_NOT_FOUND --> LOADER_CTX
 PC --> PREVIEW
+EDIT_PAGE --> EASING_FILE
+EASING --> LC
 ```
 
 **Diagram sources**
-- [LoadingCards.tsx:1-1193](file://src/components/LoadingCards.tsx#L1-L1193)
+- [LoadingCards.tsx:1-1192](file://src/components/LoadingCards.tsx#L1-L1192)
 - [SwipeCard.tsx:1-660](file://src/components/SwipeCard.tsx#L1-L660)
 - [LoadingCards.module.css:1-26](file://src/components/LoadingCards.module.css#L1-L26)
 - [SwipeCard.module.css:1-142](file://src/components/SwipeCard.module.css#L1-L142)
@@ -1022,16 +1043,19 @@ PC --> PREVIEW
 - [not-found.tsx:1-45](file://src/app/not-found.tsx#L1-L45)
 - [not-found.tsx (Language-specific):1-51](file://src/app/[lang]/not-found.tsx#L1-L51)
 - [ParallaxCanvas.tsx:170-369](file://src/components/parallax/ParallaxCanvas.tsx#L170-L369)
+- [easing.ts:1-14](file://src/lib/easing.ts#L1-L14)
+- [edit/page.tsx:49-971](file://src/app/[lang]/edit/page.tsx#L49-L971)
 
 **Section sources**
-- [LoadingCards.tsx:1-1193](file://src/components/LoadingCards.tsx#L1-L1193)
+- [LoadingCards.tsx:1-1192](file://src/components/LoadingCards.tsx#L1-L1192)
 - [SwipeCard.tsx:1-660](file://src/components/SwipeCard.tsx#L1-L660)
 - [LoaderContext.tsx:1-285](file://src/context/LoaderContext.tsx#L1-L285)
 - [Deck.tsx:1-363](file://src/components/Deck.tsx#L1-L363)
 - [constants.ts:1-29](file://src/lib/constants.ts#L1-L29)
+- [easing.ts:1-14](file://src/lib/easing.ts#L1-L14)
 
 ## Performance Considerations
-The enhanced system prioritizes performance while adding complexity, centralized loading coordination, live tuning capabilities, advanced timing features, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, sophisticated finish-cycle reveal gate coordination with optimized early exit logic, and travel-based release settling:
+The enhanced system prioritizes performance while adding complexity, centralized loading coordination, live tuning capabilities, advanced timing features, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, sophisticated finish-cycle reveal gate coordination with optimized early exit logic, travel-based release settling, and shared easing functions:
 
 ### Animation Efficiency
 - **Direct DOM Manipulation**: Bypasses React rendering cycle for optimal performance
@@ -1106,6 +1130,13 @@ The enhanced system prioritizes performance while adding complexity, centralized
 - **Streamlined State Transitions**: Coordinated state management between card release events and finish gate detection for smoother loading transitions
 - **Performance Impact**: Significant reduction in unnecessary animation processing when content is ready to be revealed
 
+### Shared Easing Functions Performance
+- **Centralized Easing Optimization**: Single source of truth for easing functions reduces bundle size and ensures consistent performance
+- **Reduced Memory Usage**: Eliminates duplicate easing function implementations across components
+- **Consistent Performance**: Shared easing functions provide uniform performance characteristics across the application
+- **Maintainability**: Centralized easing functions make it easier to optimize performance improvements that benefit all components
+- **Bundle Optimization**: Tree-shaking can remove unused easing functions, reducing overall bundle size
+
 ### Responsive Performance
 - **Dynamic Recalculation**: Contact angle recalculated on resize for optimal geometry
 - **Viewport Adaptation**: Touch and mouse event handling optimized for different devices
@@ -1114,7 +1145,7 @@ The enhanced system prioritizes performance while adding complexity, centralized
 - **Panel Performance**: Scrollable control panel with minimal layout thrashing
 
 ## Troubleshooting Guide
-Common issues and their solutions for the enhanced system with centralized loading coordination, advanced timing features, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, sophisticated finish-cycle reveal gate coordination with optimized early exit logic, and travel-based release settling:
+Common issues and their solutions for the enhanced system with centralized loading coordination, advanced timing features, nested wrapper architecture, occlusion management, comprehensive physical pendulum physics, sophisticated finish-cycle reveal gate coordination with optimized early exit logic, travel-based release settling, and shared easing functions:
 
 ### Animation Issues
 - **Cards not rolling correctly**: Verify container width is properly calculated; check ResizeObserver setup
@@ -1203,6 +1234,13 @@ Common issues and their solutions for the enhanced system with centralized loadi
 - **Early exit not working**: Check finished flag checks throughout animation loop; verify early exit logic implementation
 - **Animation cycle not terminating**: Verify tryFinish() returns true when finish is executed; check animation loop termination logic
 
+### Shared Easing Functions Issues
+- **Easing functions not importing correctly**: Verify import statement from "../lib/easing"; check file path resolution
+- **Animation curves inconsistent**: Ensure both LoadingCards and edit/page.tsx use the same easing functions from src/lib/easing.ts
+- **Custom easing not working**: Verify custom easing functions are properly exported from easing.ts
+- **Performance issues with easing**: Check if easing functions are being called excessively; consider caching results
+- **Bundle size increase**: Verify tree-shaking is working correctly to remove unused easing functions
+
 ### Enhanced Interaction Problems
 - **Grab detection not working**: Verify pointer event listeners are attached; check grabOnly prop configuration
 - **Animation doesn't resume after release**: Confirm resettle mode completes properly; check animation state transitions
@@ -1262,7 +1300,7 @@ Common issues and their solutions for the enhanced system with centralized loadi
 - **Release settle curve slider missing**: Verify resettleCurve slider rendering; check DEFAULT_TUNING.resettleCurve value (default: 0.5)
 
 **Section sources**
-- [LoadingCards.tsx:740-1119](file://src/components/LoadingCards.tsx#L740-L1119)
+- [LoadingCards.tsx:739-1118](file://src/components/LoadingCards.tsx#L739-L1118)
 - [LoadingCards.tsx:781-813](file://src/components/LoadingCards.tsx#L781-L813)
 - [LoadingCards.tsx:467-477](file://src/components/LoadingCards.tsx#L467-L477)
 - [LoadingCards.tsx:683](file://src/components/LoadingCards.tsx#L683)
@@ -1275,6 +1313,7 @@ Common issues and their solutions for the enhanced system with centralized loadi
 - [LoadingCards.module.css:3-26](file://src/components/LoadingCards.module.css#L3-L26)
 - [SwipeCard.tsx:592-610](file://src/components/SwipeCard.tsx#L592-L610)
 - [page.tsx (Preview Loading):320-331](file://src/app/[lang]/preview/loading/page.tsx#L320-L331)
+- [easing.ts:1-14](file://src/lib/easing.ts#L1-L14)
 
 ## Conclusion
 The enhanced Loading Cards Animation component represents a significant evolution from a simple loading indicator to an engaging, interactive system with comprehensive live tuning capabilities, advanced timing controls, nested wrapper architecture features, sophisticated occlusion techniques, comprehensive physical pendulum physics, and centralized loading state coordination with optimized finish-cycle coordination and travel-based release settling. By leveraging the SwipeCard component's capabilities and adding sophisticated animation logic, it provides both functional loading feedback and delightful user interactions. The recent enhancements include a sophisticated 'joker-ready shake' animation system that replaces the previous continuous tremble effect, featuring damped scale and rotation bursts every 0.8 seconds with realistic scaling effects using oscillating scale around normal size instead of squash effect. The system also includes improved card re-orientation logic with smooth transitions back to vertical position, refined stacking order management with proper z-index handling, and conditional stamp overlays that hide during grab-only mode for a cleaner interface.
@@ -1289,4 +1328,6 @@ The enhanced Loading Cards Animation component represents a significant evolutio
 
 **Additional Enhancement** A sophisticated travel distance-based release settling system has been implemented with the new SETTLE_MAX_TRAVEL constant (value: 4) and resettleCurve parameter (default: 0.5). This enhancement provides precise control over release animation duration by calculating normalized travel from both rotation angle and translation distance, then applying exponential scaling via the resettleCurve exponent. The system budgets settle duration proportionally to the maximum travel achieved during the grab interaction, ensuring consistent feel across different swing magnitudes while preventing excessive durations for extreme multi-spin flings. The travel-based calculation uses the formula `Math.max(SETTLE_MIN_MS, tun.resettleRatio * ROLL_PHASE_MS * Math.pow(travel, tun.resettleCurve))` where travel is normalized against both maximum roll angle and roll arc distance, capped by SETTLE_MAX_TRAVEL to prevent unreasonable durations for extreme multi-spin scenarios. The preview panel includes dedicated sliders for both resettleRatio (0.2x to 1.5x) and resettleCurve (0 to 1.2) with 0.05 step increments for real-time adjustment and testing.
 
-The modular architecture ensures maintainability and extensibility for future enhancements while maintaining excellent performance and accessibility standards. The addition of the travel-based release settling system further enhances the component's flexibility, allowing for precise control over the user experience during card release interactions while maintaining the overall system's performance and visual quality standards. The SETTLE_MAX_TRAVEL constant ensures that even extreme multi-spin flings don't result in excessively long settle times, while the resettleCurve parameter provides fine-grained control over how aggressively the settle duration scales with travel distance, enabling developers to achieve the perfect balance between responsiveness and visual appeal for their specific use case.
+**Easing Functions Integration** The LoadingCards component has been successfully updated to use shared easing functions from src/lib/easing.ts, providing consistent animation behavior across the entire application. The easeInOutCubic and easeOutCubic functions are now centralized in a single source file, ensuring uniform motion curves for both the loading animation's card angles and other UI elements like list editor scroll animations. This architectural change eliminates duplicate easing implementations and maintains a cohesive visual experience throughout the application. The edit/page.tsx component now imports these same easing functions, ensuring consistent animation behavior between the loading cards and list editor interactions.
+
+The modular architecture ensures maintainability and extensibility for future enhancements while maintaining excellent performance and accessibility standards. The addition of the travel-based release settling system further enhances the component's flexibility, allowing for precise control over the user experience during card release interactions while maintaining the overall system's performance and visual quality standards. The SETTLE_MAX_TRAVEL constant ensures that even extreme multi-spin flings don't result in excessively long settle times, while the resettleCurve parameter provides fine-grained control over how aggressively the settle duration scales with travel distance, enabling developers to achieve the perfect balance between responsiveness and visual appeal for their specific use case. The shared easing functions integration further strengthens this foundation by providing consistent motion curves across all application components, creating a unified and polished user experience.

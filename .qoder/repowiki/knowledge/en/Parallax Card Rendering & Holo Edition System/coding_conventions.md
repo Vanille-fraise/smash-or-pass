@@ -1,6 +1,0 @@
-- Editions and holo textures are selected via integer shader IDs mapped from string enums (`EDITION_SHADER_IDS`, `HOLO_TEXTURE_SHADER_IDS`) so the fragment shader branches on `int` uniforms rather than strings.
-- Live visual parameters (edition, holo intensity/sheen/texture/scale/depth coupling) are passed as props and written directly into Three.js uniforms every frame via a `propsRef`, avoiding component rebuilds when only appearance changes.
-- The parallax surface is driven by a single source of truth — the `cardTilt` ref published by `SwipeCard` — so depth shift, body rotation, and ambient sway stay phase-locked without independent easing.
-- Precomputed image statistics (`ParallaxPrecomputed`) are accepted alongside raw images so production can skip `getImageData` passes and derive grading uniforms from stored scalars, keeping mobile light paths identical to the dev preview.
-- Promotion handoff uses a bounded global registry keyed by a signature over image sources plus shader variant fields, depositing scenes on unmount and adopting them on mount to reuse the same WebGL context across card transitions.
-- All color algorithms render in linear light and re-encode to sRGB via three.js tonemapping chunks, with a separate `encodeOutput` flag preserving the legacy 'linear' dark look for that specific algorithm.

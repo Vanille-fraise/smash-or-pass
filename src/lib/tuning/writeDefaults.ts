@@ -9,7 +9,10 @@ import type * as TS from "typescript";
 import type { TunableValue } from "./types";
 
 // Only files that hold tunable defaults may be written. Keep this list tight.
-const ALLOWED_FILES = new Set(["src/lib/parallaxPreview.ts"]);
+const ALLOWED_FILES = new Set([
+    "src/lib/parallaxPreview.ts",
+    "src/lib/constants.ts",
+]);
 
 export type DefaultValueChange = {
     file: string;

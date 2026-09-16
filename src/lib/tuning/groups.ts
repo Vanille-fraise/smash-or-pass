@@ -12,9 +12,11 @@ import {
     DEFAULT_MOTION_PARAMS,
     DEFAULT_SHOW_SUBJECT_SHADOW,
 } from "../parallaxPreview";
+import { GRAB_BUBBLE_SCALE } from "../constants";
 import type { TunableField, TunableGroup, TunableValue } from "./types";
 
 const PARALLAX_FILE = "src/lib/parallaxPreview.ts";
+const CONSTANTS_FILE = "src/lib/constants.ts";
 
 function motionField(key: keyof typeof DEFAULT_MOTION_PARAMS, label: string): TunableField {
     return {
@@ -39,6 +41,13 @@ export const PARALLAX_GROUP: TunableGroup = {
         motionField("maxDepth", "Max depth"),
         motionField("maxEdgeStep", "Max edge step"),
         motionField("entryRamp", "Entry ramp"),
+        {
+            key: "grabBubbleScale",
+            label: "Grab scale",
+            type: "number",
+            section: "Motion",
+            target: { file: CONSTANTS_FILE, symbol: "GRAB_BUBBLE_SCALE" },
+        },
         {
             key: "edgeSmoothCells",
             label: "Edge smooth",
@@ -89,6 +98,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         maxDepth: DEFAULT_MOTION_PARAMS.maxDepth,
         maxEdgeStep: DEFAULT_MOTION_PARAMS.maxEdgeStep,
         entryRamp: DEFAULT_MOTION_PARAMS.entryRamp,
+        grabBubbleScale: GRAB_BUBBLE_SCALE,
         edgeSmoothCells: DEFAULT_EDGE_SMOOTH_CELLS,
         edgeJumpSmooth: DEFAULT_EDGE_JUMP_SMOOTH,
         colorAlgorithm: DEFAULT_COLOR_ALGORITHM,

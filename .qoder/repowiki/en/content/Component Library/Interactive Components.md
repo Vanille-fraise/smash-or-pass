@@ -13,18 +13,20 @@
 - [LoadingCards.module.css](file://src/components/LoadingCards.module.css)
 - [PreviewDeck.tsx](file://src/components/preview/PreviewDeck.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
+- [ParallaxCanvas.module.css](file://src/components/parallax/ParallaxCanvas.module.css)
+- [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
 - [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
 - [constants.ts](file://src/lib/constants.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Added comprehensive documentation for the new 3D hover tilt functionality in SwipeCard component
-- Documented sophisticated pointer tracking system with window-level event listeners
-- Detailed the requestAnimationFrame-based animation loop with idle auto-orbit mechanism
-- Explained CSS perspective transforms and rotateX/rotateY implementation
-- Updated SwipeCard component section to reflect production-ready 3D hover tilt behavior
-- Enhanced visual feedback documentation with ambient sway and smooth interpolation
+- Removed all references to the deprecated CSS-based FoilOverlay component and its tilt-based positioning system
+- Updated documentation to describe the new WebGL shader-based foil system integrated into the parallax rendering pipeline
+- Replaced detailed explanations of DOM manipulation patterns with WebGL shader implementation details
+- Updated prop interfaces to reflect the simplified single 'foil' prop accepting FoilId type
+- Revised performance considerations to focus on WebGL optimization rather than CSS overlay management
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -41,7 +43,7 @@
 This document provides comprehensive documentation for the interactive components that handle user engagement and data presentation. It focuses on the Deck component's swipeable card interface, including gesture handling, animation transitions, and state management. It also details the SwipeCard component's individual card behavior, touch interactions, and visual feedback. Additionally, it covers utility components such as Badge for status indicators, TextButton for consistent button styling, CopyLinkButton for clipboard functionality, and the enhanced LoadingCards component for sophisticated loading animations with interactive capabilities. The guide includes prop interfaces, event handlers, animation configurations, accessibility features, usage examples, performance optimization techniques, and integration patterns with parent components.
 
 ## Project Structure
-The interactive components are organized under src/components, with associated stylesheets colocated alongside their modules. State management for the deck is encapsulated in a custom hook located under src/hooks. The loading experience has been significantly enhanced with a sophisticated animated card rotation system that supports interactive grab/swipe/stamp gestures while maintaining seamless rolling animations through wrapper slots.
+The interactive components are organized under src/components, with associated stylesheets colocated alongside their modules. State management for the deck is encapsulated in a custom hook located under src/hooks. The loading experience has been significantly enhanced with a sophisticated animated card rotation system that supports interactive grab/swipe/stamp gestures while maintaining seamless rolling animations through wrapper slots. The foil system has been completely redesigned to use WebGL shaders instead of CSS overlays.
 
 ```mermaid
 graph TB
@@ -56,11 +58,13 @@ CopyLinkButton["CopyLinkButton.tsx"]
 LoadingCards["LoadingCards.tsx"]
 LoadingCardsCSS["LoadingCards.module.css"]
 PreviewDeck["PreviewDeck.tsx"]
+ParallaxCanvas["ParallaxCanvas.tsx"]
 end
 subgraph "Hooks"
 UseDeck["useDeck.ts"]
 end
 subgraph "Libraries"
+ParallaxCore["parallaxCore.ts"]
 ParallaxPreview["parallaxPreview.ts"]
 Constants["constants.ts"]
 end
@@ -68,27 +72,23 @@ Deck --> SwipeCard
 Deck --> UseDeck
 Deck --> LoadingCards
 PreviewDeck --> LoadingCards
-Deck --> DeckCSS
-SwipeCard --> SwipeCardCSS
-LoadingCards --> LoadingCardsCSS
-LoadingCards --> SwipeCard
-CopyLinkButton --> |Clipboard API| Clipboard["Browser Clipboard API"]
-SwipeCard --> ParallaxPreview
+SwipeCard --> ParallaxCanvas
+ParallaxCanvas --> ParallaxCore
+ParallaxCore --> ParallaxPreview
 SwipeCard --> Constants
 ```
 
 **Diagram sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
-- [Deck.module.css](file://src/components/Deck.module.css)
 - [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
-- [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
 - [Badge.tsx](file://src/components/Badge.tsx)
 - [TextButton.tsx](file://src/components/TextButton.tsx)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [LoadingCards.tsx](file://src/components/LoadingCards.tsx)
-- [LoadingCards.module.css](file://src/components/LoadingCards.module.css)
 - [PreviewDeck.tsx](file://src/components/preview/PreviewDeck.tsx)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
+- [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
 - [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
 - [constants.ts](file://src/lib/constants.ts)
 
@@ -106,11 +106,12 @@ SwipeCard --> Constants
 This section outlines the primary interactive components and their responsibilities:
 
 - Deck: Orchestrates the swipeable card stack, manages gestures, animations, and state transitions, and exposes callbacks to parent components. Now includes enhanced loading states with sophisticated animated card rotation supporting interactive grab/swipe/stamp gestures.
-- SwipeCard: Renders an individual card with touch/mouse interactions, visual feedback (e.g., rotation, opacity), and accessibility attributes. Supports both regular swipe operations and grab-only mode for loading scenarios. **Updated**: Now includes comprehensive 3D hover tilt functionality with sophisticated pointer tracking, requestAnimationFrame animation loops, idle auto-orbit mechanisms, and proper CSS perspective transforms for immersive card interaction.
+- SwipeCard: Renders an individual card with touch/mouse interactions, visual feedback (e.g., rotation, opacity), and accessibility attributes. Supports both regular swipe operations and grab-only mode for loading scenarios. **Updated**: Now includes comprehensive 3D hover tilt functionality with sophisticated pointer tracking, requestAnimationFrame animation loops, idle auto-orbit mechanisms, and proper CSS perspective transforms for immersive card interaction. **Updated**: Simplified foil system using single 'foil' prop with FoilId type that integrates directly with WebGL parallax rendering.
 - Badge: Displays concise status or metadata labels with semantic markup and accessible color contrast.
 - TextButton: Provides consistent button styling and keyboard navigation support.
 - CopyLinkButton: Implements clipboard copy operations with user feedback and error handling.
 - LoadingCards: Provides sophisticated animated loading states with rotating card visuals that support interactive grab/swipe/stamp gestures while maintaining seamless rolling animations through wrapper slots. **Updated**: Now uses transform-based scaling instead of width-based sizing to prevent corner rendering issues.
+- ParallaxCanvas: **New** - WebGL-based parallax rendering component that handles depth-mapped image displacement, adaptive grading, and integrated holographic foil effects through fragment shaders.
 
 Key implementation aspects include:
 - Gesture handling via pointer/touch events and transform-based animations.
@@ -121,6 +122,8 @@ Key implementation aspects include:
 - Sophisticated mathematical calculations for optimal card contact angles and smooth animations.
 - **Updated**: Comprehensive 3D hover tilt system with window-level pointer tracking, smooth interpolation using exponential decay, and synchronized auto-orbit motion matching parallax canvas behavior.
 - **Updated**: Optimized rendering structure with innerContent wrapper for proper border-radius handling and transform-based scaling for LoadingCards.
+- **New**: WebGL shader-based foil system integrated directly into the parallax rendering pipeline, replacing complex DOM overlay approaches with efficient GPU-accelerated fragment shaders.
+- **New**: Single 'foil' prop accepting FoilId type that maps to GLSL shader recipes for various holographic effects.
 
 **Section sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
@@ -129,9 +132,10 @@ Key implementation aspects include:
 - [TextButton.tsx](file://src/components/TextButton.tsx)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [LoadingCards.tsx](file://src/components/LoadingCards.tsx)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
 
 ## Architecture Overview
-The Deck component composes multiple SwipeCard instances and coordinates their lifecycle using the useDeck hook. Each SwipeCard handles its own interaction state and renders visual feedback. Utility components like Badge and TextButton are embedded within cards or controls to enhance UX. CopyLinkButton integrates with the browser's Clipboard API to provide share actions. The loading experience is now unified across components using the enhanced LoadingCards component for consistent animated feedback with interactive capabilities.
+The Deck component composes multiple SwipeCard instances and coordinates their lifecycle using the useDeck hook. Each SwipeCard handles its own interaction state and renders visual feedback. Utility components like Badge and TextButton are embedded within cards or controls to enhance UX. CopyLinkButton integrates with the browser's Clipboard API to provide share actions. The loading experience is now unified across components using the enhanced LoadingCards component for consistent animated feedback with interactive capabilities. The foil system has been completely redesigned to use WebGL shaders integrated into the parallax rendering pipeline instead of separate DOM overlays.
 
 ```mermaid
 sequenceDiagram
@@ -140,6 +144,8 @@ participant Deck as "Deck.tsx"
 participant Hook as "useDeck.ts"
 participant Card as "SwipeCard.tsx"
 participant Loader as "LoadingCards.tsx"
+participant Canvas as "ParallaxCanvas.tsx"
+participant Shader as "parallaxCore.ts"
 participant Clipboard as "Clipboard API"
 Parent->>Deck : Render with items and callbacks
 Deck->>Hook : Initialize deck state and gestures
@@ -150,8 +156,14 @@ else Active Card
 Deck->>Card : Mount top card with props
 Card->>Card : Handle pointer/touch events
 Card->>Card : Initialize 3D hover tilt system
+Card->>Canvas : Mount parallax with foil prop
+Canvas->>Shader : Build WebGL scene with foil textures
+Shader-->>Canvas : Return Three.js scene with shader uniforms
 Card->>Card : Start requestAnimationFrame loop
 Card->>Card : Track pointer position for tilt
+Card->>Canvas : Publish cardTilt for parallax depth shift
+Canvas->>Shader : Update uFoil uniform based on foil prop
+Shader-->>Canvas : Render holographic effects via fragment shaders
 Card-->>Deck : Emit action (swipe/discard/review)
 Deck->>Hook : Update state and trigger animations
 Deck-->>Parent : Invoke callback with result
@@ -167,6 +179,8 @@ end
 - [useDeck.ts](file://src/hooks/useDeck.ts)
 - [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
 - [LoadingCards.tsx](file://src/components/LoadingCards.tsx)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
+- [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 
 ## Detailed Component Analysis
@@ -294,7 +308,7 @@ Responsibilities:
 - **InnerContent Wrapper Structure**: Added dedicated innerContent wrapper div for proper border-radius handling and overflow management.
 - **Optimized Rendering Structure**: Enhanced component structure with nested wrapper elements for better visual consistency and maintainability.
 
-Prop Interface (summary):
+**Updated Prop Interface**:
 - id: Unique identifier for the card.
 - name: Display name for the card.
 - imageSrc?: Optional image URL for card content.
@@ -311,42 +325,47 @@ Prop Interface (summary):
 - params?: Motion parameters for tilt and orbit behavior.
 - colorAlgorithm?: Color processing algorithm for parallax rendering.
 - precomputed?: Precomputed parallax data for performance optimization.
+- **Updated**: foil?: FoilId - Single prop accepting FoilId type for WebGL shader-based holographic effects, replacing multiple holo-related props.
 
-Interaction Behavior:
+**Interaction Behavior**:
 - Prevents default scrolling during drag.
 - Uses transform-based movement for smooth performance.
 - Triggers action callbacks when thresholds are exceeded.
 - **Enhanced**: In grab-only mode, supports full interaction feedback without triggering swipe actions.
 - **Updated**: 3D hover tilt activates only for interactive parallax cards with depth maps enabled.
 
-Visual Feedback:
+**Visual Feedback**:
 - Dynamic opacity and rotation based on drag distance.
 - Highlight states for hover/focus.
 - **Enhanced**: Stamp animation for right swipes with sound effects and emoji triggers.
 - **Updated**: Improved visual quality with restored white background and proper border-radius handling through innerContent wrapper.
 - **New**: Real-time 3D tilt response to pointer position with smooth interpolation and ambient motion.
+- **New**: WebGL shader-based foil system providing holographic effects through fragment shaders integrated into parallax rendering.
+- **Updated**: Enhanced foil integration with direct WebGL uniform updates for optimal performance.
 
-Accessibility:
+**Accessibility**:
 - Semantic HTML structure with appropriate headings and descriptions.
 - aria-live regions for dynamic updates.
 - Keyboard shortcuts for common actions.
 - **Enhanced**: Proper ARIA attributes for interactive loading states.
 
-Rendering Structure:
+**Rendering Structure**:
 - **Updated**: Main card container wraps content in innerContent div for proper border-radius and overflow handling.
 - Monochrome mode uses direct div with backgroundColor for optimal performance.
 - Image/placeholder logic is handled within the innerContent wrapper.
 - Stamp overlays are conditionally rendered only when not in grab-only mode.
+- **New**: Conditional ParallaxCanvas rendering when depthSrc is provided, with foil prop passed directly to WebGL shader system.
 - **New**: 3D perspective transforms applied to card container with innerContent receiving rotateX/rotateY transforms.
+- **Updated**: Enhanced foil integration through direct WebGL uniform updates instead of DOM overlay manipulation.
 
-Usage Example Pattern:
+**Usage Example Pattern**:
 - Render SwipeCard inside renderItem of Deck with isActive set according to index.
 - Handle onAction to integrate with parent logic.
 - **Enhanced**: Use grabOnly mode for loading scenarios with onGrabChange for state synchronization.
-- **Updated**: Enable 3D hover tilt by providing depthSrc and ensuring card is not disabled.
+- **Updated**: Enable foil effects by passing foil prop with FoilId value (e.g., "regular-holo", "reverse-holo", etc.) which maps to WebGL shader recipes.
 
 **Section sources**
-- [SwipeCard.tsx:1-770](file://src/components/SwipeCard.tsx#L1-L770)
+- [SwipeCard.tsx:1-783](file://src/components/SwipeCard.tsx#L1-L783)
 - [SwipeCard.module.css:1-150](file://src/components/SwipeCard.module.css#L1-L150)
 
 #### SwipeCard 3D Hover Tilt System
@@ -359,7 +378,10 @@ StartLoop --> FrameUpdate["Frame Update"]
 FrameUpdate --> AutoOrbit["Auto-Orbit When Not Hovering"]
 FrameUpdate --> SmoothInterp["Smooth Interpolation"]
 SmoothInterp --> ApplyTransform["Apply rotateX/rotateY"]
-ApplyTransform --> NextFrame["Next Frame"]
+ApplyTransform --> PublishTilt["Publish cardTilt to ParallaxCanvas"]
+PublishTilt --> UpdateFoil["Update WebGL uFoil Uniform"]
+UpdateFoil --> RenderShader["Render Holographic Effects"]
+RenderShader --> NextFrame["Next Frame"]
 NextFrame --> FrameUpdate
 AutoOrbit --> NextFrame
 HoverLeave["Pointer Leaves Card"] --> ResetTargets["Reset Tilt Targets"]
@@ -368,8 +390,93 @@ ContinueOrbit --> NextFrame
 ```
 
 **Diagram sources**
-- [SwipeCard.tsx:557-646](file://src/components/SwipeCard.tsx#L557-L646)
+- [SwipeCard.tsx:589-652](file://src/components/SwipeCard.tsx#L589-L652)
 - [SwipeCard.module.css:3-19](file://src/components/SwipeCard.module.css#L3-L19)
+
+### Enhanced ParallaxCanvas Component
+**Updated Component** - WebGL-based parallax rendering component with integrated holographic foil effects through fragment shaders.
+
+Purpose:
+- Provides high-performance parallax rendering using WebGL and Three.js.
+- Integrates holographic foil effects directly into the fragment shader pipeline.
+- Handles depth-mapped image displacement, adaptive grading, and subject shadows.
+- **Updated**: Completely redesigned foil system using WebGL shaders instead of DOM overlays.
+
+**Updated Implementation Details**:
+- **WebGL Shader Integration**: Foil effects are now computed in the fragment shader using GLSL recipes, eliminating DOM manipulation overhead.
+- **Single Source of Truth**: Card tilt is driven by SwipeCard's published cardTilt ref, ensuring perfect synchronization between visible tilt and parallax depth shift.
+- **Optimized Texture Management**: Foil textures are loaded once per page and cached module-level for repeat cards.
+- **Adaptive Grading**: Per-image color statistics drive adaptive tone mapping and exposure control.
+- **Promotion Handoff**: Scenes are handed off between mounted instances to avoid rebuild flicker during card promotion.
+- **Frozen Surface Support**: Stacked cards render frozen at rest pose for instant visual continuity.
+
+**Updated Technical Features**:
+- **GPU-Accelerated Rendering**: All foil calculations happen in the fragment shader for maximum performance.
+- **Depth-Aware Effects**: Foil effects wrap the depth-warped 3D surface, maintaining spatial coherence.
+- **Alpha Masking**: Foil effects are properly masked to the silhouette using depth map alpha channels.
+- **Real-time Uniform Updates**: uFoil uniform updated each frame based on tilt and time for dynamic holographic effects.
+- **Fallback Handling**: Graceful degradation to flat images when WebGL fails or textures fail to load.
+- **Memory Management**: Efficient disposal of WebGL resources and scene handoff to prevent memory leaks.
+
+**Foil Types Supported**:
+- Regular holo, reverse holo, cosmos holo
+- Secret rare, V full art variants
+- All mapped to specific GLSL shader recipes via FoilId enum
+
+**Integration**:
+- Receives foil prop from SwipeCard and maps it to WebGL shader uniforms.
+- Shares tilt data through cardTilt ref for synchronized parallax and foil effects.
+- Loads foil textures asynchronously and caches them for performance.
+- **Updated**: Completely eliminates DOM overlay approach in favor of native WebGL rendering.
+
+**Section sources**
+- [ParallaxCanvas.tsx:1-601](file://src/components/parallax/ParallaxCanvas.tsx#L1-L601)
+- [ParallaxCanvas.module.css:1-92](file://src/components/parallax/ParallaxCanvas.module.css#L1-L92)
+- [parallaxCore.ts:287-467](file://src/components/parallax/parallaxCore.ts#L287-L467)
+
+### Enhanced Foil System
+**Updated System** - WebGL shader-based holographic foil system integrated directly into the parallax rendering pipeline.
+
+Purpose:
+- Provides holographic foil effects through GPU-accelerated fragment shaders.
+- Eliminates DOM manipulation overhead by computing effects directly in WebGL.
+- Maintains perfect synchronization with card tilt and parallax depth shifts.
+- **Updated**: Replaces complex CSS overlay system with efficient WebGL shader recipes.
+
+**Updated Implementation Details**:
+- **GLSL Shader Recipes**: Each foil type is implemented as a GLSL function that computes holographic effects based on UV coordinates, tilt, and time.
+- **Texture-Based Effects**: Foil textures (glitter, geometric, illusion, cosmos starfield) are loaded once and reused across all cards.
+- **Uniform-Driven Control**: uFoil uniform selects the active shader recipe, uTilt provides tilt data for specular highlights.
+- **Depth-Aware Rendering**: Foil effects wrap the depth-warped surface, maintaining spatial coherence with parallax movement.
+- **Alpha Masking**: Effects are properly masked to card silhouette using depth map alpha channels.
+- **Performance Optimized**: All calculations happen on GPU with minimal CPU overhead.
+
+**Updated Technical Features**:
+- **Shader Recipe System**: Each foil type has a dedicated GLSL function (foilRegular, foilCosmos, foilReverse, etc.).
+- **Specular Highlights**: Real-time specular reflection calculation based on card tilt angle.
+- **Hue Cycling**: Dynamic color cycling that responds to viewing angle changes.
+- **Blend Modes**: Sophisticated blending operations (overlay, hard light, screen) for authentic holographic appearance.
+- **Memory Efficient**: Shared texture cache prevents redundant texture uploads.
+- **Error Resilient**: Graceful fallback to plain rendering when WebGL fails.
+
+**Foil Types Mapped**:
+- "none" → shaderId: 0 (no foil)
+- "regular-holo" → shaderId: 1 (classic rainbow streaks)
+- "cosmos-holo" → shaderId: 2 (starfield layers with rainbow base)
+- "reverse-holo" → shaderId: 3 (geometric pattern across card face)
+- "secret-rare" → shaderId: 4 (gold glitter with cone-shaped highlights)
+- "v-full-art" → shaderId: 5 (prismatic sweep with artwork preservation)
+
+**Integration**:
+- Foil prop from SwipeCard maps to FOIL_SHADER_IDS for WebGL uniform selection.
+- Tilt data from cardTilt ref drives specular highlight positioning.
+- Time-based animation creates dynamic shimmering effects.
+- **Updated**: Completely replaces DOM overlay approach with native WebGL rendering.
+
+**Section sources**
+- [parallaxCore.ts:287-467](file://src/components/parallax/parallaxCore.ts#L287-L467)
+- [parallaxPreview.ts:144-188](file://src/lib/parallaxPreview.ts#L144-L188)
+- [ParallaxCanvas.tsx:237-239](file://src/components/parallax/ParallaxCanvas.tsx#L237-L239)
 
 ### Badge Component
 Purpose:
@@ -437,12 +544,13 @@ Usage Example Pattern:
 - [CopyLinkButton.tsx:1-60](file://src/components/CopyLinkButton.tsx#L1-L60)
 
 ### Enhanced PreviewDeck Component
-**Enhanced** - Significantly improved with consistent loading animation using the enhanced LoadingCards component.
+**Enhanced** - Significantly improved with consistent loading animation using the enhanced LoadingCards component and simplified foil system.
 
 Responsibilities:
 - Provides preview functionality for parallax swipe cards.
 - Manages motion parameter tuning and depth map inversion.
 - **Enhanced**: Uses enhanced LoadingCards for sophisticated loading states with interactive grab/swipe/stamp capabilities.
+- **Updated**: Implements simplified foil system using single 'foil' prop that maps to WebGL shader recipes.
 
 Loading State Implementation:
 - **Enhanced**: Replaced basic loading indicators with sophisticated LoadingCards animation that supports user interaction.
@@ -452,10 +560,11 @@ Loading State Implementation:
 Integration Points:
 - Imports enhanced LoadingCards component for unified interactive loading experience.
 - Uses LOADING_CARDS_WIDTH_CSS for consistent sizing across components.
+- **Updated**: Implements foil selection through dropdown UI with FoilId values that map to WebGL shader recipes.
 - Maintains existing functionality while significantly improving loading UX with interactivity.
 
 **Section sources**
-- [PreviewDeck.tsx:64-305](file://src/components/preview/PreviewDeck.tsx#L64-L305)
+- [PreviewDeck.tsx:64-357](file://src/components/preview/PreviewDeck.tsx#L64-L357)
 
 ### useDeck Hook
 Purpose:
@@ -483,12 +592,14 @@ Deck["Deck.tsx"] --> SwipeCard["SwipeCard.tsx"]
 Deck --> UseDeck["useDeck.ts"]
 Deck --> LoadingCards["LoadingCards.tsx"]
 PreviewDeck["PreviewDeck.tsx"] --> LoadingCards
+PreviewDeck --> SwipeCard
 LoadingCards --> SwipeCard
 SwipeCard --> Badge["Badge.tsx"]
 SwipeCard --> TextButton["TextButton.tsx"]
 SwipeCard --> CopyLinkButton["CopyLinkButton.tsx"]
-SwipeCard --> ParallaxPreview["parallaxPreview.ts"]
-SwipeCard --> Constants["constants.ts"]
+SwipeCard --> ParallaxCanvas["ParallaxCanvas.tsx"]
+ParallaxCanvas --> ParallaxCore["parallaxCore.ts"]
+ParallaxCore --> ParallaxPreview["parallaxPreview.ts"]
 CopyLinkButton --> ClipboardAPI["Browser Clipboard API"]
 LoadingCards --> CSSModules["CSS Modules"]
 ```
@@ -501,6 +612,8 @@ LoadingCards --> CSSModules["CSS Modules"]
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [LoadingCards.tsx](file://src/components/LoadingCards.tsx)
 - [PreviewDeck.tsx](file://src/components/preview/PreviewDeck.tsx)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
+- [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
 - [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
 - [constants.ts](file://src/lib/constants.ts)
@@ -513,6 +626,7 @@ LoadingCards --> CSSModules["CSS Modules"]
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [LoadingCards.tsx](file://src/components/LoadingCards.tsx)
 - [PreviewDeck.tsx](file://src/components/preview/PreviewDeck.tsx)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
 
 ## Performance Considerations
@@ -532,6 +646,11 @@ LoadingCards --> CSSModules["CSS Modules"]
 - **New**: Window-level pointer tracking avoids expensive DOM queries by caching card boundaries and using efficient hit testing.
 - **New**: Idle auto-orbit mechanism runs continuously but with minimal CPU overhead through delta time calculations and exponential smoothing.
 - **New**: Perspective transforms are applied only to interactive cards with depth maps, reducing unnecessary 3D rendering overhead.
+- **New**: WebGL shader-based foil system eliminates DOM manipulation overhead while providing superior visual quality through GPU acceleration.
+- **New**: Shared texture cache for foil textures prevents redundant texture uploads and reduces memory usage.
+- **New**: Scene handoff mechanism prevents rebuild flicker during card promotion and optimizes WebGL context reuse.
+- **New**: Adaptive grading system computes per-image color statistics only once and caches results for performance.
+- **New**: Frozen surface rendering allows stacked cards to show processed images instantly without animation overhead.
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -551,14 +670,26 @@ Common issues and resolutions:
 - **New**: Tilt animation stuttering: Check for excessive DOM queries in pointer move handlers and ensure requestAnimationFrame cleanup on unmount.
 - **New**: Auto-orbit not functioning: Verify that tiltEnabled flag is true and orbit parameters are properly configured in motion params.
 - **New**: Perspective transforms not visible: Ensure CSS perspective is set on card container and innerContent has will-change: transform for GPU acceleration.
+- **New**: WebGL foil not displaying: Verify that foil prop is set to a valid FoilId value, card has depthSrc, and WebGL context is available.
+- **New**: Parallax canvas errors: Check for WebGL availability, texture loading failures, and proper error handling with fallback to flat images.
+- **New**: Foil texture loading issues: Verify that foil textures are accessible and properly cached. Check network requests for /foil/img/ resources.
+- **New**: Shader compilation errors: Check browser console for WebGL shader compilation errors and verify GLSL syntax compatibility.
+- **New**: Memory leaks: Ensure proper disposal of WebGL resources and scene handoff when components unmount.
+- **New**: Performance issues with foil: Monitor WebGL context creation and texture upload performance. Consider disabling foil for low-end devices.
 
 **Section sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
 - [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [LoadingCards.tsx](file://src/components/LoadingCards.tsx)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
+- [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
 
 ## Conclusion
 The interactive components form a cohesive system for engaging users through swipeable cards and accessible utilities. By leveraging gesture-driven animations, clear state management, robust accessibility practices, and significantly enhanced loading experiences with interactive capabilities, developers can deliver responsive and inclusive experiences. The enhanced LoadingCards component provides sophisticated animated feedback with grab/swipe/stamp interactions that matches the application's visual language while maintaining excellent performance. The wrapper slot approach ensures that individual card interactions remain smooth while the overall loading animation continues seamlessly. 
 
-**Updated**: The recent addition of comprehensive 3D hover tilt functionality to the SwipeCard component represents a significant enhancement to the user experience. This production-ready feature includes sophisticated pointer tracking with window-level event listeners, smooth requestAnimationFrame-based animation loops, idle auto-orbit mechanisms that synchronize with parallax canvas behavior, and proper CSS perspective transforms for authentic 3D card interaction. The tilt system activates only for interactive parallax cards with depth maps, ensuring optimal performance while delivering immersive visual feedback. The exponential decay interpolation provides natural-feeling motion transitions, while ambient sway adds organic breathing motion that enhances the overall card presence. These improvements bring the production experience in line with development previews, offering users a more engaging and responsive card interaction model that feels alive and responsive to their presence. The implementation maintains backward compatibility while providing a foundation for future enhancements to the card interaction model. Follow the usage patterns and performance recommendations outlined here to integrate these enhanced components effectively into parent applications.
+**Updated**: The recent addition of comprehensive 3D hover tilt functionality to the SwipeCard component represents a significant enhancement to the user experience. This production-ready feature includes sophisticated pointer tracking with window-level event listeners, smooth requestAnimationFrame-based animation loops, idle auto-orbit mechanisms that synchronize with parallax canvas behavior, and proper CSS perspective transforms for authentic 3D card interaction. The tilt system activates only for interactive parallax cards with depth maps, ensuring optimal performance while delivering immersive visual feedback. The exponential decay interpolation provides natural-feeling motion transitions, while ambient sway adds organic breathing motion that enhances the overall card presence.
+
+**Updated**: The most significant architectural improvement is the complete redesign of the foil system from CSS-based DOM overlays to WebGL shader-based rendering integrated directly into the parallax pipeline. The new single 'foil' prop accepting FoilId type eliminates the complexity of managing multiple holo-related props and separate DOM overlay components. The WebGL shader approach provides superior performance through GPU acceleration, eliminates DOM manipulation overhead, and maintains perfect synchronization with card tilt and parallax depth shifts. The shader-based system supports all previously available foil types (regular holo, reverse holo, cosmos holo, secret rare, V full art) while offering better visual quality and more efficient resource management through shared texture caching.
+
+These improvements bring the production experience in line with development previews, offering users a more engaging and responsive card interaction model that feels alive and responsive to their presence. The implementation maintains backward compatibility while providing a foundation for future enhancements to the card interaction model. Follow the usage patterns and performance recommendations outlined here to integrate these enhanced components effectively into parent applications.

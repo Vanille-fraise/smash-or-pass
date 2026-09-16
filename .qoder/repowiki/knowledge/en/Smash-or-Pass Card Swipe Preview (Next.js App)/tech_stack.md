@@ -1,0 +1,1 @@
+Next.js 16 (App Router, Turbopack) with React 19, Three.js 0.185 for the WebGL parallax surface, Drizzle ORM with Neon serverless Postgres, Firebase/Firebase Admin for auth, Vercel R2 for images, Tailwind CSS 4, and Framer Motion for UI animations.

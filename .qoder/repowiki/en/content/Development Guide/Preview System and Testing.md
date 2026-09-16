@@ -23,11 +23,11 @@
 
 ## Update Summary
 **Changes Made**
-- Updated preview architecture to use shared SwipeCard component instead of separate preview-only implementation
-- Removed documentation for dropped ParallaxSwipeCard component and related CSS files
-- Simplified preview system by eliminating code duplication between production and preview
-- Updated component relationships to reflect the new shared SwipeCard integration
-- Enhanced documentation to show how preview now uses production card rendering for parity
+- Updated preview system to use simplified dropdown interface for foil selection instead of complex parameter controls
+- Removed documentation for dropped complex holo effects parameter tuning interface
+- Simplified type definitions by removing holo-related types from lib/tuning/types.ts
+- Streamlined groups.ts to focus on parallax parameters only
+- Enhanced documentation to reflect the current streamlined approach with clear separation between foil selection and advanced parallax tuning
 
 ## Table of Contents
 1. Introduction
@@ -41,14 +41,15 @@
 9. Conclusion
 
 ## Introduction
-This document explains the preview system used to locally visualize parallax cards without touching production data or databases. The system has been simplified to use the shared SwipeCard component, ensuring production-preview parity while maintaining development-time tuning capabilities. Local assets are generated, served through development-only API routes, and rendered with interactive 3D effects using the same code path as production.
+This document explains the preview system used to locally visualize parallax cards without touching production data or databases. The system has been streamlined to provide a simple dropdown interface for foil selection while maintaining advanced parallax parameter tuning capabilities. Local assets are generated, served through development-only API routes, and rendered with interactive 3D effects using the same code path as production.
 
 ## Project Structure
 The preview system is a streamlined development feature that leverages the shared SwipeCard component:
 - A Python pipeline generates foreground PNGs and depth maps from source images and writes a manifest.
 - Next.js API routes serve the manifest and image files only in development.
 - React components render an interactive card stack using the shared SwipeCard with Three.js-powered parallax and gesture-driven swipes.
-- Schema-driven tuning panel provides real-time parameter adjustment with TypeScript compiler-based persistence.
+- **Updated** Simplified foil selection via dropdown interface for quick visual testing.
+- Schema-driven tuning panel provides real-time parallax parameter adjustment with TypeScript compiler-based persistence.
 - Preview now uses the exact same SwipeCard component as production, ensuring visual and behavioral consistency.
 
 ```mermaid
@@ -69,10 +70,12 @@ subgraph "Simplified Frontend"
 V["PreviewSwipePage"] --> C["PreviewDeck"]
 C --> SC["Shared SwipeCard"]
 SC --> PC["ParallaxCanvas"]
+C --> FS["Foil Dropdown Selector"]
 C --> TP["TuningPanel"]
 TP --> TSC["Schema-Driven Interface"]
 PC --> T["Three.js Scene"]
 DB["DynamicBackground"] --> DS["Deck Styling System"]
+FS --> FOIL["Foil Options"]
 end
 V --> |fetch| R1
 C --> |preload images| F
@@ -86,12 +89,14 @@ TP --> |persist| R3
 - [src/app/api/preview/parallax/file/[...path]/route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
 - [src/app/api/preview/tuning/persist/route.ts:12-83](file://src/app/api/preview/tuning/persist/route.ts#L12-L83)
 - [src/app/[lang]/preview/swipe/page.tsx:1-14](file://src/app/[lang]/preview/swipe/page.tsx#L1-L14)
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/SwipeCard.tsx:734-746](file://src/components/SwipeCard.tsx#L734-L746)
 
 **Section sources**
 - [package.json:5-18](file://package.json#L5-L18)
 - [src/app/[lang]/preview/swipe/page.tsx:1-14](file://src/app/[lang]/preview/swipe/page.tsx#L1-L14)
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/SwipeCard.tsx:734-746](file://src/components/SwipeCard.tsx#L734-L746)
 - [src/lib/parallaxPreview.ts:37-54](file://src/lib/parallaxPreview.ts#L37-L54)
@@ -101,31 +106,35 @@ TP --> |persist| R3
 
 ## Core Components
 - PreviewSwipePage: Minimal page that mounts the deck UI for local preview with enhanced touch interactions.
-- PreviewDeck: Loads the local manifest, preloads upcoming images, manages index, likes/dislikes, and exposes tuning controls via integrated TuningPanel. Now uses shared SwipeCard component for production parity.
+- PreviewDeck: Loads the local manifest, preloads upcoming images, manages index, likes/dislikes, and exposes both simplified foil selection and advanced tuning controls via integrated TuningPanel. Now uses shared SwipeCard component for production parity.
+- **Updated** Simplified Foil Selection: Dropdown interface providing quick access to various holographic finishes without complex parameter adjustments.
 - **Updated** Shared SwipeCard: Production card component providing swipe interactions, parallax effects, and visual feedback - now used by both preview and production.
 - DynamicBackground: Animated background system with gradient mesh effects and velocity-responsive playback rates.
-- TuningPanel: Schema-driven interface for real-time parameter adjustment with type-safe controls and persistence capabilities.
-- parallaxPreview helpers: Types, default motion parameters, and utilities to fetch the local manifest and map file paths.
+- TuningPanel: Schema-driven interface for real-time parallax parameter adjustment with type-safe controls and persistence capabilities.
+- parallaxPreview helpers: Types, default motion parameters, foil options, and utilities to fetch the local manifest and map file paths.
 - Dev-only API routes: Serve the manifest and image files from local-work/parallax, guarded by environment checks and path validation.
 - Image pipeline: Generates per-image foregrounds and depth maps and writes a manifest consumed by the frontend.
 
 **Section sources**
 - [src/app/[lang]/preview/swipe/page.tsx:1-14](file://src/app/[lang]/preview/swipe/page.tsx#L1-L14)
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/SwipeCard.tsx:101-799](file://src/components/SwipeCard.tsx#L101-L799)
 - [src/components/DynamicBackground.tsx:28-122](file://src/components/DynamicBackground.tsx#L28-L122)
 - [src/components/preview/TuningPanel.tsx:106-186](file://src/components/preview/TuningPanel.tsx#L106-L186)
 - [src/lib/parallaxPreview.ts:5-89](file://src/lib/parallaxPreview.ts#L5-L89)
+- [src/lib/parallaxPreview.ts:195-218](file://src/lib/parallaxPreview.ts#L195-L218)
 - [src/app/api/preview/parallax/manifest/route.ts:9-22](file://src/app/api/preview/parallax/manifest/route.ts#L9-L22)
 - [src/app/api/preview/parallax/file/[...path]/route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
 - [scripts/image-pipeline/pipeline.py:295-359](file://scripts/image-pipeline/pipeline.py#L295-L359)
 
 ## Architecture Overview
-The simplified preview system ensures production-preview parity by using the shared SwipeCard component:
+The streamlined preview system ensures production-preview parity by using the shared SwipeCard component with simplified foil selection:
 - The Python pipeline produces assets under local-work/parallax and a manifest.
 - Next.js dev server exposes endpoints restricted to development mode, including the tuning persistence endpoint.
 - The React UI fetches the manifest, preloads images, and renders the shared SwipeCard with Three.js-backed parallax.
-- Schema-driven tuning panel provides real-time parameter adjustment with type-safe controls and automatic code generation.
+- **Updated** Simplified foil selection via dropdown interface provides quick visual testing without complex parameter adjustments.
+- Schema-driven tuning panel provides real-time parallax parameter adjustment with type-safe controls and automatic code generation.
 - Both preview and production now use identical card rendering logic, eliminating visual discrepancies.
 
 ```mermaid
@@ -145,7 +154,9 @@ API-->>Deck : JSON manifest
 Deck->>Deck : Preload next N images
 Deck->>Card : Render with shared SwipeCard
 Card->>Card : Use production parallax logic
-User->>Panel : Adjust tuning parameters
+User->>Deck : Select foil from dropdown
+Deck->>Card : Apply selected foil effect
+User->>Panel : Adjust parallax parameters
 Panel->>Deck : Update live parameters
 User->>Panel : Click "Set as default"
 Panel->>PersistAPI : POST tuned values
@@ -159,6 +170,7 @@ Deck-->>User : Update stats, background, progress
 
 **Diagram sources**
 - [src/app/[lang]/preview/swipe/page.tsx:1-14](file://src/app/[lang]/preview/swipe/page.tsx#L1-L14)
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/preview/TuningPanel.tsx:124-148](file://src/components/preview/TuningPanel.tsx#L124-L148)
 - [src/lib/parallaxPreview.ts:37-54](file://src/lib/parallaxPreview.ts#L37-L54)
@@ -181,8 +193,9 @@ Deck-->>User : Update stats, background, progress
 ### PreviewDeck
 - Data loading: Fetches the local manifest via the dev-only API and converts it into PreviewCard objects.
 - Preloading: Preloads upcoming card images (foreground and optional depth) to avoid network stalls during swipes.
-- Interaction: Tracks swipe direction counts, keyboard shortcuts, and exposes a "Tuning" panel to adjust motion parameters in real time.
+- Interaction: Tracks swipe direction counts, keyboard shortcuts, and exposes both simplified foil selection and advanced tuning controls.
 - Error states: Shows loading skeleton and fallback when no cards are available or the manifest is missing.
+- **Updated** Simplified Foil Selection: Dropdown interface for quick foil switching without complex parameter adjustments.
 - **Updated** Shared SwipeCard Integration: Now uses the production SwipeCard component for consistent behavior and appearance across preview and production environments.
 
 ```mermaid
@@ -193,9 +206,9 @@ Loaded -- No --> Error["Show 'Preview unavailable'"]
 Loaded -- Yes --> Preload["Preload next N images"]
 Preload --> Render["Render shared SwipeCard"]
 Render --> Interact{"User interaction?"}
-Interact -- Swipe --> Update["Update index, counts, progress"]
+Interact -- Foil Select --> Update["Apply selected foil"]
 Interact -- Tune --> Panel["TuningPanel updates"]
-Panel --> Params["Adjust motion params"]
+Panel --> Params["Adjust parallax params"]
 Update --> Render
 Params --> Render
 ```
@@ -203,12 +216,45 @@ Params --> Render
 **Diagram sources**
 - [src/components/preview/PreviewDeck.tsx:84-100](file://src/components/preview/PreviewDeck.tsx#L84-L100)
 - [src/components/preview/PreviewDeck.tsx:102-114](file://src/components/preview/PreviewDeck.tsx#L102-L114)
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 
 **Section sources**
 - [src/components/preview/PreviewDeck.tsx:84-100](file://src/components/preview/PreviewDeck.tsx#L84-L100)
 - [src/components/preview/PreviewDeck.tsx:102-114](file://src/components/preview/PreviewDeck.tsx#L102-L114)
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
+
+### **Updated** Simplified Foil Selection Interface
+- Purpose: Provides quick access to various holographic finishes through a simple dropdown interface.
+- Features: Clean dropdown selector with descriptive labels and tooltips for each foil type.
+- Integration: Seamlessly integrated into the preview deck's control panel alongside the advanced tuning panel.
+- Benefits: Eliminates complexity while maintaining access to all available foil effects for visual testing.
+
+```mermaid
+classDiagram
+class FoilSelection {
++dropdown : HTMLSelectElement
++options : FoilOption[]
++onChange : Function
++selectedFoil : FoilId
+}
+class FoilOption {
++id : FoilId
++label : string
++title : string
++attrs : FoilAttrs
+}
+FoilSelection --> FoilOption : "provides"
+```
+
+**Diagram sources**
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
+- [src/lib/parallaxPreview.ts:195-218](file://src/lib/parallaxPreview.ts#L195-L218)
+
+**Section sources**
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
+- [src/lib/parallaxPreview.ts:195-218](file://src/lib/parallaxPreview.ts#L195-L218)
 
 ### **Updated** Shared SwipeCard Component
 - Purpose: Production card component providing swipe interactions, parallax effects, and visual feedback - now used by both preview and production.
@@ -226,6 +272,7 @@ class SharedSwipeCard {
 +kind : "cutout" | "scene"
 +params : MotionParams
 +invertDepth : boolean
++foil : FoilId
 +onSwipe(direction, id)
 +onDrag(intensity)
 +onSwipeProgress(progress)
@@ -236,6 +283,7 @@ class ProductionFeatures {
 +visual_feedback
 +sound_effects
 +emoji_overlays
++foil_support
 }
 SharedSwipeCard --> ProductionFeatures : "provides"
 ```
@@ -259,7 +307,7 @@ SharedSwipeCard --> ProductionFeatures : "provides"
 - [src/components/DynamicBackground.tsx:28-122](file://src/components/DynamicBackground.tsx#L28-L122)
 
 ### TuningPanel Component
-- Purpose: Schema-driven interface for real-time parameter adjustment with type-safe controls and persistence capabilities.
+- Purpose: Schema-driven interface for real-time parallax parameter adjustment with type-safe controls and persistence capabilities.
 - Features: Renders one control per field by type (number -> 0.1x-10x log slider, enum -> dropdown, bool -> checkbox), streams live changes through onChange callback, and offers Reset and Set as default functionality.
 - Integration: Integrates seamlessly with PreviewDeck through a flat key-value mapping system that bridges typed state with schema definitions.
 - Persistence: Posts tuned values to the persistence API route for TypeScript compiler-based code generation.
@@ -293,15 +341,16 @@ TS --> Source["Source code update"]
 - [src/components/preview/TuningPanel.tsx:106-186](file://src/components/preview/TuningPanel.tsx#L106-L186)
 - [src/components/preview/TuningPanel.module.css:1-43](file://src/components/preview/TuningPanel.module.css#L1-L43)
 
-### Tuning Groups and Schema System
-- Purpose: Registry of tunable groups with schema definitions and default value management for type-safe parameter tuning.
+### **Updated** Simplified Tuning Groups and Schema System
+- Purpose: Registry of tunable groups focused on parallax parameters with schema definitions and default value management for type-safe parameter tuning.
 - Features: Defines field types (number, enum, bool), labels, options, and target locations in source code for persistence.
 - Integration: Bridges between runtime parameters and source code declarations using TypeScript compiler API.
 - Safety: Includes validation for allowed files, type checking, and corruption guards to prevent source code damage.
+- **Updated** Streamlined Focus: Now focuses exclusively on parallax parameters, removing complex holo effect controls.
 
 ```mermaid
 flowchart TD
-Schema["TunableGroup Schema"] --> Fields["Field Definitions"]
+Schema["TunableGroup Schema"] --> Fields["Parallax Field Definitions"]
 Fields --> Types["Type Validation"]
 Types --> Runtime["Runtime Parameters"]
 Runtime --> UI["TuningPanel UI"]
@@ -313,23 +362,25 @@ Writer --> Source["Source Code Update"]
 
 **Diagram sources**
 - [src/lib/tuning/types.ts:5-31](file://src/lib/tuning/types.ts#L5-L31)
-- [src/lib/tuning/groups.ts:26-76](file://src/lib/tuning/groups.ts#L26-L76)
+- [src/lib/tuning/groups.ts:29-98](file://src/lib/tuning/groups.ts#L29-L98)
 - [src/lib/tuning/writeDefaults.ts:34-134](file://src/lib/tuning/writeDefaults.ts#L34-L134)
 
 **Section sources**
 - [src/lib/tuning/types.ts:5-31](file://src/lib/tuning/types.ts#L5-L31)
-- [src/lib/tuning/groups.ts:26-76](file://src/lib/tuning/groups.ts#L26-L76)
+- [src/lib/tuning/groups.ts:29-98](file://src/lib/tuning/groups.ts#L29-L98)
 - [src/lib/tuning/writeDefaults.ts:34-134](file://src/lib/tuning/writeDefaults.ts#L34-L134)
 
 ### parallaxPreview Helpers
-- Types define card kinds and motion parameters.
+- Types define card kinds, motion parameters, and foil options.
 - fetchPreviewCards retrieves the manifest and maps relative file paths to dev-only URLs.
 - Constants expose defaults and rendering constants used by the card component.
+- **Updated** Foil Options: Comprehensive list of holographic finish options with metadata for dropdown selection.
 - Default exports for tuning panel integration (DEFAULT_MOTION_PARAMS, DEFAULT_COLOR_ALGORITHM, DEFAULT_INVERT_DEPTH, DEFAULT_SHOW_SUBJECT_SHADOW).
 
 **Section sources**
 - [src/lib/parallaxPreview.ts:5-89](file://src/lib/parallaxPreview.ts#L5-L89)
 - [src/lib/parallaxPreview.ts:67-111](file://src/lib/parallaxPreview.ts#L67-L111)
+- [src/lib/parallaxPreview.ts:195-218](file://src/lib/parallaxPreview.ts#L195-L218)
 
 ### Dev-only API Routes
 - Manifest route: Returns the local manifest only in development; otherwise returns 404.
@@ -375,9 +426,10 @@ OutPNG --> Manifest["Aggregate manifest.json"]
 - Frontend depends on:
   - parallaxPreview types and fetcher
   - constants for thresholds and animation durations
+  - **Updated** Simplified foil selection interface
   - **Updated** Shared SwipeCard component for production parity
   - Three.js for rendering (via SwipeCard)
-  - TuningPanel and schema system for parameter management
+  - TuningPanel and schema system for parallax parameter management
 - API routes depend on:
   - filesystem access to local-work/parallax
   - environment check to restrict to development
@@ -392,7 +444,8 @@ Deck["PreviewDeck"] --> Lib["parallaxPreview.ts"]
 Deck --> Const["constants (thresholds)"]
 Deck --> Panel["TuningPanel"]
 Deck --> Card["Shared SwipeCard"]
-Panel --> Schema["Tuning Groups"]
+Deck --> Foil["Foil Dropdown"]
+Panel --> Schema["Parallax Groups"]
 Panel --> API["/api/preview/tuning/persist"]
 Card --> Three["three (via ParallaxCanvas)"]
 Card --> Sound["useSoundEffects"]
@@ -408,11 +461,13 @@ TS --> Source["Source Code Files"]
 
 **Diagram sources**
 - [src/components/preview/PreviewDeck.tsx:14-25](file://src/components/preview/PreviewDeck.tsx#L14-L25)
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/preview/TuningPanel.tsx:124-148](file://src/components/preview/TuningPanel.tsx#L124-L148)
 - [src/components/SwipeCard.tsx:3-8](file://src/components/SwipeCard.tsx#L3-L8)
 - [src/lib/parallaxPreview.ts:37-54](file://src/lib/parallaxPreview.ts#L37-L54)
-- [src/lib/tuning/groups.ts:26-76](file://src/lib/tuning/groups.ts#L26-L76)
+- [src/lib/parallaxPreview.ts:195-218](file://src/lib/parallaxPreview.ts#L195-L218)
+- [src/lib/tuning/groups.ts:29-98](file://src/lib/tuning/groups.ts#L29-L98)
 - [src/app/api/preview/parallax/manifest/route.ts:9-22](file://src/app/api/preview/parallax/manifest/route.ts#L9-L22)
 - [src/app/api/preview/parallax/file/[...path]/route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
 - [src/app/api/preview/tuning/persist/route.ts:12-83](file://src/app/api/preview/tuning/persist/route.ts#L12-L83)
@@ -420,11 +475,13 @@ TS --> Source["Source Code Files"]
 
 **Section sources**
 - [src/components/preview/PreviewDeck.tsx:14-25](file://src/components/preview/PreviewDeck.tsx#L14-L25)
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/preview/TuningPanel.tsx:124-148](file://src/components/preview/TuningPanel.tsx#L124-L148)
 - [src/components/SwipeCard.tsx:3-8](file://src/components/SwipeCard.tsx#L3-L8)
 - [src/lib/parallaxPreview.ts:37-54](file://src/lib/parallaxPreview.ts#L37-L54)
-- [src/lib/tuning/groups.ts:26-76](file://src/lib/tuning/groups.ts#L26-L76)
+- [src/lib/parallaxPreview.ts:195-218](file://src/lib/parallaxPreview.ts#L195-L218)
+- [src/lib/tuning/groups.ts:29-98](file://src/lib/tuning/groups.ts#L29-L98)
 - [src/app/api/preview/parallax/manifest/route.ts:9-22](file://src/app/api/preview/parallax/manifest/route.ts#L9-L22)
 - [src/app/api/preview/parallax/file/[...path]/route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
 - [src/app/api/preview/tuning/persist/route.ts:12-83](file://src/app/api/preview/tuning/persist/route.ts#L12-L83)
@@ -439,6 +496,7 @@ TS --> Source["Source Code Files"]
 - Touch optimization: Overscroll-none and touch-none classes improve mobile performance and prevent unwanted scroll behaviors.
 - Schema-driven tuning: Type-safe parameter management reduces runtime errors and improves developer experience.
 - TypeScript compiler efficiency: Batched file operations and corruption guards ensure safe and efficient code generation.
+- **Updated** Simplified interface benefits: Dropdown-based foil selection reduces computational overhead compared to complex parameter interfaces.
 - **Updated** Code sharing benefits: Using shared SwipeCard eliminates duplicate rendering logic and ensures consistent performance characteristics.
 
 [No sources needed since this section provides general guidance]
@@ -451,12 +509,15 @@ TS --> Source["Source Code Files"]
 - Path security: The file route rejects non-PNG files and invalid paths; verify requested segments and extensions.
 - Loading page issues: Check that LoadingCards component receives proper tuning props and that DynamicBackground colors are valid.
 - Animation tuning problems: Verify that the fixed panel is properly positioned and that CSS variables for navbar height are correctly set.
+- **Updated** Foil selection issues: Ensure the dropdown selector is properly mounted and that FOIL_OPTIONS array contains valid entries.
+- **Updated** Simplified interface issues: If foil selection doesn't work, verify that the select element has proper value binding and onChange handlers.
 - Tuning panel issues: Ensure NODE_ENV is set to development for persistence API, verify schema definitions match source code structure, and check TypeScript compiler availability.
 - Code generation failures: Verify that target files are in the allowlist, symbols exist in source code, and property names match object literals exactly.
 - **Updated** Shared component issues: If preview differs from production, verify that the shared SwipeCard component is being used correctly and that all required props are passed.
 
 **Section sources**
 - [src/components/preview/PreviewDeck.tsx:213-223](file://src/components/preview/PreviewDeck.tsx#L213-L223)
+- [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/app/api/preview/parallax/manifest/route.ts:9-22](file://src/app/api/preview/parallax/manifest/route.ts#L9-L22)
 - [src/app/api/preview/parallax/file/[...path]/route.ts:13-26](file://src/app/api/preview/parallax/file/[...path]/route.ts#L13-L26)
 - [scripts/image-pipeline/pipeline.py:404-437](file://scripts/image-pipeline/pipeline.py#L404-L437)
@@ -464,4 +525,4 @@ TS --> Source["Source Code Files"]
 - [src/lib/tuning/writeDefaults.ts:62-68](file://src/lib/tuning/writeDefaults.ts#L62-L68)
 
 ## Conclusion
-The simplified preview system enables rapid, safe iteration on card visuals and interactions without affecting production data. By leveraging the shared SwipeCard component, the preview now maintains perfect parity with production while providing comprehensive development-time tuning capabilities. The combination of a robust asset pipeline, guarded API routes, optimized Three.js rendering through the shared component, and a schema-driven development-time tuning panel allows developers to fine-tune motion parameters, color algorithms, and visual effects with immediate feedback and persistent changes back to source code. The unified approach eliminates code duplication, ensures consistent behavior across environments, and simplifies maintenance while preserving the powerful tuning interface that makes development efficient and productive.
+The streamlined preview system enables rapid, safe iteration on card visuals and interactions without affecting production data. By implementing a simplified dropdown interface for foil selection while maintaining advanced parallax parameter tuning capabilities, the system now provides the best of both worlds: quick visual testing through intuitive foil selection and deep customization through schema-driven parallax tuning. The combination of a robust asset pipeline, guarded API routes, optimized Three.js rendering through the shared component, and a focused development-time tuning panel allows developers to quickly test different holographic finishes while fine-tuning motion parameters, color algorithms, and visual effects with immediate feedback and persistent changes back to source code. The unified approach eliminates code duplication, ensures consistent behavior across environments, and simplifies maintenance while preserving the powerful tuning interface that makes development efficient and productive.

@@ -31,6 +31,7 @@ import {
     type PreviewCard,
 } from "../../lib/parallaxPreview";
 import {
+    GRAB_BUBBLE_SCALE,
     STACKED_CARD_FULL_SCALE,
     STACKED_CARD_REST_SCALE,
     SWIPE_PROGRESS_MAX,
@@ -61,6 +62,9 @@ export default function PreviewDeck() {
     const [showSubjectShadow, setShowSubjectShadow] = useState(DEFAULT_SHOW_SUBJECT_SHADOW);
     const [edgeSmoothCells, setEdgeSmoothCells] = useState(DEFAULT_EDGE_SMOOTH_CELLS);
     const [edgeJumpSmooth, setEdgeJumpSmooth] = useState(DEFAULT_EDGE_JUMP_SMOOTH);
+    // Bubbly grab pop scale, steered live through the tuning panel and written
+    // back into GRAB_BUBBLE_SCALE on "Set as default".
+    const [grabBubbleScale, setGrabBubbleScale] = useState(GRAB_BUBBLE_SCALE);
     // Foil (holographic surface finish) under test. Applied to the currently
     // visible card only: the frozen stacked surface keeps the plain render,
     // exactly like production (which passes no foil).
@@ -177,13 +181,14 @@ export default function PreviewDeck() {
             maxDepth: params.maxDepth,
             maxEdgeStep: params.maxEdgeStep,
             entryRamp: params.entryRamp,
+            grabBubbleScale,
             colorAlgorithm,
             invertDepth,
             showSubjectShadow,
             edgeSmoothCells,
             edgeJumpSmooth,
         }),
-        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth]
+        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale]
     );
 
     const applyPanelValues = useCallback((next: Record<string, TunableValue>) => {
@@ -203,6 +208,7 @@ export default function PreviewDeck() {
         setShowSubjectShadow(Boolean(next.showSubjectShadow));
         setEdgeSmoothCells(Number(next.edgeSmoothCells));
         setEdgeJumpSmooth(Number(next.edgeJumpSmooth));
+        setGrabBubbleScale(Number(next.grabBubbleScale));
     }, []);
 
     const stackedCardScale =
@@ -314,6 +320,7 @@ export default function PreviewDeck() {
                                     showSubjectShadow={showSubjectShadow}
                                     edgeSmoothCells={cardEdgeSmoothCells}
                                     edgeJumpSmooth={edgeJumpSmooth}
+                                    grabBubbleScale={grabBubbleScale}
                                     foil={foil}
                                 />
                             )}

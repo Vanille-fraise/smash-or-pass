@@ -2,13 +2,17 @@
 
 <cite>
 **Referenced Files in This Document**
+- [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
+- [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
+- [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
+- [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
+- [Deck.tsx](file://src/components/Deck.tsx)
 - [Modal.tsx](file://src/components/Modal.tsx)
 - [Badge.tsx](file://src/components/Badge.tsx)
 - [Text.tsx](file://src/components/Text.tsx)
 - [TextButton.tsx](file://src/components/TextButton.tsx)
 - [Tooltip.tsx](file://src/components/Tooltip.tsx)
-- [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
-- [Deck.tsx](file://src/components/Deck.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [UserAvatar.tsx](file://src/components/UserAvatar.tsx)
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
@@ -32,12 +36,19 @@
 - [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
-- [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
-- [Deck.module.css](file://src/components/Deck.module.css)
 - [EmojiOverlay.module.css](file://src/components/EmojiOverlay.module.css)
 - [ImageUpload.module.css](file://src/components/ImageUpload.module.css)
 - [TopNav.module.css](file://src/components/TopNav.module.css)
+- [ParallaxCanvas.module.css](file://src/components/parallax/ParallaxCanvas.module.css)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Removed all references to the DOM-based FoilOverlay component and CSS-based foil system that has been completely eliminated
+- Updated SwipeCard component documentation to reflect simplified API with direct ParallaxCanvas integration for holographic effects
+- Revised architecture diagrams to show the new integrated foil system within the parallax rendering pipeline
+- Updated performance considerations to reflect the WebGL-based foil implementation
+- Simplified troubleshooting guide by removing obsolete foil overlay debugging information
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -76,6 +87,7 @@ SC[SwipeCard]
 BTN[TextButton]
 CLB[CopyLinkButton]
 SI[SortIcon]
+PC[ParallaxCanvas]
 end
 subgraph "Modals"
 M[Modal]
@@ -108,10 +120,12 @@ end
 subgraph "Styles"
 SM[CSS Modules]
 TW[Tailwind CSS]
+PCMS[Parallax Canvas Styles]
 end
 DL --> SB
 SB --> SBI
 SC --> B
+SC --> PC
 IU --> IP
 AM --> M
 CM --> M
@@ -126,6 +140,7 @@ VCM --> M
 - [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
 - [Modal.tsx](file://src/components/Modal.tsx)
 
 **Section sources**
@@ -165,29 +180,53 @@ The modal system provides a foundation for all overlay components in the applica
 ### Interactive Components
 
 #### SwipeCard Component
-The core interactive component that handles swipe gestures, animations, and user interactions for the card-based interface.
+
+**Updated** The SwipeCard component now integrates directly with the ParallaxCanvas component for holographic effects through a streamlined API. The component accepts a `foil` prop that enables WebGL-based holographic surface finishes without requiring separate overlay management. The foil system is now fully integrated into the parallax rendering pipeline, providing superior visual effects through optimized Three.js shaders.
 
 ##### Props
-- `cardData`: object - Card information and metadata
-- `onSwipeLeft`: function - Left swipe callback
-- `onSwipeRight`: function - Right swipe callback
-- `onSwipeUp`: function - Up swipe callback
-- `onReset`: function - Reset gesture callback
-- `animationDuration`: number - Animation timing
-- `swipeThreshold`: number - Gesture sensitivity
+- `id`: string - Unique identifier for the card
+- `name`: string - Card display name
+- `imageSrc?: string` - Image source URL
+- `onSwipe`: (direction: SwipeDirection, id: string) => void - Swipe callback
+- `disabled?: boolean` - Disabled state
+- `priority?: boolean` - Priority loading flag
+- `onDrag?: (intensity: number) => void` - Drag intensity callback
+- `onSwipeProgress?: (progress: number) => void` - Swipe progress callback
+- `monochrome?: "black" | "white"` - Monochrome mode
+- `grabOnly?: boolean` - Grab-only mode without swiping
+- `onGrabChange?: (grabbed: boolean, clientX?: number, clientY?: number) => void` - Grab state callback
+- `physicsGrab?: boolean` - Physics grab mode
+- `dragScale?: number` - Drag scale factor
+- `depthSrc?: string` - Depth map for parallax effect
+- `kind?: ParallaxCardKind` - Card type (cutout or scene)
+- `params?: MotionParams` - Motion parameters
+- `colorAlgorithm?: ColorAlgorithm` - Color processing algorithm
+- `precomputed?: ParallaxPrecomputed` - Precomputed parallax data
+- `invertDepth?: boolean` - Invert depth mapping
+- `showSubjectShadow?: boolean` - Show subject shadow
+- `edgeSmoothCells?: number` - Edge smoothing cells
+- `edgeJumpSmooth?: number` - Edge jump smoothing
+- `foil?: FoilId` - Holographic foil effect (WebGL-based)
 
 ##### States
 - `isAnimating`: boolean - Animation state
 - `gestureProgress`: number - Current gesture progress
 - `lastDirection`: string - Last swipe direction
+- `isDragging`: boolean - Dragging state
+- `isStamping`: boolean - Stamp animation state
 
 ##### Animations
 - Smooth transition animations
 - Gesture feedback animations
 - State change transitions
+- Stamp animations for like/nope actions
+
+##### Enhanced Integration with ParallaxCanvas
+The component now passes the `foil` prop directly to the ParallaxCanvas component, which handles all holographic rendering through WebGL shaders. The foil system includes options like "regular-holo", "cosmos-holo", "reverse-holo", "secret-rare", and "v-full-art". The integration eliminates the need for separate DOM-based overlay management while providing superior visual fidelity through depth-aware, 3D-bend-compliant holographic effects.
 
 **Section sources**
-- [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
+- [SwipeCard.tsx:47-95](file://src/components/SwipeCard.tsx#L47-L95)
+- [SwipeCard.tsx:108-783](file://src/components/SwipeCard.tsx#L108-L783)
 - [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
 
 #### TextButton Component
@@ -339,6 +378,7 @@ subgraph "External Dependencies"
 Firebase[Firebase Services]
 i18n[Internationalization]
 Analytics[Analytics]
+ThreeJS[Three.js WebGL]
 end
 UI --> Hooks
 Layout --> Contexts
@@ -349,6 +389,7 @@ Utils --> Cache
 API --> Firebase
 Contexts --> i18n
 Utils --> Analytics
+Media --> ThreeJS
 ```
 
 **Diagram sources**
@@ -410,12 +451,14 @@ Modal <|-- CompleteProfileModal
 
 ### Swipe Interaction Flow
 
-The swipe card component implements a sophisticated gesture recognition system:
+The swipe card component implements a sophisticated gesture recognition system with integrated WebGL-based holographic effects:
 
 ```mermaid
 sequenceDiagram
 participant User as "User"
 participant Card as "SwipeCard"
+participant Canvas as "ParallaxCanvas"
+participant Shader as "WebGL Shaders"
 participant Physics as "Physics Engine"
 participant Callbacks as "Event Handlers"
 User->>Card : Touch Start
@@ -426,6 +469,8 @@ User->>Card : Touch Move
 Card->>Physics : Update Gesture Vector
 Physics-->>Card : Calculate Rotation & Translation
 Card->>Card : Update Visual State
+Card->>Canvas : Update Tilt & Foil Properties
+Canvas->>Shader : Render Holographic Effects
 end
 User->>Card : Touch End
 Card->>Physics : Finalize Gesture
@@ -441,7 +486,8 @@ Card->>Card : Reset State
 
 **Diagram sources**
 - [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
-- [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
+- [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
+- [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
 
 ### Image Upload Pipeline
 
@@ -473,6 +519,29 @@ Retry --> Upload
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
 - [MultiImageUpload.tsx](file://src/components/MultiImageUpload.tsx)
 
+### Integrated WebGL Foil System
+
+**Updated** The foil system has been completely redesigned as an integrated WebGL-based solution within the ParallaxCanvas component. The previous DOM-based FoilOverlay component has been eliminated in favor of a more performant and visually superior approach.
+
+#### Key Features
+- **WebGL-based rendering**: All holographic effects are rendered directly within the Three.js scene using GLSL shaders
+- **Depth-aware composition**: Foils wrap around the depth-warped 3D surface, maintaining spatial consistency
+- **Silhouette masking**: Holographic effects are alpha-masked to the artwork silhouette
+- **Real-time tilt response**: Foil appearance responds dynamically to card tilt and movement
+- **Multiple foil types**: Supports regular holo, cosmos holo, reverse holo, secret rare, and V full art effects
+
+#### Implementation Details
+- The `foil` prop in SwipeCard is passed directly to ParallaxCanvas, which manages the WebGL shader uniforms
+- Foil textures are loaded once per page and cached for optimal performance
+- The parallaxCore module contains all GLSL shader recipes for different foil types
+- Foil rendering is disabled for frozen surfaces (stacked cards) to optimize performance
+- The system uses Three.js materials and uniforms for real-time parameter updates
+
+**Section sources**
+- [ParallaxCanvas.tsx:125-150](file://src/components/parallax/ParallaxCanvas.tsx#L125-L150)
+- [parallaxCore.ts:287-335](file://src/components/parallax/parallaxCore.ts#L287-L335)
+- [parallaxPreview.ts:144-188](file://src/lib/parallaxPreview.ts#L144-L188)
+
 ## Dependency Analysis
 
 The component library maintains clear dependency relationships:
@@ -483,6 +552,11 @@ subgraph "Foundation"
 React[React]
 Typescript[TypeScript]
 NextJS[Next.js]
+end
+subgraph "Graphics"
+ThreeJS[Three.js]
+WebGL[WebGL]
+Shaders[GLSL Shaders]
 end
 subgraph "Styling"
 CSSModules[CSS Modules]
@@ -509,6 +583,9 @@ NextJS --> BaseComponents
 CSSModules --> BaseComponents
 Tailwind --> BaseComponents
 FramerMotion --> FeatureComponents
+ThreeJS --> FeatureComponents
+WebGL --> FeatureComponents
+Shaders --> FeatureComponents
 ContextAPI --> FeatureComponents
 LocalStorage --> FeatureComponents
 Firebase --> ExternalServices
@@ -541,7 +618,7 @@ FeatureComponents --> LayoutComponents
 - Proper cleanup of event listeners and timers
 - Efficient state updates to prevent unnecessary re-renders
 - Memory leak prevention in async operations
-- Proper disposal of canvas and WebGL resources
+- **Updated**: WebGL resource management through Three.js scene disposal and texture caching
 
 ### Rendering Optimization
 
@@ -549,6 +626,17 @@ FeatureComponents --> LayoutComponents
 - Efficient key usage in list rendering
 - Debounced input handlers for search and filter operations
 - Intersection Observer for lazy loading images
+- **Updated**: WebGL-based foil system eliminates DOM manipulation overhead while providing superior visual quality
+
+### Enhanced Performance Improvements
+
+**Updated** The WebGL-based foil system provides substantial performance benefits:
+- Eliminates DOM-based overlay calculations and repaints
+- Leverages GPU acceleration for complex holographic effects
+- Reduces JavaScript thread workload through WebGL shader execution
+- Optimized texture caching prevents redundant asset loading
+- Single render pass combines parallax and foil effects efficiently
+- Frozen surfaces disable foil rendering for stacked cards, reducing unnecessary computation
 
 ## Accessibility Guidelines
 
@@ -623,6 +711,14 @@ Utility-first CSS framework for rapid development:
 </div>
 ```
 
+### WebGL-Based Foil Styling
+
+**Updated** The foil system no longer relies on CSS-based overlays. Instead, holographic effects are achieved through:
+- **GLSL shader programming**: Complex visual effects computed on the GPU
+- **Three.js materials**: Dynamic material properties controlled via uniforms
+- **Texture sampling**: High-quality foil textures applied during fragment rendering
+- **Real-time parameter updates**: Shader uniforms updated each frame based on tilt and time
+
 ### Design System Tokens
 
 Consistent design tokens across the application:
@@ -693,12 +789,24 @@ Components adapt their behavior and appearance based on screen size:
 - Optimize image loading strategies
 - Implement virtual scrolling for large lists
 
+### WebGL Foil System Troubleshooting
+
+**Updated** If experiencing issues with the WebGL-based foil system:
+- Verify the `foil` prop is set to a valid `FoilId` value from the available options
+- Check that the card has both `imageSrc` and `depthSrc` for full parallax effects
+- Ensure the ParallaxCanvas component is properly mounted and receiving tilt data
+- Verify WebGL context availability and Three.js initialization
+- Check browser console for WebGL-related errors or shader compilation failures
+- Confirm that foil textures are loading correctly from the `/foil/img/` directory
+- Validate that the card's tilt system is functioning (check `cardTilt` ref values)
+
 ### Debugging Tools
 
 - **React DevTools**: Component inspection and state debugging
 - **Network Tab**: API call monitoring and optimization
 - **Console Logging**: Strategic logging for issue diagnosis
 - **Performance Profiling**: Identify bottlenecks and optimization opportunities
+- **WebGL Inspector**: Browser developer tools for WebGL debugging
 
 ## Conclusion
 
@@ -710,5 +818,8 @@ Key strengths include:
 - **Responsive design patterns** for cross-device compatibility
 - **Comprehensive documentation** for developer productivity
 - **Flexible styling system** supporting both CSS Modules and Tailwind CSS
+- **Advanced WebGL graphics** providing superior visual effects through Three.js and GLSL shaders
+
+**Updated** Recent improvements include the complete redesign of the foil system from a DOM-based overlay approach to an integrated WebGL solution. The new architecture eliminates the problematic FoilOverlay component entirely, replacing it with a more performant and visually superior system that renders holographic effects directly within the Three.js scene. This change provides better performance, improved visual quality, and simpler integration through the streamlined `foil` prop interface.
 
 The component library continues to evolve with regular updates, new features, and improved accessibility compliance, making it a solid foundation for the Smash or Pass application and potential future projects.

@@ -8,28 +8,31 @@ source_files:
     - package.json
     - package-lock.json
     - scripts/image-pipeline/setup.sh
+    - scripts/image-pipeline/pipeline.py
+    - drizzle.config.ts
 ---
 
 This repository uses two separate dependency management systems for its JavaScript/TypeScript application and its Python image-processing scripts.
 
-**Node.js / TypeScript (application)**
-- Package manager: **npm**, declared via `package.json` at the repository root.
-- Lockfile: `package-lock.json` (lockfileVersion 3) is committed, pinning every transitive dependency to exact versions and integrity hashes. This ensures deterministic installs across environments.
-- Versioning style: production dependencies use caret (`^`) ranges (e.g. `next ^16.0.10`, `three ^0.185.1`, `react 19.2.0` pinned exactly), while devDependencies are similarly range-pinned. The project is marked `"private": true`, so it is not published to npm.
-- No vendoring of Node modules — `node_modules` is excluded by `.gitignore`; dependencies are fetched from the public npm registry at install time.
-- No private npm registry or `.npmrc` configuration was found; all packages resolve against the default npm registry.
-- Scripts in `package.json` orchestrate database migrations (`drizzle-kit push/generate/studio`) and data tooling via `npx tsx scripts/*.ts`, but do not manage dependency versions themselves.
+### Node.js / TypeScript app
+- **Package manager**: npm, declared in `package.json` at the repository root.
+- **Lockfile**: `package-lock.json` (lockfileVersion 3) is committed alongside `package.json`, pinning every transitive dependency with resolved URLs and integrity hashes from the public npm registry (`https://registry.npmjs.org/...`).
+- **Versioning style**: Production dependencies use caret ranges (e.g. `next: "16.0.10"`, `react: "19.2.0"`, `three: ^0.185.1`, `framer-motion: ^12.23.26`) while a few core packages are pinned exactly (`next: 16.0.10`, `react: 19.2.0`, `react-dom: 19.2.0`). Dev dependencies similarly use caret ranges or major-only pins (e.g. `@types/react: ^19`, `typescript: ^5`, `eslint: ^9`).
+- **No vendoring**: There is no `node_modules/` directory committed; dependencies are installed on demand via `npm install` (or `npx tsx ...` scripts that invoke tools directly).
+- **Private registries / auth**: No `.npmrc`, `publishConfig`, or private registry configuration is present — all packages resolve against the default public npm registry.
+- **Scripts as entry points**: `package.json` scripts orchestrate dependency usage rather than importing them directly from source (e.g. `db:setup`, `db:generate`, `db:push`, `data:*`, `build`, `dev`, `lint`).
 
-**Python (image-processing pipeline under `scripts/image-pipeline/`)**
-- Environment manager: **uv** (Astral's uv). `scripts/image-pipeline/setup.sh` requires `uv` installed via Homebrew (`brew install uv`) and creates an isolated virtual environment at `scripts/image-pipeline/.venv` using a fixed interpreter (`--python 3.12`).
-- Dependencies are installed imperatively via `uv pip install ...` inside the setup script rather than through a `requirements.txt` or `pyproject.toml`. The pinned set includes `torch`, `torchvision`, `transformers`, `safetensors`, `pillow`, `numpy`, `einops`, `kornia`, `timm`, `omegaconf`, `pyyaml`, `imageio`, `trimesh`, `e3nn`, `addict`, `plyfile`, `matplotlib`.
-- A third-party library — **Depth Anything 3** — is intentionally NOT installed via pip because its declared `xformers` dependency cannot build on macOS. Instead, the pipeline lazily clones the official repo into `scripts/image-pipeline/.cache/depth-anything-3` on first run and shims `xformers` as documented in the setup script comments (referencing ByteDance-Seed/Depth-Anything-3 issue #11).
-- There is no `requirements.txt`, `Pipfile`, `poetry.lock`, or `pyproject.toml` checked in; the dependency list lives only in `setup.sh`.
+### Python image-pipeline tooling
+- **Isolated environment**: The Python code lives under `scripts/image-pipeline/` and is managed by **uv** (Astral's Python package manager), not pip alone. `scripts/image-pipeline/setup.sh` requires `uv` to be installed via Homebrew (`brew install uv`) and creates a local virtualenv at `scripts/image-pipeline/.venv` using Python 3.12.
+- **Dependency installation**: `uv pip install` installs a fixed set of heavy ML/image libraries (`torch`, `torchvision`, `transformers`, `safetensors`, `pillow`, `numpy`, `einops`, `kornia`, `timm`, `omegaconf`, `pyyaml`, `imageio`, `trimesh`, `e3nn`, `addict`, `plyfile`, `matplotlib`).
+- **Git-cloned third-party code**: The Depth Anything 3 library is intentionally NOT installed via pip because its `xformers` dependency cannot build on macOS. Instead, `pipeline.py` clones the official repo lazily into `scripts/image-pipeline/.cache/depth-anything-3` on first run and shims `xformers` (referencing ByteDance-Seed/Depth-Anything-3 issue #11). This is a manual vendoring strategy for one problematic dependency.
+- **No `requirements.txt` / `pyproject.toml`**: Dependencies are declared inline in the shell script rather than in a standard Python manifest file.
 
-**Database schema dependencies**
-- Drizzle ORM migrations live under `drizzle/` as numbered SQL files with corresponding snapshots in `drizzle/meta/`. Schema evolution is driven by `drizzle-kit` (declared as a devDependency) via `db:generate` and `db:push` scripts, keeping the SQL migration files as the source of truth for the database schema.
+### Database migrations (Drizzle)
+- Drizzle ORM and Drizzle Kit are declared as npm dev dependencies (`drizzle-orm`, `drizzle-kit`) and migrations live under `drizzle/` as numbered SQL files plus `drizzle/meta/_journal.json`. Migration generation/pushing is wired through npm scripts (`db:generate`, `db:push`, `db:studio`).
 
-**Key constraints observed**
-- Deterministic JS builds rely on the committed `package-lock.json`; changing a `^` range without regenerating the lockfile would alter the resolved tree.
-- Python tooling requires `uv` and Python 3.12; running `setup.sh` is the prescribed way to bootstrap the environment.
-- The Depth Anything 3 runtime is treated as a vendored clone (cloned into `.cache/`) rather than a pip-installed package.
+### Conventions observed
+- All runtime and dev dependencies are declared centrally in `package.json`; nothing is imported without a corresponding entry.
+- Lockfiles are committed so builds are reproducible across environments.
+- Heavy Python ML dependencies are isolated in their own venv to avoid polluting the global Node.js project environment.
+- One Python dependency (Depth Anything 3) is handled as an ad-hoc git clone rather than a package-manager-managed dependency.

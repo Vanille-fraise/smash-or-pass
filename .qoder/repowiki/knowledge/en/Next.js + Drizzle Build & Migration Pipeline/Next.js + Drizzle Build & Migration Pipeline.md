@@ -10,50 +10,48 @@ source_files:
     - drizzle.config.ts
     - scripts/db-setup.ts
     - scripts/migrate.ts
-    - scripts/image-pipeline/pipeline.py
-    - scripts/image-pipeline/modal/modal_app.py
     - drizzle/_journal.json
+    - drizzle/0000_round_shaman.sql
+    - drizzle/0008_sweet_white_queen.sql
 ---
 
 ## Build System Overview
 
-This is a Next.js 16 (React 19) full-stack application deployed to Vercel. There is no Makefile, Dockerfile, or CI pipeline in the repository — build and deployment are driven entirely by npm scripts and Vercel's native Next.js integration.
+This project is a Next.js 16 application built and deployed as a Node.js serverless/standalone app. There is no Makefile, Dockerfile, or CI pipeline in the repository — build orchestration is entirely driven by npm scripts and the Next.js toolchain.
 
-### Core Build Commands (`package.json`)
+### Toolchain
+- **Framework**: Next.js 16 (`next` 16.0.10) with Turbopack enabled via `next.config.ts` (`turbopack.root = PROJECT_ROOT`).
+- **Language**: TypeScript (`tsconfig.json`, `@types/node ^20`, `typescript ^5`).
+- **Linting**: ESLint 9 via `eslint.config.mjs` (no custom Makefile targets).
+- **Styling**: Tailwind CSS v4 with PostCSS (`postcss.config.mjs`, `@tailwindcss/postcss ^4`).
+- **Database ORM & migrations**: Drizzle ORM (`drizzle-orm ^0.45.1`) with PostgreSQL dialect; migrations are SQL files under `drizzle/` managed by `drizzle-kit ^0.31.8`.
+- **Runtime dependencies**: Neon serverless driver (`@neondatabase/serverless`), Firebase/Firebase Admin for auth/storage, Three.js, Framer Motion, Recharts.
 
-- `npm run dev` — runs database setup (`scripts/db-setup.ts`), applies migrations (`scripts/migrate.ts`), then starts `next dev`. This is the development entry point.
-- `npm run build` — runs `scripts/db-setup.ts`, then `scripts/migrate.ts`, then `next build`. Migrations are executed as part of the production build so the app boots against an up-to-date schema.
-- `npm run start` — runs `next start` for production serving.
-- `npm run lint` — runs ESLint via `eslint.config.mjs`.
+### Entry Points & Scripts (`package.json`)
+- `npm run dev` → runs `scripts/db-setup.ts`, then `scripts/migrate.ts`, then `next dev`. This bootstraps the DB schema and seeds data before starting the dev server.
+- `npm run build` → runs `scripts/db-setup.ts` and `scripts/migrate.ts` first, then `next build`. The production build depends on a successful DB migration.
+- `npm run start` → `next start` to serve the built output.
+- Data/tooling scripts exposed as `data:*` commands: `data:add-hand-subject-lists`, `data:apr-lists`, `data:backfill-card-images`, `data:backfill-foreground`, `data:hand-subjects`, `data:import-local-lists`, `data:music-hand-subjects` — all executed via `npx tsx scripts/*.ts`.
+- DB commands: `db:push` (`drizzle-kit push`), `db:generate` (`drizzle-kit generate`), `db:setup` (`scripts/db-setup.ts`), `db:studio` (`drizzle-kit studio`).
 
-### Database Migration Pipeline
+### Database Migration Flow
+- Schema source of truth: `src/db/schema.ts`.
+- Migrations live as numbered SQL files in `drizzle/` (`0000_round_shaman.sql` … `0008_sweet_white_queen.sql`) plus snapshot metadata in `drizzle/meta/` and `_journal.json`.
+- `drizzle.config.ts` points at `./src/db/schema.ts`, outputs to `./drizzle`, uses `postgresql` dialect, and reads `DATABASE_URL` from `.env.local`.
+- `scripts/db-setup.ts` is idempotent: it calls `drizzle-orm/neon-http/migrator` against the `./drizzle` folder and tolerates "already exists" errors so it can safely run on every deploy.
+- `scripts/migrate.ts` performs a one-time data migration from local JSON files under a `data/` directory (`users/`, `lists/`, `cards/`, `list-reviews/`) into the live database using upsert semantics (`onConflictDoUpdate` / `onConflictDoNothing`). It also creates a default user if missing.
 
-Migrations are managed with **Drizzle Kit** (`drizzle-kit`) and live under `drizzle/` as numbered SQL migration files (e.g. `0000_round_shaman.sql` through `0008_sweet_white_queen.sql`). The configuration in `drizzle.config.ts` points at `./src/db/schema.ts` as the source of truth and outputs migrations to `./drizzle` using the PostgreSQL dialect.
+### Build Configuration (`next.config.ts`)
+- Images are served unoptimized (`images.unoptimized = true`) because images are hosted remotely on Cloudflare R2 and Googleusercontent, not processed by Next Image Optimization.
+- Remote image patterns allow `*.r2.cloudflarestorage.com`, `*.r2.dev`, and `lh3.googleusercontent.com`.
+- No custom webpack config; Turbopack is used for both dev and build.
 
-Two separate scripts handle different aspects:
-
-1. **`scripts/db-setup.ts`** — Uses `drizzle-orm/neon-http/migrator` to apply pending migrations from `./drizzle` against the Neon serverless Postgres instance (`DATABASE_URL`). It is idempotent: "already exists" errors are caught and treated as success, making it safe to run on every deploy.
-2. **`scripts/migrate.ts`** — A data migration script that reads JSON fixtures from a local `data/` directory (users, lists, cards, reviews) and upserts them into the database using Drizzle ORM. It uses dynamic imports to ensure `.env.local` is loaded before connecting to the DB, and includes a 5-second force-exit timeout as a failsafe.
-
-Development-only commands include `db:push` (push schema to DB), `db:generate` (generate new migrations), and `db:studio` (open Drizzle Studio).
-
-### Image Processing Pipeline
-
-An auxiliary Python-based image pipeline lives under `scripts/image-pipeline/`, using Modal (`modal/modal_app.py`) for remote processing and a `local_runner.py` for local execution. It is invoked via dedicated npm data scripts like `data:hand-subjects`, `data:apr-lists`, `data:music-hand-subjects`, etc., which call TypeScript scripts in `scripts/` that orchestrate downloads, processing, and import into the database.
-
-### Configuration & Tooling
-
-- **Next.js config** (`next.config.ts`): Enables Turbopack (`turbopack.root = process.cwd()`), disables Next.js image optimization (`images.unoptimized: true`), and whitelists Cloudflare R2 and Google user content hostnames for remote images.
-- **TypeScript**: Standard `tsconfig.json` with `@types/node ^20`, `@types/react ^19`, Tailwind CSS v4 via `@tailwindcss/postcss`, and ESLint v9 via `eslint.config.mjs`.
-- **Environment**: All scripts load `.env.local` via `dotenv` (configured in `db-setup.ts`, `migrate.ts`, and `drizzle.config.ts`).
-
-### Deployment Model
-
-There is no Dockerfile or CI YAML in the repo. The `.vercel/` directory is present but empty, indicating deployment relies on Vercel's automatic detection of the Next.js project. The `build` script ensures migrations run before `next build`, so the deployed artifact always ships against the latest schema.
+### Deployment Target
+- No `Dockerfile`, `docker-compose.yml`, GitHub Actions, Vercel config, or other CI/CD artifacts were found. The presence of `@vercel/analytics` and the Next.js deployment model strongly imply Vercel-style deployment, but no explicit configuration file was committed.
+- Environment variables expected at runtime include `DATABASE_URL` (loaded via `dotenv` in scripts) and likely Firebase credentials (used by `firebase-admin`).
 
 ### Conventions Observed
-
-- Database migrations are versioned SQL files generated by Drizzle Kit, not hand-written DDL.
-- Data seeding/migration is decoupled from schema migration: schema changes go through `drizzle/`, one-off data fixes go through `scripts/*.ts`.
-- Scripts use `npx tsx` directly rather than a separate compilation step, keeping the toolchain minimal.
-- The build is intentionally simple: one command (`npm run build`) chains setup → migrate → compile.
+- All long-running or one-off tasks are written as standalone TypeScript scripts under `scripts/` and invoked through npm scripts rather than Make targets.
+- Database changes follow a versioned migration workflow: edit `src/db/schema.ts`, run `npm run db:generate` to produce a new SQL migration file under `drizzle/`, then apply via `npm run db:push` or the automated `db-setup` step during build.
+- Data seeding/backfill is decoupled from schema migrations: `migrate.ts` handles legacy JSON-to-DB imports, while `db-setup.ts` handles schema-only changes.
+- The build is intentionally simple: no bundler customization beyond Turbopack root and remote image allowlisting.

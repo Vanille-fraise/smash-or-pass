@@ -1,0 +1,1 @@
+A Next.js app that renders a Tinder-style swipeable card deck with WebGL parallax depth, tilt-driven motion, and holographic foil finishes for previewing curated image lists.
