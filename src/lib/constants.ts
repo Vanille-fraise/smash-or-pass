@@ -48,11 +48,12 @@ export const DEVICE_TILT_SATURATION_DEG = 20;
 export const DEVICE_TILT_STILL_RECAL_MS = 3000;
 export const DEVICE_TILT_STILL_EPS_DEG = 1;
 export const DEVICE_TILT_STILL_DEADZONE = 0.05;
-// Shake-to-reset: a shake reads as rapid back-and-forth motion, detected as at
-// least SHAKE_MIN_REVERSALS direction flips whose two swings both exceed
-// SHAKE_MIN_SPEED_DEG_S within SHAKE_WINDOW_MS. On detection the neutral pose
-// is re-captured so the card snaps back to flat. Derived from the same
+// Shake-to-reset: a single rapid back-and-forth — a fast swing above
+// SHAKE_MIN_SPEED_DEG_S followed within SHAKE_WINDOW_MS by a fast swing in the
+// opposite direction — snaps the card flat and suppresses tilting for
+// SHAKE_COOLDOWN_MS so the user can reposition the phone, then re-captures the
+// neutral pose from wherever it has settled. Derived from the same
 // deviceorientation stream (no separate devicemotion permission needed).
-export const DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S = 200;
-export const DEVICE_TILT_SHAKE_MIN_REVERSALS = 2;
+export const DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S = 150;
 export const DEVICE_TILT_SHAKE_WINDOW_MS = 500;
+export const DEVICE_TILT_SHAKE_COOLDOWN_MS = 1500;

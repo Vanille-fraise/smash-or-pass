@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import {
-    DEVICE_TILT_SHAKE_MIN_REVERSALS,
+    DEVICE_TILT_SHAKE_COOLDOWN_MS,
     DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S,
     DEVICE_TILT_SHAKE_WINDOW_MS,
     DEVICE_TILT_STILL_DEADZONE,
@@ -87,11 +87,13 @@ export function useDeviceTiltTracking(
         let lastSample: NeutralPose | null = null;
         let lastSampleTime = 0;
         let stillSince: number | null = null;
-        // Shake-to-reset state: the previous inter-sample movement vector and
-        // its speed (deg/s), plus timestamps of recent fast direction reversals.
-        let prevMove: { b: number; g: number } | null = null;
-        let prevMoveSpeed = 0;
-        let shakeReversals: number[] = [];
+        // Shake-to-reset state: the last fast swing (direction + time) used to
+        // spot a rapid back-and-forth, and the timestamp until which tilting is
+        // suppressed after a shake so the user can reposition the phone before
+        // the neutral pose is re-captured.
+        let prevFastMove: { b: number; g: number } | null = null;
+        let prevFastMoveTime = 0;
+        let cooldownUntil: number | null = null;
 
         const captureNeutral = (beta: number, gamma: number) => {
             neutral = { beta, gamma };
@@ -114,41 +116,51 @@ export function useDeviceTiltTracking(
             }
 
             const now = performance.now();
-            const dt = lastSampleTime > 0 ? now - lastSampleTime : 0;
 
+            // Post-shake cooldown: hold the card flat and ignore tilt input so
+            // the user can reposition the phone; once it lapses, adopt wherever
+            // the phone now is as the new neutral and resume tilting.
+            if (cooldownUntil !== null) {
+                m.tilt.x = 0;
+                m.tilt.y = 0;
+                if (now >= cooldownUntil) {
+                    cooldownUntil = null;
+                    captureNeutral(beta, gamma);
+                    prevFastMove = null;
+                    lastSample = { beta, gamma };
+                    lastSampleTime = now;
+                }
+                return;
+            }
+
+            const dt = lastSampleTime > 0 ? now - lastSampleTime : 0;
             // Inter-sample movement (deg) and angular speed (deg/s), shared by
             // the shake detector and the stillness recalibration below.
             const moveB = beta - lastSample.beta;
             const moveG = gamma - lastSample.gamma;
             const moveSpeed = dt > 0 ? (Math.hypot(moveB, moveG) / dt) * 1000 : 0;
 
-            // Shake-to-reset: a shake is rapid back-and-forth motion, so count
-            // direction reversals (movement dot product < 0) where both swings
-            // are fast enough. Enough reversals within the window re-capture
-            // the neutral pose, snapping the card back to flat.
-            if (prevMove && dt > 0) {
-                const dot = moveB * prevMove.b + moveG * prevMove.g;
-                const bothFast =
-                    moveSpeed >= DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S &&
-                    prevMoveSpeed >= DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S;
-                if (dot < 0 && bothFast) shakeReversals.push(now);
+            // Shake-to-reset: a single rapid back-and-forth. Track only fast
+            // swings (so a gradual turn-around doesn't mask the reversal); when
+            // a fast swing opposes the previous fast swing within the window,
+            // snap the card flat and start the reposition cooldown.
+            if (moveSpeed >= DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S) {
+                const reversed =
+                    prevFastMove !== null &&
+                    now - prevFastMoveTime <= DEVICE_TILT_SHAKE_WINDOW_MS &&
+                    moveB * prevFastMove.b + moveG * prevFastMove.g < 0;
+                if (reversed) {
+                    m.tilt.x = 0;
+                    m.tilt.y = 0;
+                    cooldownUntil = now + DEVICE_TILT_SHAKE_COOLDOWN_MS;
+                    prevFastMove = null;
+                    lastSample = { beta, gamma };
+                    lastSampleTime = now;
+                    return;
+                }
+                prevFastMove = { b: moveB, g: moveG };
+                prevFastMoveTime = now;
             }
-            shakeReversals = shakeReversals.filter(
-                (t) => now - t <= DEVICE_TILT_SHAKE_WINDOW_MS
-            );
-            if (shakeReversals.length >= DEVICE_TILT_SHAKE_MIN_REVERSALS) {
-                captureNeutral(beta, gamma);
-                m.tilt.x = 0;
-                m.tilt.y = 0;
-                shakeReversals = [];
-                prevMove = null;
-                prevMoveSpeed = 0;
-                lastSample = { beta, gamma };
-                lastSampleTime = now;
-                return;
-            }
-            prevMove = { b: moveB, g: moveG };
-            prevMoveSpeed = moveSpeed;
 
             const dBeta = beta - neutral.beta;
             const dGamma = gamma - neutral.gamma;
@@ -198,9 +210,9 @@ export function useDeviceTiltTracking(
             lastSample = null;
             lastSampleTime = 0;
             stillSince = null;
-            prevMove = null;
-            prevMoveSpeed = 0;
-            shakeReversals = [];
+            prevFastMove = null;
+            prevFastMoveTime = 0;
+            cooldownUntil = null;
             m.tilt.x = 0;
             m.tilt.y = 0;
         };
