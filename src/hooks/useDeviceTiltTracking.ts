@@ -1,5 +1,8 @@
 import { useEffect, useRef, type RefObject } from "react";
 import {
+    DEVICE_TILT_SHAKE_MIN_REVERSALS,
+    DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S,
+    DEVICE_TILT_SHAKE_WINDOW_MS,
     DEVICE_TILT_STILL_DEADZONE,
     DEVICE_TILT_STILL_EPS_DEG,
     DEVICE_TILT_STILL_RECAL_MS,
@@ -82,7 +85,13 @@ export function useDeviceTiltTracking(
 
         let neutral: NeutralPose | null = null;
         let lastSample: NeutralPose | null = null;
+        let lastSampleTime = 0;
         let stillSince: number | null = null;
+        // Shake-to-reset state: the previous inter-sample movement vector and
+        // its speed (deg/s), plus timestamps of recent fast direction reversals.
+        let prevMove: { b: number; g: number } | null = null;
+        let prevMoveSpeed = 0;
+        let shakeReversals: number[] = [];
 
         const captureNeutral = (beta: number, gamma: number) => {
             neutral = { beta, gamma };
@@ -97,11 +106,49 @@ export function useDeviceTiltTracking(
             // First valid sample after (re-)enabling becomes the neutral pose.
             // This is what "capture on card mount / promotion" reduces to,
             // because SwipeCard remounts on every top-card change.
-            if (!neutral) {
+            if (!neutral || !lastSample) {
                 captureNeutral(beta, gamma);
                 lastSample = { beta, gamma };
+                lastSampleTime = performance.now();
                 return;
             }
+
+            const now = performance.now();
+            const dt = lastSampleTime > 0 ? now - lastSampleTime : 0;
+
+            // Inter-sample movement (deg) and angular speed (deg/s), shared by
+            // the shake detector and the stillness recalibration below.
+            const moveB = beta - lastSample.beta;
+            const moveG = gamma - lastSample.gamma;
+            const moveSpeed = dt > 0 ? (Math.hypot(moveB, moveG) / dt) * 1000 : 0;
+
+            // Shake-to-reset: a shake is rapid back-and-forth motion, so count
+            // direction reversals (movement dot product < 0) where both swings
+            // are fast enough. Enough reversals within the window re-capture
+            // the neutral pose, snapping the card back to flat.
+            if (prevMove && dt > 0) {
+                const dot = moveB * prevMove.b + moveG * prevMove.g;
+                const bothFast =
+                    moveSpeed >= DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S &&
+                    prevMoveSpeed >= DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S;
+                if (dot < 0 && bothFast) shakeReversals.push(now);
+            }
+            shakeReversals = shakeReversals.filter(
+                (t) => now - t <= DEVICE_TILT_SHAKE_WINDOW_MS
+            );
+            if (shakeReversals.length >= DEVICE_TILT_SHAKE_MIN_REVERSALS) {
+                captureNeutral(beta, gamma);
+                m.tilt.x = 0;
+                m.tilt.y = 0;
+                shakeReversals = [];
+                prevMove = null;
+                prevMoveSpeed = 0;
+                lastSample = { beta, gamma };
+                lastSampleTime = now;
+                return;
+            }
+            prevMove = { b: moveB, g: moveG };
+            prevMoveSpeed = moveSpeed;
 
             const dBeta = beta - neutral.beta;
             const dGamma = gamma - neutral.gamma;
@@ -109,10 +156,10 @@ export function useDeviceTiltTracking(
             const sat = saturationRef.current || 1;
 
             const tiltX = clamp(yaw / sat, -1, 1);
-            // Negate pitch so tilting the phone top-away (positive beta delta)
-            // rotates the card top-toward-viewer, matching the frozen-in-space
-            // feel on the pitch axis too.
-            const tiltY = clamp(-pitch / sat, -1, 1);
+            // Pitch maps straight through: tilting the phone top-away (positive
+            // beta delta) drives the card top-away too. On-device testing showed
+            // the negated form drove up/down the wrong way.
+            const tiltY = clamp(pitch / sat, -1, 1);
 
             m.tilt.x = tiltX;
             m.tilt.y = tiltY;
@@ -121,10 +168,8 @@ export function useDeviceTiltTracking(
             // for STILL_RECAL_MS while the card is visibly tilted, adopt the
             // current pose as the new neutral so the card eases back to flat.
             const moved =
-                !lastSample ||
-                Math.abs(beta - lastSample.beta) > DEVICE_TILT_STILL_EPS_DEG ||
-                Math.abs(gamma - lastSample.gamma) > DEVICE_TILT_STILL_EPS_DEG;
-            const now = performance.now();
+                Math.abs(moveB) > DEVICE_TILT_STILL_EPS_DEG ||
+                Math.abs(moveG) > DEVICE_TILT_STILL_EPS_DEG;
 
             if (moved) {
                 stillSince = null;
@@ -143,6 +188,7 @@ export function useDeviceTiltTracking(
             }
 
             lastSample = { beta, gamma };
+            lastSampleTime = now;
         };
 
         // Screen rotation invalidates the axis mapping, so drop the neutral
@@ -150,7 +196,11 @@ export function useDeviceTiltTracking(
         const onScreenOrientationChange = () => {
             neutral = null;
             lastSample = null;
+            lastSampleTime = 0;
             stillSince = null;
+            prevMove = null;
+            prevMoveSpeed = 0;
+            shakeReversals = [];
             m.tilt.x = 0;
             m.tilt.y = 0;
         };
