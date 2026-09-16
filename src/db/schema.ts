@@ -18,6 +18,7 @@ export const users = pgTable('users', {
     inappropriateCardPublishAttempts: integer('inappropriate_card_publish_attempts').default(0).notNull(),
     soundsEnabled: boolean('sounds_enabled').default(true).notNull(),
     emojisEnabled: boolean('emojis_enabled').default(false).notNull(),
+    motionEnabled: boolean('motion_enabled').default(true).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

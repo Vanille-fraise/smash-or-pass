@@ -37,12 +37,16 @@ import {
   GRAB_BUBBLE_SCALE,
   SWIPE_PROGRESS_MAX,
   SWIPE_PROGRESS_MIN,
+  DEVICE_TILT_SATURATION_DEG,
 } from "../lib/constants";
 
 export type SwipeDirection = "left" | "right";
 
 import { useSoundEffects } from "../hooks/useSoundEffects";
 import { useCardHoverTracking } from "../hooks/useCardHoverTracking";
+import { useDeviceTiltTracking } from "../hooks/useDeviceTiltTracking";
+import { useMotionPermission } from "../hooks/useMotionPermission";
+import { useAuth } from "../context/AuthContext";
 
 export type SwipeCardProps = {
   id: string;
@@ -131,6 +135,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const [isStamping, setIsStamping] = useState(false);
     const { triggerEmojis } = useEmoji();
     const { playLikeSound, playNopeSound, playStampSound } = useSoundEffects();
+    const { motionEnabled } = useAuth();
+    const motionPermitted = useMotionPermission();
 
     // Card-body 3D hover tilt (rotateX/rotateY written to .innerContent). This
     // is the SINGLE tilt source: the pointer over the card steers it, and once
@@ -152,7 +158,15 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     });
     // Hover input for the body tilt: ONE window pointermove listener keyed on
     // the card rect (the tilting box, not the foreshortened parallax surface).
-    const hoverMotion = useCardHoverTracking(cardRef, tiltEnabled);
+    // Disabled on phone viewports: there the device-orientation hook below is
+    // the sole tilt source, so the pointer listener would only waste cycles.
+    const hoverMotion = useCardHoverTracking(cardRef, tiltEnabled && !isPhoneViewport);
+    // Device-orientation tilt source (phone viewports only). When active it
+    // replaces the pointer/auto-orbit input entirely, so the card counter-
+    // rotates against the phone and appears frozen in space. The published
+    // cardTilt (and therefore the parallax) inherits it automatically.
+    const deviceTiltEnabled = tiltEnabled && isPhoneViewport && motionEnabled && motionPermitted;
+    const deviceTilt = useDeviceTiltTracking(deviceTiltEnabled, DEVICE_TILT_SATURATION_DEG);
     // Published tilt output: the body tilt loop below writes the exact angle it
     // rotated the card to here every frame, and <ParallaxCanvas> reads it to
     // drive its depth shift - so the parallax is always based on the card tilt.
@@ -613,17 +627,27 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         const m = tiltMotion.current;
         const p = tiltParamsRef.current;
 
-        // Idle auto-orbit whenever the pointer isn't steering the card. The
-        // parallax reads the resulting tilt (published below), so it inherits
-        // this orbit automatically and stays in phase with the body.
+        // Tilt input source, picked once per frame:
+        // - phone + motion active: device orientation (frozen-in-space feel)
+        // - phone + motion off: no tilt input (card sits still, sway only)
+        // - desktop: pointer hover, falling back to the idle auto-orbit
         m.orbitPhase += dt * p.speed;
-        const hover = hoverMotion.current;
-        if (hover.hovering) {
-          m.tiltTarget.x = hover.pointer.x;
-          m.tiltTarget.y = hover.pointer.y;
+        if (deviceTiltEnabled) {
+          const d = deviceTilt.current.tilt;
+          m.tiltTarget.x = d.x;
+          m.tiltTarget.y = d.y;
+        } else if (isPhoneViewport) {
+          m.tiltTarget.x = 0;
+          m.tiltTarget.y = 0;
         } else {
-          m.tiltTarget.x = p.orbitAmp * 0.7 * Math.cos(m.orbitPhase * 0.9);
-          m.tiltTarget.y = p.orbitAmp * 0.5 * Math.sin(m.orbitPhase * 1.4);
+          const hover = hoverMotion.current;
+          if (hover.hovering) {
+            m.tiltTarget.x = hover.pointer.x;
+            m.tiltTarget.y = hover.pointer.y;
+          } else {
+            m.tiltTarget.x = p.orbitAmp * 0.7 * Math.cos(m.orbitPhase * 0.9);
+            m.tiltTarget.y = p.orbitAmp * 0.5 * Math.sin(m.orbitPhase * 1.4);
+          }
         }
 
         const eTilt = Math.exp(-8 * dt);
@@ -649,7 +673,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         // -1..1 tilt units the parallax expects (yaw carries the ambient sway).
         // This is what makes the parallax a pure function of the card tilt.
         const out = cardTilt.current;
-        out.hovering = hover.hovering;
+        out.hovering = hoverMotion.current.hovering;
         out.tilt.x = p.maxTilt !== 0 ? rotY / p.maxTilt : m.tilt.x;
         out.tilt.y = m.tilt.y;
 
@@ -661,7 +685,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         cancelAnimationFrame(rafId);
         inner.style.transform = "";
       };
-    }, [tiltEnabled, hoverMotion]);
+    }, [tiltEnabled, hoverMotion, deviceTilt, deviceTiltEnabled, isPhoneViewport]);
 
     React.useImperativeHandle(ref, () => ({
       triggerSwipe: (direction: SwipeDirection) => {

@@ -47,10 +47,10 @@ export async function PUT(request: NextRequest) {
         }
 
         const body = await request.json();
-        const { username, imageURL, language, isGuest, soundsEnabled, emojisEnabled } = body;
+        const { username, imageURL, language, isGuest, soundsEnabled, emojisEnabled, motionEnabled } = body;
 
         // Build update object with only provided fields
-        const updates: { username?: string; imageURL?: string; language?: string; isGuest?: boolean; soundsEnabled?: boolean; emojisEnabled?: boolean } = {};
+        const updates: { username?: string; imageURL?: string; language?: string; isGuest?: boolean; soundsEnabled?: boolean; emojisEnabled?: boolean; motionEnabled?: boolean } = {};
 
         if (username !== undefined) {
             if (!/^[a-zA-Z0-9_]+$/.test(username)) {
@@ -68,6 +68,7 @@ export async function PUT(request: NextRequest) {
         if (isGuest !== undefined) updates.isGuest = isGuest;
         if (soundsEnabled !== undefined) updates.soundsEnabled = soundsEnabled;
         if (emojisEnabled !== undefined) updates.emojisEnabled = emojisEnabled;
+        if (motionEnabled !== undefined) updates.motionEnabled = motionEnabled;
 
         // Use authenticated user's ID (not from request body)
         const user = await updateUser(authResult.userId, updates);

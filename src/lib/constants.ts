@@ -19,7 +19,7 @@ export const DRAG_INTENSITY_REFERENCE_DISTANCE_PX = 300;
 export const DRAG_VELOCITY_MAX_PX_PER_MS = 1.8;
 // Bubbly grab pop: the card body scale eases to this while the card is held
 // (pointer down) and settles back to 1 on release.
-export const GRAB_BUBBLE_SCALE = 1.1;
+export const GRAB_BUBBLE_SCALE = 1.0649;
 // Press-and-hold to drag (list editor on touch): a card must be held still for
 // HOLD_DURATION_MS before it lifts and becomes draggable, so a finger that
 // starts on a card can still scroll the grid. Movement beyond the tolerance
@@ -37,3 +37,14 @@ export const SWIPE_PROGRESS_MIN = 0;
 export const SWIPE_PROGRESS_MAX = 1;
 export const STACK_DEPTH_THRESHOLD = 2;
 export const NOTIFICATION_DURATION_MS = 3000;
+// Device-tilt driver (phone viewports): the phone rotation at which the card
+// body saturates at maxTilt. Matches DEFAULT_MOTION_PARAMS.maxTilt so the
+// card counter-rotates 1:1 with the phone up to the existing clamp, giving
+// the "frozen in space" feel.
+export const DEVICE_TILT_SATURATION_DEG = 20;
+// If the phone sits still (per-event delta below STILL_EPS_DEG) for
+// STILL_RECAL_MS while the current tilt is above STILL_DEADZONE (normalized),
+// re-capture the neutral pose so the card eases back to flat.
+export const DEVICE_TILT_STILL_RECAL_MS = 3000;
+export const DEVICE_TILT_STILL_EPS_DEG = 1;
+export const DEVICE_TILT_STILL_DEADZONE = 0.05;

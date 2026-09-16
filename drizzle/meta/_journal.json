@@ -64,6 +64,13 @@
       "when": 1788814432414,
       "tag": "0008_sweet_white_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1789573413253,
+      "tag": "0009_modern_true_believers",
+      "breakpoints": true
     }
   ]
 }

@@ -36,8 +36,10 @@ type AuthContextType = {
     isGuest: boolean;
     soundsEnabled: boolean;
     emojisEnabled: boolean;
+    motionEnabled: boolean;
     toggleSound: () => Promise<void>;
     toggleEmoji: () => Promise<void>;
+    toggleMotion: () => Promise<void>;
     signInWithGoogle: () => Promise<void>;
     signInAsGuest: () => Promise<void>;
     linkWithGoogle: () => Promise<void>;
@@ -63,6 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [language, setLanguageState] = useState<string | null>(null);
     const [soundsEnabled, setSoundsEnabled] = useState(true);
     const [emojisEnabled, setEmojisEnabled] = useState(true);
+    const [motionEnabled, setMotionEnabled] = useState(true);
     const [loading, setLoading] = useState(true);
     const [isNewUser, setIsNewUser] = useState(false);
     const [isGuest, setIsGuest] = useState(false);
@@ -74,6 +77,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setLanguageState(null);
         setSoundsEnabled(true);
         setEmojisEnabled(true);
+        setMotionEnabled(true);
     };
 
     const applyProfileState = (data: {
@@ -82,6 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         language: string | null;
         soundsEnabled?: boolean;
         emojisEnabled?: boolean;
+        motionEnabled?: boolean;
         isGuest?: boolean;
     }) => {
         setUsernameState(data.username);
@@ -89,6 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setLanguageState(data.language);
         setSoundsEnabled(data.soundsEnabled ?? true);
         setEmojisEnabled(data.emojisEnabled ?? true);
+        setMotionEnabled(data.motionEnabled ?? true);
     };
 
     const ensureSuccessfulResponse = async (response: Response, fallbackMessage: string) => {
@@ -384,6 +390,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
+    const toggleMotion = async () => {
+        const newValue = !motionEnabled;
+        setMotionEnabled(newValue);
+        if (user) {
+            await authFetch("/api/users", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ motionEnabled: newValue }),
+            }).catch(console.error);
+        }
+    };
+
     const completeProfile = async (newUsername: string, newPhotoURL: string | null, newLanguage: string) => {
         if (!user) return;
 
@@ -448,8 +466,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 isGuest,
                 soundsEnabled,
                 emojisEnabled,
+                motionEnabled,
                 toggleSound,
                 toggleEmoji,
+                toggleMotion,
                 signInWithGoogle,
                 signInAsGuest,
                 linkWithGoogle,

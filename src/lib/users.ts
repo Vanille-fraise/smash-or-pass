@@ -17,6 +17,7 @@ export type UserProfile = {
     isGuest: boolean;
     soundsEnabled: boolean;
     emojisEnabled: boolean;
+    motionEnabled: boolean;
     createdAt: string;
 };
 
@@ -31,6 +32,7 @@ function mapDbUserToProfile(user: DbUser): UserProfile {
         isGuest: user.isGuest,
         soundsEnabled: user.soundsEnabled,
         emojisEnabled: user.emojisEnabled,
+        motionEnabled: user.motionEnabled,
         createdAt: user.createdAt.toISOString(),
     };
 }
@@ -77,6 +79,7 @@ export async function updateUser(
     if (data.isGuest !== undefined) updates.isGuest = data.isGuest;
     if (data.soundsEnabled !== undefined) updates.soundsEnabled = data.soundsEnabled;
     if (data.emojisEnabled !== undefined) updates.emojisEnabled = data.emojisEnabled;
+    if (data.motionEnabled !== undefined) updates.motionEnabled = data.motionEnabled;
 
     const [updated] = await db.update(users)
         .set(updates)

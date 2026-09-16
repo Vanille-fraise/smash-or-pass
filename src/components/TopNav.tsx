@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import logo from "../../public/logo.png";
+import logo from "../../public/logo.svg";
 
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./TopNav.module.css";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
+import { useMotionPermission } from "../hooks/useMotionPermission";
+import { needsPermissionPrompt, requestMotionPermission } from "../lib/deviceMotion";
 import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 import AuthModal from "./AuthModal";
 import CompleteProfileModal from "./CompleteProfileModal";
@@ -27,13 +29,34 @@ export default function TopNav() {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
 
-  const { user, username, photoURL, logout, loading, isNewUser, isGuest, language: preferredLang, soundsEnabled, emojisEnabled, toggleSound, toggleEmoji } = useAuth();
+  const {
+    user,
+    username,
+    photoURL,
+    logout,
+    loading,
+    isNewUser,
+    isGuest,
+    language: preferredLang,
+    soundsEnabled,
+    emojisEnabled,
+    motionEnabled,
+    toggleSound,
+    toggleEmoji,
+    toggleMotion,
+  } = useAuth();
+  const motionPermitted = useMotionPermission();
+  // Visible "activated" state requires both the persisted preference and the
+  // device's permission (iOS 13+ gates the API behind a per-session prompt).
+  const motionActive = motionEnabled && motionPermitted;
   const { dictionary, lang } = useLanguage();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
 
   useEffect(() => {
-    const mobileQuery = window.matchMedia(`(max-width: ${PHONE_SWIPE_MAX_WIDTH_PX}px)`);
+    const mobileQuery = window.matchMedia(
+      `(max-width: ${PHONE_SWIPE_MAX_WIDTH_PX}px)`,
+    );
     const updateMobileFormat = (event?: MediaQueryListEvent) => {
       setIsMobileFormat(event ? event.matches : mobileQuery.matches);
     };
@@ -55,7 +78,8 @@ export default function TopNav() {
         setReportBugOpen(false);
       }
     };
-    if (open || profileOpen || editProfileOpen || reportBugOpen) document.addEventListener("keydown", onKey);
+    if (open || profileOpen || editProfileOpen || reportBugOpen)
+      document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open, profileOpen, editProfileOpen, reportBugOpen]);
 
@@ -69,7 +93,7 @@ export default function TopNav() {
         if (entry.target === navContainer) {
           document.documentElement.style.setProperty(
             "--navbar-height",
-            `${entry.contentRect.height}px`
+            `${entry.contentRect.height}px`,
           );
         }
       }
@@ -83,7 +107,10 @@ export default function TopNav() {
   // Close profile dropdown when clicking outside
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(e.target as Node)
+      ) {
         setProfileOpen(false);
       }
     };
@@ -92,7 +119,9 @@ export default function TopNav() {
   }, [profileOpen]);
 
   // Display name: "Guest" for guests, username for regular users
-  const displayName = isGuest ? dictionary.auth.guest_display_name || "Guest" : (username || dictionary.home.anonymous);
+  const displayName = isGuest
+    ? dictionary.auth.guest_display_name || "Guest"
+    : username || dictionary.home.anonymous;
 
   return (
     <>
@@ -108,11 +137,20 @@ export default function TopNav() {
               {user ? (
                 <div className="relative" ref={profileRef}>
                   <button
-                    onClick={() => isGuest ? setAuthModalOpen(true) : setProfileOpen(!profileOpen)}
+                    onClick={() =>
+                      isGuest
+                        ? setAuthModalOpen(true)
+                        : setProfileOpen(!profileOpen)
+                    }
                     className={`${styles.profile} cursor-pointer`}
                   >
                     <UserAvatar
-                      user={{ uid: user.uid, username: displayName, photoURL: isGuest ? null : photoURL, email: user.email }}
+                      user={{
+                        uid: user.uid,
+                        username: displayName,
+                        photoURL: isGuest ? null : photoURL,
+                        email: user.email,
+                      }}
                       className={styles.avatar}
                     />
                     <span className={styles.username}>{displayName}</span>
@@ -197,10 +235,7 @@ export default function TopNav() {
 
         {/* Overlay */}
         {open ? (
-          <div
-            className={styles.overlay}
-            onClick={() => setOpen(false)}
-          />
+          <div className={styles.overlay} onClick={() => setOpen(false)} />
         ) : null}
 
         {/* Panel */}
@@ -209,54 +244,164 @@ export default function TopNav() {
           className={`${styles.panel} ${open ? styles.panelOpen : styles.panelClosed}`}
         >
           <div className="flex items-center justify-between mb-2">
-            <div className={styles.menuLabel} style={{ marginBottom: 0 }}>{dictionary.nav.menu}</div>
+            <div className={styles.menuLabel} style={{ marginBottom: 0 }}>
+              {dictionary.nav.menu}
+            </div>
 
             <div className={styles.settingsContainer}>
               <button
                 onClick={() => toggleSound()}
-                className={`${styles.settingButton} ${!soundsEnabled ? styles.crossedOut : ''}`}
+                className={`${styles.settingButton} ${!soundsEnabled ? styles.crossedOut : ""}`}
                 title={soundsEnabled ? "Mute sounds" : "Enable sounds"}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                   <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                  {!soundsEnabled && <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" strokeWidth="2" />}
+                  {!soundsEnabled && (
+                    <line
+                      x1="1"
+                      y1="1"
+                      x2="23"
+                      y2="23"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  )}
                 </svg>
               </button>
               <button
                 onClick={() => toggleEmoji()}
-                className={`${styles.settingButton} ${!emojisEnabled ? styles.crossedOut : ''}`}
+                className={`${styles.settingButton} ${!emojisEnabled ? styles.crossedOut : ""}`}
                 title={emojisEnabled ? "Disable emojis" : "Enable emojis"}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <circle cx="12" cy="12" r="10"></circle>
                   <path d="M9 15c1.5 1 4.5 1 6 0"></path>
                   <line x1="9" y1="9" x2="9.01" y2="9"></line>
                   <line x1="15" y1="9" x2="15.01" y2="9"></line>
-                  {!emojisEnabled && <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" strokeWidth="2" />}
+                  {!emojisEnabled && (
+                    <line
+                      x1="1"
+                      y1="1"
+                      x2="23"
+                      y2="23"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    />
+                  )}
                 </svg>
               </button>
+              {isMobileFormat && (
+                <button
+                  onClick={() => {
+                    if (motionActive) {
+                      toggleMotion();
+                      return;
+                    }
+                    // iOS 13+: the prompt must fire inside the user gesture.
+                    if (needsPermissionPrompt()) requestMotionPermission();
+                    if (!motionEnabled) toggleMotion();
+                  }}
+                  className={`${styles.settingButton} ${!motionActive ? styles.crossedOut : ""}`}
+                  title={motionActive ? "Disable motion tilt" : "Enable motion tilt"}
+                  aria-label={motionActive ? "Disable motion tilt" : "Enable motion tilt"}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect
+                      x="8"
+                      y="4"
+                      width="8"
+                      height="16"
+                      rx="2"
+                      transform="rotate(-15 12 12)"
+                    ></rect>
+                    <path d="M4 9a9 9 0 0 1 1.8-3.6"></path>
+                    <path d="M20 15a9 9 0 0 1-1.8 3.6"></path>
+                    {!motionActive && (
+                      <line
+                        x1="1"
+                        y1="1"
+                        x2="23"
+                        y2="23"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      />
+                    )}
+                  </svg>
+                </button>
+              )}
             </div>
           </div>
 
           <nav className={styles.nav}>
-            <Link href={`/${navLang}/home`} className={styles.link} onClick={() => setOpen(false)}>
+            <Link
+              href={`/${navLang}/home`}
+              className={styles.link}
+              onClick={() => setOpen(false)}
+            >
               {dictionary.nav.home}
             </Link>
-            <Link href={`/${navLang}/edit`} className={styles.link} onClick={() => setOpen(false)}>
+            <Link
+              href={`/${navLang}/edit`}
+              className={styles.link}
+              onClick={() => setOpen(false)}
+            >
               {dictionary.nav.edit_lists}
             </Link>
-            <Link href={`/${navLang}/smashed`} className={styles.link} onClick={() => setOpen(false)}>
+            <Link
+              href={`/${navLang}/smashed`}
+              className={styles.link}
+              onClick={() => setOpen(false)}
+            >
               Smashed lists
             </Link>
           </nav>
         </div>
       </div>
 
-      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+      />
       <CompleteProfileModal isOpen={isNewUser && !isGuest} />
-      <EditProfileModal isOpen={editProfileOpen} onClose={() => setEditProfileOpen(false)} />
-      <ReportBugModal isOpen={reportBugOpen} onClose={() => setReportBugOpen(false)} />
+      <EditProfileModal
+        isOpen={editProfileOpen}
+        onClose={() => setEditProfileOpen(false)}
+      />
+      <ReportBugModal
+        isOpen={reportBugOpen}
+        onClose={() => setReportBugOpen(false)}
+      />
     </>
   );
 }
