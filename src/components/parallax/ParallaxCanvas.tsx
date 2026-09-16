@@ -63,6 +63,9 @@ export type ParallaxPrecomputed = {
 // + idle orbit + ambient sway) - one source of truth that can never drift out
 // of phase with the visible tilt.
 export type CardTiltMotion = {
+    // True when the tilt is directly driven (pointer hover OR device tilt on
+    // phone), not merely "pointer over the card": it selects the parallax
+    // strength regime (hover 8 vs orbit 30) the shift clamp is calibrated for.
     hovering: boolean;
     // Normalized applied body tilt in -1..1: x is the yaw (rotateY / maxTilt,
     // sway included), y is the pitch (rotateX / -maxTilt*0.79).

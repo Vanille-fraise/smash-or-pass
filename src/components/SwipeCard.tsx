@@ -673,7 +673,11 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         // -1..1 tilt units the parallax expects (yaw carries the ambient sway).
         // This is what makes the parallax a pure function of the card tilt.
         const out = cardTilt.current;
-        out.hovering = hoverMotion.current.hovering;
+        // Device tilt is direct input like a pointer hover, so report it as
+        // hovering: that selects the parallax HOVER strength (8) the shift clamp
+        // is sized for, keeping depth in phase with the body across the phone's
+        // full tilt range instead of clamping out early at orbit strength (30).
+        out.hovering = hoverMotion.current.hovering || deviceTiltEnabled;
         out.tilt.x = p.maxTilt !== 0 ? rotY / p.maxTilt : m.tilt.x;
         out.tilt.y = m.tilt.y;
 
