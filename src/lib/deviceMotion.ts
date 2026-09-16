@@ -46,6 +46,19 @@ export function isMotionPermitted(): boolean {
     return permissionState === "granted" || permissionState === "not-needed";
 }
 
+// Resolve the session's initial state without prompting. Devices that never
+// gate the API (Android, desktop, iOS <= 12) become "not-needed"; an absent
+// API becomes "unsupported". iOS 13+ deliberately stays "unknown" so the
+// prompt is only ever fired from the toggle's user gesture.
+export function resolveInitialMotionPermission(): void {
+    if (permissionState !== "unknown") return;
+    if (!supportsDeviceOrientation()) {
+        setPermissionState("unsupported");
+    } else if (!needsPermissionPrompt()) {
+        setPermissionState("not-needed");
+    }
+}
+
 export function supportsDeviceOrientation(): boolean {
     return (
         typeof window !== "undefined" &&

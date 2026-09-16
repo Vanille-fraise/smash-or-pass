@@ -1,5 +1,9 @@
-import { useSyncExternalStore } from "react";
-import { isMotionPermitted, subscribeMotionPermission } from "../lib/deviceMotion";
+import { useEffect, useSyncExternalStore } from "react";
+import {
+    isMotionPermitted,
+    resolveInitialMotionPermission,
+    subscribeMotionPermission,
+} from "../lib/deviceMotion";
 
 // Reactive view of the session-scoped device-orientation permission flag.
 // Returns true when the browser either never required a prompt (Android,
@@ -7,6 +11,13 @@ import { isMotionPermitted, subscribeMotionPermission } from "../lib/deviceMotio
 // TopNav reads this to decide the toggle's visible state; SwipeCard reads it
 // to decide whether the device-tilt hook should drive the card body.
 export function useMotionPermission(): boolean {
+    // Resolve the no-prompt cases after hydration so SSR markup (which renders
+    // the inactive state) matches the first client paint, then the toggle
+    // lights up on the next render for Android/desktop.
+    useEffect(() => {
+        resolveInitialMotionPermission();
+    }, []);
+
     return useSyncExternalStore(
         subscribeMotionPermission,
         isMotionPermitted,
