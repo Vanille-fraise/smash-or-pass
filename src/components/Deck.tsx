@@ -14,6 +14,14 @@ import DynamicBackground from "./DynamicBackground";
 import { useEmoji } from "./EmojiContext";
 import { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import { DEFAULT_COLOR_ALGORITHM, DEFAULT_MOTION_PARAMS } from "../lib/parallaxPreview";
+import { trackEvent } from "@/lib/analytics/tracker";
+import {
+  EVENT,
+  SwipeMethod,
+  Direction,
+  encodeSwipeMeta,
+  abandonProgressBucket,
+} from "@/lib/analytics/events";
 import {
   PHONE_SWIPE_MAX_WIDTH_PX,
   STACKED_CARD_FULL_SCALE,
@@ -41,6 +49,11 @@ export default function Deck({ initialListId }: DeckProps) {
   const cardRef = useRef<SwipeCardHandle>(null);
   const cardStackRef = useRef<HTMLDivElement>(null);
   const activeCardIdRef = useRef<string | null>(null);
+  // Analytics: when the active card became interactive (decision-time base), the
+  // resolved swipe method (drag/button/keyboard), and the last drag intensity.
+  const cardActiveAtRef = useRef<number>(0);
+  const swipeMethodRef = useRef<number>(SwipeMethod.Drag);
+  const dragVelocityRef = useRef<number>(0);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [isSaving, setIsSaving] = React.useState(false);
   const [showAuthModal, setShowAuthModal] = React.useState(false);
@@ -118,9 +131,51 @@ export default function Deck({ initialListId }: DeckProps) {
 
   const onSwipe = useCallback(
     (direction: SwipeDirection) => {
+      // Single funnel for drag + button + keyboard swipes: log the interaction
+      // metadata (method, decision time, velocity). The smash/pass outcome is
+      // already persisted in review_votes, so it is not duplicated here.
+      const dwellMs =
+        cardActiveAtRef.current > 0
+          ? Math.round(performance.now() - cardActiveAtRef.current)
+          : undefined;
+      trackEvent(EVENT.cardSwipe, {
+        refId: activeCardIdRef.current ?? undefined,
+        value: dwellMs,
+        meta: encodeSwipeMeta(
+          swipeMethodRef.current,
+          direction === "right" ? Direction.Smash : Direction.Pass,
+        ),
+        props: {
+          direction,
+          velocity: dragVelocityRef.current,
+          listId: activeList ?? null,
+          index: stats.totalSwiped,
+        },
+      });
+      swipeMethodRef.current = SwipeMethod.Drag;
+      dragVelocityRef.current = 0;
       swipe(direction);
     },
-    [swipe]
+    [swipe, activeList, stats.totalSwiped]
+  );
+
+  // Mirror the drag intensity into a ref so the swipe event can read the last
+  // value synchronously without adding state churn.
+  const handleDrag = useCallback((intensity: number) => {
+    dragVelocityRef.current = intensity;
+    setDragVelocity(intensity);
+  }, []);
+
+  const handleAbandon = useCallback(
+    (id: string, info: { dwellMs: number; maxProgress: number }) => {
+      trackEvent(EVENT.cardAbandon, {
+        refId: id,
+        value: info.dwellMs,
+        meta: abandonProgressBucket(info.maxProgress),
+        props: { listId: activeList ?? null, maxProgress: info.maxProgress },
+      });
+    },
+    [activeList]
   );
 
   const handleSwipeProgress = useCallback((cardId: string, progress: number) => {
@@ -157,10 +212,12 @@ export default function Deck({ initialListId }: DeckProps) {
   );
 
   const handleSwipeLeft = useCallback(() => {
+    swipeMethodRef.current = SwipeMethod.Button;
     cardRef.current?.triggerSwipe("left");
   }, []);
 
   const handleSwipeRight = useCallback(() => {
+    swipeMethodRef.current = SwipeMethod.Button;
     cardRef.current?.triggerSwipe("right");
   }, []);
 
@@ -172,8 +229,10 @@ export default function Deck({ initialListId }: DeckProps) {
 
       if (e.key === "ArrowLeft" || e.key.toLowerCase() === "p") {
         handleSwipeLeft();
+        swipeMethodRef.current = SwipeMethod.Keyboard;
       } else if (e.key === "ArrowRight" || e.key.toLowerCase() === "s") {
         handleSwipeRight();
+        swipeMethodRef.current = SwipeMethod.Keyboard;
       }
     };
 
@@ -202,6 +261,13 @@ export default function Deck({ initialListId }: DeckProps) {
   const { beginNavigation } = useLoader();
   // Buttons stay disabled while the overlay is still covering the deck.
   const disabled = !topCard || !showContent;
+
+  // Reset the decision-time base each time a new card becomes interactive.
+  useEffect(() => {
+    if (activeCardId && showContent) {
+      cardActiveAtRef.current = performance.now();
+    }
+  }, [activeCardId, showContent]);
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
@@ -313,7 +379,8 @@ export default function Deck({ initialListId }: DeckProps) {
                     imageSrc={topCard.imageSrc}
                     onSwipe={onSwipe}
                     priority={true}
-                    onDrag={setDragVelocity}
+                    onDrag={handleDrag}
+                    onAbandon={handleAbandon}
                     onSwipeProgress={handleActiveCardSwipeProgress}
                     depthSrc={topCard.depthSrc}
                     kind={topCard.kind}
@@ -355,6 +422,7 @@ export default function Deck({ initialListId }: DeckProps) {
           disabled={disabled}
           className={`${styles.button} ${styles.dislikeButton}`}
           aria-label="Dislike"
+          data-analytics-id={EVENT.deckPass}
         >
           ×
         </button>
@@ -364,6 +432,7 @@ export default function Deck({ initialListId }: DeckProps) {
           disabled={disabled}
           className={`${styles.button} ${styles.likeButton}`}
           aria-label="Like"
+          data-analytics-id={EVENT.deckLike}
         >
           ❤
         </button>

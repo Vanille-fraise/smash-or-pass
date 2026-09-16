@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getListWithCards, getListWithFilteredCards, getList, updateListMetadata, deleteList, createCards, deleteCard, updateCard, getCard } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
+import { logEventServer } from "@/db/repositories/analytics";
+import { EVENT, FieldsChanged, ListFieldsChanged, CardCreateMode } from "@/lib/analytics/events";
 
 // NOTE: [list] param is the list ID.
 
 interface RouteParams {
   params: Promise<{ list: string }>;
+}
+
+// Normalized route label for server-emitted mutation events (bounded, one row in
+// the routes dictionary; the list uuid is never part of it).
+const ANALYTICS_ROUTE = "/api/smash-lists/[list]";
+
+// Best-effort: analytics must never break or delay a mutation's success path.
+function logMutation(userId: string, event: Parameters<typeof logEventServer>[1]) {
+  logEventServer(userId, event).catch((error) =>
+    console.error("Analytics mutation log failed:", error)
+  );
 }
 
 export const dynamic = "force-dynamic";
@@ -79,6 +92,21 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     const body = await request.json();
     const updated = await updateListMetadata(listId, body);
+
+    // Record which fields changed (bitmask), never the new values.
+    let listMeta = 0;
+    if (body?.name !== undefined) listMeta |= ListFieldsChanged.Name;
+    if (body?.thumbnail !== undefined) listMeta |= ListFieldsChanged.Thumbnail;
+    if (body?.privacy !== undefined) listMeta |= ListFieldsChanged.Privacy;
+    if (body?.colors !== undefined) listMeta |= ListFieldsChanged.Colors;
+    if (body?.cards !== undefined) listMeta |= ListFieldsChanged.Cards;
+    logMutation(authResult.userId, {
+      name: EVENT.listEdit,
+      route: ANALYTICS_ROUTE,
+      refId: listId,
+      meta: listMeta || null,
+    });
+
     return NextResponse.json(updated);
   } catch (error) {
     console.error("Failed to update list:", error);
@@ -125,6 +153,19 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (imageURL !== undefined) updates.imageURL = imageURL;
 
     const updatedCard = await updateCard(cardId, updates);
+
+    // Record which fields changed (bitmask), never the new values.
+    let fieldsMeta = 0;
+    if (name !== undefined) fieldsMeta |= FieldsChanged.Name;
+    if (description !== undefined) fieldsMeta |= FieldsChanged.Description;
+    if (imageURL !== undefined) fieldsMeta |= FieldsChanged.Image;
+    logMutation(authResult.userId, {
+      name: EVENT.cardEdit,
+      route: ANALYTICS_ROUTE,
+      refId: cardId,
+      meta: fieldsMeta || null,
+    });
+
     return NextResponse.json(updatedCard);
   } catch (error) {
     console.error("Failed to update card:", error);
@@ -155,8 +196,18 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     if (itemId) {
       await deleteCard(itemId);
+      logMutation(authResult.userId, {
+        name: EVENT.cardDelete,
+        route: ANALYTICS_ROUTE,
+        refId: itemId,
+      });
     } else {
       await deleteList(listId);
+      logMutation(authResult.userId, {
+        name: EVENT.listDelete,
+        route: ANALYTICS_ROUTE,
+        refId: listId,
+      });
     }
     return NextResponse.json({ ok: true });
   } catch (error) {
@@ -201,6 +252,15 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     // Single batch operation instead of N individual inserts
     const results = await createCards(listId, authResult.userId!, validItems);
+
+    logMutation(authResult.userId, {
+      name: EVENT.cardCreate,
+      route: ANALYTICS_ROUTE,
+      refId: listId,
+      value: validItems.length,
+      meta: validItems.length === 1 ? CardCreateMode.Single : CardCreateMode.Batch,
+    });
+
     return NextResponse.json(results);
   } catch (error) {
     console.error("Failed to add items:", error);

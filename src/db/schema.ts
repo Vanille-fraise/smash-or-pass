@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, pgEnum, unique, jsonb, real } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, boolean, integer, pgEnum, unique, jsonb, real, smallint, bigint, uuid, smallserial, bigserial, index, primaryKey, doublePrecision, date } from 'drizzle-orm/pg-core';
 import { sql, relations } from 'drizzle-orm';
 
 // Enums
@@ -112,6 +112,73 @@ export const moderationLog = pgTable('moderation_log', {
     manuallyVerified: boolean('manually_verified').default(false).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+// --- ANALYTICS TABLES ---
+// First-party event tracking, optimized for Neon storage cost. Repeated strings
+// (event name, route, Firebase uid) are dictionary-encoded to small ints; the
+// append-only fact table has no primary key (event_id is a monotonic ordering
+// proxy) and no FKs (cheap inserts); native uuid (16B) is used instead of text
+// (36B) for session/entity ids.
+
+// Event name dictionary: one row per distinct tracked name (bounded ~100).
+export const analyticsEventTypes = pgTable('analytics_event_types', {
+    eventTypeId: smallserial('event_type_id').primaryKey(),
+    name: text('name').notNull().unique(),
+});
+
+// Normalized route dictionary: one row per framework route (bounded ~20), so a
+// list uuid never becomes its own route row.
+export const analyticsRoutes = pgTable('analytics_routes', {
+    routeId: smallserial('route_id').primaryKey(),
+    route: text('route').notNull().unique(),
+});
+
+// Surrogate key for Firebase uids (guests included): one row per user, not per
+// event, so the 28-char uid is stored once.
+export const analyticsUsers = pgTable('analytics_users', {
+    userKey: bigserial('user_key', { mode: 'number' }).primaryKey(),
+    uid: text('uid').notNull().unique(),
+    firstSeen: timestamp('first_seen', { withTimezone: true }).defaultNow().notNull(),
+});
+
+// Append-only fact table. No FKs and no primary key on purpose. Rows insert in
+// client emit order, so event_id doubles as the ordering proxy; wall-clock time
+// is the server-authoritative ts.
+export const analyticsEvents = pgTable('analytics_events', {
+    eventId: bigserial('event_id', { mode: 'number' }),
+    eventTypeId: smallint('event_type_id').notNull(),
+    userKey: bigint('user_key', { mode: 'number' }),
+    sessionId: uuid('session_id').notNull(),
+    routeId: smallint('route_id').notNull(),
+    ts: timestamp('ts', { withTimezone: true }).defaultNow().notNull(),
+    // Single numeric payload: durationMs | velocity | count | scrollPct | position.
+    value: real('value'),
+    // Target entity (cardId or listId) as native uuid; null for entity-less events.
+    refId: uuid('ref_id'),
+    // Small categorical/bitmask: swipe method, fieldsChanged, folder method, loader card, direction.
+    meta: smallint('meta'),
+    isMobile: boolean('is_mobile'),
+    // Only for genuinely variable payloads (search query, folder stats); null on most rows.
+    props: jsonb('props'),
+}, (table) => [
+    // BRIN stays a few KB even at millions of rows because inserts are time-ordered.
+    index('analytics_events_ts_brin').using('brin', table.ts),
+    index('analytics_events_type_ts').on(table.eventTypeId, table.ts),
+]);
+
+// Daily rollup powering long-term reports after raw events are pruned past
+// RETENTION_DAYS. Small and permanent.
+export const analyticsDaily = pgTable('analytics_daily', {
+    day: date('day').notNull(),
+    eventTypeId: smallint('event_type_id').notNull(),
+    routeId: smallint('route_id').notNull(),
+    isMobile: boolean('is_mobile').notNull(),
+    cnt: bigint('cnt', { mode: 'number' }).notNull(),
+    valueSum: doublePrecision('value_sum'),
+    valueN: integer('value_n'),
+}, (table) => [
+    primaryKey({ columns: [table.day, table.eventTypeId, table.routeId, table.isMobile] }),
+]);
 
 // --- RELATIONS ---
 

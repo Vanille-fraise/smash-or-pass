@@ -5,6 +5,7 @@ import Tooltip from "../Tooltip";
 import { useLanguage } from "../../context/LanguageContext";
 
 import { useSidebar } from "../../context/SidebarContext";
+import { EVENT } from "@/lib/analytics/events";
 
 interface SidebarItemProps {
     id: string;
@@ -58,6 +59,8 @@ export default function SidebarItem({
     return (
         <div
             onClick={handleClick}
+            data-analytics-id={EVENT.editSelectList}
+            data-analytics-ref={id}
             className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${isActive
                 ? "bg-zinc-200 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-white"
                 : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/50"

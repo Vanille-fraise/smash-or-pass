@@ -21,6 +21,7 @@ import DashboardLayout from "../../../components/layout/DashboardLayout";
 import Sidebar from "../../../components/layout/Sidebar";
 import SidebarItem from "../../../components/layout/SidebarItem";
 import TextButton from "../../../components/TextButton";
+import { EVENT, VisibilityLevel } from "@/lib/analytics/events";
 import {
   DndContext,
   closestCenter,
@@ -60,6 +61,14 @@ const ANIMATION_DURATION = 0.5;
 const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
 
 type PrivacyLevel = "public" | "private" | "unlisted";
+
+// Maps a list privacy to its analytics meta code so the visibility button press
+// records which level was chosen without a magic number at the call site.
+const VISIBILITY_ANALYTICS_META: Record<PrivacyLevel, number> = {
+  public: VisibilityLevel.Public,
+  unlisted: VisibilityLevel.Unlisted,
+  private: VisibilityLevel.Private,
+};
 type VerifiedStatus = "not_checked" | "under_verification" | "verified";
 type ListSummary = {
   id: string;
@@ -1243,6 +1252,7 @@ export default function EditSmashListsPage() {
             <TextButton
               onClick={handleCreateList}
               disabled={isCreateListDisabled}
+              data-analytics-id={EVENT.editCreateList}
               className="w-full rounded-xl px-4 py-2.5 text-sm"
             >
               <span className="mr-2 text-base leading-none">+</span>
@@ -1311,6 +1321,7 @@ export default function EditSmashListsPage() {
                     : 'border-zinc-200 dark:border-zinc-800'
                     }`}
                   onClick={handleOpenThumbnailModal}
+                  data-analytics-id={EVENT.editOpenThumbnail}
                 >
                   <ListThumbnail
                     list={selectedList}
@@ -1347,6 +1358,7 @@ export default function EditSmashListsPage() {
                   <div ref={visibilityMenuRef} className="relative">
                     <button
                       onClick={() => setShowVisMenu(!showVisMenu)}
+                      data-analytics-id={EVENT.editVisibilityMenu}
                       className={`flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700`}
                     >
                       {getVisibilityIcon(selectedList.privacy || 'public')}
@@ -1360,6 +1372,8 @@ export default function EditSmashListsPage() {
                             <button
                               key={v}
                               onClick={() => handleVisibilityClick(v)}
+                              data-analytics-id={EVENT.editVisibilitySet}
+                              data-analytics-meta={VISIBILITY_ANALYTICS_META[v]}
                               className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${selectedList.privacy === v ? "bg-zinc-50 dark:bg-zinc-800" : "hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
                             >
                               <span className={`mt-0.5 ${selectedList.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-500 dark:text-zinc-400"}`}>
@@ -1403,6 +1417,7 @@ export default function EditSmashListsPage() {
                   {/* Delete Button */}
                   <button
                     onClick={handleDeleteList}
+                    data-analytics-id={EVENT.editDeleteList}
                     className="ml-2 rounded-full p-2 text-zinc-400 opacity-100 md:opacity-0 hover:bg-red-50 hover:text-red-500 md:group-hover/header:opacity-100 dark:hover:bg-red-900/20"
                     title="Delete list"
                   >
@@ -1424,13 +1439,13 @@ export default function EditSmashListsPage() {
                     <span className="font-semibold">{conflicts} {dictionary.editor.conflicts_found}</span> {dictionary.editor.proceed_question}
                   </div>
                   <div className="flex gap-2">
-                    <button className="cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-50 dark:bg-amber-900 dark:text-amber-100" onClick={() => resolveConflicts("keep")}>
+                    <button className="cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-50 dark:bg-amber-900 dark:text-amber-100" onClick={() => resolveConflicts("keep")} data-analytics-id={EVENT.editConflictKeep}>
                       {dictionary.editor.keep_both}
                     </button>
-                    <button className="cursor-pointer rounded bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700" onClick={() => resolveConflicts("replace")}>
+                    <button className="cursor-pointer rounded bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700" onClick={() => resolveConflicts("replace")} data-analytics-id={EVENT.editConflictReplace}>
                       {dictionary.editor.replace}
                     </button>
-                    <button className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium text-amber-700 hover:text-amber-900 dark:text-amber-400" onClick={() => resolveConflicts("ignore")}>
+                    <button className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium text-amber-700 hover:text-amber-900 dark:text-amber-400" onClick={() => resolveConflicts("ignore")} data-analytics-id={EVENT.editConflictIgnore}>
                       {dictionary.editor.ignore}
                     </button>
                   </div>
@@ -1499,6 +1514,7 @@ export default function EditSmashListsPage() {
                             <TextButton
                               onClick={handleAddSingle}
                               disabled={isUpdateButtonDisabled}
+                              data-analytics-id={EVENT.editAddCardSubmit}
                               className="w-full rounded-md px-6 py-2"
                             >
                               {editingCard ? (dictionary.editor.update_card || "Update Card") : dictionary.editor.add_item}
@@ -1514,6 +1530,7 @@ export default function EditSmashListsPage() {
                             </div>
                             <button
                               onClick={handleFolderSelect}
+                              data-analytics-id={EVENT.editFolderSelect}
                               className={`cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900 ${isBatchProcessing ? "opacity-50 pointer-events-none" : ""}`}
                               disabled={isBatchProcessing}
                             >
@@ -1592,6 +1609,8 @@ export default function EditSmashListsPage() {
                               e.stopPropagation();
                               handleDeleteItem(it.id, it.name)
                             }}
+                            data-analytics-id={EVENT.editCardDelete}
+                            data-analytics-ref={it.id}
                             className="cursor-pointer absolute -right-2 -top-2 z-20 hidden rounded-full bg-red-500 p-1.5 text-white shadow-md hover:bg-red-600 group-hover:block"
                             title="Delete item"
                           >
@@ -1604,6 +1623,8 @@ export default function EditSmashListsPage() {
                             className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105 cursor-pointer"
                             onPointerDown={() => { dragActivatedRef.current = false; }}
                             onClick={() => handleCardClick(it)}
+                            data-analytics-id={EVENT.editCardEditOpen}
+                            data-analytics-ref={it.id}
                           >
                             <SwipeCard
                               id={it.id}

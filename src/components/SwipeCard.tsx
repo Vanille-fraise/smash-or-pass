@@ -58,6 +58,10 @@ export type SwipeCardProps = {
   priority?: boolean;
   onDrag?: (intensity: number) => void;
   onSwipeProgress?: (progress: number) => void;
+  // Reports a released-under-threshold drag (the card springs back instead of
+  // swiping away) so the host can log a hesitation signal. Production Deck wires
+  // this to analytics; the dev preview leaves it unset so no events are emitted.
+  onAbandon?: (id: string, info: { dwellMs: number; maxProgress: number }) => void;
   monochrome?: "black" | "white";
   // Grab and drag are kept, but releasing never swipes the card away.
   grabOnly?: boolean;
@@ -115,7 +119,7 @@ type SwipeAnimation = {
 };
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, foil }, ref) => {
+  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, foil }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -125,6 +129,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const lastMoveTimestampRef = useRef<number>(0);
     const dragVelocityXRef = useRef<number>(0);
     const dragVelocityYRef = useRef<number>(0);
+    const dragStartTimestampRef = useRef<number>(0);
+    const maxSwipeProgressRef = useRef<number>(SWIPE_PROGRESS_MIN);
     const swipeProgressAnimationRef = useRef<number | null>(null);
     const [dragDx, setDragDx] = useState(0);
     const [dragDy, setDragDy] = useState(0);
@@ -524,6 +530,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         lastDragDyRef.current = 0;
         dragVelocityXRef.current = 0;
         dragVelocityYRef.current = 0;
+        dragStartTimestampRef.current = lastMoveTimestampRef.current;
+        maxSwipeProgressRef.current = SWIPE_PROGRESS_MIN;
         el.setPointerCapture(e.pointerId);
       };
 
@@ -547,6 +555,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         lastMoveTimestampRef.current = now;
         lastDragDxRef.current = dx;
         lastDragDyRef.current = dy;
+        maxSwipeProgressRef.current = Math.max(
+          maxSwipeProgressRef.current,
+          getSwipeProgress(dx)
+        );
         setDragDx(dx);
         setDragDy(dy);
 
@@ -578,6 +590,15 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           onSwipeProgress?.(SWIPE_PROGRESS_MAX);
           beginSwipe(direction, dx, dy, velocityX, velocityY);
         } else {
+          // Released under the threshold (or a grab-only release): the card
+          // springs back. Report a hesitation so the host can log the dwell and
+          // how far the drag got. Skipped for grabOnly (loading/preview hosts).
+          if (!grabOnly && onAbandon) {
+            onAbandon(id, {
+              dwellMs: Math.round(performance.now() - dragStartTimestampRef.current),
+              maxProgress: maxSwipeProgressRef.current,
+            });
+          }
           resetDrag();
         }
 
@@ -600,9 +621,12 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       disabled,
       dragScale,
       getDragFeedbackIntensity,
+      getSwipeProgress,
       getSwipeThreshold,
       grabOnly,
+      id,
       isDragging,
+      onAbandon,
       onDrag,
       onGrabChange,
       onSwipeProgress,

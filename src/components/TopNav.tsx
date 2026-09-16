@@ -9,6 +9,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useMotionPermission } from "../hooks/useMotionPermission";
 import { needsPermissionPrompt, requestMotionPermission } from "../lib/deviceMotion";
 import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
+import { EVENT } from "@/lib/analytics/events";
 import AuthModal from "./AuthModal";
 import CompleteProfileModal from "./CompleteProfileModal";
 import EditProfileModal from "./EditProfileModal";
@@ -124,7 +125,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
   return (
     <>
       <div className={styles.container}>
-        <Link href={`/${navLang}/home`} className={styles.logo}>
+        <Link href={`/${navLang}/home`} className={styles.logo} data-analytics-id={EVENT.navHome}>
           {logo}
           {!isMobileFormat ? <span>{BRAND_NAME}</span> : null}
         </Link>
@@ -141,6 +142,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                         : setProfileOpen(!profileOpen)
                     }
                     className={`${styles.profile} cursor-pointer`}
+                    data-analytics-id={EVENT.navProfileOpen}
                   >
                     <UserAvatar
                       user={{
@@ -212,6 +214,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                   <button
                     onClick={() => setAuthModalOpen(true)}
                     className={styles.signupButton}
+                    data-analytics-id={EVENT.navSignIn}
                   >
                     {dictionary.nav.login}
                   </button>
@@ -224,6 +227,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
             aria-label="Open menu"
             onClick={() => setOpen((v) => !v)}
             className={`${styles.menuButton} cursor-pointer`}
+            data-analytics-id={EVENT.navMenuOpen}
           >
             <span className={`${styles.menuIconBar} ${styles.barTop}`} />
             <span className={`${styles.menuIconBar} ${styles.barMiddle}`} />
@@ -251,6 +255,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                 onClick={() => toggleSound()}
                 className={`${styles.settingButton} ${!soundsEnabled ? styles.crossedOut : ""}`}
                 title={soundsEnabled ? "Mute sounds" : "Enable sounds"}
+                data-analytics-id={EVENT.navSoundToggle}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -281,6 +286,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                 onClick={() => toggleEmoji()}
                 className={`${styles.settingButton} ${!emojisEnabled ? styles.crossedOut : ""}`}
                 title={emojisEnabled ? "Disable emojis" : "Enable emojis"}
+                data-analytics-id={EVENT.navEmojiToggle}
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -366,6 +372,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
               href={`/${navLang}/home`}
               className={styles.link}
               onClick={() => setOpen(false)}
+              data-analytics-id={EVENT.navHome}
             >
               {dictionary.nav.home}
             </Link>

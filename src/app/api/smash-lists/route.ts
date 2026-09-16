@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createList, deleteList, getOwnedListSummaries, getPublicListPreviews, getRandomPublicListPreviews, PUBLIC_LIST_PREVIEW_LIMIT } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
+import { logEventServer } from "@/db/repositories/analytics";
+import { EVENT } from "@/lib/analytics/events";
 
 export const dynamic = "force-dynamic";
+
+// Normalized route label for server-emitted mutation events from this route.
+const ANALYTICS_ROUTE = "/api/smash-lists";
 
 type SmashListsScope = "public" | "random-public" | "all";
 
@@ -76,6 +81,14 @@ export async function POST(request: NextRequest) {
 
     // Use authenticated user's ID as creator (not from request body)
     const list = await createList(name, authResult.userId, privacy);
+
+    // Best-effort: analytics must never break the mutation's success path.
+    logEventServer(authResult.userId, {
+      name: EVENT.listCreate,
+      route: ANALYTICS_ROUTE,
+      refId: list?.id ?? null,
+    }).catch((error) => console.error("Analytics mutation log failed:", error));
+
     return NextResponse.json(list);
   } catch (error) {
     console.error("Failed to create list:", error);

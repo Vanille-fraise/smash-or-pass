@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import UserAvatar from "../../../components/UserAvatar";
 import ListThumbnail from "../../../components/ListThumbnail";
 import Badge from "../../../components/Badge";
@@ -10,6 +10,8 @@ import { useLanguage } from "../../../context/LanguageContext";
 import { useAuth } from "../../../context/AuthContext";
 import Text from "../../../components/Text";
 import DynamicBackground from "../../../components/DynamicBackground";
+import { trackEvent } from "@/lib/analytics/tracker";
+import { EVENT, pathnameToRoute } from "@/lib/analytics/events";
 
 // We need a partial type for what the API returns if it differs, but SmashList should match.
 // Note: Since `loading` states and client-side fetching are simple here, we use basic fetch.
@@ -27,6 +29,64 @@ export default function HomePage() {
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [loading, setLoading] = useState(true);
+
+    // Scroll-depth tracking: the max fraction of the page seen, a rAF guard so
+    // the passive scroll listener never thrashes, a once-guard so exactly one
+    // home_scroll_depth event is emitted per visit, and the live results count.
+    const maxScrollPctRef = useRef(0);
+    const scrollFrameRef = useRef<number | null>(null);
+    const scrollEmittedRef = useRef(false);
+    const resultsCountRef = useRef(0);
+
+    useEffect(() => {
+        resultsCountRef.current = lists.length;
+    }, [lists]);
+
+    useEffect(() => {
+        // Capture the home route now: the emit can fire on unmount (route change)
+        // when location.pathname already points at the next page.
+        const homeRoute = pathnameToRoute(window.location.pathname);
+
+        const measure = () => {
+            scrollFrameRef.current = null;
+            const viewport = window.innerHeight;
+            const total = document.documentElement.scrollHeight;
+            const pct = total > viewport ? (window.scrollY + viewport) / total : 1;
+            maxScrollPctRef.current = Math.max(
+                maxScrollPctRef.current,
+                Math.min(pct, 1),
+            );
+        };
+        const onScroll = () => {
+            if (scrollFrameRef.current !== null) return;
+            scrollFrameRef.current = requestAnimationFrame(measure);
+        };
+        const emit = () => {
+            if (scrollEmittedRef.current) return;
+            scrollEmittedRef.current = true;
+            const exceededViewport =
+                document.documentElement.scrollHeight > window.innerHeight;
+            trackEvent(EVENT.homeScrollDepth, {
+                route: homeRoute,
+                value: Math.round(maxScrollPctRef.current * 100),
+                props: {
+                    resultsCount: resultsCountRef.current,
+                    exceededViewport,
+                },
+            });
+        };
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("pagehide", emit);
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("pagehide", emit);
+            if (scrollFrameRef.current !== null) {
+                cancelAnimationFrame(scrollFrameRef.current);
+            }
+            emit();
+        };
+    }, []);
 
     // Debounce search
     useEffect(() => {
@@ -48,6 +108,17 @@ export default function HomePage() {
                 if (!res.ok) throw new Error("Failed to fetch");
                 const data = await res.json();
                 setLists(data);
+                // Log a search only when the user actually typed a query; the
+                // query text is the one piece of user text we store (flagged).
+                if (debouncedSearch) {
+                    trackEvent(EVENT.homeSearch, {
+                        value: data.length,
+                        props: {
+                            query: debouncedSearch,
+                            zeroResults: data.length === 0,
+                        },
+                    });
+                }
             } catch (err) {
                 console.error(err);
             } finally {
@@ -105,8 +176,8 @@ export default function HomePage() {
                     </div>
                 ) : lists.length > 0 ? (
                     <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
-                        {lists.map((list) => (
-                            <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} className="group relative block aspect-square overflow-hidden rounded-xl border border-zinc-200/50 bg-white/50 shadow-sm backdrop-blur-md transition-all dark:border-zinc-800/50 dark:bg-zinc-900/50">
+                        {lists.map((list, index) => (
+                            <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} onSelect={() => trackEvent(EVENT.homeListSelect, { refId: list.id, value: index, props: { scope: debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE, query: debouncedSearch || null, resultsCount: lists.length } })} className="group relative block aspect-square overflow-hidden rounded-xl border border-zinc-200/50 bg-white/50 shadow-sm backdrop-blur-md transition-all dark:border-zinc-800/50 dark:bg-zinc-900/50">
                                 {/* Thumbnail */}
                                 <div className="absolute inset-0 h-full w-full">
                                     <ListThumbnail

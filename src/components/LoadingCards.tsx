@@ -233,6 +233,7 @@ export default function LoadingCards({
     tuning,
     finishing = false,
     onFinished,
+    onGrabEvent,
 }: {
     tuning?: Partial<LoadingCardsTuning>;
     // Request the loader to complete its current cycle, come to rest flat in
@@ -242,6 +243,10 @@ export default function LoadingCards({
     // Fired once when the cards reach the flat, stacked rest pose after a
     // `finishing` request.
     onFinished?: () => void;
+    // Optional analytics hook: reports grab start and release (with how long the
+    // card was held). Only the production LoaderContext passes it, so the dev
+    // preview renders LoadingCards without it and emits no events.
+    onGrabEvent?: (card: "black" | "white", phase: "grab" | "release", holdMs?: number) => void;
 }) {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const outerRef = useRef<HTMLDivElement | null>(null);
@@ -269,6 +274,14 @@ export default function LoadingCards({
     useEffect(() => {
         onFinishedRef.current = onFinished;
     });
+    // Mirror the grab-event hook into a ref so the grab handlers stay stable
+    // (they are wired into SwipeCard and must not restart the frame loop).
+    const onGrabEventRef = useRef(onGrabEvent);
+    useEffect(() => {
+        onGrabEventRef.current = onGrabEvent;
+    });
+    // When the current grab began, so release can report the hold duration.
+    const grabStartRef = useRef<number>(0);
 
     // Lift the grabbed card to the front synchronously on pointer down, so
     // it is in front from the very first frame of the grab (the state
@@ -283,21 +296,37 @@ export default function LoadingCards({
     const handleBlackGrab = useCallback((grabbed: boolean, clientX?: number, clientY?: number) => {
         grabbedRef.current = grabbed ? "black" : null;
         if (grabbed) {
+            grabStartRef.current = performance.now();
+            onGrabEventRef.current?.("black", "grab");
             if (clientX !== undefined && clientY !== undefined) {
                 grabPointerRef.current = { x: clientX, y: clientY };
                 pointerRef.current = { x: clientX, y: clientY };
             }
             liftToFront("black");
+        } else {
+            onGrabEventRef.current?.(
+                "black",
+                "release",
+                Math.round(performance.now() - grabStartRef.current),
+            );
         }
     }, [liftToFront]);
     const handleWhiteGrab = useCallback((grabbed: boolean, clientX?: number, clientY?: number) => {
         grabbedRef.current = grabbed ? "white" : null;
         if (grabbed) {
+            grabStartRef.current = performance.now();
+            onGrabEventRef.current?.("white", "grab");
             if (clientX !== undefined && clientY !== undefined) {
                 grabPointerRef.current = { x: clientX, y: clientY };
                 pointerRef.current = { x: clientX, y: clientY };
             }
             liftToFront("white");
+        } else {
+            onGrabEventRef.current?.(
+                "white",
+                "release",
+                Math.round(performance.now() - grabStartRef.current),
+            );
         }
     }, [liftToFront]);
 

@@ -11,6 +11,8 @@ import React, {
 import { usePathname } from "next/navigation";
 import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../components/LoadingCards";
 import { EmojiProvider } from "../components/EmojiContext";
+import { trackEvent } from "@/lib/analytics/tracker";
+import { EVENT, LoaderCard } from "@/lib/analytics/events";
 
 // Key held across a router.push so the overlay stays up while the old page
 // unmounts and the new one takes over its own hold.
@@ -183,6 +185,19 @@ export function LoaderProvider({ children }: { children: React.ReactNode }) {
         if (cb) cb();
     }, [clearHideTimer, setPhase]);
 
+    // Production loader analytics: log grab/release of the held card (and how
+    // long it was held). The dev preview mounts its own LoadingCards without
+    // this hook, so it emits nothing.
+    const handleGrabEvent = useCallback(
+        (card: "black" | "white", phase: "grab" | "release", holdMs?: number) => {
+            trackEvent(phase === "grab" ? EVENT.loaderGrab : EVENT.loaderRelease, {
+                meta: card === "black" ? LoaderCard.Black : LoaderCard.White,
+                value: holdMs,
+            });
+        },
+        [],
+    );
+
     const revealAfterCycle = useCallback((cb: () => void) => {
         pendingCbRef.current = cb;
         acquire(REVEAL_KEY);
@@ -274,6 +289,7 @@ export function LoaderProvider({ children }: { children: React.ReactNode }) {
                                 key={mountId}
                                 finishing={phase === "finishing"}
                                 onFinished={handleCycleFinished}
+                                onGrabEvent={handleGrabEvent}
                             />
                         </div>
                     </EmojiProvider>

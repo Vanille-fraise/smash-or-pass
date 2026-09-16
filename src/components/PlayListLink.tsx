@@ -13,9 +13,12 @@ type PlayListLinkProps = {
   children: React.ReactNode;
   className?: string;
   href: string;
+  // Optional analytics hook fired at the top of handleClick so a host (the home
+  // grid) can log the selection intent with its own impression context.
+  onSelect?: () => void;
 };
 
-export default function PlayListLink({ children, className, href }: PlayListLinkProps) {
+export default function PlayListLink({ children, className, href, onSelect }: PlayListLinkProps) {
   const router = useRouter();
   const { isGuest, loading } = useAuth();
   const { beginNavigation } = useLoader();
@@ -32,6 +35,7 @@ export default function PlayListLink({ children, className, href }: PlayListLink
   }, [beginNavigation, href, router]);
 
   const handleClick = useCallback((event: React.MouseEvent<HTMLAnchorElement>) => {
+    onSelect?.();
     if (loading) {
       event.preventDefault();
       return;
@@ -59,7 +63,7 @@ export default function PlayListLink({ children, className, href }: PlayListLink
 
     markGuestAuthPromptShown();
     setIsAuthModalOpen(true);
-  }, [beginNavigation, canShowGuestAuthPrompt, isGuest, loading, markGuestAuthPromptShown, navigateToList]);
+  }, [beginNavigation, canShowGuestAuthPrompt, isGuest, loading, markGuestAuthPromptShown, navigateToList, onSelect]);
 
   return (
     <>
