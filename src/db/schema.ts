@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, integer, pgEnum, unique, jsonb, real, smallint, bigint, uuid, smallserial, bigserial, index, primaryKey, doublePrecision, date } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, boolean, integer, pgEnum, unique, jsonb, real, smallint, bigint, uuid, smallserial, bigserial, index } from 'drizzle-orm/pg-core';
 import { sql, relations } from 'drizzle-orm';
 
 // Enums
@@ -164,20 +164,6 @@ export const analyticsEvents = pgTable('analytics_events', {
     // BRIN stays a few KB even at millions of rows because inserts are time-ordered.
     index('analytics_events_ts_brin').using('brin', table.ts),
     index('analytics_events_type_ts').on(table.eventTypeId, table.ts),
-]);
-
-// Daily rollup powering long-term reports after raw events are pruned past
-// RETENTION_DAYS. Small and permanent.
-export const analyticsDaily = pgTable('analytics_daily', {
-    day: date('day').notNull(),
-    eventTypeId: smallint('event_type_id').notNull(),
-    routeId: smallint('route_id').notNull(),
-    isMobile: boolean('is_mobile').notNull(),
-    cnt: bigint('cnt', { mode: 'number' }).notNull(),
-    valueSum: doublePrecision('value_sum'),
-    valueN: integer('value_n'),
-}, (table) => [
-    primaryKey({ columns: [table.day, table.eventTypeId, table.routeId, table.isMobile] }),
 ]);
 
 // --- RELATIONS ---

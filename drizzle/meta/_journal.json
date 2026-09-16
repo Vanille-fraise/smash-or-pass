@@ -78,6 +78,13 @@
       "when": 1789595691803,
       "tag": "0010_illegal_vivisector",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1789599462043,
+      "tag": "0011_workable_brother_voodoo",
+      "breakpoints": true
     }
   ]
 }

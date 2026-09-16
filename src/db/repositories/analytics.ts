@@ -6,7 +6,6 @@ import {
     analyticsEventTypes,
     analyticsRoutes,
     analyticsUsers,
-    analyticsDaily,
 } from '../schema';
 
 // A validated event ready to persist. `name`/`route` are still strings here;
@@ -157,40 +156,4 @@ export async function logEventServer(
     event: Omit<AnalyticsEventInput, 'sessionId'>,
 ): Promise<void> {
     await insertEvents(uid, [{ ...event, sessionId: generateUuid() }]);
-}
-
-// Roll up yesterday's raw events into the permanent analytics_daily table.
-// Idempotent for a given day: recomputing the window replaces the aggregate
-// rather than adding to it, so a retried cron run is safe. neon-http has no
-// transactions, so this is a single INSERT ... SELECT ... ON CONFLICT statement.
-export async function rollupAnalyticsDaily(): Promise<void> {
-    await db.execute(sql`
-        INSERT INTO ${analyticsDaily}
-            (day, event_type_id, route_id, is_mobile, cnt, value_sum, value_n)
-        SELECT
-            date_trunc('day', ts)::date,
-            event_type_id,
-            route_id,
-            coalesce(is_mobile, false),
-            count(*)::bigint,
-            sum(value),
-            count(value)::int
-        FROM ${analyticsEvents}
-        WHERE ts >= date_trunc('day', now() - interval '1 day')
-          AND ts <  date_trunc('day', now())
-        GROUP BY 1, 2, 3, 4
-        ON CONFLICT (day, event_type_id, route_id, is_mobile) DO UPDATE SET
-            cnt = EXCLUDED.cnt,
-            value_sum = EXCLUDED.value_sum,
-            value_n = EXCLUDED.value_n
-    `);
-}
-
-// Delete raw events older than the retention window. Long-term reports read
-// analytics_daily; only recent drilldown needs the raw fact rows.
-export async function pruneAnalyticsEvents(retentionDays: number): Promise<void> {
-    await db.execute(sql`
-        DELETE FROM ${analyticsEvents}
-        WHERE ts < now() - make_interval(days => ${retentionDays})
-    `);
 }

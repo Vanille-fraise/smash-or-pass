@@ -1,8 +1,0 @@
-{
-  "crons": [
-    {
-      "path": "/api/analytics/rollup",
-      "schedule": "0 3 * * *"
-    }
-  ]
-}
