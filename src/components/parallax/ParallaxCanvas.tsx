@@ -27,6 +27,7 @@ import {
     FLOAT_BASE_SCENE,
     FOIL_SHADER_IDS,
     STRENGTH_HOVER,
+    STRENGTH_ORBIT,
     type ColorAlgorithm,
     type FoilId,
     type MotionParams,
@@ -214,10 +215,12 @@ export default function ParallaxCanvas({
     // Parallax motion state. The tilt is NOT eased here: it is copied straight
     // from the card body's published `cardTilt` each frame, so the depth slide
     // is always exactly the angle the card is rotated to. Only the cutout float
-    // keeps a local damped-follow value.
+    // and the orbit->hover strength regime keep local damped values (the latter
+    // is a scalar on the copied tilt, so it can never drift out of phase).
     const motion = useRef({
         tilt: { x: 0, y: 0 },
         floatPos: { x: 0, y: 0 },
+        strength: STRENGTH_ORBIT as number,
     });
 
     // Draws one frame of the WebGL surface: adaptive grading, the depth/no-depth
@@ -318,8 +321,8 @@ export default function ParallaxCanvas({
             const sy = 1 + (2 * extraY) / three.height;
             three.mesh.scale.set(sx, sy, 1);
             (uniforms.uInvPlaneScale.value as THREE.Vector2).set(1 / sx, 1 / sy);
-            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * STRENGTH_HOVER * 0.4));
-            const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * STRENGTH_HOVER * 0.25));
+            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * m.strength * 0.4));
+            const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * m.strength * 0.25));
             (uniforms.uShift.value as THREE.Vector2).set(shiftX, shiftY);
             three.mesh.position.x = 0;
             three.mesh.position.y = 0;
@@ -516,6 +519,13 @@ export default function ParallaxCanvas({
             m.tilt.x = card.tilt.x;
             m.tilt.y = card.tilt.y;
             const hovering = card.hovering;
+
+            // Parallax strength: stronger orbiting, gentle hovered, eased between
+            // - the orbit->hover settle is the hover-entry bump and the clamp
+            // saturation during it is the snap. A scalar on the published tilt,
+            // so the depth shift stays in phase with the body rotation.
+            const strengthTarget = hovering ? STRENGTH_HOVER : STRENGTH_ORBIT;
+            m.strength += (strengthTarget - m.strength) * (1 - Math.exp(-6 * dt));
 
             // Depth parallax rendering (grading, overscan, shift, render). A
             // fatal render error tears down WebGL and stops the loop.
