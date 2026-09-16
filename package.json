@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "npm run db:setup && npx tsx scripts/migrate.ts && next dev",
+    "dev:tunnel": "npx tsx scripts/dev-tunnel.ts",
     "build": "npx tsx scripts/db-setup.ts && npx tsx scripts/migrate.ts && next build",
     "start": "next start",
     "lint": "eslint",
