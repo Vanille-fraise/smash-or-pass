@@ -5,6 +5,7 @@ import { AuthProvider } from '../../context/AuthContext';
 import { NotificationProvider } from '../../context/NotificationContext';
 import { EmojiProvider } from '../../components/EmojiContext';
 import TopNav from '../../components/TopNav';
+import BrandLogo from '../../components/BrandLogo';
 import LanguageRedirectGuard from '../../components/LanguageRedirectGuard';
 import { Analytics } from "@vercel/analytics/next"
 
@@ -30,7 +31,7 @@ export default async function LocalizedLayout({
                     <EmojiProvider>
                         <Analytics />
                         <LanguageRedirectGuard />
-                        <TopNav />
+                        <TopNav logo={<BrandLogo className="h-11 w-11 object-contain" />} />
                         {children}
                     </EmojiProvider>
                 </AuthProvider>

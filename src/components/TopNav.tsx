@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
-import logo from "../../public/logo.svg";
 
 import React, { useEffect, useRef, useState } from "react";
 import styles from "./TopNav.module.css";
@@ -19,7 +17,7 @@ import UserAvatar from "./UserAvatar";
 
 const BRAND_NAME = "smashmaker.cards";
 
-export default function TopNav() {
+export default function TopNav({ logo }: { logo?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -127,7 +125,7 @@ export default function TopNav() {
     <>
       <div className={styles.container}>
         <Link href={`/${navLang}/home`} className={styles.logo}>
-          <Image src={logo} alt="Logo" className="h-11 w-11 object-contain" />
+          {logo}
           {!isMobileFormat ? <span>{BRAND_NAME}</span> : null}
         </Link>
 
