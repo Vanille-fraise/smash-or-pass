@@ -40,11 +40,11 @@ export const NOTIFICATION_DURATION_MS = 3000;
 // Device-tilt driver (phone viewports): the phone rotation at which the card
 // body saturates. On phone this is BOTH the saturation angle and the card's own
 // max tilt, so the card counter-rotates 1:1 with the phone and appears "frozen
-// in space". Sized so the parallax slope (STRENGTH_HOVER * PARALLAX_SHIFT_X /
-// sat = 3.2 / sat) equals the previous orbit-strength ratio of 0.6/deg, which
-// makes max parallax and max card tilt coincide. Desktop hover is unaffected:
-// it keeps DEFAULT_MOTION_PARAMS.maxTilt (20 deg).
-export const DEVICE_TILT_SATURATION_DEG = 16 / 3;
+// in space". The parallax slope is STRENGTH_HOVER * PARALLAX_SHIFT_X / sat
+// (= 3.2 / sat) and its peak coincides with max card tilt at psi = sat, so a
+// larger sat softens the parallax per degree and widens the card's tilt range
+// together. Desktop hover is unaffected: it keeps DEFAULT_MOTION_PARAMS.maxTilt.
+export const DEVICE_TILT_SATURATION_DEG = 8;
 // If the phone sits still (per-event delta below STILL_EPS_DEG) for
 // STILL_RECAL_MS while the current tilt is above STILL_DEADZONE (normalized),
 // re-capture the neutral pose so the card eases back to flat.
