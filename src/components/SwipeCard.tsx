@@ -118,6 +118,13 @@ type SwipeAnimation = {
   timingFunction: "ease" | "linear";
 };
 
+// Desktop hover only: the card box is 3:4 (taller than wide) and the pointer is
+// normalized per axis by its own dimension, so an equal cursor offset spans a
+// larger physical distance vertically. This pitch scale trims the vertical
+// rotation to keep the hover tilt visually balanced. Phone device-tilt is
+// isotropic by design (see DEVICE_TILT_SATURATION_DEG) and uses 1.
+const DESKTOP_HOVER_PITCH_SCALE = 0.79;
+
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
   ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, foil }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
@@ -176,7 +183,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     // Published tilt output: the body tilt loop below writes the exact angle it
     // rotated the card to here every frame, and <ParallaxCanvas> reads it to
     // drive its depth shift - so the parallax is always based on the card tilt.
-    const cardTilt = useRef<CardTiltMotion>({ hovering: false, tilt: { x: 0, y: 0 } });
+    const cardTilt = useRef<CardTiltMotion>({ hovering: false, phone: false, tilt: { x: 0, y: 0 } });
     // Ref mirror so the tilt frame loop reads the held state live: the bubbly
     // grab pop eases the body scale toward it every frame.
     const isDraggingRef = useRef(isDragging);
@@ -686,8 +693,13 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
         // Ambient idle sway on the yaw, matching the preview's card body.
         const swayRot = p.ambient * 1.2 * Math.sin(t * 1.2);
-        const rotY = m.tilt.x * p.maxTilt + swayRot;
-        const rotX = -m.tilt.y * p.maxTilt * 0.79;
+        // Phone device-tilt is isotropic and 1:1: the card's own max tilt equals
+        // the saturation angle and both axes scale the same (no pitch trim).
+        // Desktop hover keeps DEFAULT_MOTION_PARAMS.maxTilt and the 3:4 pitch trim.
+        const tiltMax = deviceTiltEnabled ? DEVICE_TILT_SATURATION_DEG : p.maxTilt;
+        const pitchScale = deviceTiltEnabled ? 1 : DESKTOP_HOVER_PITCH_SCALE;
+        const rotY = m.tilt.x * tiltMax + swayRot;
+        const rotX = -m.tilt.y * tiltMax * pitchScale;
 
         inner.style.transform =
           `rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) ` +
@@ -702,7 +714,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         // is sized for, keeping depth in phase with the body across the phone's
         // full tilt range instead of clamping out early at orbit strength (30).
         out.hovering = hoverMotion.current.hovering || deviceTiltEnabled;
-        out.tilt.x = p.maxTilt !== 0 ? rotY / p.maxTilt : m.tilt.x;
+        // Phone also selects isotropic parallax (equal X/Y shift); desktop hover
+        // keeps its reduced vertical factor (see ParallaxCanvas.renderFrame).
+        out.phone = deviceTiltEnabled;
+        out.tilt.x = tiltMax !== 0 ? rotY / tiltMax : m.tilt.x;
         out.tilt.y = m.tilt.y;
 
         rafId = requestAnimationFrame(frame);

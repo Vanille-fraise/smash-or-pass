@@ -26,6 +26,8 @@ import {
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
     FOIL_SHADER_IDS,
+    PARALLAX_SHIFT_X,
+    PARALLAX_SHIFT_Y_DESKTOP,
     STRENGTH_HOVER,
     STRENGTH_ORBIT,
     type ColorAlgorithm,
@@ -67,8 +69,13 @@ export type CardTiltMotion = {
     // phone), not merely "pointer over the card": it selects the parallax
     // strength regime (hover 8 vs orbit 30) the shift clamp is calibrated for.
     hovering: boolean;
-    // Normalized applied body tilt in -1..1: x is the yaw (rotateY / maxTilt,
-    // sway included), y is the pitch (rotateX / -maxTilt*0.79).
+    // True when driven by device tilt (phone viewport): selects the isotropic
+    // parallax shift (equal X/Y factor) so the depth slide matches the card's
+    // isotropic rotation. Desktop hover keeps its reduced vertical factor.
+    phone: boolean;
+    // Normalized applied body tilt in -1..1: x is the yaw (rotateY / tiltMax,
+    // sway included), y is the pitch (rotateX / -tiltMax; desktop hover trims it
+    // by DESKTOP_HOVER_PITCH_SCALE, phone does not).
     tilt: { x: number; y: number };
 };
 
@@ -224,6 +231,7 @@ export default function ParallaxCanvas({
         tilt: { x: 0, y: 0 },
         floatPos: { x: 0, y: 0 },
         strength: STRENGTH_ORBIT as number,
+        phone: false,
     });
 
     // Draws one frame of the WebGL surface: adaptive grading, the depth/no-depth
@@ -272,7 +280,7 @@ export default function ParallaxCanvas({
             // float base is untouched, so the float feel survives.
             const gain = 2.6 * params.depthGain * (isCutout ? 0.2 : 1);
             const scale = three.depthRange > params.maxDepth ? params.maxDepth / three.depthRange : 1;
-            const predicted = STRENGTH_HOVER * 0.4 * gain * three.edgeJump * scale;
+            const predicted = STRENGTH_HOVER * PARALLAX_SHIFT_X * gain * three.edgeJump * scale;
             const edgeClamp = Math.min(1, params.maxEdgeStep / Math.max(predicted, 1e-4));
             const depthGain = gain * edgeClamp;
             uniforms.uDepthGain.value = depthGain;
@@ -304,8 +312,12 @@ export default function ParallaxCanvas({
             // clamped to the steady-hover maximum so the brief orbit->hover entry
             // transient can never push past the coverage.
             const dispMax = floatBase + depthGain;
-            const shiftMaxX = STRENGTH_HOVER * 0.4;
-            const shiftMaxY = STRENGTH_HOVER * 0.25;
+            // Phone drives an isotropic shift (both axes use the X factor) so the
+            // depth slide is circular, matching the card's isotropic rotation;
+            // desktop hover keeps the reduced vertical factor.
+            const factorY = m.phone ? PARALLAX_SHIFT_X : PARALLAX_SHIFT_Y_DESKTOP;
+            const shiftMaxX = STRENGTH_HOVER * PARALLAX_SHIFT_X;
+            const shiftMaxY = STRENGTH_HOVER * factorY;
             // Steady-hover maximum displacement per axis, in plane (pixel) units.
             const reqX = shiftMaxX * dispMax;
             const reqY = shiftMaxY * dispMax;
@@ -324,8 +336,8 @@ export default function ParallaxCanvas({
             const sy = 1 + (2 * extraY) / three.height;
             three.mesh.scale.set(sx, sy, 1);
             (uniforms.uInvPlaneScale.value as THREE.Vector2).set(1 / sx, 1 / sy);
-            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * m.strength * 0.4));
-            const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * m.strength * 0.25));
+            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * m.strength * PARALLAX_SHIFT_X));
+            const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * m.strength * factorY));
             (uniforms.uShift.value as THREE.Vector2).set(shiftX, shiftY);
             three.mesh.position.x = 0;
             three.mesh.position.y = 0;
@@ -521,6 +533,7 @@ export default function ParallaxCanvas({
             const card = cardTilt.current;
             m.tilt.x = card.tilt.x;
             m.tilt.y = card.tilt.y;
+            m.phone = card.phone;
             const hovering = card.hovering;
 
             // Parallax strength: stronger orbiting, gentle hovered, eased between

@@ -192,6 +192,13 @@ export const FOIL_SHADER_IDS: Record<FoilId, number> = {
 export const STRENGTH_ORBIT = 30;
 export const STRENGTH_HOVER = 8;
 
+// Per-axis displacement factor on the published tilt: shift = tilt * strength *
+// factor, clamped to STRENGTH_HOVER * factor. X is the isotropic factor (phone
+// uses it on BOTH axes so the depth shift is circular); desktop hover trims Y
+// to suit the 3:4 card, where an equal pointer offset spans more height.
+export const PARALLAX_SHIFT_X = 0.4;
+export const PARALLAX_SHIFT_Y_DESKTOP = 0.25;
+
 // Rigid float base for the vertex shader displacement formula
 // uShift * (uFloatBase + depth * uDepthGain).
 export const FLOAT_BASE_CUTOUT = 0.45;

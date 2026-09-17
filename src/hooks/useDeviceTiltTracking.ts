@@ -26,10 +26,6 @@ export type DeviceTiltMotion = {
 
 type NeutralPose = { beta: number; gamma: number };
 
-function clamp(value: number, min: number, max: number): number {
-    return value < min ? min : value > max ? max : value;
-}
-
 // Map (beta, gamma) deltas into (yaw, pitch) for the current screen angle so
 // landscape orientations still feel natural. Portrait (0 deg) is the common
 // case; the other three are best-effort.
@@ -167,11 +163,18 @@ export function useDeviceTiltTracking(
             const { yaw, pitch } = rotateAxes(dBeta, dGamma, readScreenAngle());
             const sat = saturationRef.current || 1;
 
-            const tiltX = clamp(yaw / sat, -1, 1);
+            // Isotropic saturation: clamp the tilt MAGNITUDE to sat while
+            // preserving its direction, so the reachable region is a circle, not
+            // a per-axis square. Every direction then saturates at the same
+            // physical phone angle, and rotating past sat keeps the card turning
+            // smoothly instead of flattening against an axis edge ("blocking").
             // Pitch maps straight through: tilting the phone top-away (positive
             // beta delta) drives the card top-away too. On-device testing showed
             // the negated form drove up/down the wrong way.
-            const tiltY = clamp(pitch / sat, -1, 1);
+            const mag = Math.hypot(yaw, pitch);
+            const norm = mag > sat ? 1 / mag : 1 / sat;
+            const tiltX = yaw * norm;
+            const tiltY = pitch * norm;
 
             m.tilt.x = tiltX;
             m.tilt.y = tiltY;
