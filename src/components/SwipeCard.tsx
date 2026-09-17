@@ -184,15 +184,17 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     // iOS 13+ drops the orientation permission on every reload and re-grants it
     // only from a user gesture (the cached decision makes it silent - no pop-up),
     // so after a reload tilt is dead until the user taps the burger-menu toggle.
-    // Arm a one-time first-gesture re-request when the saved preference is on, so
-    // motion resumes automatically. Non-iOS returns early (resolveInitialMotion-
-    // Permission already sets "not-needed"); stacked/preload cards have
-    // tiltEnabled=false, so only the top card ever arms a listener.
+    // Arm a one-time re-request on the first touch so motion resumes automatically.
+    // It MUST be an activation-providing gesture: iOS rejects requestPermission()
+    // from `pointerdown`/`touchstart` (NotAllowedError) but accepts `touchend`,
+    // which fires at the end of a tap or a swipe. Non-iOS returns early
+    // (resolveInitialMotionPermission already sets "not-needed"); stacked/preload
+    // cards have tiltEnabled=false, so only the top card ever arms a listener.
     useEffect(() => {
       if (!tiltEnabled || !motionEnabled || motionPermitted || !needsPermissionPrompt()) return;
       const rearm = () => { void requestMotionPermission(); };
-      window.addEventListener("pointerdown", rearm, { once: true });
-      return () => window.removeEventListener("pointerdown", rearm);
+      window.addEventListener("touchend", rearm, { once: true });
+      return () => window.removeEventListener("touchend", rearm);
     }, [tiltEnabled, motionEnabled, motionPermitted]);
     // Published tilt output: the body tilt loop below writes the exact angle it
     // rotated the card to here every frame, and <ParallaxCanvas> reads it to
