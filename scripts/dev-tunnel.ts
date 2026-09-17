@@ -1,27 +1,41 @@
 // Single command that runs the dev server AND exposes it over a Cloudflare
-// quick tunnel, so the app can be tested on a phone over HTTPS (which iOS
-// requires for device orientation / motion).
+// NAMED tunnel (`smashmaker-local-dev`), so the app can be tested on a phone
+// over HTTPS (which iOS requires for device orientation / motion) at a STABLE
+// URL instead of a random trycloudflare.com address.
 //
-// `next dev` binds 3000 by default but silently moves to the next free port
-// when 3000 is busy, so we never hardcode a port: we watch the dev server's
-// own output for the real "http://localhost:<port>" it reports, wait for it,
-// and only then tunnel that exact port. Both children run in their own process
-// groups and are torn down together on Ctrl-C, or if either one exits.
+// The tunnel is dashboard-managed, so we run its connector with a token
+// (`cloudflared tunnel run`, token passed via TUNNEL_TOKEN) and the
+// hostname->port ingress lives in the Cloudflare dashboard. That ingress
+// forwards to a fixed local port, so we bind `next dev` to that same port and
+// DO NOT detect or fall back to another one: if the port is busy we stop with a
+// clear message. Both children run in their own process groups and are torn
+// down together on Ctrl-C, or if either one exits.
+//
+// Requires in .env.local:
+//   CLOUDFLARE_TUNNEL_TOKEN     the connector token (secret)
+//   CLOUDFLARE_TUNNEL_HOSTNAME  the public hostname to print (optional)
 //
 // Usage: npm run dev:tunnel
 
 import { spawn, type ChildProcess } from "node:child_process";
 import { connect as tcpConnect } from "node:net";
+import { config } from "dotenv";
 
+config({ path: ".env.local" });
+
+// Fixed local port the dev server binds and the dashboard Public Hostname
+// forwards to (its Service URL must be http://localhost:DEV_PORT).
+const DEV_PORT = 3005;
+// Covers `db:setup` + `migrate` + the first Next compile before the port
+// accepts connections; Next prints its banner before it is necessarily serving,
+// so we confirm with a real TCP connect rather than trusting the log.
 const DEV_READY_TIMEOUT_MS = 180_000;
-// After Next reports its URL we still confirm the port accepts connections
-// before tunnelling: Next prints the banner before it is necessarily serving
-// (and can still bail on the .next/dev lock), so the URL alone is not proof.
-const READY_POLL_TIMEOUT_MS = 30_000;
-// Next prints e.g. "- Local:  http://localhost:3000"; the URL stays contiguous
-// even when colorized, so no ANSI stripping is needed to match it.
-const LOCAL_URL_RE = /https?:\/\/localhost:(\d+)/;
-const TUNNEL_URL_RE = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/i;
+const TUNNEL_NAME = "smashmaker-local-dev";
+// cloudflared logs this once the connector has attached to the edge.
+const TUNNEL_READY_RE = /Registered tunnel connection/;
+
+const token = process.env.CLOUDFLARE_TUNNEL_TOKEN;
+const hostname = process.env.CLOUDFLARE_TUNNEL_HOSTNAME;
 
 let dev: ChildProcess | null = null;
 let tunnel: ChildProcess | null = null;
@@ -88,18 +102,35 @@ function waitForPort(port: number, timeoutMs: number): Promise<boolean> {
     });
 }
 
-function startTunnel(port: number): void {
+// Resolve true if something already accepts connections on `port` (i.e. busy).
+function isPortInUse(port: number): Promise<boolean> {
+    return new Promise((resolve) => {
+        const socket = tcpConnect({ port, host: "127.0.0.1" });
+        const finish = (inUse: boolean): void => {
+            socket.destroy();
+            resolve(inUse);
+        };
+        socket.setTimeout(1000);
+        socket.once("connect", () => finish(true));
+        socket.once("timeout", () => finish(false));
+        socket.once("error", () => finish(false));
+    });
+}
+
+function startTunnel(): void {
     if (tunnelStarted || shuttingDown) return;
     tunnelStarted = true;
     process.stdout.write(
-        `\n[dev-tunnel] Dev server is reachable on port ${port}; starting Cloudflare tunnel…\n\n`
+        `\n[dev-tunnel] Dev server is reachable on port ${DEV_PORT}; starting Cloudflare tunnel "${TUNNEL_NAME}"…\n\n`
     );
 
-    tunnel = spawn(
-        "npx",
-        ["--yes", "cloudflared", "tunnel", "--url", `http://localhost:${port}`],
-        { detached: true, stdio: ["ignore", "pipe", "pipe"], env: process.env }
-    );
+    // Token via env (not argv) keeps the secret out of the process list;
+    // cloudflared maps TUNNEL_TOKEN to its --token flag.
+    tunnel = spawn("npx", ["--yes", "cloudflared", "tunnel", "run"], {
+        detached: true,
+        stdio: ["ignore", "pipe", "pipe"],
+        env: { ...process.env, TUNNEL_TOKEN: token },
+    });
 
     let buf = "";
     let shown = false;
@@ -108,13 +139,19 @@ function startTunnel(port: number): void {
         process.stderr.write(text); // cloudflared logs on stderr; forward verbatim
         if (shown) return;
         buf = (buf + text).slice(-4000);
-        const match = buf.match(TUNNEL_URL_RE);
-        if (match) {
-            shown = true;
-            const url = match[0];
+        if (!TUNNEL_READY_RE.test(buf)) return;
+        shown = true;
+        if (hostname) {
+            const url = `https://${hostname}`;
             const bar = "=".repeat(url.length + 6);
             process.stdout.write(
-                `\n${bar}\n   ${url}\n${bar}\n   Open on your phone — HTTPS, so iOS motion/tilt works.\n   Temporary URL: it changes each run and dies when this command stops.\n\n`
+                `\n${bar}\n   ${url}\n${bar}\n   Open on your phone — HTTPS, so iOS motion/tilt works.\n   Stable URL: same every run, no random trycloudflare link to retype.\n\n`
+            );
+        } else {
+            const msg = `Connector registered for "${TUNNEL_NAME}".`;
+            const bar = "=".repeat(msg.length + 6);
+            process.stdout.write(
+                `\n${bar}\n   ${msg}\n${bar}\n   Open the Public Hostname you configured in the Cloudflare dashboard.\n   Tip: set CLOUDFLARE_TUNNEL_HOSTNAME in .env.local to print the exact URL here.\n\n`
             );
         }
     };
@@ -129,59 +166,62 @@ function startTunnel(port: number): void {
 
 function startDev(): void {
     process.stdout.write(
-        "[dev-tunnel] Starting `npm run dev` (db setup → migrate → next dev)…\n"
+        `[dev-tunnel] Starting \`npm run dev\` on port ${DEV_PORT} (db setup → migrate → next dev)…\n`
     );
+    // `next dev` honors PORT, so it binds the fixed port the dashboard Public
+    // Hostname forwards to.
     dev = spawn("npm", ["run", "dev"], {
         detached: true,
         stdio: ["ignore", "pipe", "pipe"],
-        env: process.env,
+        env: { ...process.env, PORT: String(DEV_PORT) },
     });
 
-    let buf = "";
-    let port: number | null = null;
-    const timer = setTimeout(() => {
-        if (port === null) {
-            process.stderr.write(
-                `\n[dev-tunnel] Timed out after ${DEV_READY_TIMEOUT_MS / 1000}s waiting for the dev server URL; shutting down.\n`
-            );
-            shutdown(1);
-        }
-    }, DEV_READY_TIMEOUT_MS);
-
     const onData = (chunk: Buffer): void => {
-        const text = chunk.toString();
-        process.stdout.write(text); // forward dev output verbatim
-        if (port !== null) return;
-        buf = (buf + text).slice(-4000);
-        const match = buf.match(LOCAL_URL_RE);
-        if (!match) return;
-        const detectedPort = Number(match[1]);
-        port = detectedPort;
-        clearTimeout(timer);
-        process.stdout.write(
-            `\n[dev-tunnel] Detected dev server on port ${detectedPort}; waiting for it to accept connections…\n`
-        );
-        void waitForPort(detectedPort, READY_POLL_TIMEOUT_MS).then((ok) => {
-            if (shuttingDown) return;
-            if (ok) {
-                startTunnel(detectedPort);
-            } else {
-                process.stderr.write(
-                    `\n[dev-tunnel] Port ${detectedPort} never became reachable; shutting down.\n`
-                );
-                shutdown(1);
-            }
-        });
+        process.stdout.write(chunk); // forward dev output verbatim
     };
     dev.stdout?.on("data", onData);
     dev.stderr?.on("data", onData);
 
     dev.on("exit", (code) => {
-        clearTimeout(timer);
         if (shuttingDown) return;
         process.stderr.write(`\n[dev-tunnel] Dev server exited (code ${code}); shutting down.\n`);
         shutdown(code ?? 0);
     });
+
+    void waitForPort(DEV_PORT, DEV_READY_TIMEOUT_MS).then((ok) => {
+        if (shuttingDown) return;
+        if (ok) {
+            startTunnel();
+        } else {
+            process.stderr.write(
+                `\n[dev-tunnel] Dev server never became reachable on port ${DEV_PORT} within ${DEV_READY_TIMEOUT_MS / 1000}s; shutting down.\n`
+            );
+            shutdown(1);
+        }
+    });
 }
 
-startDev();
+async function main(): Promise<void> {
+    if (!token) {
+        process.stderr.write(
+            `[dev-tunnel] Missing CLOUDFLARE_TUNNEL_TOKEN in .env.local.\n` +
+                `   Copy the connector token from the Cloudflare Zero Trust dashboard:\n` +
+                `   Networks → Tunnels → ${TUNNEL_NAME} → the "cloudflared tunnel run --token eyJ…" command.\n` +
+                `   Then add CLOUDFLARE_TUNNEL_TOKEN=eyJ… to .env.local and re-run.\n`
+        );
+        process.exit(1);
+    }
+
+    if (await isPortInUse(DEV_PORT)) {
+        process.stderr.write(
+            `[dev-tunnel] Port ${DEV_PORT} is already in use.\n` +
+                `   Stop the other server first — only one \`next dev\` can run per project.\n` +
+                `   Run \`npm run dev:tunnel\` INSTEAD of \`npm run dev\`, not alongside it.\n`
+        );
+        process.exit(1);
+    }
+
+    startDev();
+}
+
+void main();
