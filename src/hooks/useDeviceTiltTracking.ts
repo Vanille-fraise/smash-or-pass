@@ -82,7 +82,7 @@ export function useDeviceTiltTracking(
         let neutral: NeutralPose | null = null;
         let lastSample: NeutralPose | null = null;
         let lastSampleTime = 0;
-        let stillSince: number | null = null;
+        let still: { since: number; beta: number; gamma: number } | null = null;
         // Shake-to-reset state: the last fast swing (direction + time) used to
         // spot a rapid back-and-forth, and the timestamp until which tilting is
         // suppressed after a shake so the user can reposition the phone before
@@ -93,7 +93,7 @@ export function useDeviceTiltTracking(
 
         const captureNeutral = (beta: number, gamma: number) => {
             neutral = { beta, gamma };
-            stillSince = null;
+            still = null;
         };
 
         const onOrientation = (event: DeviceOrientationEvent) => {
@@ -179,25 +179,25 @@ export function useDeviceTiltTracking(
             m.tilt.x = tiltX;
             m.tilt.y = tiltY;
 
-            // Stillness recalibration: if the phone hasn't moved meaningfully
-            // for STILL_RECAL_MS while the card is visibly tilted, adopt the
-            // current pose as the new neutral so the card eases back to flat.
-            const moved =
-                Math.abs(moveB) > DEVICE_TILT_STILL_EPS_DEG ||
-                Math.abs(moveG) > DEVICE_TILT_STILL_EPS_DEG;
-
-            if (moved) {
-                stillSince = null;
-            } else if (stillSince === null) {
-                stillSince = now;
+            // Stillness recalibration: re-center only when the phone is held
+            // TRULY still. The old per-event delta test read gentle tilting as
+            // "still" (at 30-60 Hz a slow tilt moves < STILL_EPS_DEG between
+            // events) and re-centered mid-use. Track absolute drift from the
+            // pose that opened the window instead: any wander beyond
+            // STILL_EPS_DEG means the phone is moving, so restart the window.
+            if (
+                still === null ||
+                Math.abs(beta - still.beta) > DEVICE_TILT_STILL_EPS_DEG ||
+                Math.abs(gamma - still.gamma) > DEVICE_TILT_STILL_EPS_DEG
+            ) {
+                still = { since: now, beta, gamma };
             }
 
             if (
-                stillSince !== null &&
-                now - stillSince > DEVICE_TILT_STILL_RECAL_MS &&
+                now - still.since > DEVICE_TILT_STILL_RECAL_MS &&
                 Math.hypot(tiltX, tiltY) > DEVICE_TILT_STILL_DEADZONE
             ) {
-                captureNeutral(beta, gamma);
+                captureNeutral(beta, gamma); // also clears `still`, reopening the window
                 m.tilt.x = 0;
                 m.tilt.y = 0;
             }
@@ -212,7 +212,7 @@ export function useDeviceTiltTracking(
             neutral = null;
             lastSample = null;
             lastSampleTime = 0;
-            stillSince = null;
+            still = null;
             prevFastMove = null;
             prevFastMoveTime = 0;
             cooldownUntil = null;

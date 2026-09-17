@@ -47,6 +47,7 @@ import { useCardHoverTracking } from "../hooks/useCardHoverTracking";
 import { useDeviceTiltTracking } from "../hooks/useDeviceTiltTracking";
 import { useMotionPermission } from "../hooks/useMotionPermission";
 import { useAuth } from "../context/AuthContext";
+import { needsPermissionPrompt, requestMotionPermission } from "../lib/deviceMotion";
 
 export type SwipeCardProps = {
   id: string;
@@ -180,6 +181,19 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     // cardTilt (and therefore the parallax) inherits it automatically.
     const deviceTiltEnabled = tiltEnabled && isPhoneViewport && motionEnabled && motionPermitted;
     const deviceTilt = useDeviceTiltTracking(deviceTiltEnabled, DEVICE_TILT_SATURATION_DEG);
+    // iOS 13+ drops the orientation permission on every reload and re-grants it
+    // only from a user gesture (the cached decision makes it silent - no pop-up),
+    // so after a reload tilt is dead until the user taps the burger-menu toggle.
+    // Arm a one-time first-gesture re-request when the saved preference is on, so
+    // motion resumes automatically. Non-iOS returns early (resolveInitialMotion-
+    // Permission already sets "not-needed"); stacked/preload cards have
+    // tiltEnabled=false, so only the top card ever arms a listener.
+    useEffect(() => {
+      if (!tiltEnabled || !motionEnabled || motionPermitted || !needsPermissionPrompt()) return;
+      const rearm = () => { void requestMotionPermission(); };
+      window.addEventListener("pointerdown", rearm, { once: true });
+      return () => window.removeEventListener("pointerdown", rearm);
+    }, [tiltEnabled, motionEnabled, motionPermitted]);
     // Published tilt output: the body tilt loop below writes the exact angle it
     // rotated the card to here every frame, and <ParallaxCanvas> reads it to
     // drive its depth shift - so the parallax is always based on the card tilt.

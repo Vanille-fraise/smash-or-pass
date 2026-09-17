@@ -45,9 +45,11 @@ export const NOTIFICATION_DURATION_MS = 3000;
 // larger sat softens the parallax per degree and widens the card's tilt range
 // together. Desktop hover is unaffected: it keeps DEFAULT_MOTION_PARAMS.maxTilt.
 export const DEVICE_TILT_SATURATION_DEG = 8;
-// If the phone sits still (per-event delta below STILL_EPS_DEG) for
-// STILL_RECAL_MS while the current tilt is above STILL_DEADZONE (normalized),
-// re-capture the neutral pose so the card eases back to flat.
+// If the phone is held truly still (absolute orientation drift stays under
+// STILL_EPS_DEG over the window) for STILL_RECAL_MS while the current tilt is
+// above STILL_DEADZONE (normalized), re-capture the neutral pose so the card
+// eases back to flat. STILL_EPS_DEG is the max drift over the window that still
+// counts as still, not a per-event delta, so gentle tilting never re-centers.
 export const DEVICE_TILT_STILL_RECAL_MS = 3000;
 export const DEVICE_TILT_STILL_EPS_DEG = 1;
 export const DEVICE_TILT_STILL_DEADZONE = 0.05;
