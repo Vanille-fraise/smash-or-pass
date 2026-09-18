@@ -59,6 +59,23 @@ export function resolveInitialMotionPermission(): void {
     }
 }
 
+// Passive access probe: iOS gates deviceorientation events until a
+// gesture-triggered requestPermission(), but if the browser is ALREADY
+// delivering events (access active this session) adopt it silently instead of
+// leaving the toggle dark. Listening never prompts. One-shot: the first event
+// flips the session to "granted" and the listener detaches.
+let probeStarted = false;
+export function startPassiveMotionProbe(): void {
+    if (probeStarted || typeof window === "undefined") return;
+    if (permissionState !== "unknown" || !needsPermissionPrompt()) return;
+    probeStarted = true;
+    const onFirstEvent = () => {
+        window.removeEventListener("deviceorientation", onFirstEvent);
+        if (permissionState === "unknown") setPermissionState("granted");
+    };
+    window.addEventListener("deviceorientation", onFirstEvent);
+}
+
 export function supportsDeviceOrientation(): boolean {
     return (
         typeof window !== "undefined" &&

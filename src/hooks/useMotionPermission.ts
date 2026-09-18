@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import {
     isMotionPermitted,
     resolveInitialMotionPermission,
+    startPassiveMotionProbe,
     subscribeMotionPermission,
 } from "../lib/deviceMotion";
 
@@ -16,6 +17,7 @@ export function useMotionPermission(): boolean {
     // lights up on the next render for Android/desktop.
     useEffect(() => {
         resolveInitialMotionPermission();
+        startPassiveMotionProbe();
     }, []);
 
     return useSyncExternalStore(
