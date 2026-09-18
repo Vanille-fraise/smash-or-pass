@@ -4,7 +4,7 @@
 
 export type TunableValue = number | string | boolean;
 
-export type TunableFieldType = "number" | "int" | "enum" | "bool";
+export type TunableFieldType = "number" | "int" | "throw" | "enum" | "bool";
 
 // Where a field's default lives in the source tree. `symbol` is the exported
 // const name; when `property` is set the symbol is an object literal and the

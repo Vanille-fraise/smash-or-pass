@@ -32,6 +32,7 @@ import {
 } from "../../lib/parallaxPreview";
 import {
     GRAB_BUBBLE_SCALE,
+    LOGO_SIZE_PX,
     STACKED_CARD_FULL_SCALE,
     STACKED_CARD_REST_SCALE,
     SWIPE_PROGRESS_MAX,
@@ -65,6 +66,10 @@ export default function PreviewDeck() {
     // Bubbly grab pop scale, steered live through the tuning panel and written
     // back into GRAB_BUBBLE_SCALE on "Set as default".
     const [grabBubbleScale, setGrabBubbleScale] = useState(GRAB_BUBBLE_SCALE);
+    // Nav bar logo edge length, steered live through the tuning panel's
+    // throwable Logo Size slider and written back into LOGO_SIZE_PX on
+    // "Set as default". Pushed to the layout-rendered TopNav logo via --logo-size.
+    const [logoSize, setLogoSize] = useState(LOGO_SIZE_PX);
     // Foil (holographic surface finish) under test. Applied to the currently
     // visible card only: the frozen stacked surface keeps the plain render,
     // exactly like production (which passes no foil).
@@ -91,6 +96,15 @@ export default function PreviewDeck() {
     useEffect(() => {
         setAnchorRef(cardStackRef);
     }, [setAnchorRef]);
+
+    // Live-drive the nav bar logo (rendered by the layout, outside this tree)
+    // through a root CSS var, mirroring how --navbar-height is published.
+    useEffect(() => {
+        document.documentElement.style.setProperty("--logo-size", `${logoSize}px`);
+        return () => {
+            document.documentElement.style.removeProperty("--logo-size");
+        };
+    }, [logoSize]);
 
     useEffect(() => {
         let cancelled = false;
@@ -187,8 +201,9 @@ export default function PreviewDeck() {
             showSubjectShadow,
             edgeSmoothCells,
             edgeJumpSmooth,
+            logoSize,
         }),
-        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale]
+        [params, colorAlgorithm, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, logoSize]
     );
 
     const applyPanelValues = useCallback((next: Record<string, TunableValue>) => {
@@ -209,6 +224,7 @@ export default function PreviewDeck() {
         setEdgeSmoothCells(Number(next.edgeSmoothCells));
         setEdgeJumpSmooth(Number(next.edgeJumpSmooth));
         setGrabBubbleScale(Number(next.grabBubbleScale));
+        setLogoSize(Number(next.logoSize));
     }, []);
 
     const stackedCardScale =

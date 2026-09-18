@@ -7,7 +7,7 @@
 // Reset (back to code defaults) and Set as default (POST the tuned values so
 // they are written into the source).
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./TuningPanel.module.css";
 import type { TunableField, TunableGroup, TunableValue } from "../../lib/tuning/types";
 
@@ -37,6 +37,207 @@ function formatNumber(value: number): string {
     const abs = Math.abs(value);
     const decimals = abs >= 100 ? 0 : abs >= 10 ? 1 : abs >= 1 ? 2 : 3;
     return String(Number(value.toFixed(decimals)));
+}
+
+// Throwable slider physics: after a flick the value keeps moving and its
+// velocity decays exponentially (time constant THROW_TAU_MS), edges reflect with
+// THROW_BOUNCE restitution, and the throw settles once velocity drops under a
+// small fraction of the span per ms. Velocities are clamped so a jittery pointer
+// sample can never launch the thumb across the whole track.
+const THROW_TAU_MS = 180;
+const THROW_BOUNCE = 0.35;
+const THROW_STOP_FRACTION = 0.0004;
+const THROW_MAX_VELOCITY_FRACTION = 0.03;
+const THROW_MAX_FRAME_MS = 64;
+
+// A physical, flickable slider over absolute [min, max] bounds paired with a
+// text box for typing an exact value. Physics runs in refs + requestAnimationFrame
+// so momentum is frame-rate independent and never reads a stale prop mid-throw;
+// each frame streams the value up through onValueChange for live preview.
+function ThrowableSlider({
+    value,
+    min,
+    max,
+    onValueChange,
+}: {
+    value: number;
+    min: number;
+    max: number;
+    onValueChange: (value: number) => void;
+}) {
+    const trackRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+    // Text box shows the live value while idle and buffers raw keystrokes only
+    // while focused, so its display is derived from the prop (no sync effect).
+    const [text, setText] = useState("");
+    const [editing, setEditing] = useState(false);
+
+    const span = max - min;
+    const clamp = useCallback((v: number) => Math.min(max, Math.max(min, v)), [min, max]);
+
+    const posRef = useRef(value);
+    const velRef = useRef(0); // value-units per ms
+    const rafRef = useRef<number | null>(null);
+    const draggingRef = useRef(false);
+    const lastPointerRef = useRef({ t: 0, value });
+
+    const stopThrow = useCallback(() => {
+        if (rafRef.current !== null) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+        }
+        velRef.current = 0;
+    }, []);
+
+    // Sync the internal pose with external changes (text commit, Reset) only
+    // while idle, so an in-flight drag or throw is never overwritten.
+    useEffect(() => {
+        if (!draggingRef.current && rafRef.current === null) posRef.current = value;
+    }, [value]);
+
+    useEffect(() => stopThrow, [stopThrow]);
+
+    const valueFromClientX = useCallback(
+        (clientX: number) => {
+            const track = trackRef.current;
+            if (!track) return min;
+            const rect = track.getBoundingClientRect();
+            const fraction = rect.width === 0 ? 0 : (clientX - rect.left) / rect.width;
+            return clamp(min + fraction * span);
+        },
+        [clamp, min, span]
+    );
+
+    const startThrow = useCallback(() => {
+        // Preserve the flick velocity across stopThrow() (which zeroes it) so the
+        // released thumb actually carries momentum instead of stopping dead.
+        const initialVelocity = velRef.current;
+        stopThrow();
+        velRef.current = initialVelocity;
+        let last = performance.now();
+        const step = (now: number) => {
+            const dt = Math.min(THROW_MAX_FRAME_MS, Math.max(1, now - last));
+            last = now;
+            let pos = posRef.current + velRef.current * dt;
+            if (pos < min) {
+                pos = min + (min - pos) * THROW_BOUNCE;
+                velRef.current = -velRef.current * THROW_BOUNCE;
+            } else if (pos > max) {
+                pos = max - (pos - max) * THROW_BOUNCE;
+                velRef.current = -velRef.current * THROW_BOUNCE;
+            } else {
+                velRef.current *= Math.exp(-dt / THROW_TAU_MS);
+            }
+            posRef.current = clamp(pos);
+            onValueChange(posRef.current);
+            if (Math.abs(velRef.current) < span * THROW_STOP_FRACTION) {
+                stopThrow();
+                return;
+            }
+            rafRef.current = requestAnimationFrame(step);
+        };
+        rafRef.current = requestAnimationFrame(step);
+    }, [clamp, max, min, onValueChange, span, stopThrow]);
+
+    const handlePointerDown = useCallback(
+        (event: React.PointerEvent<HTMLDivElement>) => {
+            event.preventDefault();
+            stopThrow();
+            draggingRef.current = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            const next = valueFromClientX(event.clientX);
+            posRef.current = next;
+            velRef.current = 0;
+            lastPointerRef.current = { t: performance.now(), value: next };
+            onValueChange(next);
+        },
+        [onValueChange, stopThrow, valueFromClientX]
+    );
+
+    const handlePointerMove = useCallback(
+        (event: React.PointerEvent<HTMLDivElement>) => {
+            if (!draggingRef.current) return;
+            const next = valueFromClientX(event.clientX);
+            const now = performance.now();
+            const dt = now - lastPointerRef.current.t;
+            if (dt > 0) {
+                const instant = (next - lastPointerRef.current.value) / dt;
+                const maxVel = span * THROW_MAX_VELOCITY_FRACTION;
+                velRef.current = Math.min(
+                    maxVel,
+                    Math.max(-maxVel, velRef.current * 0.4 + instant * 0.6)
+                );
+            }
+            posRef.current = next;
+            lastPointerRef.current = { t: now, value: next };
+            onValueChange(next);
+        },
+        [onValueChange, span, valueFromClientX]
+    );
+
+    const endDrag = useCallback(
+        (event: React.PointerEvent<HTMLDivElement>) => {
+            if (!draggingRef.current) return;
+            draggingRef.current = false;
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                event.currentTarget.releasePointerCapture(event.pointerId);
+            }
+            if (Math.abs(velRef.current) > span * THROW_STOP_FRACTION) startThrow();
+            else velRef.current = 0;
+        },
+        [span, startThrow]
+    );
+
+    const commit = useCallback(
+        (raw: string) => {
+            if (raw.trim() === "") return;
+            const parsed = Number(raw);
+            if (!Number.isFinite(parsed)) return;
+            stopThrow();
+            posRef.current = clamp(parsed);
+            onValueChange(posRef.current);
+        },
+        [clamp, onValueChange, stopThrow]
+    );
+
+    const percent = `${(((span === 0 ? 0 : (clamp(value) - min) / span)) * 100).toFixed(2)}%`;
+
+    return (
+        <span className={styles.throw}>
+            <span
+                ref={trackRef}
+                className={styles.throwTrack}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+            >
+                <span className={styles.throwFill} style={{ width: percent }} />
+                <span className={styles.throwThumb} style={{ left: percent }} />
+            </span>
+            <input
+                ref={inputRef}
+                className={styles.throwInput}
+                type="text"
+                inputMode="decimal"
+                aria-label="Precise value"
+                value={editing ? text : formatNumber(value)}
+                onFocus={(event) => {
+                    setEditing(true);
+                    setText(formatNumber(value));
+                    event.target.select();
+                }}
+                onChange={(event) => {
+                    setText(event.target.value);
+                    commit(event.target.value);
+                }}
+                onBlur={() => setEditing(false)}
+                onKeyDown={(event) => {
+                    if (event.key === "Enter") inputRef.current?.blur();
+                }}
+            />
+        </span>
+    );
 }
 
 function FieldControl({
@@ -78,6 +279,26 @@ function FieldControl({
                     ))}
                 </select>
             </label>
+        );
+    }
+
+    // throw: flickable momentum slider over absolute bounds + precise text box.
+    // Uses a div (not a label) so dragging the track never forwards the click to
+    // the text input the way a wrapping label would.
+    if (field.type === "throw") {
+        const min = field.min ?? 0;
+        const max = field.max ?? 100;
+        const current = typeof value === "number" ? value : min;
+        return (
+            <div className={styles.control} title={`${field.label} (${min} - ${max})`}>
+                <span>{field.label}</span>
+                <ThrowableSlider
+                    value={current}
+                    min={min}
+                    max={max}
+                    onValueChange={(next) => onChange(field.key, Number(next.toFixed(2)))}
+                />
+            </div>
         );
     }
 

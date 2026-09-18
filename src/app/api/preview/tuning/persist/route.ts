@@ -39,7 +39,9 @@ export async function POST(request: Request) {
 
         const value = values[field.key];
         const expected =
-            field.type === "number" || field.type === "int" ? "number" : field.type === "bool" ? "boolean" : "string";
+            field.type === "number" || field.type === "int" || field.type === "throw"
+                ? "number"
+                : field.type === "bool" ? "boolean" : "string";
         if (typeof value !== expected) {
             return NextResponse.json(
                 { error: `Field "${field.key}" must be a ${expected}` },
@@ -66,6 +68,20 @@ export async function POST(request: Request) {
             if (!allowed.includes(value as string)) {
                 return NextResponse.json(
                     { error: `Field "${field.key}" has an invalid option` },
+                    { status: 400 }
+                );
+            }
+        }
+
+        // Throwable fields stay finite and inside their declared bounds so the
+        // source constant never receives an out-of-range pixel size.
+        if (field.type === "throw") {
+            const num = value as number;
+            const min = field.min ?? Number.NEGATIVE_INFINITY;
+            const max = field.max ?? Number.POSITIVE_INFINITY;
+            if (!Number.isFinite(num) || num < min || num > max) {
+                return NextResponse.json(
+                    { error: `Field "${field.key}" must be a number in ${min}..${max}` },
                     { status: 400 }
                 );
             }

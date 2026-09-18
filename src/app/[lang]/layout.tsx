@@ -33,7 +33,7 @@ export default async function LocalizedLayout({
                         <Analytics />
                         <AnalyticsTracker />
                         <LanguageRedirectGuard />
-                        <TopNav logo={<BrandLogo className="h-11 w-11 object-contain" />} />
+                        <TopNav logo={<BrandLogo className="object-contain" />} />
                         {children}
                     </EmojiProvider>
                 </AuthProvider>

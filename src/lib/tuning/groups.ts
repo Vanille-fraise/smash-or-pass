@@ -12,11 +12,16 @@ import {
     DEFAULT_MOTION_PARAMS,
     DEFAULT_SHOW_SUBJECT_SHADOW,
 } from "../parallaxPreview";
-import { GRAB_BUBBLE_SCALE } from "../constants";
+import { GRAB_BUBBLE_SCALE, LOGO_SIZE_PX } from "../constants";
 import type { TunableField, TunableGroup, TunableValue } from "./types";
 
 const PARALLAX_FILE = "src/lib/parallaxPreview.ts";
 const CONSTANTS_FILE = "src/lib/constants.ts";
+
+// Throwable Logo Size slider bounds (px). Kept wide enough to judge the logo
+// against the nav bar while staying inside a sensible nav height.
+const LOGO_SIZE_MIN_PX = 24;
+const LOGO_SIZE_MAX_PX = 96;
 
 function motionField(key: keyof typeof DEFAULT_MOTION_PARAMS, label: string): TunableField {
     return {
@@ -87,6 +92,15 @@ export const PARALLAX_GROUP: TunableGroup = {
             section: "Surface",
             target: { file: PARALLAX_FILE, symbol: "DEFAULT_SHOW_SUBJECT_SHADOW" },
         },
+        {
+            key: "logoSize",
+            label: "Logo size",
+            type: "throw",
+            section: "Nav",
+            min: LOGO_SIZE_MIN_PX,
+            max: LOGO_SIZE_MAX_PX,
+            target: { file: CONSTANTS_FILE, symbol: "LOGO_SIZE_PX" },
+        },
     ],
     getDefaults: (): Record<string, TunableValue> => ({
         orbitAmp: DEFAULT_MOTION_PARAMS.orbitAmp,
@@ -104,6 +118,7 @@ export const PARALLAX_GROUP: TunableGroup = {
         colorAlgorithm: DEFAULT_COLOR_ALGORITHM,
         invertDepth: DEFAULT_INVERT_DEPTH,
         showSubjectShadow: DEFAULT_SHOW_SUBJECT_SHADOW,
+        logoSize: LOGO_SIZE_PX,
     }),
 };
 

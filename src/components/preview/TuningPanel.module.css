@@ -48,6 +48,28 @@
     accent-color: #71717a;
 }
 
+/* Throwable slider: a flickable track + thumb over absolute bounds, plus a text
+   box for typing an exact value. Reuses the panel's zinc palette, no gradients. */
+.throw {
+    @apply inline-flex items-center gap-1.5;
+}
+
+.throwTrack {
+    @apply relative h-1.5 w-[120px] touch-none cursor-pointer rounded-full bg-zinc-300 dark:bg-zinc-600;
+}
+
+.throwFill {
+    @apply absolute left-0 top-0 h-full rounded-full bg-zinc-500 dark:bg-zinc-300;
+}
+
+.throwThumb {
+    @apply absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-600 shadow dark:bg-zinc-200;
+}
+
+.throwInput {
+    @apply w-14 rounded-md border border-zinc-300 bg-transparent px-1 py-0.5 text-right tabular-nums text-zinc-600 dark:border-zinc-600 dark:text-zinc-300;
+}
+
 .control select {
     @apply rounded-md border border-zinc-300 bg-transparent px-1 py-0.5 text-zinc-600 dark:border-zinc-600 dark:text-zinc-300;
 }
