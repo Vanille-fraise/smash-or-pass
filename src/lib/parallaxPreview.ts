@@ -71,13 +71,14 @@ export type MotionParams = {
     // (shift x depth gain x edgeJump). Cards whose prediction exceeds it get
     // their depth term scaled down so the artifact can never appear.
     maxEdgeStep: number;
-    // Seconds over which the idle motion eases in after a card mounts (or is
-    // promoted), growing out of the exact rest pose. The first 2 * entryRamp
-    // seconds play one out-and-back x swing: out via the global smooth-in
-    // (easeInOutCubic), home via the global smooth-out (easeOutCubic), so a
-    // fresh surface starts slow and glides back to rest instead of snapping
-    // sideways into the orbit's x extreme; afterwards the idle orbit resumes
-    // from the rest position. The y drift, the card-body sway and the cutout
+    // Seconds over which the entry motion eases after a card mounts (or is
+    // promoted), growing out of the exact rest pose. Scene (full-picture)
+    // cards rest slightly tilted LEFT while stacked and re-align to center
+    // over entryRamp via the global smooth-out (easeOutCubic) on promotion,
+    // reading as a parallax settle; their idle orbit amplitude ramps in over
+    // the same window. Cutouts instead play one out-and-back x body swing
+    // over 2 * entryRamp (out via the global smooth-in easeInOutCubic, home
+    // via easeOutCubic), and the y drift, the card-body sway and the cutout
     // float sway ramp their amplitude in over entryRamp for the same reason
     // (their sines run on absolute time, so an un-ramped amplitude jumps to an
     // arbitrary phase the moment the frame loop starts).
@@ -196,6 +197,12 @@ export const FOIL_SHADER_IDS: Record<FoilId, number> = {
 // while the pointer hovers, eased between the two so it never jumps.
 export const STRENGTH_ORBIT = 30;
 export const STRENGTH_HOVER = 8;
+
+// X-amplitude factor of the idle orbit (relative to orbitAmp): the yaw orbit
+// is trimmed against the pitch orbit to suit the 3:4 card. Also sizes the
+// scene entry offset, so a stacked scene rests exactly one orbit-x extreme
+// left and promotion glides it home along the orbit's own scale.
+export const ORBIT_X_FACTOR = 0.7;
 
 // Per-axis displacement factor on the published tilt: shift = tilt * strength *
 // factor, clamped to STRENGTH_HOVER * factor. X is the isotropic factor (phone

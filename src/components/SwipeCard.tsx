@@ -10,6 +10,7 @@ import {
   DEFAULT_INVERT_DEPTH,
   DEFAULT_MOTION_PARAMS,
   DEFAULT_SHOW_SUBJECT_SHADOW,
+  ORBIT_X_FACTOR,
   type ColorAlgorithm,
   type FoilId,
   type MotionParams,
@@ -161,8 +162,13 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     // interactive parallax card; stacked/preload/loading/flat cards never tilt.
     const tiltEnabled = Boolean(imageSrc && depthSrc && !disabled);
     const tiltParamsRef = useRef(params ?? DEFAULT_MOTION_PARAMS);
+    // Card kind steers the idle entry (cutouts swing, scenes settle from a
+    // left parallax offset owned by ParallaxCanvas); held in a ref so the
+    // frame loop reads it live without re-registering.
+    const kindRef = useRef(kind);
     useEffect(() => {
       tiltParamsRef.current = params ?? DEFAULT_MOTION_PARAMS;
+      kindRef.current = kind;
     });
     const tiltMotion = useRef({
       tilt: { x: 0, y: 0 },
@@ -690,23 +696,26 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             m.tiltTarget.x = hover.pointer.x;
             m.tiltTarget.y = hover.pointer.y;
           } else {
-            // Entry gesture (first 2 * entryRamp seconds): one out-and-back x
-            // swing starting from the exact rest pose - out via the global
-            // smooth-in, home via the global smooth-out - then the idle orbit
-            // resumes from the rest position.
+            // Cutouts only: entry gesture (first 2 * entryRamp seconds), one
+            // out-and-back x swing starting from the exact rest pose - out via
+            // the global smooth-in, home via the global smooth-out. Scene cards
+            // skip it: they rest tilted left (a parallax offset inside
+            // ParallaxCanvas that eases to center on promotion), so their body
+            // orbit just ramps in from the rest pose like y does.
+            const isCutout = kindRef.current !== "scene";
             const gestureS = 2 * p.entryRamp;
-            if (m.entryT < gestureS) {
+            if (isCutout && m.entryT < gestureS) {
               const u = m.entryT / gestureS;
               m.tiltTarget.x =
                 p.orbitAmp *
-                0.7 *
+                ORBIT_X_FACTOR *
                 (u < 0.5
                   ? easeInOutCubic(2 * u)
                   : 1 - easeOutCubic(2 * (u - 0.5)));
             } else {
               m.orbitPhaseX += dt * p.speed;
               m.tiltTarget.x =
-                p.orbitAmp * 0.7 * Math.cos(m.orbitPhaseX * 0.9);
+                entry * p.orbitAmp * ORBIT_X_FACTOR * Math.cos(m.orbitPhaseX * 0.9);
             }
             m.orbitPhaseY += dt * p.speed;
             m.tiltTarget.y =

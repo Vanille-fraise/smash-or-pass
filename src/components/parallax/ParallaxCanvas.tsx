@@ -26,6 +26,7 @@ import {
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
     FOIL_SHADER_IDS,
+    ORBIT_X_FACTOR,
     PARALLAX_SHIFT_X,
     PARALLAX_SHIFT_Y_DESKTOP,
     STRENGTH_HOVER,
@@ -35,7 +36,7 @@ import {
     type MotionParams,
     type ParallaxCardKind,
 } from "../../lib/parallaxPreview";
-import { easeInOutCubic } from "../../lib/easing";
+import { easeInOutCubic, easeOutCubic } from "../../lib/easing";
 import type { CardColorStats } from "../../types";
 import {
     computeDepthStats,
@@ -210,9 +211,14 @@ export default function ParallaxCanvas({
     // except "linear" which writes straight to the canvas (the legacy dark look).
     const encodeOutput = colorAlgorithm !== "linear";
 
-    // Live values read by the frame loop without re-registering it.
+    // Live values read by the frame loop without re-registering it. Synced in
+    // a LAYOUT effect declared before the scene-setup effect, so the setup
+    // (which computes the handoff signature from this snapshot) always sees
+    // the current render's props - a passive effect would run too late on the
+    // reused stacked instance and deposit/adopt under the previous card's
+    // signature, rejecting the promotion handoff.
     const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, foil });
-    useEffect(() => {
+    useLayoutEffect(() => {
         propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, foil };
     });
 
@@ -250,10 +256,21 @@ export default function ParallaxCanvas({
         const uniforms = three.material.uniforms;
         const m = motion.current;
         uniforms.uInvert.value = invertDepth ? 1 : 0;
+        // Scene entry: a stacked scene card rests tilted one orbit-x extreme
+        // LEFT (frozen draws run at entryT 0), and promotion eases that offset
+        // home over entryRamp via the global smooth-out - the adopting frame
+        // also starts at entryT 0, so the promoted card opens on the exact
+        // frozen pose and glides to center. Cutouts carry no offset.
+        const entryOut = easeOutCubic(
+            params.entryRamp > 0 ? Math.min(1, m.entryT / params.entryRamp) : 1
+        );
+        const tiltX =
+            m.tilt.x +
+            (isCutout ? 0 : -params.orbitAmp * ORBIT_X_FACTOR * (1 - entryOut));
         // Foil recipe + live tilt + time. Frozen surfaces (the stacked preview)
         // never show a foil, so a deposited scene adopts cleanly on promotion.
         uniforms.uFoil.value = frozenRef.current ? 0 : (foil ? FOIL_SHADER_IDS[foil] : 0);
-        (uniforms.uTilt.value as THREE.Vector2).set(m.tilt.x, m.tilt.y);
+        (uniforms.uTilt.value as THREE.Vector2).set(tiltX, m.tilt.y);
         // Adaptive grading: derived from this image's statistics, recomputed only
         // when the scene or algorithm changes.
         const cache = gradingCache.current;
@@ -338,7 +355,7 @@ export default function ParallaxCanvas({
             const sy = 1 + (2 * extraY) / three.height;
             three.mesh.scale.set(sx, sy, 1);
             (uniforms.uInvPlaneScale.value as THREE.Vector2).set(1 / sx, 1 / sy);
-            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, m.tilt.x * m.strength * PARALLAX_SHIFT_X));
+            const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, tiltX * m.strength * PARALLAX_SHIFT_X));
             const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * m.strength * factorY));
             (uniforms.uShift.value as THREE.Vector2).set(shiftX, shiftY);
             three.mesh.position.x = 0;
@@ -346,7 +363,7 @@ export default function ParallaxCanvas({
         } else {
             // No depth map (ParallaxCanvas only mounts with a depthSrc, so this is
             // a safety fallback): translate the whole plane, exactly as before.
-            three.mesh.position.x = m.tilt.x * STRENGTH_HOVER * 0.6;
+            three.mesh.position.x = tiltX * STRENGTH_HOVER * 0.6;
             three.mesh.position.y = -m.tilt.y * STRENGTH_HOVER * 0.35;
         }
         try {
@@ -505,6 +522,11 @@ export default function ParallaxCanvas({
                     canvas: three.renderer.domElement,
                     signature,
                 });
+                // Detach the deposited canvas: on the reused stacked instance
+                // (card swap without unmount) leaving it in the host would
+                // stack a second full-height canvas under the fresh one. The
+                // registry keeps the element; adoption re-appends it.
+                three.renderer.domElement.remove();
                 threeRef.current = null;
             }
         };

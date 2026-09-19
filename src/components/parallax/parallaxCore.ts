@@ -877,6 +877,9 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
 }
 
 export function disposeParallaxScene(three: ThreeObjects): void {
+    // A disposed scene must never leave its canvas on screen (evicted handoff
+    // deposits, render blow-ups): detach the effect-owned node with it.
+    three.renderer.domElement.remove();
     three.mesh.geometry.dispose();
     (three.material.uniforms.uFg.value as THREE.Texture | null)?.dispose();
     (three.material.uniforms.uDepth.value as THREE.Texture | null)?.dispose();
