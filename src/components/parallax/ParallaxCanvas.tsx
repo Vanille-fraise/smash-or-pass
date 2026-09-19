@@ -35,6 +35,7 @@ import {
     type MotionParams,
     type ParallaxCardKind,
 } from "../../lib/parallaxPreview";
+import { easeInOutCubic } from "../../lib/easing";
 import type { CardColorStats } from "../../types";
 import {
     computeDepthStats,
@@ -232,6 +233,7 @@ export default function ParallaxCanvas({
         floatPos: { x: 0, y: 0 },
         strength: STRENGTH_ORBIT as number,
         phone: false,
+        entryT: 0,
     });
 
     // Draws one frame of the WebGL surface: adaptive grading, the depth/no-depth
@@ -524,6 +526,15 @@ export default function ParallaxCanvas({
             const { params, kind } = propsRef.current;
             const isCutout = kind !== "scene";
 
+            // Entry ramp (the global smooth-in): the ambient float sway
+            // amplitude grows out of the rest pose over entryRamp seconds, so
+            // a promoted cutout starts from the frozen identity transform
+            // instead of snapping to the sway's arbitrary absolute-time phase.
+            m.entryT += dt;
+            const entry = easeInOutCubic(
+                params.entryRamp > 0 ? Math.min(1, m.entryT / params.entryRamp) : 1
+            );
+
             // The parallax is driven by the card body's ACTUAL tilt. SwipeCard
             // owns the single tilt loop (pointer hover + idle orbit + ambient
             // sway) and publishes the normalized angle it rotated the body to;
@@ -555,8 +566,8 @@ export default function ParallaxCanvas({
                     const eF = Math.exp(-50 * dt);
                     m.floatPos.x = eF * m.floatPos.x + (1 - eF) * m.tilt.x * 12 * params.floatAmt;
                     m.floatPos.y = eF * m.floatPos.y + (1 - eF) * m.tilt.y * 8 * params.floatAmt;
-                    const floatRot = params.ambient * params.floatAmt * 2.2 * Math.sin(1.219 * t);
-                    const floatScale = 1 + params.ambient * params.floatAmt * 0.02 * Math.sin(1.8 * t);
+                    const floatRot = entry * params.ambient * params.floatAmt * 2.2 * Math.sin(1.219 * t);
+                    const floatScale = 1 + entry * params.ambient * params.floatAmt * 0.02 * Math.sin(1.8 * t);
                     floatLayerEl.style.transform =
                         `translate(${m.floatPos.x.toFixed(2)}px, ${m.floatPos.y.toFixed(2)}px) ` +
                         `rotate(${floatRot.toFixed(2)}deg) scale(${floatScale.toFixed(4)})`;

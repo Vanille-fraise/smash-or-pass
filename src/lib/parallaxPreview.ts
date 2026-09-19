@@ -71,16 +71,21 @@ export type MotionParams = {
     // (shift x depth gain x edgeJump). Cards whose prediction exceeds it get
     // their depth term scaled down so the artifact can never appear.
     maxEdgeStep: number;
-    // Seconds over which the auto-orbit amplitude eases in after a card mounts
-    // (or is promoted). The orbit curve starts at its x extreme, so without the
-    // ramp a fresh surface visibly pulls sideways the moment it appears; the
-    // ramp grows it out of the rest pose instead (and keeps the promotion
-    // handoff continuous, frozen rest pose -> ramp start).
+    // Seconds over which the idle motion eases in after a card mounts (or is
+    // promoted), growing out of the exact rest pose. The first 2 * entryRamp
+    // seconds play one out-and-back x swing: out via the global smooth-in
+    // (easeInOutCubic), home via the global smooth-out (easeOutCubic), so a
+    // fresh surface starts slow and glides back to rest instead of snapping
+    // sideways into the orbit's x extreme; afterwards the idle orbit resumes
+    // from the rest position. The y drift, the card-body sway and the cutout
+    // float sway ramp their amplitude in over entryRamp for the same reason
+    // (their sines run on absolute time, so an un-ramped amplitude jumps to an
+    // arbitrary phase the moment the frame loop starts).
     entryRamp: number;
 };
 
 export const DEFAULT_MOTION_PARAMS: MotionParams = {
-    orbitAmp: 0.1,
+    orbitAmp: 0.14,
     maxTilt: 20,
     speed: 0.2,
     ambient: 0.25,

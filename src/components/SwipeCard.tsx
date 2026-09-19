@@ -15,6 +15,7 @@ import {
   type MotionParams,
   type ParallaxCardKind,
 } from "../lib/parallaxPreview";
+import { easeInOutCubic, easeOutCubic } from "../lib/easing";
 import {
   SWIPE_THRESHOLD_PX,
   SWIPE_THRESHOLD_CARD_WIDTH_RATIO,
@@ -166,7 +167,12 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const tiltMotion = useRef({
       tilt: { x: 0, y: 0 },
       tiltTarget: { x: 0, y: 0 },
-      orbitPhase: 0,
+      // The x orbit is frozen at its center crossing (cos(pi/2) = 0) until the
+      // entry gesture is done, so the steady orbit resumes exactly from the
+      // rest pose; y starts at sin(0) = 0 already.
+      orbitPhaseX: Math.PI / (2 * 0.9),
+      orbitPhaseY: 0,
+      entryT: 0,
       scale: 1,
     });
     // Hover input for the body tilt: ONE window pointermove listener keyed on
@@ -658,11 +664,19 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         const m = tiltMotion.current;
         const p = tiltParamsRef.current;
 
+        // Entry ramp (the global smooth-in): grows the idle motion out of the
+        // rest pose over entryRamp seconds after the card mounts or is
+        // promoted, so it starts at the exact frozen rest position instead of
+        // snapping into the orbit's or sway's arbitrary phase.
+        m.entryT += dt;
+        const entry = easeInOutCubic(
+          p.entryRamp > 0 ? Math.min(1, m.entryT / p.entryRamp) : 1
+        );
+
         // Tilt input source, picked once per frame:
         // - phone + motion active: device orientation (frozen-in-space feel)
         // - phone + motion off: no tilt input (card sits still, sway only)
         // - desktop: pointer hover, falling back to the idle auto-orbit
-        m.orbitPhase += dt * p.speed;
         if (deviceTiltEnabled) {
           const d = deviceTilt.current.tilt;
           m.tiltTarget.x = d.x;
@@ -676,8 +690,27 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             m.tiltTarget.x = hover.pointer.x;
             m.tiltTarget.y = hover.pointer.y;
           } else {
-            m.tiltTarget.x = p.orbitAmp * 0.7 * Math.cos(m.orbitPhase * 0.9);
-            m.tiltTarget.y = p.orbitAmp * 0.5 * Math.sin(m.orbitPhase * 1.4);
+            // Entry gesture (first 2 * entryRamp seconds): one out-and-back x
+            // swing starting from the exact rest pose - out via the global
+            // smooth-in, home via the global smooth-out - then the idle orbit
+            // resumes from the rest position.
+            const gestureS = 2 * p.entryRamp;
+            if (m.entryT < gestureS) {
+              const u = m.entryT / gestureS;
+              m.tiltTarget.x =
+                p.orbitAmp *
+                0.7 *
+                (u < 0.5
+                  ? easeInOutCubic(2 * u)
+                  : 1 - easeOutCubic(2 * (u - 0.5)));
+            } else {
+              m.orbitPhaseX += dt * p.speed;
+              m.tiltTarget.x =
+                p.orbitAmp * 0.7 * Math.cos(m.orbitPhaseX * 0.9);
+            }
+            m.orbitPhaseY += dt * p.speed;
+            m.tiltTarget.y =
+              entry * p.orbitAmp * 0.5 * Math.sin(m.orbitPhaseY * 1.4);
           }
         }
 
@@ -691,8 +724,10 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         const eScale = Math.exp(-60 * dt);
         m.scale = m.scale * eScale + desScale * (1 - eScale);
 
-        // Ambient idle sway on the yaw, matching the preview's card body.
-        const swayRot = p.ambient * 1.2 * Math.sin(t * 1.2);
+        // Ambient idle sway on the yaw, matching the preview's card body. The
+        // amplitude ramps in with the entry so a freshly promoted card never
+        // snaps to the sway's arbitrary absolute-time phase.
+        const swayRot = entry * p.ambient * 1.2 * Math.sin(t * 1.2);
         // Phone device-tilt is isotropic and 1:1: the card's own max tilt equals
         // the saturation angle and both axes scale the same (no pitch trim).
         // Desktop hover keeps DEFAULT_MOTION_PARAMS.maxTilt and the 3:4 pitch trim.
