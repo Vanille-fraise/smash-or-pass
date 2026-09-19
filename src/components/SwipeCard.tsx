@@ -11,6 +11,8 @@ import {
   DEFAULT_MOTION_PARAMS,
   DEFAULT_SHOW_SUBJECT_SHADOW,
   ORBIT_X_FACTOR,
+  SWAY_FREQ,
+  SWAY_GAIN,
   type ColorAlgorithm,
   type FoilId,
   type MotionParams,
@@ -173,10 +175,13 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const tiltMotion = useRef({
       tilt: { x: 0, y: 0 },
       tiltTarget: { x: 0, y: 0 },
-      // The x orbit is frozen at its center crossing (cos(pi/2) = 0) until the
-      // entry gesture is done, so the steady orbit resumes exactly from the
-      // rest pose; y starts at sin(0) = 0 already.
-      orbitPhaseX: Math.PI / (2 * 0.9),
+      // The x orbit starts at its center crossing (cos = 0) and runs at its
+      // natural speed. Scenes start at the RIGHTWARD crossing so the entry
+      // settle (left-to-center) carries its momentum into the orbit; cutouts
+      // freeze the phase at the leftward crossing during the entry gesture so
+      // the steady orbit resumes exactly from the rest pose. Y starts at
+      // sin(0) = 0 already.
+      orbitPhaseX: kind === "scene" ? -Math.PI / (2 * 0.9) : Math.PI / (2 * 0.9),
       orbitPhaseY: 0,
       entryT: 0,
       scale: 1,
@@ -700,8 +705,9 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             // out-and-back x swing starting from the exact rest pose - out via
             // the global smooth-in, home via the global smooth-out. Scene cards
             // skip it: they rest tilted left (a parallax offset inside
-            // ParallaxCanvas that eases to center on promotion), so their body
-            // orbit just ramps in from the rest pose like y does.
+            // ParallaxCanvas that eases to center on promotion), so their orbit
+            // joins right away at its own natural speed, un-ramped, from the
+            // rightward crossing - the settling image keeps its momentum.
             const isCutout = kindRef.current !== "scene";
             const gestureS = 2 * p.entryRamp;
             if (isCutout && m.entryT < gestureS) {
@@ -715,7 +721,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             } else {
               m.orbitPhaseX += dt * p.speed;
               m.tiltTarget.x =
-                entry * p.orbitAmp * ORBIT_X_FACTOR * Math.cos(m.orbitPhaseX * 0.9);
+                p.orbitAmp * ORBIT_X_FACTOR * Math.cos(m.orbitPhaseX * 0.9);
             }
             m.orbitPhaseY += dt * p.speed;
             m.tiltTarget.y =
@@ -736,7 +742,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         // Ambient idle sway on the yaw, matching the preview's card body. The
         // amplitude ramps in with the entry so a freshly promoted card never
         // snaps to the sway's arbitrary absolute-time phase.
-        const swayRot = entry * p.ambient * 1.2 * Math.sin(t * 1.2);
+        const swayRot = entry * p.ambient * SWAY_GAIN * Math.sin(t * SWAY_FREQ);
         // Phone device-tilt is isotropic and 1:1: the card's own max tilt equals
         // the saturation angle and both axes scale the same (no pitch trim).
         // Desktop hover keeps DEFAULT_MOTION_PARAMS.maxTilt and the 3:4 pitch trim.

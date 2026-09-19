@@ -73,22 +73,24 @@ export type MotionParams = {
     maxEdgeStep: number;
     // Seconds over which the entry motion eases after a card mounts (or is
     // promoted), growing out of the exact rest pose. Scene (full-picture)
-    // cards rest slightly tilted LEFT while stacked and re-align to center
-    // over entryRamp via the global smooth-out (easeOutCubic) on promotion,
-    // reading as a parallax settle; their idle orbit amplitude ramps in over
-    // the same window. Cutouts instead play one out-and-back x body swing
-    // over 2 * entryRamp (out via the global smooth-in easeInOutCubic, home
-    // via easeOutCubic), and the y drift, the card-body sway and the cutout
-    // float sway ramp their amplitude in over entryRamp for the same reason
-    // (their sines run on absolute time, so an un-ramped amplitude jumps to an
-    // arbitrary phase the moment the frame loop starts).
+    // cards rest slightly tilted LEFT while stacked (SCENE_ENTRY_SHIFT plane
+    // units of parallax offset inside ParallaxCanvas) and re-align to center
+    // over entryRamp via the global smooth-out (easeOutCubic) on promotion;
+    // their body x orbit starts at its rightward center crossing at the
+    // orbit's own natural speed, so the settle carries its momentum straight
+    // into the orbit. Cutouts instead play one out-and-back x body swing over
+    // 2 * entryRamp (out via the global smooth-in easeInOutCubic, home via
+    // easeOutCubic), and the y drift, the card-body sway and the cutout float
+    // sway ramp their amplitude in over entryRamp (their sines run on absolute
+    // time, so an un-ramped amplitude jumps to an arbitrary phase the moment
+    // the frame loop starts).
     entryRamp: number;
 };
 
 export const DEFAULT_MOTION_PARAMS: MotionParams = {
-    orbitAmp: 0.14,
+    orbitAmp: 0.168,
     maxTilt: 20,
-    speed: 0.2,
+    speed: 0.24,
     ambient: 0.25,
     floatAmt: 1.7,
     depthGain: 3,
@@ -199,10 +201,19 @@ export const STRENGTH_ORBIT = 30;
 export const STRENGTH_HOVER = 8;
 
 // X-amplitude factor of the idle orbit (relative to orbitAmp): the yaw orbit
-// is trimmed against the pitch orbit to suit the 3:4 card. Also sizes the
-// scene entry offset, so a stacked scene rests exactly one orbit-x extreme
-// left and promotion glides it home along the orbit's own scale.
+// is trimmed against the pitch orbit to suit the 3:4 card.
 export const ORBIT_X_FACTOR = 0.7;
+
+// Left rest offset of a scene (full-picture) card, in parallax plane units
+// (the uShift unit): the stacked frozen pose rests at the full offset and
+// promotion eases it home over entryRamp. Sized independently of the orbit
+// so the settle stays a subtle hint of left tilt.
+export const SCENE_ENTRY_SHIFT = 1;
+
+// Ambient idle body sway on the yaw: amplitude gain over params.ambient and
+// angular frequency (rad/s). Raised +20% from the original 1.2 / 1.2.
+export const SWAY_GAIN = 1.44;
+export const SWAY_FREQ = 1.44;
 
 // Per-axis displacement factor on the published tilt: shift = tilt * strength *
 // factor, clamped to STRENGTH_HOVER * factor. X is the isotropic factor (phone

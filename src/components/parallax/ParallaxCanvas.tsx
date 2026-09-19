@@ -26,9 +26,9 @@ import {
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
     FOIL_SHADER_IDS,
-    ORBIT_X_FACTOR,
     PARALLAX_SHIFT_X,
     PARALLAX_SHIFT_Y_DESKTOP,
+    SCENE_ENTRY_SHIFT,
     STRENGTH_HOVER,
     STRENGTH_ORBIT,
     type ColorAlgorithm,
@@ -256,17 +256,20 @@ export default function ParallaxCanvas({
         const uniforms = three.material.uniforms;
         const m = motion.current;
         uniforms.uInvert.value = invertDepth ? 1 : 0;
-        // Scene entry: a stacked scene card rests tilted one orbit-x extreme
-        // LEFT (frozen draws run at entryT 0), and promotion eases that offset
-        // home over entryRamp via the global smooth-out - the adopting frame
-        // also starts at entryT 0, so the promoted card opens on the exact
-        // frozen pose and glides to center. Cutouts carry no offset.
+        // Scene entry: a stacked scene card rests tilted LEFT by
+        // SCENE_ENTRY_SHIFT plane units (frozen draws run at entryT 0), and
+        // promotion eases that offset home over entryRamp via the global
+        // smooth-out - the adopting frame also starts at entryT 0, so the
+        // promoted card opens on the exact frozen pose and glides to center.
+        // Cutouts carry no offset.
         const entryOut = easeOutCubic(
             params.entryRamp > 0 ? Math.min(1, m.entryT / params.entryRamp) : 1
         );
         const tiltX =
             m.tilt.x +
-            (isCutout ? 0 : -params.orbitAmp * ORBIT_X_FACTOR * (1 - entryOut));
+            (isCutout
+                ? 0
+                : -(SCENE_ENTRY_SHIFT / (STRENGTH_ORBIT * PARALLAX_SHIFT_X)) * (1 - entryOut));
         // Foil recipe + live tilt + time. Frozen surfaces (the stacked preview)
         // never show a foil, so a deposited scene adopts cleanly on promotion.
         uniforms.uFoil.value = frozenRef.current ? 0 : (foil ? FOIL_SHADER_IDS[foil] : 0);
