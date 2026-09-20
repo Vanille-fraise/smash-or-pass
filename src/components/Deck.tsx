@@ -65,6 +65,10 @@ export default function Deck({ initialListId }: DeckProps) {
     cardId: null,
     progress: SWIPE_PROGRESS_MIN,
   });
+  // True the instant a button/keyboard swipe commits, so the stacked card can
+  // jump straight to full scale without waiting on the (main-thread) rAF
+  // progress loop, which the promotion's synchronous WebGL build can starve.
+  const [isSwipeCommitted, setIsSwipeCommitted] = React.useState(false);
   const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
   const activeCardId = topCard?.id ?? null;
 
@@ -178,6 +182,9 @@ export default function Deck({ initialListId }: DeckProps) {
       });
       swipeMethodRef.current = SwipeMethod.Drag;
       dragVelocityRef.current = 0;
+      // Clear the commit flag in the same batch as the deck advance, so the
+      // freshly promoted stacked card starts at rest scale with no full-scale blip.
+      setIsSwipeCommitted(false);
       swipe(direction);
     },
     [swipe, activeList, stats.totalSwiped]
@@ -237,11 +244,16 @@ export default function Deck({ initialListId }: DeckProps) {
 
   const handleSwipeLeft = useCallback(() => {
     swipeMethodRef.current = SwipeMethod.Button;
+    // Commit synchronously in the click/keydown handler so --stacked-card-scale
+    // targets full scale in one main-thread moment; the compositor transition
+    // then animates the zoom even while the promotion's scene build blocks.
+    setIsSwipeCommitted(true);
     cardRef.current?.triggerSwipe("left");
   }, []);
 
   const handleSwipeRight = useCallback(() => {
     swipeMethodRef.current = SwipeMethod.Button;
+    setIsSwipeCommitted(true);
     cardRef.current?.triggerSwipe("right");
   }, []);
 
@@ -270,8 +282,11 @@ export default function Deck({ initialListId }: DeckProps) {
       ? swipeProgressState.progress
       : SWIPE_PROGRESS_MIN;
   const stackedCardScaleRange = STACKED_CARD_FULL_SCALE - STACKED_CARD_REST_SCALE;
-  const stackedCardScale =
-    STACKED_CARD_REST_SCALE + stackedCardScaleRange * activeCardSwipeProgress;
+  // A committed button/keyboard swipe targets full scale directly, ignoring the
+  // (now redundant, starvable) rAF progress; a drag still follows live progress.
+  const stackedCardScale = isSwipeCommitted
+    ? STACKED_CARD_FULL_SCALE
+    : STACKED_CARD_REST_SCALE + stackedCardScaleRange * activeCardSwipeProgress;
 
   // The deck reports its loading to the persistent on-top overlay and keeps its
   // content hidden until that overlay completes a rest cycle, so the card is
@@ -292,6 +307,13 @@ export default function Deck({ initialListId }: DeckProps) {
       cardActiveAtRef.current = performance.now();
     }
   }, [activeCardId, showContent]);
+
+  // Defensive: the commit flag can never stick if a card is promoted without
+  // onSwipe firing (e.g. unmount/navigation), so a new active card always
+  // starts uncommitted.
+  useEffect(() => {
+    setIsSwipeCommitted(false);
+  }, [activeCardId]);
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
