@@ -93,35 +93,35 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
         >
             {showModerationRules ? (
                 <>
-                    <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+                    <p className="mb-4 text-sm text-zinc-400">
                         {dictionary?.moderation?.visibility_change_warning ||
                             "Before making this list public, all content will be reviewed against our policy:"}
                     </p>
-                    <div className="mb-4 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-4">
-                        <h4 className="text-sm font-semibold text-zinc-900 dark:text-white mb-2">
+                    <div className="mb-4 rounded-lg bg-zinc-800 p-4">
+                        <h4 className="text-sm font-semibold text-white mb-2">
                             {dictionary?.moderation?.rules_title || "Content Policy"}
                         </h4>
                         <ul className="space-y-1.5">
                             {moderationRules.map((rule, index) => (
-                                <li key={index} className="flex items-start gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+                                <li key={index} className="flex items-start gap-2 text-sm text-zinc-400">
                                     <span className="text-red-500 mt-0.5">•</span>
                                     <span>{rule}</span>
                                 </li>
                             ))}
                         </ul>
                     </div>
-                    <p className="text-sm font-medium text-zinc-900 dark:text-white">
+                    <p className="text-sm font-medium text-white">
                         Change to <strong>{pendingVisibility ? visibilityLabels[pendingVisibility] : ""}</strong>?
                     </p>
                 </>
             ) : (
                 <>
-                    <p className="mb-6 text-sm text-zinc-600 dark:text-zinc-400">
+                    <p className="mb-6 text-sm text-zinc-400">
                         {entityType === "review"
                             ? (dictionary?.editor?.change_visibility_warning_review || "Changing visibility affects who can see your review.")
                             : (dictionary?.editor?.change_visibility_warning || "Changing visibility affects who can see your list.")}
                     </p>
-                    <p className="text-sm font-medium text-zinc-900 dark:text-white">
+                    <p className="text-sm font-medium text-white">
                         Are you sure you want to change to <strong>{pendingVisibility ? visibilityLabels[pendingVisibility] : ""}</strong>?
                     </p>
                 </>

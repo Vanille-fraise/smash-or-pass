@@ -17,7 +17,7 @@ export default function ImagePreview({ src, onRemove, alt = "Preview", variant =
         : "h-32 w-32 rounded-md aspect-square";
 
     return (
-        <div className={`group relative flex-shrink-0 overflow-hidden border-2 border-zinc-200 dark:border-zinc-700 ${isCircle ? "" : "bg-zinc-100 dark:bg-zinc-800"} ${containerClasses}`}>
+        <div className={`group relative flex-shrink-0 overflow-hidden border-2 border-zinc-700 ${isCircle ? "" : "bg-zinc-100 bg-zinc-800"} ${containerClasses}`}>
             {isCircle ? (
                 <Image src={src} alt={alt} className="h-full w-full object-cover" width={96} height={96} unoptimized={isLocalPreview} />
             ) : (

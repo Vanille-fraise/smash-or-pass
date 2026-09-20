@@ -85,12 +85,12 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
 
     return (
         <Modal isOpen={isOpen} onClose={onClose}>
-                <h2 className="mb-6 text-center text-2xl font-bold text-zinc-900 dark:text-white">
+                <h2 className="mb-6 text-center text-2xl font-bold text-white">
                     {dictionary.profile.edit}
                 </h2>
 
                 {error && (
-                    <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+                    <div className="mb-4 rounded-md p-3 text-sm bg-red-900/20 text-red-400">
                         {error}
                     </div>
                 )}
@@ -105,7 +105,7 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                                 allowRemove={false}
                             />
                         ) : (
-                            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-zinc-200 bg-zinc-100 text-2xl font-bold text-zinc-400 dark:border-zinc-700 dark:bg-zinc-800">
+                            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 text-2xl font-bold text-zinc-400 border-zinc-700 bg-zinc-800">
                                 {username ? username[0].toUpperCase() : "?"}
                             </div>
                         )}
@@ -119,23 +119,23 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{dictionary.profile.username}</label>
+                        <label className="mb-1 block text-sm font-medium text-zinc-300">{dictionary.profile.username}</label>
                         <input
                             type="text"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800 placeholder:text-zinc-400"
+                            className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800 placeholder:text-zinc-400"
                             placeholder={currentUsername || dictionary.profile.username}
                             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                         />
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{dictionary.profile.language}</label>
+                        <label className="mb-1 block text-sm font-medium text-zinc-300">{dictionary.profile.language}</label>
                         <select
                             value={selectedLang}
                             onChange={(e) => setSelectedLang(e.target.value)}
-                            className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800"
+                            className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800"
                         >
                             {i18n.locales.map((l) => (
                                 <option key={l} value={l}>
@@ -149,14 +149,14 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 rounded-md border border-zinc-300 py-2 font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                            className="flex-1 rounded-md border py-2 font-medium border-zinc-700 text-zinc-300 hover:bg-zinc-800"
                         >
                             {dictionary.profile.cancel}
                         </button>
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex-1 rounded-md bg-zinc-900 py-2 font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                            className="flex-1 rounded-md py-2 font-medium disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200"
                         >
                             {loading ? dictionary.profile.saving : dictionary.profile.save}
                         </button>

@@ -1,7 +1,7 @@
 @reference "../../app/globals.css";
 
 .panel {
-    @apply mt-2 w-full text-xs text-zinc-500 dark:text-zinc-400;
+    @apply mt-2 w-full text-xs text-zinc-400;
 }
 
 .fields {
@@ -19,7 +19,7 @@
 }
 
 .foldSummary {
-    @apply cursor-pointer select-none text-center text-[10px] uppercase tracking-wide text-zinc-400 dark:text-zinc-500;
+    @apply cursor-pointer select-none text-center text-[10px] uppercase tracking-wide text-zinc-500;
     list-style: none;
 }
 
@@ -55,23 +55,23 @@
 }
 
 .throwTrack {
-    @apply relative h-1.5 w-[120px] touch-none cursor-pointer rounded-full bg-zinc-300 dark:bg-zinc-600;
+    @apply relative h-1.5 w-[120px] touch-none cursor-pointer rounded-full bg-zinc-600;
 }
 
 .throwFill {
-    @apply absolute left-0 top-0 h-full rounded-full bg-zinc-500 dark:bg-zinc-300;
+    @apply absolute left-0 top-0 h-full rounded-full bg-zinc-300;
 }
 
 .throwThumb {
-    @apply absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-zinc-600 shadow dark:bg-zinc-200;
+    @apply absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow bg-zinc-200;
 }
 
 .throwInput {
-    @apply w-14 rounded-md border border-zinc-300 bg-transparent px-1 py-0.5 text-right tabular-nums text-zinc-600 dark:border-zinc-600 dark:text-zinc-300;
+    @apply w-14 rounded-md border bg-transparent px-1 py-0.5 text-right tabular-nums border-zinc-600 text-zinc-300;
 }
 
 .control select {
-    @apply rounded-md border border-zinc-300 bg-transparent px-1 py-0.5 text-zinc-600 dark:border-zinc-600 dark:text-zinc-300;
+    @apply rounded-md border bg-transparent px-1 py-0.5 border-zinc-600 text-zinc-300;
 }
 
 .value {
@@ -83,7 +83,7 @@
 }
 
 .button {
-    @apply cursor-pointer select-none rounded-md border border-zinc-300 px-2 py-0.5 text-zinc-600 disabled:cursor-default disabled:opacity-50 dark:border-zinc-600 dark:text-zinc-300;
+    @apply cursor-pointer select-none rounded-md border px-2 py-0.5 disabled:cursor-default disabled:opacity-50 border-zinc-600 text-zinc-300;
 }
 
 .status {

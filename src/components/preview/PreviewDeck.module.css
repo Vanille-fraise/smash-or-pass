@@ -13,16 +13,16 @@
 }
 
 .emptyStateTitle {
-    @apply text-xl font-semibold text-zinc-700 dark:text-zinc-200;
+    @apply text-xl font-semibold text-zinc-200;
 }
 
 .emptyStateSubtitle {
-    @apply text-sm text-zinc-600 dark:text-zinc-400 max-w-md;
+    @apply text-sm text-zinc-400 max-w-md;
 }
 
 /* Preview-only motion tuning strip, kept on top of the deck */
 .tuning {
-    @apply w-full max-w-3xl px-4 pb-2 text-xs text-zinc-500 dark:text-zinc-400;
+    @apply w-full max-w-3xl px-4 pb-2 text-xs text-zinc-400;
     position: relative;
     z-index: 20;
 }
@@ -36,7 +36,7 @@
 }
 
 .tuningButton {
-    @apply cursor-pointer select-none rounded-md border border-zinc-300 px-2 py-0.5 text-zinc-600 dark:border-zinc-600 dark:text-zinc-300;
+    @apply cursor-pointer select-none rounded-md border px-2 py-0.5 border-zinc-600 text-zinc-300;
 }
 
 /* Edition (holo) selector: same tokens as the tuning panel controls. */
@@ -45,5 +45,5 @@
 }
 
 .tuningSelect {
-    @apply cursor-pointer rounded-md border border-zinc-300 bg-transparent px-1 py-0.5 text-zinc-600 dark:border-zinc-600 dark:text-zinc-300;
+    @apply cursor-pointer rounded-md border bg-transparent px-1 py-0.5 border-zinc-600 text-zinc-300;
 }

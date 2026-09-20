@@ -13,9 +13,9 @@ const BASE_CLASS_NAME = "inline-flex items-center justify-center transition-all"
 const DEFAULT_VARIANT_CLASS_NAME = "rounded p-1";
 export const HEADER_ACTION_BUTTON_SIZE_CLASS_NAME = "h-8 w-8 md:h-auto md:w-auto md:px-3 md:py-1";
 const HEADER_VARIANT_CLASS_NAME = "h-8 w-8 md:h-6 md:w-6 rounded-full bg-transparent p-0";
-const DEFAULT_CLASS_NAME = "text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-300";
-const HEADER_CLASS_NAME = "text-zinc-600 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-700";
-const COPIED_CLASS_NAME = "bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400";
+const DEFAULT_CLASS_NAME = "text-zinc-400 hover:bg-zinc-700 hover:text-zinc-300";
+const HEADER_CLASS_NAME = "text-zinc-300 hover:bg-zinc-700";
+const COPIED_CLASS_NAME = "bg-green-900/30 text-green-400";
 const DEFAULT_ICON_SIZE = 14;
 const HEADER_ICON_SIZE = 12;
 

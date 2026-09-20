@@ -157,9 +157,9 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                   </button>
 
                   {profileOpen && !isGuest && (
-                    <div className="absolute right-0 top-12 w-64 rounded-xl border border-white/20 bg-white/30 p-2 shadow-xl backdrop-blur-xl dark:border-white/10 dark:bg-black/80">
+                    <div className="absolute right-0 top-12 w-64 rounded-xl border p-2 shadow-xl backdrop-blur-xl border-white/10 bg-black/80">
                       <div className="flex items-start justify-between gap-2 px-3 py-2">
-                        <div className="min-w-0 text-xs text-zinc-500 dark:text-zinc-400">
+                        <div className="min-w-0 text-xs text-zinc-400">
                           {user.email}
                         </div>
                         <button
@@ -168,7 +168,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                             setReportBugOpen(true);
                             setProfileOpen(false);
                           }}
-                          className={`${styles.settingButton} !bg-transparent hover:!bg-white/30 dark:!bg-transparent dark:hover:!bg-white/20`}
+                          className={`${styles.settingButton} !bg-transparent hover:!bg-white/20`}
                           title={dictionary.profile.report_bug.open}
                           aria-label={dictionary.profile.report_bug.open}
                         >
@@ -193,7 +193,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                           setEditProfileOpen(true);
                           setProfileOpen(false);
                         }}
-                        className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-700 hover:bg-white/20 dark:text-zinc-200 dark:hover:bg-white/10"
+                        className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-200 hover:bg-white/10"
                       >
                         {dictionary.nav.edit_profile}
                       </button>
@@ -202,7 +202,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                           logout();
                           setProfileOpen(false);
                         }}
-                        className="w-full rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-white/20 dark:text-red-400 dark:hover:bg-white/10"
+                        className="w-full rounded-md px-3 py-2 text-left text-sm text-red-400 hover:bg-white/10"
                       >
                         {dictionary.nav.logout}
                       </button>

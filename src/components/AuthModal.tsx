@@ -86,31 +86,31 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} closable={!!user}>
-            <h2 className="mb-6 text-center text-2xl font-bold text-zinc-900 dark:text-white">
+            <h2 className="mb-6 text-center text-2xl font-bold text-white">
                 {isLogin ? dictionary.auth.login : dictionary.auth.signup}
             </h2>
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{dictionary.auth.email}</label>
+                    <label className="mb-1 block text-sm font-medium text-zinc-300">{dictionary.auth.email}</label>
                     <input
                         type="email"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800"
+                        className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800"
                         placeholder="you@example.com"
                         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     />
                 </div>
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{dictionary.auth.password}</label>
+                    <label className="mb-1 block text-sm font-medium text-zinc-300">{dictionary.auth.password}</label>
                     <input
                         type="password"
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800"
+                        className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800"
                         placeholder="••••••••"
                         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     />
@@ -119,22 +119,22 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-md bg-zinc-900 py-2 font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                    className="w-full rounded-md py-2 font-medium disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200"
                 >
                     {loading ? "Loading..." : isLogin ? dictionary.auth.login : dictionary.auth.signup}
                 </button>
             </form>
 
             <div className="my-6 flex items-center gap-4">
-                <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-px flex-1 bg-zinc-700" />
                 <span className="text-xs text-zinc-500">{dictionary.auth.or}</span>
-                <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-px flex-1 bg-zinc-700" />
             </div>
 
             <button
                 onClick={handleGoogle}
                 type="button"
-                className="flex w-full items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white py-2 font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                className="flex w-full items-center justify-center gap-2 rounded-md border py-2 font-medium border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
             >
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
                     <path
@@ -163,7 +163,7 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
                 </span>{" "}
                 <button
                     onClick={() => setIsLogin(!isLogin)}
-                    className="font-medium text-zinc-900 underline hover:no-underline dark:text-white"
+                    className="font-medium underline hover:no-underline text-white"
                 >
                     {isLogin ? dictionary.auth.signup : dictionary.auth.login}
                 </button>
@@ -171,16 +171,16 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
 
             {/* Guest Login Section */}
             <div className="mt-6 flex items-center gap-4">
-                <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-px flex-1 bg-zinc-700" />
                 <span className="text-xs text-zinc-500">{dictionary.auth.or}</span>
-                <div className="h-px flex-1 bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-px flex-1 bg-zinc-700" />
             </div>
 
             <button
                 onClick={handleGuest}
-                className={`mt-4 w-full rounded-md border border-zinc-300 bg-transparent py-2 font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-400 ${isGuest
-                    ? "bg-zinc-50 dark:bg-zinc-800/60"
-                    : "hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                className={`mt-4 w-full rounded-md border bg-transparent py-2 font-medium border-zinc-700 text-zinc-400 ${isGuest
+                    ? "bg-zinc-800/60"
+                    : "hover:bg-zinc-800"
                     }`}
             >
                 {isGuest ? dictionary.auth.logged_as_guest : dictionary.auth.login_as_guest}
@@ -189,13 +189,13 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
             {/* Language selector for guests */}
             {isGuest && (
                 <div className="mt-4">
-                    <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                    <label className="mb-1 block text-sm font-medium text-zinc-300">
                         {dictionary.profile?.language || "Language"}
                     </label>
                     <select
                         value={lang}
                         onChange={(e) => handleLanguageChange(e.target.value)}
-                        className="w-full rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800"
+                        className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800"
                     >
                         {i18n.locales.map((l) => (
                             <option key={l} value={l}>
@@ -209,7 +209,7 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
             {user && (
                 <button
                     onClick={onClose}
-                    className="absolute right-4 top-4 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                    className="absolute right-4 top-4 text-zinc-400 hover:text-zinc-200"
                 >
                     ✕
                 </button>

@@ -527,7 +527,7 @@ export default function EditSmashListsPage() {
   const selectedList = lists.find((l) => l.id === selectedId);
 
   return (
-    <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-white dark:bg-black">
+    <div className="flex h-[calc(100vh-64px)] w-full overflow-hidden bg-black">
       {notification && (
         <div
           className={`fixed bottom-6 right-6 z-50 rounded-md px-4 py-2 text-white shadow-lg transition-opacity duration-300 ${notification.type === "success" ? "bg-green-600" : "bg-red-600"}`}
@@ -537,9 +537,9 @@ export default function EditSmashListsPage() {
       )}
 
       {/* Sidebar */}
-      <div className="flex w-72 flex-col border-r border-zinc-200 bg-zinc-50 pt-12 dark:border-zinc-800 dark:bg-zinc-900/50">
+      <div className="flex w-72 flex-col border-r pt-12 border-zinc-800 bg-zinc-900/50">
         <div className="p-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
             My Lists
           </h2>
         </div>
@@ -550,8 +550,8 @@ export default function EditSmashListsPage() {
               onClick={() => setSelectedId(ls.id)}
               className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
                 selectedId === ls.id
-                  ? "bg-zinc-200 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-white"
-                  : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/50"
+                  ? "font-medium bg-zinc-800 text-white"
+                  : "text-zinc-400 hover:bg-zinc-800/50"
               }`}
             >
               <div className="flex items-center overflow-hidden">
@@ -568,7 +568,7 @@ export default function EditSmashListsPage() {
               </div>
               <button
                 onClick={(e) => handleDeleteList(ls.id, ls.name, e)}
-                className="hidden rounded p-1 text-zinc-400 hover:bg-red-100 hover:text-red-500 group-hover:block dark:hover:bg-red-900/30"
+                className="hidden rounded p-1 text-zinc-400 hover:text-red-500 group-hover:block hover:bg-red-900/30"
                 title="Delete list"
               >
                 <svg
@@ -589,19 +589,19 @@ export default function EditSmashListsPage() {
             </div>
           ))}
         </div>
-        <div className="border-t border-zinc-200 p-4 dark:border-zinc-800">
+        <div className="border-t p-4 border-zinc-800">
           <div className="flex gap-2">
             <input
               type="text"
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
               placeholder="New list name..."
-              className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
+              className="min-w-0 flex-1 rounded-md border px-2 py-1.5 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 text-zinc-50"
               onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
             />
             <button
               onClick={handleCreateList}
-              className="cursor-pointer rounded-md bg-zinc-900 px-3 py-1.5 text-sm text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="cursor-pointer rounded-md px-3 py-1.5 text-sm bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
             >
               +
             </button>
@@ -614,12 +614,12 @@ export default function EditSmashListsPage() {
         {selectedId && selectedList ? (
           <>
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-zinc-200 bg-white px-8 py-6 dark:border-zinc-800 dark:bg-black">
+            <div className="flex items-center justify-between border-b px-8 py-6 border-zinc-800 bg-black">
               <div className="flex items-center gap-4">
                 <Link
                   href={`/smash-list/${selectedId}`}
                   target="_blank"
-                  className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
+                  className="group relative flex h-10 w-28 items-center justify-center rounded-full border-2 text-sm font-bold transition-all border-white bg-white text-zinc-900 hover:bg-black hover:text-white"
                 >
                   <span className="absolute transition-opacity duration-200 group-hover:opacity-0">
                     Play
@@ -629,10 +629,10 @@ export default function EditSmashListsPage() {
                   </span>
                 </Link>
                 <div>
-                  <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
+                  <h1 className="text-2xl font-bold text-white">
                     {selectedList.name}
                   </h1>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  <p className="text-sm text-zinc-400">
                     {items.length} items
                   </p>
                 </div>
@@ -643,9 +643,9 @@ export default function EditSmashListsPage() {
             <div className="flex-1 overflow-y-auto p-8">
               {/* Conflict Resolution */}
               {showConflictChoice && (
-                <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
+                <div className="mb-6 rounded-lg border p-4 border-amber-900/50 bg-amber-950/20">
                   <div className="flex items-center justify-between">
-                    <div className="text-sm text-amber-900 dark:text-amber-200">
+                    <div className="text-sm text-amber-200">
                       <span className="font-semibold">
                         {conflicts} name conflicts found.
                       </span>{" "}
@@ -653,7 +653,7 @@ export default function EditSmashListsPage() {
                     </div>
                     <div className="flex gap-2">
                       <button
-                        className="cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-50 dark:bg-amber-900 dark:text-amber-100"
+                        className="cursor-pointer rounded px-3 py-1 text-xs font-medium shadow-sm hover:bg-amber-50 bg-amber-900 text-amber-100"
                         onClick={() => resolveConflicts("keep")}
                       >
                         Keep Both
@@ -665,7 +665,7 @@ export default function EditSmashListsPage() {
                         Replace
                       </button>
                       <button
-                        className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium text-amber-700 hover:text-amber-900 dark:text-amber-400"
+                        className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium hover:text-amber-900 text-amber-400"
                         onClick={() => resolveConflicts("ignore")}
                       >
                         Ignore
@@ -688,16 +688,16 @@ export default function EditSmashListsPage() {
                       duration: ANIMATION_DURATION,
                       ease: "easeInOut",
                     }}
-                    className="group mb-8 relative rounded-xl border border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/20 overflow-hidden"
+                    className="group mb-8 relative rounded-xl border border-zinc-800 bg-zinc-900/20 overflow-hidden"
                   >
                     <div className="p-6">
                       <div
                         onClick={() => setShowAddForm(false)}
-                        className="cursor-pointer absolute top-4 right-4 opacity-0 transition-opacity hover:opacity-100 p-2 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 peer-hover:opacity-100"
+                        className="cursor-pointer absolute top-4 right-4 opacity-0 transition-opacity hover:opacity-100 p-2 hover:bg-zinc-700 rounded-full text-zinc-400 hover:text-zinc-200 peer-hover:opacity-100"
                       ></div>
                       <button
                         onClick={() => setShowAddForm(false)}
-                        className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
+                        className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
                         title="Close panel"
                       >
                         <svg
@@ -725,7 +725,7 @@ export default function EditSmashListsPage() {
                               type="text"
                               value={newName}
                               onChange={(e) => setNewName(e.target.value)}
-                              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                              className="w-full rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900"
                               placeholder="e.g. Pizza"
                             />
                           </div>
@@ -736,7 +736,7 @@ export default function EditSmashListsPage() {
                             <textarea
                               value={newDesc}
                               onChange={(e) => setNewDesc(e.target.value)}
-                              className="flex-1 w-full resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                              className="flex-1 w-full resize-none rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900"
                               placeholder="Optional description..."
                             />
                           </div>
@@ -756,20 +756,20 @@ export default function EditSmashListsPage() {
                           <button
                             onClick={handleAddSingle}
                             disabled={!newName || !newImage}
-                            className="cursor-pointer w-full rounded-md bg-zinc-900 px-6 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+                            className="cursor-pointer w-full rounded-md px-6 py-2 text-sm font-medium disabled:opacity-50 bg-zinc-100 text-zinc-900"
                           >
                             Add Item
                           </button>
                           <div className="relative flex items-center gap-2">
-                            <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                            <div className="h-px flex-1 bg-zinc-700"></div>
                             <span className="text-xs font-medium text-zinc-400">
                               OR
                             </span>
-                            <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                            <div className="h-px flex-1 bg-zinc-700"></div>
                           </div>
                           <button
                             onClick={handleFolderSelect}
-                            className="cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900"
+                            className="cursor-pointer w-full rounded-md border px-6 py-2 text-sm font-medium border-zinc-700 bg-black text-zinc-300 hover:bg-zinc-900"
                           >
                             Upload Folder
                           </button>
@@ -800,7 +800,7 @@ export default function EditSmashListsPage() {
                     <div className="w-full max-w-[180px]">
                       <button
                         onClick={() => setShowAddForm(!showAddForm)}
-                        className="group relative flex w-full aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-transparent text-zinc-400 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-600 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-300"
+                        className="group relative flex w-full aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed bg-transparent text-zinc-400 transition-colors border-zinc-700 hover:border-zinc-600 hover:bg-zinc-800/50 hover:text-zinc-300"
                       >
                         {showAddForm ? (
                           <>
@@ -874,7 +874,7 @@ export default function EditSmashListsPage() {
         ) : (
           <div className="flex h-full flex-col items-center justify-center text-zinc-400">
             <div className="mb-4 text-6xl">📝</div>
-            <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">
+            <h2 className="text-xl font-semibold text-white">
               Select a list
             </h2>
             <p className="mt-2 max-w-xs text-center text-sm">

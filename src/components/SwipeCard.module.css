@@ -11,7 +11,7 @@
 }
 
 .innerContent {
-  @apply relative w-full h-full overflow-hidden rounded-xl bg-white dark:bg-zinc-900;
+  @apply relative w-full h-full overflow-hidden rounded-xl bg-zinc-900;
   user-select: none;
   /* rotateX/rotateY are written imperatively each frame by the card's hover-tilt
      rAF loop, but only while the card is the interactive parallax card. */
@@ -36,12 +36,12 @@
 }
 
 .placeholder {
-  @apply flex h-full w-full items-center justify-center bg-zinc-100 dark:bg-zinc-800;
+  @apply flex h-full w-full items-center justify-center bg-zinc-800;
   user-select: none;
 }
 
 .placeholderText {
-  @apply text-zinc-700 dark:text-zinc-200 text-2xl font-semibold;
+  @apply text-zinc-200 text-2xl font-semibold;
   user-select: none;
 }
 

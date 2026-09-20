@@ -160,10 +160,10 @@ export default function MultiImageUpload({ attachments, disabled = false, onChan
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between gap-3">
-                <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                <label className="block text-sm font-medium text-zinc-300">
                     {dictionary.profile.report_bug.attachments}
                 </label>
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="text-xs text-zinc-400">
                     {attachments.length}/{CONTACT_ATTACHMENT_MAX_COUNT}
                 </span>
             </div>
@@ -227,7 +227,7 @@ export default function MultiImageUpload({ attachments, disabled = false, onChan
             </div>
 
             {error ? (
-                <div className="rounded-md bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+                <div className="rounded-md p-3 text-sm bg-red-900/20 text-red-400">
                     {error}
                 </div>
             ) : null}

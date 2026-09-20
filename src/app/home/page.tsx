@@ -44,9 +44,9 @@ export default function HomePage() {
     }, [debouncedSearch]);
 
     return (
-        <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 dark:bg-black dark:text-zinc-500">
+        <div className="min-h-screen font-sans bg-black text-zinc-500">
             {/* Hero Section */}
-            <div className="relative overflow-hidden bg-zinc-900 px-6 py-24 text-center text-white dark:bg-zinc-950 sm:px-16">
+            <div className="relative overflow-hidden px-6 py-24 text-center text-white bg-zinc-950 sm:px-16">
                 <div className="relative z-10 mx-auto max-w-2xl">
                     <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
                         Discover <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">Smash Lists</span>
@@ -82,46 +82,46 @@ export default function HomePage() {
 
             {/* Main Content */}
             <main className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
-                <h2 className="mb-8 text-2xl font-bold text-zinc-900 dark:text-white">
+                <h2 className="mb-8 text-2xl font-bold text-white">
                     {debouncedSearch ? `Results for "${debouncedSearch}"` : "Most Popular"}
                 </h2>
 
                 {loading ? (
                     <div className="flex justify-center py-20">
-                        <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-900 dark:border-zinc-700 dark:border-t-white"></div>
+                        <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white"></div>
                     </div>
                 ) : lists.length > 0 ? (
                     <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
                         {lists.map((list) => (
-                            <Link key={list.id} href={`/smash-list/${list.id}`} className="group relative block aspect-square overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition-all dark:border-zinc-800 dark:bg-zinc-900">
+                            <Link key={list.id} href={`/smash-list/${list.id}`} className="group relative block aspect-square overflow-hidden rounded-xl border shadow-sm transition-all border-zinc-800 bg-zinc-900">
                                 {/* Thumbnail */}
                                 <div className="absolute inset-0 h-full w-full">
                                     {list.thumbnail ? (
                                         <Image src={list.thumbnail} alt={list.name} fill className="object-cover transition-transform duration-300 group-hover:scale-105" />
                                     ) : (
-                                        <div className="flex h-full w-full items-center justify-center bg-zinc-200 text-zinc-400 dark:bg-zinc-800">
+                                        <div className="flex h-full w-full items-center justify-center text-zinc-400 bg-zinc-800">
                                             <span className="text-6xl select-none">🎲</span>
                                         </div>
                                     )}
                                 </div>
 
                                 {/* Info */}
-                                <div className="absolute inset-x-0 bottom-0 z-10 bg-white/95 p-4 backdrop-blur-sm dark:bg-zinc-900/95">
-                                    <h3 className="truncate text-lg font-semibold text-zinc-900 dark:text-white">{list.name}</h3>
+                                <div className="absolute inset-x-0 bottom-0 z-10 p-4 backdrop-blur-sm bg-zinc-900/95">
+                                    <h3 className="truncate text-lg font-semibold text-white">{list.name}</h3>
                                     <div className="mt-2 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
                                             {list.creator?.photoURL ? (
                                                 <Image src={list.creator.photoURL} alt={list.creator.username} width={24} height={24} className="rounded-full object-cover" />
                                             ) : (
-                                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-zinc-200 text-[10px] font-bold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                                <div className="flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold bg-zinc-800 text-zinc-400">
                                                     {list.creator?.username?.charAt(0).toUpperCase() || "?"}
                                                 </div>
                                             )}
-                                            <span className="text-sm text-zinc-500 dark:text-zinc-400 truncate max-w-[100px]">
+                                            <span className="text-sm text-zinc-400 truncate max-w-[100px]">
                                                 {list.creator?.username || "Anonymous"}
                                             </span>
                                         </div>
-                                        <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+                                        <span className="rounded-full px-2 py-0.5 text-xs bg-zinc-800 text-zinc-400">
                                             {list.itemCount} items
                                         </span>
                                     </div>
@@ -131,13 +131,13 @@ export default function HomePage() {
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-20 text-center">
-                        <div className="rounded-full bg-zinc-100 p-6 dark:bg-zinc-900">
+                        <div className="rounded-full p-6 bg-zinc-900">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                         </div>
-                        <h3 className="mt-4 text-sm font-semibold text-zinc-900 dark:text-white">No lists found</h3>
-                        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Try adjusting your search terms.</p>
+                        <h3 className="mt-4 text-sm font-semibold text-white">No lists found</h3>
+                        <p className="mt-1 text-sm text-zinc-400">Try adjusting your search terms.</p>
                     </div>
                 )}
             </main>

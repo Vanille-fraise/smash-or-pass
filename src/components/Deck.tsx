@@ -326,7 +326,7 @@ export default function Deck({ initialListId }: DeckProps) {
       <div className={styles.cardArea}>
         <div className={`${styles.cardWrapper} flex-col gap-3`}>
           {isPhoneViewport && (
-            <div className="z-20 text-sm font-medium text-zinc-600 dark:text-zinc-400 font-sans">
+            <div className="z-20 text-sm font-medium text-zinc-400 font-sans">
               {stats.totalSwiped}/{stats.total}
             </div>
           )}
@@ -400,7 +400,7 @@ export default function Deck({ initialListId }: DeckProps) {
                     <div className="mt-4">
                       <Link
                         href={`/${navLang}/home`}
-                        className="cursor-pointer rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                        className="cursor-pointer rounded-md px-4 py-2 text-sm font-medium transition-colors bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
                       >
                         {dictionary.deck.home}
                       </Link>

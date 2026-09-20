@@ -52,7 +52,7 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-center text-xl font-bold focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                    className="w-full rounded-md border px-3 py-2 text-center text-xl font-bold focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 text-white"
                     placeholder={dictionary.editor.name}
                 />
                 <div className="flex flex-col items-center gap-4">
@@ -63,7 +63,7 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
                             onRemove={() => setImage(undefined)}
                         />
                     ) : (
-                        <div className="h-32 w-32 flex-shrink-0 overflow-hidden rounded-md border-2 border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 flex items-center justify-center text-4xl font-bold text-zinc-400">
+                        <div className="h-32 w-32 flex-shrink-0 overflow-hidden rounded-md border-2 border-zinc-700 bg-zinc-800 flex items-center justify-center text-4xl font-bold text-zinc-400">
                             🖼️
                         </div>
                     )}
@@ -80,14 +80,14 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 rounded-md border border-zinc-300 py-2 font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        className="flex-1 rounded-md border py-2 font-medium border-zinc-700 text-zinc-300 hover:bg-zinc-800"
                     >
                         {dictionary.profile.cancel}
                     </button>
                     <button
                         type="submit"
                         disabled={loading}
-                        className="flex-1 rounded-md bg-zinc-900 py-2 font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-900 dark:hover:bg-zinc-200"
+                        className="flex-1 rounded-md py-2 font-medium disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200"
                     >
                         {loading ? dictionary.profile.saving : dictionary.profile.save}
                     </button>

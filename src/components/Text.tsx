@@ -18,13 +18,13 @@ interface TextProps extends React.HTMLAttributes<HTMLElement> {
 
 const variants: Record<TextVariant, string> = {
     h1: "text-4xl font-extrabold tracking-tight sm:text-5xl",
-    h2: "text-2xl font-bold text-zinc-900 dark:text-white",
-    h3: "text-lg font-semibold text-zinc-900 dark:text-white",
+    h2: "text-2xl font-bold text-white",
+    h3: "text-lg font-semibold text-white",
     subtitle: "text-lg text-zinc-400",
     body: "text-base",
-    small: "text-sm text-zinc-500 dark:text-zinc-400",
-    caption: "text-xs text-zinc-500 dark:text-zinc-400",
-    label: "text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400",
+    small: "text-sm text-zinc-400",
+    caption: "text-xs text-zinc-400",
+    label: "text-xs font-semibold uppercase tracking-wider text-zinc-400",
 };
 
 export default function Text({

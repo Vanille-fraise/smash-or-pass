@@ -46,7 +46,7 @@ function Slider({
                 step={step}
                 value={value}
                 onChange={(e) => onChange(Number(e.target.value))}
-                className="w-full accent-zinc-900 dark:accent-zinc-100"
+                className="w-full accent-zinc-100"
             />
         </label>
     );
@@ -112,7 +112,7 @@ export default function PreviewLoadingPage() {
                 </div>
             </main>
 
-            <div className="fixed left-4 z-30 flex w-64 flex-col gap-2 overflow-y-auto rounded-md bg-zinc-900 p-3 text-white dark:bg-zinc-100 dark:text-zinc-900"
+            <div className="fixed left-4 z-30 flex w-64 flex-col gap-2 overflow-y-auto rounded-md p-3 bg-zinc-100 text-zinc-900"
                 style={{
                     top: "calc(var(--navbar-height, 68px) + 1rem)",
                     maxHeight: "calc(100dvh - var(--navbar-height, 68px) - 2rem)",
@@ -138,7 +138,7 @@ export default function PreviewLoadingPage() {
                                 const v = Number(e.target.value);
                                 if (!Number.isNaN(v)) set("withinGapS", v);
                             }}
-                            className="w-16 rounded border border-zinc-700 bg-zinc-800 px-1 py-0.5 text-right text-xs dark:border-zinc-300 dark:bg-zinc-200"
+                            className="w-16 rounded border px-1 py-0.5 text-right text-xs border-zinc-300 bg-zinc-200"
                         />
                     </span>
                     <input
@@ -148,7 +148,7 @@ export default function PreviewLoadingPage() {
                         step={0.05}
                         value={tuning.withinGapS}
                         onChange={(e) => set("withinGapS", Number(e.target.value))}
-                        className="w-full accent-zinc-900 dark:accent-zinc-100"
+                        className="w-full accent-zinc-100"
                     />
                 </label>
                 <Slider
@@ -210,7 +210,7 @@ export default function PreviewLoadingPage() {
                                     e.target.value === "" ? null : Number(e.target.value)
                                 )
                             }
-                            className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs dark:border-zinc-300 dark:bg-zinc-200"
+                            className="w-full rounded border px-2 py-1 text-xs border-zinc-300 bg-zinc-200"
                         />
                         <span className="text-xs">to</span>
                         <input
@@ -224,7 +224,7 @@ export default function PreviewLoadingPage() {
                                     e.target.value === "" ? null : Number(e.target.value)
                                 )
                             }
-                            className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs dark:border-zinc-300 dark:bg-zinc-200"
+                            className="w-full rounded border px-2 py-1 text-xs border-zinc-300 bg-zinc-200"
                         />
                     </div>
                 </label>
@@ -233,8 +233,8 @@ export default function PreviewLoadingPage() {
                     onClick={() => set("shakeFirst", !tuning.shakeFirst)}
                     className={`w-full rounded px-2 py-1 text-xs font-semibold ${
                         tuning.shakeFirst
-                            ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
-                            : "border border-zinc-700 bg-zinc-800 dark:border-zinc-300 dark:bg-zinc-200"
+                            ? "bg-zinc-900 text-zinc-100"
+                            : "border border-zinc-300 bg-zinc-200"
                     }`}
                 >
                     First: {tuning.shakeFirst ? "shake then jump" : "jump then shake"}
@@ -293,7 +293,7 @@ export default function PreviewLoadingPage() {
                                 : tuning.rollEasing
                         }
                         onChange={(e) => set("rollEasing", e.target.value as RollEasing)}
-                        className="w-full rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs dark:border-zinc-300 dark:bg-zinc-200"
+                        className="w-full rounded border px-2 py-1 text-xs border-zinc-300 bg-zinc-200"
                     >
                         {ROLL_EASING_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -352,8 +352,8 @@ export default function PreviewLoadingPage() {
                     onClick={() => set("pauseToPause", !tuning.pauseToPause)}
                     className={`w-full rounded px-2 py-1 text-xs font-semibold ${
                         tuning.pauseToPause
-                            ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
-                            : "border border-zinc-700 bg-zinc-800 dark:border-zinc-300 dark:bg-zinc-200"
+                            ? "bg-zinc-900 text-zinc-100"
+                            : "border border-zinc-300 bg-zinc-200"
                     }`}
                 >
                     Cycle pause-to-pause: {tuning.pauseToPause ? "on" : "off"}

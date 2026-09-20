@@ -1233,9 +1233,9 @@ export default function EditSmashListsPage() {
   const sidebarContent = (
     <>
       <Sidebar title={dictionary.editor.my_lists} footer={
-        <div className="rounded-2xl border border-sky-200/80 bg-sky-50/70 p-3 shadow-sm dark:border-sky-900/40 dark:bg-sky-950/20">
+        <div className="rounded-2xl border p-3 shadow-sm border-sky-900/40 bg-sky-950/20">
           <div className="mb-3">
-            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <p className="text-sm font-semibold text-zinc-100">
               {dictionary.editor.create_list_title || "Create a new list"}
             </p>
           </div>
@@ -1246,7 +1246,7 @@ export default function EditSmashListsPage() {
               value={newListName}
               onChange={(e) => setNewListName(e.target.value)}
               placeholder={dictionary.editor.new_list_placeholder}
-              className="min-w-0 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 shadow-sm focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-zinc-100"
+              className="min-w-0 w-full rounded-xl border px-3 py-2.5 text-sm shadow-sm focus:outline-none border-zinc-700 bg-zinc-950 text-zinc-50 focus:border-zinc-100"
               onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
             />
             <TextButton
@@ -1295,30 +1295,30 @@ export default function EditSmashListsPage() {
       {selectedId && selectedList ? (
         <>
           {/* Header */}
-          <div className="group/header relative z-10 flex items-center justify-between border-b border-zinc-200/50 bg-white/80 px-4 md:px-8 py-4 md:py-6 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
+          <div className="group/header relative z-10 flex items-center justify-between border-b px-4 md:px-8 py-4 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80">
             <div className="flex items-center gap-4">
               {/* Desktop: styled like Review button */}
               <PlayListLink
                 href={`/${navLang}/smash-list/${selectedId}`}
-                className="hidden md:flex group relative h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
+                className="hidden md:flex group relative h-10 w-28 items-center justify-center rounded-full border-2 text-sm font-bold transition-all border-white bg-white text-zinc-900 hover:bg-black hover:text-white"
               >
                 <span>{dictionary.editor.play}</span>
               </PlayListLink>
               {/* Mobile: circular icon button */}
               <PlayListLink
                 href={`/${navLang}/smash-list/${selectedId}`}
-                className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
+                className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-white bg-white"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-white dark:text-zinc-900">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-zinc-900">
                   <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
                 </svg>
               </PlayListLink>
 
               <div className="group/editable flex items-center gap-4">
                 <div
-                  className={`relative h-10 w-10 md:h-16 md:w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-100 dark:bg-zinc-900 ${selectedList.thumbnail && selectedList.thumbnail !== selectedList.verifiedThumbnail
+                  className={`relative h-10 w-10 md:h-16 md:w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-900 ${selectedList.thumbnail && selectedList.thumbnail !== selectedList.verifiedThumbnail
                     ? 'border-amber-500'
-                    : 'border-zinc-200 dark:border-zinc-800'
+                    : 'border-zinc-800'
                     }`}
                   onClick={handleOpenThumbnailModal}
                   data-analytics-id={EVENT.editOpenThumbnail}
@@ -1326,7 +1326,7 @@ export default function EditSmashListsPage() {
                   <ListThumbnail
                     list={selectedList}
                     className="h-full w-full object-cover"
-                    fallbackClassName="bg-zinc-100 text-lg md:text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                    fallbackClassName="text-lg md:text-2xl font-bold bg-zinc-800 text-zinc-500"
                     useVerified={false}
                   />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover/editable:opacity-100">
@@ -1345,7 +1345,7 @@ export default function EditSmashListsPage() {
                   )}
                   <Text
                     variant="h2"
-                    className={`cursor-pointer ${selectedList.name !== selectedList.verifiedName ? '!text-zinc-500 dark:!text-zinc-400' : ''}`}
+                    className={`cursor-pointer ${selectedList.name !== selectedList.verifiedName ? '!text-zinc-400' : ''}`}
                     onClick={handleOpenThumbnailModal}
                   >
                     {selectedList.name}
@@ -1359,7 +1359,7 @@ export default function EditSmashListsPage() {
                     <button
                       onClick={() => setShowVisMenu(!showVisMenu)}
                       data-analytics-id={EVENT.editVisibilityMenu}
-                      className={`flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700`}
+                      className={`flex items-center justify-center gap-1.5 rounded-full ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-xs font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700`}
                     >
                       {getVisibilityIcon(selectedList.privacy || 'public')}
 
@@ -1367,24 +1367,24 @@ export default function EditSmashListsPage() {
                     </button>
 
                     {showVisMenu && (
-                        <div className="fixed inset-x-4 top-24 md:absolute md:inset-auto md:left-0 md:top-full md:mt-2 w-auto md:w-72 origin-top rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
+                        <div className="fixed inset-x-4 top-24 md:absolute md:inset-auto md:left-0 md:top-full md:mt-2 w-auto md:w-72 origin-top rounded-lg border p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none border-zinc-700 bg-zinc-900 z-50">
                           {(["public", "unlisted", "private"] as const).map((v) => (
                             <button
                               key={v}
                               onClick={() => handleVisibilityClick(v)}
                               data-analytics-id={EVENT.editVisibilitySet}
                               data-analytics-meta={VISIBILITY_ANALYTICS_META[v]}
-                              className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${selectedList.privacy === v ? "bg-zinc-50 dark:bg-zinc-800" : "hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
+                              className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${selectedList.privacy === v ? "bg-zinc-50 bg-zinc-800" : "hover:bg-zinc-50 hover:bg-zinc-800"}`}
                             >
-                              <span className={`mt-0.5 ${selectedList.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-500 dark:text-zinc-400"}`}>
+                              <span className={`mt-0.5 ${selectedList.privacy === v ? "text-zinc-900 text-white" : "text-zinc-500 text-zinc-400"}`}>
                                 {getVisibilityIcon(v)}
                               </span>
                               <div>
-                                <span className={`block font-medium ${selectedList.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-700 dark:text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
-                                <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
+                                <span className={`block font-medium ${selectedList.privacy === v ? "text-zinc-900 text-white" : "text-zinc-700 text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
+                                <span className="block text-xs text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
                               </div>
                               {selectedList.privacy === v && (
-                                <div className="ml-auto self-center text-zinc-900 dark:text-white">
+                                <div className="ml-auto self-center text-white">
                                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                 </div>
                               )}
@@ -1418,7 +1418,7 @@ export default function EditSmashListsPage() {
                   <button
                     onClick={handleDeleteList}
                     data-analytics-id={EVENT.editDeleteList}
-                    className="ml-2 rounded-full p-2 text-zinc-400 opacity-100 md:opacity-0 hover:bg-red-50 hover:text-red-500 md:group-hover/header:opacity-100 dark:hover:bg-red-900/20"
+                    className="ml-2 rounded-full p-2 text-zinc-400 opacity-100 md:opacity-0 hover:text-red-500 md:group-hover/header:opacity-100 hover:bg-red-900/20"
                     title="Delete list"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
@@ -1433,19 +1433,19 @@ export default function EditSmashListsPage() {
           <div ref={scrollRef} onScroll={handlePanelScroll} className="flex-1 overflow-y-auto p-8">
             {/* Conflict Resolution */}
             {showConflictChoice && (
-              <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
+              <div className="mb-6 rounded-lg border p-4 border-amber-900/50 bg-amber-950/20">
                 <div className="flex items-center justify-between">
-                  <div className="text-sm text-amber-900 dark:text-amber-200">
+                  <div className="text-sm text-amber-200">
                     <span className="font-semibold">{conflicts} {dictionary.editor.conflicts_found}</span> {dictionary.editor.proceed_question}
                   </div>
                   <div className="flex gap-2">
-                    <button className="cursor-pointer rounded bg-white px-3 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-50 dark:bg-amber-900 dark:text-amber-100" onClick={() => resolveConflicts("keep")} data-analytics-id={EVENT.editConflictKeep}>
+                    <button className="cursor-pointer rounded px-3 py-1 text-xs font-medium shadow-sm hover:bg-amber-50 bg-amber-900 text-amber-100" onClick={() => resolveConflicts("keep")} data-analytics-id={EVENT.editConflictKeep}>
                       {dictionary.editor.keep_both}
                     </button>
                     <button className="cursor-pointer rounded bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700" onClick={() => resolveConflicts("replace")} data-analytics-id={EVENT.editConflictReplace}>
                       {dictionary.editor.replace}
                     </button>
-                    <button className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium text-amber-700 hover:text-amber-900 dark:text-amber-400" onClick={() => resolveConflicts("ignore")} data-analytics-id={EVENT.editConflictIgnore}>
+                    <button className="cursor-pointer rounded bg-transparent px-3 py-1 text-xs font-medium hover:text-amber-900 text-amber-400" onClick={() => resolveConflicts("ignore")} data-analytics-id={EVENT.editConflictIgnore}>
                       {dictionary.editor.ignore}
                     </button>
                   </div>
@@ -1462,12 +1462,12 @@ export default function EditSmashListsPage() {
                   animate={{ opacity: 1, height: "auto", marginBottom: 32 }}
                   exit={{ opacity: 0, height: 0, marginBottom: 0 }}
                   transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
-                  className="group relative rounded-xl border border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/20 overflow-hidden"
+                  className="group relative rounded-xl border border-zinc-800 bg-zinc-900/20 overflow-hidden"
                 >
                   <div className="p-6">
                     <button
                       onClick={handleCloseForm}
-                      className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-200 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
+                      className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
                       title={dictionary.editor.close_panel}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1483,7 +1483,7 @@ export default function EditSmashListsPage() {
                             type="text"
                             value={newName}
                             onChange={(e) => setNewName(e.target.value)}
-                            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                            className="w-full rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900"
                             placeholder="e.g. Pizza"
                             disabled={isBatchProcessing}
                             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
@@ -1494,7 +1494,7 @@ export default function EditSmashListsPage() {
                           <textarea
                             value={newDesc}
                             onChange={(e) => setNewDesc(e.target.value)}
-                            className="flex-1 w-full resize-none rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900"
+                            className="flex-1 w-full resize-none rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900"
                             placeholder={dictionary.editor.description_placeholder}
                             disabled={isBatchProcessing}
                           />
@@ -1524,14 +1524,14 @@ export default function EditSmashListsPage() {
                         {!editingCard && (
                           <>
                             <div className="relative flex items-center gap-2">
-                              <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                              <div className="h-px flex-1 bg-zinc-700"></div>
                               <span className="text-xs font-medium text-zinc-400">{dictionary.editor.or}</span>
-                              <div className="h-px bg-zinc-200 flex-1 dark:bg-zinc-700"></div>
+                              <div className="h-px flex-1 bg-zinc-700"></div>
                             </div>
                             <button
                               onClick={handleFolderSelect}
                               data-analytics-id={EVENT.editFolderSelect}
-                              className={`cursor-pointer w-full rounded-md border border-zinc-300 bg-white px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-black dark:text-zinc-300 dark:hover:bg-zinc-900 ${isBatchProcessing ? "opacity-50 pointer-events-none" : ""}`}
+                              className={`cursor-pointer w-full rounded-md border px-6 py-2 text-sm font-medium border-zinc-700 bg-black text-zinc-300 hover:bg-zinc-900 ${isBatchProcessing ? "opacity-50 pointer-events-none" : ""}`}
                               disabled={isBatchProcessing}
                             >
                               {dictionary.editor.upload_folder}
@@ -1580,7 +1580,7 @@ export default function EditSmashListsPage() {
                           setShowAddForm(true);
                         }
                       }}
-                      className="group relative flex w-full aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-transparent text-zinc-400 transition-colors hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-600 dark:border-zinc-700 dark:hover:border-zinc-600 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-300"
+                      className="group relative flex w-full aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed bg-transparent text-zinc-400 transition-colors border-zinc-700 hover:border-zinc-600 hover:bg-zinc-800/50 hover:text-zinc-300"
                     >
                       {showAddForm && !editingCard ? (
                         <>
@@ -1664,7 +1664,7 @@ export default function EditSmashListsPage() {
       ) : (
         <div className="flex h-full flex-col items-center justify-center text-zinc-400">
           <div className="mb-4 text-6xl">📝</div>
-          <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">{dictionary.editor.select_list}</h2>
+          <h2 className="text-xl font-semibold text-white">{dictionary.editor.select_list}</h2>
           <p className="mt-2 max-w-xs text-center text-sm">{dictionary.editor.select_list_desc}</p>
         </div>
       )

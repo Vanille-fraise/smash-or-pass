@@ -9,7 +9,7 @@ interface BadgeProps {
 export default function Badge({ children, className = "" }: BadgeProps) {
     return (
         <span
-            className={`rounded-full bg-zinc-100 px-2 py-0.5 dark:bg-zinc-800 ${className}`}
+            className={`rounded-full px-2 py-0.5 bg-zinc-800 ${className}`}
         >
             <Text variant="caption">{children}</Text>
         </span>

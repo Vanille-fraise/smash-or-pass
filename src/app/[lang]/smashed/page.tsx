@@ -229,41 +229,41 @@ export default function SmashedListsPage() {
             {selectedId && selectedReview ? (
                 <>
                     {/* Header */}
-                    <div className="relative z-30 flex items-center justify-between border-b border-zinc-200/50 bg-white/80 px-4 md:px-8 py-4 md:py-6 backdrop-blur-md dark:border-zinc-800/50 dark:bg-zinc-950/80">
+                    <div className="relative z-30 flex items-center justify-between border-b px-4 md:px-8 py-4 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80">
                         <div className="flex items-center gap-4">
                             {/* Desktop: original rectangle style */}
                             <Link
                                 href={`/${navLang}/list-reviews/${selectedReview.id}`}
-                                className="hidden md:flex group relative h-10 w-28 items-center justify-center rounded-full border-2 border-zinc-900 bg-zinc-900 text-sm font-bold text-white transition-all hover:bg-white hover:text-zinc-900 dark:border-white dark:bg-white dark:text-zinc-900 dark:hover:bg-black dark:hover:text-white"
+                                className="hidden md:flex group relative h-10 w-28 items-center justify-center rounded-full border-2 text-sm font-bold transition-all border-white bg-white text-zinc-900 hover:bg-black hover:text-white"
                             >
                                 <span>Review</span>
                             </Link>
                             {/* Mobile: circular icon button */}
                             <Link
                                 href={`/${navLang}/list-reviews/${selectedReview.id}`}
-                                className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-zinc-900 bg-zinc-900 dark:border-white dark:bg-white"
+                                className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-white bg-white"
                             >
                                 <Image
                                     src={magnifyingGlassIcon}
                                     alt="Review"
                                     width={MOBILE_REVIEW_ICON_SIZE}
                                     height={MOBILE_REVIEW_ICON_SIZE}
-                                    className="h-[18px] w-[18px] object-contain invert dark:invert-0"
+                                    className="h-[18px] w-[18px] object-contain invert-0"
                                 />
                             </Link>
 
-                            <div className="h-10 w-10 md:h-16 md:w-16 overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900">
+                            <div className="h-10 w-10 md:h-16 md:w-16 overflow-hidden rounded-md border border-zinc-800 bg-zinc-900">
                                 <ListThumbnail
                                     list={{ name: selectedReview.listName || "", thumbnail: selectedReview.listThumbnail }}
                                     className="h-full w-full object-cover"
-                                    fallbackClassName="bg-zinc-100 text-lg md:text-2xl font-bold text-zinc-400 dark:bg-zinc-800 dark:text-zinc-500"
+                                    fallbackClassName="text-lg md:text-2xl font-bold bg-zinc-800 text-zinc-500"
                                 />
                             </div>
 
                             <div>
-                                <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">{selectedReview.listName}</h1>
+                                <h1 className="text-2xl font-bold text-white">{selectedReview.listName}</h1>
                                 <div className="flex items-center gap-3">
-                                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                                    <p className="text-sm text-zinc-400">
                                         {new Date(selectedReview.createdAt).toLocaleDateString()} • {selectedReviewItems.length} items
                                     </p>
 
@@ -271,7 +271,7 @@ export default function SmashedListsPage() {
                                     <div ref={visibilityMenuRef} className="relative">
                                         <button
                                             onClick={(e) => { e.stopPropagation(); setShowVisMenu(!showVisMenu); }}
-                                            className={`flex items-center justify-center gap-1.5 rounded-full bg-zinc-100 ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700`}
+                                            className={`flex items-center justify-center gap-1.5 rounded-full ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-xs font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700`}
                                         >
                                             {getVisibilityIcon(selectedReview.privacy || 'unlisted')}
 
@@ -279,24 +279,24 @@ export default function SmashedListsPage() {
                                         </button>
 
                                         {showVisMenu && (
-                                            <div className="absolute left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 mt-2 w-72 origin-top rounded-lg border border-zinc-200 bg-white p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 z-50">
+                                            <div className="absolute left-1/2 -translate-x-1/2 md:left-0 md:translate-x-0 mt-2 w-72 origin-top rounded-lg border p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none border-zinc-700 bg-zinc-900 z-50">
                                                 {(["unlisted", "private"] as const).map((v) => (
                                                     <button
                                                         key={v}
                                                         onClick={() => handleVisibilityClick(v)}
-                                                        className={`flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm ${selectedReview.privacy === v ? "bg-zinc-50 dark:bg-zinc-800" : "hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
+                                                        className={`flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm ${selectedReview.privacy === v ? "bg-zinc-50 bg-zinc-800" : "hover:bg-zinc-50 hover:bg-zinc-800"}`}
                                                     >
-                                                        <span className={`mt-0.5 ${selectedReview.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-500 dark:text-zinc-400"}`}>
+                                                        <span className={`mt-0.5 ${selectedReview.privacy === v ? "text-zinc-900 text-white" : "text-zinc-500 text-zinc-400"}`}>
                                                             {getVisibilityIcon(v)}
                                                         </span>
                                                         <div>
 
-                                                            <span className={`block font-medium ${selectedReview.privacy === v ? "text-zinc-900 dark:text-white" : "text-zinc-700 dark:text-zinc-200"}`}>{dictionary?.editor?.[`visibility_${v}`] || v}</span>
+                                                            <span className={`block font-medium ${selectedReview.privacy === v ? "text-zinc-900 text-white" : "text-zinc-700 text-zinc-200"}`}>{dictionary?.editor?.[`visibility_${v}`] || v}</span>
 
-                                                            <span className="block text-xs text-zinc-500 dark:text-zinc-400 leading-tight mt-0.5">{dictionary?.editor?.[`visibility_${v}_desc`] || ""}</span>
+                                                            <span className="block text-xs text-zinc-400 leading-tight mt-0.5">{dictionary?.editor?.[`visibility_${v}_desc`] || ""}</span>
                                                         </div>
                                                         {selectedReview.privacy === v && (
-                                                            <div className="ml-auto self-center text-zinc-900 dark:text-white">
+                                                            <div className="ml-auto self-center text-white">
                                                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                                             </div>
                                                         )}
@@ -329,8 +329,8 @@ export default function SmashedListsPage() {
                                     <div key={item.id} className="relative flex flex-col items-center">
                                         {/* Stamp */}
                                         <div className={`absolute -right-4 top-4 z-20 rotate-12 transform border-4 px-2 py-1 text-xs font-black uppercase tracking-widest opacity-90 shadow-sm backdrop-blur-sm ${item.status === "smash"
-                                            ? "border-green-500 text-green-500 bg-green-100/50 dark:bg-green-900/30"
-                                            : "border-red-500 text-red-500 bg-red-100/50 dark:bg-red-900/30"
+                                            ? "border-green-500 text-green-500 bg-green-900/30"
+                                            : "border-red-500 text-red-500 bg-red-900/30"
                                             }`}>
                                             {item.status === "smash" ? "SMASH" : "PASS"}
                                         </div>
@@ -353,7 +353,7 @@ export default function SmashedListsPage() {
             ) : (
                 <div className="flex h-full flex-col items-center justify-center text-zinc-400">
                     <div className="mb-4 text-6xl">🕰️</div>
-                    <h2 className="text-xl font-semibold text-zinc-900 dark:text-white">Start reviewing</h2>
+                    <h2 className="text-xl font-semibold text-white">Start reviewing</h2>
                     <p className="mt-2 max-w-xs text-center text-sm">Select a past session to see who you smashed or passed.</p>
                 </div>
             )}

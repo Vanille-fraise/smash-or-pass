@@ -62,15 +62,15 @@ export default function SidebarItem({
             data-analytics-id={EVENT.editSelectList}
             data-analytics-ref={id}
             className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${isActive
-                ? "bg-zinc-200 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-white"
-                : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/50"
+                ? "font-medium bg-zinc-800 text-white"
+                : "text-zinc-400 hover:bg-zinc-800/50"
                 }`}
         >
             <div className="flex items-center overflow-hidden flex-1 min-w-0 mr-2">
                 <ListThumbnail
                     list={listSummary}
                     className="mr-2 h-6 w-6 shrink-0 rounded-sm object-cover"
-                    fallbackClassName="mr-2 h-6 w-6 shrink-0 rounded-sm bg-zinc-200 text-xs font-bold text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"
+                    fallbackClassName="mr-2 h-6 w-6 shrink-0 rounded-sm text-xs font-bold bg-zinc-700 text-zinc-400"
                     width={24}
                     height={24}
                 />

@@ -34,7 +34,7 @@ export default function Modal({ isOpen, onClose, closable = true, size = "defaul
             onClick={closable ? onClose : undefined}
         >
             <div
-                className={`relative w-full ${MODAL_SIZE_CLASSNAMES[size]} max-h-[85vh] overflow-y-auto rounded-xl bg-white p-8 shadow-2xl dark:bg-zinc-900`}
+                className={`relative w-full ${MODAL_SIZE_CLASSNAMES[size]} max-h-[85vh] overflow-y-auto rounded-xl p-8 shadow-2xl bg-zinc-900`}
                 onClick={e => e.stopPropagation()}
             >
                 {children}

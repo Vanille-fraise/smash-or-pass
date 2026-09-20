@@ -32,7 +32,7 @@ export default function NotFound() {
     }, [handleFinished, revealAfterCycle]);
 
     return (
-        <div className="h-dvh w-full bg-zinc-50 dark:bg-black">
+        <div className="h-dvh w-full bg-black">
             {/* Toast notification */}
             {showToast && (
                 <div className="fixed bottom-6 right-6 z-[9999] rounded-md bg-zinc-800 px-4 py-2 text-white shadow-lg">

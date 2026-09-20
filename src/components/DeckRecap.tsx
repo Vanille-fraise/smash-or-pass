@@ -16,9 +16,9 @@ const SORT_MODE = {
 } as const;
 const SORT_MODE_CYCLE = [SORT_MODE.DEFAULT, SORT_MODE.LIKED_DESC, SORT_MODE.LIKED_ASC] as const;
 const DEFAULT_SORT_ICON_SIZE = 18;
-const RECAP_BUTTON_BASE_CLASS = "cursor-pointer flex items-center justify-center h-10 border-2 border-zinc-900 text-sm font-bold transition-all disabled:opacity-50 dark:border-zinc-100";
-const RECAP_BUTTON_INACTIVE_CLASS = "bg-zinc-900 text-white hover:border-zinc-200 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:border-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-100";
-const RECAP_BUTTON_ACTIVE_CLASS = "border-zinc-200 bg-zinc-200 text-zinc-900 hover:brightness-95 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:brightness-110";
+const RECAP_BUTTON_BASE_CLASS = "cursor-pointer flex items-center justify-center h-10 border-2 text-sm font-bold transition-all disabled:opacity-50 border-zinc-100";
+const RECAP_BUTTON_INACTIVE_CLASS = "bg-zinc-100 text-zinc-900 hover:border-zinc-800 hover:bg-zinc-800 hover:text-zinc-100";
+const RECAP_BUTTON_ACTIVE_CLASS = "border-zinc-800 bg-zinc-800 text-zinc-100 hover:brightness-110";
 
 type Card = {
     id: string;
@@ -231,10 +231,10 @@ export default function DeckRecap({
         return (
             <div className="flex h-full w-full flex-col items-center justify-center gap-4">
                 <div className="text-6xl">🔒</div>
-                <h2 className="text-2xl font-bold text-zinc-900 dark:text-white">
+                <h2 className="text-2xl font-bold text-white">
                     Private Review
                 </h2>
-                <p className="text-zinc-500 dark:text-zinc-400">
+                <p className="text-zinc-400">
                     This review is private and only visible to its owner.
                 </p>
             </div>
@@ -244,17 +244,17 @@ export default function DeckRecap({
     return (
         <div className="flex h-full min-h-full w-full flex-1 flex-col items-center justify-start overflow-y-auto pt-20 md:pt-10 pb-20">
             <div className="mb-8 text-center">
-                <h2 className="text-3xl font-bold text-zinc-900 dark:text-white">
+                <h2 className="text-3xl font-bold text-white">
                     {dictionary.deck.finished} 🎉
                 </h2>
-                <p className="mt-2 text-zinc-500 dark:text-zinc-400">
+                <p className="mt-2 text-zinc-400">
                     {dictionary.deck.recap}
                 </p>
                 <div className="mt-4 flex justify-center gap-4 text-sm font-medium">
-                    <span className="rounded-full bg-green-100 px-3 py-1 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                    <span className="rounded-full px-3 py-1 bg-green-900/30 text-green-400">
                         {statsCounts.liked} {dictionary.deck.liked}
                     </span>
-                    <span className="rounded-full bg-red-100 px-3 py-1 text-red-700 dark:bg-red-900/30 dark:text-red-400">
+                    <span className="rounded-full px-3 py-1 bg-red-900/30 text-red-400">
                         {statsCounts.disliked} {dictionary.deck.disliked}
                     </span>
                 </div>
@@ -294,7 +294,7 @@ export default function DeckRecap({
                 {visibleCards.map((card) => (
                     <div
                         key={card.id}
-                        className="group relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+                        className="group relative aspect-[3/4] w-full overflow-hidden rounded-xl shadow-sm ring-1 bg-zinc-900 ring-zinc-800"
                     >
                         {/* Overlay Stats */}
                         {stats && stats[card.id] && (

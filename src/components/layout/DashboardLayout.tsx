@@ -85,7 +85,7 @@ export default function DashboardLayout({
                         ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}
                     `}
                 >
-                    <div className="h-full bg-zinc-50/80 dark:bg-[#0c0c0e]/80 backdrop-blur-md shadow-xl md:shadow-none border-r border-zinc-200/50 dark:border-zinc-800/50">
+                    <div className="h-full bg-[#0c0c0e]/80 backdrop-blur-md shadow-xl md:shadow-none border-r border-zinc-800/50">
                         {sidebar}
                     </div>
 
@@ -93,7 +93,7 @@ export default function DashboardLayout({
                     <div className="absolute top-1/2 -translate-y-1/2 -right-6 md:hidden">
                         <button
                             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                            className="flex h-12 w-6 items-center justify-center rounded-r-md border-y border-r border-zinc-200/50 bg-zinc-50/80 backdrop-blur-md shadow-md dark:border-zinc-800/50 dark:bg-zinc-950/80"
+                            className="flex h-12 w-6 items-center justify-center rounded-r-md border-y border-r backdrop-blur-md shadow-md border-zinc-800/50 bg-zinc-950/80"
                             aria-label="Toggle Sidebar"
                         >
                             <svg

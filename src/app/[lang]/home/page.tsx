@@ -172,23 +172,23 @@ export default function HomePage() {
 
                 {loading ? (
                     <div className="flex justify-center py-20">
-                        <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white dark:border-zinc-700 dark:border-t-white"></div>
+                        <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white"></div>
                     </div>
                 ) : lists.length > 0 ? (
                     <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
                         {lists.map((list, index) => (
-                            <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} onSelect={() => trackEvent(EVENT.homeListSelect, { refId: list.id, value: index, props: { scope: debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE, query: debouncedSearch || null, resultsCount: lists.length } })} className="group relative block aspect-square overflow-hidden rounded-xl border border-zinc-200/50 bg-white/50 shadow-sm backdrop-blur-md transition-all dark:border-zinc-800/50 dark:bg-zinc-900/50">
+                            <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} onSelect={() => trackEvent(EVENT.homeListSelect, { refId: list.id, value: index, props: { scope: debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE, query: debouncedSearch || null, resultsCount: lists.length } })} className="group relative block aspect-square overflow-hidden rounded-xl border shadow-sm backdrop-blur-md transition-all border-zinc-800/50 bg-zinc-900/50">
                                 {/* Thumbnail */}
                                 <div className="absolute inset-0 h-full w-full">
                                     <ListThumbnail
                                         list={list}
                                         className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                        fallbackClassName="bg-zinc-200 text-zinc-400 dark:bg-zinc-800 text-6xl"
+                                        fallbackClassName="text-zinc-400 bg-zinc-800 text-6xl"
                                     />
                                 </div>
 
                                 {/* Info */}
-                                <div className="absolute inset-x-0 bottom-0 z-10 bg-white/80 p-4 backdrop-blur-md dark:bg-zinc-950/80">
+                                <div className="absolute inset-x-0 bottom-0 z-10 p-4 backdrop-blur-md bg-zinc-950/80">
                                     <Text variant="h3" className="truncate">{list.verifiedName ?? list.name}</Text>
                                     <div className="mt-2 flex items-center justify-between">
                                         <div className="flex items-center gap-2">
@@ -210,13 +210,13 @@ export default function HomePage() {
                     </div>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-20 text-center">
-                        <div className="rounded-full bg-zinc-800 p-6 dark:bg-zinc-900">
+                        <div className="rounded-full p-6 bg-zinc-900">
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                         </div>
-                        <h3 className="mt-4 text-sm font-semibold text-white dark:text-white">{dictionary.home.search_no_results}</h3>
-                        <p className="mt-1 text-sm text-zinc-400 dark:text-zinc-400">{dictionary.home.search_try_adjusting}</p>
+                        <h3 className="mt-4 text-sm font-semibold text-white">{dictionary.home.search_no_results}</h3>
+                        <p className="mt-1 text-sm text-zinc-400">{dictionary.home.search_try_adjusting}</p>
                     </div>
                 )}
             </main>

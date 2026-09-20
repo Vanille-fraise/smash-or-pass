@@ -46,5 +46,5 @@ export default function NotFound() {
 
     // The overlay is the loader; this only holds the viewport background so the
     // redirect never flashes a different page underneath it.
-    return <div className="h-dvh w-full bg-zinc-50 dark:bg-black" />;
+    return <div className="h-dvh w-full bg-black" />;
 }

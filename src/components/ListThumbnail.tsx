@@ -21,7 +21,7 @@ type ListThumbnailProps = {
 export default function ListThumbnail({
     list,
     className = "h-full w-full object-cover",
-    fallbackClassName = "bg-zinc-200 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400",
+    fallbackClassName = "bg-zinc-700 text-zinc-400",
     width,
     height,
     useVerified = true

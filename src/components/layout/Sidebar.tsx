@@ -17,7 +17,7 @@ export default function Sidebar({ title, children, footer }: SidebarProps) {
                 {children}
             </div>
             {footer && (
-                <div className="border-t border-zinc-200 p-4 dark:border-zinc-800">
+                <div className="border-t p-4 border-zinc-800">
                     {footer}
                 </div>
             )}
