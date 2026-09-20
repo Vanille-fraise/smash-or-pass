@@ -142,7 +142,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const dragVelocityYRef = useRef<number>(0);
     const dragStartTimestampRef = useRef<number>(0);
     const maxSwipeProgressRef = useRef<number>(SWIPE_PROGRESS_MIN);
-    const swipeProgressAnimationRef = useRef<number | null>(null);
     const [dragDx, setDragDx] = useState(0);
     const [dragDy, setDragDy] = useState(0);
     const [cardWidth, setCardWidth] = useState(0);
@@ -223,31 +222,21 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       dragVelocityYRef.current = 0;
     }, []);
 
-    const cancelSwipeProgressAnimation = useCallback(() => {
-      if (swipeProgressAnimationRef.current === null) {
-        return;
-      }
-
-      window.cancelAnimationFrame(swipeProgressAnimationRef.current);
-      swipeProgressAnimationRef.current = null;
-    }, []);
-
     const resetDrag = useCallback(() => {
-      cancelSwipeProgressAnimation();
       setDragDx(0);
       setDragDy(0);
       setIsDragging(false);
       setSwipeAnimation(null);
       onSwipeProgress?.(SWIPE_PROGRESS_MIN);
       resetVelocityTracking();
-    }, [cancelSwipeProgressAnimation, onSwipeProgress, resetVelocityTracking]);
+    }, [onSwipeProgress, resetVelocityTracking]);
 
-    useEffect(() => {
-      return () => {
-        cancelSwipeProgressAnimation();
-        onSwipeProgress?.(SWIPE_PROGRESS_MIN);
-      };
-    }, [cancelSwipeProgressAnimation, onSwipeProgress]);
+    // No unmount progress reset. The deck keys the stacked scale to the active
+    // card id, so a promotion drops it back to rest on its own, and
+    // completeSwipeAfterAnimation already reports MIN before it promotes. An
+    // unmount cleanup would also fire on StrictMode's dev-only remount, batching
+    // a MIN right after a button commit's MAX and cancelling the grow for the
+    // freshly promoted card (worst under a fast hold).
 
     useEffect(() => {
       const cardElement = cardRef.current;
@@ -313,59 +302,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         onSwipeProgress?.(getSwipeProgress(dx));
       },
       [getSwipeProgress, onSwipeProgress]
-    );
-
-    const getRenderedTranslateX = useCallback(() => {
-      const cardElement = cardRef.current;
-
-      if (!cardElement) {
-        return null;
-      }
-
-      const transform = window.getComputedStyle(cardElement).transform;
-
-      if (!transform || transform === "none") {
-        return SWIPE_PROGRESS_MIN;
-      }
-
-      return new DOMMatrixReadOnly(transform).m41;
-    }, []);
-
-    const animateSwipeProgress = useCallback(
-      (startDx: number, targetDx: number, durationMs: number) => {
-        cancelSwipeProgressAnimation();
-
-        if (!onSwipeProgress) {
-          return;
-        }
-
-        if (durationMs <= SWIPE_PROGRESS_MIN) {
-          updateSwipeProgress(targetDx);
-          return;
-        }
-
-        const animationStartedAt = performance.now();
-        const runFrame = (now: number) => {
-          const elapsedRatio = Math.min(
-            (now - animationStartedAt) / durationMs,
-            SWIPE_PROGRESS_MAX
-          );
-          const fallbackDx = startDx + (targetDx - startDx) * elapsedRatio;
-          const currentDx = getRenderedTranslateX() ?? fallbackDx;
-
-          updateSwipeProgress(currentDx);
-
-          if (elapsedRatio < SWIPE_PROGRESS_MAX) {
-            swipeProgressAnimationRef.current = window.requestAnimationFrame(runFrame);
-            return;
-          }
-
-          swipeProgressAnimationRef.current = null;
-        };
-
-        swipeProgressAnimationRef.current = window.requestAnimationFrame(runFrame);
-      },
-      [cancelSwipeProgressAnimation, getRenderedTranslateX, onSwipeProgress, updateSwipeProgress]
     );
 
     const getNormalizedVelocity = useCallback((velocityX: number, velocityY: number) => {
@@ -497,7 +433,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
         setSwipeAnimation(animation);
         setIsDragging(false);
-        animateSwipeProgress(currentDx, animation.targetX, animation.durationMs);
         completeSwipeAfterAnimation(
           direction,
           animation.durationMs,
@@ -507,7 +442,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           velocityY
         );
       },
-      [animateSwipeProgress, completeSwipeAfterAnimation, createSwipeAnimation]
+      [completeSwipeAfterAnimation, createSwipeAnimation]
     );
 
     const beginSwipe = useCallback(
@@ -784,19 +719,26 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       triggerSwipe: (direction: SwipeDirection) => {
         if (swipeAnimation || isStamping) return;
 
+        // Commit the swipe progress synchronously in the click/keydown handler,
+        // before the promotion's synchronous WebGL scene build can stall the
+        // main thread. --stacked-card-scale then targets full and the stacked
+        // card's compositor transition animates the grow - mirroring the drag
+        // path's onPointerUp commit. Progress is keyed to the active card and
+        // resets on promotion, so the grow replays per card even during a hold.
+        onSwipeProgress?.(SWIPE_PROGRESS_MAX);
+
         const swipeThreshold = getSwipeThreshold();
         const stampedDragDx = swipeThreshold + STAMP_OFFSET_PX;
 
         if (direction === "right") {
           setDragDx(stampedDragDx);
           setDragDy(0);
-          animateSwipeProgress(dragDx, stampedDragDx, ANIMATION_DURATION_MS);
           beginSwipe(direction, stampedDragDx, 0, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0);
         } else {
           beginSwipe(direction, dragDx, dragDy, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0);
         }
       }
-    }), [animateSwipeProgress, beginSwipe, dragDx, dragDy, getSwipeThreshold, isStamping, swipeAnimation]);
+    }), [beginSwipe, dragDx, dragDy, getSwipeThreshold, isStamping, onSwipeProgress, swipeAnimation]);
 
     const rotate = Math.max(
       -ROTATION_MAX_DEG,
