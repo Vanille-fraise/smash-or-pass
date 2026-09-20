@@ -38,18 +38,6 @@
     height: 100%;
 }
 
-/* Flat fallback shown only if the WebGL scene fails to build/load, so a
-   processed card never renders blank. Matches the canvas cover-fit. */
-.fallbackImage {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-    user-select: none;
-    -webkit-user-drag: none;
-}
-
 /* Loading underlay: the flat foreground shown beneath the (still blank) canvas
    until the scene renders its first graded frame, so the async build and card
    promotion never flash the white card background. Absolutely positioned so it
@@ -66,10 +54,10 @@
     -webkit-user-drag: none;
 }
 
-/* Cutout/transparent override for the three fit rules above: their subject
+/* Cutout/transparent override for the two fit rules above: their subject
    must never be cropped, so the surface letterboxes inside the card box and
    the leftover bands stay transparent (the intended emptiness). Declared last
-   so it wins over .canvas/.fallbackImage/.underlayImage at equal specificity. */
+   so it wins over .canvas/.underlayImage at equal specificity. */
 .contain {
     object-fit: contain;
 }

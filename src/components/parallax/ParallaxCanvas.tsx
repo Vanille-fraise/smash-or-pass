@@ -189,7 +189,6 @@ export default function ParallaxCanvas({
         algorithm: ColorAlgorithm | null;
         uniforms: GradingUniforms | null;
     }>({ three: null, algorithm: null, uniforms: null });
-    const [loadError, setLoadError] = useState<string | null>(null);
     // Flat underlay shown until the scene has rendered its first graded frame,
     // so the async build never flashes the white card background on promotion.
     // Tracked as the source that has drawn (not a toggled flag), so sceneReady is
@@ -197,9 +196,6 @@ export default function ParallaxCanvas({
     // no setState inside the scene effect.
     const [readySrc, setReadySrc] = useState<string | null>(null);
     const readySrcRef = useRef<string | null>(null);
-    // Message of a fatal render blow-up, carried out of the state-free
-    // renderFrame so the adoption path can draw synchronously pre-paint.
-    const renderErrorRef = useRef<string | null>(null);
     // Frozen surfaces draw one rest frame and never animate; held in a ref so
     // the async scene build and the effects below always read the latest value.
     const frozenRef = useRef(frozen);
@@ -247,7 +243,7 @@ export default function ParallaxCanvas({
     // edge, and the render itself. Pure render step with NO React state, so the
     // promotion adoption below can draw synchronously inside the layout effect
     // (pre-paint). Status: "ok" drawn, "empty" no scene yet, "error" fatal (the
-    // message lands in renderErrorRef for drawScene to surface).
+    // scene is torn down and drawScene stops the loop).
     const renderFrame = useCallback((): "ok" | "empty" | "error" => {
         const three = threeRef.current;
         if (!three) return "empty"; // scene not built yet; nothing to draw
@@ -371,16 +367,14 @@ export default function ParallaxCanvas({
         }
         try {
             three.renderer.render(three.scene, three.camera);
-        } catch (err) {
+        } catch {
             // Defensive: if a tainted image ever reaches the GPU the texture upload
-            // throws SecurityError. Tear down WebGL and let drawScene surface the
-            // flat fallback instead of crashing the frame loop on every rAF tick.
+            // throws SecurityError. Tear down WebGL and stop the loop instead of
+            // crashing on every rAF tick; the flat underlay stays visible.
             disposeParallaxScene(three);
             threeRef.current = null;
-            renderErrorRef.current = err instanceof Error ? err.message : "Render failed";
             return "error";
         }
-        renderErrorRef.current = null;
         return "ok";
     }, []);
 
@@ -391,10 +385,7 @@ export default function ParallaxCanvas({
     // false on a fatal render error so the caller can stop looping.
     const drawScene = useCallback((): boolean => {
         const status = renderFrame();
-        if (status === "error") {
-            setLoadError(renderErrorRef.current ?? "Render failed");
-            return false;
-        }
+        if (status === "error") return false;
         if (status === "ok") {
             const src = propsRef.current.imageSrc;
             if (readySrcRef.current !== src) {
@@ -449,10 +440,6 @@ export default function ParallaxCanvas({
                         depthSrc ? loadImage(depthSrc) : Promise.resolve(null),
                     ]);
                     if (cancelled) return;
-                    // Clear any stale error from a previous source once the new assets
-                    // start loading. Deferred (post-await) so it never fires a
-                    // synchronous cascading render inside the effect body.
-                    setLoadError(null);
 
                     const pc = precomputedRef.current;
                     // With precomputed scalars we never touch getImageData; without
@@ -486,7 +473,6 @@ export default function ParallaxCanvas({
 
                     const built = document.createElement("canvas");
                     built.className = `${styles.canvas}${propsRef.current.kind !== "scene" ? ` ${styles.contain}` : ""}`;
-                    host.appendChild(built);
                     three = initParallaxScene({
                         canvas: built,
                         fgImg,
@@ -500,14 +486,18 @@ export default function ParallaxCanvas({
                         encodeOutput,
                         foilImgs,
                     });
+                    // Append only after a successful init: the host is never
+                    // unmounted now, so a failed init must not leave a stray canvas
+                    // that the next source would stack a second one under.
+                    host.appendChild(built);
                     threeRef.current = three;
                     // A frozen surface runs no frame loop, so draw its single rest
                     // frame here (tilt 0) - the pose the promoted top card starts from.
                     if (frozenRef.current) drawScene();
-                } catch (error) {
-                    if (!cancelled) {
-                        setLoadError(error instanceof Error ? error.message : "Failed to load card");
-                    }
+                } catch {
+                    // Build/render failed for this source: readySrc stays unset so
+                    // the flat underlay remains visible, and the always-mounted
+                    // host lets the next source rebuild - no permanent wedge.
                 }
             })();
         }
@@ -637,25 +627,20 @@ export default function ParallaxCanvas({
                 <div ref={subjectShadowRef} className={styles.subjectShadow} />
             )}
             <div ref={floatLayerRef} className={styles.floatLayer}>
-                {loadError ? (
-                    // WebGL unavailable or a broken asset: still show the artwork.
+                {/* Flat underlay until the first graded frame lands, so the async
+                    build (and card promotion) never flashes white. It also stays
+                    as the fallback when a source fails to build (readySrc never
+                    matches), while the always-mounted host below lets the next
+                    source rebuild instead of wedging the reused instance. */}
+                {!sceneReady && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageSrc} alt="" className={`${styles.fallbackImage}${fitClass}`} draggable={false} crossOrigin="anonymous" />
-                ) : (
-                    <>
-                        {/* Flat underlay until the first graded frame lands, so the
-                            async build (and card promotion) never flashes white. */}
-                        {!sceneReady && (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={imageSrc} alt="" className={`${styles.underlayImage}${fitClass}`} draggable={false} crossOrigin="anonymous" />
-                        )}
-                        {/* Canvas host: the canvas node itself is effect-owned
-                            (built or adopted on promotion), so React never
-                            reconciles it. Positioned, so the adopted canvas
-                            paints above the absolute underlay from frame one. */}
-                        <div ref={canvasHostRef} className={styles.canvasHost} />
-                    </>
+                    <img src={imageSrc} alt="" className={`${styles.underlayImage}${fitClass}`} draggable={false} crossOrigin="anonymous" />
                 )}
+                {/* Canvas host: the canvas node itself is effect-owned (built or
+                    adopted on promotion), so React never reconciles it. Positioned,
+                    so the adopted canvas paints above the absolute underlay from
+                    frame one. */}
+                <div ref={canvasHostRef} className={styles.canvasHost} />
             </div>
         </div>
     );
