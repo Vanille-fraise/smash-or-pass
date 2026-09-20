@@ -129,6 +129,30 @@ export default function Deck({ initialListId }: DeckProps) {
     }
   }, [initialListId, loadFromList, authLoading]);
 
+  // Warm the upcoming cards' foreground AND depth images so a card's frozen
+  // parallax scene never waits on the network when it is promoted into the
+  // stacked slot. crossOrigin must match parallaxCore.loadImage ("anonymous")
+  // so the cached entry is CORS-clean and the later WebGL texture upload is not
+  // tainted or re-fetched. Without the depth warm the build lost the fast-swipe
+  // race, so the promoted card flashed the flat underlay (wrong colors, no
+  // parallax) before jumping to the graded pose.
+  const warmedUrlsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    warmedUrlsRef.current.clear();
+  }, [activeList]);
+  useEffect(() => {
+    for (const card of preloadCards) {
+      for (const url of [card.imageSrc, card.depthSrc]) {
+        if (url && !warmedUrlsRef.current.has(url)) {
+          warmedUrlsRef.current.add(url);
+          const img = new window.Image();
+          img.crossOrigin = "anonymous";
+          img.src = url;
+        }
+      }
+    }
+  }, [preloadCards]);
+
   const onSwipe = useCallback(
     (direction: SwipeDirection) => {
       // Single funnel for drag + button + keyboard swipes: log the interaction
@@ -331,19 +355,6 @@ export default function Deck({ initialListId }: DeckProps) {
             </div>
           )}
           <div ref={cardStackRef} className={`${styles.cardStack} max-h-full`}>
-            {/* Preload next 3 cards (hidden, just for image loading) */}
-            {preloadCards.slice(1).map((card, index) => (
-              <div key={card.id} className={styles.preloadCard} style={{ zIndex: 18 - index }}>
-                <SwipeCard
-                  id={card.id}
-                  name={card.name}
-                  imageSrc={card.imageSrc}
-                  onSwipe={() => { }}
-                  disabled={true}
-                />
-              </div>
-            ))}
-
             {/* Next card (visible behind top card) */}
             {showContent && nextCard && (
               <div

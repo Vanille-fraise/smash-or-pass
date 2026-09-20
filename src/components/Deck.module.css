@@ -21,12 +21,6 @@
     @apply relative;
 }
 
-/* Hidden cards for image preloading */
-.preloadCard {
-    @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4] opacity-0;
-    width: var(--actual-card-width);
-}
-
 /* Visible stacked card behind the active card */
 .stackedCard {
     @apply pointer-events-none absolute inset-0 mx-auto aspect-[3/4];
@@ -34,6 +28,11 @@
     z-index: 19;
     transform: scale(var(--stacked-card-scale));
     transform-origin: center;
+    /* Drive the rest->full zoom on the compositor so a brief main-thread stall
+       (a promoted card's scene build) cannot starve the rAF that sets the scale
+       and skip the zoom. The promotion reset (1 -> 0.98) it also smooths happens
+       while this card is fully hidden behind the top card, so it stays invisible. */
+    transition: transform 90ms ease-out;
     will-change: transform;
 }
 
