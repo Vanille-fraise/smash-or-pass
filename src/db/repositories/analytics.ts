@@ -54,8 +54,12 @@ async function resolveEventTypes(
     names: string[],
 ): Promise<Map<string, number>> {
     if (names.length === 0) return new Map();
+    // Expand to an ARRAY[...] of scalar params: the neon-http driver stringifies
+    // each param (String(['a']) -> 'a'), so a JS array bound as ::text[] arrives
+    // as a malformed array literal. Individual params avoid that entirely.
+    const nameArray = sql`ARRAY[${sql.join(names.map((n) => sql`${n}`), sql`, `)}]::text[]`;
     const result = await db.execute(sql`
-        WITH input(name) AS (SELECT unnest(${names}::text[])),
+        WITH input(name) AS (SELECT unnest(${nameArray})),
         ins AS (
             INSERT INTO ${analyticsEventTypes} (name)
             SELECT name FROM input
@@ -78,8 +82,10 @@ async function resolveEventTypes(
 // Dictionary-encode normalized routes to their smallint ids (see resolveEventTypes).
 async function resolveRoutes(routes: string[]): Promise<Map<string, number>> {
     if (routes.length === 0) return new Map();
+    // See resolveEventTypes: bind scalars into ARRAY[...] instead of one array param.
+    const routeArray = sql`ARRAY[${sql.join(routes.map((r) => sql`${r}`), sql`, `)}]::text[]`;
     const result = await db.execute(sql`
-        WITH input(route) AS (SELECT unnest(${routes}::text[])),
+        WITH input(route) AS (SELECT unnest(${routeArray})),
         ins AS (
             INSERT INTO ${analyticsRoutes} (route)
             SELECT route FROM input
