@@ -2,18 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { sql } from "drizzle-orm";
 import { verifyAuth } from "@/lib/auth";
+import { periodToInterval } from "@/lib/dashboard/periods";
 
 export const dynamic = "force-dynamic";
-
-const PERIOD_MAP: Record<string, string> = {
-  "3d": "3 days",
-  "7d": "7 days",
-  "28d": "28 days",
-  "3m": "3 months",
-  "6m": "6 months",
-  "9m": "9 months",
-  "12m": "12 months",
-};
 
 export async function GET(request: NextRequest) {
   const authResult = await verifyAuth(request);
@@ -25,7 +16,7 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const period = searchParams.get("period") || "7d";
-  const interval = PERIOD_MAP[period];
+  const interval = periodToInterval(period);
 
   if (!interval) {
     return NextResponse.json({ error: "Invalid period" }, { status: 400 });

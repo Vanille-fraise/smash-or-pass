@@ -8,9 +8,7 @@ import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Cell, PieChart, Pie, Legend,
 } from "recharts";
-
-const PERIODS = ["3d", "7d", "28d", "3m", "6m", "9m", "12m"] as const;
-type Period = (typeof PERIODS)[number];
+import { PERIODS, type Period } from "../../../lib/dashboard/periods";
 
 interface DashboardData {
   period: string;
@@ -29,6 +27,24 @@ interface DashboardData {
   recentLists: Array<{ id: string; name: string; privacy: string; verified: string; creatorName: string; cardsCount: number; createdAt: string }>;
   topCreators: Array<{ id: string; username: string; listsCreated: number; cardsCreated: number; totalPlays: number }>;
   voteDistribution: { smashed: number; passed: number };
+}
+
+interface AnalyticsData {
+  period: string;
+  kpis: {
+    totalEvents: number;
+    sessions: number;
+    users: number;
+    mobileEvents: number;
+    swipes: number;
+    abandons: number;
+  };
+  trend: Array<{ date: string; events: number; swipes: number }>;
+  swipeMethods: Array<{ label: string; count: number }>;
+  swipeDirections: Array<{ label: string; count: number }>;
+  abandonBuckets: Array<{ bucket: number; count: number }>;
+  topEvents: Array<{ name: string; count: number }>;
+  routes: Array<{ route: string; views: number; sessions: number }>;
 }
 
 // Drilldown types
@@ -315,7 +331,9 @@ export default function DashboardPage() {
   const router = useRouter();
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [period, setPeriod] = useState<Period>("7d");
+  const [view, setView] = useState<"overview" | "analytics">("overview");
   const [data, setData] = useState<DashboardData | null>(null);
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [listFilter, setListFilter] = useState<string>("all");
   const [drilldown, setDrilldown] = useState<DrilldownState>(null);
@@ -323,6 +341,8 @@ export default function DashboardPage() {
   const topCreatorsSort = useSort(data?.topCreators ?? [], "totalPlays" as keyof DashboardData["topCreators"][number], "desc");
   const mostPlayedSort = useSort(data?.mostPlayed ?? [], "plays" as keyof DashboardData["mostPlayed"][number], "desc");
   const recentListsSort = useSort(data?.recentLists ?? [], "createdAt" as keyof DashboardData["recentLists"][number], "desc");
+  const topEventsSort = useSort(analytics?.topEvents ?? [], "count" as keyof AnalyticsData["topEvents"][number], "desc");
+  const routesSort = useSort(analytics?.routes ?? [], "views" as keyof AnalyticsData["routes"][number], "desc");
 
   useEffect(() => {
     if (loading) return;
@@ -356,6 +376,22 @@ export default function DashboardPage() {
     if (authorized) fetchData(period);
   }, [authorized, period, fetchData]);
 
+  const fetchAnalytics = useCallback(async (p: Period) => {
+    setError(null);
+    try {
+      const res = await authFetch(`/api/dashboard/analytics?period=${p}`);
+      if (!res.ok) throw new Error("Failed to load analytics");
+      const json = await res.json();
+      setAnalytics(json);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unknown error");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (authorized && view === "analytics") fetchAnalytics(period);
+  }, [authorized, period, view, fetchAnalytics]);
+
   if (loading || authorized === null) {
     return (
       <div className="flex h-dvh w-full items-center justify-center bg-zinc-950">
@@ -379,6 +415,26 @@ export default function DashboardPage() {
     { name: "Pass", value: data.voteDistribution.passed },
   ] : [];
 
+  const deviceData = analytics ? [
+    { name: "Mobile", value: analytics.kpis.mobileEvents },
+    { name: "Desktop", value: Math.max(analytics.kpis.totalEvents - analytics.kpis.mobileEvents, 0) },
+  ] : [];
+
+  const abandonData = analytics ? (() => {
+    const max = Math.max(analytics.abandonBuckets.length - 1, 1);
+    return analytics.abandonBuckets.map((b) => ({
+      name: `${Math.round((b.bucket / max) * 100)}%`,
+      value: b.count,
+    }));
+  })() : [];
+
+  const mobilePct = analytics && analytics.kpis.totalEvents > 0
+    ? Math.round((analytics.kpis.mobileEvents / analytics.kpis.totalEvents) * 100)
+    : 0;
+  const abandonPct = analytics && (analytics.kpis.swipes + analytics.kpis.abandons) > 0
+    ? Math.round((analytics.kpis.abandons / (analytics.kpis.swipes + analytics.kpis.abandons)) * 100)
+    : 0;
+
   return (
     <div className="min-h-dvh bg-zinc-950 px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
@@ -386,7 +442,22 @@ export default function DashboardPage() {
         <div className="sticky top-0 z-20 -mx-4 mb-6 bg-zinc-950/95 px-4 pb-4 pt-1 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-2xl font-bold tracking-tight text-zinc-100">Admin Dashboard</h1>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(["overview", "analytics"] as const).map((v) => (
+                <button
+                  key={v}
+                  onClick={() => setView(v)}
+                  className={`rounded-full px-3 py-1.5 text-sm font-medium capitalize transition-colors ${
+                    view === v
+                      ? "bg-zinc-100 text-zinc-900"
+                      : "bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200"
+                  }`}
+                >
+                  {v}
+                </button>
+              ))}
+              {/* Delimiting space between the view tabs and the time buttons */}
+              <div className="mx-2 hidden h-6 w-px bg-zinc-700 sm:block" />
               {PERIODS.map((p) => (
                 <button
                   key={p}
@@ -410,13 +481,19 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {!data && !error && (
+        {view === "overview" && !data && !error && (
           <div className="flex h-64 items-center justify-center">
             <p className="text-sm text-zinc-500">Loading data...</p>
           </div>
         )}
 
-        {data && (
+        {view === "analytics" && !analytics && !error && (
+          <div className="flex h-64 items-center justify-center">
+            <p className="text-sm text-zinc-500">Loading analytics...</p>
+          </div>
+        )}
+
+        {view === "overview" && data && (
           <div className="space-y-6">
             {/* KPI Cards */}
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -614,6 +691,161 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
+        )}
+
+        {view === "analytics" && analytics && (
+          analytics.kpis.totalEvents === 0 ? (
+            <div className="flex h-64 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900">
+              <p className="text-sm text-zinc-500">No analytics events in this period</p>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {/* KPI Cards */}
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+                <KpiCard label="Total Events" value={analytics.kpis.totalEvents.toLocaleString()} />
+                <KpiCard label="Sessions" value={analytics.kpis.sessions.toLocaleString()} />
+                <KpiCard label="Users" value={analytics.kpis.users.toLocaleString()} />
+                <KpiCard label="Mobile %" value={`${mobilePct}%`} />
+                <KpiCard label="Swipes" value={analytics.kpis.swipes.toLocaleString()} />
+                <KpiCard label="Abandon Rate" value={`${abandonPct}%`} />
+              </div>
+
+              {/* Events Trend + Device Split */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                  <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Events Trend</h2>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <AreaChart data={analytics.trend} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
+                      <XAxis dataKey="date" tick={{ fill: "#71717a", fontSize: 11 }} tickFormatter={(v: string) => v.slice(5)} />
+                      <YAxis yAxisId="events" tick={{ fill: COLORS.reviews, fontSize: 11 }} />
+                      <YAxis yAxisId="swipes" orientation="right" width={28} tick={{ fill: COLORS.newUsers, fontSize: 11 }} />
+                      <Tooltip content={<ChartTooltip />} />
+                      <Area yAxisId="events" type="monotone" dataKey="events" name="Events" stroke={COLORS.reviews} fill={COLORS.reviews} fillOpacity={0.15} strokeWidth={2} />
+                      <Area yAxisId="swipes" type="monotone" dataKey="swipes" name="Swipes" stroke={COLORS.newUsers} fill={COLORS.newUsers} fillOpacity={0.15} strokeWidth={2} />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                  <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Device Split</h2>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <PieChart>
+                      <Pie data={deviceData} cx="50%" cy="50%" innerRadius={60} outerRadius={100} dataKey="value" nameKey="name" strokeWidth={0}>
+                        <Cell fill={COLORS.reviews} />
+                        <Cell fill={COLORS.votes} />
+                      </Pie>
+                      <Tooltip content={<ChartTooltip />} />
+                      <Legend formatter={(value: string) => <span className="text-sm text-zinc-300">{value}</span>} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Swipe Method + Direction */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                  <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Swipe Method</h2>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <BarChart data={analytics.swipeMethods} margin={{ top: 5, right: 20, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                      <XAxis dataKey="label" tick={{ fill: "#a1a1aa", fontSize: 12 }} />
+                      <YAxis tick={{ fill: "#71717a", fontSize: 11 }} />
+                      <Tooltip content={<ChartTooltip />} />
+                      <Bar dataKey="count" name="Swipes" radius={[6, 6, 0, 0]} barSize={48}>
+                        {analytics.swipeMethods.map((_, i) => (
+                          <Cell key={i} fill={COLORS.funnel[i % COLORS.funnel.length]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                  <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Swipe Direction</h2>
+                  <ResponsiveContainer width="100%" height={280}>
+                    <PieChart>
+                      <Pie data={analytics.swipeDirections} cx="50%" cy="50%" innerRadius={60} outerRadius={100} dataKey="count" nameKey="label" strokeWidth={0}>
+                        <Cell fill={COLORS.smash} />
+                        <Cell fill={COLORS.pass} />
+                      </Pie>
+                      <Tooltip content={<ChartTooltip />} />
+                      <Legend formatter={(value: string) => <span className="text-sm text-zinc-300">{value}</span>} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* Abandon Drag Progress */}
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Abandon Drag Progress</h2>
+                <ResponsiveContainer width="100%" height={240}>
+                  <BarChart data={abandonData} margin={{ top: 5, right: 20, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fill: "#a1a1aa", fontSize: 12 }} />
+                    <YAxis tick={{ fill: "#71717a", fontSize: 11 }} />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Bar dataKey="value" name="Abandons" fill={COLORS.votes} radius={[6, 6, 0, 0]} barSize={48} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Top Events + Page Views by Route */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                  <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Top Events</h2>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500">
+                          <SortableTh label="Event" active={topEventsSort.sortKey === "name"} dir={topEventsSort.sortDir} onClick={() => topEventsSort.toggleSort("name")} />
+                          <SortableTh label="Count" active={topEventsSort.sortKey === "count"} dir={topEventsSort.sortDir} onClick={() => topEventsSort.toggleSort("count")} className="" />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {topEventsSort.sorted.map((e) => (
+                          <tr key={e.name} className="border-b border-zinc-800/50">
+                            <td className="py-2 pr-4 font-medium text-zinc-200">{e.name}</td>
+                            <td className="py-2 text-zinc-400">{e.count.toLocaleString()}</td>
+                          </tr>
+                        ))}
+                        {topEventsSort.sorted.length === 0 && (
+                          <tr><td colSpan={2} className="py-4 text-center text-zinc-500">No data</td></tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+                  <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Page Views by Route</h2>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500">
+                          <SortableTh label="Route" active={routesSort.sortKey === "route"} dir={routesSort.sortDir} onClick={() => routesSort.toggleSort("route")} />
+                          <SortableTh label="Views" active={routesSort.sortKey === "views"} dir={routesSort.sortDir} onClick={() => routesSort.toggleSort("views")} />
+                          <SortableTh label="Sessions" active={routesSort.sortKey === "sessions"} dir={routesSort.sortDir} onClick={() => routesSort.toggleSort("sessions")} className="" />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {routesSort.sorted.map((r) => (
+                          <tr key={r.route} className="border-b border-zinc-800/50">
+                            <td className="py-2 pr-4 font-medium text-zinc-200">{r.route}</td>
+                            <td className="py-2 pr-4 text-zinc-400">{r.views.toLocaleString()}</td>
+                            <td className="py-2 text-zinc-400">{r.sessions.toLocaleString()}</td>
+                          </tr>
+                        ))}
+                        {routesSort.sorted.length === 0 && (
+                          <tr><td colSpan={3} className="py-4 text-center text-zinc-500">No data</td></tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )
         )}
       </div>
 
