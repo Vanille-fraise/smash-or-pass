@@ -1,1 +1,13 @@
-* For daylies idea, start with how are you today.
+[ ] * Make many lists of web series and recent daily events.
+[ ] * Make automated process of list creation of one per day using Quest (if possible).
+[ ] * Improve UX as per Mati suggestions: make list creation follow a straight process; add create list button in homepage;
+[ ] * Improve sounds effects
+[ ] * Remove review list page (or include it with export)
+[ ] * Add nice export of the smashed profile to share
+[ ] * Make a sharable option (through watsapp, Telegram, Instagram, Facebook, message)
+[ ] * Make actual SEO for the website (one per page, one for page creation, one for homepage)
+[ ] * Improve UI for swiping card buttons
+[ ] * Make a migration method (and add a migration protocol for future big updates)
+[ ] * Make transition when loading (use the implemented foil effects at the first foil options)
+[ ] * Fix moderation
+[ ] * Fix translation

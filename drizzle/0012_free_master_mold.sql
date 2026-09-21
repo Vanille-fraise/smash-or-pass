@@ -1,0 +1,1 @@
+ALTER TABLE "users" DROP COLUMN "emojis_enabled";

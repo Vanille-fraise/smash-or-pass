@@ -38,10 +38,8 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
     isGuest,
     language: preferredLang,
     soundsEnabled,
-    emojisEnabled,
     motionEnabled,
     toggleSound,
-    toggleEmoji,
     toggleMotion,
   } = useAuth();
   const motionPermitted = useMotionPermission();
@@ -271,39 +269,6 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                   <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                   <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                   {!soundsEnabled && (
-                    <line
-                      x1="1"
-                      y1="1"
-                      x2="23"
-                      y2="23"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    />
-                  )}
-                </svg>
-              </button>
-              <button
-                onClick={() => toggleEmoji()}
-                className={`${styles.settingButton} ${!emojisEnabled ? styles.crossedOut : ""}`}
-                title={emojisEnabled ? "Disable emojis" : "Enable emojis"}
-                data-analytics-id={EVENT.navEmojiToggle}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <path d="M9 15c1.5 1 4.5 1 6 0"></path>
-                  <line x1="9" y1="9" x2="9.01" y2="9"></line>
-                  <line x1="15" y1="9" x2="15.01" y2="9"></line>
-                  {!emojisEnabled && (
                     <line
                       x1="1"
                       y1="1"

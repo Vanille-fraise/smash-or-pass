@@ -113,38 +113,3 @@
 .stamping {
   animation: stampIn var(--stamp-duration) ease-in forwards;
 }
-
-/* Fancy Animations */
-@keyframes floatUp {
-  0% {
-    transform: translate(0, 0) scale(0);
-    opacity: 0;
-  }
-
-  10% {
-    opacity: 1;
-    transform: translate(0, 0) scale(1);
-  }
-
-  90% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(var(--offset-x), var(--offset-y)) scale(0.5);
-  }
-}
-
-.particleContainer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2147483647;
-}
-
-.particle {
-  position: absolute;
-  font-size: 1.5rem;
-  animation: floatUp ease-out forwards;
-}

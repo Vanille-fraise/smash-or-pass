@@ -10,7 +10,6 @@ import React, {
 } from "react";
 import { usePathname } from "next/navigation";
 import LoadingCards, { LOADING_CARDS_WIDTH_CSS } from "../components/LoadingCards";
-import { EmojiProvider } from "../components/EmojiContext";
 import { trackEvent } from "@/lib/analytics/tracker";
 import { EVENT, LoaderCard } from "@/lib/analytics/events";
 
@@ -277,22 +276,17 @@ export function LoaderProvider({ children }: { children: React.ReactNode }) {
                 style={{ opacity: loaderActive ? 1 : 0 }}
             >
                 {phase !== "idle" && (
-                    // The root layout has no app providers, but the loader's
-                    // SwipeCards consume useEmoji, so provide it locally. This is
-                    // SSG-safe: EmojiProvider's useAuth falls back to {}.
-                    <EmojiProvider>
-                        <div
-                            className={loaderActive ? "pointer-events-auto" : undefined}
-                            style={{ width: LOADING_CARDS_WIDTH_CSS }}
-                        >
-                            <LoadingCards
-                                key={mountId}
-                                finishing={phase === "finishing"}
-                                onFinished={handleCycleFinished}
-                                onGrabEvent={handleGrabEvent}
-                            />
-                        </div>
-                    </EmojiProvider>
+                    <div
+                        className={loaderActive ? "pointer-events-auto" : undefined}
+                        style={{ width: LOADING_CARDS_WIDTH_CSS }}
+                    >
+                        <LoadingCards
+                            key={mountId}
+                            finishing={phase === "finishing"}
+                            onFinished={handleCycleFinished}
+                            onGrabEvent={handleGrabEvent}
+                        />
+                    </div>
                 )}
             </div>
         </LoaderContext.Provider>

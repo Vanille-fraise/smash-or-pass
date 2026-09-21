@@ -36,7 +36,6 @@ async function migrate() {
                 photoURL: data.imageURL,
                 language: data.language || 'en',
                 soundsEnabled: data.soundsEnabled ?? true,
-                emojisEnabled: data.emojisEnabled ?? false,
                 createdAt: new Date(data.createdAt || Date.now()),
             }).onConflictDoUpdate({
                 target: users.id,
@@ -46,7 +45,6 @@ async function migrate() {
                     photoURL: data.imageURL,
                     language: data.language || 'en',
                     soundsEnabled: data.soundsEnabled ?? true,
-                    emojisEnabled: data.emojisEnabled ?? false,
                 }
             });
         }

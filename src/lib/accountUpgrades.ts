@@ -101,7 +101,6 @@ async function ensureTargetUser(input: MergeGuestUserDataInput, sourceUser: type
             language: sourceUser.language,
             isGuest: false,
             soundsEnabled: sourceUser.soundsEnabled,
-            emojisEnabled: sourceUser.emojisEnabled,
             motionEnabled: sourceUser.motionEnabled,
         })
         .returning();

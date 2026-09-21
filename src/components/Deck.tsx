@@ -11,7 +11,6 @@ import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
 import DynamicBackground from "./DynamicBackground";
-import { useEmoji } from "./EmojiContext";
 import { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import { DEFAULT_COLOR_ALGORITHM, DEFAULT_MOTION_PARAMS } from "../lib/parallaxPreview";
 import { trackEvent } from "@/lib/analytics/tracker";
@@ -47,7 +46,6 @@ export default function Deck({ initialListId }: DeckProps) {
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
   const cardRef = useRef<SwipeCardHandle>(null);
-  const cardStackRef = useRef<HTMLDivElement>(null);
   const activeCardIdRef = useRef<string | null>(null);
   // Analytics: when the active card became interactive (decision-time base), the
   // resolved swipe method (drag/button/keyboard), and the last drag intensity.
@@ -58,7 +56,6 @@ export default function Deck({ initialListId }: DeckProps) {
   const [isSaving, setIsSaving] = React.useState(false);
   const [showAuthModal, setShowAuthModal] = React.useState(false);
   const hasSavedReview = useRef(false);
-  const { setAnchorRef } = useEmoji();
 
   const [dragVelocity, setDragVelocity] = React.useState(0);
   const [swipeProgressState, setSwipeProgressState] = React.useState<SwipeProgressState>({
@@ -101,11 +98,6 @@ export default function Deck({ initialListId }: DeckProps) {
       edgeJump: nextCard.edgeJump ?? null,
     };
   }, [nextCard]);
-
-  // Register the card stack as emoji anchor
-  useEffect(() => {
-    setAnchorRef(cardStackRef);
-  }, [setAnchorRef]);
 
   useEffect(() => {
     const viewportQuery = window.matchMedia(`(max-width: ${PHONE_SWIPE_MAX_WIDTH_PX}px)`);
@@ -354,7 +346,7 @@ export default function Deck({ initialListId }: DeckProps) {
               {stats.totalSwiped}/{stats.total}
             </div>
           )}
-          <div ref={cardStackRef} className={`${styles.cardStack} max-h-full`}>
+          <div className={`${styles.cardStack} max-h-full`}>
             {/* Next card (visible behind top card) */}
             {showContent && nextCard && (
               <div

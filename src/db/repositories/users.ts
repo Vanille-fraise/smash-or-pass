@@ -27,7 +27,6 @@ export async function upsertUser(user: DbUserInsert): Promise<DbUser> {
                 photoURL: user.photoURL,
                 isGuest: user.isGuest,
                 soundsEnabled: user.soundsEnabled,
-                emojisEnabled: user.emojisEnabled,
                 motionEnabled: user.motionEnabled,
             },
         })

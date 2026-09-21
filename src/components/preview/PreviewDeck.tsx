@@ -13,7 +13,6 @@ import styles from "./PreviewDeck.module.css";
 import SwipeCard, { type SwipeCardHandle, type SwipeDirection } from "../SwipeCard";
 import DynamicBackground from "../DynamicBackground";
 import { useLoaderGate } from "../../context/LoaderContext";
-import { useEmoji } from "../EmojiContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
     DEFAULT_COLOR_ALGORITHM,
@@ -47,10 +46,8 @@ const PREVIEW_BACKGROUND_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
 
 export default function PreviewDeck() {
     const { dictionary } = useLanguage();
-    const { setAnchorRef } = useEmoji();
 
     const cardRef = useRef<SwipeCardHandle>(null);
-    const cardStackRef = useRef<HTMLDivElement>(null);
 
     const [cards, setCards] = useState<PreviewCard[]>([]);
     const [index, setIndex] = useState(0);
@@ -92,10 +89,6 @@ export default function PreviewDeck() {
             ? { ...params, maxEdgeStep: cardTuning.maxEdgeStep }
             : params;
     const cardEdgeSmoothCells = cardTuning?.edgeSmoothCells ?? edgeSmoothCells;
-
-    useEffect(() => {
-        setAnchorRef(cardStackRef);
-    }, [setAnchorRef]);
 
     // Live-drive the nav bar logo (rendered by the layout, outside this tree)
     // through a root CSS var, mirroring how --navbar-height is published.
@@ -289,7 +282,7 @@ export default function PreviewDeck() {
 
             <div className={deckStyles.cardArea}>
                 <div className={deckStyles.cardWrapper}>
-                    <div ref={cardStackRef} className={`${deckStyles.cardStack} max-h-full`}>
+                    <div className={`${deckStyles.cardStack} max-h-full`}>
                         {/* Next card (visible behind top card): frozen graded surface,
                             exactly like the production stacked card. */}
                         {nextCard && (

@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./SwipeCard.module.css";
-import { useEmoji } from "./EmojiContext";
 import ParallaxCanvas, { type CardTiltMotion, type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import {
   DEFAULT_COLOR_ALGORITHM,
@@ -149,7 +148,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const [isDragging, setIsDragging] = useState(false);
     const [swipeAnimation, setSwipeAnimation] = useState<SwipeAnimation | null>(null);
     const [isStamping, setIsStamping] = useState(false);
-    const { triggerEmojis } = useEmoji();
     const { playLikeSound, playNopeSound, playStampSound } = useSoundEffects();
     const { motionEnabled } = useAuth();
     const motionPermitted = useMotionPermission();
@@ -459,7 +457,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
           window.setTimeout(() => {
             playStampSound();
             playLikeSound();
-            triggerEmojis("like");
             setIsStamping(false);
             animateSwipeOut(direction, currentDx, currentDy, velocityX, velocityY);
           }, STAMP_DURATION_MS);
@@ -468,10 +465,9 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
         }
 
         playNopeSound();
-        triggerEmojis("dislike");
         animateSwipeOut(direction, currentDx, currentDy, velocityX, velocityY);
       },
-      [animateSwipeOut, playLikeSound, playNopeSound, playStampSound, triggerEmojis]
+      [animateSwipeOut, playLikeSound, playNopeSound, playStampSound]
     );
 
     useEffect(() => {
@@ -842,7 +838,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             )}
           </div>
         </div >
-        {/* Render particles via portal to document.body so they're not affected by card animations */}
       </>
     );
   }

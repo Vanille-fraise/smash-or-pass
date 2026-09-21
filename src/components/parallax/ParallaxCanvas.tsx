@@ -6,7 +6,7 @@
 // owns everything about the animated image: the Three.js scene, the pointer
 // driven depth shift, the idle auto-orbit, the ambient hologram float and the
 // soft subject shadow. It deliberately knows NOTHING about swiping, dragging the
-// card body, stamps, emoji or sound - the surrounding card (SwipeCard, shared
+// card body, stamps or sound - the surrounding card (SwipeCard, shared
 // by production and the dev preview) keeps owning those.
 //
 // When `precomputed` is supplied (production: the scalars the Modal pipeline
