@@ -86,6 +86,19 @@ export type CardImageColorStats = {
 export type ProcessCardInput = {
     id: string;
     imageURL: string;
+    /**
+     * Set only by the manual-verification restore, where the `cards` row does
+     * NOT exist yet: insert it as `verified` once this card's assets are `ready`
+     * (see the persistence step). Normal callers (check-list, backfill) omit it
+     * because their card rows already exist and only need `cardImageId` linked.
+     */
+    card?: {
+        listId: string;
+        creatorId: string;
+        name: string;
+        description: string | null;
+        position: number;
+    };
 };
 
 export type ProcessCardsOptions = {
@@ -284,6 +297,10 @@ export async function processCards(
 
     const stateByCardId = new Map(stateRows.map((row) => [row.cardId, row]));
 
+    // Inputs keyed by card id so the persistence step can insert a deferred
+    // card row (manual-verification restore) alongside its ready assets.
+    const inputByCardId = new Map(inputCards.map((card) => [card.id, card]));
+
     // 2. Decide what actually needs work.
     const toProcess: ProcessCardInput[] = [];
     let skipped = 0;
@@ -448,6 +465,27 @@ export async function processCards(
                             updatedAt: new Date(),
                         })
                         .where(eq(cardImages.id, imageId));
+                    // Deferred insert (manual-verification restore): the card row
+                    // is created only now that its assets are ready, so a card
+                    // never appears in a list before it is fully processed.
+                    // Idempotent against a card recreated meanwhile (re-publish).
+                    const deferred = inputByCardId.get(result.id)?.card;
+                    if (deferred) {
+                        await db
+                            .insert(cards)
+                            .values({
+                                id: result.id,
+                                listId: deferred.listId,
+                                creatorId: deferred.creatorId,
+                                name: deferred.name,
+                                description: deferred.description,
+                                imageURL: inputByCardId.get(result.id)?.imageURL ?? '',
+                                cardImageId: imageId,
+                                position: deferred.position,
+                                verified: 'verified',
+                            })
+                            .onConflictDoNothing();
+                    }
                     ready += 1;
                     outcomes.push({ id: result.id, ok: true, kind: result.kind });
                 } else {

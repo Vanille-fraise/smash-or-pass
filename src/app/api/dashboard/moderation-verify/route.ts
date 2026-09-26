@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { db } from "@/db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { verifyAuth } from "@/lib/auth";
 import { moderationLog } from "@/db/schema";
-import { createCard, getListById, getCardById, getAllCardsForList } from "@/db/repositories/lists";
+import { getListById, getCardById } from "@/db/repositories/lists";
 import { decrementInappropriateAttempts } from "@/db/repositories/users";
+import { scheduleManualVerificationBatch } from "@/lib/manualVerification";
 
 export const dynamic = "force-dynamic";
 
@@ -37,10 +38,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Entry already verified" }, { status: 400 });
     }
 
-    const [existingCard, list, listCards] = await Promise.all([
+    const [existingCard, list] = await Promise.all([
       getCardById(entry.cardId),
       getListById(entry.listId),
-      getAllCardsForList(entry.listId),
     ]);
 
     if (existingCard) {
@@ -50,25 +50,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Parent list no longer exists" }, { status: 400 });
     }
 
-    const nextPosition = listCards.reduce((max, c) => Math.max(max, c.position), -1) + 1;
-
-    await createCard({
-      id: entry.cardId,
-      listId: entry.listId,
-      creatorId: entry.creatorId,
-      name: entry.cardName,
-      description: entry.cardDescription,
-      imageURL: entry.imageURL ?? "",
-      position: nextPosition,
-      verified: "verified",
-    });
-
-    await db
+    // Atomically claim the entry so double-clicks / concurrent requests cannot
+    // schedule two restores. The card is NOT inserted here: it is re-created by
+    // the debounced image-pipeline batch only once its parallax assets are ready.
+    const claimed = await db
       .update(moderationLog)
-      .set({ manuallyVerified: true })
-      .where(eq(moderationLog.id, entry.id));
+      .set({ manuallyVerified: true, verifiedAt: new Date() })
+      .where(and(eq(moderationLog.id, entryId), eq(moderationLog.manuallyVerified, false)))
+      .returning({ id: moderationLog.id });
+
+    if (claimed.length === 0) {
+      return NextResponse.json({ error: "Entry already verified" }, { status: 400 });
+    }
 
     await decrementInappropriateAttempts(entry.creatorId);
+
+    // Debounced: each manual verification resets a 3-minute timer; when it fires,
+    // all pending entries are processed in ONE Modal run and each card is
+    // restored only once its assets are ready (see lib/manualVerification).
+    after(async () => {
+      try {
+        await scheduleManualVerificationBatch();
+      } catch (error) {
+        console.error("[moderation-verify] debounced batch failed:", error);
+      }
+    });
 
     return NextResponse.json({ ok: true });
   } catch (error) {

@@ -109,6 +109,10 @@ export const moderationLog = pgTable('moderation_log', {
     reason: text('reason'),
     moderationType: text('moderation_type').notNull(), // 'card_content' | 'list_name' | 'list_thumbnail'
     manuallyVerified: boolean('manually_verified').default(false).notNull(),
+    // Set when an admin manually verifies a censored card; the card is only
+    // inserted into `cards` after the debounced image pipeline reports it ready,
+    // at which point this is cleared back to null (terminal state).
+    verifiedAt: timestamp('verified_at'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
