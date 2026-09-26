@@ -12,6 +12,7 @@ import Text from "../../../components/Text";
 import DynamicBackground from "../../../components/DynamicBackground";
 import { trackEvent } from "@/lib/analytics/tracker";
 import { EVENT, pathnameToRoute } from "@/lib/analytics/events";
+import styles from "./HomeHero.module.css";
 
 // We need a partial type for what the API returns if it differs, but SmashList should match.
 // Note: Since `loading` states and client-side fetching are simple here, we use basic fetch.
@@ -29,6 +30,8 @@ export default function HomePage() {
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [loading, setLoading] = useState(true);
+    // Drives the search ring's static purple focus state (pauses the sweep).
+    const [searchFocused, setSearchFocused] = useState(false);
 
     // Scroll-depth tracking: the max fraction of the page seen, a rAF guard so
     // the passive scroll listener never thrashes, a once-guard so exactly one
@@ -134,21 +137,23 @@ export default function HomePage() {
             <div className="relative px-6 py-24 text-center sm:px-16">
                 <div className="relative z-10 mx-auto max-w-2xl">
                     <Text variant="h1">
-                        {dictionary.home.title_start} <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">{dictionary.home.title_end}</span>
+                        {dictionary.home.title_start} <span className={`text-transparent bg-clip-text ${styles.titleGradient}`}>{dictionary.home.title_end}</span>
                     </Text>
                     <Text variant="subtitle" className="mt-4">
                         {dictionary.home.subtitle}
                     </Text>
 
                     <div className="mt-8 flex justify-center">
-                        <div className="relative w-full max-w-md">
+                        <div className={`relative w-full max-w-md ${styles.searchRing}`} data-focused={searchFocused ? "true" : undefined}>
                             <input
                                 type="text"
                                 placeholder={dictionary.home.search_placeholder}
-                                className="w-full rounded-full border border-zinc-700 bg-zinc-800/50 py-3 pl-5 pr-12 text-base sm:text-sm text-white placeholder-zinc-500 backdrop-blur-sm focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                                className="w-full rounded-full bg-zinc-800/50 py-3 pl-5 pr-12 text-base sm:text-sm text-white placeholder-zinc-500 backdrop-blur-sm focus:outline-none"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                                onFocus={() => setSearchFocused(true)}
+                                onBlur={() => setSearchFocused(false)}
                             />
                             <div className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
