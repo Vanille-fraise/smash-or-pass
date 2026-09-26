@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { TUNING_GROUPS } from "../../../../../lib/tuning/groups";
-import { persistValues, type DefaultValueChange } from "../../../../../lib/tuning/writeDefaults";
+import type { DefaultValueChange } from "../../../../../lib/tuning/writeDefaults";
 import type { TunableValue } from "../../../../../lib/tuning/types";
 
 export const dynamic = "force-dynamic";
@@ -103,6 +103,10 @@ export async function POST(request: Request) {
     }
 
     try {
+        // Lazy import so production builds dead-code-eliminate the fs writer
+        // (this route 404s outside development), avoiding a project-wide
+        // Turbopack file-tracing context on its dynamic process.cwd() read.
+        const { persistValues } = await import("../../../../../lib/tuning/writeDefaults");
         const files = await persistValues(changes);
         return NextResponse.json({ ok: true, changed: changes.length, files });
     } catch (error) {
