@@ -30,8 +30,6 @@ export default function HomePage() {
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [loading, setLoading] = useState(true);
-    // Drives the search ring's static purple focus state (pauses the sweep).
-    const [searchFocused, setSearchFocused] = useState(false);
 
     // Scroll-depth tracking: the max fraction of the page seen, a rAF guard so
     // the passive scroll listener never thrashes, a once-guard so exactly one
@@ -144,16 +142,14 @@ export default function HomePage() {
                     </Text>
 
                     <div className="mt-8 flex justify-center">
-                        <div className={`relative w-full max-w-md ${styles.searchRing}`} data-focused={searchFocused ? "true" : undefined}>
+                        <div className={`relative w-full max-w-md ${styles.searchPulse}`}>
                             <input
                                 type="text"
                                 placeholder={dictionary.home.search_placeholder}
-                                className="w-full rounded-full bg-zinc-800/50 py-3 pl-5 pr-12 text-base sm:text-sm text-white placeholder-zinc-500 backdrop-blur-sm focus:outline-none"
+                                className="w-full rounded-full border border-zinc-700 bg-zinc-800/50 py-3 pl-5 pr-12 text-base sm:text-sm text-white placeholder-zinc-500 backdrop-blur-sm focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                                onFocus={() => setSearchFocused(true)}
-                                onBlur={() => setSearchFocused(false)}
                             />
                             <div className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

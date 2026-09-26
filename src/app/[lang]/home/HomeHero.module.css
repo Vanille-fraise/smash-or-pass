@@ -1,90 +1,75 @@
-/* Hero animations for the home page: the title gradient periodically travels
-   through the letters and eases back to rest, and the search bar border
-   periodically lights up as an arc that grows from a point to the full ring
-   and recedes back to the usual gray. Both share the app's t^3 easing curve
-   (src/lib/easing.ts easeInOutCubic = cubic-bezier(0.65, 0, 0.35, 1)). */
+/* Hero animations for the home page, purely additive: at rest both elements
+   render exactly as the static UI (title gradient, zinc-700 input border).
+   Once per shared 6s period a glint travels through the title letters and a
+   purple arc grows from a point over the input's own border, then rewinds
+   back. Both use the app's t^3 curve (src/lib/easing.ts easeInOutCubic =
+   cubic-bezier(0.65, 0, 0.35, 1)). */
 
-/* Angle custom properties must be registered so keyframes interpolate them. */
+/* Registered so the ring keyframes interpolate the angle smoothly. */
 @property --ring-sweep {
-    syntax: "<angle>";
-    initial-value: 0deg;
-    inherits: false;
-}
-@property --ring-angle {
     syntax: "<angle>";
     initial-value: 0deg;
     inherits: false;
 }
 
 .titleGradient {
-    /* purple-400 -> pink-600 -> purple-400: the mirrored last stop makes the
-       resting frame identical to the old static from-purple-400 to-pink-600
-       gradient and the sweep a seamless out-and-back. */
-    background-image: linear-gradient(to right, #c084fc, #db2777, #c084fc);
-    background-size: 200% 100%;
-    animation: titleSweep 7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    /* Top layer: glint band, parked fully off-text at rest. Bottom layer: the
+       exact original from-purple-400 to-pink-600 gradient, never modified.
+       Stops are the computed lab() forms of the Tailwind v4 palette tokens,
+       which keeps the resting render pixel-identical to bg-gradient-to-r. */
+    background-image:
+        linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.7) 50%, transparent 58%),
+        linear-gradient(to right, lab(63.6946 47.6127 -59.2069) 0%, lab(49.5493 79.8381 2.31768) 100%);
+    background-size: 250% 100%, 100% 100%;
+    background-position: 130% 0, 0 0;
+    background-repeat: no-repeat;
+    animation: titleSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 @keyframes titleSweep {
     0%,
-    55% {
-        background-position: 0% 50%; /* rest: normal position */
+    45% {
+        background-position: 130% 0, 0 0; /* rest: original gradient, glint parked off-left */
     }
-    80% {
-        background-position: 100% 50%; /* gradient traveled through the letters */
-    }
+    95%,
     100% {
-        background-position: 0% 50%; /* eased back to rest */
+        background-position: -30% 0, 0 0; /* glint exited off-right; loop wrap is invisible-to-invisible */
     }
 }
 
-/* Wrapper paints the 1px border band; the input inside is borderless. */
-.searchRing {
-    position: relative;
-    border-radius: 9999px;
-    background: #3f3f46; /* zinc-700, the usual resting border */
-    padding: 1px; /* border thickness */
-}
-
-.searchRing::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    /* Match the ring thickness so the mask's content-box is the inner area and
-       the exclude composite keeps only the 1px border band. */
-    padding: 1px;
-    background: conic-gradient(from var(--ring-angle), #a855f7 0 var(--ring-sweep), transparent var(--ring-sweep));
-    mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
-    animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+/* Overlay arc painted exactly on top of the input's own 1px border; the input
+   keeps its original border/focus classes untouched. */
+@supports (mask-composite: exclude) {
+    .searchPulse::after {
+        content: "";
+        position: absolute;
+        inset: 0; /* same box as the input, so the band lands on its border */
+        padding: 1px; /* own content-box so the exclude mask keeps only the 1px band */
+        border-radius: 9999px; /* matches the input's rounded-full on the same box */
+        pointer-events: none;
+        background: conic-gradient(#a855f7 0 var(--ring-sweep), transparent var(--ring-sweep));
+        mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+        animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
 }
 
 @keyframes ringSweep {
     0%,
     45% {
-        --ring-sweep: 0deg;
-        --ring-angle: 0deg; /* dormant: pure zinc-700 */
+        --ring-sweep: 0deg; /* dormant: the original zinc-700 border shows through */
     }
     70% {
-        --ring-sweep: 360deg;
-        --ring-angle: 0deg; /* arc grew from a point to the whole border */
+        --ring-sweep: 360deg; /* arc grew from the top point around the whole border */
     }
+    95%,
     100% {
-        --ring-sweep: 0deg;
-        --ring-angle: 360deg; /* arc receded back to a point, then gray */
+        --ring-sweep: 0deg; /* arc rewinds back along the same path, then gray */
     }
-}
-
-/* Focus: the periodic sweep stops and the static purple focus ring takes over
-   (same look as the previous focus:border-purple-500 + focus:ring-1). */
-.searchRing[data-focused="true"]::before {
-    animation: none;
-    background: #a855f7;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .titleGradient,
-    .searchRing::before {
+    .searchPulse::after {
         animation: none;
     }
 }
