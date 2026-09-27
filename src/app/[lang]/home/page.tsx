@@ -39,30 +39,28 @@ export default function HomePage() {
     const scrollEmittedRef = useRef(false);
     const resultsCountRef = useRef(0);
 
-    // The border-sweep overlay is an SVG <rect> whose corner radius must equal
-    // half the search bar's height to trace the input's rounded-full pill
-    // exactly (SVG clamps rx to half the WIDTH, which would make it an ellipse).
-    // Sync the radius from the measured wrapper height; at rest the arc is
-    // dormant so any first-frame value is never painted.
+    // The border-sweep overlay is an SVG <path> tracing the input's rounded-full
+    // pill. The path is built from the measured wrapper so it starts at the
+    // middle-top and runs clockwise: the visible dash never exceeds the path
+    // length, so it never has to wrap across the seam (which mis-renders the
+    // top-left corner). At rest the arc is dormant, so any first-frame value is
+    // never painted.
     const searchWrapRef = useRef<HTMLDivElement>(null);
-    const ringRectRef = useRef<SVGRectElement>(null);
+    const ringPathRef = useRef<SVGPathElement>(null);
     useEffect(() => {
         const wrap = searchWrapRef.current;
-        const rect = ringRectRef.current;
-        if (!wrap || !rect) return;
-        const syncRadius = () => {
-            const box = wrap.getBoundingClientRect();
-            const r = box.height / 2;
-            rect.setAttribute("rx", String(r));
-            rect.setAttribute("ry", String(r));
-            // The rect path begins at the top-left shoulder; rotate the dash
-            // origin forward by the top-edge distance to the middle-top so the
-            // arc grows from (and drains back to) the middle-top, as before.
-            const perimeter = 2 * (box.width - 2 * r) + 2 * Math.PI * r;
-            rect.style.setProperty("--ring-start", String((box.width / 2 - r) / perimeter));
+        const ring = ringPathRef.current;
+        if (!wrap || !ring) return;
+        const syncPath = () => {
+            const { width: w, height: h } = wrap.getBoundingClientRect();
+            const r = h / 2;
+            ring.setAttribute(
+                "d",
+                `M ${w / 2} 0 H ${w - r} A ${r} ${r} 0 0 1 ${w - r} ${h} H ${r} A ${r} ${r} 0 0 1 ${r} 0 H ${w / 2} Z`,
+            );
         };
-        syncRadius();
-        const observer = new ResizeObserver(syncRadius);
+        syncPath();
+        const observer = new ResizeObserver(syncPath);
         observer.observe(wrap);
         return () => observer.disconnect();
     }, []);
@@ -175,7 +173,7 @@ export default function HomePage() {
                                 length (see HomeHero.module.css) so the highlight travels the
                                 perimeter uniformly. pointer-events:none, no layout impact. */}
                             <svg className={styles.ringSvg} aria-hidden="true" focusable="false">
-                                <rect ref={ringRectRef} className={styles.ringPath} x="0" y="0" width="100%" height="100%" pathLength={1} />
+                                <path ref={ringPathRef} className={styles.ringPath} pathLength={1} />
                             </svg>
                             <input
                                 type="text"
