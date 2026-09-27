@@ -1,11 +1,15 @@
 /* Hero animations for the home page, purely additive: at rest both elements
    render exactly as the static UI (title gradient, zinc-700 input border).
-   Once per shared 6s period a glint travels through the title letters and a
-   purple arc grows from a point over the input's own border, then rewinds
-   back. Both use the app's t^3 curve (src/lib/easing.ts easeInOutCubic =
-   cubic-bezier(0.65, 0, 0.35, 1)). */
+   Once per shared 6s period a glint travels through the title letters while a
+   purple arc makes one continuous pass over the input's border: it grows from
+   a top point until the ring is full, then its tail chases the head so it
+   drains back to the point and the gray border returns - no reversal, no stop.
+   The arc is exactly as thick as the focus highlight (the 1px border plus its
+   1px outer ring). Both animations use the app's t^3 curve (src/lib/easing.ts
+   easeInOutCubic = cubic-bezier(0.65, 0, 0.35, 1)) over one shared ramp. */
 
-/* Registered so the ring keyframes interpolate the angle smoothly. */
+/* Registered so the ring keyframes interpolate the angle smoothly (gradient
+   images themselves only interpolate discretely in keyframes). */
 @property --ring-sweep {
     syntax: "<angle>";
     initial-value: 0deg;
@@ -39,31 +43,46 @@
 
 /* Overlay arc painted exactly on top of the input's own 1px border; the input
    keeps its original border/focus classes untouched. */
-@supports (mask-composite: exclude) {
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
     .searchPulse::after {
         content: "";
         position: absolute;
-        inset: 0; /* same box as the input, so the band lands on its border */
-        padding: 1px; /* own content-box so the exclude mask keeps only the 1px band */
+        inset: -1px; /* straddles the input's border edge, like the focus ring */
+        padding: 2px; /* own content-box so the exclude mask keeps a 2px band:
+                         exactly the focus highlight's thickness (border + ring-1) */
         border-radius: 9999px; /* matches the input's rounded-full on the same box */
         pointer-events: none;
-        background: conic-gradient(#a855f7 0 var(--ring-sweep), transparent var(--ring-sweep));
-        mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+        /* head = min(sweep, 360deg) grows from the top point; once the ring is
+           full, tail = sweep - 360deg chases it and drains it back to the point.
+           One continuous pass, so no phase ever stalls or reverses. */
+        background: conic-gradient(
+            transparent 0 max(0deg, var(--ring-sweep) - 360deg),
+            #a855f7 max(0deg, var(--ring-sweep) - 360deg) min(var(--ring-sweep), 360deg),
+            transparent min(var(--ring-sweep), 360deg));
+        /* Longhands, not the mask shorthand: WebKit drops the shorthand when it
+           carries a composite operator, which would paint the whole pill instead
+           of the band. Prefixed pair first so the standard pair wins where both
+           exist; both composites keep border-box minus content-box = the band. */
+        -webkit-mask-image: linear-gradient(#fff 0 0), linear-gradient(#fff 0 0);
+        -webkit-mask-clip: content-box, border-box;
+        -webkit-mask-composite: xor;
+        mask-image: linear-gradient(#fff 0 0), linear-gradient(#fff 0 0);
+        mask-clip: content-box, border-box;
+        mask-composite: exclude;
         animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
     }
 }
 
+/* The sweep angle ramps once per period; the conic stops above derive the
+   head/tail from it, so the arc grows and drains in one continuous pass. */
 @keyframes ringSweep {
     0%,
     45% {
         --ring-sweep: 0deg; /* dormant: the original zinc-700 border shows through */
     }
-    70% {
-        --ring-sweep: 360deg; /* arc grew from the top point around the whole border */
-    }
     95%,
     100% {
-        --ring-sweep: 0deg; /* arc rewinds back along the same path, then gray */
+        --ring-sweep: 720deg; /* single t^3 ramp: grow to the full ring, then drain */
     }
 }
 
