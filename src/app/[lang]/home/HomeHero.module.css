@@ -79,10 +79,13 @@
 }
 
 /* The driver ramps once per period; the dash length/offset above derive the
-   head/tail from it, so the arc grows and drains in one continuous pass. */
+   head/tail from it, so the arc grows and drains in one continuous pass.
+   Window 30-95% (longer than the title's) so the same t^3 reads slower and
+   smoother over the pill's long perimeter; the full ring lands at the window's
+   midpoint (62.5%), which is the speed peak. */
 @keyframes ringSweep {
     0%,
-    45% {
+    30% {
         --ring-u: 0; /* dormant: the original zinc-700 border shows through */
     }
     95%,
