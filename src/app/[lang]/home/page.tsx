@@ -51,9 +51,15 @@ export default function HomePage() {
         const rect = ringRectRef.current;
         if (!wrap || !rect) return;
         const syncRadius = () => {
-            const r = wrap.getBoundingClientRect().height / 2;
+            const box = wrap.getBoundingClientRect();
+            const r = box.height / 2;
             rect.setAttribute("rx", String(r));
             rect.setAttribute("ry", String(r));
+            // The rect path begins at the top-left shoulder; rotate the dash
+            // origin forward by the top-edge distance to the middle-top so the
+            // arc grows from (and drains back to) the middle-top, as before.
+            const perimeter = 2 * (box.width - 2 * r) + 2 * Math.PI * r;
+            rect.style.setProperty("--ring-start", String((box.width / 2 - r) / perimeter));
         };
         syncRadius();
         const observer = new ResizeObserver(syncRadius);

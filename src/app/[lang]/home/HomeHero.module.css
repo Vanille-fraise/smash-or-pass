@@ -62,17 +62,19 @@
     z-index: 1;
 }
 
-/* head = min(u, 1) fills the ring from the path start; once full, tail =
+/* head = min(u, 1) fills the ring from the start point; once full, tail =
    u - 1 chases it and drains it back to nothing. One continuous pass driven by
    a single ramp, so no phase ever stalls or reverses. dasharray = visible dash
    then a gap >= the rest of the path (only one dash shows); dashoffset shifts
-   the dash start to the tail. Both derive from --ring-u in arc-length units. */
+   the dash start to (start point + tail). --ring-start (set from JS, fraction
+   of the perimeter) rotates the origin from the rect's top-left shoulder to
+   the middle-top, matching the previous conic sweep. All in arc-length units. */
 .ringPath {
     fill: none;
     stroke: #a855f7;
     stroke-width: 2;
     stroke-dasharray: calc(min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) 1;
-    stroke-dashoffset: calc(-1 * max(0, var(--ring-u) - 1));
+    stroke-dashoffset: calc(-1 * (max(0, var(--ring-u) - 1) + var(--ring-start, 0)));
     animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
