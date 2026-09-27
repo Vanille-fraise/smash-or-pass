@@ -79,15 +79,15 @@
 
 /* The driver ramps once per period; the dash length/offset above derive the
    head/tail from it, so the arc grows and drains in one continuous pass.
-   Window 30-95% (longer than the title's) so the same t^3 reads slower and
-   smoother over the pill's long perimeter; the full ring lands at the window's
-   midpoint (62.5%), which is the speed peak. */
+   Window 25-100% so the same t^3 reads slow and smooth over the pill's long
+   perimeter; the full ring lands at the window's midpoint (62.5%), the speed
+   peak. The drain finishes exactly at the loop wrap (invisible to invisible),
+   and the 0-25% hold is the dormant gray rest. */
 @keyframes ringSweep {
     0%,
-    30% {
+    25% {
         --ring-u: 0; /* dormant: the original zinc-700 border shows through */
     }
-    95%,
     100% {
         --ring-u: 2; /* single t^3 ramp: fill to the full ring, then drain */
     }
