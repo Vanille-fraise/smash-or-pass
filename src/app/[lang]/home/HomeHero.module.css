@@ -2,17 +2,22 @@
    render exactly as the static UI (title gradient, zinc-700 input border).
    Once per shared 6s period a glint travels through the title letters while a
    purple arc makes one continuous pass over the input's border: it grows from
-   a top point until the ring is full, then its tail chases the head so it
-   drains back to the point and the gray border returns - no reversal, no stop.
-   The arc is exactly as thick as the focus highlight (the 1px border plus its
-   1px outer ring). Both animations use the app's t^3 curve (src/lib/easing.ts
-   easeInOutCubic = cubic-bezier(0.65, 0, 0.35, 1)) over one shared ramp. */
+   a point until the ring is full, then its tail chases the head so it drains
+   back to nothing and the gray border returns - no reversal, no stop.
+   The arc is drawn by an SVG stroke-dash measured along the pill's perimeter
+   (pathLength=1), NOT by a conic angle: on a wide pill a conic sweep races
+   around the round caps and crawls across the flat edges, while arc length
+   keeps the tip's speed uniform all the way around. The stroke is exactly as
+   thick as the focus highlight (the 1px border plus its 1px outer ring). Both
+   animations use the app's t^3 curve (src/lib/easing.ts easeInOutCubic =
+   cubic-bezier(0.65, 0, 0.35, 1)) over one shared ramp. */
 
-/* Registered so the ring keyframes interpolate the angle smoothly (gradient
-   images themselves only interpolate discretely in keyframes). */
-@property --ring-sweep {
-    syntax: "<angle>";
-    initial-value: 0deg;
+/* Registered so the ring keyframes interpolate the driver smoothly; the dash
+   length/offset below are derived from it (stroke-dasharray is a list, which
+   keyframes would otherwise interpolate per-segment and stall at the full ring). */
+@property --ring-u {
+    syntax: "<number>";
+    initial-value: 0;
     inherits: false;
 }
 
@@ -41,54 +46,52 @@
     }
 }
 
-/* Overlay arc painted exactly on top of the input's own 1px border; the input
-   keeps its original border/focus classes untouched. */
-@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-    .searchPulse::after {
-        content: "";
-        position: absolute;
-        inset: -1px; /* straddles the input's border edge, like the focus ring */
-        padding: 2px; /* own content-box so the exclude mask keeps a 2px band:
-                         exactly the focus highlight's thickness (border + ring-1) */
-        border-radius: 9999px; /* matches the input's rounded-full on the same box */
-        pointer-events: none;
-        /* head = min(sweep, 360deg) grows from the top point; once the ring is
-           full, tail = sweep - 360deg chases it and drains it back to the point.
-           One continuous pass, so no phase ever stalls or reverses. */
-        background: conic-gradient(
-            transparent 0 max(0deg, var(--ring-sweep) - 360deg),
-            #a855f7 max(0deg, var(--ring-sweep) - 360deg) min(var(--ring-sweep), 360deg),
-            transparent min(var(--ring-sweep), 360deg));
-        /* Longhands, not the mask shorthand: WebKit drops the shorthand when it
-           carries a composite operator, which would paint the whole pill instead
-           of the band. Prefixed pair first so the standard pair wins where both
-           exist; both composites keep border-box minus content-box = the band. */
-        -webkit-mask-image: linear-gradient(#fff 0 0), linear-gradient(#fff 0 0);
-        -webkit-mask-clip: content-box, border-box;
-        -webkit-mask-composite: xor;
-        mask-image: linear-gradient(#fff 0 0), linear-gradient(#fff 0 0);
-        mask-clip: content-box, border-box;
-        mask-composite: exclude;
-        animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-    }
+/* Border-sweep overlay: an SVG pill stroked by arc length. The SVG traces the
+   input's border-box (inset:0); a 2px stroke centered on that edge spans
+   1px in and 1px out, exactly matching the focus highlight (border + ring-1),
+   and overflow:visible lets the outer half paint. */
+.ringSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    /* Above the input: the input's backdrop-filter forms a stacking context that
+       would otherwise paint over the stroke's inner half, hiding it. */
+    z-index: 1;
 }
 
-/* The sweep angle ramps once per period; the conic stops above derive the
+/* head = min(u, 1) fills the ring from the path start; once full, tail =
+   u - 1 chases it and drains it back to nothing. One continuous pass driven by
+   a single ramp, so no phase ever stalls or reverses. dasharray = visible dash
+   then a gap >= the rest of the path (only one dash shows); dashoffset shifts
+   the dash start to the tail. Both derive from --ring-u in arc-length units. */
+.ringPath {
+    fill: none;
+    stroke: #a855f7;
+    stroke-width: 2;
+    stroke-dasharray: calc(min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) 1;
+    stroke-dashoffset: calc(-1 * max(0, var(--ring-u) - 1));
+    animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* The driver ramps once per period; the dash length/offset above derive the
    head/tail from it, so the arc grows and drains in one continuous pass. */
 @keyframes ringSweep {
     0%,
     45% {
-        --ring-sweep: 0deg; /* dormant: the original zinc-700 border shows through */
+        --ring-u: 0; /* dormant: the original zinc-700 border shows through */
     }
     95%,
     100% {
-        --ring-sweep: 720deg; /* single t^3 ramp: grow to the full ring, then drain */
+        --ring-u: 2; /* single t^3 ramp: fill to the full ring, then drain */
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .titleGradient,
-    .searchPulse::after {
+    .ringPath {
         animation: none;
     }
 }

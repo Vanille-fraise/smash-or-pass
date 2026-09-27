@@ -39,6 +39,28 @@ export default function HomePage() {
     const scrollEmittedRef = useRef(false);
     const resultsCountRef = useRef(0);
 
+    // The border-sweep overlay is an SVG <rect> whose corner radius must equal
+    // half the search bar's height to trace the input's rounded-full pill
+    // exactly (SVG clamps rx to half the WIDTH, which would make it an ellipse).
+    // Sync the radius from the measured wrapper height; at rest the arc is
+    // dormant so any first-frame value is never painted.
+    const searchWrapRef = useRef<HTMLDivElement>(null);
+    const ringRectRef = useRef<SVGRectElement>(null);
+    useEffect(() => {
+        const wrap = searchWrapRef.current;
+        const rect = ringRectRef.current;
+        if (!wrap || !rect) return;
+        const syncRadius = () => {
+            const r = wrap.getBoundingClientRect().height / 2;
+            rect.setAttribute("rx", String(r));
+            rect.setAttribute("ry", String(r));
+        };
+        syncRadius();
+        const observer = new ResizeObserver(syncRadius);
+        observer.observe(wrap);
+        return () => observer.disconnect();
+    }, []);
+
     useEffect(() => {
         resultsCountRef.current = lists.length;
     }, [lists]);
@@ -142,7 +164,13 @@ export default function HomePage() {
                     </Text>
 
                     <div className="mt-8 flex justify-center">
-                        <div className={`relative w-full max-w-md ${styles.searchPulse}`}>
+                        <div ref={searchWrapRef} className="relative w-full max-w-md">
+                            {/* Additive border-sweep overlay: an SVG pill stroked by arc
+                                length (see HomeHero.module.css) so the highlight travels the
+                                perimeter uniformly. pointer-events:none, no layout impact. */}
+                            <svg className={styles.ringSvg} aria-hidden="true" focusable="false">
+                                <rect ref={ringRectRef} className={styles.ringPath} x="0" y="0" width="100%" height="100%" pathLength={1} />
+                            </svg>
                             <input
                                 type="text"
                                 placeholder={dictionary.home.search_placeholder}
