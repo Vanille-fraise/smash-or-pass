@@ -41,6 +41,7 @@ export default function ListThumbnail({
                     className={className}
                     width={width}
                     height={height}
+                    crossOrigin="anonymous"
                     style={{ objectFit: 'cover' }}
                 />
             );
@@ -52,6 +53,7 @@ export default function ListThumbnail({
                     alt={list.name}
                     fill
                     className="object-cover"
+                    crossOrigin="anonymous"
                     sizes="(max-width: 768px) 100vw, 300px"
                 />
             </div>

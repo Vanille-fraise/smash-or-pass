@@ -218,7 +218,7 @@ function DrilldownModal({ state, onClose }: { state: DrilldownState; onClose: ()
               <div key={c.id} className="rounded-lg border border-zinc-800 bg-zinc-950 p-2">
                 <div className="mb-2 aspect-[3/4] overflow-hidden rounded-md bg-zinc-800">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.imageURL} alt={c.name} className="h-full w-full object-cover" loading="lazy" />
+                  <img src={c.imageURL} alt={c.name} className="h-full w-full object-cover" loading="lazy" crossOrigin="anonymous" />
                 </div>
                 <p className="truncate text-xs font-medium text-zinc-200">{c.name}</p>
                 <p className={`text-xs ${c.verified === "verified" ? "text-emerald-400" : "text-zinc-500"}`}>{c.verified === "verified" ? "Verified" : c.verified}</p>
@@ -270,7 +270,7 @@ function DrilldownModal({ state, onClose }: { state: DrilldownState; onClose: ()
                     {e.imageURL && (
                       <div className="h-16 w-12 flex-shrink-0 overflow-hidden rounded bg-zinc-800">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={e.imageURL} alt={e.cardName || ""} className="h-full w-full object-cover" loading="lazy" />
+                        <img src={e.imageURL} alt={e.cardName || ""} className="h-full w-full object-cover" loading="lazy" crossOrigin="anonymous" />
                       </div>
                     )}
                     <div className="min-w-0 flex-1">

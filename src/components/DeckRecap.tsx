@@ -6,6 +6,13 @@ import { optionalAuthFetch } from "../lib/authFetch";
 import { useAuth } from "../context/AuthContext";
 import { SortIcon, type SortMode } from "./SortIcon";
 import { useLoaderGate } from "../context/LoaderContext";
+import {
+    RECAP_BUTTON_ACTIVE_CLASS,
+    RECAP_BUTTON_BASE_CLASS,
+    RECAP_BUTTON_INACTIVE_CLASS,
+} from "./recapButtonClasses";
+import RecapShareButton from "./RecapShare";
+import { useLanguage } from "../context/LanguageContext";
 
 const POPULARITY_PERCENT_BASE = 100;
 const POPULARITY_NEUTRAL_PERCENT = 50;
@@ -16,9 +23,6 @@ const SORT_MODE = {
 } as const;
 const SORT_MODE_CYCLE = [SORT_MODE.DEFAULT, SORT_MODE.LIKED_DESC, SORT_MODE.LIKED_ASC] as const;
 const DEFAULT_SORT_ICON_SIZE = 18;
-const RECAP_BUTTON_BASE_CLASS = "cursor-pointer flex items-center justify-center h-10 border-2 text-sm font-bold transition-all disabled:opacity-50 border-zinc-100";
-const RECAP_BUTTON_INACTIVE_CLASS = "bg-zinc-100 text-zinc-900 hover:border-zinc-800 hover:bg-zinc-800 hover:text-zinc-100";
-const RECAP_BUTTON_ACTIVE_CLASS = "border-zinc-800 bg-zinc-800 text-zinc-100 hover:brightness-110";
 
 type Card = {
     id: string;
@@ -46,6 +50,7 @@ export default function DeckRecap({
 
 }: DeckRecapProps) {
     const { loading: authLoading } = useAuth();
+    const { lang } = useLanguage();
     const [liked, setLiked] = React.useState<Card[]>([]);
     const [disliked, setDisliked] = React.useState<Card[]>([]);
     const [allCards, setAllCards] = React.useState<Card[]>([]);
@@ -335,6 +340,7 @@ export default function DeckRecap({
                             className="h-full w-full object-cover"
                             loading="lazy"
                             decoding="async"
+                            crossOrigin="anonymous"
                         />
 
                         {/* Overlay Content */}
@@ -358,6 +364,8 @@ export default function DeckRecap({
                     </div>
                 ))}
             </div>
+
+            <RecapShareButton reviewId={reviewId} lang={lang} dictionary={dictionary} />
         </div>
     );
 }
