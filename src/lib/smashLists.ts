@@ -192,13 +192,13 @@ function mapDbOwnedListSummary(dbList: DbOwnedListSummary): OwnedSmashListSummar
 // --- Public API ---
 export { PUBLIC_LIST_PREVIEW_LIMIT };
 
-export async function getPublicListPreviews(query?: string, limit?: number): Promise<PublicSmashListPreview[]> {
-  const dbLists = await listRepo.getPublicListPreviews({ query, limit });
+export async function getPublicListPreviews(query?: string, limit?: number, offset?: number): Promise<PublicSmashListPreview[]> {
+  const dbLists = await listRepo.getPublicListPreviews({ query, limit, offset });
   return dbLists.map(mapDbPublicListPreview);
 }
 
-export async function getRandomPublicListPreviews(limit?: number): Promise<PublicSmashListPreview[]> {
-  const dbLists = await listRepo.getRandomPublicListPreviews({ limit });
+export async function getRandomPublicListPreviews(limit?: number, offset?: number, seed?: string): Promise<PublicSmashListPreview[]> {
+  const dbLists = await listRepo.getRandomPublicListPreviews({ limit, offset, seed });
   return dbLists.map(mapDbPublicListPreview);
 }
 

@@ -1,6 +1,7 @@
-import { and, desc, eq, ilike, inArray, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql } from 'drizzle-orm';
 import { db } from '../index';
 import { lists, cards, users, reviews, cardImages } from '../schema';
+import { PUBLIC_LISTS_PAGE_SIZE } from '../../lib/listPagination';
 
 export type DbCard = typeof cards.$inferSelect & {
     cardImage?: typeof cardImages.$inferSelect | null;
@@ -36,7 +37,7 @@ export type DbOwnedListSummary = {
     verified: 'not_checked' | 'under_verification' | 'verified';
 };
 
-export const PUBLIC_LIST_PREVIEW_LIMIT = 20;
+export const PUBLIC_LIST_PREVIEW_LIMIT = PUBLIC_LISTS_PAGE_SIZE;
 const SEARCH_TERM_SEPARATOR = /\s+/;
 const RANDOM_PUBLIC_LIST_ORDER = sql`random()`;
 
@@ -125,6 +126,7 @@ function buildPublicListPreviewSelect({
 export async function getPublicListPreviews(options: {
     query?: string;
     limit?: number;
+    offset?: number;
 } = {}): Promise<DbPublicListPreview[]> {
     const queryParts = buildPublicListPreviewQueryParts();
     const searchCondition = buildPublicListSearchCondition(options.query);
@@ -141,8 +143,15 @@ export async function getPublicListPreviews(options: {
         .where(whereCondition)
         .orderBy(
             desc(sql`coalesce(${queryParts.playCounts.playCount}, 0)`),
-            desc(lists.createdAt)
+            desc(lists.createdAt),
+            // Final unique tiebreaker: makes the order total so offset paging
+            // can never return the same list twice.
+            asc(lists.id)
         );
+
+    if (options.offset !== undefined) {
+        queryBuilder.offset(options.offset);
+    }
 
     if (options.limit === undefined) {
         return await queryBuilder;
@@ -153,19 +162,33 @@ export async function getPublicListPreviews(options: {
 
 export async function getRandomPublicListPreviews(options: {
     limit?: number;
+    offset?: number;
+    seed?: string;
 } = {}): Promise<DbPublicListPreview[]> {
     const queryParts = buildPublicListPreviewQueryParts();
     const limit = options.limit ?? PUBLIC_LIST_PREVIEW_LIMIT;
+    // With a seed the order is a stable pseudo-random permutation keyed by
+    // list id, so offset paging across requests never repeats a list. Without
+    // a seed each request reshuffles (legacy single-page behavior).
+    const order = options.seed
+        ? sql`md5(${lists.id} || ${options.seed})`
+        : RANDOM_PUBLIC_LIST_ORDER;
 
-    return await db
+    const queryBuilder = db
         .select(buildPublicListPreviewSelect(queryParts))
         .from(lists)
         .innerJoin(users, eq(lists.creatorId, users.id))
         .leftJoin(queryParts.cardCounts, eq(queryParts.cardCounts.listId, lists.id))
         .leftJoin(queryParts.playCounts, eq(queryParts.playCounts.listId, lists.id))
         .where(and(eq(lists.privacy, 'public'), eq(lists.verified, 'verified')))
-        .orderBy(RANDOM_PUBLIC_LIST_ORDER)
+        .orderBy(order)
         .limit(limit);
+
+    if (options.offset !== undefined) {
+        queryBuilder.offset(options.offset);
+    }
+
+    return await queryBuilder;
 }
 
 export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedListSummary[]> {

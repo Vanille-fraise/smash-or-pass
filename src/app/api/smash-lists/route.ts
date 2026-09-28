@@ -20,6 +20,11 @@ export async function GET(request: NextRequest) {
   const scope = (searchParams.get("scope") as SmashListsScope) || undefined;
   const query = searchParams.get("query")?.trim() || undefined;
   const ownerId = searchParams.get("ownerId") || undefined;
+  // Pagination: offset into the scope's stable ordering (clamped to >= 0).
+  // The seed pins the random-public shuffle for the browsing session so
+  // successive pages never repeat a list.
+  const offset = Math.max(0, Number.parseInt(searchParams.get("offset") ?? "0", 10) || 0);
+  const seed = searchParams.get("seed")?.trim() || undefined;
 
   // Security: If ownerId is provided, verify that the requester is that user
   // This prevents users from fetching private/unlisted lists of other users
@@ -47,14 +52,15 @@ export async function GET(request: NextRequest) {
   }
 
   if (scope === RANDOM_PUBLIC_LISTS_SCOPE) {
-    const lists = await getRandomPublicListPreviews(PUBLIC_LIST_PREVIEW_LIMIT);
+    const lists = await getRandomPublicListPreviews(PUBLIC_LIST_PREVIEW_LIMIT, offset, seed);
     return NextResponse.json(lists);
   }
 
   const shouldLimitResults = scope === PUBLIC_LISTS_SCOPE || Boolean(query);
   const lists = await getPublicListPreviews(
     query,
-    shouldLimitResults ? PUBLIC_LIST_PREVIEW_LIMIT : undefined
+    shouldLimitResults ? PUBLIC_LIST_PREVIEW_LIMIT : undefined,
+    offset
   );
   return NextResponse.json(lists);
 }

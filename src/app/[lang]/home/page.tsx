@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import UserAvatar from "../../../components/UserAvatar";
 import ListThumbnail from "../../../components/ListThumbnail";
 import Badge from "../../../components/Badge";
@@ -12,6 +12,7 @@ import Text from "../../../components/Text";
 import DynamicBackground from "../../../components/DynamicBackground";
 import { trackEvent } from "@/lib/analytics/tracker";
 import { EVENT, pathnameToRoute } from "@/lib/analytics/events";
+import { PUBLIC_LISTS_PAGE_SIZE } from "@/lib/listPagination";
 import styles from "./HomeHero.module.css";
 
 // We need a partial type for what the API returns if it differs, but SmashList should match.
@@ -30,6 +31,16 @@ export default function HomePage() {
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [loading, setLoading] = useState(true);
+
+    // Infinite scroll: `loadingMore` drives the bottom spinner, `hasMore`
+    // unmounts the sentinel once a short/empty page comes back, `seedRef`
+    // pins the random-public shuffle for the session so pages never repeat a
+    // list, and `inFlightRef` guards against concurrent loads.
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
+    const seedRef = useRef("");
+    const inFlightRef = useRef(false);
+    const sentinelRef = useRef<HTMLDivElement>(null);
 
     // Scroll-depth tracking: the max fraction of the page seen, a rAF guard so
     // the passive scroll listener never thrashes, a once-guard so exactly one
@@ -123,17 +134,24 @@ export default function HomePage() {
         return () => clearTimeout(timer);
     }, [search]);
 
-    useEffect(() => {
-        const fetchLists = async () => {
-            setLoading(true);
-            try {
-                const params = new URLSearchParams();
-                params.set("scope", debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE);
-                if (debouncedSearch) params.set("query", debouncedSearch);
+    const fetchLists = useCallback(async (offset: number) => {
+        if (inFlightRef.current) return;
+        inFlightRef.current = true;
+        const isInitialPage = offset === 0;
+        if (isInitialPage) setLoading(true);
+        else setLoadingMore(true);
+        try {
+            const params = new URLSearchParams();
+            params.set("scope", debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE);
+            if (debouncedSearch) params.set("query", debouncedSearch);
+            else params.set("seed", seedRef.current);
+            params.set("offset", String(offset));
 
-                const res = await fetch(`/api/smash-lists?${params.toString()}`);
-                if (!res.ok) throw new Error("Failed to fetch");
-                const data = await res.json();
+            const res = await fetch(`/api/smash-lists?${params.toString()}`);
+            if (!res.ok) throw new Error("Failed to fetch");
+            const data: PublicSmashListPreview[] = await res.json();
+            setHasMore(data.length === PUBLIC_LISTS_PAGE_SIZE);
+            if (isInitialPage) {
                 setLists(data);
                 // Log a search only when the user actually typed a query; the
                 // query text is the one piece of user text we store (flagged).
@@ -146,14 +164,44 @@ export default function HomePage() {
                         },
                     });
                 }
-            } catch (err) {
-                console.error(err);
-            } finally {
-                setLoading(false);
+            } else {
+                // Dedupe safety net on top of the server's stable ordering:
+                // never render the same list id twice.
+                setLists((prev) => {
+                    const seen = new Set(prev.map((l) => l.id));
+                    return [...prev, ...data.filter((l) => !seen.has(l.id))];
+                });
             }
-        };
-        fetchLists();
+        } catch (err) {
+            console.error(err);
+        } finally {
+            inFlightRef.current = false;
+            if (isInitialPage) setLoading(false);
+            else setLoadingMore(false);
+        }
     }, [debouncedSearch]);
+
+    useEffect(() => {
+        // Fresh shuffle seed per search session so random-public page 1
+        // restarts cleanly and later pages stay consistent with it.
+        seedRef.current = Math.random().toString(36).slice(2);
+        fetchLists(0);
+    }, [fetchLists]);
+
+    // Bottom sentinel: when it scrolls into view and no load is running,
+    // fetch the next page. Re-created on each state change so it re-checks
+    // visibility while the sentinel stays on screen.
+    useEffect(() => {
+        const sentinel = sentinelRef.current;
+        if (!sentinel || loading || loadingMore || !hasMore) return;
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting) && !inFlightRef.current) {
+                fetchLists(lists.length);
+            }
+        });
+        observer.observe(sentinel);
+        return () => observer.disconnect();
+    }, [loading, loadingMore, hasMore, lists.length, fetchLists]);
 
     return (
         <div className="relative min-h-screen overflow-hidden font-sans">
@@ -208,39 +256,50 @@ export default function HomePage() {
                         <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white"></div>
                     </div>
                 ) : lists.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
-                        {lists.map((list, index) => (
-                            <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} onSelect={() => trackEvent(EVENT.homeListSelect, { refId: list.id, value: index, props: { scope: debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE, query: debouncedSearch || null, resultsCount: lists.length } })} className="group relative block aspect-square overflow-hidden rounded-xl border shadow-sm backdrop-blur-md transition-all border-zinc-800/50 bg-zinc-900/50">
-                                {/* Thumbnail */}
-                                <div className="absolute inset-0 h-full w-full">
-                                    <ListThumbnail
-                                        list={list}
-                                        className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                        fallbackClassName="text-zinc-400 bg-zinc-800 text-6xl"
-                                    />
-                                </div>
-
-                                {/* Info */}
-                                <div className="absolute inset-x-0 bottom-0 z-10 p-4 backdrop-blur-md bg-zinc-950/80">
-                                    <Text variant="h3" className="truncate">{list.verifiedName ?? list.name}</Text>
-                                    <div className="mt-2 flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <UserAvatar
-                                                user={list.creator}
-                                                className="h-6 w-6"
-                                            />
-                                            <Text variant="small" className="truncate max-w-[100px]">
-                                                {list.creator?.username || dictionary.home.anonymous}
-                                            </Text>
-                                        </div>
-                                        <Badge>
-                                            {list.itemCount} {dictionary.home.items}
-                                        </Badge>
+                    <>
+                        <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
+                            {lists.map((list, index) => (
+                                <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} onSelect={() => trackEvent(EVENT.homeListSelect, { refId: list.id, value: index, props: { scope: debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE, query: debouncedSearch || null, resultsCount: lists.length } })} className="group relative block aspect-square overflow-hidden rounded-xl border shadow-sm backdrop-blur-md transition-all border-zinc-800/50 bg-zinc-900/50">
+                                    {/* Thumbnail */}
+                                    <div className="absolute inset-0 h-full w-full">
+                                        <ListThumbnail
+                                            list={list}
+                                            className="block h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                            fallbackClassName="text-zinc-400 bg-zinc-800 text-6xl"
+                                        />
                                     </div>
-                                </div>
-                            </PlayListLink>
-                        ))}
-                    </div>
+
+                                    {/* Info */}
+                                    <div className="absolute inset-x-0 bottom-0 z-10 p-4 backdrop-blur-md bg-zinc-950/80">
+                                        <Text variant="h3" className="truncate">{list.verifiedName ?? list.name}</Text>
+                                        <div className="mt-2 flex items-center justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <UserAvatar
+                                                    user={list.creator}
+                                                    className="h-6 w-6"
+                                                />
+                                                <Text variant="small" className="truncate max-w-[100px]">
+                                                    {list.creator?.username || dictionary.home.anonymous}
+                                                </Text>
+                                            </div>
+                                            <Badge>
+                                                {list.itemCount} {dictionary.home.items}
+                                            </Badge>
+                                        </div>
+                                    </div>
+                                </PlayListLink>
+                            ))}
+                        </div>
+                        {/* Bottom sentinel: triggers the next page when scrolled into
+                            view; the spinner is the same one used on first load. */}
+                        {hasMore && (
+                            <div ref={sentinelRef} className="flex justify-center py-10">
+                                {loadingMore && (
+                                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white"></div>
+                                )}
+                            </div>
+                        )}
+                    </>
                 ) : (
                     <div className="flex flex-col items-center justify-center py-20 text-center">
                         <div className="rounded-full p-6 bg-zinc-900">
