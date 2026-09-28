@@ -333,6 +333,8 @@ export default function DeckRecap({
                             src={card.imageSrc || "/placeholder.svg"}
                             alt={card.name}
                             className="h-full w-full object-cover"
+                            loading="lazy"
+                            decoding="async"
                         />
 
                         {/* Overlay Content */}
