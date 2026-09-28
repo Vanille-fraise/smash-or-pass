@@ -1374,13 +1374,13 @@ export default function EditSmashListsPage() {
                               onClick={() => handleVisibilityClick(v)}
                               data-analytics-id={EVENT.editVisibilitySet}
                               data-analytics-meta={VISIBILITY_ANALYTICS_META[v]}
-                              className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${selectedList.privacy === v ? "bg-zinc-50 bg-zinc-800" : "hover:bg-zinc-50 hover:bg-zinc-800"}`}
+                              className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${selectedList.privacy === v ? "bg-zinc-800" : "hover:bg-zinc-800"}`}
                             >
-                              <span className={`mt-0.5 ${selectedList.privacy === v ? "text-zinc-900 text-white" : "text-zinc-500 text-zinc-400"}`}>
+                              <span className={`mt-0.5 ${selectedList.privacy === v ? "text-white" : "text-zinc-400"}`}>
                                 {getVisibilityIcon(v)}
                               </span>
                               <div>
-                                <span className={`block font-medium ${selectedList.privacy === v ? "text-zinc-900 text-white" : "text-zinc-700 text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
+                                <span className={`block font-medium ${selectedList.privacy === v ? "text-white" : "text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
                                 <span className="block text-xs text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
                               </div>
                               {selectedList.privacy === v && (

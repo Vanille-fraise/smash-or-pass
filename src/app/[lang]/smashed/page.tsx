@@ -284,14 +284,14 @@ export default function SmashedListsPage() {
                                                     <button
                                                         key={v}
                                                         onClick={() => handleVisibilityClick(v)}
-                                                        className={`flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm ${selectedReview.privacy === v ? "bg-zinc-50 bg-zinc-800" : "hover:bg-zinc-50 hover:bg-zinc-800"}`}
+                                                        className={`flex w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm ${selectedReview.privacy === v ? "bg-zinc-800" : "hover:bg-zinc-800"}`}
                                                     >
-                                                        <span className={`mt-0.5 ${selectedReview.privacy === v ? "text-zinc-900 text-white" : "text-zinc-500 text-zinc-400"}`}>
+                                                        <span className={`mt-0.5 ${selectedReview.privacy === v ? "text-white" : "text-zinc-400"}`}>
                                                             {getVisibilityIcon(v)}
                                                         </span>
                                                         <div>
 
-                                                            <span className={`block font-medium ${selectedReview.privacy === v ? "text-zinc-900 text-white" : "text-zinc-700 text-zinc-200"}`}>{dictionary?.editor?.[`visibility_${v}`] || v}</span>
+                                                            <span className={`block font-medium ${selectedReview.privacy === v ? "text-white" : "text-zinc-200"}`}>{dictionary?.editor?.[`visibility_${v}`] || v}</span>
 
                                                             <span className="block text-xs text-zinc-400 leading-tight mt-0.5">{dictionary?.editor?.[`visibility_${v}_desc`] || ""}</span>
                                                         </div>
