@@ -65,6 +65,24 @@ export default function DeckRecap({
 
     const [notAccessible, setNotAccessible] = React.useState(false);
 
+    // Cards reveal their stats overlay on hover, but Tailwind gates
+    // group-hover behind @media (hover: hover) so touch devices never trigger
+    // it. Clicking/tapping pins the overlay instead, letting those devices
+    // toggle it on and off; several cards can stay pinned at once.
+    const [pinnedIds, setPinnedIds] = React.useState<Set<string>>(new Set());
+
+    const togglePinned = (cardId: string) => {
+        setPinnedIds((previous) => {
+            const next = new Set(previous);
+            if (next.has(cardId)) {
+                next.delete(cardId);
+            } else {
+                next.add(cardId);
+            }
+            return next;
+        });
+    };
+
     const cardOrderById = React.useMemo(
         () => new Map(allCards.map((card, index) => [card.id, index])),
         [allCards]
@@ -209,18 +227,9 @@ export default function DeckRecap({
     const unpopularOpinionsButtonClassName = `${RECAP_BUTTON_BASE_CLASS} rounded-full px-6 ${statsLoaded && unpopularOpinions ? RECAP_BUTTON_ACTIVE_CLASS : RECAP_BUTTON_INACTIVE_CLASS}`;
     const sortButtonClassName = `${RECAP_BUTTON_BASE_CLASS} w-10 rounded-full ${sortMode === SORT_MODE.DEFAULT ? RECAP_BUTTON_INACTIVE_CLASS : RECAP_BUTTON_ACTIVE_CLASS}`;
 
-    const getHoverStats = (cardId: string) => {
+    const getStatLabel = (cardId: string) => {
         if (!stats || !stats[cardId]) return null;
-        const smashPercent = getSmashPercentage(cardId);
-
-        if (smashPercent > POPULARITY_NEUTRAL_PERCENT) {
-            return `👍 ${smashPercent.toFixed(1)}%`;
-        } else if (smashPercent < POPULARITY_NEUTRAL_PERCENT) {
-            // Display pass percentage for disliked
-            return `👎 ${(POPULARITY_PERCENT_BASE - smashPercent).toFixed(1)}%`;
-        } else {
-            return `👽 ${POPULARITY_NEUTRAL_PERCENT}%`;
-        }
+        return `❤ ${getSmashPercentage(cardId).toFixed(1)}%`;
     };
 
     // The recap reports its loading to the persistent on-top overlay and keeps
@@ -299,7 +308,8 @@ export default function DeckRecap({
                 {visibleCards.map((card) => (
                     <div
                         key={card.id}
-                        className="group relative aspect-[3/4] w-full overflow-hidden rounded-xl shadow-sm ring-1 bg-zinc-900 ring-zinc-800"
+                        onClick={() => togglePinned(card.id)}
+                        className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-xl shadow-sm ring-1 bg-zinc-900 ring-zinc-800"
                     >
                         {/* Overlay Stats */}
                         {stats && stats[card.id] && (
@@ -323,11 +333,11 @@ export default function DeckRecap({
                             </div>
                         )}
 
-                        {/* Hover Stats Overlay */}
+                        {/* Hover/Tap Stats Overlay */}
                         {stats && stats[card.id] && showStats && (
-                            <div className="absolute inset-0 z-[30] flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                            <div className={`absolute inset-0 z-[30] flex items-center justify-center pointer-events-none transition-opacity duration-200 ${pinnedIds.has(card.id) ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
                                 <span className="text-3xl font-black text-black drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
-                                    {getHoverStats(card.id)}
+                                    {getStatLabel(card.id)}
                                 </span>
                             </div>
                         )}
