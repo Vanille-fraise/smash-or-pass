@@ -1536,96 +1536,102 @@ export default function EditSmashListsPage() {
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                       </svg>
                     </button>
-                    <div className="flex flex-col gap-6 md:flex-row">
+                    <div className="flex flex-col gap-6 md:h-[320px] md:flex-row">
                       {/* Left: live 3:4 card preview. The empty state shows the
                           in-card upload controls; with an image it renders the
                           real SwipeCard look (flat image only - no parallax or
                           color grading, which are produced on verification). */}
-                      <div
-                        className="group relative mx-auto aspect-[3/4] w-full max-w-[240px] md:mx-0 md:w-auto md:max-w-none md:self-stretch md:shrink-0"
-                        onDragOver={handlePreviewDragOver}
-                        onDragLeave={handlePreviewDragLeave}
-                        onDrop={handlePreviewDrop}
-                      >
-                        {newImage ? (
-                          <>
-                            <div className="pointer-events-none absolute inset-0">
-                              <SwipeCard
-                                id="card-preview"
-                                name={newName}
-                                description={newDesc}
-                                imageSrc={newImage}
-                                onSwipe={() => { }}
-                                disabled
-                              />
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleImageChange(undefined)}
-                              title={dictionary.editor.remove_image}
-                              className="cursor-pointer absolute right-2 top-2 z-10 rounded-full bg-red-500 p-1.5 text-white opacity-0 transition-opacity hover:bg-red-600 group-hover:opacity-100"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                              </svg>
-                            </button>
-                            {isPreviewUploading && (
-                              <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-zinc-950/60">
-                                <svg className="animate-spin h-8 w-8 text-zinc-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
+                      {/* The row has a definite md height, so this stretched
+                          wrapper's cross size is definite; the inner frame's
+                          md:h-full then resolves and the 3:4 ratio derives the
+                          frame width from that definite height. */}
+                      <div className="flex w-full justify-center md:w-auto md:justify-start md:self-stretch md:shrink-0">
+                        <div
+                          className="group relative aspect-[3/4] w-full max-w-[240px] md:h-full md:w-auto md:max-w-none"
+                          onDragOver={handlePreviewDragOver}
+                          onDragLeave={handlePreviewDragLeave}
+                          onDrop={handlePreviewDrop}
+                        >
+                          {newImage ? (
+                            <>
+                              <div className="pointer-events-none absolute inset-0">
+                                <SwipeCard
+                                  id="card-preview"
+                                  name={newName}
+                                  description={newDesc}
+                                  imageSrc={newImage}
+                                  onSwipe={() => { }}
+                                  disabled
+                                />
                               </div>
-                            )}
-                          </>
-                        ) : (
-                          <div
-                            role="button"
-                            tabIndex={0}
-                            onClick={openPreviewPicker}
-                            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPreviewPicker(); } }}
-                            className={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-700 bg-zinc-900/50 p-6 text-center ${previewUploadDisabled ? "pointer-events-none opacity-50" : "hover:border-zinc-600 hover:bg-zinc-800/50"}`}
-                          >
-                            {isPreviewUploading ? (
-                              <>
-                                <svg className="animate-spin h-8 w-8 text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                              <button
+                                type="button"
+                                onClick={() => handleImageChange(undefined)}
+                                title={dictionary.editor.remove_image}
+                                className="cursor-pointer absolute right-2 top-2 z-10 rounded-full bg-red-500 p-1.5 text-white opacity-0 transition-opacity hover:bg-red-600 group-hover:opacity-100"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                                  <line x1="6" y1="6" x2="18" y2="18"></line>
                                 </svg>
-                                <span className="text-sm text-zinc-500">Uploading...</span>
-                              </>
-                            ) : (
-                              <>
-                                <svg className="h-8 w-8 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                <div className="text-sm text-zinc-400">
-                                  <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
+                              </button>
+                              {isPreviewUploading && (
+                                <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-zinc-950/60">
+                                  <svg className="animate-spin h-8 w-8 text-zinc-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                  </svg>
                                 </div>
-                                <button
-                                  type="button"
-                                  onClick={(e) => { e.stopPropagation(); handlePasteClick(); }}
-                                  disabled={previewUploadDisabled}
-                                  className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
-                                >
-                                  {dictionary.editor.paste_clipboard}
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        )}
-                        {isPreviewDragOver && (
-                          <div className="pointer-events-none absolute inset-0 z-20 rounded-xl border-2 border-blue-500 bg-blue-950/40" />
-                        )}
-                        <input
-                          ref={previewFileInputRef}
-                          type="file"
-                          accept="image/*"
-                          onChange={handlePreviewPick}
-                          className="hidden"
-                          disabled={previewUploadDisabled}
-                        />
+                              )}
+                            </>
+                          ) : (
+                            <div
+                              role="button"
+                              tabIndex={0}
+                              onClick={openPreviewPicker}
+                              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPreviewPicker(); } }}
+                              className={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-700 bg-zinc-900/50 p-6 text-center ${previewUploadDisabled ? "pointer-events-none opacity-50" : "hover:border-zinc-600 hover:bg-zinc-800/50"}`}
+                            >
+                              {isPreviewUploading ? (
+                                <>
+                                  <svg className="animate-spin h-8 w-8 text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                  </svg>
+                                  <span className="text-sm text-zinc-500">Uploading...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <svg className="h-8 w-8 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                  </svg>
+                                  <div className="text-sm text-zinc-400">
+                                    <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); handlePasteClick(); }}
+                                    disabled={previewUploadDisabled}
+                                    className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+                                  >
+                                    {dictionary.editor.paste_clipboard}
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          )}
+                          {isPreviewDragOver && (
+                            <div className="pointer-events-none absolute inset-0 z-20 rounded-xl border-2 border-blue-500 bg-blue-950/40" />
+                          )}
+                          <input
+                            ref={previewFileInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handlePreviewPick}
+                            className="hidden"
+                            disabled={previewUploadDisabled}
+                          />
+                        </div>
                       </div>
 
                       {/* Right: name, description and submit */}
