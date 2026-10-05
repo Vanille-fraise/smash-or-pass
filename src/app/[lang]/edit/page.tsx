@@ -1509,10 +1509,10 @@ export default function EditSmashListsPage() {
           </div>
 
           {/* Scrollable Content */}
-          <div ref={scrollRef} onScroll={handlePanelScroll} className="flex-1 overflow-y-auto p-8">
+          <div ref={scrollRef} onScroll={handlePanelScroll} className="flex-1 overflow-y-auto px-8 pb-8">
             {/* Conflict Resolution */}
             {showConflictChoice && (
-              <div className="mb-6 rounded-lg border p-4 border-amber-900/50 bg-amber-950/20">
+              <div className="mt-8 mb-6 rounded-lg border p-4 border-amber-900/50 bg-amber-950/20">
                 <div className="flex items-center justify-between">
                   <div className="text-sm text-amber-200">
                     <span className="font-semibold">{conflicts} {dictionary.editor.conflicts_found}</span> {dictionary.editor.proceed_question}
@@ -1537,9 +1537,9 @@ export default function EditSmashListsPage() {
               {showAddForm && (
                 <motion.div
                   key="add-item-panel"
-                  initial={{ opacity: 0, height: 0, marginBottom: 0 }}
-                  animate={{ opacity: 1, height: "auto", marginBottom: 32 }}
-                  exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
                   className="group/panel relative overflow-hidden"
                 >
@@ -1711,7 +1711,7 @@ export default function EditSmashListsPage() {
             </AnimatePresence>
 
             {/* Grid */}
-            <div className="flex-1">
+            <div className="flex-1 pt-8">
               <DndContext
                 sensors={sensors}
                 collisionDetection={closestCenter}
