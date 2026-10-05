@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import ImageUpload from "../../../components/ImageUpload";
 import SwipeCard from "../../../components/SwipeCard";
 
 import Text from "../../../components/Text";
@@ -78,6 +77,7 @@ type ListSummary = {
   verifiedThumbnail?: string;
   privacy: PrivacyLevel;
   verified?: VerifiedStatus
+  itemCount: number;
 };
 type Item = { id: string; name: string; description?: string; imageURL?: string };
 
@@ -451,6 +451,62 @@ export default function EditSmashListsPage() {
     setNewImage(dataUrl);
   });
 
+  // Card-preview upload. The preview owns click / drag-drop / paste upload (the
+  // shared ImageUpload component is not used here) and reuses the same
+  // processAndUploadImage path, so a picked or dropped file lands as a URL just
+  // like before, while a clipboard paste stays a data URL for handleAddSingle.
+  const previewFileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isPreviewDragOver, setIsPreviewDragOver] = useState(false);
+  const [isPreviewUploading, setIsPreviewUploading] = useState(false);
+  const previewUploadDisabled = isBatchProcessing || isPreviewUploading;
+
+  const handlePreviewFile = useCallback(async (file: File) => {
+    if (!file.type.startsWith("image/")) return;
+    setIsPreviewUploading(true);
+    try {
+      const { url } = await processAndUploadImage(file, {
+        variant: "portrait",
+        filename: editingCard?.id || newItemId,
+      });
+      handleImageChange(url);
+    } catch (error) {
+      console.error("Preview upload failed:", error);
+      alert("Failed to upload image.");
+    } finally {
+      setIsPreviewUploading(false);
+    }
+  }, [editingCard?.id, newItemId, handleImageChange]);
+
+  const handlePreviewPick = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) handlePreviewFile(file);
+    e.target.value = "";
+  }, [handlePreviewFile]);
+
+  const openPreviewPicker = useCallback(() => {
+    if (previewUploadDisabled) return;
+    previewFileInputRef.current?.click();
+  }, [previewUploadDisabled]);
+
+  const handlePreviewDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    if (previewUploadDisabled) return;
+    setIsPreviewDragOver(true);
+  }, [previewUploadDisabled]);
+
+  const handlePreviewDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsPreviewDragOver(false);
+  }, []);
+
+  const handlePreviewDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    setIsPreviewDragOver(false);
+    if (previewUploadDisabled) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file) handlePreviewFile(file);
+  }, [handlePreviewFile, previewUploadDisabled]);
+
   // Computed value for change tracking in edit mode
   const hasChanges = useMemo(() => {
     if (!editingCard || !originalValues) return false;
@@ -706,6 +762,9 @@ export default function EditSmashListsPage() {
 
 
 
+  // Retained for the temporarily hidden "Upload Folder" button (UI removed,
+  // functionality preserved); re-wire it when the button is restored.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleFolderSelect = useCallback(async () => {
     if (!selectedId) return;
 
@@ -865,13 +924,14 @@ export default function EditSmashListsPage() {
         setShowConflictChoice(false);
         setPendingBatch([]);
         await refreshItems(selectedId);
+        await loadLists();
       } catch (error) {
         console.error("Failed to resolve conflicts:", error);
         alert("Failed to add items. Please try again.");
         setIsBatchProcessing(false);
       }
     },
-    [existingNamesLower, items, pendingBatch, refreshItems, selectedId, showNotification, deleteItem, addItems]
+    [existingNamesLower, items, pendingBatch, refreshItems, loadLists, selectedId, showNotification, deleteItem, addItems]
   );
 
   const handleDeleteItem = useCallback(async (itemId: string, itemName: string) => {
@@ -888,6 +948,7 @@ export default function EditSmashListsPage() {
         await loadLists();
         showNotification(dictionary.editor?.empty_list_now_private || "List is now empty and has been set to private");
       } else {
+        await loadLists();
         showNotification("Item deleted");
       }
     } catch (error) {
@@ -1352,7 +1413,7 @@ export default function EditSmashListsPage() {
                   </Text>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Text variant="small">{items.length} {dictionary.home.items}</Text>
+                  <Text variant="small">{selectedList.itemCount} {dictionary.home.items}</Text>
 
                   {/* Visibility Badge */}
                   <div ref={visibilityMenuRef} className="relative">
@@ -1475,8 +1536,100 @@ export default function EditSmashListsPage() {
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                       </svg>
                     </button>
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                      <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-6 md:flex-row">
+                      {/* Left: live 3:4 card preview. The empty state shows the
+                          in-card upload controls; with an image it renders the
+                          real SwipeCard look (flat image only - no parallax or
+                          color grading, which are produced on verification). */}
+                      <div
+                        className="group relative mx-auto aspect-[3/4] w-full max-w-[240px] md:mx-0 md:w-auto md:max-w-none md:self-stretch md:shrink-0"
+                        onDragOver={handlePreviewDragOver}
+                        onDragLeave={handlePreviewDragLeave}
+                        onDrop={handlePreviewDrop}
+                      >
+                        {newImage ? (
+                          <>
+                            <div className="pointer-events-none absolute inset-0">
+                              <SwipeCard
+                                id="card-preview"
+                                name={newName}
+                                description={newDesc}
+                                imageSrc={newImage}
+                                onSwipe={() => { }}
+                                disabled
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleImageChange(undefined)}
+                              title={dictionary.editor.remove_image}
+                              className="cursor-pointer absolute right-2 top-2 z-10 rounded-full bg-red-500 p-1.5 text-white opacity-0 transition-opacity hover:bg-red-600 group-hover:opacity-100"
+                            >
+                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                              </svg>
+                            </button>
+                            {isPreviewUploading && (
+                              <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-zinc-950/60">
+                                <svg className="animate-spin h-8 w-8 text-zinc-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={openPreviewPicker}
+                            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPreviewPicker(); } }}
+                            className={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-700 bg-zinc-900/50 p-6 text-center ${previewUploadDisabled ? "pointer-events-none opacity-50" : "hover:border-zinc-600 hover:bg-zinc-800/50"}`}
+                          >
+                            {isPreviewUploading ? (
+                              <>
+                                <svg className="animate-spin h-8 w-8 text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                <span className="text-sm text-zinc-500">Uploading...</span>
+                              </>
+                            ) : (
+                              <>
+                                <svg className="h-8 w-8 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <div className="text-sm text-zinc-400">
+                                  <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={(e) => { e.stopPropagation(); handlePasteClick(); }}
+                                  disabled={previewUploadDisabled}
+                                  className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+                                >
+                                  {dictionary.editor.paste_clipboard}
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
+                        {isPreviewDragOver && (
+                          <div className="pointer-events-none absolute inset-0 z-20 rounded-xl border-2 border-blue-500 bg-blue-950/40" />
+                        )}
+                        <input
+                          ref={previewFileInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handlePreviewPick}
+                          className="hidden"
+                          disabled={previewUploadDisabled}
+                        />
+                      </div>
+
+                      {/* Right: name, description and submit */}
+                      <div className="flex min-w-0 flex-1 flex-col gap-4">
                         <div>
                           <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.name}</Text>
                           <input
@@ -1494,16 +1647,10 @@ export default function EditSmashListsPage() {
                           <textarea
                             value={newDesc}
                             onChange={(e) => setNewDesc(e.target.value)}
-                            className="flex-1 w-full resize-none rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900"
+                            className="flex-1 w-full resize-none rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 min-h-[160px]"
                             placeholder={dictionary.editor.description_placeholder}
                             disabled={isBatchProcessing}
                           />
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-4">
-                        <div className="flex-1">
-                          <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.image}</Text>
-                          <ImageUpload value={newImage} onChange={handleImageChange} onPasteClick={handlePasteClick} hideLabel variant="portrait" filename={editingCard?.id || newItemId} disabled={isBatchProcessing} />
                         </div>
                         {/* Update/Add button - disabled when editing and no changes made */}
                         {(() => {
@@ -1521,34 +1668,21 @@ export default function EditSmashListsPage() {
                             </TextButton>
                           );
                         })()}
-                        {!editingCard && (
-                          <>
-                            <div className="relative flex items-center gap-2">
-                              <div className="h-px flex-1 bg-zinc-700"></div>
-                              <span className="text-xs font-medium text-zinc-400">{dictionary.editor.or}</span>
-                              <div className="h-px flex-1 bg-zinc-700"></div>
-                            </div>
-                            <button
-                              onClick={handleFolderSelect}
-                              data-analytics-id={EVENT.editFolderSelect}
-                              className={`cursor-pointer w-full rounded-md border px-6 py-2 text-sm font-medium border-zinc-700 bg-black text-zinc-300 hover:bg-zinc-900 ${isBatchProcessing ? "opacity-50 pointer-events-none" : ""}`}
-                              disabled={isBatchProcessing}
-                            >
-                              {dictionary.editor.upload_folder}
-                            </button>
-                          </>
-                        )}
-                        <input
-                          ref={fileInputRef}
-                          type="file"
-                          multiple
-                          /* @ts-expect-error webkitdirectory */
-                          webkitdirectory=""
-                          onChange={onFallbackFolderChange}
-                          className="hidden"
-                        />
                       </div>
                     </div>
+                    {/* The Upload Folder button is temporarily hidden, but its
+                        functionality is preserved: this directory input still
+                        feeds onFallbackFolderChange -> processFiles, and
+                        handleFolderSelect stays available to re-wire later. */}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      /* @ts-expect-error webkitdirectory */
+                      webkitdirectory=""
+                      onChange={onFallbackFolderChange}
+                      className="hidden"
+                    />
                   </div>
                 </motion.div>
               )}
