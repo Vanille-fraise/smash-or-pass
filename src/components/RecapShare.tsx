@@ -11,7 +11,7 @@ import {
 } from "./recapButtonClasses";
 
 // Floating "Share your opinion" export button + modal, shown only for reviews
-// of lists that have been verified at some point (probed from
+// whose recap has at least one verified card (probed from
 // /api/reviews/{id}). Clicking the button swaps its icon for the home-screen
 // ring spinner while the review renders as the design-7 recap PNG through
 // /api/reviews/{id}/recap; the modal opens only once the image is ready, and
@@ -306,8 +306,8 @@ export default function RecapShareButton({
   const [open, setOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [exported, setExported] = useState<ExportedRecap | null>(null);
-  // listId doubles as the verified-list gate: it stays null until the review
-  // probe reports listVerified, so the button renders nothing before then.
+  // listId doubles as the verified-card gate: it stays null until the review
+  // probe reports hasVerifiedCards, so the button renders nothing before then.
   const [listId, setListId] = useState<string | null>(null);
   const exportedRef = useRef<ExportedRecap | null>(null);
   const cancelledRef = useRef(false);
@@ -325,15 +325,16 @@ export default function RecapShareButton({
     };
   }, []);
 
-  // Probe the review for its list: the button only exists for lists verified
-  // at some point, and the listId feeds the modal's copy playing link action.
+  // Probe the review for its list: the button only exists when the recap has
+  // at least one verified card, and the listId feeds the modal's copy playing
+  // link action.
   useEffect(() => {
     const load = async () => {
       try {
         const res = await optionalAuthFetch(`/api/reviews/${reviewId}`);
         if (!res.ok) return;
         const data = await res.json();
-        if (!cancelledRef.current && data.listVerified && data.listId)
+        if (!cancelledRef.current && data.hasVerifiedCards && data.listId)
           setListId(data.listId);
       } catch (error) {
         console.error(error);

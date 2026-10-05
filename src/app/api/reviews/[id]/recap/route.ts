@@ -78,9 +78,10 @@ export async function GET(
   if (!list) {
     return NextResponse.json({ error: "Review not found" }, { status: 404 });
   }
-  // Only lists verified at some point are shareable (verifiedName persists
-  // across re-moderation, unlike the verified enum).
-  if (!list.verifiedName) {
+  // The recap only includes verified cards; with none there is nothing to
+  // render, so the export is unavailable (the share button is hidden too).
+  const verifiedRows = cardRows.filter((c) => c.verified === "verified");
+  if (verifiedRows.length === 0) {
     return NextResponse.json({ error: "Review not found" }, { status: 404 });
   }
   const creator =
@@ -91,10 +92,10 @@ export async function GET(
   const accents = parseAccents(list.colors);
   const voteByCardId = new Map(review.cards.map((c) => [c.cardId, c.smashed]));
 
-  // Position-ordered cards with normalized art; every card is rendered (the
-  // grid formula adapts to any deck size).
+  // Position-ordered verified cards with normalized art; every verified card
+  // is rendered (the grid formula adapts to any deck size).
   const cardsOut = await mapLimit(
-    cardRows,
+    verifiedRows,
     FETCH_CONCURRENCY,
     async (card, index): Promise<RecapCard> => {
       const accent = accents[index % accents.length];

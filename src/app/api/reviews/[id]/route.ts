@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getReview, updateReviewMetadata } from "@/lib/smashLists";
-import { getListById } from "@/db/repositories/lists";
+import { getCardsByIds } from "@/db/repositories/lists";
 import { verifyAuth } from "@/lib/auth";
 
 export async function GET(
@@ -22,11 +22,12 @@ export async function GET(
         }
     }
 
-    // Whether the list has been verified at some point: verifiedName is set
-    // once name moderation passes and, unlike the verified enum, never reset.
-    const list = await getListById(review.listId);
+    // The recap only includes verified cards, so the share button is shown
+    // only when at least one of the review's played cards is verified.
+    const cards = await getCardsByIds(review.cards.map((c) => c.cardId));
+    const hasVerifiedCards = cards.some((c) => c.verified === 'verified');
 
-    return NextResponse.json({ ...review, listVerified: Boolean(list?.verifiedName) });
+    return NextResponse.json({ ...review, hasVerifiedCards });
 }
 
 export async function PUT(
