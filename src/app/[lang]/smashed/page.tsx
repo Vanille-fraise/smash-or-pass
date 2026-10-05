@@ -353,6 +353,7 @@ export default function SmashedListsPage() {
                             reviewId={selectedReview.id}
                             lang={navLang}
                             dictionary={dictionary}
+                            centerInParent
                         />
                     )}
                 </>

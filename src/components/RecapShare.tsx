@@ -298,10 +298,15 @@ export default function RecapShareButton({
   reviewId,
   lang,
   dictionary,
+  centerInParent = false,
 }: {
   reviewId: string;
   lang: string;
   dictionary: Dictionary;
+  // When true the button anchors to its nearest positioned ancestor (e.g. the
+  // dashboard content column) instead of the viewport, so it centers over that
+  // area rather than the whole screen.
+  centerInParent?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -387,7 +392,7 @@ export default function RecapShareButton({
         type="button"
         onClick={handleClick}
         disabled={generating}
-        className={`fixed bottom-6 left-1/2 z-40 -translate-x-1/2 ${PILL_BUTTON_CLASS_NAME}`}
+        className={`${centerInParent ? "absolute" : "fixed"} bottom-6 left-1/2 z-40 -translate-x-1/2 ${PILL_BUTTON_CLASS_NAME}`}
       >
         {generating ? <SpinnerRing /> : <ShareIcon />}
         {dictionary.deck.share_opinion}
