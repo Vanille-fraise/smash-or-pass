@@ -7,6 +7,7 @@ import Text from "../../../components/Text";
 import { useClipboardImage } from "../../../hooks/useClipboardImage";
 import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import EditListThumbnailModal from "../../../components/EditListThumbnailModal";
+import RemoveCrossButton from "../../../components/RemoveCrossButton";
 import ModerationStatus from "../../../components/ModerationStatus";
 import ListThumbnail from "../../../components/ListThumbnail";
 import PlayListLink from "../../../components/PlayListLink";
@@ -323,8 +324,21 @@ export default function EditSmashListsPage() {
   const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList, updateItem } = useListsApi();
   const [lists, setLists] = useState<ListSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const selectedList = lists.find(l => l.id === selectedId);
   const [items, setItems] = useState<Item[]>([]);
+
+  // Derive the effective auto-thumbnail from current items so the display
+  // reacts immediately to add/delete/reorder without waiting on loadLists().
+  const displayLists = useMemo(() => {
+    if (!selectedId) return lists;
+    const autoFromItems = items[0]?.imageURL || undefined;
+    return lists.map(l =>
+      l.id === selectedId && !l.thumbnail && autoFromItems && autoFromItems !== l.autoThumbnail
+        ? { ...l, autoThumbnail: autoFromItems }
+        : l
+    );
+  }, [lists, selectedId, items]);
+
+  const selectedList = displayLists.find(l => l.id === selectedId);
   const [, startTransition] = useTransition();
   const [showAddForm, setShowAddForm] = useState(false);
   const [showCreateListAuthModal, setShowCreateListAuthModal] = useState(false);
@@ -1333,7 +1347,7 @@ export default function EditSmashListsPage() {
             {dictionary.editor.no_lists_yet || "No lists created yet. Create one below to get started."}
           </div>
         )}
-        {lists.map((ls) => (
+        {displayLists.map((ls) => (
           <SidebarItem
             key={ls.id}
             id={ls.id}
@@ -1527,12 +1541,12 @@ export default function EditSmashListsPage() {
                   animate={{ opacity: 1, height: "auto", marginBottom: 32 }}
                   exit={{ opacity: 0, height: 0, marginBottom: 0 }}
                   transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
-                  className="group relative overflow-hidden"
+                  className="group/panel relative overflow-hidden"
                 >
                   <div className="p-6">
                     <button
                       onClick={handleCloseForm}
-                      className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100"
+                      className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-zinc-300 opacity-0 transition-opacity group-hover/panel:opacity-100"
                       title={dictionary.editor.close_panel}
                     >
                       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1568,17 +1582,10 @@ export default function EditSmashListsPage() {
                                   disabled
                                 />
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => handleImageChange(undefined)}
+                              <RemoveCrossButton
                                 title={dictionary.editor.remove_image}
-                                className="cursor-pointer absolute right-2 top-2 z-10 rounded-full bg-red-500 p-1.5 text-white opacity-0 transition-opacity hover:bg-red-600 group-hover:opacity-100"
-                              >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                                </svg>
-                              </button>
+                                onClick={() => handleImageChange(undefined)}
+                              />
                               {isPreviewUploading && (
                                 <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-zinc-950/60">
                                   <svg className="animate-spin h-8 w-8 text-zinc-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -1751,25 +1758,9 @@ export default function EditSmashListsPage() {
                   >
                     {items.map((it) => (
                       <SortableItem key={it.id} id={it.id}>
-                        <div className="group relative flex flex-col items-center">
-                          <button
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDeleteItem(it.id, it.name)
-                            }}
-                            data-analytics-id={EVENT.editCardDelete}
-                            data-analytics-ref={it.id}
-                            className="cursor-pointer absolute -right-2 -top-2 z-20 hidden rounded-full bg-red-500 p-1.5 text-white shadow-md hover:bg-red-600 group-hover:block"
-                            title="Delete item"
-                          >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <line x1="18" y1="6" x2="6" y2="18"></line>
-                              <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
-                          </button>
+                        <div className="flex flex-col items-center">
                           <div
-                            className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105 cursor-pointer"
+                            className="group relative w-full max-w-[180px] transition-transform duration-200 hover:scale-105 cursor-pointer"
                             onPointerDown={() => { dragActivatedRef.current = false; }}
                             onClick={() => handleCardClick(it)}
                             data-analytics-id={EVENT.editCardEditOpen}
@@ -1781,6 +1772,16 @@ export default function EditSmashListsPage() {
                               imageSrc={it.imageURL}
                               onSwipe={() => { }}
                               disabled={true}
+                            />
+                            <RemoveCrossButton
+                              title="Delete item"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteItem(it.id, it.name)
+                              }}
+                              analyticsId={EVENT.editCardDelete}
+                              analyticsRef={it.id}
                             />
                           </div>
                         </div>
