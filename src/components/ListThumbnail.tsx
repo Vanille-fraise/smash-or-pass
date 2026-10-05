@@ -2,14 +2,14 @@
 
 import React from "react";
 import Image from "next/image";
-import { getListThumbnailUrl, getListInitials } from "../utils/listUtils";
+import { getThumbnail, getListInitials } from "../utils/listUtils";
 
 type ListThumbnailProps = {
     list: {
         name: string;
         thumbnail?: string | null;
         verifiedThumbnail?: string | null;
-        items?: Array<{ imageSrc?: string; imageURL?: string }>;
+        autoThumbnail?: string | null;
     } | null | undefined;
     className?: string; // For the container/image
     fallbackClassName?: string; // Specific for the fallback div (bg color, text color)
@@ -30,7 +30,7 @@ export default function ListThumbnail({
         return <div className={`${className} ${fallbackClassName} flex items-center justify-center`}>?</div>;
     }
 
-    const url = getListThumbnailUrl(list, useVerified);
+    const url = getThumbnail(list, useVerified);
 
     if (url) {
         if (width && height) {

@@ -47,6 +47,7 @@ import { authFetch } from "../../../lib/authFetch";
 import { processAndUploadImage } from "../../../lib/imageUpload";
 import { generateUuid } from "../../../lib/uuid";
 import { easeInOutCubic } from "../../../lib/easing";
+import { getThumbnail } from "../../../utils/listUtils";
 import {
   GRAB_BUBBLE_SCALE,
   HOLD_DURATION_MS,
@@ -75,6 +76,7 @@ type ListSummary = {
   verifiedName?: string;
   thumbnail?: string;
   verifiedThumbnail?: string;
+  autoThumbnail?: string;
   privacy: PrivacyLevel;
   verified?: VerifiedStatus
   itemCount: number;
@@ -1336,7 +1338,7 @@ export default function EditSmashListsPage() {
             key={ls.id}
             id={ls.id}
             name={ls.name}
-            thumbnail={ls.thumbnail}
+            thumbnail={getThumbnail(ls, false) ?? undefined}
             isActive={selectedId === ls.id}
             onClick={() => setSelectedId(ls.id)}
 

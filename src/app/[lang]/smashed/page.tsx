@@ -20,6 +20,7 @@ import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLi
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
+import { getThumbnail } from "../../../utils/listUtils";
 import RecapShareButton from "../../../components/RecapShare";
 
 type PrivacyLevel = "public" | "private" | "unlisted";
@@ -76,7 +77,7 @@ export default function SmashedListsPage() {
                 const enhanced = data.map(r => ({
                     ...r,
                     listName: listMap.get(r.listId)?.verifiedName ?? listMap.get(r.listId)?.name ?? "Unknown List",
-                    listThumbnail: listMap.get(r.listId)?.verifiedThumbnail ?? listMap.get(r.listId)?.thumbnail
+                    listThumbnail: getThumbnail(listMap.get(r.listId)) ?? undefined
                 }));
 
                 setReviews(enhanced);

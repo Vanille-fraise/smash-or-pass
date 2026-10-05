@@ -20,6 +20,7 @@ export type DbPublicListPreview = {
     verifiedName: string | null;
     thumbnail: string | null;
     verifiedThumbnail: string | null;
+    autoThumbnail: string | null;
     creatorId: string;
     creatorUsername: string;
     creatorPhotoURL: string | null;
@@ -33,8 +34,10 @@ export type DbOwnedListSummary = {
     verifiedName: string | null;
     thumbnail: string | null;
     verifiedThumbnail: string | null;
+    autoThumbnail: string | null;
     privacy: ListPrivacy;
     verified: 'not_checked' | 'under_verification' | 'verified';
+    itemCount: number;
 };
 
 export const PUBLIC_LIST_PREVIEW_LIMIT = PUBLIC_LISTS_PAGE_SIZE;
@@ -113,8 +116,9 @@ function buildPublicListPreviewSelect({
         id: lists.id,
         name: lists.name,
         verifiedName: lists.verifiedName,
-        thumbnail: sql<string | null>`coalesce(${lists.thumbnail}, ${firstVerifiedCardThumbnail})`,
-        verifiedThumbnail: sql<string | null>`coalesce(${lists.verifiedThumbnail}, ${lists.thumbnail}, ${firstVerifiedCardThumbnail})`,
+        thumbnail: lists.thumbnail,
+        verifiedThumbnail: lists.verifiedThumbnail,
+        autoThumbnail: firstVerifiedCardThumbnail,
         creatorId: lists.creatorId,
         creatorUsername: users.username,
         creatorPhotoURL: users.photoURL,
@@ -192,6 +196,26 @@ export async function getRandomPublicListPreviews(options: {
 }
 
 export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedListSummary[]> {
+    // Per-list card count so the edit screen can render the item total instantly
+    // from the summary response instead of waiting on the per-list detail fetch.
+    const cardCounts = db
+        .select({
+            listId: cards.listId,
+            itemCount: sql<number>`count(*)::int`.as('item_count'),
+        })
+        .from(cards)
+        .groupBy(cards.listId)
+        .as('card_counts');
+
+    const firstVerifiedCardThumbnail = sql<string | null>`(
+        select ${cards.imageURL}
+        from ${cards}
+        where ${cards.listId} = ${lists.id}
+          and ${cards.verified} = 'verified'
+        order by ${cards.position} asc
+        limit 1
+    )`;
+
     return await db
         .select({
             id: lists.id,
@@ -199,10 +223,13 @@ export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedLis
             verifiedName: lists.verifiedName,
             thumbnail: lists.thumbnail,
             verifiedThumbnail: lists.verifiedThumbnail,
+            autoThumbnail: firstVerifiedCardThumbnail,
             privacy: lists.privacy,
             verified: lists.verified,
+            itemCount: sql<number>`coalesce(${cardCounts.itemCount}, 0)::int`,
         })
         .from(lists)
+        .leftJoin(cardCounts, eq(cardCounts.listId, lists.id))
         .where(eq(lists.creatorId, ownerId))
         .orderBy(desc(lists.createdAt));
 }

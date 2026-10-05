@@ -22,6 +22,7 @@ export type SmashList = {
   verified: "not_checked" | "under_verification" | "verified";
   thumbnail?: string;
   verifiedThumbnail?: string;
+  autoThumbnail?: string;
   colors?: string[]; // Parsed from JSON
   creatorId: string;
   createdAt: string;
@@ -45,6 +46,7 @@ export type PublicSmashListPreview = {
   verifiedName?: string;
   thumbnail?: string;
   verifiedThumbnail?: string;
+  autoThumbnail?: string;
   creatorId: string;
   creator: {
     username: string;
@@ -61,8 +63,10 @@ export type OwnedSmashListSummary = {
   verifiedName?: string;
   thumbnail?: string;
   verifiedThumbnail?: string;
+  autoThumbnail?: string;
   privacy: "public" | "private" | "unlisted";
   verified?: "not_checked" | "under_verification" | "verified";
+  itemCount: number;
 };
 
 export type SmashCard = {
@@ -166,6 +170,7 @@ function mapDbPublicListPreview(dbList: DbPublicListPreview): PublicSmashListPre
     verifiedName: dbList.verifiedName || undefined,
     thumbnail: dbList.thumbnail || undefined,
     verifiedThumbnail: dbList.verifiedThumbnail || undefined,
+    autoThumbnail: dbList.autoThumbnail || undefined,
     creatorId: dbList.creatorId,
     creator: {
       username: dbList.creatorUsername,
@@ -184,8 +189,10 @@ function mapDbOwnedListSummary(dbList: DbOwnedListSummary): OwnedSmashListSummar
     verifiedName: dbList.verifiedName || undefined,
     thumbnail: dbList.thumbnail || undefined,
     verifiedThumbnail: dbList.verifiedThumbnail || undefined,
+    autoThumbnail: dbList.autoThumbnail || undefined,
     privacy: dbList.privacy,
     verified: dbList.verified,
+    itemCount: dbList.itemCount,
   };
 }
 
@@ -213,12 +220,11 @@ export async function getList(id: string): Promise<PublicSmashList | null> {
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Fallback Image Logic (from verified cards)
+  // Auto-thumbnail: first verified card image
   if (!smashList.thumbnail && dbList.cards.length > 0) {
     const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
     if (firstVerifiedCard) {
-      smashList.thumbnail = firstVerifiedCard.imageURL;
-      smashList.verifiedThumbnail = firstVerifiedCard.imageURL;
+      smashList.autoThumbnail = firstVerifiedCard.imageURL;
     }
   }
 
@@ -243,12 +249,11 @@ export async function getListWithCards(id: string): Promise<{ list: PublicSmashL
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Fallback Image Logic (from verified cards)
+  // Auto-thumbnail: first verified card image
   if (!smashList.thumbnail && dbList.cards.length > 0) {
     const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
     if (firstVerifiedCard) {
-      smashList.thumbnail = firstVerifiedCard.imageURL;
-      smashList.verifiedThumbnail = firstVerifiedCard.imageURL;
+      smashList.autoThumbnail = firstVerifiedCard.imageURL;
     }
   }
 
@@ -280,12 +285,11 @@ export async function getListWithVerifiedCards(id: string, excludeCardIds?: stri
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Fallback Image Logic (cards already verified in this function)
+  // Auto-thumbnail: cards already filtered to verified in this function
   if (!smashList.thumbnail && dbList.cards.length > 0) {
     const firstCardWithImage = dbList.cards.find(c => c.imageURL);
     if (firstCardWithImage) {
-      smashList.thumbnail = firstCardWithImage.imageURL;
-      smashList.verifiedThumbnail = firstCardWithImage.imageURL;
+      smashList.autoThumbnail = firstCardWithImage.imageURL;
     }
   }
 
@@ -322,12 +326,11 @@ export async function getListWithFilteredCards(
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Fallback Image Logic (from verified cards)
+  // Auto-thumbnail: first verified card image
   if (!smashList.thumbnail && dbList.cards.length > 0) {
     const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
     if (firstVerifiedCard) {
-      smashList.thumbnail = firstVerifiedCard.imageURL;
-      smashList.verifiedThumbnail = firstVerifiedCard.imageURL;
+      smashList.autoThumbnail = firstVerifiedCard.imageURL;
     }
   }
 
