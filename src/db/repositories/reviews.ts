@@ -1,6 +1,6 @@
-import { eq, desc, sql, and } from 'drizzle-orm';
+import { eq, desc, sql, and, notInArray } from 'drizzle-orm';
 import { db } from '../index';
-import { reviews, reviewVotes } from '../schema';
+import { reviews, reviewVotes, lists } from '../schema';
 
 export type DbReview = typeof reviews.$inferSelect & {
     votes: (typeof reviewVotes.$inferSelect)[];
@@ -61,9 +61,17 @@ export async function getReviewById(id: string): Promise<DbReview | null> {
 }
 
 export async function getReviewsByUserId(userId: string): Promise<DbReview[]> {
+    // Security: exclude reviews whose parent list is currently private directly
+    // in SQL, so they are never fetched or returned to the client. Reflects the
+    // list's live visibility (covers lists made private after they were played).
+    const privateListIds = db
+        .select({ id: lists.id })
+        .from(lists)
+        .where(eq(lists.privacy, 'private'));
+
     // Get reviews with votes, then sort by most recent vote in application
     const results = await db.query.reviews.findMany({
-        where: eq(reviews.userId, userId),
+        where: and(eq(reviews.userId, userId), notInArray(reviews.listId, privateListIds)),
         with: { votes: true },
     });
 
