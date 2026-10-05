@@ -9,7 +9,6 @@ import DashboardLayout from "../../../components/layout/DashboardLayout";
 import Sidebar from "../../../components/layout/Sidebar";
 import SidebarItem from "../../../components/layout/SidebarItem";
 import SwipeCard from "../../../components/SwipeCard";
-import { useLoaderGate } from "../../../context/LoaderContext";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 
@@ -21,6 +20,7 @@ import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLi
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
+import RecapShareButton from "../../../components/RecapShare";
 
 type PrivacyLevel = "public" | "private" | "unlisted";
 
@@ -51,9 +51,6 @@ export default function SmashedListsPage() {
     const [loadingItems, setLoadingItems] = useState(false);
     const { notification, showNotification } = useNotification();
     const [, startTransition] = useTransition();
-    // The grid reports its loading to the persistent on-top overlay and stays
-    // hidden until that overlay has come to rest. Re-arms per review selection.
-    const { showContent: showItems } = useLoaderGate(loadingItems, "smashed-items");
 
 
     // Load User Reviews
@@ -264,7 +261,7 @@ export default function SmashedListsPage() {
                                 <h1 className="text-2xl font-bold text-white">{selectedReview.listName}</h1>
                                 <div className="flex items-center gap-3">
                                     <p className="text-sm text-zinc-400">
-                                        {new Date(selectedReview.createdAt).toLocaleDateString()} • {selectedReviewItems.length} items
+                                        {new Date(selectedReview.createdAt).toLocaleDateString()} • {selectedReview.cards.length} items
                                     </p>
 
                                     {/* Visibility Badge */}
@@ -320,9 +317,10 @@ export default function SmashedListsPage() {
 
                     {/* Content */}
                     <div className="flex-1 overflow-y-auto p-8">
-                        {!showItems ? (
-                            // Layout-preserving spacer: the overlay is the loader now.
-                            <div className="h-full" />
+                        {loadingItems ? (
+                            <div className="flex h-full items-center justify-center">
+                                <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white"></div>
+                            </div>
                         ) : (
                             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                                 {selectedReviewItems.map((item) => (
@@ -349,6 +347,14 @@ export default function SmashedListsPage() {
                             </div>
                         )}
                     </div>
+
+                    {!loadingItems && (
+                        <RecapShareButton
+                            reviewId={selectedReview.id}
+                            lang={navLang}
+                            dictionary={dictionary}
+                        />
+                    )}
                 </>
             ) : (
                 <div className="flex h-full flex-col items-center justify-center text-zinc-400">
