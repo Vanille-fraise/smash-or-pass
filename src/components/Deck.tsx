@@ -358,6 +358,7 @@ export default function Deck({ initialListId }: DeckProps) {
                 <SwipeCard
                   id={nextCard.id}
                   name={nextCard.name}
+                  description={nextCard.description}
                   imageSrc={nextCard.imageSrc}
                   onSwipe={() => { }}
                   disabled={true}
@@ -379,6 +380,7 @@ export default function Deck({ initialListId }: DeckProps) {
                     ref={cardRef}
                     id={topCard.id}
                     name={topCard.name}
+                    description={topCard.description}
                     imageSrc={topCard.imageSrc}
                     onSwipe={onSwipe}
                     priority={true}

@@ -161,6 +161,7 @@ export function useDeck() {
         return {
           id: it.id,
           name: it.name,
+          description: it.description,
           imageSrc,
           depthSrc: it.depthUrl || undefined,
           kind: toParallaxKind(it.kind),

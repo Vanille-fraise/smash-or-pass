@@ -11,6 +11,7 @@ export type CardColorStats = {
 export type CardItem = {
   id: string;
   name: string;
+  description?: string;
   imageSrc?: string;
   // Parallax assets, present once the card image has been processed by Modal.
   depthSrc?: string;

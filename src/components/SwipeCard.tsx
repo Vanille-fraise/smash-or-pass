@@ -54,6 +54,7 @@ import { useAuth } from "../context/AuthContext";
 export type SwipeCardProps = {
   id: string;
   name: string;
+  description?: string;
   imageSrc?: string;
   onSwipe: (direction: SwipeDirection, id: string) => void;
   disabled?: boolean;
@@ -129,7 +130,7 @@ type SwipeAnimation = {
 const DESKTOP_HOVER_PITCH_SCALE = 0.79;
 
 const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, foil }, ref) => {
+  ({ id, name, description, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, foil }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -814,6 +815,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             {!monochrome && (
               <div className={styles.overlay}>
                 <div className={styles.name}>{name}</div>
+                {description && <div className={styles.description}>{description}</div>}
               </div>
             )}
 
