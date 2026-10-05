@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import RemoveCrossButton from "./RemoveCrossButton";
 
 type ImagePreviewProps = {
     src: string;
@@ -31,23 +32,18 @@ export default function ImagePreview({ src, onRemove, alt = "Preview", variant =
                 />
             )}
 
-            {allowRemove && onRemove && (
+            {allowRemove && onRemove && (isCircle ? (
                 <button
                     type="button"
                     onClick={onRemove}
-                    className={`cursor-pointer absolute ${isCircle ? "inset-0 flex items-center justify-center bg-black/40 text-transparent hover:text-white" : "right-2 top-2 rounded-full bg-black/50 p-1.5 text-white opacity-0 hover:bg-black/70 group-hover:opacity-100"} transition-all`}
+                    className="cursor-pointer absolute inset-0 flex items-center justify-center bg-black/40 text-transparent hover:text-white transition-all"
                     title="Remove image"
                 >
-                    {isCircle ? (
-                        <span className="font-bold opacity-0 group-hover:opacity-100">✕</span>
-                    ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="18" y1="6" x2="6" y2="18"></line>
-                            <line x1="6" y1="6" x2="18" y2="18"></line>
-                        </svg>
-                    )}
+                    <span className="font-bold opacity-0 group-hover:opacity-100">✕</span>
                 </button>
-            )}
+            ) : (
+                <RemoveCrossButton title="Remove image" onClick={onRemove} />
+            ))}
         </div>
     );
 }
