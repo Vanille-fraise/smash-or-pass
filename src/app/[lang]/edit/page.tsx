@@ -92,7 +92,9 @@ function useListsApi() {
 
     const res = await authFetch(`/api/smash-lists?${params.toString()}`);
     const data = await res.json();
-    return data ?? [];
+    // The API answers with an { error } object on auth failures; only an array
+    // may reach state or lists.find() crashes the whole screen.
+    return Array.isArray(data) ? data : [];
   }, [user]);
 
   const createList = useCallback(async (name: string) => {
@@ -1536,18 +1538,18 @@ export default function EditSmashListsPage() {
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                       </svg>
                     </button>
-                    <div className="flex flex-col gap-6 md:h-[320px] md:flex-row">
+                    <div className="flex flex-col gap-6 md:mx-auto md:h-[320px] md:max-w-[880px] md:flex-row">
                       {/* Left: live 3:4 card preview. The empty state shows the
                           in-card upload controls; with an image it renders the
                           real SwipeCard look (flat image only - no parallax or
                           color grading, which are produced on verification). */}
-                      {/* The row has a definite md height, so this stretched
-                          wrapper's cross size is definite; the inner frame's
-                          md:h-full then resolves and the 3:4 ratio derives the
-                          frame width from that definite height. */}
-                      <div className="flex w-full justify-center md:w-auto md:justify-start md:self-stretch md:shrink-0">
+                      {/* At md the preview is a fixed 240x320 column (exactly
+                          3:4): explicit width and row height, so no intrinsic
+                          or aspect-transfer sizing is involved. Mobile keeps
+                          the capped 3:4 card centered above the fields. */}
+                      <div className="flex w-full justify-center md:w-[240px] md:justify-start md:self-stretch md:shrink-0">
                         <div
-                          className="group relative aspect-[3/4] w-full max-w-[240px] md:h-full md:w-auto md:max-w-none"
+                          className="group relative aspect-[3/4] w-full max-w-[240px] md:h-full md:w-full md:max-w-none"
                           onDragOver={handlePreviewDragOver}
                           onDragLeave={handlePreviewDragLeave}
                           onDrop={handlePreviewDrop}
