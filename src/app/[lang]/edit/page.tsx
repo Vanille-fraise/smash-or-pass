@@ -1525,7 +1525,7 @@ export default function EditSmashListsPage() {
                   animate={{ opacity: 1, height: "auto", marginBottom: 32 }}
                   exit={{ opacity: 0, height: 0, marginBottom: 0 }}
                   transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
-                  className="group relative rounded-xl border border-zinc-800 bg-zinc-900/20 overflow-hidden"
+                  className="group relative overflow-hidden"
                 >
                   <div className="p-6">
                     <button
@@ -1692,6 +1692,11 @@ export default function EditSmashListsPage() {
                       className="hidden"
                     />
                   </div>
+                  {/* Divider replacing the former panel box: a full-width line
+                      in the old border color, separating the creation/editing
+                      elements from the card grid. As a child of the animated
+                      container it disappears with the panel when collapsed. */}
+                  <div className="border-t border-zinc-800" />
                 </motion.div>
               )}
             </AnimatePresence>
