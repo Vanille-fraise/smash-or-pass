@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getReview, updateReviewMetadata } from "@/lib/smashLists";
+import { getListById } from "@/db/repositories/lists";
 import { verifyAuth } from "@/lib/auth";
 
 export async function GET(
@@ -21,7 +22,11 @@ export async function GET(
         }
     }
 
-    return NextResponse.json(review);
+    // Whether the list has been verified at some point: verifiedName is set
+    // once name moderation passes and, unlike the verified enum, never reset.
+    const list = await getListById(review.listId);
+
+    return NextResponse.json({ ...review, listVerified: Boolean(list?.verifiedName) });
 }
 
 export async function PUT(
