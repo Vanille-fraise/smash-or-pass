@@ -50,11 +50,11 @@
 }
 
 .name {
-  @apply text-white text-lg font-semibold drop-shadow;
+  @apply text-white text-2xl font-semibold drop-shadow;
 }
 
 .description {
-  @apply mt-0.5 text-sm font-normal leading-snug text-white/80 drop-shadow line-clamp-2;
+  @apply mt-0.5 text-sm font-normal leading-snug text-white/80 drop-shadow line-clamp-4;
 }
 
 .stamp {
