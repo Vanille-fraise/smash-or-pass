@@ -797,10 +797,10 @@ export default function EditSmashListsPage() {
                   onDragEnd={handleDragEnd}
                 >
                   <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                    <div className="w-full max-w-[180px]">
+                    <div className="flex w-full flex-col items-center">
                       <button
                         onClick={() => setShowAddForm(!showAddForm)}
-                        className="group relative flex w-full aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed bg-transparent text-zinc-400 transition-colors border-zinc-700 hover:border-zinc-600 hover:bg-zinc-800/50 hover:text-zinc-300"
+                        className="group relative flex w-full max-w-[180px] aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed bg-transparent text-zinc-400 transition-colors border-zinc-700 hover:border-zinc-600 hover:bg-zinc-800/50 hover:text-zinc-300"
                       >
                         {showAddForm ? (
                           <>
