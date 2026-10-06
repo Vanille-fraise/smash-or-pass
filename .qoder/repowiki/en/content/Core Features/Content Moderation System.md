@@ -6,6 +6,8 @@
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
@@ -18,11 +20,11 @@
 
 ## Update Summary
 **Changes Made**
-- Added comprehensive manual verification system for censored cards through new `/api/dashboard/moderation-verify` endpoint
-- Enhanced moderation log interface with expandable details and action buttons in dashboard
-- Updated database schema with `manually_verified` boolean column in moderation_log table
-- Improved user management with inappropriate attempts counter decrement functionality
-- Added admin-only verification workflow with proper authentication checks
+- Enhanced manual verification system with debounced batch processing for improved efficiency
+- Implemented atomic database operations with dual-state verification mechanism (pending vs terminal state)
+- Added support for deferred card creation in image pipeline for better asset management
+- Improved dashboard drilldown API with computed manuallyVerified status field
+- Enhanced user management with inappropriate attempts counter decrement functionality
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -30,18 +32,20 @@
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Manual Verification System](#manual-verification-system)
-7. [Dashboard Integration](#dashboard-integration)
-8. [Dependency Analysis](#dependency-analysis)
-9. [Performance Considerations](#performance-considerations)
-10. [Troubleshooting Guide](#troubleshooting-guide)
-11. [Conclusion](#conclusion)
+6. [Enhanced Manual Verification System](#enhanced-manual-verification-system)
+7. [Debounced Batch Processing](#debounced-batch-processing)
+8. [Deferred Card Creation](#deferred-card-creation)
+9. [Dashboard Integration](#dashboard-integration)
+10. [Dependency Analysis](#dependency-analysis)
+11. [Performance Considerations](#performance-considerations)
+12. [Troubleshooting Guide](#troubleshooting-guide)
+13. [Conclusion](#conclusion)
 
 ## Introduction
-This document describes the Content Moderation System that uses Google Gemini for AI-powered content analysis, automated moderation workflows, manual review processes, and safety measures. It explains image processing pipelines, content classification algorithms, moderation status tracking, and integration with external AI services. The system now includes a comprehensive manual verification workflow for censored cards, enhanced dashboard interface with expandable moderation logs, and improved user management features.
+This document describes the Content Moderation System that uses Google Gemini for AI-powered content analysis, automated moderation workflows, manual review processes, and safety measures. It explains image processing pipelines, content classification algorithms, moderation status tracking, and integration with external AI services. The system now includes a comprehensive manual verification workflow with debounced batch processing, atomic database operations, and deferred card creation capabilities for censored cards.
 
 ## Project Structure
-The moderation system is implemented as a set of Next.js API routes under src/app/api/moderation and src/app/api/dashboard, backed by libraries for AI integration (Gemini), image processing, and database repositories. The frontend includes components to display moderation status and an enhanced dashboard interface for manual verification.
+The moderation system is implemented as a set of Next.js API routes under src/app/api/moderation and src/app/api/dashboard, backed by libraries for AI integration (Gemini), image processing, manual verification, and database repositories. The frontend includes components to display moderation status and an enhanced dashboard interface for manual verification.
 
 ```mermaid
 graph TB
@@ -54,30 +58,33 @@ end
 subgraph "Libraries"
 E["gemini.ts"]
 F["imageProcessing.ts"]
+G["manualVerification.ts"]
+H["cardImagePipeline.ts"]
 end
 subgraph "Database"
-G["schema.ts"]
-H["reviews.ts"]
-I["lists.ts"]
-J["users.ts"]
+I["schema.ts"]
+J["reviews.ts"]
+K["lists.ts"]
+L["users.ts"]
 end
 subgraph "Frontend"
-K["ModerationStatus.tsx"]
-L["Dashboard Page"]
+M["ModerationStatus.tsx"]
+N["Dashboard Page"]
 end
 A --> E
 A --> F
-A --> H
+A --> J
 B --> E
 B --> F
-B --> I
-C --> J
-C --> I
-D --> G
-L --> C
-L --> D
-K --> H
-K --> I
+B --> K
+C --> G
+C --> L
+C --> K
+D --> I
+N --> C
+N --> D
+M --> J
+M --> K
 ```
 
 **Diagram sources**
@@ -85,6 +92,8 @@ K --> I
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [schema.ts](file://src/db/schema.ts)
@@ -99,6 +108,8 @@ K --> I
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
@@ -112,15 +123,19 @@ K --> I
 - **Moderation API endpoints**:
   - /api/moderation/check-card: Analyzes a single card's content using AI and updates moderation state.
   - /api/moderation/check-list: Analyzes all items in a list using AI and updates moderation state.
-- **Manual Verification System**:
-  - /api/dashboard/moderation-verify: Admin-only endpoint for verifying censored cards and managing user attempts.
-  - /api/dashboard/drilldown: Provides detailed moderation log data for dashboard display.
+- **Enhanced Manual Verification System**:
+  - /api/dashboard/moderation-verify: Admin-only endpoint with debounced batch processing for verifying censored cards.
+  - /api/dashboard/drilldown: Provides detailed moderation log data with computed manuallyVerified status.
+- **Manual Verification Engine**:
+  - manualVerification.ts: Handles debounced batch processing and dual-state verification mechanism.
+- **Card Image Pipeline**:
+  - cardImagePipeline.ts: Supports deferred card creation and atomic database operations.
 - **AI integration**:
   - gemini.ts: Encapsulates calls to Google Gemini for text and image analysis.
 - **Image processing**:
   - imageProcessing.ts: Handles resizing, format conversion, and safe encoding before sending to AI.
 - **Database schema and repositories**:
-  - schema.ts: Defines moderation-related fields including manually_verified status.
+  - schema.ts: Defines moderation-related fields including dual-state verification mechanism.
   - reviews.ts and lists.ts: Persist moderation decisions and fetch content for analysis.
   - users.ts: Manages user inappropriate attempts counter with increment/decrement functionality.
 - **Frontend components**:
@@ -132,6 +147,8 @@ K --> I
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [schema.ts](file://src/db/schema.ts)
@@ -142,7 +159,7 @@ K --> I
 - [page.tsx](file://src/app/[lang]/dashboard/page.tsx)
 
 ## Architecture Overview
-The moderation workflow integrates API routes, AI services, image processing, persistent storage, and a comprehensive manual verification system.
+The moderation workflow integrates API routes, AI services, image processing, persistent storage, and an enhanced manual verification system with debounced batch processing and deferred card creation.
 
 ```mermaid
 sequenceDiagram
@@ -152,6 +169,8 @@ participant ImgProc as "imageProcessing.ts"
 participant AI as "gemini.ts"
 participant DB as "reviews.ts"
 participant VerifyAPI as "moderation-verify route"
+participant VerifyEngine as "manualVerification.ts"
+participant Pipeline as "cardImagePipeline.ts"
 participant UserRepo as "users.ts"
 Client->>API : POST {cardId, imageData}
 API->>ImgProc : preprocess(imageData)
@@ -160,16 +179,22 @@ API->>AI : analyze(image, policyRules)
 AI-->>API : moderationResult
 API->>DB : updateModeration(cardId, result)
 API-->>Client : {status, details}
-Note over Client,UserRepo : Manual Verification Flow
+Note over Client,UserRepo : Enhanced Manual Verification Flow
 Admin->>VerifyAPI : POST {entryId}
-VerifyAPI->>DB : verify entry exists & not verified
-VerifyAPI->>DB : create verified card
+VerifyAPI->>DB : Atomic claim entry (manuallyVerified=true, verifiedAt=now)
 VerifyAPI->>UserRepo : decrementInappropriateAttempts()
-VerifyAPI-->>Admin : {ok : true}
+VerifyAPI->>VerifyEngine : scheduleManualVerificationBatch()
+VerifyEngine->>Pipeline : runManualVerificationBatch()
+Pipeline->>DB : Deferred card creation when assets ready
+Pipeline-->>VerifyEngine : Process complete
+VerifyEngine->>DB : Clear verifiedAt (terminal state)
+VerifyEngine-->>Admin : {ok : true}
 ```
 
 **Diagram sources**
 - [route.ts](file://src/app/api/moderation/check-card/route.ts)
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
@@ -320,8 +345,9 @@ class ModerationStatus {
 
 ### Data Model: schema.ts
 - Responsibilities:
-  - Define moderation fields such as status, reason codes, confidence scores, timestamps, and manuallyVerified flag.
+  - Define moderation fields such as status, reason codes, confidence scores, timestamps, and dual-state verification mechanism.
   - Enforce constraints and indexes for efficient queries.
+  - Support pending vs terminal state verification through `manuallyVerified` and `verifiedAt` fields.
 
 ```mermaid
 erDiagram
@@ -352,6 +378,7 @@ text creator_username
 text reason
 text moderation_type
 boolean manually_verified
+timestamp verified_at
 timestamp created_at
 }
 ```
@@ -362,18 +389,19 @@ timestamp created_at
 **Section sources**
 - [schema.ts](file://src/db/schema.ts)
 
-## Manual Verification System
+## Enhanced Manual Verification System
 
-**Updated** Added comprehensive manual verification system for censored cards with admin-only access controls and user management features.
+**Updated** Enhanced manual verification system with debounced batch processing, atomic database operations, and dual-state verification mechanism.
 
-The manual verification system provides administrators with the ability to review and approve censored cards through a dedicated endpoint. This system includes:
+The enhanced manual verification system provides administrators with the ability to review and approve censored cards through a dedicated endpoint with improved efficiency and reliability. This system includes:
 
 ### Moderation Verify Endpoint (`/api/dashboard/moderation-verify`)
 - **Authentication**: Requires admin email verification via environment variable
 - **Validation**: Ensures entries are for card content moderation and haven't been previously verified
-- **Card Creation**: Creates verified cards with proper positioning and metadata
+- **Atomic Operations**: Uses conditional updates to prevent race conditions
+- **Dual-State Mechanism**: Implements pending state (manuallyVerified=true, verifiedAt=now) vs terminal state (verifiedAt=null)
 - **User Management**: Decrements inappropriate attempt counters for verified cards
-- **Audit Trail**: Updates moderation log entries with manuallyVerified flag
+- **Audit Trail**: Updates moderation log entries with proper state transitions
 
 ```mermaid
 sequenceDiagram
@@ -388,8 +416,9 @@ Admin->>VerifyAPI : POST {entryId}
 VerifyAPI->>DB : Query moderation log entry
 DB-->>VerifyAPI : Entry data
 VerifyAPI->>DB : Check entry validity
-VerifyAPI->>DB : Create verified card
-VerifyAPI->>DB : Update manuallyVerified = true
+VerifyAPI->>DB : Atomic claim (WHERE manuallyVerified=false)
+DB-->>VerifyAPI : Claimed = true/false
+VerifyAPI->>DB : Set manuallyVerified=true, verifiedAt=now
 VerifyAPI->>UserRepo : decrementInappropriateAttempts()
 UserRepo-->>VerifyAPI : Success
 VerifyAPI-->>Admin : {ok : true}
@@ -401,7 +430,8 @@ VerifyAPI-->>Admin : {ok : true}
 
 ### Database Schema Updates
 - Added `manually_verified` boolean column to `moderation_log` table
-- Default value set to `false` with NOT NULL constraint
+- Added `verified_at` timestamp column for dual-state verification mechanism
+- Default values set appropriately with NOT NULL constraints
 - Migration applied via Drizzle ORM
 
 ### User Management Improvements
@@ -413,6 +443,85 @@ VerifyAPI-->>Admin : {ok : true}
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [users.ts](file://src/db/repositories/users.ts)
 - [schema.ts](file://src/db/schema.ts)
+
+## Debounced Batch Processing
+
+**New** Debounced batch processing system for improved efficiency and resource utilization.
+
+The debounced batch processing system optimizes the manual verification workflow by batching multiple verification requests together, reducing serverless function invocations and improving overall system efficiency.
+
+### Batch Processing Engine (`manualVerification.ts`)
+- **Debounce Window**: 3-minute window (VERIFY_DEBOUNCE_MS = 180_000ms) for batching verification requests
+- **State Management**: Tracks pending verifications using `manuallyVerified=true` and `verifiedAt IS NOT NULL` condition
+- **Resource Optimization**: Single Modal GPU invocation for entire batch instead of per-card processing
+- **Concurrency Control**: Prevents duplicate batch processing through timestamp-based ownership
+
+```mermaid
+flowchart TD
+Verify["Manual Verification Request"] --> Claim["Claim Entry (manuallyVerified=true, verifiedAt=now)"]
+Claim --> Schedule["Schedule Batch (after hook)"]
+Schedule --> Wait["Wait VERIFY_DEBOUNCE_MS"]
+Wait --> Check["Check if newer verify exists"]
+Check --> |No| Process["Process Batch"]
+Check --> |Yes| Skip["Skip - newer batch owns timer"]
+Process --> Pipeline["Run Image Pipeline"]
+Pipeline --> Terminal["Clear verifiedAt (terminal state)"]
+Terminal --> Complete["Complete"]
+```
+
+**Diagram sources**
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+
+### Batch Processing Features
+- **DB-Timestamp-Driven**: Uses database timestamps rather than in-memory timers for serverless compatibility
+- **Resumable Operations**: Can be interrupted and resumed without losing progress
+- **Single Source of Truth**: Newest pending `verifiedAt` determines batch ownership
+- **Error Handling**: Graceful handling of failed batches without affecting successful ones
+
+**Section sources**
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+
+## Deferred Card Creation
+
+**New** Deferred card creation system ensures cards are only added to lists after their image assets are fully processed and ready.
+
+The deferred card creation system addresses the timing issue where cards might appear in lists before their parallax assets are ready, ensuring a seamless user experience.
+
+### Card Image Pipeline Integration (`cardImagePipeline.ts`)
+- **Deferred Insertion**: Cards are inserted into the database only when their image assets reach 'ready' status
+- **Asset Synchronization**: Ensures card metadata and image assets are synchronized
+- **Idempotent Operations**: Prevents duplicate card creation through conflict resolution
+- **Position Management**: Maintains proper card positioning within lists
+
+```mermaid
+sequenceDiagram
+participant VerifyEngine as "Verification Engine"
+participant Pipeline as "Card Image Pipeline"
+participant Storage as "R2 Storage"
+participant DB as "Database"
+VerifyEngine->>Pipeline : processCards(inputs)
+Pipeline->>Storage : Upload foreground + depth assets
+Storage-->>Pipeline : Asset URLs
+Pipeline->>DB : Create card_images row (status='processing')
+Pipeline->>DB : Link card to cardImageId
+DB-->>Pipeline : Success
+Pipeline->>DB : Update card_images.status='ready'
+Pipeline->>DB : Insert cards row (deferred)
+DB-->>Pipeline : Card created
+Pipeline-->>VerifyEngine : Process complete
+```
+
+**Diagram sources**
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+
+### Deferred Card Creation Benefits
+- **Consistent State**: Cards never appear in lists with incomplete assets
+- **Improved UX**: Eliminates loading issues and visual inconsistencies
+- **Reliable Processing**: Failed asset processing doesn't create partial card records
+- **Scalable Design**: Supports large batches without blocking operations
+
+**Section sources**
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 
 ## Dashboard Integration
 
@@ -456,6 +565,7 @@ Success --> |No| Retry["Keep Entry Expandable"]
 
 ### Dashboard Drilldown API
 - **Moderation Log Query**: Retrieves recent moderation entries with full details
+- **Computed Status**: Calculates `manuallyVerified` as `(manually_verified AND verified_at IS NULL)`
 - **Pagination**: Limited to 50 most recent entries for performance
 - **Field Mapping**: Properly maps database fields to frontend expectations
 - **Admin Access**: Requires admin authentication for all drilldown operations
@@ -465,7 +575,7 @@ Success --> |No| Retry["Keep Entry Expandable"]
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 
 ## Dependency Analysis
-The moderation system has clear layering: API routes depend on libraries for AI and image processing, which in turn interact with database repositories. The new manual verification system adds additional dependencies between dashboard APIs and user management functions.
+The moderation system has clear layering: API routes depend on libraries for AI and image processing, which in turn interact with database repositories. The enhanced manual verification system adds additional dependencies between dashboard APIs, manual verification engine, and user management functions.
 
 ```mermaid
 graph LR
@@ -475,12 +585,15 @@ CheckCard --> ReviewsRepo["reviews.ts"]
 CheckList["check-list route"] --> Gemini
 CheckList --> ImgProc
 CheckList --> ListsRepo["lists.ts"]
-VerifyAPI["moderation-verify route"] --> UsersRepo["users.ts"]
+VerifyAPI["moderation-verify route"] --> VerifyEngine["manualVerification.ts"]
+VerifyAPI --> UsersRepo["users.ts"]
 VerifyAPI --> ListsRepo
+VerifyEngine --> Pipeline["cardImagePipeline.ts"]
 DrilldownAPI["drilldown route"] --> Schema["schema.ts"]
 ReviewsRepo --> Schema
 ListsRepo --> Schema
 UsersRepo --> Schema
+Pipeline --> Schema
 ```
 
 **Diagram sources**
@@ -488,6 +601,8 @@ UsersRepo --> Schema
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
@@ -500,6 +615,8 @@ UsersRepo --> Schema
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [gemini.ts](file://src/lib/gemini.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
@@ -513,7 +630,9 @@ UsersRepo --> Schema
 - **Rate limiting**: Implement backoff and retry strategies in AI calls to handle transient failures and quota limits.
 - **Payload optimization**: Resize and compress images before sending to Gemini to minimize latency and cost.
 - **Indexing**: Ensure moderation status and timestamps are indexed for fast dashboard queries and manual review queues.
-- **Verification Efficiency**: The manual verification system minimizes database operations by combining card creation and status updates in single transactions.
+- **Batch Processing Efficiency**: Debounced batch processing reduces serverless function invocations and GPU container startups.
+- **Deferred Card Creation**: Cards are only inserted when assets are ready, preventing partial data and improving consistency.
+- **Atomic Operations**: Conditional database updates prevent race conditions and ensure data integrity.
 - **Dashboard Performance**: Limited moderation log retrieval (50 entries) prevents excessive data transfer and rendering overhead.
 
 ## Troubleshooting Guide
@@ -522,26 +641,34 @@ UsersRepo --> Schema
   - Invalid image formats: Verify preprocessing pipeline supports the uploaded types.
   - Stale moderation status: Refresh data and re-run moderation if content changed.
   - Verification failures: Check admin authentication and entry validity before attempting verification.
+  - Batch processing delays: Verify debounce timer configuration and serverless function availability.
+  - Deferred card creation issues: Check R2 storage connectivity and Modal pipeline configuration.
 - **Debugging steps**:
   - Enable detailed logging for AI requests/responses (sanitized).
   - Validate input schemas and constraints.
   - Check database constraints and indexes for moderation fields.
   - Verify admin email configuration for manual verification endpoints.
+  - Monitor batch processing queue and pending verification entries.
+  - Check card image pipeline status and asset processing logs.
 - **False positives**:
   - Adjust policy prompts and thresholds in AI configuration.
   - Allow manual override and track appeal outcomes to refine rules.
-  - Use the new manual verification system to correct AI misclassifications.
+  - Use the enhanced manual verification system to correct AI misclassifications.
 - **Manual verification issues**:
   - Ensure admin authentication is properly configured
   - Verify moderation log entries exist and are for card content
   - Check that entries haven't been previously verified
   - Monitor inappropriate attempts counter decrements
+  - Verify debounced batch processing is functioning correctly
+  - Check deferred card creation pipeline for asset processing issues
 
 **Section sources**
 - [gemini.ts](file://src/lib/gemini.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [schema.ts](file://src/db/schema.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 
 ## Conclusion
-The Content Moderation System combines robust API endpoints, AI-driven analysis via Google Gemini, efficient image processing, and persistent moderation tracking. The system now includes a comprehensive manual verification workflow for censored cards, enhanced dashboard interface with expandable moderation logs, and improved user management features. It supports automated workflows, manual review, and appeal processes while emphasizing performance, scalability, and compliance with content policies. The addition of admin-only verification capabilities and inappropriate attempts counter management provides better control over content moderation outcomes and user behavior tracking. Continuous refinement of prompts, thresholds, caching strategies, and manual verification workflows will improve accuracy and efficiency over time.
+The Content Moderation System combines robust API endpoints, AI-driven analysis via Google Gemini, efficient image processing, and persistent moderation tracking. The system now includes an enhanced manual verification workflow with debounced batch processing, atomic database operations, and deferred card creation capabilities for censored cards. It supports automated workflows, manual review, and appeal processes while emphasizing performance, scalability, and compliance with content policies. The addition of admin-only verification capabilities with improved efficiency, inappropriate attempts counter management, and reliable asset processing provides better control over content moderation outcomes and user behavior tracking. Continuous refinement of prompts, thresholds, caching strategies, and manual verification workflows will improve accuracy and efficiency over time.

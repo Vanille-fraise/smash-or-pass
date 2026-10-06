@@ -1,6 +1,7 @@
 [ ] * Make many lists of web series and recent daily events.
 [ ] * Make automated process of list creation of one per day using Quest (if possible).
 [ ] * Improve UX as per Mati suggestions: make list creation follow a straight process; add create list button in homepage;
+[X] * Remove Emoji option
 [ ] * Improve sounds effects
 [ ] * Remove review list page (or include it with export)
 [ ] * Add nice export of the smashed profile to share
@@ -9,5 +10,6 @@
 [ ] * Improve UI for swiping card buttons
 [ ] * Make a migration method (and add a migration protocol for future big updates)
 [ ] * Make transition when loading (use the implemented foil effects at the first foil options)
-[ ] * Fix moderation
+[X] * Fix moderation
 [ ] * Fix translation
+[ ] * Add link to list copy button everywhere. Improve the sharing capabilities.

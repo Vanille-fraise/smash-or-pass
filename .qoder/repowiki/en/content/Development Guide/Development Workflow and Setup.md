@@ -15,6 +15,14 @@
 - [drizzle/meta/_journal.json](file://drizzle/meta/_journal.json)
 </cite>
 
+## Update Summary
+**Changes Made**
+- Added comprehensive development tunnel setup section covering Cloudflare tunnel management
+- Updated local environment setup to include CLOUDFLARE_TUNNEL_HOSTNAME configuration
+- Enhanced development server documentation with tunnel options (dev:tunnel script)
+- Added LAN access configuration for convenient testing across Wi-Fi networks
+- Updated troubleshooting guide with tunnel-related issues and solutions
+
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
@@ -120,12 +128,12 @@ Schema --> Migrations
 ## Detailed Component Analysis
 
 ### Local Environment Setup
-- Node.js requirements: Ensure you have a compatible Node.js version as specified by the project’s package manager configuration.
+- Node.js requirements: Ensure you have a compatible Node.js version as specified by the project's package manager configuration.
 - Dependency installation: Use the package manager defined in package.json to install dependencies.
 - Environment variables: Create a .env file at the repository root with required keys for database and external services. Refer to .gitignore to avoid committing sensitive data.
 
 Recommended steps:
-- Install dependencies using the project’s package manager script
+- Install dependencies using the project's package manager script
 - Copy example environment variables into .env and fill in values
 - Verify the development server starts without errors
 
@@ -133,18 +141,27 @@ Recommended steps:
 - [package.json](file://package.json)
 - [.gitignore](file://.gitignore)
 
-### Next.js Development Server and Hot Reloading
-- Start the development server using the script defined in package.json.
-- Hot reloading is enabled by default in Next.js; changes to components and routes reflect immediately.
-- For debugging, use browser developer tools and Node.js debugger flags if needed.
+### Development Server and Tunnel Options
+The project provides multiple development server options to support different testing scenarios:
 
-Tips:
-- Use environment-specific configurations to toggle verbose logging
-- Leverage Next.js built-in performance insights during development
+**Standard Development Server:**
+- Run `npm run dev` to start the Next.js development server with automatic database setup and migrations
+- Hot reloading is enabled by default; changes to components and routes reflect immediately
+- Default port: 3000
+
+**Development Tunnel Server:**
+- Run `npm run dev:tunnel` to start the enhanced development server with Cloudflare tunnel support
+- Supports stable public hostnames via CLOUDFLARE_TUNNEL_HOSTNAME environment variable
+- Includes quick tunnels with LAN redirect servers on port 4000 for convenient testing across Wi-Fi networks
+- Provides automatic redirects for seamless LAN access
+
+**Tunnel Configuration:**
+- Set `CLOUDFLARE_TUNNEL_HOSTNAME` for stable public URLs during development
+- Configure LAN access for team members to test from different devices on the same network
+- Use port 3005 for named tunnels and port 4000 for quick tunnel redirects
 
 **Section sources**
-- [package.json](file://package.json)
-- [next.config.ts](file://next.config.ts)
+- [package.json:5-22](file://package.json#L5-L22)
 
 ### Debugging Techniques
 - Frontend debugging: Use browser DevTools for network requests, console logs, and component inspection.
@@ -259,18 +276,21 @@ Common issues and resolutions:
 - Migration failures: Validate SQL syntax and check database connectivity
 - Build errors: Clear caches and reinstall dependencies
 - Hot reload not working: Restart the dev server and verify file watchers
+- Tunnel connection issues: Verify CLOUDFLARE_TUNNEL_HOSTNAME is properly configured and accessible
+- LAN access problems: Check firewall settings and ensure port 4000 is open for quick tunnels
 
 Debugging steps:
 - Inspect terminal logs for stack traces
 - Use browser DevTools Network tab to trace API calls
 - Temporarily disable non-essential features to isolate issues
+- Test tunnel connectivity using curl or browser access to the configured hostname
 
 **Section sources**
 - [.gitignore](file://.gitignore)
 - [package.json](file://package.json)
 
 ## Conclusion
-This guide outlines the essential steps and best practices for contributing to the Smash or Pass project. By following the setup instructions, adhering to Git workflows, and leveraging Drizzle for database management, contributors can develop efficiently and collaborate effectively. Continuous improvement through code reviews and performance profiling ensures a robust and maintainable codebase.
+This guide outlines the essential steps and best practices for contributing to the Smash or Pass project. By following the setup instructions, adhering to Git workflows, leveraging Drizzle for database management, and utilizing the enhanced development tunnel capabilities, contributors can develop efficiently and collaborate effectively. Continuous improvement through code reviews and performance profiling ensures a robust and maintainable codebase.
 
 [No sources needed since this section summarizes without analyzing specific files]
 
@@ -281,6 +301,7 @@ Create a .env file with the following keys (values should be provided by your en
 - DATABASE_URL: Connection string for your database
 - FIREBASE_CONFIG_*: Firebase service account or configuration keys
 - R2_*: Cloudflare R2 storage credentials
+- CLOUDFLARE_TUNNEL_HOSTNAME: Stable public hostname for development tunnel access
 - Other service-specific keys as required by API routes
 
 Ensure sensitive values are never committed to version control.
@@ -297,3 +318,12 @@ Ensure sensitive values are never committed to version control.
 **Section sources**
 - [drizzle.config.ts](file://drizzle.config.ts)
 - [drizzle/meta/_journal.json](file://drizzle/meta/_journal.json)
+
+### Development Tunnel Commands
+- Standard development: `npm run dev`
+- Development with tunnel: `npm run dev:tunnel`
+- Database setup: `npm run db:setup`
+- Database studio: `npm run db:studio`
+
+**Section sources**
+- [package.json:5-22](file://package.json#L5-L22)

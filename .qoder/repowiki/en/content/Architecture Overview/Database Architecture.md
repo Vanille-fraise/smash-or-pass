@@ -11,10 +11,21 @@
 - [drizzle/0003_white_human_cannonball.sql](file://drizzle/0003_white_human_cannonball.sql)
 - [drizzle/0004_legal_microchip.sql](file://drizzle/0004_legal_microchip.sql)
 - [drizzle/0005_smart_tigra.sql](file://drizzle/0005_smart_tigra.sql)
+- [drizzle/0009_modern_true_believers.sql](file://drizzle/0009_modern_true_believers.sql)
+- [drizzle/0012_free_master_mold.sql](file://drizzle/0012_free_master_mold.sql)
 - [src/db/repositories/users.ts](file://src/db/repositories/users.ts)
 - [src/db/repositories/lists.ts](file://src/db/repositories/lists.ts)
 - [src/db/repositories/reviews.ts](file://src/db/repositories/reviews.ts)
+- [src/lib/users.ts](file://src/lib/users.ts)
+- [src/context/AuthContext.tsx](file://src/context/AuthContext.tsx)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated documentation to reflect removal of `emojis_enabled` column from users table via migration 0012_free_master_mold.sql
+- Removed references to emoji functionality from user preferences section
+- Updated schema diagrams to reflect current user table structure
+- Revised user profile fields documentation to exclude emojis_enabled field
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -34,7 +45,7 @@ This document describes the database architecture for the Smash or Pass applicat
 ## Project Structure
 The database layer is organized under src/db with a clear separation between schema definitions, database client initialization, and repository modules that encapsulate queries:
 - Schema definitions live in src/db/schema.ts and define entities such as users, smash lists, reviews, votes, and relationships.
-- The database client is initialized in src/db/index.ts using Drizzle’s PostgreSQL client.
+- The database client is initialized in src/db/index.ts using Drizzle's PostgreSQL client.
 - Repository modules under src/db/repositories implement typed queries for users, lists, and reviews.
 - Migrations are versioned SQL files under drizzle/, managed by Drizzle Kit.
 
@@ -53,13 +64,17 @@ H["drizzle/0002_marvelous_kree.sql"]
 I["drizzle/0003_white_human_cannonball.sql"]
 J["drizzle/0004_legal_microchip.sql"]
 K["drizzle/0005_smart_tigra.sql"]
+L["drizzle/0009_modern_true_believers.sql"]
+M["drizzle/0012_free_master_mold.sql"]
 end
-L["drizzle.config.ts"] --> F
-L --> G
-L --> H
-L --> I
-L --> J
-L --> K
+N["drizzle.config.ts"] --> F
+N --> G
+N --> H
+N --> I
+N --> J
+N --> K
+N --> L
+N --> M
 ```
 
 **Diagram sources**
@@ -75,6 +90,8 @@ L --> K
 - [drizzle/0003_white_human_cannonball.sql](file://drizzle/0003_white_human_cannonball.sql)
 - [drizzle/0004_legal_microchip.sql](file://drizzle/0004_legal_microchip.sql)
 - [drizzle/0005_smart_tigra.sql](file://drizzle/0005_smart_tigra.sql)
+- [drizzle/0009_modern_true_believers.sql](file://drizzle/0009_modern_true_believers.sql)
+- [drizzle/0012_free_master_mold.sql](file://drizzle/0012_free_master_mold.sql)
 
 **Section sources**
 - [src/db/schema.ts](file://src/db/schema.ts)
@@ -82,17 +99,18 @@ L --> K
 - [drizzle.config.ts](file://drizzle.config.ts)
 
 ## Core Components
-- Schema (src/db/schema.ts): Defines tables for users, smash lists, reviews, votes, and their relationships. Uses Drizzle’s table definitions to enforce types and constraints at build time.
+- Schema (src/db/schema.ts): Defines tables for users, smash lists, reviews, votes, and their relationships. Uses Drizzle's table definitions to enforce types and constraints at build time.
 - Database Client (src/db/index.ts): Initializes the Drizzle instance connected to PostgreSQL via environment variables. Exposes typed db instance used across repositories.
 - Repositories:
-  - users.ts: User CRUD, profile updates, avatar handling, and user-scoped operations.
+  - users.ts: User CRUD, profile updates, avatar handling, and user-scoped operations including motion preferences.
   - lists.ts: Smash list creation, updates, visibility toggles, and list-level statistics.
   - reviews.ts: Review lifecycle, card interactions, voting logic, and moderation hooks.
 
 Key responsibilities:
 - Enforce referential integrity through foreign keys.
-- Provide type-safe queries via Drizzle’s generated types.
+- Provide type-safe queries via Drizzle's generated types.
 - Centralize business logic around data access.
+- Persist user preferences including device motion settings.
 
 **Section sources**
 - [src/db/schema.ts](file://src/db/schema.ts)
@@ -135,7 +153,7 @@ API-->>Client : "JSON Response"
 
 ### Data Model and Relationships
 Entities and relationships:
-- Users: Identity, profile, and account metadata.
+- Users: Identity, profile, and account metadata including device motion preferences.
 - Smash Lists: Owned by users; contain multiple reviews/cards.
 - Reviews: Represent individual items within a list; may have status and ordering.
 - Votes: Associated with reviews and users; track user preferences.
@@ -151,12 +169,16 @@ Constraints and validation:
 - Not-null and unique constraints protect critical fields.
 - Enumerated values for statuses where applicable.
 
+**Updated** Removed emojis_enabled boolean field from users table via migration 0012_free_master_mold.sql, simplifying user preferences to focus on core functionality like motion and sound controls.
+
 ```mermaid
 erDiagram
 USERS {
 uuid id PK
 string email UK
 string display_name
+boolean motion_enabled
+boolean sounds_enabled
 timestamp created_at
 timestamp updated_at
 }
@@ -211,6 +233,8 @@ Rollback procedure:
 - Use Drizzle Kit rollback commands to revert to previous state.
 - Ensure backward compatibility during partial rollouts.
 
+**Updated** Added migration 0012_free_master_mold.sql which drops the emojis_enabled column from the users table, streamlining the user preference system.
+
 ```mermaid
 flowchart TD
 Start(["Start"]) --> Dev["Develop schema change"]
@@ -237,6 +261,8 @@ Monitor --> End(["Done"])
 - [drizzle/0003_white_human_cannonball.sql](file://drizzle/0003_white_human_cannonball.sql)
 - [drizzle/0004_legal_microchip.sql](file://drizzle/0004_legal_microchip.sql)
 - [drizzle/0005_smart_tigra.sql](file://drizzle/0005_smart_tigra.sql)
+- [drizzle/0009_modern_true_believers.sql](file://drizzle/0009_modern_true_believers.sql)
+- [drizzle/0012_free_master_mold.sql](file://drizzle/0012_free_master_mold.sql)
 
 **Section sources**
 - [drizzle.config.ts](file://drizzle.config.ts)
@@ -246,6 +272,8 @@ Monitor --> End(["Done"])
 - [drizzle/0003_white_human_cannonball.sql](file://drizzle/0003_white_human_cannonball.sql)
 - [drizzle/0004_legal_microchip.sql](file://drizzle/0004_legal_microchip.sql)
 - [drizzle/0005_smart_tigra.sql](file://drizzle/0005_smart_tigra.sql)
+- [drizzle/0009_modern_true_believers.sql](file://drizzle/0009_modern_true_believers.sql)
+- [drizzle/0012_free_master_mold.sql](file://drizzle/0012_free_master_mold.sql)
 
 ### Database Connection Configuration
 - Connection parameters are configured via environment variables (host, port, database name, user, password).
@@ -295,6 +323,8 @@ Validation rules:
 - Enforce not-null constraints on required fields.
 - Use unique constraints for identifiers like emails and slugs.
 - Validate foreign key relationships at the database level.
+
+**Updated** User preferences now focus on essential functionality with motion_enabled and sounds_enabled boolean fields, removing the deprecated emojis_enabled field to streamline the user experience and reduce database complexity.
 
 **Section sources**
 - [src/db/schema.ts](file://src/db/schema.ts)
@@ -347,6 +377,33 @@ Monitoring approaches:
 - [src/db/repositories/lists.ts](file://src/db/repositories/lists.ts)
 - [src/db/repositories/reviews.ts](file://src/db/repositories/reviews.ts)
 
+### User Preferences Management
+**Updated Section** The application implements streamlined user preference management focused on core interactive features.
+
+User preferences include:
+- **motion_enabled**: Controls device tilt/motion interaction for cards
+- **sounds_enabled**: Manages audio feedback and sound effects
+
+Preference persistence:
+- All preferences are stored in the users table with boolean data types
+- Default values ensure consistent behavior across devices
+- Real-time synchronization between client and server states
+- Graceful fallbacks when preferences are unavailable
+
+Implementation details:
+- Preferences are included in user profile responses
+- Toggle functions update both local state and database
+- Session-scoped permissions combine with persisted preferences
+- Cross-platform compatibility across iOS, Android, and desktop
+
+**Updated** Removed emoji overlay functionality (emojis_enabled) to simplify the user interface and focus on core swipe interactions.
+
+**Section sources**
+- [src/db/schema.ts:19-20](file://src/db/schema.ts#L19-L20)
+- [src/lib/users.ts:18-19](file://src/lib/users.ts#L18-L19)
+- [src/context/AuthContext.tsx:37-42](file://src/context/AuthContext.tsx#L37-L42)
+- [src/context/AuthContext.tsx:393-403](file://src/context/AuthContext.tsx#L393-L403)
+
 ## Dependency Analysis
 The database layer depends on:
 - Drizzle ORM for type-safe queries.
@@ -391,19 +448,21 @@ Common issues:
 - Deadlocks from long-running transactions or improper locking order.
 - Slow queries caused by missing indexes or inefficient joins.
 - Migration conflicts due to out-of-order deployments.
+- Preference synchronization issues between client and server.
 
 Debugging steps:
 - Verify database connectivity and credentials.
 - Inspect query plans for performance bottlenecks.
 - Review transaction boundaries and isolation levels.
 - Check migration journal for inconsistencies.
+- Validate user preference consistency across sessions.
 
 **Section sources**
 - [src/db/index.ts](file://src/db/index.ts)
 - [drizzle.config.ts](file://drizzle.config.ts)
 
 ## Conclusion
-The Smash or Pass database architecture leverages Drizzle ORM for type safety, structured migrations for safe evolution, and repository modules for clean separation of concerns. With careful indexing, connection tuning, and robust backup and security practices, the system can scale reliably in production. Continuous monitoring and disciplined migration workflows ensure stability and performance.
+The Smash or Pass database architecture leverages Drizzle ORM for type safety, structured migrations for safe evolution, and repository modules for clean separation of concerns. With careful indexing, connection tuning, and robust backup and security practices, the system can scale reliably in production. The removal of emoji functionality through migration 0012_free_master_mold.sql streamlines the user experience while maintaining data consistency. Continuous monitoring and disciplined migration workflows ensure stability and performance.
 
 [No sources needed since this section summarizes without analyzing specific files]
 
@@ -416,6 +475,10 @@ The Smash or Pass database architecture leverages Drizzle ORM for type safety, s
 - 0003_white_human_cannonball.sql
 - 0004_legal_microchip.sql
 - 0005_smart_tigra.sql
+- 0009_modern_true_believers.sql
+- 0012_free_master_mold.sql
+
+**Updated** Added reference to migration 0012_free_master_mold.sql which removes the emojis_enabled column from the users table, completing the deprecation of emoji overlay functionality.
 
 **Section sources**
 - [drizzle/0000_round_shaman.sql](file://drizzle/0000_round_shaman.sql)
@@ -424,3 +487,31 @@ The Smash or Pass database architecture leverages Drizzle ORM for type safety, s
 - [drizzle/0003_white_human_cannonball.sql](file://drizzle/0003_white_human_cannonball.sql)
 - [drizzle/0004_legal_microchip.sql](file://drizzle/0004_legal_microchip.sql)
 - [drizzle/0005_smart_tigra.sql](file://drizzle/0005_smart_tigra.sql)
+- [drizzle/0009_modern_true_believers.sql](file://drizzle/0009_modern_true_believers.sql)
+- [drizzle/0012_free_master_mold.sql](file://drizzle/0012_free_master_mold.sql)
+
+### User Profile Fields
+**Updated Section** Comprehensive overview of user profile fields with streamlined preferences.
+
+Core user fields:
+- **id**: Primary identifier (UUID)
+- **username**: Display name with validation
+- **email**: Optional email address
+- **photoURL**: Profile image URL
+- **language**: Preferred language code
+- **isGuest**: Guest account flag
+- **inappropriateCardPublishAttempts**: Moderation tracking counter
+
+Preference fields:
+- **soundsEnabled**: Audio feedback toggle (default: true)
+- **motionEnabled**: Device motion/tilt toggle (default: true)
+
+**Removed** The emojis_enabled field has been removed via migration 0012_free_master_mold.sql, eliminating emoji overlay functionality from the user preference system.
+
+Timestamps:
+- **createdAt**: Account creation timestamp
+- **updatedAt**: Last modification timestamp (for lists)
+
+**Section sources**
+- [src/db/schema.ts:11-22](file://src/db/schema.ts#L11-L22)
+- [src/lib/users.ts:11-21](file://src/lib/users.ts#L11-L21)

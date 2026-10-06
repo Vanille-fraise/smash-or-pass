@@ -10,6 +10,9 @@
 - [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
 - [constants.ts](file://src/lib/constants.ts)
 - [TuningPanel.tsx](file://src/components/preview/TuningPanel.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
+- [TopNav.module.css](file://src/components/TopNav.module.css)
+- [edit/page.tsx](file://src/app/[lang]/edit/page.tsx)
 - [types.ts](file://src/lib/tuning/types.ts)
 - [writeDefaults.ts](file://src/lib/tuning/writeDefaults.ts)
 - [manifest/route.ts](file://src/app/api/preview/parallax/manifest/route.ts)
@@ -17,15 +20,21 @@
 - [LoadingCards.tsx](file://src/components/LoadingCards.tsx)
 - [loading page.tsx](file://src/app/[lang]/preview/loading/page.tsx)
 - [useCardHoverTracking.ts](file://src/hooks/useCardHoverTracking.ts)
+- [useDeviceTiltTracking.ts](file://src/hooks/useDeviceTiltTracking.ts)
+- [useMotionPermission.ts](file://src/hooks/useMotionPermission.ts)
+- [deviceMotion.ts](file://src/lib/deviceMotion.ts)
 - [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
+- [easing.ts](file://src/lib/easing.ts)
+- [ParallaxCanvas.module.css](file://src/components/parallax/ParallaxCanvas.module.css)
+- [Deck.module.css](file://src/components/Deck.module.css)
+- [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- **Restored parallax strength easing mechanism**: Implemented exponential decay function with time constant of 6dt for smooth orbit/hover transitions
-- **Enhanced hover-entry snap/bump effect**: Restored the characteristic snap and bump when transitioning from orbit to hover states
-- **Improved idle orbit behavior**: Enhanced liveliness through optimized exponential decay calculations for more natural motion
-- **Updated parallax strength calculation**: Applied 13a4587 formula for consistent and responsive parallax effects
+- **Enhanced typography system with enlarged overlay titles**: Updated placeholder text styling from `text-lg` to `text-2xl` for improved visual hierarchy and readability
+- **Relaxed description text limits**: Changed line clamping from `line-clamp-2` to `line-clamp-4` to accommodate more detailed card descriptions while maintaining optimal readability over artwork
+- **Improved information density**: Enhanced description rendering capability with relaxed constraints for better content presentation
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -41,10 +50,15 @@
 11. [Optimized Loading Animations](#optimized-loading-animations)
 12. [Depth Compression Controls](#depth-compression-controls)
 13. [Scene Handoff System](#scene-handoff-system)
-14. [Dependency Analysis](#dependency-analysis)
-15. [Performance Considerations](#performance-considerations)
-16. [Troubleshooting Guide](#troubleshooting-guide)
-17. [Conclusion](#conclusion)
+14. [Enhanced Error Recovery System](#enhanced-error-recovery-system)
+15. [Device Motion Integration](#device-motion-integration)
+16. [Critical Swipe Interaction Bug Fix](#critical-swipe-interaction-bug-fix)
+17. [Enhanced Card Display with Description Text](#enhanced-card-display-with-description-text)
+18. [Typography Enhancements](#typography-enhancements)
+19. [Dependency Analysis](#dependency-analysis)
+20. [Performance Considerations](#performance-considerations)
+21. [Troubleshooting Guide](#troubleshooting-guide)
+22. [Conclusion](#conclusion)
 
 ## Introduction
 This document explains the Parallax Swipe Preview System used to interactively preview cards with depth-based parallax, 3D tilt, and swipe gestures. The system has undergone a major architectural overhaul to replace the previous DOM/CSS-based foil overlay system with a more efficient WebGL shader-based approach. It provides:
@@ -58,11 +72,20 @@ This document explains the Parallax Swipe Preview System used to interactively p
 - **Updated**: Enhanced motion parameters including entryRamp for smooth auto-orbit transitions and bubbly grab interaction with GRAB_BUBBLE_SCALE for improved user feedback
 - **Updated**: Improved release settling physics with resettleRatio parameter for more natural loading card behavior
 - **New**: Unified hover tracking system via useCardHoverTracking hook that eliminates dual-tracking synchronization issues between card tilt and parallax effects
+- **New**: Device motion integration supporting both pointer hover (desktop) and device orientation (mobile) input methods with conditional routing based on viewport and user preferences
 - **New**: WebGL shader-based foil system providing holographic effects through GLSL recipes composited within the parallax pass with proper 3D surface wrapping
 - **Enhanced**: Improved mathematical accuracy for card tilt response with optimized shader-based calculations
 - **Updated**: Critical border regression fixes with dynamic zoom calculations to prevent black borders during tilt interactions on cards with low-margin axes
 - **Latest Fix**: Resolved critical bug where per-frame zoom calculations on low-crop-margin axes caused unwanted card surface scaling during live tilt movements by reverting to constant overscan zoom behavior
 - **Most Recent Enhancement**: Restored parallax strength easing mechanism with exponential decay function (time constant 6dt) for smoother orbit/hover transitions and enhanced hover-entry snap/bump effect
+- **Enhanced**: Grab bubble scale system with configurable touch interaction feedback and improved mobile navigation layering with proper z-index hierarchy
+- **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality and better orbit phase management for X/Y axes
+- **Updated**: Enhanced scene card settling behavior with improved initial positioning (1 plane unit size), refined idle orbit system with natural speed transitions, and increased ambient sway animations by 20% for more pronounced movement
+- **Enhanced**: Robust error recovery system preventing cards from becoming wedged or unresponsive during build errors
+- **Latest Enhancement**: Enhanced preloading strategy with depth map preloading and improved parallax precomputation using useMemo hooks for optimized performance
+- **Critical Fix**: Resolved critical swipe interaction bug where button and keyboard swipes failed to properly scale stacked cards during fast swiping operations by implementing immediate swipe commitment via synchronous state updates
+- **New**: Enhanced card display with description text rendering capability added to swipe deck interface, including description prop threading through component hierarchy and styling for readability over artwork
+- **Latest Typography Enhancement**: Enlarged overlay titles and relaxed description limits for improved readability and information density
 
 ## Project Structure
 The preview system spans UI components, a client-side page, data fetching helpers, and development-only API routes with unified architecture supporting both production and preview environments.
@@ -82,6 +105,12 @@ FileAPI["File API<br/>src/app/api/preview/parallax/file/[...path]/route.ts"]
 Tuning["TuningPanel<br/>src/components/preview/TuningPanel.tsx"]
 Loading["LoadingCards<br/>src/components/LoadingCards.tsx"]
 HoverHook["useCardHoverTracking<br/>src/hooks/useCardHoverTracking.ts"]
+DeviceTilt["useDeviceTiltTracking<br/>src/hooks/useDeviceTiltTracking.ts"]
+MotionPerm["useMotionPermission<br/>src/hooks/useMotionPermission.ts"]
+DeviceMotion["deviceMotion<br/>src/lib/deviceMotion.ts"]
+TopNav["TopNav<br/>src/components/TopNav.tsx"]
+EditPage["Edit Page<br/>src/app/[lang]/edit/page.tsx"]
+Easing["easing.ts<br/>src/lib/easing.ts"]
 Page --> Deck
 Page --> ProductionDeck
 Deck --> Card
@@ -98,47 +127,66 @@ Lib --> ManifestAPI
 Lib --> FileAPI
 Tuning --> Loading
 Card --> HoverHook
+Card --> DeviceTilt
+Card --> MotionPerm
+MotionPerm --> DeviceMotion
 ParallaxCanvas --> Card
+TopNav --> EditPage
+EditPage --> Card
+Card --> Easing
+ParallaxCanvas --> Easing
 ```
 
 **Diagram sources**
 - [page.tsx:1-13](file://src/app/[lang]/preview/swipe/page.tsx#L1-L13)
-- [PreviewDeck.tsx:1-497](file://src/components/preview/PreviewDeck.tsx#L1-L497)
-- [Deck.tsx:1-384](file://src/components/Deck.tsx#L1-L384)
-- [SwipeCard.tsx:1-795](file://src/components/SwipeCard.tsx#L1-L795)
-- [ParallaxCanvas.tsx:1-611](file://src/components/parallax/ParallaxCanvas.tsx#L1-L611)
-- [parallaxCore.ts:1-889](file://src/components/parallax/parallaxCore.ts#L1-L889)
-- [parallaxPreview.ts:1-213](file://src/lib/parallaxPreview.ts#L1-L213)
-- [constants.ts:1-40](file://src/lib/constants.ts#L1-L40)
+- [PreviewDeck.tsx:1-373](file://src/components/preview/PreviewDeck.tsx#L1-L373)
+- [Deck.tsx:1-458](file://src/components/Deck.tsx#L1-L458)
+- [SwipeCard.tsx:1-851](file://src/components/SwipeCard.tsx#L1-L851)
+- [ParallaxCanvas.tsx:1-648](file://src/components/parallax/ParallaxCanvas.tsx#L1-L648)
+- [parallaxCore.ts:1-892](file://src/components/parallax/parallaxCore.ts#L1-L892)
+- [parallaxPreview.ts:1-243](file://src/lib/parallaxPreview.ts#L1-L243)
+- [constants.ts:1-69](file://src/lib/constants.ts#L1-L69)
 - [manifest/route.ts:1-24](file://src/app/api/preview/parallax/manifest/route.ts#L1-L24)
 - [file route.ts:1-45](file://src/app/api/preview/parallax/file/[...path]/route.ts#L1-L45)
 - [TuningPanel.tsx:1-229](file://src/components/preview/TuningPanel.tsx#L1-L229)
 - [LoadingCards.tsx:1-1157](file://src/components/LoadingCards.tsx#L1-L1157)
 - [useCardHoverTracking.ts:1-72](file://src/hooks/useCardHoverTracking.ts#L1-L72)
+- [useDeviceTiltTracking.ts:1-180](file://src/hooks/useDeviceTiltTracking.ts#L1-L180)
+- [useMotionPermission.ts:1-28](file://src/hooks/useMotionPermission.ts#L1-L28)
+- [deviceMotion.ts:1-117](file://src/lib/deviceMotion.ts#L1-L117)
+- [TopNav.tsx:1-408](file://src/components/TopNav.tsx#L1-L408)
+- [edit/page.tsx:1-1654](file://src/app/[lang]/edit/page.tsx#L1-L1654)
+- [easing.ts:1-14](file://src/lib/easing.ts#L1-L14)
 
 **Section sources**
 - [page.tsx:1-13](file://src/app/[lang]/preview/swipe/page.tsx#L1-L13)
-- [PreviewDeck.tsx:1-497](file://src/components/preview/PreviewDeck.tsx#L1-L497)
-- [Deck.tsx:1-384](file://src/components/Deck.tsx#L1-L384)
-- [SwipeCard.tsx:1-795](file://src/components/SwipeCard.tsx#L1-L795)
-- [ParallaxCanvas.tsx:1-611](file://src/components/parallax/ParallaxCanvas.tsx#L1-L611)
-- [parallaxCore.ts:1-889](file://src/components/parallax/parallaxCore.ts#L1-L889)
-- [parallaxPreview.ts:1-213](file://src/lib/parallaxPreview.ts#L1-L213)
-- [constants.ts:1-40](file://src/lib/constants.ts#L1-L40)
+- [PreviewDeck.tsx:1-373](file://src/components/preview/PreviewDeck.tsx#L1-L373)
+- [Deck.tsx:1-458](file://src/components/Deck.tsx#L1-L458)
+- [SwipeCard.tsx:1-851](file://src/components/SwipeCard.tsx#L1-L851)
+- [ParallaxCanvas.tsx:1-648](file://src/components/parallax/ParallaxCanvas.tsx#L1-L648)
+- [parallaxCore.ts:1-892](file://src/components/parallax/parallaxCore.ts#L1-L892)
+- [parallaxPreview.ts:1-243](file://src/lib/parallaxPreview.ts#L1-L243)
+- [constants.ts:1-69](file://src/lib/constants.ts#L1-L69)
 - [manifest/route.ts:1-24](file://src/app/api/preview/parallax/manifest/route.ts#L1-L24)
 - [file route.ts:1-45](file://src/app/api/preview/parallax/file/[...path]/route.ts#L1-L45)
 - [TuningPanel.tsx:1-229](file://src/components/preview/TuningPanel.tsx#L1-L229)
 - [LoadingCards.tsx:1-1157](file://src/components/LoadingCards.tsx#L1-L1157)
 - [useCardHoverTracking.ts:1-72](file://src/hooks/useCardHoverTracking.ts#L1-L72)
+- [useDeviceTiltTracking.ts:1-180](file://src/hooks/useDeviceTiltTracking.ts#L1-L180)
+- [useMotionPermission.ts:1-28](file://src/hooks/useMotionPermission.ts#L1-L28)
+- [deviceMotion.ts:1-117](file://src/lib/deviceMotion.ts#L1-L117)
+- [TopNav.tsx:1-408](file://src/components/TopNav.tsx#L1-L408)
+- [edit/page.tsx:1-1654](file://src/app/[lang]/edit/page.tsx#L1-L1654)
+- [easing.ts:1-14](file://src/lib/easing.ts#L1-L14)
 
 ## Core Components
-- **Updated**: Unified SwipeCard component that serves both production and preview environments, providing sophisticated 3D hover tilt behavior with pointer tracking, exponential easing, and auto-orbit functionality previously exclusive to development preview
-- **Updated**: ParallaxCanvas: Self-contained Three.js-based parallax surface providing depth-based animations, pointer-driven depth shifting, idle auto-orbit animations, and enhanced visual effects. Features precomputed statistics support for production optimization, fallback image rendering with enhanced CORS handling, optimized mesh-based vertex displacement rendering, per-card depth clamping with edge jump detection, and advanced edge smoothing with ring-limited mip-LOD depth blending enhanced by edgeJumpSmooth parameter
+- **Updated**: Unified SwipeCard component that serves both production and preview environments, providing sophisticated 3D hover tilt behavior with pointer tracking, exponential easing, and auto-orbit functionality previously exclusive to development preview. **Enhanced**: Now includes comprehensive description text rendering capability with gradient overlays, drop shadows, and line clamping for optimal readability over artwork. **Latest Typography Enhancement**: Features enlarged overlay titles (`text-2xl`) and relaxed description limits (`line-clamp-4`) for improved readability and information density.
+- **Updated**: ParallaxCanvas: Self-contained Three.js-based parallax surface providing depth-based animations, pointer-driven depth shifting, idle auto-orbit animations, and enhanced visual effects. Features precomputed statistics support for production optimization, fallback image rendering with enhanced CORS handling, optimized mesh-based vertex displacement rendering, per-card depth clamping with edge jump detection, and advanced edge smoothing with ring-limited mip-LOD depth blending enhanced by edgeJumpSmooth parameter. **Enhanced**: Now includes robust error recovery system that prevents cards from becoming wedged during build errors
 - **Updated**: WebGL shader-based foil system: Holographic foil effects are now computed directly within the parallax fragment shader using GLSL recipes, eliminating DOM manipulation overhead while providing superior 3D surface wrapping and depth awareness. **Enhanced**: Pattern rendering now properly pins to vUv coordinates for authentic surface printing appearance
-- **Updated**: PreviewDeck: Orchestrates the deck of cards, fetches manifest data, manages current index, preloads upcoming assets, exposes enhanced tuning sliders, and integrates DynamicBackground. Features unified color algorithm dropdown control with Khronos PBR Neutral as the default and previous card navigation, plus edge smoothing controls and foil selection
-- **Updated**: Deck: Production deck component now supports parallax-specific props and motion parameters, integrating with the new ParallaxCanvas component for enhanced visual effects
+- **Updated**: PreviewDeck: Orchestrates the deck of cards, fetches manifest data, manages current index, preloads upcoming assets, exposes enhanced tuning sliders, and integrates DynamicBackground. Features unified color algorithm dropdown control with Khronos PBR Neutral as the default and previous card navigation, plus edge smoothing controls and foil selection. **Updated**: Fixed missing description prop propagation to ensure consistent behavior with production environment.
+- **Updated**: Deck: Production deck component now supports parallax-specific props and motion parameters, integrating with the new ParallaxCanvas component for enhanced visual effects. **Enhanced**: Now includes enhanced preloading strategy with depth map preloading and improved parallax precomputation using useMemo hooks. **Updated**: Properly passes description prop to SwipeCard components for consistent text overlay rendering.
 - Data Layer: parallaxPreview.ts defines types and fetch functions; API routes serve manifest and image files from local-work during development
-- Styling: Module CSS for layout, transitions, and visual polish with enhanced vanilla reference card positioning and improved cover-fit styling
+- Styling: Module CSS for layout, transitions, and visual polish with enhanced vanilla reference card positioning and improved cover-fit styling. **Enhanced**: Added comprehensive description text styling with gradient overlays, drop shadows, and line clamping for optimal readability. **Latest Typography Enhancement**: Enlarged overlay titles and relaxed description limits for improved visual hierarchy and content presentation.
 
 Key responsibilities:
 - Interaction handling: pointer events, thresholds, velocity tracking
@@ -154,24 +202,37 @@ Key responsibilities:
 - **Improved**: Defensive error handling preventing crashes from tainted images or security errors
 - **Updated**: Production SwipeCard now includes sophisticated 3D hover tilt system with pointer tracking, exponential easing, and auto-orbit functionality
 - **New**: Unified hover tracking system via useCardHoverTracking hook that eliminates dual-tracking synchronization issues between card tilt and parallax effects
-- **Enhanced**: WebGL shader-based foil system with multiple foil variants, real-time parameter control, and superior 3D surface integration
+- **New**: Device motion integration supporting both pointer hover (desktop) and device orientation (mobile) input methods with conditional routing based on viewport and user preferences
+- **New**: WebGL shader-based foil system providing holographic effects through GLSL recipes with superior 3D surface wrapping and vUv coordinate pinning
+- **Enhanced**: Improved mathematical accuracy for card tilt response with optimized shader-based calculations
 - **Updated**: Critical border regression fixes with dynamic zoom calculations to prevent black borders during tilt interactions on cards with low-margin axes
 - **Latest Enhancement**: Fixed critical bug where per-frame zoom calculations on low-crop-margin axes caused unwanted card surface scaling during live tilt movements by reverting to constant overscan zoom behavior
 - **Most Recent Enhancement**: Restored parallax strength easing mechanism with exponential decay function (time constant 6dt) for smoother orbit/hover transitions and enhanced hover-entry snap/bump effect
+- **Enhanced**: Grab bubble scale system with configurable touch interaction feedback and improved mobile navigation layering with proper z-index hierarchy
+- **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality and better orbit phase management
+- **Updated**: Enhanced scene card settling behavior with improved initial positioning (1 plane unit size), refined idle orbit system with natural speed transitions, and increased ambient sway animations by 20% for more pronounced movement
+- **Enhanced**: Robust error recovery system preventing cards from becoming wedged during build errors, ensuring graceful recovery on next card attempt
+- **Latest Enhancement**: Enhanced preloading strategy with depth map preloading and improved parallax precomputation using useMemo hooks for optimized performance
+- **Critical Fix**: Resolved critical swipe interaction bug where button and keyboard swipes failed to properly scale stacked cards during fast swiping operations by implementing immediate swipe commitment via synchronous state updates instead of relying on requestAnimationFrame-based progress animation
+- **New**: Enhanced card display with description text rendering capability, including gradient overlays, drop shadows, and line clamping for optimal readability over artwork
+- **Latest Typography Enhancement**: Enlarged overlay titles (`text-2xl`) and relaxed description limits (`line-clamp-4`) for improved readability and information density
 - Enhanced user interface with navigation controls and comparison displays
 - **Updated**: Optimized loading animations with reduced default scale from 1.0 to 0.3 and enhanced release settle timing controls
 - State management: React state for UI, refs for per-frame mutable values
 - Accessibility: keyboard navigation and ARIA labels
 
 **Section sources**
-- [SwipeCard.tsx:1-795](file://src/components/SwipeCard.tsx#L1-L795)
-- [ParallaxCanvas.tsx:1-611](file://src/components/parallax/ParallaxCanvas.tsx#L1-L611)
-- [parallaxCore.ts:1-889](file://src/components/parallax/parallaxCore.ts#L1-L889)
-- [PreviewDeck.tsx:1-497](file://src/components/preview/PreviewDeck.tsx#L1-L497)
-- [Deck.tsx:1-384](file://src/components/Deck.tsx#L1-L384)
-- [parallaxPreview.ts:1-213](file://src/lib/parallaxPreview.ts#L1-L213)
+- [SwipeCard.tsx:1-851](file://src/components/SwipeCard.tsx#L1-L851)
+- [ParallaxCanvas.tsx:1-648](file://src/components/parallax/ParallaxCanvas.tsx#L1-L648)
+- [parallaxCore.ts:1-892](file://src/components/parallax/parallaxCore.ts#L1-L892)
+- [PreviewDeck.tsx:1-373](file://src/components/preview/PreviewDeck.tsx#L1-L373)
+- [Deck.tsx:1-458](file://src/components/Deck.tsx#L1-L458)
+- [parallaxPreview.ts:1-243](file://src/lib/parallaxPreview.ts#L1-L243)
 - [manifest/route.ts:1-24](file://src/app/api/preview/parallax/manifest/route.ts#L1-L24)
 - [file route.ts:1-45](file://src/app/api/preview/parallax/file/[...path]/route.ts#L1-L45)
+- [TopNav.tsx:1-408](file://src/components/TopNav.tsx#L1-L408)
+- [TopNav.module.css:1-93](file://src/components/TopNav.module.css#L1-L93)
+- [edit/page.tsx:1-1654](file://src/app/[lang]/edit/page.tsx#L1-L1654)
 
 ## Architecture Overview
 The system follows a layered architecture with enhanced modularity and production-preview parity:
@@ -181,6 +242,10 @@ The system follows a layered architecture with enhanced modularity and productio
 - **Updated**: Integration layer: Both production (SwipeCard/Deck) and preview (PreviewDeck) components consume the same unified SwipeCard and ParallaxCanvas for consistent rendering
 - **Updated**: WebGL shader-based foil layer: Holographic effects are now computed directly within the parallax fragment shader using GLSL recipes, providing superior 3D surface wrapping and eliminating DOM manipulation overhead with proper vUv coordinate pinning
 - Data layer: Client calls fetchPreviewCards which requests manifest and images via dev-only API routes
+- **Enhanced**: Preloading layer: Enhanced preloading strategy with depth map preloading and improved parallax precomputation using useMemo hooks for optimized performance
+- **Critical Fix**: Synchronized swipe commitment layer: Immediate state updates ensure consistent behavior across all swipe input methods regardless of WebGL rendering load
+- **New**: Enhanced card display layer: Description text rendering with gradient overlays, drop shadows, and line clamping for optimal readability over artwork
+- **Latest Typography Enhancement**: Enhanced typography layer: Enlarged overlay titles and relaxed description limits for improved visual hierarchy and information density
 
 ```mermaid
 sequenceDiagram
@@ -189,22 +254,32 @@ participant Page as "Page"
 participant Deck as "PreviewDeck/Deck"
 participant Card as "SwipeCard"
 participant HoverHook as "useCardHoverTracking"
+participant DeviceTilt as "useDeviceTiltTracking"
+participant MotionPerm as "useMotionPermission"
 participant Canvas as "ParallaxCanvas"
 participant Core as "parallaxCore"
 participant Lib as "parallaxPreview.ts"
 participant ManifestAPI as "Manifest API"
 participant FileAPI as "File API"
 participant Tuning as "Tuning Panel"
+participant TopNav as "TopNav"
+participant Easing as "easing.ts"
 User->>Page : Open preview page
 Page->>Deck : Render unified deck component
 Deck->>Lib : fetchPreviewCards()
 Lib->>ManifestAPI : GET /api/preview/parallax/manifest
 ManifestAPI-->>Lib : JSON manifest with per-card tuning
 Lib-->>Deck : PreviewCard[] with tuning overrides
-Deck->>Card : Mount unified SwipeCard component
+Deck->>Deck : Compute parallax precomputed with useMemo
+Deck->>Card : Mount unified SwipeCard component with description
+Card->>MotionPerm : Check motion permission status
+MotionPerm-->>Card : Permission state (granted/not-needed/unsupported)
+Card->>DeviceTilt : Initialize device tilt tracking (if enabled)
+DeviceTilt-->>Card : Device orientation data (-1 to 1 range)
 Card->>HoverHook : Initialize unified hover tracking
 HoverHook-->>Card : Normalized pointer coordinates (-1 to 1)
 Card->>Canvas : Render ParallaxCanvas with cardTilt prop
+Card->>Card : Render description text overlay with gradient and shadow
 Canvas->>Core : Initialize WebGL scene with foil shaders
 Core->>Core : Compute foil recipe based on selected variant with vUv pinning
 Canvas->>Lib : Load foreground + depth PNGs with crossOrigin
@@ -216,22 +291,29 @@ Tuning->>Tuning : Load per-option formula parameters
 Tuning->>Tuning : Apply section-based grouping and filtering
 Canvas->>Canvas : Run animation loop with orbit + float effects + depth clamping + edge smoothing
 Canvas->>Canvas : Scene handoff - deposit/adopt scenes to eliminate white flash
-User->>Canvas : Pointer hover/tilt
+TopNav->>TopNav : Initialize with proper z-index hierarchy
+User->>Canvas : Pointer hover/tilt or device orientation
 Canvas->>Core : Update uniforms and transform with color algorithm, depth clamping, and edge smoothing including edgeJumpSmooth
 Core->>Core : Apply WebGL shader-based foil effect with 3D surface wrapping and vUv coordinate pinning
 User->>Tuning : Adjust tuning parameters
 Tuning->>Canvas : Update shader uniforms with new values
-User->>Card : Release after threshold
-Card->>Deck : onSwipe(direction, id)
-Deck->>Deck : Update index and stats
+User->>Card : Release after threshold OR Button/Keyboard Swipe
+Card->>Deck : onSwipe(direction, id) with immediate progress commitment
+Deck->>Deck : Update index and stats with synchronized stacked card scaling
+Card->>Easing : Apply easeInOutCubic for smooth transitions
+Canvas->>Easing : Use easing functions for promotion entry animations
 ```
 
 **Diagram sources**
 - [page.tsx:1-13](file://src/app/[lang]/preview/swipe/page.tsx#L1-L13)
 - [PreviewDeck.tsx:85-92](file://src/components/preview/PreviewDeck.tsx#L85-L92)
 - [PreviewDeck.tsx:100-114](file://src/components/preview/PreviewDeck.tsx#L100-L114)
-- [PreviewDeck.tsx:268-287](file://src/components/preview/PreviewDeck.tsx#L268-L287)
-- [SwipeCard.tsx:708-717](file://src/components/SwipeCard.tsx#L708-L717)
+- [PreviewDeck.tsx:312-339](file://src/components/preview/PreviewDeck.tsx#L312-L339)
+- [SwipeCard.tsx:718-741](file://src/components/SwipeCard.tsx#L718-L741)
+- [SwipeCard.tsx:815-820](file://src/components/SwipeCard.tsx#L815-L820)
+- [useDeviceTiltTracking.ts:59-180](file://src/hooks/useDeviceTiltTracking.ts#L59-L180)
+- [useMotionPermission.ts:13-28](file://src/hooks/useMotionPermission.ts#L13-L28)
+- [deviceMotion.ts:45-117](file://src/lib/deviceMotion.ts#L45-L117)
 - [ParallaxCanvas.tsx:162-199](file://src/components/parallax/ParallaxCanvas.tsx#L162-L199)
 - [parallaxCore.ts:287-467](file://src/components/parallax/parallaxCore.ts#L287-L467)
 - [parallaxPreview.ts:37-54](file://src/lib/parallaxPreview.ts#L37-L54)
@@ -239,11 +321,13 @@ Deck->>Deck : Update index and stats
 - [file route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
 - [useCardHoverTracking.ts:23-71](file://src/hooks/useCardHoverTracking.ts#L23-L71)
 - [TuningPanel.tsx:129-229](file://src/components/preview/TuningPanel.tsx#L129-L229)
+- [TopNav.tsx:78-97](file://src/components/TopNav.tsx#L78-L97)
+- [easing.ts:6-13](file://src/lib/easing.ts#L6-L13)
 
 ## Detailed Component Analysis
 
 ### Unified SwipeCard Component
-**Updated Component**: The unified SwipeCard component now serves both production and preview environments, providing sophisticated 3D hover tilt behavior with pointer tracking, exponential easing, and auto-orbit functionality previously exclusive to development preview.
+**Updated Component**: The unified SwipeCard component now serves both production and preview environments, providing sophisticated 3D hover tilt behavior with pointer tracking, exponential easing, and auto-orbit functionality previously exclusive to development preview. **Enhanced**: Now includes comprehensive description text rendering capability with gradient overlays, drop shadows, and line clamping for optimal readability over artwork. **Latest Typography Enhancement**: Features enlarged overlay titles (`text-2xl`) and relaxed description limits (`line-clamp-4`) for improved readability and information density. **Latest Enhancement**: Improved orbit phase management with better X/Y axis synchronization and enhanced smooth transitions using easeInOutCubic easing functions. **Updated**: Enhanced scene card settling behavior with improved initial positioning (1 plane unit size) and refined idle orbit system with natural speed transitions for seamless integration into rightward orbit flow.
 
 Responsibilities:
 - Initialize Three.js renderer, scene, camera, shader material, and mesh
@@ -257,9 +341,16 @@ Responsibilities:
 - Calculate per-image histograms and apply adaptive color correction through shader uniforms
 - **Updated**: Pass edgeJumpSmooth parameter to ParallaxCanvas for improved scene card depth discontinuity handling
 - **Updated**: Sophisticated 3D hover tilt system with pointer tracking, exponential easing, and auto-orbit functionality
-- **Updated**: Bubbly grab pop effect with GRAB_BUBBLE_SCALE for improved user feedback during drag interactions
+- **New**: Device motion integration with conditional routing based on viewport detection and user preferences
+- **New**: Device orientation tracking with neutral pose capture and stillness recalibration
+- **Updated**: Bubbly grab pop effect with configurable GRAB_BUBBLE_SCALE parameter (default: 1.0649) for improved user feedback during drag interactions
 - **Updated**: Unified hover tracking via useCardHoverTracking hook that eliminates dual-tracking synchronization issues
 - **Enhanced**: Improved tilt-to-foil mapping with optimized shader-based calculations for consistent visual appearance
+- **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality
+- **Updated**: Enhanced scene card settling with improved initial positioning and refined orbit phase management for seamless rightward orbit integration
+- **Critical Fix**: Implemented immediate swipe commitment via synchronous state updates in triggerSwipe method to ensure proper stacked card scaling during fast swiping operations
+- **New**: Enhanced description text rendering with gradient overlays, drop shadows, and line clamping for optimal readability over artwork
+- **Latest Typography Enhancement**: Enlarged overlay titles (`text-2xl`) and relaxed description limits (`line-clamp-4`) for improved readability and information density
 
 Key implementation patterns:
 - Refs for per-frame mutable state to avoid re-renders
@@ -272,7 +363,15 @@ Key implementation patterns:
 - Ten unified color algorithms working together for optimal results, with Khronos PBR Neutral providing superior default color accuracy
 - **Updated**: Uses optimized mesh-based vertex displacement rendering through ParallaxCanvas with edgeJumpSmooth support
 - **Updated**: WebGL shader-based foil integration with superior 3D surface wrapping, depth awareness, and vUv coordinate pinning
+- **New**: Conditional input routing - uses device orientation on mobile when enabled, falls back to pointer hover on desktop
+- **New**: Device motion permission handling with iOS 13+ prompt support and session-scoped permission state
 - **Updated**: Centralized pointer tracking with normalized coordinates (-1 to 1 range) ensures perfect synchronization between card body tilt and parallax depth shifts
+- **Enhanced**: Configurable grab bubble scale system with ref-based target scale management for smooth animations
+- **Latest Enhancement**: Improved orbit phase management with better X/Y axis synchronization and enhanced smooth transitions
+- **Updated**: Enhanced scene card settling behavior with 1 plane unit initial positioning and refined idle orbit speed transitions
+- **Critical Fix**: Immediate swipe progress commitment via `onSwipeProgress?.(SWIPE_PROGRESS_MAX)` before WebGL scene build to ensure stacked card scaling works even when main thread is stalled
+- **New**: Description text overlay rendering with gradient backgrounds, drop shadows, and line clamping for optimal readability
+- **Latest Typography Enhancement**: Enlarged overlay titles (`text-2xl`) and relaxed description limits (`line-clamp-4`) provide improved visual hierarchy and content presentation
 
 ```mermaid
 flowchart TD
@@ -280,30 +379,44 @@ Start(["Pointer Down"]) --> CheckBusy{"Is busy?"}
 CheckBusy --> |Yes| End(["Ignore"])
 CheckBusy --> |No| SetHeld["Set held=true<br/>Capture pointer"]
 SetHeld --> Move["On Pointer Move<br/>Update tiltTarget and posTarget"]
-Move --> HoverTrack["useCardHoverTracking<br/>Normalized coords (-1 to 1)"]
-HoverTrack --> TiltCalc["Calculate Enhanced Tilt"]
-TiltCalc --> Up["On Pointer Up"]
+Move --> ViewportCheck{"Mobile viewport?"}
+ViewportCheck --> |Yes| DeviceTilt["Use Device Orientation<br/>(if enabled & permitted)"]
+ViewportCheck --> |No| HoverTrack["useCardHoverTracking<br/>Normalized coords (-1 to 1)"]
+DeviceTilt --> TiltCalc["Calculate Enhanced Tilt"]
+HoverTrack --> TiltCalc
+TiltCalc --> GrabBubble["Apply Grab Bubble Scale<br/>(GRAB_BUBBLE_SCALE = 1.0649)"]
+GrabBubble --> OrbitPhase["Enhanced Orbit Phase Management<br/>X/Y Axis Synchronization"]
+OrbitPhase --> SceneSettle["Enhanced Scene Card Settling<br/>(1 plane unit initial position)"]
+SceneSettle --> Up["On Pointer Up"]
 Up --> Threshold{"Abs(pos.x) >= threshold?"}
-Threshold --> |Yes| BeginSwipe["beginSwipe(direction, velocity)"]
+Threshold --> |Yes| BeginSwipe["beginSwipe(direction, velocity)<br/>Immediate progress commitment"]
 Threshold --> |No| Reset["Reset posTarget to 0"]
 BeginSwipe --> Animate["Animation Loop<br/>ease out and call onSwipe"]
 Reset --> End
-Animate --> FoilUpdate["Update ParallaxCanvas<br/>with foil shader parameters"]
+Animate --> Easing["Apply easeInOutCubic<br/>for smooth transitions"]
+Easing --> FoilUpdate["Update ParallaxCanvas<br/>with foil shader parameters"]
 FoilUpdate --> ShaderCalc["Apply WebGL shader-based foil effect<br/>with vUv coordinate pinning"]
-ShaderCalc --> End
+ShaderCalc --> DescriptionRender["Render Description Text<br/>with gradient overlay and shadow"]
+DescriptionRender --> TypographyEnhancement["Apply Typography Enhancements<br/>(text-2xl titles, line-clamp-4)"]
+TypographyEnhancement --> End
 ```
 
 **Diagram sources**
 - [SwipeCard.tsx:592-680](file://src/components/SwipeCard.tsx#L592-L680)
-- [SwipeCard.tsx:520-572](file://src/components/SwipeCard.tsx#L520-L572)
+- [SwipeCard.tsx:520-572](file://src/components/SwipeCard.tsx#L520-572)
 - [SwipeCard.tsx:683-1063](file://src/components/SwipeCard.tsx#L683-L1063)
+- [SwipeCard.tsx:815-820](file://src/components/SwipeCard.tsx#L815-L820)
+- [useDeviceTiltTracking.ts:59-180](file://src/hooks/useDeviceTiltTracking.ts#L59-L180)
 - [useCardHoverTracking.ts:23-71](file://src/hooks/useCardHoverTracking.ts#L23-L71)
+- [edit/page.tsx:181-239](file://src/app/[lang]/edit/page.tsx#L181-L239)
+- [easing.ts:6-13](file://src/lib/easing.ts#L6-L13)
 
 **Section sources**
-- [SwipeCard.tsx:1-795](file://src/components/SwipeCard.tsx#L1-L795)
+- [SwipeCard.tsx:1-851](file://src/components/SwipeCard.tsx#L1-L851)
+- [edit/page.tsx:181-239](file://src/app/[lang]/edit/page.tsx#L181-L239)
 
 ### ParallaxCanvas
-**Updated Component**: Self-contained Three.js-based parallax surface that owns everything about the animated image including the scene, pointer-driven depth shift, idle auto-orbit, ambient hologram float, and soft subject shadow. Deliberately knows nothing about swiping, dragging the card body, stamps, emoji or sound - the surrounding card keeps owning those.
+**Updated Component**: Self-contained Three.js-based parallax surface that owns everything about the animated image including the scene, pointer-driven depth shift, idle auto-orbit, ambient hologram float, and soft subject shadow. Deliberately knows nothing about swiping, dragging the card body, stamps, emoji or sound - the surrounding card keeps owning those. **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality and better scene handoff mechanisms during card promotions. **Updated**: Enhanced scene card settling behavior with improved initial positioning and refined idle orbit system for natural speed transitions. **Enhanced**: Now includes robust error recovery system that prevents cards from becoming wedged during build errors by keeping the canvas host mounted and allowing graceful recovery on next card attempt.
 
 Responsibilities:
 - Initialize Three.js renderer, scene, camera, shader material, and mesh
@@ -323,6 +436,9 @@ Responsibilities:
 - **Updated**: Critical border regression fixes with dynamic zoom calculations to prevent black borders during tilt interactions
 - **Latest Fix**: Resolved critical bug where per-frame zoom calculations on low-crop-margin axes caused unwanted card surface scaling during live tilt movements by reverting to constant overscan zoom behavior
 - **Most Recent Enhancement**: Restored parallax strength easing mechanism with exponential decay function (time constant 6dt) for smoother orbit/hover transitions
+- **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality
+- **Updated**: Enhanced scene card settling with improved initial positioning (1 plane unit size) and refined idle orbit speed transitions
+- **Enhanced**: Robust error recovery system preventing cards from becoming wedged during build errors
 
 Key implementation patterns:
 - Window-level pointer event listeners for seamless tracking during card drag
@@ -342,6 +458,9 @@ Key implementation patterns:
 - **Updated**: Dynamic zoom calculations to prevent black borders on cards with low-margin axes during tilt interactions
 - **Latest Enhancement**: Constant overscan zoom behavior restores expected parallax feel and smooth swipe gestures
 - **Most Recent Enhancement**: Exponential decay function with time constant 6dt provides smooth parallax strength transitions between orbit and hover states
+- **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality
+- **Updated**: Enhanced scene card settling behavior with improved initial positioning and refined idle orbit system
+- **Enhanced**: Robust error recovery system keeps canvas host mounted during build errors, preventing component wedging
 
 ```mermaid
 flowchart TD
@@ -362,11 +481,14 @@ BorderFix --> FoilShader["Apply WebGL shader-based foil effect<br/>with vUv coor
 FoilShader --> UpdateUniforms["Update Three.js uniforms"]
 UpdateUniforms --> FloatEffect["Apply hologram float effect"]
 FloatEffect --> Shadow["Update subject shadow"]
-Shadow --> Render["Render Three.js scene with error handling"]
+Shadow --> Promotion["Enhanced Promotion Entry<br/>easeInOutCubic easing"]
+Promotion --> SceneSettle["Enhanced Scene Card Settling<br/>(1 plane unit initial position)"]
+SceneSettle --> Render["Render Three.js scene with error handling"]
 Render --> ErrorCheck{"Render successful?"}
 ErrorCheck --> |Yes| Continue["Continue animation"]
-ErrorCheck --> |No| Fallback["Show flat image fallback"]
-Fallback --> Continue
+ErrorCheck --> |No| Fallback["Show flat image fallback<br/>Keep canvas host mounted"]
+Fallback --> Recovery["Allow graceful recovery<br/>on next card attempt"]
+Recovery --> Continue
 ```
 
 **Diagram sources**
@@ -375,12 +497,13 @@ Fallback --> Continue
 - [ParallaxCanvas.tsx:305-315](file://src/components/parallax/ParallaxCanvas.tsx#L305-L315)
 - [ParallaxCanvas.tsx:267-298](file://src/components/parallax/ParallaxCanvas.tsx#L267-L298)
 - [parallaxCore.ts:287-467](file://src/components/parallax/parallaxCore.ts#L287-L467)
+- [easing.ts:6-13](file://src/lib/easing.ts#L6-L13)
 
 **Section sources**
-- [ParallaxCanvas.tsx:1-611](file://src/components/parallax/ParallaxCanvas.tsx#L1-L611)
+- [ParallaxCanvas.tsx:1-648](file://src/components/parallax/ParallaxCanvas.tsx#L1-L648)
 
 ### PreviewDeck
-**Updated**: Orchestrates the deck of cards, fetches manifest data, manages current index, preloads upcoming assets, exposes enhanced tuning sliders, and integrates DynamicBackground. Features unified color algorithm dropdown control with Khronos PBR Neutral as the default and previous card navigation. **Updated**: Now implements per-card tuning override functionality that allows individual manifest cards to specify edgeSmoothCells, maxEdgeStep, and edgeJumpSmooth parameters for A/B artifact demonstrations. **Enhanced**: Improved visual comparison accuracy with fixed scaling using --actual-card-width CSS variable and new .staticImageCover class for precise vanilla reference card rendering. **New**: Added comprehensive foil selection with WebGL shader-based holographic effects including multiple foil variants with real-time parameter control. **New**: Integrated simplified tuning system focused on core parallax parameters.
+**Updated**: Orchestrates the deck of cards, fetches manifest data, manages current index, preloads upcoming assets, exposes enhanced tuning sliders, and integrates DynamicBackground. Features unified color algorithm dropdown control with Khronos PBR Neutral as the default and previous card navigation. **Updated**: Now implements per-card tuning override functionality that allows individual manifest cards to specify edgeSmoothCells, maxEdgeStep, and edgeJumpSmooth parameters for A/B artifact demonstrations. **Enhanced**: Improved visual comparison accuracy with fixed scaling using --actual-card-width CSS variable and new .staticImageCover class for precise vanilla reference card rendering. **New**: Added comprehensive foil selection with WebGL shader-based holographic effects including multiple foil variants with real-time parameter control. **New**: Integrated simplified tuning system focused on core parallax parameters. **Updated**: Fixed missing description prop propagation to ensure consistent behavior with production environment.
 
 Data flow:
 - On mount, fetch manifest and map to PreviewCard objects
@@ -392,6 +515,7 @@ Data flow:
 - **Enhanced**: Render vanilla reference card with .staticImageCover class for precise object-cover styling
 - **New**: Foil selection dropdown with WebGL shader-based holographic effect options
 - **New**: Simplified tuning panel integration focused on core parallax parameters
+- **Updated**: Pass description prop to SwipeCard for consistent text overlay rendering
 
 ```mermaid
 sequenceDiagram
@@ -413,8 +537,9 @@ Deck->>Deck : Render vanilla reference card with .staticImageCover
 Deck->>Deck : Add foil selection with WebGL shader effects
 Deck->>Tuning : Initialize simplified tuning panel
 Tuning->>Tuning : Load core parallax parameters
-Deck->>Card : Render active card with overrides including edgeJumpSmooth and foil
+Deck->>Card : Render active card with overrides including edgeJumpSmooth, foil, and description
 Card->>Canvas : Render ParallaxCanvas with foil shader parameters and vUv pinning
+Card->>Card : Render description text overlay with gradient and shadow
 Canvas->>Core : Initialize WebGL scene with foil shaders
 Core->>Core : Apply shader-based foil effect with 3D surface wrapping and vUv coordinate pinning
 Card-->>Deck : onSwipeProgress(progress)
@@ -424,29 +549,34 @@ Deck->>Deck : Update UI and stats
 **Diagram sources**
 - [PreviewDeck.tsx:85-92](file://src/components/preview/PreviewDeck.tsx#L85-L92)
 - [PreviewDeck.tsx:100-114](file://src/components/preview/PreviewDeck.tsx#L100-L114)
-- [PreviewDeck.tsx:268-287](file://src/components/preview/PreviewDeck.tsx#L268-L287)
+- [PreviewDeck.tsx:312-339](file://src/components/preview/PreviewDeck.tsx#L312-L339)
 - [parallaxPreview.ts:37-54](file://src/lib/parallaxPreview.ts#L37-L54)
 - [manifest/route.ts:9-22](file://src/app/api/preview/parallax/manifest/route.ts#L9-L22)
 - [PreviewDeck.tsx:347-396](file://src/components/preview/PreviewDeck.tsx#L347-L396)
 - [parallaxCore.ts:287-467](file://src/components/parallax/parallaxCore.ts#L287-L467)
 
 **Section sources**
-- [PreviewDeck.tsx:1-497](file://src/components/preview/PreviewDeck.tsx#L1-L497)
+- [PreviewDeck.tsx:1-373](file://src/components/preview/PreviewDeck.tsx#L1-L373)
 
 ### Deck (Production)
-**Updated**: Production deck component now supports parallax-specific props and motion parameters, integrating with the new ParallaxCanvas component for enhanced visual effects.
+**Updated**: Production deck component now supports parallax-specific props and motion parameters, integrating with the new ParallaxCanvas component for enhanced visual effects. **Enhanced**: Now includes enhanced preloading strategy with depth map preloading and improved parallax precomputation using useMemo hooks for optimized performance. **Updated**: Properly passes description prop to SwipeCard components for consistent text overlay rendering.
 
 Key changes:
 - Supports parallax-specific props: depthSrc, kind, params, colorAlgorithm, precomputed
-- Computes topCardPrecomputed from Modal pipeline precomputed scalars
+- Computes topCardPrecomputed from Modal pipeline precomputed scalars using useMemo hooks
 - Passes DEFAULT_MOTION_PARAMS and DEFAULT_COLOR_ALGORITHM to unified SwipeCard
 - Integrates with DynamicBackground for drag velocity reactions
+- **Enhanced**: Implements enhanced preloading strategy with depth map preloading to prevent network latency during card promotions
+- **Enhanced**: Uses useMemo hooks for computing parallax precomputed scalars to avoid redundant calculations
+- **Enhanced**: Implements image warming system for both foreground and depth maps to ensure smooth card transitions
+- **Critical Fix**: Ensures proper stacked card scaling through CSS transform transitions that work even when main thread is stalled by WebGL scene builds
+- **Updated**: Passes description prop to SwipeCard components for consistent text overlay rendering
 
 **Section sources**
-- [Deck.tsx:1-384](file://src/components/Deck.tsx#L1-L384)
+- [Deck.tsx:1-458](file://src/components/Deck.tsx#L1-L458)
 
 ### Data Layer and API Routes
-- parallaxPreview.ts: Defines types for manifest and preview cards, maps manifest entries to file URLs, and exposes default motion parameters and constants including the new maxDepth parameter and unified color algorithm options with Khronos PBR Neutral as the default. **Updated**: Now includes per-card tuning override support in the manifest structure with edgeJumpSmooth parameter. **New**: Added comprehensive foil system with FoilId type, FOIL_OPTIONS mapping, and WebGL shader-based foil variants. **Enhanced**: Added FOIL_SHADER_IDS mapping for shader recipe selection.
+- parallaxPreview.ts: Defines types for manifest and preview cards, maps manifest entries to file URLs, and exposes default motion parameters and constants including the new maxDepth parameter and unified color algorithm options with Khronos PBR Neutral as the default. **Updated**: Now includes per-card tuning override support in the manifest structure with edgeJumpSmooth parameter. **New**: Added comprehensive foil system with FoilId type, FOIL_OPTIONS mapping, and WebGL shader-based foil variants. **Enhanced**: Added FOIL_SHADER_IDS mapping for shader recipe selection. **Updated**: Enhanced ambient sway animations with SWAY_GAIN increased from 1.2 to 1.44 (20% increase) for more pronounced movement.
 - Manifest API: Serves local-work/parallax/manifest.json only in development; returns 404 otherwise
 - File API: Serves PNG files under local-work/parallax with path traversal protection and extension validation
 
@@ -469,7 +599,7 @@ Validate --> Serve["Serve PNG from local-work/parallax"]
 - [file route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
 
 **Section sources**
-- [parallaxPreview.ts:1-213](file://src/lib/parallaxPreview.ts#L1-L213)
+- [parallaxPreview.ts:1-243](file://src/lib/parallaxPreview.ts#L1-L243)
 - [manifest/route.ts:1-24](file://src/app/api/preview/parallax/manifest/route.ts#L1-L24)
 - [file route.ts:1-45](file://src/app/api/preview/parallax/file/[...path]/route.ts#L1-L45)
 
@@ -479,12 +609,15 @@ Validate --> Serve["Serve PNG from local-work/parallax"]
 - **Updated**: Unified ColorAlgorithm type defines ten distinct color processing algorithms with comprehensive descriptions, now defaulting to Khronos PBR Neutral for optimal color accuracy
 - **New**: DEFAULT_EDGE_SMOOTH_CELLS constant (2.5) provides the default smoothing footprint size in vertex-grid cells
 - **New**: DEFAULT_EDGE_JUMP_SMOOTH constant (0.06) provides the default jump-keyed smoothing threshold for scene cards with depth discontinuities
-- **New**: GRAB_BUBBLE_SCALE constant (1.1) provides the bubbly grab pop effect scale for improved user feedback
+- **New**: GRAB_BUBBLE_SCALE constant (1.0649) provides the bubbly grab pop effect scale for improved user feedback
 - **New**: Comprehensive foil system with FOIL_OPTIONS array defining multiple WebGL shader-based foil variants and FOIL_SHADER_IDS mapping
 - **Enhanced**: Foil driver constants for WebGL shader adaptation including shader recipe IDs and texture paths for holographic effects
 - **Updated**: COVER_CROP_EPSILON constant (2 pixels) enables critical border regression fixes by identifying low-crop-margin axes that need dynamic zoom calculations
 - **Latest Enhancement**: COVER_CROP_EPSILON constant now works with constant overscan zoom behavior to restore expected parallax feel
 - **Most Recent Enhancement**: STRENGTH_ORBIT (30) and STRENGTH_HOVER (8) constants define parallax strength levels with exponential decay easing for smooth transitions
+- **New**: Device motion constants including DEVICE_TILT_SATURATION_DEG (10°), DEVICE_TILT_STILL_RECAL_MS (3000ms), DEVICE_TILT_STILL_EPS_DEG (1°), and DEVICE_TILT_STILL_DEADZONE (0.05)
+- **Updated**: Enhanced ambient sway animations with SWAY_GAIN increased from 1.2 to 1.44 (20% increase) for more pronounced movement
+- **Updated**: Updated SWAY_FREQ constant to 1.44 for enhanced ambient motion frequency
 
 Usage highlights:
 - Phone-specific swipe threshold calculation considers card width ratio
@@ -501,10 +634,12 @@ Usage highlights:
 - **Updated**: COVER_CROP_EPSILON enables dynamic zoom calculations to prevent black borders during tilt interactions on cards with low-margin axes
 - **Latest Enhancement**: Constant overscan zoom behavior restores expected parallax feel and smooth swipe gestures
 - **Most Recent Enhancement**: Exponential decay easing with time constant 6dt provides smooth parallax strength transitions between orbit and hover states
+- **New**: Device motion configuration constants provide saturation, stillness detection, and recalibration parameters for mobile device orientation tracking
+- **Updated**: Enhanced ambient sway animations with SWAY_GAIN = 1.44 and SWAY_FREQ = 1.44 for 20% increase in movement intensity
 
 **Section sources**
-- [constants.ts:1-40](file://src/lib/constants.ts#L1-L40)
-- [parallaxPreview.ts:61-213](file://src/lib/parallaxPreview.ts#L61-L213)
+- [constants.ts:1-69](file://src/lib/constants.ts#L1-L69)
+- [parallaxPreview.ts:61-243](file://src/lib/parallaxPreview.ts#L61-L243)
 
 ## Unified Adaptive Color Algorithm System
 
@@ -788,7 +923,7 @@ Composite --> FinalEffect["Final Holographic Effect"]
 
 **Diagram sources**
 - [parallaxCore.ts:287-467](file://src/components/parallax/parallaxCore.ts#L287-L467)
-- [parallaxPreview.ts:167-188](file://src/lib/parallaxPreview.ts#L167-L188)
+- [parallaxPreview.ts:167-188](file://src/lib/parallaxPreview.ts#L167-188)
 
 ### Key Benefits
 
@@ -804,7 +939,7 @@ Composite --> FinalEffect["Final Holographic Effect"]
 
 **Section sources**
 - [parallaxCore.ts:287-467](file://src/components/parallax/parallaxCore.ts#L287-L467)
-- [parallaxPreview.ts:167-188](file://src/lib/parallaxPreview.ts#L167-L188)
+- [parallaxPreview.ts:167-188](file://src/lib/parallaxPreview.ts#L167-188)
 
 ## Enhanced User Interface
 
@@ -857,7 +992,7 @@ UI --> EdgeJumpSmooth["Edge Jump Smooth Control<br/>(jump threshold for scene ca
 UI --> Foil["Foil Selection<br/>(WebGL shader-based variants)"]
 UI --> SimplifiedControls["Simplified Parameter Controls"]
 Navigation --> Workflow["Improved Development Workflow"]
-Comparison --> QualityAssessment["Better Quality Assessment<br/>with Fixed Scaling & Proper Spacing"]
+Comparison --> QualityAssessment["Better Quality Assessment<br/>With Fixed Scaling & Proper Spacing"]
 Controls --> FineTuning["Precise Parameter Control"]
 ColorAlgo --> AlgorithmSelection["Sophisticated Color Processing<br/>With Optimal Default"]
 EdgeSmooth --> SilhouetteQuality["Smooth Silhouettes<br/>Without Artifacts"]
@@ -877,7 +1012,7 @@ StreamlinedInterface --> EaseOfUse["Improved User Experience<br/>with Simplified
 **Diagram sources**
 - [PreviewDeck.tsx:154-156](file://src/components/preview/PreviewDeck.tsx#L154-L156)
 - [PreviewDeck.tsx:204-212](file://src/components/preview/PreviewDeck.tsx#L204-L212)
-- [PreviewDeck.tsx:287-344](file://src/components/preview/PreviewDeck.tsx#L287-L344)
+- [PreviewDeck.tsx:312-339](file://src/components/preview/PreviewDeck.tsx#L312-L339)
 - [PreviewDeck.module.css:21-30](file://src/components/preview/PreviewDeck.module.css#L21-L30)
 - [groups.ts:39-44](file://src/lib/tuning/groups.ts#L39-L44)
 - [PreviewDeck.tsx:347-396](file://src/components/preview/PreviewDeck.tsx#L347-L396)
@@ -885,7 +1020,7 @@ StreamlinedInterface --> EaseOfUse["Improved User Experience<br/>with Simplified
 **Section sources**
 - [PreviewDeck.tsx:154-156](file://src/components/preview/PreviewDeck.tsx#L154-L156)
 - [PreviewDeck.tsx:204-212](file://src/components/preview/PreviewDeck.tsx#L204-L212)
-- [PreviewDeck.tsx:287-344](file://src/components/preview/PreviewDeck.tsx#L287-L344)
+- [PreviewDeck.tsx:312-339](file://src/components/preview/PreviewDeck.tsx#L312-L339)
 - [PreviewDeck.module.css:21-30](file://src/components/preview/PreviewDeck.module.css#L21-L30)
 - [groups.ts:39-44](file://src/lib/tuning/groups.ts#L39-L44)
 - [PreviewDeck.tsx:347-396](file://src/components/preview/PreviewDeck.tsx#L347-L396)
@@ -995,7 +1130,7 @@ Uniforms --> Render["Render with Compressed Depth"]
 
 ## Scene Handoff System
 
-**New Feature**: The system now includes a sophisticated scene handoff system that eliminates white flash during card promotions through frozen surface registry and canvas reparenting. This system addresses a critical performance issue where promoted cards would briefly show a white background before the new Three.js scene could render its first graded frame.
+**New Feature**: The system now includes a sophisticated scene handoff system that eliminates white flash during card promotions through frozen surface registry and canvas reparenting. This system addresses a critical performance issue where promoted cards would briefly show a white background before the new Three.js scene could render its first graded frame. **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality and better scene handoff mechanisms during card promotions.
 
 ### Frozen Surface Registry
 
@@ -1039,7 +1174,8 @@ Deposit --> Adopt{"Signature Match?"}
 Adopt --> |Yes| Reparent["Reparent Canvas Element"]
 Adopt --> |No| BuildNew["Build New Scene"]
 Reparent --> DrawFrame["Draw One State-Free Frame"]
-DrawFrame --> HideUnderlay["Hide Flat Underlay"]
+DrawFrame --> Easing["Apply easeInOutCubic<br/>for smooth entry"]
+Easing --> HideUnderlay["Hide Flat Underlay"]
 BuildNew --> AsyncBuild["Async Scene Build"]
 HideUnderlay --> Complete["Complete Without White Flash"]
 AsyncBuild --> Complete
@@ -1049,6 +1185,7 @@ AsyncBuild --> Complete
 - [ParallaxCanvas.tsx:56-103](file://src/components/parallax/ParallaxCanvas.tsx#L56-L103)
 - [ParallaxCanvas.tsx:392-408](file://src/components/parallax/ParallaxCanvas.tsx#L392-L408)
 - [ParallaxCanvas.tsx:473-489](file://src/components/parallax/ParallaxCanvas.tsx#L473-L489)
+- [easing.ts:6-13](file://src/lib/easing.ts#L6-L13)
 
 ### Key Benefits
 
@@ -1057,6 +1194,7 @@ AsyncBuild --> Complete
 - **Performance Optimization**: Reuses existing WebGL contexts and rendered frames
 - **Seamless User Experience**: Promotions appear instantaneous without visual artifacts
 - **Robust Error Handling**: Graceful degradation when scene adoption fails
+- **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality
 
 **Section sources**
 - [ParallaxCanvas.tsx:56-103](file://src/components/parallax/ParallaxCanvas.tsx#L56-L103)
@@ -1065,6 +1203,407 @@ AsyncBuild --> Complete
 - [ParallaxCanvas.tsx:392-408](file://src/components/parallax/ParallaxCanvas.tsx#L392-L408)
 - [ParallaxCanvas.tsx:473-489](file://src/components/parallax/ParallaxCanvas.tsx#L473-L489)
 - [ParallaxCanvas.module.css:31-39](file://src/components/parallax/ParallaxCanvas.module.css#L31-L39)
+
+## Enhanced Error Recovery System
+
+**New Feature**: The system now includes a robust error recovery system that prevents cards from becoming wedged or unresponsive during build errors. This enhancement addresses a critical issue where improper canvas host unmounting during build errors could cause the component to become permanently stuck in an error state.
+
+### Robust Canvas Host Management
+
+The enhanced error recovery system ensures that the canvas host container remains mounted even when build errors occur:
+
+- **Persistent Host Container**: The canvas host div (`canvasHostRef`) stays mounted throughout the component lifecycle, preventing component wedging
+- **Graceful Error Handling**: Build/render failures are caught and handled without tearing down the entire component structure
+- **Automatic Recovery**: When a new card is attempted, the system can rebuild successfully using the always-mounted host container
+- **Underlay System Integration**: The existing flat image underlay system serves as the fallback mechanism, eliminating the need for redundant error handling
+
+### Error Isolation and Recovery Flow
+
+The error recovery system operates through several key mechanisms:
+
+1. **Try-Catch Protection**: Build operations are wrapped in try-catch blocks to prevent unhandled exceptions
+2. **State Preservation**: Component state remains intact even when build operations fail
+3. **Resource Cleanup**: Failed builds properly clean up partial resources without affecting the host container
+4. **Next Attempt Readiness**: The component is immediately ready to attempt building the next card
+
+### Enhanced CSS Styling
+
+The CSS styling has been improved to provide consistent flat image fallback behavior:
+
+- **Consistent Underlay Display**: The flat image underlay provides reliable fallback rendering when WebGL fails
+- **Proper Z-Index Layering**: The underlay image stacks correctly beneath the canvas host
+- **Responsive Fallback**: The fallback system works across different screen sizes and orientations
+- **Visual Consistency**: The flat image fallback maintains the same aspect ratio and positioning as the WebGL version
+
+### Implementation Details
+
+The enhanced error recovery system integrates seamlessly with the existing component architecture:
+
+- **Non-Invasive Changes**: Error recovery is implemented without disrupting existing functionality
+- **Minimal Performance Impact**: Error handling adds negligible overhead to normal operation
+- **Backward Compatibility**: Existing error handling patterns continue to work as expected
+- **Enhanced Debugging**: Error states are more visible and easier to diagnose
+
+```mermaid
+flowchart TD
+BuildStart["Start Build Process"] --> TryBuild["Attempt WebGL Scene Build"]
+TryBuild --> Success{"Build Successful?"}
+Success --> |Yes| Render["Render WebGL Scene"]
+Success --> |No| CatchError["Catch Build Error"]
+CatchError --> PreserveHost["Keep Canvas Host Mounted"]
+PreserveHost --> ShowUnderlay["Show Flat Image Underlay"]
+ShowUnderlay --> ReadyForNext["Ready for Next Card Attempt"]
+ReadyForNext --> NextCard["Next Card Build Attempt"]
+NextCard --> TryBuild
+Render --> Complete["Complete Successfully"]
+```
+
+**Diagram sources**
+- [ParallaxCanvas.tsx:436-502](file://src/components/parallax/ParallaxCanvas.tsx#L436-L502)
+- [ParallaxCanvas.tsx:624-647](file://src/components/parallax/ParallaxCanvas.tsx#L624-L647)
+- [ParallaxCanvas.module.css:41-55](file://src/components/parallax/ParallaxCanvas.module.css#L41-L55)
+
+### Key Benefits
+
+- **Prevents Component Wedging**: Cards no longer become permanently stuck in error states
+- **Graceful Degradation**: System continues to function even when WebGL rendering fails
+- **Improved User Experience**: Users can continue interacting with other cards when one card encounters errors
+- **Better Debugging**: Error states are more visible and don't block overall application functionality
+- **Robust Error Handling**: Multiple layers of error protection ensure system stability
+- **Consistent Fallback Behavior**: Flat image fallback provides reliable alternative rendering
+
+**Section sources**
+- [ParallaxCanvas.tsx:436-502](file://src/components/parallax/ParallaxCanvas.tsx#L436-L502)
+- [ParallaxCanvas.tsx:624-647](file://src/components/parallax/ParallaxCanvas.tsx#L624-L647)
+- [ParallaxCanvas.module.css:41-55](file://src/components/parallax/ParallaxCanvas.module.css#L41-L55)
+
+## Device Motion Integration
+
+**New Feature**: The system now includes comprehensive device motion integration supporting both pointer hover (desktop) and device orientation (mobile) input methods with conditional routing based on viewport and user preferences. This enhancement provides a native mobile experience where users can control card tilt by physically tilting their device.
+
+### Device Orientation Tracking
+
+The device motion system uses the DeviceOrientation API to track physical device movement and translate it into card tilt controls:
+
+- **Neutral Pose Capture**: Automatically captures the initial device orientation as the neutral position when the card mounts
+- **Stillness Recalibration**: If the device remains still for 3 seconds while tilted, automatically recalibrates the neutral pose
+- **Axis Rotation Handling**: Properly handles device rotation (portrait, landscape, and intermediate orientations)
+- **Saturation Control**: Configurable saturation angle (10° default) determines when maximum tilt is reached
+- **Deadzone Filtering**: Small movements below 0.05 threshold are filtered to prevent jitter
+
+### Permission Management
+
+The system includes sophisticated permission handling for iOS 13+ devices that require explicit user permission:
+
+- **Session-Scoped Permissions**: Permissions are cached per browser session
+- **User Gesture Required**: Permission prompts must be triggered from user interactions
+- **Graceful Fallback**: Falls back to pointer-based input when device orientation is unavailable or denied
+- **Cross-Platform Support**: Handles Android, iOS <= 12, and iOS 13+ differently based on platform capabilities
+
+### Conditional Input Routing
+
+The SwipeCard component intelligently routes input based on multiple factors:
+
+```mermaid
+flowchart TD
+Input["User Input"] --> ViewportCheck{"Mobile viewport?"}
+ViewportCheck --> |No| PointerInput["Pointer hover input"]
+ViewportCheck --> |Yes| MotionEnabled{"Motion enabled?"}
+MotionEnabled --> |No| PointerInput
+MotionEnabled --> |Yes| PermissionCheck{"Permission granted?"}
+PermissionCheck --> |No| PointerInput
+PermissionCheck --> |Yes| DeviceInput["Device orientation input"]
+PointerInput --> CardTilt["Card tilt calculation"]
+DeviceInput --> CardTilt
+CardTilt --> Parallax["Parallax depth shift"]
+```
+
+**Diagram sources**
+- [SwipeCard.tsx:148-169](file://src/components/SwipeCard.tsx#L148-L169)
+- [useDeviceTiltTracking.ts:59-180](file://src/hooks/useDeviceTiltTracking.ts#L59-L180)
+- [useMotionPermission.ts:13-28](file://src/hooks/useMotionPermission.ts#L13-L28)
+- [deviceMotion.ts:45-117](file://src/lib/deviceMotion.ts#L45-L117)
+
+### User Interface Integration
+
+The TopNav component includes a motion toggle button for mobile devices:
+
+- **Contextual Visibility**: Only shown on mobile viewports (≤768px)
+- **Permission-Aware**: Shows crossed-out icon when permission is denied or unsupported
+- **iOS Prompt Handling**: Automatically triggers permission prompt when needed
+- **State Persistence**: Remembers user preference across sessions
+
+### Technical Implementation
+
+The device motion system consists of several key components:
+
+1. **useDeviceTiltTracking Hook**: Manages device orientation event listeners and tilt calculation
+2. **useMotionPermission Hook**: Provides reactive permission state management
+3. **deviceMotion Library**: Core permission handling and platform detection
+4. **Constants Configuration**: Saturation angles, deadzones, and recalibration timing
+
+### Key Benefits
+
+- **Native Mobile Experience**: Provides intuitive physical control that matches user expectations
+- **Seamless Fallback**: Automatically falls back to pointer input when device orientation is unavailable
+- **Performance Optimized**: Minimal CPU overhead with efficient event handling
+- **Cross-Platform Compatibility**: Handles different iOS versions and Android implementations
+- **User Control**: Clear UI for enabling/disabling motion controls
+- **Accessibility**: Maintains full functionality for users who prefer traditional input methods
+
+**Section sources**
+- [SwipeCard.tsx:148-169](file://src/components/SwipeCard.tsx#L148-L169)
+- [useDeviceTiltTracking.ts:1-180](file://src/hooks/useDeviceTiltTracking.ts#L1-L180)
+- [useMotionPermission.ts:1-28](file://src/hooks/useMotionPermission.ts#L1-L28)
+- [deviceMotion.ts:1-117](file://src/lib/deviceMotion.ts#L1-L117)
+- [TopNav.tsx:314-362](file://src/components/TopNav.tsx#L314-L362)
+- [constants.ts:44-69](file://src/lib/constants.ts#L44-L69)
+
+## Critical Swipe Interaction Bug Fix
+
+**Critical Fix**: Resolved a fundamental issue where button and keyboard swipes failed to properly scale stacked cards during fast swiping operations. The problem occurred because the previous implementation relied on requestAnimationFrame-based progress animation that could be starved by WebGL rendering operations, causing the stacked card to remain small when promoted.
+
+### Root Cause Analysis
+
+The bug manifested when users performed fast swipes using buttons or keyboard shortcuts. During these operations:
+
+1. **Main Thread Stall**: The promoted card's synchronous WebGL scene build could stall the main thread
+2. **rAF Starvation**: The requestAnimationFrame loop responsible for setting stacked card scale couldn't execute
+3. **CSS Transition Failure**: The CSS transform transition that should animate the scale change never received the necessary state updates
+4. **Visual Glitch**: The promoted card appeared small initially before eventually correcting itself
+
+### Solution Implementation
+
+The fix implements immediate swipe commitment via synchronous state updates instead of relying on rAF-based progress animation:
+
+```mermaid
+flowchart TD
+ButtonPress["Button/Keyboard Swipe"] --> ImmediateCommit["Immediate Progress Commit<br/>onSwipeProgress(SWIPE_PROGRESS_MAX)]
+ImmediateCommit --> CSSTransition["CSS Transform Transition<br/>--stacked-card-scale: 1"]
+CSSTransition --> Compositor["Compositor Layer Animation"]
+Compositor --> MainThreadStall{"Main Thread Stalled?"}
+MainThreadStall --> |Yes| Continue["Continue Animation<br/>via CSS Transitions"]
+MainThreadStall --> |No| WebGLBuild["WebGL Scene Build"]
+WebGLBuild --> Continue
+Continue --> Promotion["Card Promotion"]
+Promotion --> Complete["Complete Without Visual Glitch"]
+```
+
+**Diagram sources**
+- [SwipeCard.tsx:718-741](file://src/components/SwipeCard.tsx#L718-L741)
+- [Deck.tsx:357-380](file://src/components/Deck.tsx#L357-L380)
+- [Deck.module.css:24-37](file://src/components/Deck.module.css#L24-L37)
+
+### Key Implementation Details
+
+1. **Synchronous Progress Commit**: The `triggerSwipe` method now immediately calls `onSwipeProgress?.(SWIPE_PROGRESS_MAX)` before any WebGL operations
+2. **CSS Transform Transitions**: The stacked card uses CSS transitions (`transition: transform 90ms ease-out`) that operate on the compositor layer
+3. **Compositor Layer Animation**: CSS transforms run on the GPU compositor, independent of main thread activity
+4. **Will-Change Optimization**: The `.stackedCard` class uses `will-change: transform` to promote the element to its own layer
+
+### Benefits of the Fix
+
+- **Consistent Behavior**: All swipe input methods (drag, button, keyboard) now behave identically
+- **Reliable Scaling**: Stacked cards always scale to full size during swipes, regardless of WebGL load
+- **Simplified Codebase**: Removes complex rAF machinery that was prone to race conditions
+- **Better Performance**: Leverages GPU compositor for smooth animations without CPU intervention
+- **Improved User Experience**: Eliminates visual glitches during fast swiping operations
+
+### Technical Architecture
+
+The solution leverages modern browser capabilities:
+
+- **Compositor Layers**: CSS transforms run on the GPU compositor layer, bypassing main thread JavaScript
+- **Hardware Acceleration**: `will-change: transform` promotes elements to their own layers for optimal performance
+- **Synchronous State Updates**: Immediate state changes ensure UI consistency even during heavy processing
+- **Declarative Animations**: CSS transitions provide smooth animations without complex JavaScript animation loops
+
+**Section sources**
+- [SwipeCard.tsx:718-741](file://src/components/SwipeCard.tsx#L718-L741)
+- [Deck.tsx:357-380](file://src/components/Deck.tsx#L357-L380)
+- [Deck.module.css:24-37](file://src/components/Deck.module.css#L24-L37)
+
+## Enhanced Card Display with Description Text
+
+**New Feature**: The system now includes comprehensive description text rendering capability added to the swipe deck interface, including description prop threading through component hierarchy and styling for readability over artwork. This enhancement provides rich contextual information about cards while maintaining visual appeal and readability.
+
+### Description Prop Threading
+
+The description prop has been properly threaded through the component hierarchy to ensure consistent behavior between preview and production environments:
+
+- **SwipeCard Props**: Added optional `description?: string` property to the SwipeCardProps interface
+- **Production Deck**: Already properly passes `description={topCard.description}` and `description={nextCard.description}` to SwipeCard components
+- **PreviewDeck**: Fixed missing description prop propagation to ensure consistent behavior with production environment
+- **Component Rendering**: Description text is conditionally rendered only when provided, maintaining backward compatibility
+
+### Enhanced Text Overlay System
+
+The description text overlay system provides sophisticated visual presentation with multiple styling enhancements:
+
+- **Gradient Background**: Semi-transparent black gradient overlay (`bg-gradient-to-t from-black/60 to-transparent`) ensures text readability over any artwork
+- **Drop Shadows**: Text drop shadows (`drop-shadow`) enhance contrast against various background colors
+- **Line Clamping**: Maximum of 4 lines with ellipsis truncation (`line-clamp-4`) prevents text overflow
+- **Typography**: Medium weight text (`font-normal`) with tight line height (`leading-snug`) for optimal readability
+- **Color**: Semi-transparent white text (`text-white/80`) provides subtle yet readable contrast
+- **Spacing**: Minimal top margin (`mt-0.5`) ensures compact layout while maintaining separation from card name
+
+### Implementation Details
+
+The description rendering is integrated into the existing overlay system:
+
+1. **Conditional Rendering**: Description is only rendered when the `description` prop is provided and the card is not in monochrome mode
+2. **Overlay Integration**: Description appears below the card name within the existing overlay container
+3. **Responsive Design**: Text styling adapts to different screen sizes and card dimensions
+4. **Performance**: Text rendering is lightweight and doesn't impact the overall card performance
+
+### Styling Architecture
+
+The description text styling leverages Tailwind CSS utility classes for consistent and maintainable design:
+
+```css
+.description {
+  @apply mt-0.5 text-sm font-normal leading-snug text-white/80 drop-shadow line-clamp-4;
+}
+```
+
+This provides:
+- **Compact Layout**: Minimal vertical spacing for dense information display
+- **Readable Typography**: Appropriate font size, weight, and line height for comfortable reading
+- **High Contrast**: Semi-transparent white text with drop shadows for optimal visibility
+- **Content Safety**: Line clamping prevents layout breaking with long descriptions
+
+### Key Benefits
+
+- **Rich Context**: Provides additional information about cards without cluttering the interface
+- **Consistent Experience**: Same behavior across preview and production environments
+- **Visual Appeal**: Elegant overlay design that complements the card artwork
+- **Performance**: Lightweight implementation with minimal performance impact
+- **Maintainability**: Clean separation of concerns with dedicated styling classes
+- **Accessibility**: Proper semantic HTML structure with conditional rendering
+
+```mermaid
+flowchart TD
+CardData["Card Data with Description"] --> ComponentTree["Component Tree"]
+ComponentTree --> SwipeCard["SwipeCard Component"]
+SwipeCard --> DescriptionCheck{"Has description?"}
+DescriptionCheck --> |Yes| OverlayRender["Render Description Overlay"]
+DescriptionCheck --> |No| SkipRender["Skip Description"]
+OverlayRender --> GradientBg["Apply Gradient Background"]
+GradientBg --> DropShadow["Apply Drop Shadow"]
+GradientBg --> LineClamp["Apply Line Clamping"]
+GradientBg --> Typography["Apply Typography Styles"]
+Typography --> FinalDisplay["Final Description Display"]
+```
+
+**Diagram sources**
+- [SwipeCard.tsx:54-57](file://src/components/SwipeCard.tsx#L54-L57)
+- [SwipeCard.tsx:133](file://src/components/SwipeCard.tsx#L133)
+- [SwipeCard.tsx:815-820](file://src/components/SwipeCard.tsx#L815-L820)
+- [SwipeCard.module.css:56-58](file://src/components/SwipeCard.module.css#L56-L58)
+- [Deck.tsx:361-362](file://src/components/Deck.tsx#L361-L362)
+- [Deck.tsx:383-384](file://src/components/Deck.tsx#L383-L384)
+
+### Usage Examples
+
+The description feature can be used in various scenarios:
+
+- **Card Metadata**: Display card titles, subtitles, or brief descriptions
+- **Game Information**: Show game rules, character abilities, or card effects
+- **Artwork Context**: Provide artist credits, collection information, or lore descriptions
+- **User Guidance**: Offer hints, tips, or instructional text for interactive cards
+
+**Section sources**
+- [SwipeCard.tsx:54-57](file://src/components/SwipeCard.tsx#L54-L57)
+- [SwipeCard.tsx:133](file://src/components/SwipeCard.tsx#L133)
+- [SwipeCard.tsx:815-820](file://src/components/SwipeCard.tsx#L815-L820)
+- [SwipeCard.module.css:56-58](file://src/components/SwipeCard.module.css#L56-L58)
+- [Deck.tsx:361-362](file://src/components/Deck.tsx#L361-L362)
+- [Deck.tsx:383-384](file://src/components/Deck.tsx#L383-L384)
+- [PreviewDeck.tsx:312-339](file://src/components/preview/PreviewDeck.tsx#L312-L339)
+
+## Typography Enhancements
+
+**New Feature**: The system now includes comprehensive typography enhancements that improve visual hierarchy and information density for card overlays. These enhancements focus on enlarging overlay titles and relaxing description limits to provide better readability and content presentation.
+
+### Enlarged Overlay Titles
+
+The overlay title system has been enhanced with larger typography for improved visual prominence:
+
+- **Placeholder Text**: Updated from `text-lg` to `text-2xl` for enhanced visual hierarchy in placeholder states
+- **Card Names**: Maintained at `text-2xl` with `font-semibold` and `drop-shadow` for optimal readability over artwork
+- **Visual Hierarchy**: Larger titles create stronger visual distinction between card names and descriptive text
+
+### Relaxed Description Limits
+
+The description text system now supports more content with relaxed constraints:
+
+- **Line Clamping**: Increased from `line-clamp-2` to `line-clamp-4` to accommodate longer descriptions
+- **Information Density**: Allows up to 4 lines of description text while maintaining readability
+- **Content Flexibility**: Supports richer card metadata, game rules, or contextual information
+
+### Enhanced Typography System
+
+The typography enhancements work together to create a more effective information hierarchy:
+
+- **Title Emphasis**: Larger titles draw attention to card identity
+- **Description Capacity**: Relaxed limits allow comprehensive card information
+- **Visual Balance**: Maintains optimal spacing and contrast for readability
+- **Responsive Design**: Adapts to different screen sizes while preserving hierarchy
+
+### Implementation Details
+
+The typography system is implemented through CSS modules with Tailwind utilities:
+
+```css
+.placeholderText {
+  @apply text-zinc-200 text-2xl font-semibold;
+}
+
+.name {
+  @apply text-white text-2xl font-semibold drop-shadow;
+}
+
+.description {
+  @apply mt-0.5 text-sm font-normal leading-snug text-white/80 drop-shadow line-clamp-4;
+}
+```
+
+### Key Benefits
+
+- **Improved Readability**: Larger titles and relaxed description limits enhance content consumption
+- **Better Visual Hierarchy**: Clear distinction between card names and descriptive content
+- **Enhanced Information Density**: More comprehensive card information without sacrificing readability
+- **Consistent Design**: Unified typography system across all card states
+- **Performance**: Lightweight CSS-based implementation with minimal performance impact
+
+```mermaid
+flowchart TD
+TypographySystem["Typography System"] --> TitleEnhancement["Enlarged Overlay Titles<br/>(text-2xl)"]
+TypographySystem --> DescriptionEnhancement["Relaxed Description Limits<br/>(line-clamp-4)"]
+TitleEnhancement --> VisualHierarchy["Improved Visual Hierarchy"]
+DescriptionEnhancement --> InformationDensity["Enhanced Information Density"]
+VisualHierarchy --> BetterUX["Better User Experience"]
+InformationDensity --> RicherContent["Richer Card Content"]
+BetterUX --> OverallImprovement["Overall System Improvement"]
+RicherContent --> OverallImprovement
+```
+
+**Diagram sources**
+- [SwipeCard.module.css:44-57](file://src/components/SwipeCard.module.css#L44-L57)
+- [SwipeCard.tsx:815-820](file://src/components/SwipeCard.tsx#L815-L820)
+
+### Usage Examples
+
+The typography enhancements benefit various card types:
+
+- **Game Cards**: Support longer rule descriptions and ability text
+- **Artwork Cards**: Accommodate artist credits and collection information
+- **Interactive Cards**: Enable detailed instructions and contextual guidance
+- **Metadata-Rich Cards**: Display comprehensive card properties and attributes
+
+**Section sources**
+- [SwipeCard.module.css:44-57](file://src/components/SwipeCard.module.css#L44-L57)
+- [SwipeCard.tsx:815-820](file://src/components/SwipeCard.tsx#L815-L820)
 
 ## Dependency Analysis
 Coupling and cohesion:
@@ -1079,6 +1618,8 @@ Coupling and cohesion:
 - Three.js for GPU-accelerated rendering and shader execution
 - React hooks and refs for state and performance optimization
 - Next.js API routes for serving local assets
+- **New**: DeviceOrientation API for mobile device motion tracking
+- **New**: Web Permissions API for iOS 13+ device orientation access
 
 Potential circular dependencies:
 - None observed; dependencies are unidirectional from UI to data layer.
@@ -1099,11 +1640,21 @@ Integration points:
 - **New**: Production SwipeCard includes sophisticated 3D hover tilt system with pointer tracking, exponential easing, and auto-orbit functionality
 - **Updated**: Optimized mesh-based vertex displacement rendering provides proven performance characteristics
 - **New**: Unified hover tracking system via useCardHoverTracking hook eliminates dual-tracking synchronization issues
+- **New**: Device motion integration provides alternative input method for mobile devices with conditional routing
 - **New**: WebGL shader-based foil system provides holographic effects through GLSL recipes with superior 3D surface wrapping and vUv coordinate pinning
 - **New**: Simplified tuning system focuses on core parallax parameters
 - **Updated**: Dynamic zoom calculations integrate with border regression fixes to prevent black borders during tilt interactions
 - **Latest Enhancement**: Constant overscan zoom behavior integrates with COVER_CROP_EPSILON for consistent parallax feel
 - **Most Recent Enhancement**: Exponential decay easing integrates with parallax strength constants for smooth orbit/hover transitions
+- **Enhanced**: Grab bubble scale system integrates with touch interaction handlers for improved user feedback
+- **Enhanced**: Mobile navigation layering integrates with TopNav component for consistent overlay behavior
+- **Latest Enhancement**: Enhanced smooth card promotion entry animations integrate with easeInOutCubic easing functions for improved transition quality
+- **Updated**: Enhanced scene card settling behavior integrates with improved initial positioning and refined orbit phase management
+- **Enhanced**: Robust error recovery system integrates with component lifecycle management to prevent wedging during build errors
+- **Latest Enhancement**: Enhanced preloading strategy integrates with depth map preloading and improved parallax precomputation using useMemo hooks for optimized performance
+- **Critical Fix**: Synchronized swipe commitment integrates with CSS transform transitions for reliable stacked card scaling regardless of WebGL load
+- **New**: Enhanced card display with description text rendering integrates with component hierarchy for consistent text overlay presentation
+- **Latest Typography Enhancement**: Typography system integrates with CSS modules and Tailwind utilities for consistent visual hierarchy and information density
 
 ```mermaid
 graph LR
@@ -1118,6 +1669,8 @@ UnifiedSwipeCard --> ParallaxCanvas
 UnifiedSwipeCard --> constants
 UnifiedSwipeCard --> parallaxPreview
 UnifiedSwipeCard --> HoverHook["useCardHoverTracking"]
+UnifiedSwipeCard --> DeviceTilt["useDeviceTiltTracking"]
+UnifiedSwipeCard --> MotionPerm["useMotionPermission"]
 ParallaxCanvas --> ParallaxCore
 ParallaxCanvas --> SceneRegistry["Scene Registry<br/>(HANDED_OFF_MAX = 2)"]
 ParallaxCore --> parallaxPreview
@@ -1132,43 +1685,62 @@ Deck --> UnifiedSwipeCard
 Deck --> constants
 Deck --> parallaxPreview
 LoadingPage --> LoadingCards
+TopNav --> EditPage
+TopNav --> MotionPerm
+EditPage --> UnifiedSwipeCard
+MotionPerm --> DeviceMotion
+DeviceTilt --> DeviceMotion
+UnifiedSwipeCard --> Easing["easing.ts"]
+ParallaxCanvas --> Easing
 ```
 
 **Diagram sources**
-- [PreviewDeck.tsx:1-497](file://src/components/preview/PreviewDeck.tsx#L1-L497)
-- [SwipeCard.tsx:1-795](file://src/components/SwipeCard.tsx#L1-L795)
-- [ParallaxCanvas.tsx:1-611](file://src/components/parallax/ParallaxCanvas.tsx#L1-L611)
-- [parallaxCore.ts:1-889](file://src/components/parallax/parallaxCore.ts#L1-L889)
-- [parallaxPreview.ts:1-213](file://src/lib/parallaxPreview.ts#L1-L213)
-- [constants.ts:1-40](file://src/lib/constants.ts#L1-L40)
+- [PreviewDeck.tsx:1-373](file://src/components/preview/PreviewDeck.tsx#L1-L373)
+- [SwipeCard.tsx:1-851](file://src/components/SwipeCard.tsx#L1-L851)
+- [ParallaxCanvas.tsx:1-648](file://src/components/parallax/ParallaxCanvas.tsx#L1-L648)
+- [parallaxCore.ts:1-892](file://src/components/parallax/parallaxCore.ts#L1-L892)
+- [parallaxPreview.ts:1-243](file://src/lib/parallaxPreview.ts#L1-L243)
+- [constants.ts:1-69](file://src/lib/constants.ts#L1-L69)
 - [groups.ts:1-247](file://src/lib/tuning/groups.ts#L1-L247)
 - [manifest/route.ts:1-24](file://src/app/api/preview/parallax/manifest/route.ts#L1-L24)
 - [file route.ts:1-45](file://src/app/api/preview/parallax/file/[...path]/route.ts#L1-L45)
 - [LoadingCards.tsx:1-1157](file://src/components/LoadingCards.tsx#L1-L1157)
-- [Deck.tsx:1-384](file://src/components/Deck.tsx#L1-L384)
+- [Deck.tsx:1-458](file://src/components/Deck.tsx#L1-L458)
 - [TuningPanel.tsx:1-229](file://src/components/preview/TuningPanel.tsx#L1-L229)
 - [loading page.tsx:310-356](file://src/app/[lang]/preview/loading/page.tsx#L310-L356)
 - [useCardHoverTracking.ts:1-72](file://src/hooks/useCardHoverTracking.ts#L1-L72)
+- [useDeviceTiltTracking.ts:1-180](file://src/hooks/useDeviceTiltTracking.ts#L1-L180)
+- [useMotionPermission.ts:1-28](file://src/hooks/useMotionPermission.ts#L1-L28)
+- [deviceMotion.ts:1-117](file://src/lib/deviceMotion.ts#L1-L117)
 - [types.ts:1-100](file://src/lib/tuning/types.ts#L1-L100)
 - [writeDefaults.ts:1-150](file://src/lib/tuning/writeDefaults.ts#L1-L150)
+- [TopNav.tsx:1-408](file://src/components/TopNav.tsx#L1-L408)
+- [edit/page.tsx:1-1654](file://src/app/[lang]/edit/page.tsx#L1-L1654)
+- [easing.ts:1-14](file://src/lib/easing.ts#L1-L14)
 
 **Section sources**
-- [PreviewDeck.tsx:1-497](file://src/components/preview/PreviewDeck.tsx#L1-L497)
-- [SwipeCard.tsx:1-795](file://src/components/SwipeCard.tsx#L1-L795)
-- [ParallaxCanvas.tsx:1-611](file://src/components/parallax/ParallaxCanvas.tsx#L1-L611)
-- [parallaxCore.ts:1-889](file://src/components/parallax/parallaxCore.ts#L1-L889)
-- [parallaxPreview.ts:1-213](file://src/lib/parallaxPreview.ts#L1-L213)
-- [constants.ts:1-40](file://src/lib/constants.ts#L1-L40)
+- [PreviewDeck.tsx:1-373](file://src/components/preview/PreviewDeck.tsx#L1-L373)
+- [SwipeCard.tsx:1-851](file://src/components/SwipeCard.tsx#L1-L851)
+- [ParallaxCanvas.tsx:1-648](file://src/components/parallax/ParallaxCanvas.tsx#L1-L648)
+- [parallaxCore.ts:1-892](file://src/components/parallax/parallaxCore.ts#L1-L892)
+- [parallaxPreview.ts:1-243](file://src/lib/parallaxPreview.ts#L1-L243)
+- [constants.ts:1-69](file://src/lib/constants.ts#L1-L69)
 - [groups.ts:1-247](file://src/lib/tuning/groups.ts#L1-L247)
 - [manifest/route.ts:1-24](file://src/app/api/preview/parallax/manifest/route.ts#L1-L24)
 - [file route.ts:1-45](file://src/app/api/preview/parallax/file/[...path]/route.ts#L1-L45)
 - [LoadingCards.tsx:1-1157](file://src/components/LoadingCards.tsx#L1-L1157)
-- [Deck.tsx:1-384](file://src/components/Deck.tsx#L1-L384)
+- [Deck.tsx:1-458](file://src/components/Deck.tsx#L1-L458)
 - [TuningPanel.tsx:1-229](file://src/components/preview/TuningPanel.tsx#L1-L229)
 - [loading page.tsx:310-356](file://src/app/[lang]/preview/loading/page.tsx#L310-L356)
 - [useCardHoverTracking.ts:1-72](file://src/hooks/useCardHoverTracking.ts#L1-L72)
+- [useDeviceTiltTracking.ts:1-180](file://src/hooks/useDeviceTiltTracking.ts#L1-L180)
+- [useMotionPermission.ts:1-28](file://src/hooks/useMotionPermission.ts#L1-L28)
+- [deviceMotion.ts:1-117](file://src/lib/deviceMotion.ts#L1-L117)
 - [types.ts:1-100](file://src/lib/tuning/types.ts#L1-L100)
 - [writeDefaults.ts:1-150](file://src/lib/tuning/writeDefaults.ts#L1-L150)
+- [TopNav.tsx:1-408](file://src/components/TopNav.tsx#L1-L408)
+- [edit/page.tsx:1-1654](file://src/app/[lang]/edit/page.tsx#L1-L1654)
+- [easing.ts:1-14](file://src/lib/easing.ts#L1-L14)
 
 ## Performance Considerations
 - Use of refs for per-frame mutable state avoids unnecessary React re-renders
@@ -1204,6 +1776,7 @@ LoadingPage --> LoadingCards
 - **New**: Enhanced release settle timing with resettleRatio parameter provides smooth animation transitions without performance impact
 - **New**: State-free renderFrame() function enables synchronous rendering during promotions without React state overhead
 - **New**: Unified hover tracking system via useCardHoverTracking hook eliminates duplicate pointer event processing and reduces computational overhead
+- **New**: Device motion integration uses efficient event listeners with minimal CPU overhead and automatic cleanup
 - **New**: WebGL shader-based foil system provides significant performance benefits through GPU acceleration and elimination of DOM manipulation overhead
 - **Enhanced**: Improved mathematical accuracy for tilt response with optimized shader calculations reduces computational overhead while maintaining visual quality
 - **New**: Simplified tuning system reduces computational overhead by focusing on core parallax parameters
@@ -1212,6 +1785,19 @@ LoadingPage --> LoadingCards
 - **Updated**: Dynamic zoom calculations for border regression fixes operate efficiently with minimal performance impact
 - **Latest Enhancement**: Constant overscan zoom behavior eliminates per-frame zoom calculation overhead, improving overall performance and consistency
 - **Most Recent Enhancement**: Exponential decay easing with time constant 6dt provides smooth parallax strength transitions with minimal computational overhead
+- **Enhanced**: Grab bubble scale system uses efficient ref-based animations with minimal DOM manipulation overhead
+- **Enhanced**: Mobile navigation layering with proper z-index hierarchy prevents layout recalculation issues and improves rendering performance
+- **New**: Device motion permission checking is lightweight and only runs once per session initialization
+- **New**: Conditional input routing prevents unnecessary device orientation event listeners when not needed
+- **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions provide improved transition quality with minimal performance impact
+- **Updated**: Enhanced ambient sway animations with SWAY_GAIN = 1.44 provide more pronounced movement while maintaining optimal performance characteristics
+- **Enhanced**: Robust error recovery system adds minimal overhead through efficient try-catch blocks and state preservation
+- **Latest Enhancement**: Enhanced preloading strategy with depth map preloading eliminates network latency during card promotions and improves overall performance
+- **New**: useMemo hooks for parallax precomputation reduce redundant calculations and improve rendering efficiency
+- **Enhanced**: Image warming system for both foreground and depth maps ensures smooth card transitions without network delays
+- **Critical Fix**: CSS transform transitions for stacked card scaling operate on GPU compositor layer, eliminating main thread dependency and improving performance during WebGL-heavy operations
+- **New**: Enhanced card display with description text rendering uses lightweight CSS styling and conditional rendering for minimal performance impact
+- **Latest Typography Enhancement**: Typography improvements use efficient CSS-based styling with minimal performance overhead while enhancing visual hierarchy and information density
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -1279,6 +1865,41 @@ Common issues and resolutions:
 - **Updated**: Border regression on landscape cards: If landscape cards show vertical borders during tilt, verify that the dynamic zoom calculations are accounting for the fact that landscape cards crop only horizontally, leaving the vertical axis without margin to hide tilt displacement
 - **Latest Fix**: Per-frame zoom calculation issues: If experiencing unwanted card surface scaling during live tilt movements, verify that the constant overscan zoom behavior is properly implemented. The fix reverts dynamic per-frame zoom calculations to restore expected parallax feel and smooth swipe gestures
 - **Most Recent Issue**: Parallax strength transition problems: If parallax strength transitions feel abrupt or unnatural, verify that the exponential decay function with time constant 6dt is properly implemented. Check that STRENGTH_ORBIT (30) and STRENGTH_HOVER (8) constants are correctly applied and that the easing calculation `m.strength += (strengthTarget - m.strength) * (1 - Math.exp(-6 * dt))` is executing correctly
+- **New**: Grab bubble scale issues: If touch interactions don't show the expected bubble effect, verify that the GRAB_BUBBLE_SCALE constant (1.0649) is properly imported and that the grabBubbleScale prop is correctly passed to SwipeCard components
+- **New**: Mobile navigation layering issues: If TopNav overlays appear incorrectly stacked, verify that the z-index hierarchy is maintained (container: z-[55], overlay: z-40, panel: z-50). Check that the CSS classes are properly applied and that no parent containers are overriding the z-index values
+- **New**: Press-and-hold interaction problems: If the press-and-hold feature in the edit interface doesn't work, verify that the TouchSensor is properly configured and that the grab bubble animations are triggered correctly
+- **New**: Touch interaction performance issues: If touch interactions feel sluggish, check that the grab bubble animations are using efficient requestAnimationFrame loops and that DOM manipulation is minimized
+- **Enhanced**: Navigation menu overlap issues: If the mobile navigation menu overlaps with other UI elements, verify that the overlay z-index (z-40) is properly positioned below the panel (z-50) and that the container (z-[55]) stays on top
+- **New**: Device motion not working on mobile: Ensure the device supports device orientation events and that permissions are granted. Check the motion toggle in the mobile menu to enable motion controls
+- **New**: iOS 13+ permission prompt not appearing: The permission prompt must be triggered from a user gesture. Ensure the motion toggle button is being clicked and that the needsPermissionPrompt() check is returning true
+- **New**: Device orientation events not firing: Verify that the device actually has orientation sensors and that the browser supports the DeviceOrientation API. Check browser console for any permission-related errors
+- **New**: Card tilt feels inverted or backwards: The device orientation system automatically handles axis rotation for different screen orientations. If tilt feels incorrect, check that the screen orientation is being detected properly
+- **New**: Motion toggle not visible on mobile: Ensure the viewport width is ≤768px and that the motion feature is enabled in user settings. Check that the motion permission status is being properly evaluated
+- **New**: Performance impact from device motion: While device motion events are lightweight, ensure that the motion feature is disabled when not needed. Check that event listeners are properly cleaned up when components unmount
+- **New**: Device motion conflicts with pointer input: The system automatically routes to the appropriate input method based on viewport and permissions. If both seem active, verify that the conditional routing logic is working correctly
+- **Latest Enhancement**: Smooth promotion entry animation issues: If card promotions don't show smooth transitions, verify that the easeInOutCubic easing functions are properly applied during scene handoff. Check that the promotion entry animations are using the correct easing curves for improved transition quality
+- **Latest Enhancement**: Orbit phase management issues: If orbit animations feel disconnected between X and Y axes, verify that the enhanced orbit phase management is properly synchronized. Check that the phase calculations are maintaining proper coordination between horizontal and vertical orbit movements
+- **Latest Enhancement**: Enhanced scene handoff issues: If scene promotions still show visual glitches, verify that the enhanced scene handoff mechanisms are properly coordinating canvas reparenting and state-free rendering. Check that the Three.js scene adoption is working correctly with improved transition quality
+- **Updated**: Enhanced scene card settling issues: If scene cards don't settle properly during promotions, verify that the improved initial positioning (1 plane unit size) is working correctly. Check that the SCENE_ENTRY_SHIFT constant is properly applied and that the entryRamp easing is functioning as expected
+- **Updated**: Ambient sway animation issues: If ambient sway animations feel too subtle or too pronounced, verify that the SWAY_GAIN constant (1.44) is properly applied. The 20% increase from the original 1.2 should provide more pronounced movement while maintaining smooth transitions
+- **Updated**: Idle orbit system issues: If idle orbit animations feel unnatural or disconnected, verify that the enhanced orbit phase management is properly synchronized between X and Y axes. Check that the natural speed transitions are working correctly for seamless scene card integration into rightward orbit flow
+- **New**: Card wedging during build errors: If a card becomes unresponsive after a build error, verify that the enhanced error recovery system is keeping the canvas host mounted. The component should automatically recover on the next card attempt without requiring a page refresh
+- **New**: Persistent error states: If cards remain in error states, check that the try-catch blocks in the build process are properly catching and handling exceptions. The enhanced error recovery system should prevent permanent wedging
+- **New**: Fallback display issues: If the flat image fallback isn't showing during WebGL errors, verify that the underlay system is properly configured and that the CSS styling is correct. The enhanced error recovery relies on the existing underlay system for fallback rendering
+- **New**: Error recovery performance: If error recovery seems slow, check that the component is properly cleaning up failed build attempts and preparing for the next card. The enhanced system should provide immediate recovery capability
+- **New**: Preloading performance issues: If cards are experiencing network delays during promotions, verify that the enhanced preloading strategy is properly warming up both foreground and depth images. Check that the image warming system is using crossOrigin='anonymous' for CORS compatibility
+- **New**: useMemo hook performance: If parallax precomputation is causing performance issues, verify that the useMemo hooks are properly memoizing the computed values. Check that the dependency arrays are correctly specified to avoid unnecessary recomputations
+- **New**: Card stack rendering issues: If stacked cards are not rendering correctly, verify that the frozen surface rendering is working properly. Check that the precomputed statistics are being passed correctly to stacked cards
+- **New**: Depth map preloading issues: If depth maps are not being preloaded correctly, verify that the image warming system is targeting both foreground and depth images. Check that the preload URLs are correctly formatted and accessible
+- **Critical Fix**: Fast-swiped card promotion issues: If stacked cards appear small during fast button/keyboard swipes, verify that the immediate swipe commitment is working correctly. The fix ensures `onSwipeProgress?.(SWIPE_PROGRESS_MAX)` is called synchronously before WebGL operations, allowing CSS transform transitions to handle the scaling on the compositor layer even when the main thread is stalled
+- **New**: Description text not displaying: Verify that the description prop is being passed correctly to SwipeCard components and that the card data includes the description field
+- **New**: Description text overlapping with card name: Check that the description styling is properly applied and that the overlay gradient is providing sufficient contrast
+- **New**: Description text not readable over artwork: Verify that the gradient background and drop shadow styling are working correctly to ensure text readability
+- **New**: Description prop not working in preview: Ensure that the PreviewDeck component is passing the description prop to SwipeCard components, matching the production behavior
+- **New**: Typography issues with overlay titles: If overlay titles appear too small or lack visual hierarchy, verify that the `text-2xl` class is properly applied to placeholder and name elements. Check that the CSS module classes are correctly imported and applied
+- **New**: Description text truncation issues: If descriptions are being truncated too early, verify that the `line-clamp-4` class is properly applied. The relaxed limit should allow up to 4 lines of description text while maintaining readability
+- **New**: Typography performance issues: If typography enhancements are causing performance problems, check that the CSS classes are using efficient Tailwind utilities and that there are no excessive reflows or repaints
+- **New**: Responsive typography issues: If typography doesn't adapt well to different screen sizes, verify that the CSS classes are responsive-friendly and that the overlay system maintains proper spacing across devices
 
 **Section sources**
 - [manifest/route.ts:9-22](file://src/app/api/preview/parallax/manifest/route.ts#L9-L22)
@@ -1296,13 +1917,20 @@ Common issues and resolutions:
 - [parallaxPreview.ts:82-87](file://src/lib/parallaxPreview.ts#L82-L87)
 - [loading page.tsx:310-356](file://src/app/[lang]/preview/loading/page.tsx#L310-L356)
 - [useCardHoverTracking.ts:23-71](file://src/hooks/useCardHoverTracking.ts#L23-L71)
+- [useDeviceTiltTracking.ts:59-180](file://src/hooks/useDeviceTiltTracking.ts#L59-L180)
+- [useMotionPermission.ts:13-28](file://src/hooks/useMotionPermission.ts#L13-L28)
+- [deviceMotion.ts:45-117](file://src/lib/deviceMotion.ts#L45-L117)
 - [TuningPanel.tsx:129-229](file://src/components/preview/TuningPanel.tsx#L129-L229)
 - [groups.ts:177-242](file://src/lib/tuning/groups.ts#L177-L242)
+- [TopNav.tsx:314-362](file://src/components/TopNav.tsx#L314-L362)
+- [TopNav.module.css:1-93](file://src/components/TopNav.module.css#L1-L93)
+- [edit/page.tsx:181-239](file://src/app/[lang]/edit/page.tsx#L181-L239)
+- [easing.ts:6-13](file://src/lib/easing.ts#L6-L13)
 
 ## Conclusion
 The Parallax Swipe Preview System delivers a rich, interactive card experience powered by Three.js and custom shaders, now enhanced with a streamlined WebGL shader-based foil overlay system. The system separates concerns cleanly between UI orchestration, rendering, and data access, while providing developer-friendly tuning controls and robust error handling. Its development-only design ensures safe asset serving from local files without impacting production deployments.
 
-**Updated**: The major architectural overhaul achieving production-preview parity with unified SwipeCard component replacing preview-only ParallaxSwipeCard significantly enhances the system's capabilities. **Additionally, the introduction of the new ParallaxCanvas component (611 lines) provides a self-contained Three.js-based 3D experience with depth-based animations, pointer-driven depth shifting, idle auto-orbit animations, and enhanced visual effects.** **Most significantly, the complete removal of the complex DOM/CSS-based foil overlay system in favor of a streamlined WebGL shader-based foil architecture provides better performance, improved 3D surface integration, and superior depth awareness while delivering visually similar holographic effects with proper vUv coordinate pinning for authentic surface printing appearance.** The modular architecture separates interaction handling from Three.js rendering and WebGL shader effects, improving maintainability and performance. The unified approach provides sophisticated automatic color correction through per-image statistics analysis, with algorithms ranging from simple identity processing to advanced filmic curves like ACES and Uncharted 2. **The default algorithm has been updated to Khronos PBR Neutral**, which provides superior color accuracy by preserving authoring colors below 0.76 luminance while automatically compressing and desaturating highlights, aligning with glTF standard neutral mapping. The enhanced image statistics computation system now provides richer per-image data including luminance histograms, channel sums, and log-average luminance for automatic parameter derivation. The unified `colorAlgorithm` prop simplifies the component interface while providing more powerful color processing options with an optimal default. **The most significant recent enhancement is the unified hover tracking system via useCardHoverTracking hook that eliminates dual-tracking synchronization issues between card tilt and parallax effects, ensuring perfect synchronization through centralized pointer tracking with normalized coordinates (-1 to 1 range).** **The new WebGL shader-based foil system provides holographic effects through GLSL recipes composited within the parallax pass, offering superior 3D surface wrapping, depth awareness, and performance improvements compared to the previous DOM/CSS-based approach, with proper vUv coordinate pinning for authentic surface printing appearance.** The enhanced user interface with previous card navigation, vanilla raw-image comparison with improved positioning, and unified color algorithm dropdown creates a much more productive development workflow. **The most recent enhancements include optimized loading animations with reduced default scale (0.3), enhanced release settle timing controls via the resettleRatio parameter, improved cutout artwork letterboxing with better transparent image handling, and fixes for stacked card rendering bugs including frozen graded cards and reveal-on-tilt overscan issues.** The optimized loading animations with reduced default scale provide better visual presentation without compromising performance. **Furthermore, the system now includes enhanced CORS handling for cross-origin image loading with automatic fallback mechanisms, defensive error handling to prevent crashes from tainted images, and improved visual presentation with cover-fit styling for consistent display across different screen sizes.** **Most significantly, the unified SwipeCard component now includes sophisticated 3D hover tilt behavior with pointer tracking, exponential easing, and auto-orbit functionality that was previously exclusive to the development preview component, bringing the same level of interactive sophistication to production users.** **The enhanced CORS handling with crossOrigin='anonymous' attributes throughout the image loading pipeline prevents cache poisoning issues when stacked/preloaded cards render foreground images without CORS headers, ensuring reliable cross-origin image loading across different browsers and CDN configurations.**
+**Updated**: The major architectural overhaul achieving production-preview parity with unified SwipeCard component replacing preview-only ParallaxSwipeCard significantly enhances the system's capabilities. **Additionally, the introduction of the new ParallaxCanvas component (648 lines) provides a self-contained Three.js-based 3D experience with depth-based animations, pointer-driven depth shifting, idle auto-orbit animations, and enhanced visual effects.** **Most significantly, the complete removal of the complex DOM/CSS-based foil overlay system in favor of a streamlined WebGL shader-based foil architecture provides better performance, improved 3D surface integration, and superior depth awareness while delivering visually similar holographic effects with proper vUv coordinate pinning for authentic surface printing appearance.** The modular architecture separates interaction handling from Three.js rendering and WebGL shader effects, improving maintainability and performance. The unified approach provides sophisticated automatic color correction through per-image statistics analysis, with algorithms ranging from simple identity processing to advanced filmic curves like ACES and Uncharted 2. **The default algorithm has been updated to Khronos PBR Neutral**, which provides superior color accuracy by preserving authoring colors below 0.76 luminance while automatically compressing and desaturating highlights, aligning with glTF standard neutral mapping. The enhanced image statistics computation system now provides richer per-image data including luminance histograms, channel sums, and log-average luminance for automatic parameter derivation. The unified `colorAlgorithm` prop simplifies the component interface while providing more powerful color processing options with an optimal default. **The most significant recent enhancement is the unified hover tracking system via useCardHoverTracking hook that eliminates dual-tracking synchronization issues between card tilt and parallax effects, ensuring perfect synchronization through centralized pointer tracking with normalized coordinates (-1 to 1 range).** **The new WebGL shader-based foil system provides holographic effects through GLSL recipes composited within the parallax pass, offering superior 3D surface wrapping, depth awareness, and performance improvements compared to the previous DOM/CSS-based approach, with proper vUv coordinate pinning for authentic surface printing appearance.** The enhanced user interface with previous card navigation, vanilla raw-image comparison with improved positioning, and unified color algorithm dropdown creates a much more productive development workflow. **The most recent enhancements include optimized loading animations with reduced default scale (0.3), enhanced release settle timing controls via the resettleRatio parameter, improved cutout artwork letterboxing with better transparent image handling, and fixes for stacked card rendering bugs including frozen graded cards and reveal-on-tilt overscan issues.** The optimized loading animations with reduced default scale provide better visual presentation without compromising performance. **Furthermore, the system now includes enhanced CORS handling for cross-origin image loading with automatic fallback mechanisms, defensive error handling to prevent crashes from tainted images, and improved visual presentation with cover-fit styling for consistent display across different screen sizes.** **Most significantly, the unified SwipeCard component now includes sophisticated 3D hover tilt behavior with pointer tracking, exponential easing, and auto-orbit functionality that was previously exclusive to the development preview component, bringing the same level of interactive sophistication to production users.** **The enhanced CORS handling with crossOrigin='anonymous' attributes throughout the image loading pipeline prevents cache poisoning issues when stacked/preloaded cards render foreground images without CORS headers, ensuring reliable cross-origin image loading across different browsers and CDN configurations.**
 
 **Updated Rendering Approach**: The system now exclusively uses proven mesh-based vertex displacement rendering with PLANE_SEGMENTS (160) for optimal performance and reliability. This approach provides excellent parallax effects while maintaining consistent performance across devices and avoiding the complexity and potential issues associated with experimental warp rendering techniques. The mesh-based approach offers predictable behavior, efficient GPU utilization, and broad compatibility across different WebGL implementations.
 
@@ -1318,7 +1946,7 @@ The Parallax Swipe Preview System delivers a rich, interactive card experience p
 
 **Improved Cutout Artwork Handling**: **Significant improvements have been made to cutout artwork letterboxing, ensuring that transparent images are properly contained within the card box without cropping the subject. The enhanced letterboxing system maintains transparency bands around cutout subjects while preventing tilting from exposing unwanted transparent areas through the subject matter.**
 
-**New Scene Handoff System**: **The most significant recent architectural enhancement is the scene handoff system that eliminates white flash during card promotions through frozen surface registry and canvas reparenting.** This system addresses a critical performance issue where promoted cards would briefly show a white background before the new Three.js scene could render its first graded frame. By maintaining a bounded registry of handed-off scenes (HANDED_OFF_MAX = 2) and enabling canvas reparenting without WebGL context loss, the system achieves seamless promotions with zero visual artifacts. The state-free renderFrame() function enables synchronous rendering during promotion, while enhanced error handling through renderErrorRef prevents crash cascades.
+**New Scene Handoff System**: **The most significant recent architectural enhancement is the scene handoff system that eliminates white flash during card promotions through frozen surface registry and canvas reparenting.** This system addresses a critical performance issue where promoted cards would briefly show a white background before the new Three.js scene could render its first graded frame. By maintaining a bounded registry of handed-off scenes (HANDED_OFF_MAX = 2) and enabling canvas reparenting without WebGL context loss, the system achieves seamless promotions with zero visual artifacts. The state-free renderFrame() function enables synchronous rendering during promotion, while enhanced error handling through renderErrorRef prevents crash cascades. **Latest Enhancement**: Enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality and better scene handoff mechanisms during card promotions.
 
 **New Unified Hover Tracking System**: **The most significant architectural improvement is the unified hover tracking system via useCardHoverTracking hook that eliminates dual-tracking synchronization issues between card tilt and parallax effects.** This system centralizes pointer tracking with normalized coordinates (-1 to 1 range) and passes the cardTilt prop to ParallaxCanvas for perfect synchronization, ensuring that the parallax depth shift is always exactly in phase with the visible card rotation. This eliminates the previous issues where separate pointer trackers could drift out of sync, providing a much more cohesive and responsive user experience.
 
@@ -1328,8 +1956,28 @@ The Parallax Swipe Preview System delivers a rich, interactive card experience p
 
 **Most Recent Enhancement - Parallax Strength Easing**: **The most significant recent enhancement is the restoration of the parallax strength easing mechanism with an exponential decay function using time constant 6dt for smooth orbit/hover transitions.** This implementation brings back the characteristic hover-entry snap/bump effect and livelier idle orbit behavior through the formula `m.strength += (strengthTarget - m.strength) * (1 - Math.exp(-6 * dt))`. The system now smoothly transitions between STRENGTH_ORBIT (30) and STRENGTH_HOVER (8) values, providing more natural and responsive parallax effects that enhance the overall user experience.
 
-These improvements make the system more versatile, reliable, and user-friendly for different types of content and display configurations, while maintaining backward compatibility and performance characteristics. The focused mesh-based rendering approach combined with automatic depth clamping, advanced edge smoothing with edgeJumpSmooth parameter, enhanced visual comparison capabilities, optimized loading animations with release settle timing, improved cutout artwork letterboxing, scene handoff system for seamless promotions, unified hover tracking for perfect synchronization, **the new WebGL shader-based foil system that replaces complex DOM manipulation with efficient GLSL recipes, enhanced with improved mathematical accuracy for tilt response and proper vUv coordinate pinning for authentic surface printing appearance, critical border regression fixes with dynamic zoom calculations, the latest critical bug fix reverting to constant overscan zoom behavior, and the restored parallax strength easing mechanism with exponential decay function for smooth orbit/hover transitions** provides both production stability and proven quality, making it an invaluable tool for developing high-quality parallax effects with consistent results.
+**Enhanced Grab Bubble Scale System**: **The most recent enhancement introduces a configurable grab bubble scale system with GRAB_BUBBLE_SCALE constant (1.0649) that provides improved touch interaction feedback.** This system includes sophisticated press-and-hold animations with ramp-up phases, bump effects, and smooth release transitions that enhance the tactile feel of card interactions. The grab bubble scale can be customized per component instance while maintaining consistent behavior across the application.
 
-**Updated Performance Characteristics**: **The complete removal of the DOM/CSS-based foil overlay system and transition to WebGL shader-based implementation provides significant performance improvements including reduced CPU usage, eliminated DOM manipulation overhead, better GPU utilization, and superior 3D surface integration.** The WebGL shader-based approach leverages GPU parallelism for complex calculations while eliminating the complexity of DOM manipulation and CSS transform overhead. **Enhanced**: The improved mathematical accuracy for tilt response with optimized shader calculations provides better visual consistency while reducing computational overhead. **Updated**: The vUv coordinate pinning eliminates pattern sliding artifacts while maintaining performance benefits. **Latest Enhancement**: The constant overscan zoom behavior eliminates per-frame zoom calculation overhead, improving overall performance and consistency. **Most Recent Enhancement**: The exponential decay easing with time constant 6dt provides smooth parallax strength transitions with minimal computational overhead while enhancing the overall user experience.
+**Improved Mobile Navigation Layering**: **The most significant recent improvement to the mobile interface is the enhanced TopNav component with proper z-index hierarchy (container: z-[55], overlay: z-40, panel: z-50) that ensures consistent overlay behavior across different screen sizes and device orientations.** This fix resolves layering conflicts that previously caused navigation menus to appear behind other UI elements or fail to properly overlay content.
 
-**Updated Maintenance Benefits**: **The new WebGL shader-based architecture provides easier maintenance through standard shader programming practices, better debugging capabilities using WebGL inspector tools, and simpler modification processes for adding new foil variants through GLSL functions rather than complex DOM manipulation.** The enhanced tilt response system eliminates the need for complex DOM-based glare layers while maintaining visual quality through sophisticated shader-based effects. **Updated**: The vUv coordinate pinning ensures patterns stay glued to the card surface like real ink, providing authentic surface printing appearance that matches real holographic cards. **Latest Enhancement**: The constant overscan zoom behavior simplifies maintenance by removing complex per-frame zoom calculation logic while maintaining the protective benefits for low-crop-margin axes. **Most Recent Enhancement**: The exponential decay easing mechanism provides smooth parallax strength transitions with minimal maintenance overhead while delivering enhanced user experience through natural-feeling hover interactions.
+**New Device Motion Integration**: **The most significant recent addition is the comprehensive device motion integration supporting both pointer hover (desktop) and device orientation (mobile) input methods with conditional routing based on viewport and user preferences.** This enhancement provides a native mobile experience where users can control card tilt by physically tilting their device, with sophisticated permission handling for iOS 13+ devices and automatic fallback to pointer input when device orientation is unavailable or denied.
+
+**Latest Enhancement - Smooth Card Promotion Entry Animations**: **The most recent enhancement introduces enhanced smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality during card promotions and better orbit phase management for X/Y axes.** This enhancement provides smoother transitions between different motion states and better synchronization between horizontal and vertical orbit movements, resulting in more polished and professional-looking card promotions.
+
+**Updated Scene Card Settling Enhancements**: **The most recent enhancement includes improved scene card settling behavior with enhanced initial positioning (1 plane unit size), refined idle orbit system with natural speed transitions, and increased ambient sway animations by 20% for more pronounced movement.** These improvements provide better visual alignment during card promotions, smoother orbit transitions, and more engaging ambient motion that enhances the overall user experience.
+
+**Enhanced Error Recovery System**: **The most significant recent enhancement is the robust error recovery system that prevents cards from becoming wedged or unresponsive during build errors.** This system keeps the canvas host container mounted even when build errors occur, allowing graceful recovery on the next card attempt. The enhanced error handling eliminates the need for redundant loadError fallback mechanisms while maintaining the same error handling behavior through the existing underlay system. **The improved CSS styling ensures consistent flat image fallback display when WebGL rendering fails, providing a reliable user experience even in error conditions.**
+
+**Latest Enhancement - Enhanced Preloading Strategy**: **The most significant recent enhancement is the enhanced preloading strategy with depth map preloading and improved parallax precomputation using useMemo hooks for optimized performance.** This system warms up both foreground and depth images for upcoming cards to prevent network latency during promotions, while useMemo hooks optimize the computation of parallax scalars to avoid redundant calculations. The image warming system uses crossOrigin='anonymous' for CORS compatibility and ensures smooth card transitions without visual artifacts.
+
+**Critical Fix - Swipe Interaction Reliability**: **The most critical recent fix addresses the fundamental issue where button and keyboard swipes failed to properly scale stacked cards during fast swiping operations.** This fix implements immediate swipe commitment via synchronous state updates instead of relying on requestAnimationFrame-based progress animation that could be starved by WebGL rendering operations. The solution leverages CSS transform transitions that operate on the GPU compositor layer, ensuring reliable scaling behavior regardless of main thread activity. This resolves the 'fast-swiped card promoted still small' bug while simplifying the codebase by removing complex rAF machinery.
+
+**New Enhancement - Enhanced Card Display with Description Text**: **The most recent enhancement adds comprehensive description text rendering capability to the swipe deck interface, including description prop threading through component hierarchy and styling for readability over artwork.** This enhancement provides rich contextual information about cards while maintaining visual appeal through gradient overlays, drop shadows, and line clamping. The description feature is properly integrated into the component architecture, ensuring consistent behavior between preview and production environments.
+
+**Latest Typography Enhancement - Improved Visual Hierarchy**: **The most recent typography enhancement introduces enlarged overlay titles (`text-2xl`) and relaxed description limits (`line-clamp-4`) for improved readability and information density.** These typography improvements enhance the visual hierarchy of card overlays, making card names more prominent while allowing for more comprehensive description content. The typography system provides better information density without sacrificing readability, creating a more effective user experience for card browsing and interaction.
+
+These improvements make the system more versatile, reliable, and user-friendly for different types of content and display configurations, while maintaining backward compatibility and performance characteristics. The focused mesh-based rendering approach combined with automatic depth clamping, advanced edge smoothing with edgeJumpSmooth parameter, enhanced visual comparison capabilities, optimized loading animations with release settle timing, improved cutout artwork letterboxing, scene handoff system for seamless promotions, unified hover tracking for perfect synchronization, **the new WebGL shader-based foil system that replaces complex DOM manipulation with efficient GLSL recipes, enhanced with improved mathematical accuracy for tilt response and proper vUv coordinate pinning for authentic surface printing appearance, critical border regression fixes with dynamic zoom calculations, the latest critical bug fix reverting to constant overscan zoom behavior, the restored parallax strength easing mechanism with exponential decay function for smooth orbit/hover transitions, the enhanced grab bubble scale system for improved touch interactions, improved mobile navigation layering with proper z-index hierarchy, the new device motion integration for native mobile tilt control, the latest enhancement of smooth card promotion entry animations with easeInOutCubic easing functions for improved transition quality and better orbit phase management, the updated scene card settling behavior with improved initial positioning and refined idle orbit system, the enhanced error recovery system that prevents cards from becoming wedged during build errors, the enhanced preloading strategy with depth map preloading and improved parallax precomputation using useMemo hooks for optimized performance, the critical swipe interaction bug fix that ensures reliable stacked card scaling through CSS transform transitions, the new enhanced card display with description text rendering capability for rich contextual information, and the latest typography enhancements with enlarged overlay titles and relaxed description limits for improved visual hierarchy and information density** provides both production stability and proven quality, making it an invaluable tool for developing high-quality parallax effects with consistent results.
+
+**Updated Performance Characteristics**: **The complete removal of the DOM/CSS-based foil overlay system and transition to WebGL shader-based implementation provides significant performance improvements including reduced CPU usage, eliminated DOM manipulation overhead, better GPU utilization, and superior 3D surface integration.** The WebGL shader-based approach leverages GPU parallelism for complex calculations while eliminating the complexity of DOM manipulation and CSS transform overhead. **Enhanced**: The improved mathematical accuracy for tilt response with optimized shader calculations provides better visual consistency while reducing computational overhead. **Updated**: The vUv coordinate pinning eliminates pattern sliding artifacts while maintaining performance benefits. **Latest Enhancement**: The constant overscan zoom behavior eliminates per-frame zoom calculation overhead, improving overall performance and consistency. **Most Recent Enhancement**: The exponential decay easing with time constant 6dt provides smooth parallax strength transitions with minimal computational overhead while enhancing the overall user experience. **Enhanced**: The grab bubble scale system uses efficient ref-based animations with minimal DOM manipulation overhead, while the improved mobile navigation layering prevents layout recalculation issues and improves rendering performance. **New**: The device motion integration uses efficient event listeners with minimal CPU overhead and automatic cleanup, providing native mobile control without performance penalties. **Latest Enhancement**: The enhanced smooth card promotion entry animations with easeInOutCubic easing functions provide improved transition quality with minimal performance impact while enhancing the overall user experience. **Updated**: The enhanced ambient sway animations with SWAY_GAIN = 1.44 provide more pronounced movement while maintaining optimal performance characteristics. **Enhanced**: The robust error recovery system adds minimal overhead through efficient try-catch blocks and state preservation, preventing performance degradation from error conditions. **Latest Enhancement**: The enhanced preloading strategy with depth map preloading eliminates network latency during card promotions while useMemo hooks optimize parallax precomputation for improved rendering efficiency. **Critical Fix**: The CSS transform transitions for stacked card scaling operate on the GPU compositor layer, eliminating main thread dependency and providing reliable performance during WebGL-heavy operations. **New**: The enhanced card display with description text rendering uses lightweight CSS styling and conditional rendering for minimal performance impact. **Latest Typography Enhancement**: The typography improvements use efficient CSS-based styling with minimal performance overhead while enhancing visual hierarchy and information density.
+
+**Updated Maintenance Benefits**: **The new WebGL shader-based architecture provides easier maintenance through standard shader programming practices, better debugging capabilities using WebGL inspector tools, and simpler modification processes for adding new foil variants through GLSL functions rather than complex DOM manipulation.** The enhanced tilt response system eliminates the need for complex DOM-based glare layers while maintaining visual quality through sophisticated shader-based effects. **Updated**: The vUv coordinate pinning ensures patterns stay glued to the card surface like real ink, providing authentic surface printing appearance that matches real holographic cards. **Latest Enhancement**: The constant overscan zoom behavior simplifies maintenance by removing complex per-frame zoom calculation logic while maintaining the protective benefits for low-crop-margin axes. **Most Recent Enhancement**: The exponential decay easing mechanism provides smooth parallax strength transitions with minimal maintenance overhead while delivering enhanced user experience through natural-feeling hover interactions. **Enhanced**: The grab bubble scale system provides consistent touch interaction feedback through configurable parameters while maintaining clean separation between animation logic and user interaction handling. **Enhanced**: The improved mobile navigation layering ensures consistent overlay behavior across different devices and screen sizes without requiring complex media query logic or conditional styling. **New**: The device motion integration provides a clean abstraction layer for handling different platform capabilities and permission requirements, making it easier to maintain and extend mobile-specific functionality. **Latest Enhancement**: The enhanced smooth card promotion entry animations with easeInOutCubic easing functions provide improved transition quality while maintaining clean separation between promotion logic and animation easing, making the system easier to maintain and customize. **Updated**: The enhanced scene card settling behavior with improved initial positioning and refined orbit phase management provides better maintainability through clearer motion parameters and more predictable animation behavior. **Enhanced**: The robust error recovery system simplifies maintenance by eliminating complex error state management and providing automatic recovery mechanisms that reduce the need for manual intervention. **Latest Enhancement**: The enhanced preloading strategy with depth map preloading and improved parallax precomputation using useMemo hooks provides better maintainability through optimized resource management and reduced computational overhead. **Critical Fix**: The simplified swipe interaction system eliminates complex rAF machinery while providing more reliable behavior through CSS transform transitions, making the codebase easier to maintain and debug. **New**: The enhanced card display with description text rendering provides clean separation of concerns with dedicated styling classes and conditional rendering, making it easier to maintain and customize the text overlay presentation. **Latest Typography Enhancement**: The typography improvements provide clean separation of concerns with dedicated CSS classes and Tailwind utilities, making it easier to maintain and customize the visual hierarchy and information density without affecting other system components.

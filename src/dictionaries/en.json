@@ -31,7 +31,7 @@
         "dont_have_account": "Don't have an account?",
         "already_have_account": "Already have an account?",
         "login_as_guest": "Continue as Guest",
-        "logged_as_guest": "Currently logged as Guest",
+        "logged_as_guest": "Continue as a Guest",
         "guest_cannot_create_list": "Guests cannot create lists. Please log in to create your own lists.",
         "login_to_continue": "Log in to unlock all features",
         "login_with_email": "Log In with Email",
@@ -102,7 +102,13 @@
         "show_all": "Show All",
         "loading": "Loading",
         "list_not_found": "List not found",
-        "could_not_load": "We couldn't load this list."
+        "could_not_load": "We couldn't load this list.",
+        "share_opinion": "Share your opinion",
+        "copy_image": "Copy image",
+        "copy_playing_link": "Copy playing link",
+        "copied": "Copied!",
+        "download_image": "Download image",
+        "recap_load_failed": "Could not generate the image. Try again."
     },
     "editor": {
         "my_lists": "My Lists",

@@ -22,12 +22,23 @@
 - [src/app/api/dashboard/drilldown/route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [src/app/api/contact-report/route.ts](file://src/app/api/contact-report/route.ts)
 - [src/app/api/migrate-images-v2/route.ts](file://src/app/api/migrate-images-v2/route.ts)
+- [src/app/api/events/route.ts](file://src/app/api/events/route.ts)
 - [src/lib/auth.ts](file://src/lib/auth.ts)
 - [src/lib/firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [src/lib/imageUpload.ts](file://src/lib/imageUpload.ts)
 - [src/lib/r2.ts](file://src/lib/r2.ts)
+- [src/lib/analytics/events.ts](file://src/lib/analytics/events.ts)
+- [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts)
 - [src/db/schema.ts](file://src/db/schema.ts)
+- [src/db/repositories/analytics.ts](file://src/db/repositories/analytics.ts)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Added comprehensive documentation for the new `/api/events` endpoint for authenticated analytics event ingestion
+- Updated project structure diagram to include the events endpoint
+- Added detailed specifications for analytics event validation, authentication, and data storage
+- Included client-side tracker integration details and batch processing capabilities
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -42,12 +53,12 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document provides a comprehensive API reference for the Smash or Pass application. It covers all RESTful endpoints exposed under the Next.js App Router’s /api routes, including user management, list management, reviews and voting, file uploads, moderation, dashboard analytics, static asset serving, and utility endpoints. For each endpoint, you will find HTTP methods, URL patterns, request/response schemas, authentication requirements, error formats, and example calls.
+This document provides a comprehensive API reference for the Smash or Pass application. It covers all RESTful endpoints exposed under the Next.js App Router's /api routes, including user management, list management, reviews and voting, file uploads, moderation, dashboard analytics, static asset serving, utility endpoints, and **newly added analytics event ingestion**. For each endpoint, you will find HTTP methods, URL patterns, request/response schemas, authentication requirements, error formats, and example calls.
 
 Authentication is primarily handled via Firebase ID tokens. Endpoints that require an authenticated user expect a valid Authorization header with a Bearer token. Some endpoints may allow anonymous access or guest sessions; these are explicitly noted per endpoint.
 
 ## Project Structure
-The API surface is organized by feature into route handlers under src/app/api. Each directory corresponds to a resource or domain (users, smash-lists, reviews, upload, moderation, dashboard, static assets). Route parameters are defined using Next.js dynamic segments (e.g., [uid], [list], [id]).
+The API surface is organized by feature into route handlers under src/app/api. Each directory corresponds to a resource or domain (users, smash-lists, reviews, upload, moderation, dashboard, static assets, and **analytics events**). Route parameters are defined using Next.js dynamic segments (e.g., [uid], [list], [id]).
 
 ```mermaid
 graph TB
@@ -72,6 +83,7 @@ dashboard["/api/dashboard"]
 drilldown["/api/dashboard/drilldown"]
 contactReport["/api/contact-report"]
 migrateImages["/api/migrate-images-v2"]
+events["/api/events"]
 end
 users --> uid
 uid --> avatar
@@ -89,6 +101,7 @@ staticSmash
 dashboard --> drilldown
 contactReport
 migrateImages
+events
 ```
 
 **Diagram sources**
@@ -112,6 +125,7 @@ migrateImages
 - [src/app/api/dashboard/drilldown/route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [src/app/api/contact-report/route.ts](file://src/app/api/contact-report/route.ts)
 - [src/app/api/migrate-images-v2/route.ts](file://src/app/api/migrate-images-v2/route.ts)
+- [src/app/api/events/route.ts](file://src/app/api/events/route.ts)
 
 **Section sources**
 - [src/app/api/users/route.ts](file://src/app/api/users/route.ts)
@@ -126,16 +140,19 @@ migrateImages
 - [src/app/api/dashboard/drilldown/route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [src/app/api/contact-report/route.ts](file://src/app/api/contact-report/route.ts)
 - [src/app/api/migrate-images-v2/route.ts](file://src/app/api/migrate-images-v2/route.ts)
+- [src/app/api/events/route.ts](file://src/app/api/events/route.ts)
 
 ## Core Components
 - Authentication: Firebase Admin SDK validates ID tokens passed in the Authorization header. See auth utilities for token verification and session handling.
 - Storage: Image uploads are processed and stored via Cloudflare R2 through dedicated storage helpers.
-- Database: Drizzle ORM schema defines entities for users, lists, reviews, and related data.
+- Database: Drizzle ORM schema defines entities for users, lists, reviews, and related data, **including comprehensive analytics tables for event tracking**.
+- Analytics: Centralized event tracking system with client-side tracker and server-side ingestion pipeline.
 
 Key implementation references:
 - Token validation and auth context: [src/lib/auth.ts](file://src/lib/auth.ts), [src/lib/firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - Upload processing and storage: [src/lib/imageUpload.ts](file://src/lib/imageUpload.ts), [src/lib/r2.ts](file://src/lib/r2.ts)
 - Data models: [src/db/schema.ts](file://src/db/schema.ts)
+- Analytics system: [src/lib/analytics/events.ts](file://src/lib/analytics/events.ts), [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts), [src/db/repositories/analytics.ts](file://src/db/repositories/analytics.ts)
 
 **Section sources**
 - [src/lib/auth.ts](file://src/lib/auth.ts)
@@ -143,30 +160,35 @@ Key implementation references:
 - [src/lib/imageUpload.ts](file://src/lib/imageUpload.ts)
 - [src/lib/r2.ts](file://src/lib/r2.ts)
 - [src/db/schema.ts](file://src/db/schema.ts)
+- [src/lib/analytics/events.ts](file://src/lib/analytics/events.ts)
+- [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts)
+- [src/db/repositories/analytics.ts](file://src/db/repositories/analytics.ts)
 
 ## Architecture Overview
-The API follows a standard Next.js App Router pattern where each route handler processes HTTP requests, enforces authentication, validates inputs, interacts with storage and database layers, and returns JSON responses.
+The API follows a standard Next.js App Router pattern where each route handler processes HTTP requests, enforces authentication, validates inputs, interacts with storage and database layers, and returns JSON responses. **The analytics system includes a sophisticated client-server architecture with batched event ingestion and comprehensive input validation.**
 
 ```mermaid
 sequenceDiagram
 participant Client as "Client"
+participant Tracker as "Analytics Tracker"
 participant Route as "Next.js Route Handler"
 participant Auth as "Auth Validator"
 participant DB as "Database Layer"
 participant Store as "Storage (R2)"
-Client->>Route : HTTP Request + Authorization header
+Client->>Tracker : trackEvent()
+Tracker->>Route : POST /api/events (batched)
 Route->>Auth : Verify Firebase ID token
 Auth-->>Route : User identity or error
 alt Authorized
-Route->>DB : Query/Update data
-DB-->>Route : Result
+Route->>DB : Dictionary encoding & insert
+DB-->>Route : Success
 opt File operations
 Route->>Store : Upload/Download media
 Store-->>Route : URLs or metadata
 end
-Route-->>Client : JSON Response
+Route-->>Client : 204 No Content
 else Unauthorized
-Route-->>Client : 401/403 Error
+Route-->>Client : 204 No Content (silent drop)
 end
 ```
 
@@ -175,6 +197,8 @@ end
 - [src/lib/firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [src/lib/r2.ts](file://src/lib/r2.ts)
 - [src/db/schema.ts](file://src/db/schema.ts)
+- [src/app/api/events/route.ts](file://src/app/api/events/route.ts)
+- [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts)
 
 ## Detailed Component Analysis
 
@@ -528,21 +552,96 @@ Security Considerations:
 - [src/app/api/migrate-images-v2/route.ts](file://src/app/api/migrate-images-v2/route.ts)
 - [src/lib/auth.ts](file://src/lib/auth.ts)
 
+### Analytics Events API
+**New Endpoint**
+- POST /api/events
+
+Authentication:
+- Requires a valid Firebase ID token in Authorization: Bearer <token>.
+- Anonymous/guest users are supported through Firebase authentication.
+
+Request Schema:
+- Content-Type: application/json
+- Body structure:
+  ```json
+  {
+    "sessionId": "uuid-string",
+    "events": [
+      {
+        "name": "page_view",
+        "route": "/home",
+        "value": 123,
+        "refId": "uuid-string",
+        "meta": 1,
+        "isMobile": true,
+        "props": {"key": "value"}
+      }
+    ]
+  }
+  ```
+
+Validation Rules:
+- `sessionId`: Required UUID string, validated against UUID pattern
+- `events`: Array of event objects, max 100 events per batch
+- Event names: Must be from predefined whitelist (page_view, nav.*, deck.*, home.*, etc.)
+- Route: Normalized path, max 200 characters
+- Value: Numeric value only, must be finite
+- refId: Optional UUID string for entity references
+- meta: Integer bitmask for categorical data
+- isMobile: Boolean flag
+- props: JSON object, max 2KB when serialized
+
+Response:
+- Status: 204 No Content (success)
+- Status: 204 No Content (silently dropped events due to auth/validation failures)
+- No error responses returned to client (failures are logged server-side)
+
+Example Call:
+- Track page view:
+  - Method: POST
+  - Headers: Authorization: Bearer <token>, Content-Type: application/json
+  - Body: { "sessionId": "uuid", "events": [{"name": "page_view", "route": "/home"}] }
+  - Response: 204 No Content
+
+Security Considerations:
+- Comprehensive input validation prevents injection attacks
+- Event name whitelist prevents arbitrary event creation
+- Batch size limits prevent abuse
+- Silent failure mode ensures analytics never breaks client functionality
+- Firebase authentication ensures user attribution
+
+Rate Limiting:
+- Batch size capped at 100 events per request
+- Individual field size limits enforced
+- Best-effort collection with graceful degradation
+
+**Updated** Added comprehensive analytics event ingestion endpoint with robust validation and Firebase authentication
+
+**Section sources**
+- [src/app/api/events/route.ts](file://src/app/api/events/route.ts)
+- [src/lib/analytics/events.ts](file://src/lib/analytics/events.ts)
+- [src/db/repositories/analytics.ts](file://src/db/repositories/analytics.ts)
+- [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts)
+
 ## Dependency Analysis
 The API depends on:
 - Authentication via Firebase Admin SDK for token verification.
 - Storage via Cloudflare R2 for media handling.
-- Database via Drizzle ORM for persistent data.
+- Database via Drizzle ORM for persistent data, **including specialized analytics tables for high-volume event tracking**.
+- **Centralized analytics system with client-side tracker and server-side ingestion pipeline.**
 
 ```mermaid
 graph TB
 Auth["Auth Validator<br/>Firebase Admin"]
 DB["Database<br/>Drizzle ORM"]
 Store["Storage<br/>Cloudflare R2"]
+Analytics["Analytics System<br/>Event Tracking"]
 Routes["API Routes"]
 Routes --> Auth
 Routes --> DB
 Routes --> Store
+Routes --> Analytics
+Analytics --> DB
 ```
 
 **Diagram sources**
@@ -550,12 +649,18 @@ Routes --> Store
 - [src/lib/firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [src/lib/r2.ts](file://src/lib/r2.ts)
 - [src/db/schema.ts](file://src/db/schema.ts)
+- [src/lib/analytics/events.ts](file://src/lib/analytics/events.ts)
+- [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts)
+- [src/db/repositories/analytics.ts](file://src/db/repositories/analytics.ts)
 
 **Section sources**
 - [src/lib/auth.ts](file://src/lib/auth.ts)
 - [src/lib/firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [src/lib/r2.ts](file://src/lib/r2.ts)
 - [src/db/schema.ts](file://src/db/schema.ts)
+- [src/lib/analytics/events.ts](file://src/lib/analytics/events.ts)
+- [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts)
+- [src/db/repositories/analytics.ts](file://src/db/repositories/analytics.ts)
 
 ## Performance Considerations
 - Use pagination for large collections (reviews, cards).
@@ -563,6 +668,8 @@ Routes --> Store
 - Implement efficient queries and indexes in the database layer.
 - Stream large file uploads/downloads when possible.
 - Apply rate limiting to protect against abuse and ensure fair usage.
+- **Analytics system optimized for high-volume event ingestion with dictionary encoding, batch processing, and append-only storage design.**
+- **Client-side batching reduces network overhead and improves reliability.**
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -573,21 +680,24 @@ Common issues and resolutions:
 - 409 Conflict: handle duplicates (emails, votes) and resolve conflicts before retry.
 - 429 Too Many Requests: implement exponential backoff and respect rate limits.
 - 500 Internal Server Error: inspect server logs; check database connectivity and storage service health.
+- **Analytics events silently dropped**: Check event name whitelist, route normalization, and input validation rules.
 
 Debugging tips:
 - Enable verbose logging for failed requests.
 - Validate tokens using Firebase Admin SDK locally.
 - Test upload flows with small files first.
 - Use dry-run modes for migrations and destructive operations.
+- **Monitor analytics ingestion errors in server logs without affecting client functionality.**
 
 **Section sources**
 - [src/lib/auth.ts](file://src/lib/auth.ts)
 - [src/lib/firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [src/lib/imageUpload.ts](file://src/lib/imageUpload.ts)
 - [src/lib/r2.ts](file://src/lib/r2.ts)
+- [src/app/api/events/route.ts](file://src/app/api/events/route.ts)
 
 ## Conclusion
-The Smash or Pass API provides a robust set of endpoints for user management, list operations, reviews and voting, file uploads, moderation, analytics, and utilities. Authentication is enforced via Firebase ID tokens, and security best practices should be applied across all endpoints. Follow the provided schemas, error formats, and examples to integrate effectively. Adopt rate limiting, caching, and pagination to optimize performance and reliability.
+The Smash or Pass API provides a robust set of endpoints for user management, list operations, reviews and voting, file uploads, moderation, analytics, utilities, and **comprehensive analytics event ingestion**. Authentication is enforced via Firebase ID tokens, and security best practices should be applied across all endpoints. The **new analytics system enables sophisticated user behavior tracking with enterprise-grade validation and performance optimization**. Follow the provided schemas, error formats, and examples to integrate effectively. Adopt rate limiting, caching, and pagination to optimize performance and reliability.
 
 ## Appendices
 
@@ -611,6 +721,29 @@ end
 - [src/lib/auth.ts](file://src/lib/auth.ts)
 - [src/lib/firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 
+### Analytics Event Ingestion Flow
+```mermaid
+sequenceDiagram
+participant Client as "Client App"
+participant Tracker as "Analytics Tracker"
+participant API as "/api/events"
+participant DB as "Analytics DB"
+Client->>Tracker : trackEvent(name, payload)
+Tracker->>Tracker : Queue event + auto-enrich
+Note right of Tracker : Batch events (max 50)
+Tracker->>API : POST /api/events (batched)
+API->>API : Validate & sanitize events
+API->>DB : Dictionary encode & insert
+DB-->>API : Success
+API-->>Tracker : 204 No Content
+Tracker-->>Client : Fire-and-forget success
+```
+
+**Diagram sources**
+- [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts)
+- [src/app/api/events/route.ts](file://src/app/api/events/route.ts)
+- [src/db/repositories/analytics.ts](file://src/db/repositories/analytics.ts)
+
 ### Error Response Format
 All endpoints return consistent error structures:
 - status: numeric HTTP status code
@@ -633,3 +766,4 @@ Example:
 - Apply least privilege principles for roles and claims.
 - Monitor and log suspicious activity.
 - Securely manage secrets and credentials.
+- **Analytics system implements defense-in-depth with input validation, event whitelisting, and silent failure modes.**

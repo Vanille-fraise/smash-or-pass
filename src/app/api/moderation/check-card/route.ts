@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
 import { getCardById, updateCardVerified, deleteCard, getListById } from '@/db/repositories/lists';
 import { incrementInappropriateAttempts, getUserById } from '@/db/repositories/users';
-import { checkCardContent } from '@/lib/gemini';
+import { checkCardContent } from '@/lib/glm';
 import { db } from '@/db';
 import { moderationLog } from '@/db/schema';
 
@@ -25,8 +25,8 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Card not found' }, { status: 404 });
         }
 
-        // Check content using Gemini
-        const result = await checkCardContent(card.imageURL, card.name, card.description || undefined);
+        // Check content using GLM (image-only)
+        const result = await checkCardContent(card.imageURL);
 
         if (result.appropriate) {
             // Card passes moderation - mark as verified

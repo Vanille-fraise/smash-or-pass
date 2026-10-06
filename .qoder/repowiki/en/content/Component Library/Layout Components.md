@@ -7,11 +7,18 @@
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [TopNav.module.css](file://src/components/TopNav.module.css)
+- [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 - [layout.tsx](file://src/app/[lang]/layout.tsx)
 - [globals.css](file://src/app/globals.css)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated TopNav component documentation to reflect the removal of scale-105 hover animations
+- Simplified animation approach using color and opacity changes instead of transform scaling
+- Updated styling documentation to reflect the new transition patterns without hover scaling effects
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -25,10 +32,10 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document describes the layout components that form the structural framework of the application. It focuses on how DashboardLayout acts as the main shell, how Sidebar and SidebarItem provide navigation, and how TopNav renders the header with authentication context. It also covers responsive behavior, styling with CSS Modules, accessibility considerations, and usage patterns for integrating these components into pages.
+This document describes the layout components that form the structural framework of the application. It focuses on how DashboardLayout acts as the main shell, how Sidebar and SidebarItem provide navigation, and how TopNav renders the header with authentication context and flexible branding support. The system includes enhanced branding capabilities through the optional logo prop and dedicated BrandLogo component for consistent visual identity across the application. All interactive elements now use simplified transition animations with color and opacity changes, providing visual feedback without transform scaling effects.
 
 ## Project Structure
-The layout system is implemented under src/components/layout and integrates with global contexts for sidebar state and user authentication. The root app layout wraps routes with the dashboard shell to ensure consistent structure across authenticated views.
+The layout system is implemented under src/components/layout and integrates with global contexts for sidebar state and user authentication. The root app layout wraps routes with the dashboard shell to ensure consistent structure across authenticated views. The system supports flexible branding through the TopNav component's optional logo prop and the dedicated BrandLogo component, with simplified transition animations applied across all interactive elements.
 
 ```mermaid
 graph TB
@@ -38,10 +45,11 @@ DashboardLayout["DashboardLayout<br/>src/components/layout/DashboardLayout.tsx"]
 end
 subgraph "Navigation"
 Sidebar["Sidebar<br/>src/components/layout/Sidebar.tsx"]
-SidebarItem["SidebarItem<br/>src/components/layout/SiderbarItem.tsx"]
+SidebarItem["SidebarItem<br/>src/components/layout/SidebarItem.tsx"]
 end
-subgraph "Header"
+subgraph "Header & Branding"
 TopNav["TopNav<br/>src/components/TopNav.tsx"]
+BrandLogo["BrandLogo<br/>src/components/BrandLogo.tsx"]
 end
 subgraph "Contexts"
 SidebarCtx["SidebarContext<br/>src/context/SidebarContext.tsx"]
@@ -50,6 +58,7 @@ end
 RootLayout --> DashboardLayout
 DashboardLayout --> Sidebar
 DashboardLayout --> TopNav
+TopNav --> BrandLogo
 Sidebar --> SidebarItem
 Sidebar --> SidebarCtx
 TopNav --> AuthCtx
@@ -61,6 +70,7 @@ TopNav --> AuthCtx
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
@@ -70,6 +80,7 @@ TopNav --> AuthCtx
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
@@ -77,29 +88,33 @@ TopNav --> AuthCtx
 - DashboardLayout: Provides the main application shell, composes TopNav and Sidebar, manages responsive layout behavior, and renders page content.
 - Sidebar: Renders navigation menu items, handles open/close state (especially on mobile), and integrates with SidebarContext for shared state.
 - SidebarItem: Represents a single navigation entry with icon, label, active state, and click handlers; styled via CSS Modules.
-- TopNav: Renders the top header bar, displays user authentication status from AuthContext, and exposes primary navigation actions.
+- TopNav: Renders the top header bar with flexible branding support through an optional logo prop, displays user authentication status from AuthContext, and exposes primary navigation actions with simplified transition animations.
+- BrandLogo: Dedicated branding component that provides optimized SVG rendering with automatic fallback to image-based logos, supporting dynamic sizing and accessibility features.
 
 Key responsibilities:
 - Consistent layout across all dashboard pages
 - Responsive behavior between desktop and mobile
 - Centralized navigation state via SidebarContext
 - Authentication-aware UI via AuthContext
+- Flexible branding through optional logo props and dedicated BrandLogo component
+- **Updated** Simplified transition animations using color and opacity changes instead of transform scaling effects
 
 **Section sources**
 - [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
 ## Architecture Overview
-The layout architecture follows a composition pattern where DashboardLayout orchestrates the header and sidebar, while each component consumes relevant contexts for state and data.
+The layout architecture follows a composition pattern where DashboardLayout orchestrates the header and sidebar, while each component consumes relevant contexts for state and data. The system supports flexible branding through the TopNav component's optional logo prop and the dedicated BrandLogo component for consistent visual identity, with simplified transition animations applied throughout.
 
 ```mermaid
 classDiagram
 class DashboardLayout {
-+props children
++props children, sidebar
 +render()
 }
 class Sidebar {
@@ -114,9 +129,17 @@ class SidebarItem {
 +onClick()
 }
 class TopNav {
++props logo?
 +user
 +renderUserAvatar()
 +renderActions()
++renderLogo()
++simpleTransitions
+}
+class BrandLogo {
++props className?
++renderSVG()
++renderImage()
 }
 class SidebarContext {
 +isOpen
@@ -129,6 +152,7 @@ class AuthContext {
 }
 DashboardLayout --> Sidebar : "composes"
 DashboardLayout --> TopNav : "composes"
+TopNav --> BrandLogo : "optional usage"
 Sidebar --> SidebarItem : "renders"
 Sidebar --> SidebarContext : "consumes"
 TopNav --> AuthContext : "consumes"
@@ -139,6 +163,7 @@ TopNav --> AuthContext : "consumes"
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
@@ -153,6 +178,9 @@ Responsibilities:
 
 Props:
 - children: Page content rendered within the shell
+- sidebar: Navigation component to be rendered
+- notification: Optional notification display
+- autoOpenSidebarOnMobile: Optional auto-open behavior for mobile
 
 Behavior:
 - Integrates with SidebarContext to control sidebar visibility
@@ -230,9 +258,24 @@ Accessibility:
 
 ### TopNav
 Responsibilities:
-- Renders header bar with branding and actions
+- Renders header bar with flexible branding support and actions
 - Displays user authentication status from AuthContext
 - Provides quick access to key actions (e.g., profile, logout)
+- Supports custom logo rendering through optional logo prop
+- **Updated** Implements simplified transition animations without hover scaling effects
+
+**Updated** Enhanced with simplified transition animations for improved performance and cleaner interactions
+
+Interactive Elements with Simplified Transitions:
+- Logo: Uses standard Link styling with no special hover effects
+- Menu Button: `transition bg-black/30 hover:bg-black/40` (color change only)
+- Links: `hover:bg-white/10` (background color change only)
+- Signup Button: `transition hover:opacity-90` (opacity change only)
+- Profile Container: `transition bg-black/30 hover:bg-black/40` (color change only)
+- Setting Buttons: `transition bg-white/10 hover:bg-white/20` (color change only)
+
+Props:
+- logo?: Optional React node for custom logo rendering
 
 Authentication display:
 - Shows avatar or placeholder when logged in
@@ -242,9 +285,15 @@ Navigation elements:
 - Links to primary sections
 - Search or utility buttons if applicable
 
+Branding integration:
+- Accepts custom logo component via logo prop
+- Falls back to brand name display when no logo provided
+- Mobile-responsive logo handling
+
 Styling:
 - CSS Modules for header layout and interactions
 - Aligns with global design tokens
+- **Updated** Simplified transition animations using color and opacity changes without transform scaling
 
 Accessibility:
 - Proper heading hierarchy
@@ -254,6 +303,28 @@ Accessibility:
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [TopNav.module.css](file://src/components/TopNav.module.css)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
+
+### BrandLogo
+Responsibilities:
+- Provides optimized SVG rendering with automatic fallback to image-based logos
+- Handles dynamic sizing and accessibility features
+- Supports build-time optimization for SVG assets
+
+Features:
+- Automatic SVG inlining for optimal performance
+- Fallback to Next.js Image component for raster formats
+- Dynamic sizing support through className prop
+- Accessibility attributes including role="img" and aria-label
+
+Usage:
+- Can be passed directly to TopNav's logo prop
+- Supports custom styling through className prop
+- Automatically detects SVG vs image format
+
+Dedicated branding solution for consistent visual identity
+
+**Section sources**
+- [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 
 ### Context Integration
 SidebarContext:
@@ -269,13 +340,14 @@ AuthContext:
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
 ## Dependency Analysis
-The layout components depend on contexts for state and styling modules for presentation. The root layout ensures the shell is applied consistently across routes.
+The layout components depend on contexts for state and styling modules for presentation. The root layout ensures the shell is applied consistently across routes with integrated branding support and simplified transition animations.
 
 ```mermaid
 graph LR
 RootLayout["Root Layout<br/>src/app/[lang]/layout.tsx"] --> DashboardLayout["DashboardLayout<br/>src/components/layout/DashboardLayout.tsx"]
+RootLayout --> TopNav["TopNav<br/>src/components/TopNav.tsx"]
+TopNav --> BrandLogo["BrandLogo<br/>src/components/BrandLogo.tsx"]
 DashboardLayout --> Sidebar["Sidebar<br/>src/components/layout/Sidebar.tsx"]
-DashboardLayout --> TopNav["TopNav<br/>src/components/TopNav.tsx"]
 Sidebar --> SidebarItem["SidebarItem<br/>src/components/layout/SidebarItem.tsx"]
 Sidebar --> SidebarCtx["SidebarContext<br/>src/context/SidebarContext.tsx"]
 TopNav --> AuthCtx["AuthContext<br/>src/context/AuthContext.tsx"]
@@ -287,6 +359,7 @@ TopNav --> AuthCtx["AuthContext<br/>src/context/AuthContext.tsx"]
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
@@ -296,6 +369,7 @@ TopNav --> AuthCtx["AuthContext<br/>src/context/AuthContext.tsx"]
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
@@ -305,8 +379,10 @@ TopNav --> AuthCtx["AuthContext<br/>src/context/AuthContext.tsx"]
 - Avoid heavy computations in render paths; lift logic to hooks or utilities
 - Lazy-load non-critical assets like icons if necessary
 - Debounce resize handlers for responsive adjustments
-
-[No sources needed since this section provides general guidance]
+- BrandLogo component optimizes SVG rendering through inline markup for better performance
+- TopNav's optional logo prop allows for flexible branding without impacting performance when not used
+- **Updated** Simplified transition animations eliminate transform scaling overhead for improved performance
+- **Updated** Color and opacity changes are more performant than transform operations, reducing jank and improving perceived performance
 
 ## Troubleshooting Guide
 Common issues:
@@ -314,19 +390,25 @@ Common issues:
 - Active route highlighting incorrect: Ensure route matching logic aligns with current URL
 - TopNav not showing user info: Confirm AuthContext provider is mounted and user state is set
 - Styles not applying: Check CSS Module imports and class names
+- Logo not displaying correctly: Verify BrandLogo component is properly imported and className prop is applied
+- Custom logo not rendering: Ensure logo prop is passed correctly to TopNav component
+- **Updated** Transition animations not working: Verify CSS Modules are properly imported and Tailwind classes are applied correctly
+- **Updated** Inconsistent animation timing: Check that all interactive elements use consistent transition properties
 
 Debugging tips:
 - Log SidebarContext state changes during toggle events
 - Inspect computed styles in browser dev tools
 - Validate that contexts are provided at the correct level in the component tree
+- Check BrandLogo component's SVG rendering and fallback mechanisms
+- Verify TopNav's logo prop is receiving the expected React node
+- **Updated** Inspect CSS animations using browser developer tools to verify transition properties are applied correctly
 
 **Section sources**
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
 ## Conclusion
-The layout system centers around DashboardLayout as the application shell, with Sidebar and SidebarItem providing structured navigation and TopNav delivering header functionality. Contexts enable shared state and authentication awareness, while CSS Modules ensure maintainable styling. Together, these components create a cohesive, responsive, and accessible layout suitable for dashboard-driven applications.
-
-[No sources needed since this section summarizes without analyzing specific files]
+The layout system centers around DashboardLayout as the application shell, with Sidebar and SidebarItem providing structured navigation and TopNav delivering header functionality with enhanced branding capabilities and simplified transition animations. The addition of the optional logo prop and dedicated BrandLogo component enables flexible branding scenarios while maintaining consistent visual identity. Contexts enable shared state and authentication awareness, while CSS Modules ensure maintainable styling with simplified transition patterns. Together, these components create a cohesive, responsive, and accessible layout suitable for dashboard-driven applications with modern branding requirements and improved performance through simplified transition animations that use color and opacity changes instead of transform scaling effects.

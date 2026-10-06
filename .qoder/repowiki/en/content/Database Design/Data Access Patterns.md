@@ -7,6 +7,7 @@
 - [src/db/repositories/lists.ts](file://src/db/repositories/lists.ts)
 - [src/db/repositories/reviews.ts](file://src/db/repositories/reviews.ts)
 - [src/db/repositories/users.ts](file://src/db/repositories/users.ts)
+- [src/lib/listPagination.ts](file://src/lib/listPagination.ts)
 - [drizzle.config.ts](file://drizzle.config.ts)
 - [drizzle/0000_round_shaman.sql](file://drizzle/0000_round_shaman.sql)
 - [drizzle/0001_melodic_emma_frost.sql](file://drizzle/0001_melodic_emma_frost.sql)
@@ -21,6 +22,12 @@
 - [src/app/api/users/route.ts](file://src/app/api/users/route.ts)
 - [src/app/api/users/[uid]/route.ts](file://src/app/api/users/[uid]/route.ts)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated repository pattern section to reflect enhanced database query patterns with proper ascending ID tiebreaking for stable pagination ordering
+- Added detailed explanation of stable pagination implementation in the Lists Repository
+- Enhanced pagination and sorting sections with specific examples of deterministic ordering strategies
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -209,8 +216,28 @@ Optimization tips:
 - Use indexed columns for WHERE clauses.
 - Apply LIMIT/OFFSET or keyset pagination for large datasets.
 
+**Enhanced Pagination with Stable Ordering**
+The Lists Repository implements robust pagination with deterministic ordering to ensure consistent results across multiple requests. The `getPublicListPreviews` function uses a multi-level ordering strategy:
+
+1. Primary sort by play count (descending)
+2. Secondary sort by creation date (descending) 
+3. **Final unique tiebreaker**: ascending list ID to ensure total ordering
+
+This approach guarantees that offset-based pagination never returns duplicate records, even when multiple lists have identical play counts and creation dates. The ascending ID tiebreaker makes the ordering completely deterministic and stable.
+
+```typescript
+// Example of stable pagination ordering
+.orderBy(
+    desc(sql`coalesce(${queryParts.playCounts.playCount}, 0)`),
+    desc(lists.createdAt),
+    // Final unique tiebreaker: makes the order total so offset paging
+    // can never return the same list twice.
+    asc(lists.id)
+)
+```
+
 **Section sources**
-- [src/db/repositories/lists.ts](file://src/db/repositories/lists.ts)
+- [src/db/repositories/lists.ts:126-161](file://src/db/repositories/lists.ts#L126-L161)
 - [src/app/api/smash-lists/route.ts](file://src/app/api/smash-lists/route.ts)
 - [src/app/api/smash-lists/[list]/route.ts](file://src/app/api/smash-lists/[list]/route.ts)
 
@@ -281,6 +308,9 @@ Implementation notes:
 - Use EXPLAIN plans to identify slow queries.
 - Batch operations where possible to reduce round trips.
 
+**Stable Pagination Strategy**
+For reliable pagination, always include a unique identifier (like ID) as the final ORDER BY clause to ensure deterministic ordering. This prevents duplicate records from appearing across different pages when using OFFSET-based pagination.
+
 [No sources needed since this section provides general guidance]
 
 ### Testing Data Access Layers
@@ -343,6 +373,13 @@ DBCfg --> Migrations["drizzle/*.sql"]
 - Caching: Cache hot reads with appropriate TTLs; invalidate on writes.
 - Transactions: Keep them short and focused; avoid holding locks longer than necessary.
 
+**Stable Pagination Performance**
+When implementing stable pagination with ascending ID tiebreaking:
+- Ensure the ID column is indexed for optimal performance
+- Consider composite indexes for complex multi-column ORDER BY clauses
+- Monitor query execution plans to verify index usage
+- Balance between deterministic ordering and query performance
+
 [No sources needed since this section provides general guidance]
 
 ## Troubleshooting Guide
@@ -352,6 +389,7 @@ Common issues and resolutions:
 - Slow queries: Analyze EXPLAIN output; add missing indexes; refactor queries.
 - Data inconsistency: Ensure proper transaction boundaries; verify atomic updates.
 - Migration failures: Roll back to last known good state; inspect migration logs.
+- **Pagination inconsistencies**: When experiencing duplicate records in paginated results, ensure your ORDER BY clauses include a unique identifier as the final tiebreaker.
 
 Error handling strategy:
 - Normalize database errors into application-level exceptions.
@@ -361,7 +399,7 @@ Error handling strategy:
 [No sources needed since this section provides general guidance]
 
 ## Conclusion
-The Smash or Pass application employs a clear repository pattern over Drizzle ORM to encapsulate data access. By organizing queries, transactions, and optimizations within dedicated repositories, the codebase remains maintainable and scalable. Following the recommended practices for indexing, caching, and concurrency will further improve performance and reliability.
+The Smash or Pass application employs a clear repository pattern over Drizzle ORM to encapsulate data access. By organizing queries, transactions, and optimizations within dedicated repositories, the codebase remains maintainable and scalable. The recent enhancements to stable pagination with ascending ID tiebreaking ensure reliable and predictable data retrieval across all paginated endpoints. Following the recommended practices for indexing, caching, and concurrency will further improve performance and reliability.
 
 [No sources needed since this section summarizes without analyzing specific files]
 
@@ -373,6 +411,17 @@ The Smash or Pass application employs a clear repository pattern over Drizzle OR
 - Filter lists by owner, visibility, and tags.
 - Sort by created_at or popularity.
 - Paginate using LIMIT/OFFSET or cursor-based approach.
+- **Implement stable ordering** with ascending ID as final tiebreaker to prevent duplicate records.
+
+**Stable Pagination Example:**
+```typescript
+// Recommended pattern for stable pagination
+.orderBy(
+    desc(primarySortColumn),
+    desc(secondarySortColumn),
+    asc(uniqueId) // Always include unique ID as final tiebreaker
+)
+```
 
 [No sources needed since this section provides general guidance]
 

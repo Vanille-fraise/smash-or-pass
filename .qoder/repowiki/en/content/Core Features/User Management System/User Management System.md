@@ -25,7 +25,16 @@
 - [schema.ts](file://src/db/schema.ts)
 - [users.ts (repository)](file://src/db/repositories/users.ts)
 - [index.ts (db)](file://src/db/index.ts)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Removed all references to emoji preference handling from user profiles and API endpoints
+- Updated user schema documentation to reflect current preference fields (soundsEnabled, motionEnabled)
+- Revised profile management sections to focus on active features
+- Updated database schema documentation to show current user table structure
+- Enhanced troubleshooting guide with current preference management
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -39,7 +48,7 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the User Management System with a focus on Firebase authentication, session management, profile creation and editing, avatar upload, and account upgrades. It covers the end-to-end flow from guest to authenticated users, user data persistence, security considerations, and performance optimizations. It also provides practical examples for registration, login/logout, profile updates, and avatar management, along with guidance on the AuthContext provider pattern and integration with Firebase Admin SDK.
+This document explains the User Management System with a focus on Firebase authentication, session management, profile creation and editing, avatar upload, and account upgrades. It covers the end-to-end flow from guest to authenticated users, user data persistence, security considerations, and performance optimizations. The system currently manages user preferences for sounds and motion effects, with emoji preferences having been removed as part of recent cleanup efforts.
 
 ## Project Structure
 The User Management System is implemented as a Next.js application with:
@@ -57,6 +66,7 @@ EPM["EditProfileModal"]
 CPM["CompleteProfileModal"]
 IA["ImageUpload / MultiImageUpload"]
 UA["UserAvatar"]
+TN["TopNav Settings"]
 end
 subgraph "Server"
 UR["API: /api/users/*"]
@@ -74,6 +84,7 @@ EPM --> UR
 CPM --> UR
 IA --> UR
 UA --> UR
+TN --> UR
 UR --> FAS
 UR --> DBI
 DBI --> SCH
@@ -88,6 +99,7 @@ DBI --> REPO
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
 - [MultiImageUpload.tsx](file://src/components/MultiImageUpload.tsx)
 - [UserAvatar.tsx](file://src/components/UserAvatar.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [route.ts (users)](file://src/app/api/users/route.ts)
 - [index.ts (db)](file://src/db/index.ts)
 - [schema.ts](file://src/db/schema.ts)
@@ -110,6 +122,7 @@ DBI --> REPO
 - [EditProfileModal.tsx](file://src/components/EditProfileModal.tsx)
 - [CompleteProfileModal.tsx](file://src/components/CompleteProfileModal.tsx)
 - [AuthModal.tsx](file://src/components/AuthModal.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [route.ts (users)](file://src/app/api/users/route.ts)
 - [route.ts (users/[uid])](file://src/app/api/users/[uid]/route.ts)
 - [route.ts (users/[uid]/avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
@@ -122,10 +135,11 @@ DBI --> REPO
 - AuthContext Provider: Centralizes Firebase auth state, token refresh, and user presence across the app.
 - Auth utilities: Encapsulates Firebase client calls for sign-in, sign-up, password reset, and session handling.
 - Server-side auth verification: Validates tokens via Firebase Admin SDK in API routes.
-- Users repository and schema: Manages persistent user profiles and metadata.
+- Users repository and schema: Manages persistent user profiles and metadata including sound and motion preferences.
 - Upload components: Handle avatar and image uploads through server endpoints.
 - Profile modals: Provide guided flows for completing or editing user profiles.
 - Account upgrades: Integrate upgrade logic and entitlements.
+- Preference management: Handles user preferences for sounds and motion effects.
 
 **Section sources**
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
@@ -144,6 +158,7 @@ DBI --> REPO
 - [EditProfileModal.tsx](file://src/components/EditProfileModal.tsx)
 - [CompleteProfileModal.tsx](file://src/components/CompleteProfileModal.tsx)
 - [AuthModal.tsx](file://src/components/AuthModal.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [route.ts (users)](file://src/app/api/users/route.ts)
 - [route.ts (users/[uid])](file://src/app/api/users/[uid]/route.ts)
 - [route.ts (users/[uid]/avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
@@ -222,6 +237,7 @@ HandleError --> ShowLogin
 - Subscribes to Firebase auth state and maintains a normalized user object.
 - Exposes helper methods for token retrieval and logout.
 - Integrates with UI prompts to guide users through incomplete profiles.
+- Manages user preferences for sounds and motion effects.
 
 ```mermaid
 classDiagram
@@ -233,6 +249,8 @@ class AuthContext {
 +logout()
 +getIdToken()
 +updateUserProfile(data)
++toggleSound()
++toggleMotion()
 }
 class FirebaseClient {
 +onAuthStateChanged()
@@ -330,6 +348,7 @@ AC-->>UI : Redirect to home
 - CompleteProfileModal guides first-time users to fill required fields.
 - EditProfileModal allows updating display name, bio, and other attributes.
 - Updates are persisted via API routes that verify tokens and write to the database.
+- Profile updates include language preferences and media settings.
 
 ```mermaid
 sequenceDiagram
@@ -484,15 +503,20 @@ AC-->>UI : Resume with merged state
 - Schema defines user entities, including identifiers, profile fields, and timestamps.
 - Repository functions encapsulate CRUD operations and validations.
 - DB index centralizes connection and transaction helpers.
+- **Updated**: Current user schema includes sound and motion preferences, with emoji preferences removed.
 
 ```mermaid
 erDiagram
 USER {
 uuid id PK
 string email UK
-string displayName
-text bio
-string avatarUrl
+string username
+text photoURL
+string language
+boolean isGuest
+integer inappropriateCardPublishAttempts
+boolean soundsEnabled
+boolean motionEnabled
 timestamp createdAt
 timestamp updatedAt
 }
@@ -508,6 +532,40 @@ timestamp updatedAt
 - [users.ts (repository)](file://src/db/repositories/users.ts)
 - [index.ts (db)](file://src/db/index.ts)
 
+### User Preferences Management
+- Sound preferences control audio feedback throughout the application.
+- Motion preferences manage device tilt and motion-based interactions.
+- Preferences are stored in the user profile and synchronized across sessions.
+- **Updated**: Emoji preferences have been removed from the system.
+
+```mermaid
+sequenceDiagram
+participant U as "User"
+participant UI as "TopNav Settings"
+participant AC as "AuthContext"
+participant API as "API : /api/users"
+participant DB as "Database"
+U->>UI : Toggle sound/motion setting
+UI->>AC : Call toggleSound()/toggleMotion()
+AC->>API : PUT /api/users (preference update)
+API->>DB : Update user preference
+DB-->>API : Success
+API-->>AC : Updated preference
+AC-->>UI : Reflect change in UI
+```
+
+**Diagram sources**
+- [TopNav.tsx](file://src/components/TopNav.tsx)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [route.ts (users)](file://src/app/api/users/route.ts)
+- [users.ts (repository)](file://src/db/repositories/users.ts)
+
+**Section sources**
+- [TopNav.tsx](file://src/components/TopNav.tsx)
+- [AuthContext.tsx](file://src/context/AuthContext.tsx)
+- [route.ts (users)](file://src/app/api/users/route.ts)
+- [users.ts (repository)](file://src/db/repositories/users.ts)
+
 ## Dependency Analysis
 The following diagram shows key dependencies between client, server, and external services.
 
@@ -519,6 +577,7 @@ AM["AuthModal.tsx"] --> AC
 EPM["EditProfileModal.tsx"] --> AC
 IA["ImageUpload.tsx"] --> AC
 UA["UserAvatar.tsx"] --> AC
+TN["TopNav.tsx"] --> AC
 APIU["/api/users/*"] --> FAS["firebaseAdmin.ts"]
 APIU --> DBI["db/index.ts"]
 DBI --> SCH["db/schema.ts"]
@@ -540,6 +599,7 @@ AC --> FAE["firebaseAuthErrorMessage.ts"]
 - [EditProfileModal.tsx](file://src/components/EditProfileModal.tsx)
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
 - [UserAvatar.tsx](file://src/components/UserAvatar.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [route.ts (users)](file://src/app/api/users/route.ts)
 - [index.ts (db)](file://src/db/index.ts)
 - [schema.ts](file://src/db/schema.ts)
@@ -557,6 +617,7 @@ AC --> FAE["firebaseAuthErrorMessage.ts"]
 - [EditProfileModal.tsx](file://src/components/EditProfileModal.tsx)
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
 - [UserAvatar.tsx](file://src/components/UserAvatar.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [route.ts (users)](file://src/app/api/users/route.ts)
 - [index.ts (db)](file://src/db/index.ts)
 - [schema.ts](file://src/db/schema.ts)
@@ -568,9 +629,8 @@ AC --> FAE["firebaseAuthErrorMessage.ts"]
 - Use efficient image compression and caching strategies for avatars.
 - Cache frequently accessed user data on the client with short TTLs.
 - Validate inputs early to reduce server load and avoid expensive operations.
-- Leverage Firebase’s offline capabilities judiciously and reconcile state on reconnect.
-
-[No sources needed since this section provides general guidance]
+- Leverage Firebase's offline capabilities judiciously and reconcile state on reconnect.
+- **Updated**: Preference toggles should be optimized to minimize network requests.
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -579,6 +639,7 @@ Common issues and resolutions:
 - Upload failures: Check file size limits, MIME type validation, and storage permissions.
 - Profile save errors: Inspect validation rules and ensure required fields are present.
 - Localization of errors: Use centralized error message mapping for consistent UX.
+- **Updated**: Preference sync issues: Verify that sound and motion preference updates are properly persisted and reflected across sessions.
 
 **Section sources**
 - [firebaseAuthErrorMessage.ts](file://src/lib/firebaseAuthErrorMessage.ts)
@@ -587,4 +648,4 @@ Common issues and resolutions:
 - [route.ts (users/[uid]/avatar)](file://src/app/api/users/[uid]/avatar/route.ts)
 
 ## Conclusion
-The User Management System combines Firebase Authentication with robust server-side validation and persistent storage to deliver a secure, scalable experience. By leveraging the AuthContext provider pattern, clear API contracts, and modular components, the system supports seamless transitions from guest to authenticated users, reliable profile management, and extensible upgrade features. Following the outlined best practices ensures maintainability, performance, and strong security posture.
+The User Management System combines Firebase Authentication with robust server-side validation and persistent storage to deliver a secure, scalable experience. By leveraging the AuthContext provider pattern, clear API contracts, and modular components, the system supports seamless transitions from guest to authenticated users, reliable profile management, and extensible upgrade features. The removal of emoji preferences has streamlined the user preference system, focusing on essential features like sound and motion controls. Following the outlined best practices ensures maintainability, performance, and strong security posture.

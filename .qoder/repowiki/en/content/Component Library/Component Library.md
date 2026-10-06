@@ -40,15 +40,17 @@
 - [ImageUpload.module.css](file://src/components/ImageUpload.module.css)
 - [TopNav.module.css](file://src/components/TopNav.module.css)
 - [ParallaxCanvas.module.css](file://src/components/parallax/ParallaxCanvas.module.css)
+- [globals.css](file://src/app/globals.css)
+- [postcss.config.mjs](file://postcss.config.mjs)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Removed all references to the DOM-based FoilOverlay component and CSS-based foil system that has been completely eliminated
-- Updated SwipeCard component documentation to reflect simplified API with direct ParallaxCanvas integration for holographic effects
-- Revised architecture diagrams to show the new integrated foil system within the parallax rendering pipeline
-- Updated performance considerations to reflect the WebGL-based foil implementation
-- Simplified troubleshooting guide by removing obsolete foil overlay debugging information
+- Updated theme system documentation to reflect consolidated dark-only mode implementation
+- Removed all references to light mode support, CSS custom properties for theming, and Tailwind dark: classes
+- Updated styling approaches section to document fixed dark color schemes without conditional theme logic
+- Revised accessibility guidelines to focus on dark mode contrast requirements
+- Updated troubleshooting guide with dark mode-specific debugging information
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -68,7 +70,7 @@
 
 The Smash or Pass application features a comprehensive React component library built with Next.js, TypeScript, and modern web technologies. This component library provides reusable UI elements designed for a swipe-based card interaction experience, similar to popular dating applications. The library emphasizes accessibility, performance, and responsive design while supporting multiple languages and internationalization.
 
-The component system is organized into logical categories including layout components, interactive elements, modals, media handling, and utility components. Each component follows consistent patterns for props, events, and styling approaches using both CSS Modules and Tailwind CSS.
+The component system is organized into logical categories including layout components, interactive elements, modals, media handling, and utility components. Each component follows consistent patterns for props, events, and styling approaches using both CSS Modules and Tailwind CSS. The application now operates exclusively in dark mode, providing a consistent visual experience across all devices and screen sizes.
 
 ## Project Structure
 
@@ -121,6 +123,7 @@ subgraph "Styles"
 SM[CSS Modules]
 TW[Tailwind CSS]
 PCMS[Parallax Canvas Styles]
+GC[Global Dark Theme]
 end
 DL --> SB
 SB --> SBI
@@ -152,27 +155,23 @@ VCM --> M
 
 ### Modal System
 
-The modal system provides a foundation for all overlay components in the application. It handles focus management, keyboard navigation, and backdrop interactions.
+The modal system provides a foundation for all overlay components in the application. It handles focus management, keyboard navigation, and backdrop interactions with a consistent dark theme appearance.
 
 #### Props Interface
 - `isOpen`: boolean - Controls modal visibility
 - `onClose`: function - Callback when modal closes
 - `title`: string - Modal header text
 - `children`: ReactNode - Modal content
-- `size`: 'small' | 'medium' | 'large' - Modal dimensions
-- `closeOnBackdropClick`: boolean - Close behavior on backdrop click
-- `closeOnEscape`: boolean - Close behavior on escape key
+- `size`: 'default' | 'wide' - Modal dimensions
+- `closable`: boolean - Close behavior on backdrop click and escape key
 
 #### Events
-- `onOpen`: Triggered when modal opens
-- `onClose`: Triggered when modal closes
-- `onBackdropClick`: Triggered when backdrop is clicked
+- `onClose`: Triggered when modal closes via backdrop click or escape key
 
 #### Customization Options
-- CSS custom properties for theming
-- Animation duration configuration
-- Focus trap customization
-- Backdrop opacity settings
+- Fixed dark background with `bg-zinc-900` for modal content
+- Consistent spacing and typography throughout
+- Backdrop blur effects for depth perception
 
 **Section sources**
 - [Modal.tsx](file://src/components/Modal.tsx)
@@ -230,22 +229,19 @@ The component now passes the `foil` prop directly to the ParallaxCanvas componen
 - [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
 
 #### TextButton Component
-A flexible button component with text content and various styling options.
+A flexible button component with text content and various styling options, designed specifically for dark mode interfaces.
 
 ##### Props
 - `children`: ReactNode - Button text content
-- `variant`: 'primary' | 'secondary' | 'ghost' - Visual style variant
-- `size`: 'small' | 'medium' | 'large' - Button size
-- `disabled`: boolean - Disabled state
-- `loading`: boolean - Loading indicator
-- `onClick`: function - Click handler
-- `className`: string - Additional CSS classes
+- `href?: string` - Navigation link destination
+- `className?: string` - Additional CSS classes
+- `...props` - All standard button attributes
 
-##### Accessibility Features
-- ARIA labels support
-- Keyboard navigation
-- Screen reader compatibility
-- Focus management
+##### Styling Features
+- White border with white background for high contrast
+- Hover effects that invert colors (black background, white text)
+- Disabled states with reduced opacity
+- Consistent padding and rounded corners
 
 **Section sources**
 - [TextButton.tsx](file://src/components/TextButton.tsx)
@@ -288,7 +284,7 @@ Extended version supporting multiple image uploads with batch operations.
 ### Layout Components
 
 #### DashboardLayout Component
-Provides the main layout structure for dashboard pages with sidebar navigation and content area.
+Provides the main layout structure for dashboard pages with sidebar navigation and content area, optimized for dark mode presentation.
 
 ##### Structure
 - Header section with navigation
@@ -297,9 +293,16 @@ Provides the main layout structure for dashboard pages with sidebar navigation a
 - Responsive breakpoints
 
 ##### Props
-- `sidebarOpen`: boolean - Sidebar visibility
-- `onToggleSidebar`: function - Toggle handler
-- `headerContent`: ReactNode - Custom header content
+- `sidebar`: ReactNode - Sidebar content
+- `children`: ReactNode - Main content
+- `notification?: { message: string; type: "success" | "error" }` - Notification display
+- `autoOpenSidebarOnMobile?: boolean` - Auto-open sidebar on mobile
+
+##### Dark Mode Features
+- Transparent backgrounds with backdrop blur effects
+- Consistent dark color scheme throughout
+- High contrast text and borders
+- Mobile-responsive sidebar with touch-friendly controls
 
 **Section sources**
 - [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
@@ -412,8 +415,7 @@ class Modal {
 +string title
 +ReactNode children
 +string size
-+boolean closeOnBackdropClick
-+boolean closeOnEscape
++boolean closable
 +render() void
 +handleKeyDown(event) void
 +handleBackdropClick() void
@@ -642,12 +644,12 @@ FeatureComponents --> LayoutComponents
 
 ### WCAG Compliance Standards
 
-All components follow WCAG 2.1 AA guidelines:
+All components follow WCAG 2.1 AA guidelines with specific attention to dark mode accessibility:
 
 #### Keyboard Navigation
 - Full keyboard operability
 - Logical tab order
-- Visible focus indicators
+- Visible focus indicators with high contrast
 - Escape key support for modals
 
 #### Screen Reader Support
@@ -657,21 +659,24 @@ All components follow WCAG 2.1 AA guidelines:
 - Proper heading hierarchy
 
 #### Color Contrast
-- Minimum 4.5:1 contrast ratio
-- Color-independent information
+- Minimum 4.5:1 contrast ratio for normal text
+- Minimum 3:1 contrast ratio for large text and UI components
+- Color-independent information presentation
 - Focus indicators not color-only
 
 #### Interactive Elements
 - Touch target size minimum 44x44px
-- Clear error messages
+- Clear error messages with high contrast
 - Success feedback for actions
+- Consistent dark mode color palette
 
 ### Testing Accessibility
 
 - Automated accessibility testing with axe-core
 - Manual keyboard navigation testing
 - Screen reader testing with NVDA and VoiceOver
-- Color contrast validation
+- Color contrast validation against WCAG standards
+- Dark mode specific testing for readability
 
 ## Styling Approaches
 
@@ -697,19 +702,36 @@ CSS Modules provide scoped styling with automatic class name hashing:
 
 ### Tailwind CSS Usage
 
-Utility-first CSS framework for rapid development:
+Utility-first CSS framework for rapid development with consistent dark mode styling:
 
 ```jsx
 // Example Tailwind Usage
-<div className="p-4 rounded-lg bg-white shadow-md dark:bg-gray-800">
-  <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+<div className="p-4 rounded-lg bg-zinc-900">
+  <h2 className="text-xl font-semibold text-white">
     Component Title
   </h2>
-  <p className="mt-2 text-gray-600 dark:text-gray-300">
+  <p className="mt-2 text-zinc-400">
     Component description text
   </p>
 </div>
 ```
+
+### Global Dark Theme Configuration
+
+**Updated** The application now uses a consolidated dark-only theme system:
+
+#### Global CSS Variables
+- `--background: #0a0a0a` - Primary background color
+- `--foreground: #ededed` - Primary text color
+- `--card-width: min(90vw, 24rem)` - Card width constraint
+- `--mobile-form-control-font-size: 16px` - Mobile form sizing
+- `--mobile-form-control-line-height: 1.5` - Mobile form line height
+
+#### Theme Configuration
+- Fixed dark color scheme without conditional theme switching
+- Consistent typography using Geist fonts
+- Optimized for dark mode readability
+- No light mode support or theme toggle functionality
 
 ### WebGL-Based Foil Styling
 
@@ -721,12 +743,12 @@ Utility-first CSS framework for rapid development:
 
 ### Design System Tokens
 
-Consistent design tokens across the application:
+Consistent design tokens across the application focused on dark mode:
 
-- **Colors**: Primary, secondary, semantic colors
-- **Typography**: Font families, sizes, weights
+- **Colors**: Dark backgrounds, light text, semantic colors optimized for dark mode
+- **Typography**: Font families, sizes, weights with high contrast ratios
 - **Spacing**: Consistent spacing scale
-- **Shadows**: Elevation levels
+- **Shadows**: Elevation levels suitable for dark backgrounds
 - **Breakpoints**: Responsive design breakpoints
 
 ## Responsive Design Patterns
@@ -762,6 +784,7 @@ Components adapt their behavior and appearance based on screen size:
 - Grid layouts adjust column count
 - Touch interactions optimized for mobile
 - Content density adjusts for screen real estate
+- Consistent dark mode appearance across all devices
 
 ## Troubleshooting Guide
 
@@ -800,6 +823,28 @@ Components adapt their behavior and appearance based on screen size:
 - Confirm that foil textures are loading correctly from the `/foil/img/` directory
 - Validate that the card's tilt system is functioning (check `cardTilt` ref values)
 
+### Dark Mode Specific Issues
+
+**Updated** Common dark mode related problems and solutions:
+
+#### Contrast Issues
+- Verify color combinations meet WCAG 2.1 AA standards
+- Test text readability against dark backgrounds
+- Check focus indicators have sufficient contrast
+- Validate semantic color usage (errors, warnings, success)
+
+#### Background Problems
+- Ensure consistent use of `bg-zinc-900` and `bg-[#0a0a0a]` for backgrounds
+- Check that transparent overlays maintain readability
+- Verify gradient backgrounds work correctly on dark themes
+- Test component appearance across different screen brightness levels
+
+#### Typography Readability
+- Confirm text colors use appropriate zinc shades (`text-white`, `text-zinc-400`)
+- Check that headings have sufficient weight and size
+- Verify body text meets minimum contrast requirements
+- Test font rendering at different sizes and weights
+
 ### Debugging Tools
 
 - **React DevTools**: Component inspection and state debugging
@@ -807,6 +852,7 @@ Components adapt their behavior and appearance based on screen size:
 - **Console Logging**: Strategic logging for issue diagnosis
 - **Performance Profiling**: Identify bottlenecks and optimization opportunities
 - **WebGL Inspector**: Browser developer tools for WebGL debugging
+- **Color Contrast Checker**: Validate accessibility compliance
 
 ## Conclusion
 
@@ -819,7 +865,8 @@ Key strengths include:
 - **Comprehensive documentation** for developer productivity
 - **Flexible styling system** supporting both CSS Modules and Tailwind CSS
 - **Advanced WebGL graphics** providing superior visual effects through Three.js and GLSL shaders
+- **Consistent dark mode implementation** providing optimal viewing experience
 
-**Updated** Recent improvements include the complete redesign of the foil system from a DOM-based overlay approach to an integrated WebGL solution. The new architecture eliminates the problematic FoilOverlay component entirely, replacing it with a more performant and visually superior system that renders holographic effects directly within the Three.js scene. This change provides better performance, improved visual quality, and simpler integration through the streamlined `foil` prop interface.
+**Updated** Recent improvements include the complete consolidation of the theme system to dark-only mode. The application now operates exclusively in dark mode, eliminating complexity from theme switching logic while providing a consistent, optimized visual experience. This change simplifies the codebase, improves performance by removing conditional theme logic, and ensures optimal contrast and readability across all components.
 
 The component library continues to evolve with regular updates, new features, and improved accessibility compliance, making it a solid foundation for the Smash or Pass application and potential future projects.

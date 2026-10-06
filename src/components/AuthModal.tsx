@@ -125,6 +125,18 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
                 </button>
             </form>
 
+            <div className="mt-4 text-center text-sm">
+                <span className="text-zinc-500">
+                    {isLogin ? dictionary.auth.dont_have_account : dictionary.auth.already_have_account}
+                </span>{" "}
+                <button
+                    onClick={() => setIsLogin(!isLogin)}
+                    className="font-medium underline hover:no-underline text-white"
+                >
+                    {isLogin ? dictionary.auth.signup : dictionary.auth.login}
+                </button>
+            </div>
+
             <div className="my-6 flex items-center gap-4">
                 <div className="h-px flex-1 bg-zinc-700" />
                 <span className="text-xs text-zinc-500">{dictionary.auth.or}</span>
@@ -157,18 +169,6 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
                 {dictionary.auth.continue_with_google}
             </button>
 
-            <div className="mt-6 text-center text-sm">
-                <span className="text-zinc-500">
-                    {isLogin ? dictionary.auth.dont_have_account : dictionary.auth.already_have_account}
-                </span>{" "}
-                <button
-                    onClick={() => setIsLogin(!isLogin)}
-                    className="font-medium underline hover:no-underline text-white"
-                >
-                    {isLogin ? dictionary.auth.signup : dictionary.auth.login}
-                </button>
-            </div>
-
             {/* Guest Login Section */}
             <div className="mt-6 flex items-center gap-4">
                 <div className="h-px flex-1 bg-zinc-700" />
@@ -178,10 +178,7 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
 
             <button
                 onClick={handleGuest}
-                className={`mt-4 w-full rounded-md border bg-transparent py-2 font-medium border-zinc-700 text-zinc-400 ${isGuest
-                    ? "bg-zinc-800/60"
-                    : "hover:bg-zinc-800"
-                    }`}
+                className="flex w-full items-center justify-center gap-2 rounded-md border py-2 font-medium border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700 mt-4"
             >
                 {isGuest ? dictionary.auth.logged_as_guest : dictionary.auth.login_as_guest}
             </button>

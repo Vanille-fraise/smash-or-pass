@@ -2,7 +2,7 @@ import { NextRequest, NextResponse, after } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
 import { getListById, getCardsForModeration, getAllCardsForList, updateCardVerified, updateListVerified, deleteCard, updateListVerifiedMetadata, getFirstVerifiedCard } from '@/db/repositories/lists';
 import { incrementInappropriateAttempts, getUserById } from '@/db/repositories/users';
-import { checkCardContent, checkListMetadata } from '@/lib/gemini';
+import { checkCardContent, checkListMetadata } from '@/lib/glm';
 import { processCards } from '@/lib/cardImagePipeline';
 import { db } from '@/db';
 import { moderationLog } from '@/db/schema';
@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
 
         if (cardsToCheck.length > 0) {
             const moderationPromises = cardsToCheck.map(async (card) => {
-                const result = await checkCardContent(card.imageURL, card.name, card.description || undefined);
+                const result = await checkCardContent(card.imageURL);
 
                 if (result.error) {
                     return { error: true, removed: false };

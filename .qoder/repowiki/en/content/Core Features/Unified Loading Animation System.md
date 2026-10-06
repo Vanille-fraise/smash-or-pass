@@ -20,6 +20,7 @@
 - Implemented navigation bridging for seamless page transitions
 - Updated all components to use new LoaderContext API (useLoaderGate, useLoader)
 - Removed old component-level loading hooks in favor of context-managed states
+- **Enhanced**: Smashed page now uses improved circular spinner instead of complex card loader for better visual feedback and perceived performance
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -42,6 +43,7 @@ The system includes:
 - Navigation bridging that maintains the loader during page transitions
 - Content gating mechanism that ensures smooth content reveals after loading completes
 - Integration points throughout the application using the simplified useLoaderGate hook
+- **Enhanced**: Context-aware loading strategies including both complex animations and simple spinners based on use case requirements
 
 ## Project Structure
 The loading animation system now centers around a global context provider with focused integration points:
@@ -49,6 +51,7 @@ The loading animation system now centers around a global context provider with f
 - Core animation component (LoadingCards) remains unchanged but is now managed by context
 - Simplified hooks for components to integrate loading states
 - Global layout provider wrapping the entire application
+- **Enhanced**: Mixed loading strategies supporting both complex animations and simple indicators
 
 ```mermaid
 graph TB
@@ -70,7 +73,7 @@ end
 subgraph "Host Components"
 Deck["Deck.tsx"]
 Recap["DeckRecap.tsx"]
-Smashed["smashed/page.tsx"]
+Smashed["smashed/page.tsx<br/>(Circular Spinner)"]
 Playlist["PlayListLink.tsx"]
 NotFound["not-found.tsx"]
 end
@@ -81,7 +84,7 @@ LP --> NB
 LP --> PB
 Deck --> UG
 Recap --> UG
-Smashed --> UG
+Smashed --> DirectSpinner
 Playlist --> NB
 NotFound --> UG
 ```
@@ -90,12 +93,14 @@ NotFound --> UG
 - [LoaderContext.tsx:90-285](file://src/context/LoaderContext.tsx#L90-L285)
 - [LoadingCards.tsx:212-250](file://src/components/LoadingCards.tsx#L212-L250)
 - [Deck.tsx:177-186](file://src/components/Deck.tsx#L177-L186)
+- [smashed/page.tsx:320-324](file://src/app/[lang]/smashed/page.tsx#L320-L324)
 - [PlayListLink.tsx:21-32](file://src/components/PlayListLink.tsx#L21-L32)
 
 **Section sources**
 - [LoaderContext.tsx:90-285](file://src/context/LoaderContext.tsx#L90-L285)
 - [LoadingCards.tsx:212-250](file://src/components/LoadingCards.tsx#L212-L250)
 - [Deck.tsx:177-186](file://src/components/Deck.tsx#L177-L186)
+- [smashed/page.tsx:320-324](file://src/app/[lang]/smashed/page.tsx#L320-L324)
 - [PlayListLink.tsx:21-32](file://src/components/PlayListLink.tsx#L21-L32)
 
 ## Core Components
@@ -118,7 +123,7 @@ The system now consists of three main architectural layers:
 - Now receives finishing mode from the central context rather than individual components
 - Maintains its sophisticated physics-based rolling animation with grab-and-swing interactions
 
-**Updated** The architecture has shifted from per-component loading management to centralized context management, providing better coordination and smoother user experiences.
+**Updated** The architecture has shifted from per-component loading management to centralized context management, providing better coordination and smoother user experiences. Additionally, certain pages like the smashed page now opt for simpler loading indicators when appropriate.
 
 **Section sources**
 - [LoaderContext.tsx:34-88](file://src/context/LoaderContext.tsx#L34-L88)
@@ -215,6 +220,24 @@ The simplified hook provides an easy interface for components to participate in 
 **Section sources**
 - [LoaderContext.tsx:64-88](file://src/context/LoaderContext.tsx#L64-L88)
 
+### Enhanced Loading Strategies
+The system now supports different loading strategies based on component requirements:
+
+#### Complex Animations (LoadingCards)
+- Used for full-screen loading experiences where rich animations enhance UX
+- Provides sophisticated physics-based interactions and visual feedback
+- Managed through the centralized LoaderContext for consistency
+
+#### Simple Spinners (Direct Implementation)
+- Used for lightweight loading scenarios where minimal overhead is preferred
+- Provides immediate visual feedback without complex animation costs
+- Example: Smashed page uses this approach for better perceived performance
+
+**Updated** The smashed page specifically implements a direct circular spinner solution instead of using the complex LoadingCards component, providing better performance and perceived speed for list review loading.
+
+**Section sources**
+- [smashed/page.tsx:320-324](file://src/app/[lang]/smashed/page.tsx#L320-L324)
+
 ### Integration Points
 Components have been updated to use the new context-based system:
 
@@ -224,6 +247,7 @@ Components have been updated to use the new context-based system:
 - Coordinates multiple loading scenarios (auth, data fetch, list loading)
 
 #### Smashed Page
+- **Enhanced**: Uses direct circular spinner implementation for better performance
 - Simplified loading management for review details
 - Consistent loading experience across different data fetching scenarios
 
@@ -233,7 +257,7 @@ Components have been updated to use the new context-based system:
 
 **Section sources**
 - [Deck.tsx:177-229](file://src/components/Deck.tsx#L177-L229)
-- [smashed/page.tsx:54-57](file://src/app/[lang]/smashed/page.tsx#L54-L57)
+- [smashed/page.tsx:320-324](file://src/app/[lang]/smashed/page.tsx#L320-L324)
 - [PlayListLink.tsx:21-32](file://src/components/PlayListLink.tsx#L21-L32)
 
 ## Dependency Analysis
@@ -248,7 +272,7 @@ LC --> NB["Navigation Bridge"]
 Deck["Deck.tsx"] --> UG
 Deck --> NB
 Recap["DeckRecap.tsx"] --> UG
-Smashed["smashed/page.tsx"] --> UG
+Smashed["smashed/page.tsx"] --> DirectSpinner
 Playlist["PlayListLink.tsx"] --> NB
 NotFound["not-found.tsx"] --> UG
 ```
@@ -258,15 +282,18 @@ NotFound["not-found.tsx"] --> UG
 - Clear separation between loading logic and presentation
 - Improved testability through context abstraction
 - Reduced prop drilling and state synchronization issues
+- **Enhanced**: Flexible loading strategies allowing components to choose appropriate loading approaches
 
 **Diagram sources**
 - [LoaderContext.tsx:90-285](file://src/context/LoaderContext.tsx#L90-L285)
 - [Deck.tsx:177-229](file://src/components/Deck.tsx#L177-L229)
+- [smashed/page.tsx:320-324](file://src/app/[lang]/smashed/page.tsx#L320-L324)
 - [PlayListLink.tsx:21-32](file://src/components/PlayListLink.tsx#L21-L32)
 
 **Section sources**
 - [LoaderContext.tsx:90-285](file://src/context/LoaderContext.tsx#L90-L285)
 - [Deck.tsx:177-229](file://src/components/Deck.tsx#L177-L229)
+- [smashed/page.tsx:320-324](file://src/app/[lang]/smashed/page.tsx#L320-L324)
 - [PlayListLink.tsx:21-32](file://src/components/PlayListLink.tsx#L21-L32)
 
 ## Performance Considerations
@@ -286,6 +313,11 @@ The new architecture introduces several performance optimizations:
 - Proper cleanup of event listeners and timers
 - Efficient subscription management for finished cycle callbacks
 - Safe timeout handling for edge cases
+
+### Enhanced Performance Strategy
+- **New**: Context-aware loading strategy selection allows components to choose optimal loading approaches
+- Simple spinners for lightweight operations reduce animation overhead
+- Complex animations reserved for scenarios where they enhance user experience
 
 ## Troubleshooting Guide
 Common issues and resolutions for the new system:
@@ -309,15 +341,24 @@ Common issues and resolutions for the new system:
 - Monitor overlay phase transitions for excessive changes
 - Check for memory leaks in component cleanup
 - Analyze render patterns for unnecessary re-renders
+- **Enhanced**: Evaluate whether complex animations are necessary for the specific use case
+
+### Loading Indicator Selection
+- **New**: Assess whether simple spinners would provide better performance than complex animations
+- Consider user expectations and context when choosing loading strategies
+- Test both approaches to determine which provides better perceived performance
 
 **Section sources**
 - [LoaderContext.tsx:138-227](file://src/context/LoaderContext.tsx#L138-L227)
 - [LoaderContext.tsx:64-88](file://src/context/LoaderContext.tsx#L64-L88)
+- [smashed/page.tsx:320-324](file://src/app/[lang]/smashed/page.tsx#L320-L324)
 
 ## Conclusion
 The refactored Unified Loading Animation System provides a robust, scalable foundation for loading experiences across the application. By centralizing loading state management in a context provider, the system achieves better coordination between components, smoother navigation transitions, and more predictable behavior. The simplified API surface makes it easier for developers to implement consistent loading experiences while maintaining the sophisticated animation capabilities of the underlying LoadingCards component.
 
 The new architecture's emphasis on persistent overlays, ref-counted key acquisition, and navigation bridging ensures that users experience seamless transitions between loading states and actual content, regardless of the complexity of the underlying data fetching or navigation patterns.
+
+**Enhanced** The addition of flexible loading strategies allows components to choose the most appropriate loading approach for their specific needs, balancing visual richness with performance considerations. The smashed page's adoption of simple circular spinners demonstrates how the system can accommodate both complex animations and lightweight indicators based on contextual requirements.
 
 ## Appendices
 
@@ -335,9 +376,9 @@ if (showLoader) {
 }
 ```
 
-#### After (New Pattern)
+#### After (New Pattern - Complex Animation)
 ```typescript
-// Context-based loading management
+// Context-based loading management with complex animation
 const { showContent } = useLoaderGate(isLoading, "unique-key");
 if (showContent) {
   <ActualContent />
@@ -347,6 +388,18 @@ if (showContent) {
 }
 ```
 
+#### Alternative (Simple Spinner)
+```typescript
+// Direct spinner implementation for lightweight loading
+{isLoading ? (
+  <div className="flex h-full items-center justify-center">
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white"></div>
+  </div>
+) : (
+  <ActualContent />
+)}
+```
+
 ### API Reference
 - `useLoaderGate(isLoading: boolean, key: string)` - Main hook for components
 - `useLoader()` - Access to full loader API for advanced scenarios
@@ -354,6 +407,13 @@ if (showContent) {
 - `beginNavigation()` - Method for navigation bridging
 - `revealAfterCycle(cb)` - For redirect flows without data loading
 
+### Loading Strategy Guidelines
+- **Use LoadingCards** for full-screen loading experiences where rich animations enhance UX
+- **Use Simple Spinners** for lightweight operations where minimal overhead is preferred
+- **Consider Context** when choosing loading strategies - match the complexity to the user expectation
+- **Test Both Approaches** to determine which provides better perceived performance for your specific use case
+
 **Section sources**
 - [LoaderContext.tsx:34-88](file://src/context/LoaderContext.tsx#L34-L88)
 - [LoaderContext.tsx:186-201](file://src/context/LoaderContext.tsx#L186-L201)
+- [smashed/page.tsx:320-324](file://src/app/[lang]/smashed/page.tsx#L320-L324)

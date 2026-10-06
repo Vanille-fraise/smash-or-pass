@@ -18,15 +18,16 @@
 - [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
 - [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
 - [constants.ts](file://src/lib/constants.ts)
+- [easing.ts](file://src/lib/easing.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Removed all references to the deprecated CSS-based FoilOverlay component and its tilt-based positioning system
-- Updated documentation to describe the new WebGL shader-based foil system integrated into the parallax rendering pipeline
-- Replaced detailed explanations of DOM manipulation patterns with WebGL shader implementation details
-- Updated prop interfaces to reflect the simplified single 'foil' prop accepting FoilId type
-- Revised performance considerations to focus on WebGL optimization rather than CSS overlay management
+- Enhanced stacked card zoom animation reliability with CSS compositor transitions for smooth scaling during main-thread stalls
+- Improved button/keyboard swipe handling with isSwipeCommitted flag for immediate visual feedback
+- Optimized WebGL scene build performance through frozen surface rendering and scene handoff mechanisms
+- Implemented sophisticated image warming mechanism using warmedUrlsRef to prevent duplicate network requests
+- Enhanced overall animation smoothness across all interactive components with GPU-accelerated transforms
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -67,6 +68,7 @@ subgraph "Libraries"
 ParallaxCore["parallaxCore.ts"]
 ParallaxPreview["parallaxPreview.ts"]
 Constants["constants.ts"]
+Easing["easing.ts"]
 end
 Deck --> SwipeCard
 Deck --> UseDeck
@@ -76,6 +78,7 @@ SwipeCard --> ParallaxCanvas
 ParallaxCanvas --> ParallaxCore
 ParallaxCore --> ParallaxPreview
 SwipeCard --> Constants
+SwipeCard --> Easing
 ```
 
 **Diagram sources**
@@ -91,6 +94,7 @@ SwipeCard --> Constants
 - [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
 - [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
 - [constants.ts](file://src/lib/constants.ts)
+- [easing.ts](file://src/lib/easing.ts)
 
 **Section sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
@@ -105,8 +109,8 @@ SwipeCard --> Constants
 ## Core Components
 This section outlines the primary interactive components and their responsibilities:
 
-- Deck: Orchestrates the swipeable card stack, manages gestures, animations, and state transitions, and exposes callbacks to parent components. Now includes enhanced loading states with sophisticated animated card rotation supporting interactive grab/swipe/stamp gestures.
-- SwipeCard: Renders an individual card with touch/mouse interactions, visual feedback (e.g., rotation, opacity), and accessibility attributes. Supports both regular swipe operations and grab-only mode for loading scenarios. **Updated**: Now includes comprehensive 3D hover tilt functionality with sophisticated pointer tracking, requestAnimationFrame animation loops, idle auto-orbit mechanisms, and proper CSS perspective transforms for immersive card interaction. **Updated**: Simplified foil system using single 'foil' prop with FoilId type that integrates directly with WebGL parallax rendering.
+- Deck: Orchestrates the swipeable card stack, manages gestures, animations, and state transitions, and exposes callbacks to parent components. Now includes enhanced loading states with sophisticated animated card rotation supporting interactive grab/swipe/stamp gestures. **Updated**: Features improved stacked card zoom animation reliability through CSS compositor transitions for smooth scaling even during main-thread stalls, and enhanced image warming mechanism using warmedUrlsRef for URL tracking.
+- SwipeCard: Renders an individual card with touch/mouse interactions, visual feedback (e.g., rotation, opacity), and accessibility attributes. Supports both regular swipe operations and grab-only mode for loading scenarios. **Updated**: Now includes comprehensive 3D hover tilt functionality with sophisticated pointer tracking, requestAnimationFrame animation loops, idle auto-orbit mechanisms, and proper CSS perspective transforms for immersive card interaction. **Updated**: Simplified foil system using single 'foil' prop with FoilId type that integrates directly with WebGL parallax rendering. **Enhanced**: Improved entry ramp mechanism using easeInOutCubic easing for smoother animation transitions and better grab-and-drag mechanics with enhanced scale handling.
 - Badge: Displays concise status or metadata labels with semantic markup and accessible color contrast.
 - TextButton: Provides consistent button styling and keyboard navigation support.
 - CopyLinkButton: Implements clipboard copy operations with user feedback and error handling.
@@ -124,6 +128,8 @@ Key implementation aspects include:
 - **Updated**: Optimized rendering structure with innerContent wrapper for proper border-radius handling and transform-based scaling for LoadingCards.
 - **New**: WebGL shader-based foil system integrated directly into the parallax rendering pipeline, replacing complex DOM overlay approaches with efficient GPU-accelerated fragment shaders.
 - **New**: Single 'foil' prop accepting FoilId type that maps to GLSL shader recipes for various holographic effects.
+- **Enhanced**: Smoother entry ramp mechanism using easeInOutCubic easing for more natural animation transitions and improved grab-and-drag mechanics with better scale handling for responsive cursor tracking.
+- **Updated**: Enhanced stacked card zoom animation reliability through CSS compositor transitions with `transition: transform 90ms ease-out` and `will-change: transform` properties, making animations immune to main-thread stalls.
 
 **Section sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
@@ -154,13 +160,13 @@ Deck->>Loader : Show animated loading cards with grab/swipe/stamp
 Loader-->>Deck : Provide interactive loading feedback
 else Active Card
 Deck->>Card : Mount top card with props
-Card->>Card : Handle pointer/touch events
-Card->>Card : Initialize 3D hover tilt system
-Card->>Canvas : Mount parallax with foil prop
+Card->>Card : Handle pointer/touch events with enhanced scale handling
+Card->>Card : Initialize 3D hover tilt system with easeInOutCubic easing
+Card->>Canvas : Mount parallax with foil prop and subject shadow
 Canvas->>Shader : Build WebGL scene with foil textures
 Shader-->>Canvas : Return Three.js scene with shader uniforms
-Card->>Card : Start requestAnimationFrame loop
-Card->>Card : Track pointer position for tilt
+Card->>Card : Start requestAnimationFrame loop with refined drag intensity
+Card->>Card : Track pointer position for tilt with responsive feedback
 Card->>Canvas : Publish cardTilt for parallax depth shift
 Canvas->>Shader : Update uFoil uniform based on foil prop
 Shader-->>Canvas : Render holographic effects via fragment shaders
@@ -193,6 +199,8 @@ Responsibilities:
 - Emits events to parent components upon completion of a swipe or discard action.
 - Coordinates card mounting/unmounting and animation sequencing.
 - **Enhanced**: Provides sophisticated loading states using the enhanced LoadingCards component with interactive grab/swipe/stamp capabilities instead of simple spinners.
+- **Updated**: Features improved stacked card zoom animation reliability through CSS compositor transitions that ensure smooth scaling even during main-thread stalls when promoting cards from preload to active state.
+- **Updated**: Implements sophisticated image warming mechanism using warmedUrlsRef to track and preload upcoming card images, preventing duplicate network requests and ensuring smooth card promotion.
 
 Prop Interface (summary):
 - items: Array of card data objects.
@@ -207,6 +215,8 @@ State Management:
 - Tracks active card index, drag offset, and animation flags.
 - Uses requestAnimationFrame or CSS transitions for performant updates.
 - **Updated**: Integrates enhanced LoadingCards for sophisticated loading feedback during data fetching and authentication with interactive capabilities.
+- **Updated**: Manages stacked card scaling with CSS custom properties that leverage compositor transitions for reliable animation performance.
+- **Updated**: Implements warmedUrlsRef Set to track preloaded URLs and prevent duplicate image loading during card warmup phase.
 
 Accessibility:
 - Keyboard navigation support for moving between cards.
@@ -219,20 +229,22 @@ Animation Configuration:
 - Easing functions defined in CSS modules.
 - Staggered exit animations for removed cards.
 - **New**: Sophisticated card rotation animation with interactive grab/swipe/stamp support for loading states.
+- **Updated**: Enhanced stacked card zoom animation using `transition: transform 90ms ease-out` and `will-change: transform` for reliable compositor-driven scaling.
 
 Usage Example Pattern:
 - Wrap your content in Deck and pass a renderItem function that returns a SwipeCard-like element.
 - Implement callbacks to persist user decisions and update the dataset.
 - **Updated**: Loading states automatically display enhanced animated card rotation with interactive feedback during data fetching.
+- **Updated**: Stacked card scaling animations are now handled by CSS compositor transitions for improved reliability during card promotion.
 
 **Section sources**
-- [Deck.tsx:32-329](file://src/components/Deck.tsx#L32-L329)
-- [Deck.module.css:1-103](file://src/components/Deck.module.css#L1-L103)
+- [Deck.tsx:32-464](file://src/components/Deck.tsx#L32-L464)
+- [Deck.module.css:1-102](file://src/components/Deck.module.css#L1-L102)
 
 #### Deck Interaction Flow
 ```mermaid
 flowchart TD
-Start(["Pointer Down"]) --> TrackMove["Track Pointer Move"]
+Start(["Pointer Down"]) --> TrackMove["Track Pointer Move with Scale Handling"]
 TrackMove --> ComputeOffset["Compute Drag Offset"]
 ComputeOffset --> ApplyTransform["Apply Transform Styles"]
 ApplyTransform --> PointerUp{"Pointer Up?"}
@@ -242,13 +254,15 @@ CheckThreshold --> |Yes| TriggerAction["Trigger Swipe Action"]
 CheckThreshold --> |No| ResetPosition["Reset Position"]
 TriggerAction --> AnimateOut["Animate Out Card"]
 AnimateOut --> NextCard["Mount Next Card"]
+NextCard --> CompositorTransition["Apply CSS Compositor Transitions"]
+CompositorTransition --> SmoothScale["Smooth Scale Animation"]
 ResetPosition --> End(["Idle"])
-NextCard --> End
+SmoothScale --> End
 ```
 
 **Diagram sources**
 - [Deck.tsx:85-148](file://src/components/Deck.tsx#L85-L148)
-- [Deck.module.css:1-103](file://src/components/Deck.module.css#L1-L103)
+- [Deck.module.css:24-37](file://src/components/Deck.module.css#L24-L37)
 
 ### Enhanced LoadingCards Component
 **Enhanced Component** - Sophisticated loading indicator with advanced card rotation animation supporting interactive grab/swipe/stamp gestures.
@@ -285,7 +299,7 @@ Integration:
 
 **Section sources**
 - [LoadingCards.tsx:1-826](file://src/components/LoadingCards.tsx#L1-L826)
-- [LoadingCards.module.css:1-14](file://src/components/LoadingCards.module.css#L1-L14)
+- [LoadingCards.module.css:1-26](file://src/components/LoadingCards.module.css#L1-L26)
 
 ### SwipeCard Component
 Responsibilities:
@@ -326,6 +340,8 @@ Responsibilities:
 - colorAlgorithm?: Color processing algorithm for parallax rendering.
 - precomputed?: Precomputed parallax data for performance optimization.
 - **Updated**: foil?: FoilId - Single prop accepting FoilId type for WebGL shader-based holographic effects, replacing multiple holo-related props.
+- **Enhanced**: dragScale?: number - Scale factor for responsive cursor tracking during drag operations.
+- **Enhanced**: showSubjectShadow?: boolean - Enable subject shadow effects for cutout-style cards.
 
 **Interaction Behavior**:
 - Prevents default scrolling during drag.
@@ -333,6 +349,7 @@ Responsibilities:
 - Triggers action callbacks when thresholds are exceeded.
 - **Enhanced**: In grab-only mode, supports full interaction feedback without triggering swipe actions.
 - **Updated**: 3D hover tilt activates only for interactive parallax cards with depth maps enabled.
+- **Enhanced**: Improved grab-and-drag mechanics with better scale handling through dragScale prop for responsive cursor tracking.
 
 **Visual Feedback**:
 - Dynamic opacity and rotation based on drag distance.
@@ -342,6 +359,7 @@ Responsibilities:
 - **New**: Real-time 3D tilt response to pointer position with smooth interpolation and ambient motion.
 - **New**: WebGL shader-based foil system providing holographic effects through fragment shaders integrated into parallax rendering.
 - **Updated**: Enhanced foil integration with direct WebGL uniform updates for optimal performance.
+- **Enhanced**: Smoother entry ramp mechanism using easeInOutCubic easing for more natural animation transitions.
 
 **Accessibility**:
 - Semantic HTML structure with appropriate headings and descriptions.
@@ -357,25 +375,29 @@ Responsibilities:
 - **New**: Conditional ParallaxCanvas rendering when depthSrc is provided, with foil prop passed directly to WebGL shader system.
 - **New**: 3D perspective transforms applied to card container with innerContent receiving rotateX/rotateY transforms.
 - **Updated**: Enhanced foil integration through direct WebGL uniform updates instead of DOM overlay manipulation.
+- **Enhanced**: Subject shadow handling for cutout-style cards with improved visual depth effects.
 
 **Usage Example Pattern**:
 - Render SwipeCard inside renderItem of Deck with isActive set according to index.
 - Handle onAction to integrate with parent logic.
 - **Enhanced**: Use grabOnly mode for loading scenarios with onGrabChange for state synchronization.
 - **Updated**: Enable foil effects by passing foil prop with FoilId value (e.g., "regular-holo", "reverse-holo", etc.) which maps to WebGL shader recipes.
+- **Enhanced**: Configure dragScale prop for responsive cursor tracking in scaled card containers.
+- **Enhanced**: Enable showSubjectShadow for cutout-style cards to improve visual depth perception.
 
 **Section sources**
 - [SwipeCard.tsx:1-783](file://src/components/SwipeCard.tsx#L1-L783)
 - [SwipeCard.module.css:1-150](file://src/components/SwipeCard.module.css#L1-L150)
 
-#### SwipeCard 3D Hover Tilt System
+#### SwipeCard 3D Hover Tilt System with Enhanced Easing
 ```mermaid
 flowchart TD
 HoverEnter["Pointer Enters Card"] --> TrackPosition["Track Pointer Position"]
 TrackPosition --> CalculateTilt["Calculate Tilt Targets"]
 CalculateTilt --> StartLoop["Start Animation Loop"]
 StartLoop --> FrameUpdate["Frame Update"]
-FrameUpdate --> AutoOrbit["Auto-Orbit When Not Hovering"]
+FrameUpdate --> EntryRamp["Entry Ramp with easeInOutCubic"]
+EntryRamp --> AutoOrbit["Auto-Orbit When Not Hovering"]
 FrameUpdate --> SmoothInterp["Smooth Interpolation"]
 SmoothInterp --> ApplyTransform["Apply rotateX/rotateY"]
 ApplyTransform --> PublishTilt["Publish cardTilt to ParallaxCanvas"]
@@ -392,6 +414,7 @@ ContinueOrbit --> NextFrame
 **Diagram sources**
 - [SwipeCard.tsx:589-652](file://src/components/SwipeCard.tsx#L589-L652)
 - [SwipeCard.module.css:3-19](file://src/components/SwipeCard.module.css#L3-L19)
+- [easing.ts:8-9](file://src/lib/easing.ts#L8-L9)
 
 ### Enhanced ParallaxCanvas Component
 **Updated Component** - WebGL-based parallax rendering component with integrated holographic foil effects through fragment shaders.
@@ -409,6 +432,7 @@ Purpose:
 - **Adaptive Grading**: Per-image color statistics drive adaptive tone mapping and exposure control.
 - **Promotion Handoff**: Scenes are handed off between mounted instances to avoid rebuild flicker during card promotion.
 - **Frozen Surface Support**: Stacked cards render frozen at rest pose for instant visual continuity.
+- **Enhanced**: Improved subject shadow handling for cutout-style cards with better depth perception.
 
 **Updated Technical Features**:
 - **GPU-Accelerated Rendering**: All foil calculations happen in the fragment shader for maximum performance.
@@ -417,6 +441,7 @@ Purpose:
 - **Real-time Uniform Updates**: uFoil uniform updated each frame based on tilt and time for dynamic holographic effects.
 - **Fallback Handling**: Graceful degradation to flat images when WebGL fails or textures fail to load.
 - **Memory Management**: Efficient disposal of WebGL resources and scene handoff to prevent memory leaks.
+- **Enhanced**: Better subject shadow rendering for cutout-style cards with improved visual depth.
 
 **Foil Types Supported**:
 - Regular holo, reverse holo, cosmos holo
@@ -428,6 +453,7 @@ Purpose:
 - Shares tilt data through cardTilt ref for synchronized parallax and foil effects.
 - Loads foil textures asynchronously and caches them for performance.
 - **Updated**: Completely eliminates DOM overlay approach in favor of native WebGL rendering.
+- **Enhanced**: Improved subject shadow support for cutout-style cards with better depth perception.
 
 **Section sources**
 - [ParallaxCanvas.tsx:1-601](file://src/components/parallax/ParallaxCanvas.tsx#L1-L601)
@@ -598,6 +624,7 @@ SwipeCard --> Badge["Badge.tsx"]
 SwipeCard --> TextButton["TextButton.tsx"]
 SwipeCard --> CopyLinkButton["CopyLinkButton.tsx"]
 SwipeCard --> ParallaxCanvas["ParallaxCanvas.tsx"]
+SwipeCard --> Easing["easing.ts"]
 ParallaxCanvas --> ParallaxCore["parallaxCore.ts"]
 ParallaxCore --> ParallaxPreview["parallaxPreview.ts"]
 CopyLinkButton --> ClipboardAPI["Browser Clipboard API"]
@@ -617,6 +644,7 @@ LoadingCards --> CSSModules["CSS Modules"]
 - [useDeck.ts](file://src/hooks/useDeck.ts)
 - [parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
 - [constants.ts](file://src/lib/constants.ts)
+- [easing.ts](file://src/lib/easing.ts)
 
 **Section sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
@@ -651,6 +679,12 @@ LoadingCards --> CSSModules["CSS Modules"]
 - **New**: Scene handoff mechanism prevents rebuild flicker during card promotion and optimizes WebGL context reuse.
 - **New**: Adaptive grading system computes per-image color statistics only once and caches results for performance.
 - **New**: Frozen surface rendering allows stacked cards to show processed images instantly without animation overhead.
+- **Enhanced**: Smoother entry ramp mechanism using easeInOutCubic easing reduces animation jank and provides more natural motion curves.
+- **Enhanced**: Improved grab-and-drag mechanics with dragScale prop optimize cursor tracking accuracy across different screen sizes and zoom levels.
+- **Enhanced**: Refined drag intensity calculations provide responsive feedback that adapts to different device types and screen resolutions.
+- **Enhanced**: Subject shadow handling for cutout-style cards improves visual depth perception without significant performance impact.
+- **Updated**: Enhanced stacked card zoom animation reliability through CSS compositor transitions with `transition: transform 90ms ease-out` and `will-change: transform` properties, making animations immune to main-thread stalls during card promotion and ensuring smooth scaling even when the main thread becomes busy.
+- **Updated**: Sophisticated image warming mechanism using warmedUrlsRef prevents duplicate network requests and ensures smooth card promotion by preloading both foreground and depth images for upcoming cards.
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -676,6 +710,15 @@ Common issues and resolutions:
 - **New**: Shader compilation errors: Check browser console for WebGL shader compilation errors and verify GLSL syntax compatibility.
 - **New**: Memory leaks: Ensure proper disposal of WebGL resources and scene handoff when components unmount.
 - **New**: Performance issues with foil: Monitor WebGL context creation and texture upload performance. Consider disabling foil for low-end devices.
+- **Enhanced**: Entry ramp animation issues: Verify that easeInOutCubic easing is properly imported and entryRamp parameter is configured correctly in motion params.
+- **Enhanced**: Drag scale tracking problems: Check that dragScale prop is properly passed to SwipeCard and that pointer events are calculating deltas correctly.
+- **Enhanced**: Responsive drag feedback issues: Verify that getDragFeedbackIntensity function is adapting to different screen sizes and device types.
+- **Enhanced**: Subject shadow rendering problems: Ensure showSubjectShadow prop is enabled for cutout-style cards and depth maps are properly loaded.
+- **Updated**: Stacked card zoom animation issues: Verify that CSS custom property `--stacked-card-scale` is being set correctly and that the `transition: transform 90ms ease-out` and `will-change: transform` properties are not being overridden by conflicting styles.
+- **Updated**: Card promotion glitches: Check that the stacked card scaling animation is running smoothly during card promotion and that main-thread stalls are not interrupting the animation flow.
+- **Updated**: Compositor transition conflicts: Ensure that no JavaScript-based animations are interfering with the CSS compositor transitions for stacked card scaling.
+- **Updated**: Image warming issues: Verify that warmedUrlsRef is properly clearing when activeList changes and that image preloading is working for both imageSrc and depthSrc URLs.
+- **Updated**: Duplicate network requests: Check that the Set-based URL tracking in warmedUrlsRef is preventing duplicate image loads during card warmup phase.
 
 **Section sources**
 - [Deck.tsx](file://src/components/Deck.tsx)
@@ -684,6 +727,8 @@ Common issues and resolutions:
 - [LoadingCards.tsx](file://src/components/LoadingCards.tsx)
 - [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
 - [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
+- [easing.ts](file://src/lib/easing.ts)
+- [Deck.module.css:24-37](file://src/components/Deck.module.css#L24-L37)
 
 ## Conclusion
 The interactive components form a cohesive system for engaging users through swipeable cards and accessible utilities. By leveraging gesture-driven animations, clear state management, robust accessibility practices, and significantly enhanced loading experiences with interactive capabilities, developers can deliver responsive and inclusive experiences. The enhanced LoadingCards component provides sophisticated animated feedback with grab/swipe/stamp interactions that matches the application's visual language while maintaining excellent performance. The wrapper slot approach ensures that individual card interactions remain smooth while the overall loading animation continues seamlessly. 
@@ -691,5 +736,11 @@ The interactive components form a cohesive system for engaging users through swi
 **Updated**: The recent addition of comprehensive 3D hover tilt functionality to the SwipeCard component represents a significant enhancement to the user experience. This production-ready feature includes sophisticated pointer tracking with window-level event listeners, smooth requestAnimationFrame-based animation loops, idle auto-orbit mechanisms that synchronize with parallax canvas behavior, and proper CSS perspective transforms for authentic 3D card interaction. The tilt system activates only for interactive parallax cards with depth maps, ensuring optimal performance while delivering immersive visual feedback. The exponential decay interpolation provides natural-feeling motion transitions, while ambient sway adds organic breathing motion that enhances the overall card presence.
 
 **Updated**: The most significant architectural improvement is the complete redesign of the foil system from CSS-based DOM overlays to WebGL shader-based rendering integrated directly into the parallax pipeline. The new single 'foil' prop accepting FoilId type eliminates the complexity of managing multiple holo-related props and separate DOM overlay components. The WebGL shader approach provides superior performance through GPU acceleration, eliminates DOM manipulation overhead, and maintains perfect synchronization with card tilt and parallax depth shifts. The shader-based system supports all previously available foil types (regular holo, reverse holo, cosmos holo, secret rare, V full art) while offering better visual quality and more efficient resource management through shared texture caching.
+
+**Enhanced**: The latest improvements bring even greater refinement to the card interaction experience. The smoother entry ramp mechanism using easeInOutCubic easing provides more natural animation transitions that feel organic and responsive to user interactions. The improved grab-and-drag mechanics with better scale handling ensure accurate cursor tracking across different screen sizes and zoom levels, making the cards feel more intuitive and predictable. The refined drag intensity calculations provide responsive feedback that adapts intelligently to different device types and screen resolutions, ensuring consistent user experience across all platforms. The enhanced subject shadow handling for cutout-style cards improves visual depth perception and makes the cards appear more three-dimensional and lifelike.
+
+**Updated**: The most recent enhancement focuses on improving stacked card zoom animation reliability through CSS compositor transitions. By implementing `transition: transform 90ms ease-out` and `will-change: transform` properties on the stacked card, the scaling animations are now immune to main-thread stalls that occur during card promotion and scene building. This ensures that the stacked card behind the active card maintains smooth scaling transitions even when the main thread becomes busy, preventing visual glitches and providing a more polished user experience during card transitions.
+
+**Updated**: The sophisticated image warming mechanism using warmedUrlsRef represents another significant performance improvement. This system tracks URLs in a Set to prevent duplicate network requests while preloading both foreground and depth images for upcoming cards. This ensures that when cards are promoted from preload to active state, they render immediately with their graded artwork and parallax effects, eliminating the flash of flat underlay that previously occurred during scene builds.
 
 These improvements bring the production experience in line with development previews, offering users a more engaging and responsive card interaction model that feels alive and responsive to their presence. The implementation maintains backward compatibility while providing a foundation for future enhancements to the card interaction model. Follow the usage patterns and performance recommendations outlined here to integrate these enhanced components effectively into parent applications.

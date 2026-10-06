@@ -31,7 +31,7 @@
         "dont_have_account": "Não tem uma conta?",
         "already_have_account": "Já tem uma conta?",
         "login_as_guest": "Continuar como convidado",
-        "logged_as_guest": "Conectado como convidado",
+        "logged_as_guest": "Continuar como convidado",
         "guest_cannot_create_list": "Convidados não podem criar listas. Por favor, faça login para criar suas próprias listas.",
         "login_to_continue": "Faça login para desbloquear todos os recursos",
         "login_with_email": "Entrar com Email",
@@ -102,7 +102,13 @@
         "show_all": "Mostrar tudo",
         "loading": "Carregando",
         "list_not_found": "Lista não encontrada",
-        "could_not_load": "Não foi possível carregar esta lista."
+        "could_not_load": "Não foi possível carregar esta lista.",
+        "share_opinion": "Compartilhe sua opinião",
+        "copy_image": "Copiar imagem",
+        "copy_playing_link": "Copiar link de reprodução",
+        "copied": "Copiado!",
+        "download_image": "Baixar imagem",
+        "recap_load_failed": "Não foi possível gerar a imagem. Tente novamente."
     },
     "editor": {
         "my_lists": "Minhas Listas",

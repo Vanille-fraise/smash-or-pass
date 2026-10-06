@@ -33,7 +33,7 @@ Mark all server-side credentials as Sensitive in Vercel:
 - `FIREBASE_ADMIN_PRIVATE_KEY`
 - `FIREBASE_ADMIN_CLIENT_EMAIL`
 - `FIREBASE_ADMIN_PROJECT_ID`
-- `GEMINI_API_KEY`
+- `ZAI_API_KEY`
 - `SMTP_PASS`
 - `SMTP_USER`
 - `CARD_IMAGE_MODAL_URL`

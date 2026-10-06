@@ -6,12 +6,21 @@
 - [drizzle.config.ts](file://drizzle.config.ts)
 - [src/db/index.ts](file://src/db/index.ts)
 - [src/db/schema.ts](file://src/db/schema.ts)
-- [drizzle/0000_round_shaman.sql](file://drizzle/0000_round_shaman.sql)
-- [drizzle/meta/_journal.json](file://drizzle/meta/_journal.json)
+- [drizzle/0010_illegal_vivisector.sql](file://drizzle/0010_illegal_vivisector.sql)
+- [src/app/api/events/route.ts](file://src/app/api/events/route.ts)
+- [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts)
+- [src/db/repositories/analytics.ts](file://src/db/repositories/analytics.ts)
 - [src/lib/r2.ts](file://src/lib/r2.ts)
 - [src/lib/firebaseAdmin.ts](file://src/lib/firebaseAdmin.ts)
 - [next.config.ts](file://next.config.ts)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Removed references to daily rollup aggregation and Vercel cron jobs that were part of the original analytics implementation
+- Updated maintenance procedures to reflect current analytics architecture with client-side tracking only
+- Simplified automated maintenance task descriptions to focus on existing functionality
+- Updated database backup procedures to reflect current schema structure
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -29,7 +38,7 @@
 
 ## Introduction
 
-This document provides comprehensive maintenance procedures for the Smash or Pass application. It covers database operations, migration management, routine maintenance tasks, disaster recovery planning, monitoring, performance optimization, security maintenance, and scaling considerations. The application uses Next.js with Drizzle ORM for database management and Firebase for authentication and storage services.
+This document provides comprehensive maintenance procedures for the Smash or Pass application. It covers database operations, migration management, routine maintenance tasks, disaster recovery planning, monitoring, performance optimization, security maintenance, and scaling considerations. The application uses Next.js with Drizzle ORM for database management and Firebase for authentication and storage services. The analytics system has been simplified to focus on client-side event tracking without server-side rollup aggregation.
 
 ## Project Structure Overview
 
@@ -41,15 +50,18 @@ subgraph "Frontend Layer"
 APP[Next.js App]
 COMPONENTS[React Components]
 HOOKS[Custom Hooks]
+ANALYTICS[Client Analytics Tracker]
 end
 subgraph "API Layer"
 ROUTES[API Routes]
 REPOSITORIES[Data Repositories]
+EVENTS_API[Events Ingest API]
 end
 subgraph "Data Layer"
 DRIZZLE[Drizzle ORM]
 SCHEMA[Database Schema]
 MIGRATIONS[SQL Migrations]
+ANALYTICS_DB[Analytics Tables]
 end
 subgraph "External Services"
 FIREBASE[Firebase Auth]
@@ -61,6 +73,10 @@ ROUTES --> REPOSITORIES
 REPOSITORIES --> DRIZZLE
 DRIZZLE --> SCHEMA
 DRIZZLE --> MIGRATIONS
+DRIZZLE --> ANALYTICS_DB
+APP --> ANALYTICS
+ANALYTICS --> EVENTS_API
+EVENTS_API --> REPOSITORIES
 ROUTES --> FIREBASE
 ROUTES --> R2
 ROUTES --> GEMINI
@@ -70,6 +86,7 @@ ROUTES --> GEMINI
 - [src/app/api/*](file://src/app/api/*)
 - [src/db/repositories/*](file://src/db/repositories/*)
 - [drizzle/*](file://drizzle/*)
+- [src/lib/analytics/tracker.ts](file://src/lib/analytics/tracker.ts)
 
 **Section sources**
 - [package.json:1-50](file://package.json#L1-L50)
@@ -80,7 +97,7 @@ ROUTES --> GEMINI
 ### Database Backup Procedures
 
 #### Automated Backups
-The application uses Drizzle ORM with SQL migrations, requiring regular database backups:
+The application uses Drizzle ORM with SQL migrations, requiring regular database backups. The current schema includes analytics tables for event tracking:
 
 1. **Full Database Backup**
    - Schedule daily full backups during low-traffic periods
@@ -127,6 +144,7 @@ mysqldump -u username -p dbname > backup_$(date +%Y%m%d).sql
 **Section sources**
 - [drizzle.config.ts:1-50](file://drizzle.config.ts#L1-L50)
 - [src/db/index.ts:1-100](file://src/db/index.ts#L1-L100)
+- [drizzle/0010_illegal_vivisector.sql:1-73](file://drizzle/0010_illegal_vivisector.sql#L1-L73)
 
 ## Drizzle Migration Management
 
@@ -181,8 +199,7 @@ npx drizzle-kit reset
 - Maintain migration history for audit purposes
 
 **Section sources**
-- [drizzle/0000_round_shaman.sql:1-100](file://drizzle/0000_round_shaman.sql#L1-L100)
-- [drizzle/meta/_journal.json:1-50](file://drizzle/meta/_journal.json#L1-L50)
+- [drizzle/0010_illegal_vivisector.sql:1-73](file://drizzle/0010_illegal_vivisector.sql#L1-L73)
 - [src/db/schema.ts:1-200](file://src/db/schema.ts#L1-L200)
 
 ## Routine Maintenance Tasks
@@ -512,3 +529,11 @@ Key priorities include:
 - Strong security practices and regular audits
 
 By following these procedures, teams can maintain a reliable, secure, and high-performing application that meets user expectations and business requirements.
+
+**Updated** Removed references to daily rollup aggregation, Vercel cron jobs, and automated maintenance tasks that were part of the original analytics implementation but have been completely removed from the codebase. The current analytics system focuses on client-side event tracking through the `/api/events` endpoint without server-side aggregation.
+
+**Section sources**
+- [src/app/api/events/route.ts:1-109](file://src/app/api/events/route.ts#L1-L109)
+- [src/lib/analytics/tracker.ts:1-194](file://src/lib/analytics/tracker.ts#L1-L194)
+- [src/db/repositories/analytics.ts:1-160](file://src/db/repositories/analytics.ts#L1-L160)
+- [drizzle/0010_illegal_vivisector.sql:1-73](file://drizzle/0010_illegal_vivisector.sql#L1-L73)

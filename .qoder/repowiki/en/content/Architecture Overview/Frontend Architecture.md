@@ -8,6 +8,7 @@
 - [src/app/[lang]/layout.tsx](file://src/app/[lang]/layout.tsx)
 - [src/app/[lang]/page.tsx](file://src/app/[lang]/page.tsx)
 - [src/app/[lang]/home/page.tsx](file://src/app/[lang]/home/page.tsx)
+- [src/app/[lang]/home/HomeHero.module.css](file://src/app/[lang]/home/HomeHero.module.css)
 - [src/app/[lang]/dashboard/page.tsx](file://src/app/[lang]/dashboard/page.tsx)
 - [src/app/[lang]/edit/page.tsx](file://src/app/[lang]/edit/page.tsx)
 - [src/app/[lang]/smashed/page.tsx](file://src/app/[lang]/smashed/page.tsx)
@@ -61,7 +62,14 @@
 - [src/components/DeckRecap.tsx](file://src/components/DeckRecap.tsx)
 - [src/components/EmojiContext.tsx](file://src/components/EmojiContext.tsx)
 - [src/components/VisibilityUtils.tsx](file://src/components/VisibilityUtils.tsx)
+- [src/lib/easing.ts](file://src/lib/easing.ts)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated Home Hero Section Animation Implementation to reflect SVG-based border sweep animation improvements
+- Enhanced styling approach documentation with new SVG animation techniques
+- Added detailed explanation of the improved visual feedback system for search input interactions
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -376,15 +384,65 @@ Modal --> VisibilityChangeModal["VisibilityChangeModal"]
 - [src/components/ReportBugModal.tsx](file://src/components/ReportBugModal.tsx)
 - [src/components/VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 
+### Enhanced Home Hero Section with SVG Border Sweep Animation
+
+**Updated** The home page hero section now features an enhanced SVG-based border sweep animation for the search input, replacing the previous conic-gradient approach with more uniform visual feedback.
+
+The implementation uses advanced SVG techniques to create a seamless border animation effect:
+
+#### SVG-Based Animation Architecture
+- **Path Length Animation**: Uses SVG `<rect>` with `pathLength=1` to measure stroke along the actual perimeter rather than geometric angles
+- **Uniform Speed Control**: Ensures consistent animation speed around the entire pill-shaped input, avoiding the uneven pacing of conic gradients
+- **Dynamic Radius Synchronization**: JavaScript observers automatically sync SVG rectangle radius with the input's measured height for perfect alignment
+
+#### Technical Implementation Details
+- **CSS Custom Properties**: Uses `@property --ring-u` for smooth interpolation of animation values
+- **Stroke-Dasharray Mathematics**: Calculates visible dash length and offset to create growing and draining arc effects
+- **Responsive Design**: Automatically adapts to different screen sizes and input dimensions through ResizeObserver API
+- **Accessibility Support**: Includes `prefers-reduced-motion` media query to respect user preferences
+
+#### Performance Optimizations
+- **Additive Rendering**: Animations are purely additive, maintaining original UI appearance at rest
+- **Efficient DOM Updates**: Minimal reflows through CSS animations and transforms
+- **Memory Management**: Proper cleanup of event listeners and observers in component unmount
+
+```mermaid
+flowchart TD
+Input["Search Input"] --> SVGOverlay["SVG Overlay Layer"]
+SVGOverlay --> RectElement["SVG Rect Element"]
+RectElement --> PathLength["Path Length Measurement"]
+PathLength --> StrokeAnimation["Stroke-Dasharray Animation"]
+StrokeAnimation --> VisualFeedback["Uniform Border Sweep Effect"]
+VisualFeedback --> UserExperience["Enhanced User Interaction"]
+```
+
+**Diagram sources**
+- [src/app/[lang]/home/page.tsx:167-188](file://src/app/[lang]/home/page.tsx#L167-L188)
+- [src/app/[lang]/home/HomeHero.module.css:49-90](file://src/app/[lang]/home/HomeHero.module.css#L49-L90)
+
+#### Integration with Existing Architecture
+- **Component Composition**: Seamlessly integrates with existing Hero section layout and styling
+- **Theme Consistency**: Uses application-wide color tokens and easing functions
+- **Responsive Behavior**: Maintains compatibility with mobile and desktop viewports
+- **Animation Timing**: Shares 6-second animation cycle with title gradient effects for cohesive visual experience
+
+**Section sources**
+- [src/app/[lang]/home/page.tsx:42-62](file://src/app/[lang]/home/page.tsx#L42-L62)
+- [src/app/[lang]/home/page.tsx:167-188](file://src/app/[lang]/home/page.tsx#L167-L188)
+- [src/app/[lang]/home/HomeHero.module.css:1-98](file://src/app/[lang]/home/HomeHero.module.css#L1-L98)
+- [src/lib/easing.ts:1-14](file://src/lib/easing.ts#L1-L14)
+
 ### Styling Approach
-- CSS Modules are used for component-scoped styles (e.g., Deck.module.css, SwipeCard.module.css, ImageUpload.module.css, EmojiOverlay.module.css, TopNav.module.css).
+- CSS Modules are used for component-scoped styles (e.g., Deck.module.css, SwipeCard.module.css, ImageUpload.module.css, EmojiOverlay.module.css, TopNav.module.css, HomeHero.module.css).
 - Tailwind CSS is leveraged for utility-first styling across components.
 - Global styles and resets are defined in src/app/globals.css.
+- Advanced animation techniques including SVG-based effects and CSS custom properties enhance user interaction feedback.
 
 Best practices:
 - Prefer CSS Modules for complex component-specific styles to avoid leakage.
 - Use Tailwind for layout, spacing, typography, and responsive utilities.
 - Maintain consistent design tokens via shared classes and modules.
+- Implement performant animations using SVG path measurements and CSS custom properties for optimal visual feedback.
 
 **Section sources**
 - [src/components/Deck.module.css](file://src/components/Deck.module.css)
@@ -392,6 +450,7 @@ Best practices:
 - [src/components/ImageUpload.module.css](file://src/components/ImageUpload.module.css)
 - [src/components/EmojiOverlay.module.css](file://src/components/EmojiOverlay.module.css)
 - [src/components/TopNav.module.css](file://src/components/TopNav.module.css)
+- [src/app/[lang]/home/HomeHero.module.css](file://src/app/[lang]/home/HomeHero.module.css)
 - [src/app/globals.css](file://src/app/globals.css)
 
 ### Accessibility Considerations
@@ -399,6 +458,7 @@ Best practices:
 - Modals should trap focus and announce changes to screen readers.
 - Color contrast and scalable text should adhere to WCAG guidelines.
 - Use semantic HTML where possible and provide meaningful labels.
+- Respect user motion preferences through `prefers-reduced-motion` media queries.
 
 **Section sources**
 - [src/components/Modal.tsx](file://src/components/Modal.tsx)
@@ -408,18 +468,21 @@ Best practices:
 - [src/components/EditProfileModal.tsx](file://src/components/EditProfileModal.tsx)
 - [src/components/ReportBugModal.tsx](file://src/components/ReportBugModal.tsx)
 - [src/components/VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
+- [src/app/[lang]/home/HomeHero.module.css:92-97](file://src/app/[lang]/home/HomeHero.module.css#L92-L97)
 
 ### Responsive Design Patterns
 - Use Tailwind breakpoints to adapt layouts for mobile, tablet, and desktop.
 - Sidebar should collapse into an overlay on smaller screens.
 - Decks and swipe cards should scale gracefully and maintain touch targets.
 - Images and media should be responsive and lazy-loaded where appropriate.
+- SVG animations automatically adapt to different input dimensions and screen sizes.
 
 **Section sources**
 - [src/components/layout/Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [src/components/Deck.tsx](file://src/components/Deck.tsx)
 - [src/components/SwipeCard.tsx](file://src/components/SwipeCard.tsx)
 - [src/components/ImageUpload.tsx](file://src/components/ImageUpload.tsx)
+- [src/app/[lang]/home/HomeHero.module.css:53-63](file://src/app/[lang]/home/HomeHero.module.css#L53-L63)
 
 ## Dependency Analysis
 The frontend dependencies include Next.js, React, and supporting libraries for i18n, styling, and runtime utilities. Configuration is centralized in next.config.ts and package.json.
@@ -450,6 +513,8 @@ SSR --> Hydration["Client Hydration"]
 - Minimize re-renders by memoizing expensive computations and stabilizing context values.
 - Debounce or throttle frequent updates (e.g., scroll, resize, input).
 - Utilize browser caching and CDN for static assets.
+- **Enhanced Animation Performance**: SVG-based animations provide better performance than CSS-only approaches for complex border effects, with efficient DOM manipulation and GPU acceleration.
+- **Memory Efficiency**: Proper cleanup of ResizeObserver instances and event listeners prevents memory leaks in long-running applications.
 
 [No sources needed since this section provides general guidance]
 
@@ -460,6 +525,8 @@ Common issues and resolutions:
 - Notification spam: Ensure notifications are properly dismissed and deduplicated.
 - Sidebar state mismatches: Confirm SidebarContext toggles are bound to correct events.
 - Modal focus traps: Validate focus management and escape key handling.
+- **Animation Issues**: If SVG border animations appear misaligned, verify that the ResizeObserver is properly syncing the SVG rect radius with the input dimensions.
+- **Performance Problems**: Monitor browser DevTools for excessive reflows during animation; ensure CSS animations are hardware-accelerated.
 
 **Section sources**
 - [src/i18n-config.ts](file://src/i18n-config.ts)
@@ -468,9 +535,10 @@ Common issues and resolutions:
 - [src/context/NotificationContext.tsx](file://src/context/NotificationContext.tsx)
 - [src/context/SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [src/components/Modal.tsx](file://src/components/Modal.tsx)
+- [src/app/[lang]/home/page.tsx:47-62](file://src/app/[lang]/home/page.tsx#L47-L62)
 
 ## Conclusion
-The Smash or Pass frontend employs a robust Next.js App Router architecture with SSR and i18n support. Component-based organization, context-driven state management, and custom hooks promote maintainability and reusability. Styling with CSS Modules and Tailwind ensures consistency and responsiveness. Adhering to performance best practices and accessibility guidelines enhances user experience across devices and locales.
+The Smash or Pass frontend employs a robust Next.js App Router architecture with SSR and i18n support. Component-based organization, context-driven state management, and custom hooks promote maintainability and reusability. The enhanced home page hero section demonstrates advanced animation techniques using SVG-based border sweep effects, providing superior visual feedback compared to traditional conic-gradient approaches. Styling with CSS Modules and Tailwind ensures consistency and responsiveness. Adhering to performance best practices and accessibility guidelines enhances user experience across devices and locales.
 
 [No sources needed since this section summarizes without analyzing specific files]
 
@@ -478,5 +546,6 @@ The Smash or Pass frontend employs a robust Next.js App Router architecture with
 - API routes are available under src/app/api/... for backend integration.
 - Database schema and repositories are located in src/db/ for server-side data access.
 - Utilities and helpers are organized under src/lib/ and src/utils/ for shared logic.
+- **Animation Library**: The easing functions in src/lib/easing.ts provide consistent motion curves across the application for unified user experience.
 
 [No sources needed since this section provides general guidance]

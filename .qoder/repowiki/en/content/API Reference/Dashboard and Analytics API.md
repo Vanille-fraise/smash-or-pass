@@ -3,20 +3,30 @@
 <cite>
 **Referenced Files in This Document**
 - [dashboard/route.ts](file://src/app/api/dashboard/route.ts)
+- [dashboard/analytics/route.ts](file://src/app/api/dashboard/analytics/route.ts)
 - [dashboard/drilldown/route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [dashboard/moderation-verify/route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [dashboard/page.tsx](file://src/app/[lang]/dashboard/page.tsx)
+- [periods.ts](file://src/lib/dashboard/periods.ts)
+- [events.ts](file://src/lib/analytics/events.ts)
 - [db/schema.ts](file://src/db/schema.ts)
 - [db/repositories/lists.ts](file://src/db/repositories/lists.ts)
 - [db/repositories/reviews.ts](file://src/db/repositories/reviews.ts)
+- [r2.ts](file://src/lib/r2.ts)
+- [next.config.ts](file://next.config.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Updated dashboard visualization section to document enhanced multi-axis charts with separate Y-axes for votes, reviews, and new users
-- Enhanced funnel analytics documentation to reflect period-scoped SQL interval queries instead of all-time totals
-- Added comprehensive documentation for the updated drilldown endpoint including manuallyVerified field for moderation status tracking
-- Updated API response structures to include new moderation verification capabilities
+- Added comprehensive documentation for the new Analytics tab including /api/dashboard/analytics endpoint
+- Documented view switching functionality between overview and analytics views
+- Enhanced KPI cards documentation with new event tracking metrics
+- Added detailed coverage of event trend charts, device split visualization, and swipe method/direction analysis
+- Documented abandon progress tracking and top events table functionality
+- Added routes performance table documentation
+- Enhanced centralized period management using src/lib/dashboard/periods.ts utility module
+- Updated API response structures to include new analytics capabilities
+- **Updated** Fixed CORS mode inconsistencies in dashboard page for proper image display from R2 storage by adding crossOrigin="anonymous" attributes to image elements
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -36,6 +46,8 @@ The Dashboard and Analytics API provides comprehensive endpoints for tracking us
 
 The API supports advanced features including enhanced multi-axis visualization capabilities, period-scoped funnel analytics using SQL interval queries, drilldown capabilities for detailed analysis, statistical aggregations for trend identification, and robust reporting functionality for generating actionable insights. It's designed to handle high-volume data processing while maintaining optimal performance through strategic caching and efficient query optimization.
 
+**Updated** The system now includes a comprehensive Analytics tab that provides deep insights into user behavior, event tracking, device usage patterns, and engagement metrics through dedicated analytics endpoints and sophisticated visualizations. Recent improvements include fixed CORS mode handling for proper image display from R2 storage.
+
 ## Project Structure
 
 The dashboard and analytics functionality is organized within a Next.js application structure, following modern API route conventions:
@@ -44,9 +56,15 @@ The dashboard and analytics functionality is organized within a Next.js applicat
 graph TB
 subgraph "API Routes"
 DASHBOARD["/api/dashboard"]
+ANALYTICS["/api/dashboard/analytics"]
 DRILLDOWN["/api/dashboard/drilldown"]
 MOD_VERIFICATION["/api/dashboard/moderation-verify"]
 STATS["/api/smash-lists/[list]/stats"]
+end
+subgraph "Shared Utilities"
+PERIODS["Period Management"]
+EVENTS["Event Tracking"]
+R2_STORAGE["R2 Storage Integration"]
 end
 subgraph "Database Layer"
 SCHEMA["Schema Definitions"]
@@ -57,23 +75,37 @@ subgraph "Frontend"
 DASH_PAGE["Dashboard Page"]
 COMPONENTS["Analytics Components"]
 MULTI_AXIS_CHARTS["Multi-Axis Charts"]
+VIEW_SWITCHER["View Switching"]
+CORS_HANDLING["CORS Image Loading"]
 end
 DASHBOARD --> REPOS
+ANALYTICS --> REPOS
 DRILLDOWN --> REPOS
 MOD_VERIFICATION --> REPOS
 STATS --> REPOS
+PERIODS --> DASHBOARD
+PERIODS --> ANALYTICS
+EVENTS --> ANALYTICS
+R2_STORAGE --> DASH_PAGE
 REPOS --> DB
 DASH_PAGE --> DASHBOARD
+DASH_PAGE --> ANALYTICS
 DASH_PAGE --> DRILLDOWN
 DASH_PAGE --> MOD_VERIFICATION
 DASH_PAGE --> STATS
 MULTI_AXIS_CHARTS --> DASHBOARD
+VIEW_SWITCHER --> DASH_PAGE
+CORS_HANDLING --> DASH_PAGE
 ```
 
 **Diagram sources**
 - [dashboard/route.ts](file://src/app/api/dashboard/route.ts)
+- [dashboard/analytics/route.ts](file://src/app/api/dashboard/analytics/route.ts)
 - [dashboard/drilldown/route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [dashboard/moderation-verify/route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
+- [periods.ts](file://src/lib/dashboard/periods.ts)
+- [events.ts](file://src/lib/analytics/events.ts)
+- [r2.ts](file://src/lib/r2.ts)
 
 **Section sources**
 - [dashboard/page.tsx](file://src/app/[lang]/dashboard/page.tsx)
@@ -89,6 +121,15 @@ The dashboard now features sophisticated multi-axis charts that display votes, r
 ### Period-Scoped Funnel Analytics
 The funnel analytics have been enhanced to use SQL interval queries for precise time-based filtering, replacing previous all-time totals with accurate period-specific measurements for registered users, players, and creators.
 
+### Analytics Tab and Event Tracking
+**New** The Analytics tab provides comprehensive event tracking and user behavior analysis through the `/api/dashboard/analytics` endpoint. It includes:
+- Real-time event trend monitoring with daily breakdowns
+- Device split analysis showing mobile vs desktop usage
+- Swipe method and direction analysis for user interaction patterns
+- Abandon progress tracking to understand user drop-off points
+- Top events table showing most frequent user actions
+- Routes performance table tracking page views and session data
+
 ### Drilldown Analytics Endpoint
 The drilldown endpoint enables deep-dive analysis into specific metrics, allowing users to explore data at granular levels with enhanced moderation tracking capabilities including manual verification status.
 
@@ -97,6 +138,7 @@ The stats endpoint focuses specifically on content performance metrics, providin
 
 **Section sources**
 - [dashboard/route.ts](file://src/app/api/dashboard/route.ts)
+- [dashboard/analytics/route.ts](file://src/app/api/dashboard/analytics/route.ts)
 - [dashboard/drilldown/route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [dashboard/moderation-verify/route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 
@@ -107,30 +149,36 @@ The dashboard and analytics system follows a layered architecture pattern that s
 ```mermaid
 sequenceDiagram
 participant Client as "Client Application"
+participant ViewSwitcher as "View Switcher"
 participant API as "API Route Handler"
 participant Repo as "Data Repository"
 participant DB as "Database"
 participant Cache as "Cache Layer"
-Client->>API : GET /api/dashboard?period=30d&metrics=all
+participant R2 as "R2 Storage"
+Client->>ViewSwitcher : Switch to Analytics View
+ViewSwitcher->>API : GET /api/dashboard/analytics?period=7d
 API->>API : Validate & Parse Parameters
+API->>API : Use Centralized Period Management
 API->>Cache : Check Cached Data
 alt Cache Hit
 Cache-->>API : Return Cached Response
-API-->>Client : 200 OK + Metrics Data
+API-->>Client : 200 OK + Analytics Data
 else Cache Miss
-API->>Repo : Fetch Aggregated Metrics
-Repo->>DB : Execute Optimized Query with SQL Intervals
-DB-->>Repo : Raw Data Results
-Repo->>Repo : Process & Aggregate Data
-Repo-->>API : Processed Metrics
+API->>Repo : Fetch Analytics Metrics
+Repo->>DB : Execute Optimized Queries with SQL Intervals
+DB-->>Repo : Raw Analytics Data
+Repo->>Repo : Process & Aggregate Events
+Repo-->>API : Processed Analytics
 API->>Cache : Store Response
-API-->>Client : 200 OK + Fresh Metrics
+API-->>Client : 200 OK + Fresh Analytics
 end
+Note over R2 : Images loaded with crossOrigin="anonymous"
 ```
 
 **Diagram sources**
 - [dashboard/route.ts](file://src/app/api/dashboard/route.ts)
-- [db/repositories/lists.ts](file://src/db/repositories/lists.ts)
+- [dashboard/analytics/route.ts](file://src/app/api/dashboard/analytics/route.ts)
+- [periods.ts](file://src/lib/dashboard/periods.ts)
 
 The architecture emphasizes:
 - **Caching Strategy**: Multi-level caching with configurable TTL policies
@@ -138,6 +186,8 @@ The architecture emphasizes:
 - **Error Handling**: Comprehensive error boundaries and fallback mechanisms
 - **Scalability**: Horizontal scaling support through stateless design
 - **Enhanced Visualization**: Multi-axis chart support for complex metric comparisons
+- **Centralized Period Management**: Shared period definitions preventing configuration drift
+- **CORS Compliance**: Proper CORS handling for external image resources from R2 storage
 
 ## Detailed Component Analysis
 
@@ -205,6 +255,113 @@ SELECT
 
 **Section sources**
 - [dashboard/route.ts](file://src/app/api/dashboard/route.ts)
+
+### Analytics Tab and Event Tracking API
+
+**New** The Analytics tab provides comprehensive event tracking and user behavior analysis through the `/api/dashboard/analytics` endpoint:
+
+#### Request Format
+```
+GET /api/dashboard/analytics?period={timeframe}
+```
+
+#### Supported Parameters
+- `period`: Time range from centralized period management ("3d", "7d", "28d", "3m", "6m", "9m", "12m")
+
+#### Analytics Response Structure
+The endpoint returns comprehensive analytics data including:
+- **KPIs**: Total events, sessions, users, mobile events, swipes, and abandons
+- **Trend Data**: Daily event counts and swipe metrics over time
+- **Swipe Analysis**: Method breakdown (Drag, Button, Keyboard) and direction analysis (Smash, Pass)
+- **Abandon Tracking**: Progress buckets showing where users drop off during card swiping
+- **Top Events**: Most frequently occurring user actions
+- **Routes Performance**: Page views and session data by route
+
+#### Centralized Period Management
+All period calculations use the shared `periodToInterval()` function from `src/lib/dashboard/periods.ts`, ensuring consistency across the entire dashboard system.
+
+**Section sources**
+- [dashboard/analytics/route.ts](file://src/app/api/dashboard/analytics/route.ts)
+- [periods.ts](file://src/lib/dashboard/periods.ts)
+
+### View Switching Functionality
+
+**New** The dashboard page implements seamless view switching between Overview and Analytics tabs:
+
+#### View States
+- **Overview View**: Traditional dashboard metrics and list performance data
+- **Analytics View**: Event tracking, user behavior, and engagement analytics
+
+#### UI Components
+- Tab-based navigation with visual indicators
+- Period selector shared across both views
+- Responsive layout adapting to different screen sizes
+- Loading states and error handling for each view
+
+**Section sources**
+- [dashboard/page.tsx](file://src/app/[lang]/dashboard/page.tsx)
+
+### KPI Cards and Visualizations
+
+**New** The Analytics tab features comprehensive KPI cards and visualizations:
+
+#### KPI Cards
+- **Total Events**: Overall event count for the selected period
+- **Sessions**: Number of unique user sessions
+- **Users**: Unique user count
+- **Mobile %**: Percentage of mobile events
+- **Swipes**: Total swipe interactions
+- **Abandon Rate**: Percentage of abandoned swipes
+
+#### Event Trend Charts
+- Multi-axis area charts showing daily event trends
+- Separate axes for total events and swipe counts
+- Interactive tooltips with formatted values
+
+#### Device Split Visualization
+- Pie chart showing mobile vs desktop usage distribution
+- Color-coded segments for easy interpretation
+
+#### Swipe Method and Direction Analysis
+- Bar chart displaying swipe methods (Drag, Button, Keyboard)
+- Pie chart showing swipe directions (Smash vs Pass)
+
+#### Abandon Progress Tracking
+- Bar chart showing abandonment at different progress stages
+- Bucket-based analysis of user drop-off points
+
+#### Top Events and Routes Performance
+- Sortable tables showing most frequent events
+- Route performance metrics including views and sessions
+
+**Section sources**
+- [dashboard/page.tsx](file://src/app/[lang]/dashboard/page.tsx)
+
+### CORS-Compliant Image Loading
+
+**Updated** The dashboard now properly handles CORS for images displayed from R2 storage to ensure consistent image loading across all components:
+
+#### CORS Implementation
+Images in the dashboard modal are now loaded with `crossOrigin="anonymous"` attribute to ensure proper CORS handling:
+- **List Cards Modal**: Card images load with CORS compliance
+- **Moderation Log**: Moderated content images load with CORS compliance
+- **Consistent Behavior**: All image loading follows the same CORS pattern
+
+#### Technical Details
+- **Image Elements**: `<img>` tags include `crossOrigin="anonymous"` attribute
+- **R2 Storage Integration**: Compatible with Cloudflare R2 CORS policies
+- **Browser Compatibility**: Works across all modern browsers
+- **Security**: Maintains security while enabling cross-origin image access
+
+#### Configuration
+The Next.js configuration includes proper remotePatterns for R2 domains:
+- `*.r2.cloudflarestorage.com`
+- `*.r2.dev`
+
+**Section sources**
+- [dashboard/page.tsx:221](file://src/app/[lang]/dashboard/page.tsx#L221)
+- [dashboard/page.tsx:273](file://src/app/[lang]/dashboard/page.tsx#L273)
+- [next.config.ts:11-19](file://next.config.ts#L11-L19)
 
 ### Drilldown Analytics API
 
@@ -300,12 +457,21 @@ K["Alerting System"] --> A
 L["Configuration Management"] --> A
 M["Moderation System"] --> A
 N["Multi-Axis Charts"] --> G
+O["Period Management"] --> A
+P["Event Tracking"] --> A
+Q["View Switching"] --> G
+R["Analytics Tab"] --> G
+S["CORS Image Loading"] --> G
+T["R2 Storage Integration"] --> S
 ```
 
 **Diagram sources**
 - [db/schema.ts](file://src/db/schema.ts)
 - [db/repositories/lists.ts](file://src/db/repositories/lists.ts)
 - [db/repositories/reviews.ts](file://src/db/repositories/reviews.ts)
+- [periods.ts](file://src/lib/dashboard/periods.ts)
+- [events.ts](file://src/lib/analytics/events.ts)
+- [r2.ts](file://src/lib/r2.ts)
 
 Key dependency relationships:
 - **Database Schema**: Defines data structures and relationships including moderation tracking
@@ -315,6 +481,11 @@ Key dependency relationships:
 - **Monitoring**: Tracks system health and performance
 - **Moderation System**: Handles content verification workflows
 - **Visualization Layer**: Supports multi-axis chart rendering
+- **Period Management**: Centralized period definitions preventing configuration drift
+- **Event Tracking**: Standardized event names and encodings
+- **View Switching**: Seamless navigation between dashboard views
+- **CORS Image Loading**: Proper CORS handling for external image resources
+- **R2 Storage Integration**: Cloudflare R2 storage backend for image hosting
 
 **Section sources**
 - [db/schema.ts](file://src/db/schema.ts)
@@ -330,6 +501,7 @@ The system implements multi-tier caching to optimize response times:
 2. **Distributed Cache**: Shared cache across application instances
 3. **Database Query Cache**: Reduces repeated complex queries
 4. **Static Asset Caching**: For generated reports and exports
+5. **Image Caching**: Browser-level caching for images with proper CORS headers
 
 ### Query Optimization
 - **Indexing Strategy**: Proper database indexes for common query patterns
@@ -351,6 +523,20 @@ The system implements multi-tier caching to optimize response times:
 - **Resource Monitoring**: Automatic scaling based on demand
 - **Graceful Degradation**: Fallback mechanisms during high load
 - **Enhanced Visualization**: Optimized rendering for complex multi-axis charts
+
+### Analytics-Specific Optimizations
+- **Event Aggregation**: Efficient aggregation of high-volume event data
+- **Bucket-based Analysis**: Coarse-grained abandon progress tracking for performance
+- **Route Normalization**: Collapsed route paths to reduce storage overhead
+- **Metadata Encoding**: Compact numeric encoding for categorical data
+- **Parallel Query Execution**: Concurrent execution of independent analytics queries
+
+### CORS and Image Loading Optimization
+- **Cross-Origin Isolation**: Proper CORS headers for cross-origin image requests
+- **Browser Caching**: Leveraging browser cache for repeated image loads
+- **CDN Integration**: Cloudflare CDN for optimal image delivery
+- **Fallback Mechanisms**: Graceful degradation when CORS fails
+- **Resource Preloading**: Strategic preloading of critical images
 
 ## Troubleshooting Guide
 
@@ -389,6 +575,19 @@ The system implements multi-tier caching to optimize response times:
 - Ensure proper content verification workflow
 - Validate admin permissions for verification actions
 
+#### Analytics Tab Issues
+- Check period parameter validation
+- Verify event tracking data availability
+- Monitor database query performance for analytics endpoints
+- Ensure proper authentication for analytics access
+
+#### CORS and Image Loading Issues
+- **Symptom**: Images fail to load in dashboard modals
+- **Solution**: Ensure `crossOrigin="anonymous"` is set on all image elements
+- **Check**: Verify R2 bucket CORS configuration allows anonymous access
+- **Verify**: Next.js remotePatterns include R2 domains
+- **Debug**: Check browser console for CORS-related errors
+
 ### Debugging Tools
 - **Request Logging**: Detailed API request/response logging
 - **Performance Profiling**: Code-level performance analysis
@@ -396,6 +595,7 @@ The system implements multi-tier caching to optimize response times:
 - **Memory Profiling**: Heap dump analysis
 - **Network Monitoring**: API call tracing and timing
 - **Chart Rendering Profiling**: Visualization performance analysis
+- **CORS Diagnostics**: Browser developer tools for CORS troubleshooting
 
 ### Error Response Formats
 All endpoints return standardized error responses:
@@ -415,11 +615,11 @@ All endpoints return standardized error responses:
 
 The Dashboard and Analytics API provides a robust foundation for data-driven decision making within the application. Its modular architecture, comprehensive caching strategy, and extensive filtering capabilities make it suitable for both simple dashboards and complex analytical workflows.
 
-Recent enhancements include sophisticated multi-axis visualization capabilities for better metric comparison, period-scoped funnel analytics using SQL interval queries for improved accuracy, and comprehensive moderation tracking with manual verification status. These improvements significantly enhance the analytical depth and operational efficiency of the dashboard system.
+Recent enhancements include sophisticated multi-axis visualization capabilities for better metric comparison, period-scoped funnel analytics using SQL interval queries for improved accuracy, comprehensive moderation tracking with manual verification status, a comprehensive Analytics tab with event tracking and user behavior analysis, and fixed CORS mode handling for proper image display from R2 storage. These improvements significantly enhance the analytical depth and operational efficiency of the dashboard system.
 
-The system's emphasis on performance optimization, data accuracy, and scalability ensures reliable operation under varying loads. The flexible reporting and export capabilities support diverse use cases from real-time monitoring to historical analysis and compliance reporting.
+The system's emphasis on performance optimization, data accuracy, scalability, and CORS compliance ensures reliable operation under varying loads. The flexible reporting and export capabilities support diverse use cases from real-time monitoring to historical analysis and compliance reporting.
 
-Future enhancements could include machine learning-powered insights, predictive analytics, enhanced visualization capabilities, and expanded moderation workflow automation to further improve the user experience and analytical depth.
+Future enhancements could include machine learning-powered insights, predictive analytics, enhanced visualization capabilities, expanded moderation workflow automation, advanced user behavior analysis, and further optimization of cross-origin resource loading to improve the user experience and analytical depth.
 
 ## Appendices
 
@@ -441,6 +641,7 @@ Future enhancements could include machine learning-powered insights, predictive 
 - Regular security audits and penetration testing
 - Compliance with data protection regulations
 - Enhanced moderation workflow security controls
+- CORS policy enforcement for cross-origin requests
 
 ### Multi-Axis Chart Specifications
 - **Votes Axis**: Gray color scheme (#a1a1aa), left Y-axis positioning
@@ -454,3 +655,25 @@ Future enhancements could include machine learning-powered insights, predictive 
 - **Content Publishing**: Automatic addition of verified content to systems
 - **Audit Trail**: Complete history of moderation actions and decisions
 - **Admin Controls**: Granular permissions for moderation workflow participation
+
+### Analytics Tab Specifications
+- **Event Tracking**: Comprehensive user interaction monitoring
+- **Device Analysis**: Mobile vs desktop usage patterns
+- **Swipe Analytics**: Method and direction analysis for user engagement
+- **Abandon Tracking**: User drop-off point identification
+- **Route Performance**: Page view and session analytics
+- **Centralized Periods**: Shared period definitions across all analytics
+
+### CORS and Image Loading Standards
+- **Cross-Origin Mode**: All images use `crossOrigin="anonymous"` for consistent loading
+- **R2 Storage Integration**: Proper CORS configuration for Cloudflare R2 buckets
+- **Next.js Configuration**: Remote patterns configured for R2 domains
+- **Browser Compatibility**: Works across all modern browsers with proper CORS headers
+- **Fallback Handling**: Graceful degradation when CORS requests fail
+
+### Event Tracking Standards
+- **Event Names**: Standardized naming convention (surface.action)
+- **Metadata Encoding**: Compact numeric encoding for categorical data
+- **Route Normalization**: Collapsed paths for consistent tracking
+- **Payload Structure**: Standardized event payload format
+- **Validation**: Server-side validation for event names and payloads

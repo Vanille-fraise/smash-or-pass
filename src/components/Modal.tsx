@@ -7,6 +7,8 @@ type ModalProps = {
     onClose?: () => void;
     closable?: boolean;
     size?: "default" | "wide";
+    panelClassName?: string;
+    backdropClassName?: string;
     children: React.ReactNode;
 };
 
@@ -15,7 +17,14 @@ const MODAL_SIZE_CLASSNAMES = {
     wide: "max-w-3xl",
 } as const;
 
-export default function Modal({ isOpen, onClose, closable = true, size = "default", children }: ModalProps) {
+// Visual classes of the panel; callers may replace them via panelClassName
+// (structural classes below stay fixed).
+const DEFAULT_PANEL_CLASS = "rounded-xl p-8 shadow-2xl bg-zinc-900";
+// Visual classes of the backdrop dim; callers may replace them via
+// backdropClassName (structural classes below stay fixed).
+const DEFAULT_BACKDROP_CLASS = "bg-black/80 backdrop-blur-sm";
+
+export default function Modal({ isOpen, onClose, closable = true, size = "default", panelClassName = DEFAULT_PANEL_CLASS, backdropClassName = DEFAULT_BACKDROP_CLASS, children }: ModalProps) {
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape" && onClose && closable) {
@@ -30,11 +39,11 @@ export default function Modal({ isOpen, onClose, closable = true, size = "defaul
 
     return (
         <div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+            className={`fixed inset-0 z-[60] flex items-center justify-center p-4 ${backdropClassName}`}
             onClick={closable ? onClose : undefined}
         >
             <div
-                className={`relative w-full ${MODAL_SIZE_CLASSNAMES[size]} max-h-[85vh] overflow-y-auto rounded-xl p-8 shadow-2xl bg-zinc-900`}
+                className={`relative w-full ${MODAL_SIZE_CLASSNAMES[size]} max-h-[85vh] overflow-y-auto ${panelClassName}`}
                 onClick={e => e.stopPropagation()}
             >
                 {children}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { Euler, Quaternion, Vector3 } from "three";
 import {
     DEVICE_TILT_SHAKE_COOLDOWN_MS,
     DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S,
@@ -16,66 +17,29 @@ import {
 // ParallaxCanvas depth shift) is unchanged, so the parallax automatically
 // stays in phase with the visible body rotation.
 //
-// Orientation model: tilt is derived from the GRAVITY direction in device
-// coordinates, not from raw (beta, gamma) Euler deltas. deviceorientation's
-// beta/gamma is a Z-X'-Y'' Euler set with a gimbal lock at beta = +/-90 deg
-// (phone held vertically): there gamma turns into heading and a tiny roll makes
-// it jump to +/-90, so Euler deltas go dead and then blow up. Gravity is a
-// single heading-independent vector, so projecting its deviation from the
-// captured neutral onto two neutral-fixed axes is smooth and well-conditioned
-// at ANY pose - horizontal or vertical.
-//
-// Sign convention: with the neutral basis aligned so e1 tracks device-X (screen
-// right), t1 = g.e1 is the left/right tilt (drives card yaw) and t2 = g.e2 the
-// up/down tilt (drives card pitch), matching the previous horizontal feel; the
-// card counter-rotates so it appears frozen in space while the phone moves.
+// Full orientation relative to the captured device frame preserves local pitch
+// and yaw even upright or face-down. Gravity alone loses upright yaw and flips
+// its sign face-down; subtracting Euler angles also introduces wrapping.
+// The relative quaternion's rotation vector supplies pitch (X) and yaw (Y).
+// Screen-normal twist (Z) counts as movement, but contributes no displayed tilt.
 export type DeviceTiltMotion = {
     tilt: { x: number; y: number };
 };
 
-type Vec3 = { x: number; y: number; z: number };
-
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
+const SMALL_ROTATION = 1e-8;
 
-function dot(a: Vec3, b: Vec3): number {
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
-// Unit gravity (down) in device coordinates, from beta/gamma only. Equals the
-// negated third row of Rx(beta)Ry(gamma), so alpha (compass heading) drops out
-// and the card never tilts with heading.
-function gravityDir(betaDeg: number, gammaDeg: number): Vec3 {
-    const b = betaDeg * DEG2RAD;
-    const g = gammaDeg * DEG2RAD;
-    const cb = Math.cos(b);
-    const sb = Math.sin(b);
-    const cg = Math.cos(g);
-    const sg = Math.sin(g);
-    return { x: cb * sg, y: -sb, z: -cb * cg };
-}
-
-// Orthonormal basis spanning the plane perpendicular to the neutral gravity
-// `u`. e1 is aligned with device-X (screen right) projected off u, so t1 = g.e1
-// is always the left/right tilt and t2 = g.e2 the up/down tilt, whatever the
-// pose. Both projections are 0 at neutral (e1,e2 are perpendicular to u), so
-// they read as a deviation from the captured flat point with no wrapping. The
-// rare case where u is near-parallel to device-X (flat but rolled ~90 deg) is
-// guarded by seeding from device-Y instead.
-function tiltBasis(u: Vec3): { e1: Vec3; e2: Vec3 } {
-    const seed: Vec3 = Math.abs(u.x) > 0.9 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 };
-    const d = dot(seed, u);
-    const px = seed.x - d * u.x;
-    const py = seed.y - d * u.y;
-    const pz = seed.z - d * u.z;
-    const len = Math.hypot(px, py, pz) || 1;
-    const e1 = { x: px / len, y: py / len, z: pz / len };
-    const e2 = {
-        x: u.y * e1.z - u.z * e1.y,
-        y: u.z * e1.x - u.x * e1.z,
-        z: u.x * e1.y - u.y * e1.x,
-    };
-    return { e1, e2 };
+// Shortest rotation in degrees. Normalize the scratch quaternion in place;
+// canonicalize antipodes (including exact half-turn ties) before taking its log.
+// A shortest rotation necessarily changes branch at 180 degrees from neutral.
+function rotationVector(q: Quaternion, out: Vector3): Vector3 {
+    q.normalize();
+    const sign = (q.w || q.x || q.y || q.z) < 0 ? -1 : 1;
+    out.set(q.x * sign, q.y * sign, q.z * sign);
+    const length = out.length();
+    const scale = length < SMALL_ROTATION ? 2 : 2 * Math.atan2(length, q.w * sign) / length;
+    return out.multiplyScalar(scale * RAD2DEG);
 }
 
 // Map the two in-plane tilt angles (up/down `ud`, left/right `lr`, in degrees)
@@ -133,44 +97,59 @@ export function useDeviceTiltTracking(
 
         if (typeof window === "undefined") return;
 
-        // Neutral reference: the two in-plane axes captured at the flat point.
-        // `lastG` is the previous event's gravity, used by the shake detector
-        // (heading-independent and free of the beta/gamma gimbal jumps).
-        let basis: { e1: Vec3; e2: Vec3 } | null = null;
-        let lastG: Vec3 | null = null;
-        let lastSampleTime = 0;
-        let still: { since: number; ud: number; lr: number } | null = null;
-        // Shake-to-reset state: the last fast gravity swing (direction + time)
-        // used to spot a rapid back-and-forth, and the timestamp until which
-        // tilting is suppressed after a shake so the user can reposition the
-        // phone before the neutral pose is re-captured.
-        let prevFastMove: Vec3 | null = null;
-        let prevFastMoveTime = 0;
+        // Retain full orientations and reuse scratch objects throughout the stream.
+        const euler = new Euler(0, 0, 0, "ZXY");
+        const current = new Quaternion();
+        const neutral = new Quaternion();
+        const relative = new Quaternion();
+        const previous = new Quaternion();
+        const delta = new Quaternion();
+        const stillAnchor = new Quaternion();
+        const rotation = new Vector3();
+        const velocity = new Vector3();
+        const prevFastMove = new Vector3();
+        let hasNeutral = false;
+        let lastSampleTime: number | null = null;
+        let stillSince: number | null = null;
+        let prevFastMoveTime: number | null = null;
         let cooldownUntil: number | null = null;
 
-        const captureNeutral = (beta: number, gamma: number) => {
-            basis = tiltBasis(gravityDir(beta, gamma));
-            still = null;
+        const clearMovement = () => {
+            lastSampleTime = null;
+            prevFastMoveTime = null;
+            stillSince = null;
+        };
+        const captureNeutral = () => {
+            neutral.copy(current);
+            hasNeutral = true;
+            cooldownUntil = null;
+            clearMovement();
+            m.tilt.x = 0;
+            m.tilt.y = 0;
         };
 
         const onOrientation = (event: DeviceOrientationEvent) => {
-            const { beta, gamma } = event;
-            if (beta === null || gamma === null) return;
-            if (!Number.isFinite(beta) || !Number.isFinite(gamma)) return;
-
-            const g = gravityDir(beta, gamma);
-
-            // First valid sample after (re-)enabling becomes the neutral pose.
-            // This is what "capture on card mount / promotion" reduces to,
-            // because SwipeCard remounts on every top-card change.
-            if (!basis || !lastG) {
-                captureNeutral(beta, gamma);
-                lastG = g;
-                lastSampleTime = performance.now();
+            const { alpha, beta, gamma } = event;
+            if (
+                alpha === null || beta === null || gamma === null ||
+                !Number.isFinite(alpha) || !Number.isFinite(beta) || !Number.isFinite(gamma)
+            ) {
+                clearMovement();
+                return;
+            }
+            // Device-to-world orientation: Rz(alpha) Rx(beta) Ry(gamma).
+            euler.set(beta * DEG2RAD, gamma * DEG2RAD, alpha * DEG2RAD, "ZXY");
+            current.setFromEuler(euler).normalize();
+            if (!hasNeutral) {
+                captureNeutral();
                 return;
             }
 
             const now = performance.now();
+            if (!Number.isFinite(now)) {
+                clearMovement();
+                return;
+            }
 
             // Post-shake cooldown: hold the card flat and ignore tilt input so
             // the user can reposition the phone; once it lapses, adopt wherever
@@ -178,56 +157,38 @@ export function useDeviceTiltTracking(
             if (cooldownUntil !== null) {
                 m.tilt.x = 0;
                 m.tilt.y = 0;
-                if (now >= cooldownUntil) {
-                    cooldownUntil = null;
-                    captureNeutral(beta, gamma);
-                    prevFastMove = null;
-                    lastG = g;
-                    lastSampleTime = now;
-                }
+                if (now >= cooldownUntil) captureNeutral();
                 return;
             }
 
-            const dt = lastSampleTime > 0 ? now - lastSampleTime : 0;
-            // Gravity movement since the last event (a chord on the unit sphere,
-            // ~= the rotation angle in radians) and its angular speed in deg/s.
-            // Heading-independent and free of the beta/gamma gimbal jumps, so a
-            // gentle vertical roll no longer reads as a violent shake.
-            const dg = { x: g.x - lastG.x, y: g.y - lastG.y, z: g.z - lastG.z };
-            const moveSpeed =
-                dt > 0 ? ((Math.hypot(dg.x, dg.y, dg.z) * RAD2DEG) / dt) * 1000 : 0;
-
-            // Shake-to-reset: a single rapid back-and-forth. Track only fast
-            // swings (so a gradual turn-around doesn't mask the reversal); when
-            // a fast swing opposes the previous fast swing within the window,
-            // snap the card flat and start the reposition cooldown.
-            if (moveSpeed >= DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S) {
-                const reversed =
-                    prevFastMove !== null &&
-                    now - prevFastMoveTime <= DEVICE_TILT_SHAKE_WINDOW_MS &&
-                    dot(dg, prevFastMove) < 0;
-                if (reversed) {
-                    m.tilt.x = 0;
-                    m.tilt.y = 0;
-                    cooldownUntil = now + DEVICE_TILT_SHAKE_COOLDOWN_MS;
-                    prevFastMove = null;
-                    lastG = g;
-                    lastSampleTime = now;
-                    return;
+            relative.copy(neutral).conjugate().multiply(current).normalize();
+            const dt = lastSampleTime === null ? 0 : now - lastSampleTime;
+            if (dt > 0) {
+                // current * inverse(previous) expresses every incremental swing
+                // in the same neutral frame, so their directions are comparable.
+                delta.copy(previous).conjugate().premultiply(relative);
+                rotationVector(delta, velocity).multiplyScalar(1000 / dt);
+                if (velocity.length() >= DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S) {
+                    const reversed =
+                        prevFastMoveTime !== null &&
+                        now - prevFastMoveTime <= DEVICE_TILT_SHAKE_WINDOW_MS &&
+                        velocity.dot(prevFastMove) < 0;
+                    if (reversed) {
+                        m.tilt.x = 0;
+                        m.tilt.y = 0;
+                        cooldownUntil = now + DEVICE_TILT_SHAKE_COOLDOWN_MS;
+                        clearMovement();
+                        return;
+                    }
+                    prevFastMove.copy(velocity);
+                    prevFastMoveTime = now;
                 }
-                prevFastMove = dg;
-                prevFastMoveTime = now;
+            } else {
+                clearMovement();
             }
 
-            // Project gravity onto the neutral-fixed axes and recover the two
-            // tilt angles in degrees (0 at neutral). asin is well-conditioned
-            // here because the projections stay within [-1, 1].
-            const { e1, e2 } = basis;
-            const t1 = dot(g, e1);
-            const t2 = dot(g, e2);
-            const lr = Math.asin(Math.max(-1, Math.min(1, t1))) * RAD2DEG;
-            const ud = Math.asin(Math.max(-1, Math.min(1, t2))) * RAD2DEG;
-            const { yaw, pitch } = rotateAxes(ud, lr, readScreenAngle());
+            rotationVector(relative, rotation);
+            const { yaw, pitch } = rotateAxes(rotation.x, rotation.y, readScreenAngle());
             const sat = saturationRef.current || 1;
 
             // Isotropic saturation: clamp the tilt MAGNITUDE to sat while
@@ -243,41 +204,32 @@ export function useDeviceTiltTracking(
             m.tilt.x = tiltX;
             m.tilt.y = tiltY;
 
-            // Stillness recalibration: re-center only when the phone is held
-            // TRULY still. Track absolute drift of the tilt angles from the pose
-            // that opened the window; any wander beyond STILL_EPS_DEG means the
-            // phone is moving, so restart the window. Using the (singularity-free)
-            // tilt angles rather than raw beta/gamma keeps this correct vertically.
+            // Absolute drift from the window's full orientation, including twist
+            // invisible to the display. Small per-event movement still accumulates.
             if (
-                still === null ||
-                Math.abs(ud - still.ud) > DEVICE_TILT_STILL_EPS_DEG ||
-                Math.abs(lr - still.lr) > DEVICE_TILT_STILL_EPS_DEG
+                stillSince === null ||
+                stillAnchor.angleTo(current) * RAD2DEG > DEVICE_TILT_STILL_EPS_DEG
             ) {
-                still = { since: now, ud, lr };
+                stillAnchor.copy(current);
+                stillSince = now;
             }
 
             if (
-                now - still.since > DEVICE_TILT_STILL_RECAL_MS &&
+                now - stillSince > DEVICE_TILT_STILL_RECAL_MS &&
                 Math.hypot(tiltX, tiltY) > DEVICE_TILT_STILL_DEADZONE
             ) {
-                captureNeutral(beta, gamma); // also clears `still`, reopening the window
-                m.tilt.x = 0;
-                m.tilt.y = 0;
+                captureNeutral();
+                return;
             }
 
-            lastG = g;
+            previous.copy(relative);
             lastSampleTime = now;
         };
 
-        // Screen rotation invalidates the neutral basis and the axis mapping, so
-        // drop them and let the next event recapture against the new orientation.
+        // Screen rotation invalidates the captured device frame and axis mapping.
         const onScreenOrientationChange = () => {
-            basis = null;
-            lastG = null;
-            lastSampleTime = 0;
-            still = null;
-            prevFastMove = null;
-            prevFastMoveTime = 0;
+            hasNeutral = false;
+            clearMovement();
             cooldownUntil = null;
             m.tilt.x = 0;
             m.tilt.y = 0;
