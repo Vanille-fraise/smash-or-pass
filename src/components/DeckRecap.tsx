@@ -305,7 +305,7 @@ export default function DeckRecap({
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            <div className="grid w-full grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {visibleCards.map((card) => (
                     <Card
                         key={card.id}

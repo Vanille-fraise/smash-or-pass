@@ -335,6 +335,7 @@ export default function SmashedListsPage() {
                                                 imageSrc={item.imageURL}
                                                 onSwipe={() => { }}
                                                 disabled={true}
+                                                className="shadow-sm ring-1 ring-zinc-800"
                                             />
                                         </div>
                                     </div>
