@@ -4,9 +4,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition
 import Card from "../../../components/Card";
 
 import Text from "../../../components/Text";
-import { useClipboardImage } from "../../../hooks/useClipboardImage";
 import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import EditListThumbnailModal from "../../../components/EditListThumbnailModal";
+import ImageDropPreview from "../../../components/ImageDropPreview";
 import RemoveCrossButton from "../../../components/RemoveCrossButton";
 import ModerationStatus from "../../../components/ModerationStatus";
 import ListThumbnail from "../../../components/ListThumbnail";
@@ -101,11 +101,12 @@ function useListsApi() {
   }, [user]);
 
   const createList = useCallback(async (name: string) => {
-    await authFetch("/api/smash-lists", {
+    const res = await authFetch("/api/smash-lists", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name })
     });
+    return await res.json();
   }, []);
 
   const deleteList = useCallback(async (id: string) => {
@@ -342,10 +343,9 @@ export default function EditSmashListsPage() {
   const [, startTransition] = useTransition();
   const [showAddForm, setShowAddForm] = useState(false);
   const [showCreateListAuthModal, setShowCreateListAuthModal] = useState(false);
+  const [isCreatingList, setIsCreatingList] = useState(false);
   const { notification, showNotification } = useNotification();
   const { canShowPrompt: canShowGuestAuthPrompt, markPromptShown: markGuestAuthPromptShown } = useAuthPrompt(GUEST_AUTH_MODAL_PROMPT);
-
-  const [newListName, setNewListName] = useState("");
 
   // UUID for the new item to ensure image filename matches item ID
   const [newItemId, setNewItemId] = useState("");
@@ -417,10 +417,20 @@ export default function EditSmashListsPage() {
     showNotification(dictionary?.sidebar?.link_copied || LINK_COPIED_NOTIFICATION_FALLBACK);
   }, [dictionary?.sidebar?.link_copied, navLang, showNotification]);
 
-  const handleCreateList = useCallback(async () => {
-    const name = newListName.trim();
-    if (!name) return;
+  // Opens the card creation panel in "add" mode (clears any edit state).
+  const openAddCardPanel = useCallback(() => {
+    setEditingCard(null);
+    setOriginalValues(null);
+    setNewName("");
+    setNewDesc("");
+    setNewImage(undefined);
+    setShowAddForm(true);
+  }, []);
 
+  // Guided list creation: create (or reuse an empty) "Untitled" list, select it,
+  // then open the list edit modal in creation mode. The modal's save hands off to
+  // the card creation panel (see handleSaveListDetails).
+  const handleStartCreateList = useCallback(async () => {
     const requiresRegisteredAccount = !user || isGuest;
 
     if (requiresRegisteredAccount && canShowGuestAuthPrompt()) {
@@ -433,22 +443,43 @@ export default function EditSmashListsPage() {
       showNotification(dictionary.auth.guest_cannot_create_list || "Guests cannot create lists. Please log in.", "error");
       return;
     }
+
+    const label = dictionary.editor.untitled_list || "Untitled";
     try {
-      await createList(name);
-      setNewListName("");
-      await loadLists();
+      // Reuse an existing empty "Untitled" draft so abandoned lists never pile up.
+      const reusable = lists.find(l =>
+        l.name.trim().toLowerCase() === label.trim().toLowerCase() &&
+        l.itemCount === 0 &&
+        !l.thumbnail &&
+        l.privacy === "private"
+      );
+
+      let targetId: string;
+      if (reusable) {
+        targetId = reusable.id;
+      } else {
+        const created = await createList(label);
+        if (!created?.id) return;
+        await loadLists();
+        targetId = created.id;
+      }
+
+      setSelectedId(targetId);
+      setThumbnailToEdit(undefined);
+      setIsCreatingList(true);
+      setShowThumbnailModal(true);
     } catch {
-      // API returns guest_cannot_create_list error for guests
       showNotification(dictionary.auth.guest_cannot_create_list || "Failed to create list.", "error");
     }
   }, [
     createList,
     dictionary.auth.guest_cannot_create_list,
+    dictionary.editor.untitled_list,
     isGuest,
     loadLists,
+    lists,
     canShowGuestAuthPrompt,
     markGuestAuthPromptShown,
-    newListName,
     showNotification,
     user,
   ]);
@@ -464,66 +495,6 @@ export default function EditSmashListsPage() {
   const handleImageChange = useCallback((dataUrl: string | undefined) => {
     setNewImage(dataUrl);
   }, []);
-
-  const { handlePaste: handlePasteClick } = useClipboardImage((dataUrl) => {
-    setNewImage(dataUrl);
-  });
-
-  // Card-preview upload. The preview owns click / drag-drop / paste upload (the
-  // shared ImageUpload component is not used here) and reuses the same
-  // processAndUploadImage path, so a picked or dropped file lands as a URL just
-  // like before, while a clipboard paste stays a data URL for handleAddSingle.
-  const previewFileInputRef = useRef<HTMLInputElement | null>(null);
-  const [isPreviewDragOver, setIsPreviewDragOver] = useState(false);
-  const [isPreviewUploading, setIsPreviewUploading] = useState(false);
-  const previewUploadDisabled = isBatchProcessing || isPreviewUploading;
-
-  const handlePreviewFile = useCallback(async (file: File) => {
-    if (!file.type.startsWith("image/")) return;
-    setIsPreviewUploading(true);
-    try {
-      const { url } = await processAndUploadImage(file, {
-        variant: "portrait",
-        filename: editingCard?.id || newItemId,
-      });
-      handleImageChange(url);
-    } catch (error) {
-      console.error("Preview upload failed:", error);
-      alert("Failed to upload image.");
-    } finally {
-      setIsPreviewUploading(false);
-    }
-  }, [editingCard?.id, newItemId, handleImageChange]);
-
-  const handlePreviewPick = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) handlePreviewFile(file);
-    e.target.value = "";
-  }, [handlePreviewFile]);
-
-  const openPreviewPicker = useCallback(() => {
-    if (previewUploadDisabled) return;
-    previewFileInputRef.current?.click();
-  }, [previewUploadDisabled]);
-
-  const handlePreviewDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    if (previewUploadDisabled) return;
-    setIsPreviewDragOver(true);
-  }, [previewUploadDisabled]);
-
-  const handlePreviewDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsPreviewDragOver(false);
-  }, []);
-
-  const handlePreviewDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsPreviewDragOver(false);
-    if (previewUploadDisabled) return;
-    const file = e.dataTransfer.files?.[0];
-    if (file) handlePreviewFile(file);
-  }, [handlePreviewFile, previewUploadDisabled]);
 
   // Computed value for change tracking in edit mode
   const hasChanges = useMemo(() => {
@@ -1103,6 +1074,7 @@ export default function EditSmashListsPage() {
   const handleOpenThumbnailModal = useCallback(() => {
     if (!selectedList) return;
     setThumbnailToEdit(selectedList.thumbnail);
+    setIsCreatingList(false);
     setShowThumbnailModal(true);
   }, [selectedList]);
 
@@ -1154,15 +1126,20 @@ export default function EditSmashListsPage() {
       }
 
       await updateList(selectedId, { name: newName, thumbnail: finalThumbnailUrl, colors: colors ?? null });
-      showNotification(dictionary.profile.save);
       // Reset moderation status since metadata changed requires re-verification
       setModerationStatus('not_checked');
+      if (isCreatingList) {
+        setIsCreatingList(false);
+        openAddCardPanel();
+      } else {
+        showNotification(dictionary.profile.save);
+      }
       loadLists();
     } catch (error) {
       console.error("Failed to update list details:", error);
       alert("Failed to update list details.");
     }
-  }, [selectedId, updateList, loadLists, showNotification, items, dictionary.profile.save]);
+  }, [selectedId, updateList, loadLists, showNotification, items, dictionary.profile.save, isCreatingList, openAddCardPanel]);
 
   /* Visibility Logic */
   const [showVisMenu, setShowVisMenu] = useState(false);
@@ -1171,8 +1148,7 @@ export default function EditSmashListsPage() {
   const visibilityMenuRef = useRef<HTMLDivElement | null>(null);
   const [moderationStatus, setModerationStatus] = useState<VerifiedStatus>('not_checked');
   const hasNoLists = lists.length === 0;
-  const isCreateListDisabled = newListName.trim().length === 0;
-  const shouldShowGuestCreateListAction = isGuest && !isCreateListDisabled;
+  const shouldShowGuestCreateListAction = isGuest;
 
   // Load moderation status from database when list changes
   useEffect(() => {
@@ -1312,35 +1288,16 @@ export default function EditSmashListsPage() {
   const sidebarContent = (
     <>
       <Sidebar title={dictionary.editor.my_lists} footer={
-        <div className="rounded-2xl border p-3 shadow-sm border-sky-900/40 bg-sky-950/20">
-          <div className="mb-3">
-            <p className="text-sm font-semibold text-zinc-100">
-              {dictionary.editor.create_list_title || "Create a new list"}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <input
-              type="text"
-              value={newListName}
-              onChange={(e) => setNewListName(e.target.value)}
-              placeholder={dictionary.editor.new_list_placeholder}
-              className="min-w-0 w-full rounded-xl border px-3 py-2.5 text-sm shadow-sm focus:outline-none border-zinc-700 bg-zinc-950 text-zinc-50 focus:border-zinc-100"
-              onKeyDown={(e) => e.key === "Enter" && handleCreateList()}
-            />
-            <TextButton
-              onClick={handleCreateList}
-              disabled={isCreateListDisabled}
-              data-analytics-id={EVENT.editCreateList}
-              className="w-full rounded-xl px-4 py-2.5 text-sm"
-            >
-              <span className="mr-2 text-base leading-none">+</span>
-              {shouldShowGuestCreateListAction
-                ? (dictionary.editor.create_list_guest_action || "Log or sign to create list")
-                : (dictionary.editor.create_list_action || "Create list")}
-            </TextButton>
-          </div>
-        </div>
+        <TextButton
+          onClick={handleStartCreateList}
+          data-analytics-id={EVENT.editCreateList}
+          className="w-full rounded-xl px-4 py-2.5 text-sm"
+        >
+          <span className="mr-2 text-base leading-none">+</span>
+          {shouldShowGuestCreateListAction
+            ? (dictionary.editor.create_list_guest_action || "Log or sign to create list")
+            : (dictionary.editor.create_list_action || "Create list")}
+        </TextButton>
       }>
         {hasNoLists && (
           <div className="p-4 text-center text-sm text-zinc-400">
@@ -1554,102 +1511,37 @@ export default function EditSmashListsPage() {
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                       </svg>
                     </button>
-                    <div className="flex flex-col gap-6 md:mx-auto md:h-[320px] md:max-w-[880px] md:flex-row">
-                      {/* Left: live 3:4 card preview. The empty state shows the
-                          in-card upload controls; with an image it renders the
-                          real SwipeCard look (flat image only - no parallax or
-                          color grading, which are produced on verification). */}
-                      {/* At md the preview is a fixed 240x320 column (exactly
-                          3:4): explicit width and row height, so no intrinsic
-                          or aspect-transfer sizing is involved. Mobile keeps
-                          the capped 3:4 card centered above the fields. */}
-                      <div className="flex w-full justify-center md:w-[240px] md:justify-start md:self-stretch md:shrink-0">
-                        <div
-                          className="group relative aspect-[3/4] w-full max-w-[240px] md:h-full md:w-full md:max-w-none"
-                          onDragOver={handlePreviewDragOver}
-                          onDragLeave={handlePreviewDragLeave}
-                          onDrop={handlePreviewDrop}
-                        >
-                          {newImage ? (
-                            <>
-                              <div className="pointer-events-none absolute inset-0">
-                                <Card
-                                  variant="preview"
-                                  id="card-preview"
-                                  name={newName}
-                                  description={newDesc}
-                                  imageSrc={newImage}
-                                  onSwipe={() => { }}
-                                  disabled
-                                />
-                              </div>
-                              <RemoveCrossButton
-                                title={dictionary.editor.remove_image}
-                                onClick={() => handleImageChange(undefined)}
+                    <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-center">
+                      {/* Left: "Card visual" - shared 3:4 image drop/preview.
+                          Fixed 240px column at md, centered/capped on mobile. */}
+                      <div className="mx-auto flex w-full max-w-[240px] flex-col md:mx-0 md:w-[240px] md:max-w-none md:shrink-0">
+                        <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.card_visual}</Text>
+                        <ImageDropPreview
+                          value={newImage}
+                          onChange={handleImageChange}
+                          variant="portrait"
+                          disabled={isBatchProcessing}
+                          uploadFilename={editingCard?.id || newItemId}
+                          renderPreview={(src) => (
+                            <div className="pointer-events-none absolute inset-0">
+                              <Card
+                                variant="preview"
+                                id="card-preview"
+                                name={newName}
+                                description={newDesc}
+                                imageSrc={src}
+                                onSwipe={() => { }}
+                                disabled
                               />
-                              {isPreviewUploading && (
-                                <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-zinc-950/60">
-                                  <svg className="animate-spin h-8 w-8 text-zinc-300" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                  </svg>
-                                </div>
-                              )}
-                            </>
-                          ) : (
-                            <div
-                              role="button"
-                              tabIndex={0}
-                              onClick={openPreviewPicker}
-                              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPreviewPicker(); } }}
-                              className={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-700 bg-zinc-900/50 p-6 text-center ${previewUploadDisabled ? "pointer-events-none opacity-50" : "hover:border-zinc-600 hover:bg-zinc-800/50"}`}
-                            >
-                              {isPreviewUploading ? (
-                                <>
-                                  <svg className="animate-spin h-8 w-8 text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                  </svg>
-                                  <span className="text-sm text-zinc-500">Uploading...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <svg className="h-8 w-8 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                  </svg>
-                                  <div className="text-sm text-zinc-400">
-                                    <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={(e) => { e.stopPropagation(); handlePasteClick(); }}
-                                    disabled={previewUploadDisabled}
-                                    className="rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
-                                  >
-                                    {dictionary.editor.paste_clipboard}
-                                  </button>
-                                </>
-                              )}
                             </div>
                           )}
-                          {isPreviewDragOver && (
-                            <div className="pointer-events-none absolute inset-0 z-20 rounded-xl border-2 border-blue-500 bg-blue-950/40" />
-                          )}
-                          <input
-                            ref={previewFileInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={handlePreviewPick}
-                            className="hidden"
-                            disabled={previewUploadDisabled}
-                          />
-                        </div>
+                        />
                       </div>
 
-                      {/* Right: name, description and submit */}
-                      <div className="flex min-w-0 flex-1 flex-col gap-4">
+                      {/* Right: name, description and submit - matches the 240px preview width */}
+                      <div className="flex w-full flex-col gap-4 md:w-[240px] md:shrink-0">
                         <div>
-                          <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.name}</Text>
+                          <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.card_name}</Text>
                           <input
                             type="text"
                             value={newName}
@@ -1661,7 +1553,7 @@ export default function EditSmashListsPage() {
                           />
                         </div>
                         <div className="flex flex-1 flex-col">
-                          <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.description}</Text>
+                          <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.card_description}</Text>
                           <textarea
                             value={newDesc}
                             onChange={(e) => setNewDesc(e.target.value)}
@@ -1682,7 +1574,7 @@ export default function EditSmashListsPage() {
                               data-analytics-id={EVENT.editAddCardSubmit}
                               className="w-full rounded-md px-6 py-2"
                             >
-                              {editingCard ? (dictionary.editor.update_card || "Update Card") : dictionary.editor.add_item}
+                              {editingCard ? (dictionary.editor.update_card || "Update Card") : dictionary.editor.create_card}
                             </TextButton>
                           );
                         })()}
@@ -1729,12 +1621,7 @@ export default function EditSmashListsPage() {
                           handleCloseForm();
                         } else {
                           // Otherwise switch to add mode (clear edit state and open form)
-                          setEditingCard(null);
-                          setOriginalValues(null);
-                          setNewName("");
-                          setNewDesc("");
-                          setNewImage(undefined);
-                          setShowAddForm(true);
+                          openAddCardPanel();
                         }
                       }}
                       className="group relative flex w-full max-w-[180px] aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed bg-transparent text-zinc-400 transition-colors border-zinc-700 hover:border-zinc-600 hover:bg-zinc-800/50 hover:text-zinc-300"
@@ -1797,10 +1684,11 @@ export default function EditSmashListsPage() {
 
           <EditListThumbnailModal
             isOpen={showThumbnailModal}
-            onClose={() => setShowThumbnailModal(false)}
+            onClose={() => { setShowThumbnailModal(false); setIsCreatingList(false); }}
             currentThumbnail={thumbnailToEdit}
             currentName={selectedList.name}
             onSave={handleSaveListDetails}
+            isCreating={isCreatingList}
           />
 
           <VisibilityChangeModal
