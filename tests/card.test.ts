@@ -25,7 +25,8 @@ import type { CardProps } from "../src/components/Card";
 // The three DOM card displays now render from ONE <Card> component. These tests
 // lock the contract the refactor must preserve:
 //   review  -> centered verdict stamp colored + rotated straight from the shared
-//              tokens, title shown, description suppressed;
+//              tokens, title shown, description suppressed, and the
+//              pre-unification list-review scrim (full-card ramp, base-size name);
 //   preview -> title + description, no stamp;
 //   swipe   -> the original LIKE/NOPE drag stamps, never a verdict stamp.
 // renderToStaticMarkup runs Card with no providers: useAuth() falls back to its
@@ -102,6 +103,10 @@ test("review variant stamps the token smash color + rotation, keeps the title, d
 
   assert.ok(html.includes("Seraphine"), "review card keeps the title");
   assert.ok(!html.includes("should-not-appear"), "review card suppresses the description");
+  assert.equal($(".reviewOverlay").length, 1, "review card renders the list-review scrim");
+  assert.equal($(".reviewName").length, 1, "review card renders the list-review name");
+  assert.equal($(".overlay").length, 0, "review card never renders the swipe bottom band");
+  assert.equal($(".name").length, 0, "review card never renders the swipe title class");
   assert.ok(
     !html.includes("LIKE") && !html.includes("NOPE"),
     "review card never renders the swipe drag stamps",
@@ -141,6 +146,9 @@ test("preview variant renders title + description and no stamp", () => {
 
   assert.ok(html.includes("Aria"), "preview keeps the title");
   assert.ok(html.includes("A swift duelist"), "preview keeps the description");
+  assert.equal($(".overlay").length, 1, "preview keeps the swipe bottom band");
+  assert.equal($(".name").length, 1, "preview keeps the swipe title class");
+  assert.equal($(".reviewOverlay").length, 0, "preview never renders the review scrim");
   assert.equal($(STAMP_SELECTOR).length, 0, "preview has no verdict stamp");
   assert.ok(
     !html.includes("LIKE") && !html.includes("NOPE"),
@@ -153,6 +161,8 @@ test("swipe variant (default) keeps the LIKE/NOPE drag stamps and never a verdic
 
   assert.ok(html.includes("LIKE"), "swipe keeps the LIKE drag stamp");
   assert.ok(html.includes("NOPE"), "swipe keeps the NOPE drag stamp");
+  assert.equal($(".overlay").length, 1, "swipe keeps the bottom band");
+  assert.equal($(".reviewOverlay").length, 0, "swipe never renders the review scrim");
   assert.equal($(STAMP_SELECTOR).length, 0, "swipe never renders the centered verdict stamp");
 });
 
@@ -185,6 +195,23 @@ test("Card.module.css keeps the swipe stamp colors locked to the verdict tokens"
   assert.ok(
     css.includes(VERDICT_PASS_COLOR),
     "nopeStamp border/color must stay on the pass token so swipe cannot drift",
+  );
+
+  // The review tile must keep the pre-unification list-review scrim: a
+  // full-card bottom-anchored ramp with a base-size name, never the swipe
+  // card's fixed bottom band.
+  const reviewOverlay = css.match(/\.reviewOverlay \{[^}]*\}/)?.[0] ?? "";
+  for (const utility of ["inset-0", "justify-end", "from-black/60", "p-3"]) {
+    assert.ok(
+      reviewOverlay.includes(utility),
+      `reviewOverlay must keep ${utility} (full-card list-review ramp)`,
+    );
+  }
+  const reviewName = css.match(/\.reviewName \{[^}]*\}/)?.[0] ?? "";
+  assert.ok(reviewName.includes("drop-shadow-md"), "reviewName must keep drop-shadow-md");
+  assert.ok(
+    !/text-(xs|sm|base|lg|xl|[2-9]xl)/.test(reviewName),
+    "reviewName must stay base-size so small tiles keep the list-review look",
   );
 });
 

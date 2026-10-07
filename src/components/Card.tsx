@@ -848,14 +848,18 @@ const Card = React.forwardRef<CardHandle, CardProps>(
               </div>
             )}
 
-            {!monochrome && (
+            {!monochrome && (variant === "review" ? (
+              <div className={styles.reviewOverlay}>
+                <div className={styles.reviewName}>{name}</div>
+              </div>
+            ) : (
               <div className={styles.overlay}>
                 <div className={styles.name}>{name}</div>
-                {description && variant !== "review" && (
+                {description && (
                   <div className={styles.description}>{description}</div>
                 )}
               </div>
-            )}
+            ))}
 
             {variant === "review" ? (
               verdict && (

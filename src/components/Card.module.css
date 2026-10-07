@@ -57,6 +57,18 @@
   @apply mt-0.5 text-sm font-normal leading-snug text-white/80 drop-shadow line-clamp-4;
 }
 
+/* Read-only review tile (smashed grid + list-review recap): the pre-unification
+   list-review scrim - a full-card bottom-anchored ramp with a base-size name,
+   which stays legible on the small grid cells where the swipe card's fixed
+   bottom band would read as a heavy black bar. */
+.reviewOverlay {
+  @apply absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/60 to-transparent p-3;
+}
+
+.reviewName {
+  @apply font-semibold text-white drop-shadow-md;
+}
+
 .stamp {
   position: absolute;
   border-radius: 0.375rem;
