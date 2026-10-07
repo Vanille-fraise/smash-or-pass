@@ -1511,7 +1511,10 @@ export default function EditSmashListsPage() {
                         <line x1="6" y1="6" x2="18" y2="18"></line>
                       </svg>
                     </button>
-                    <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-center">
+                    {/* items-stretch (md) makes both columns share the row height set by
+                        the taller preview column, so the description textarea absorbs the
+                        slack and the fields column bottom aligns with the preview. */}
+                    <div className="flex flex-col gap-6 md:flex-row md:items-stretch md:justify-center">
                       {/* Left: "Card visual" - shared 3:4 image drop/preview.
                           Fixed 240px column at md, centered/capped on mobile. */}
                       <div className="mx-auto flex w-full max-w-[240px] flex-col md:mx-0 md:w-[240px] md:max-w-none md:shrink-0">
