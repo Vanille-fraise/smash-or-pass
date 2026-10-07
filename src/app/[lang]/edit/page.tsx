@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import SwipeCard from "../../../components/SwipeCard";
+import Card from "../../../components/Card";
 
 import Text from "../../../components/Text";
 import { useClipboardImage } from "../../../hooks/useClipboardImage";
@@ -1573,7 +1573,8 @@ export default function EditSmashListsPage() {
                           {newImage ? (
                             <>
                               <div className="pointer-events-none absolute inset-0">
-                                <SwipeCard
+                                <Card
+                                  variant="preview"
                                   id="card-preview"
                                   name={newName}
                                   description={newDesc}
@@ -1766,7 +1767,8 @@ export default function EditSmashListsPage() {
                             data-analytics-id={EVENT.editCardEditOpen}
                             data-analytics-ref={it.id}
                           >
-                            <SwipeCard
+                            <Card
+                              variant="preview"
                               id={it.id}
                               name={it.name}
                               imageSrc={it.imageURL}

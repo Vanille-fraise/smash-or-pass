@@ -8,7 +8,7 @@ import React, {
   useTransition,
 } from "react";
 import ImageUpload from "../../components/ImageUpload";
-import SwipeCard from "../../components/SwipeCard";
+import Card from "../../components/Card";
 import Link from "next/link";
 import Image from "next/image";
 import { useClipboardImage } from "../../hooks/useClipboardImage";
@@ -854,7 +854,8 @@ export default function EditSmashListsPage() {
                               </svg>
                             </button>
                             <div className="w-full max-w-[180px] transition-transform duration-200 hover:scale-105">
-                              <SwipeCard
+                              <Card
+                                variant="preview"
                                 id={it.id}
                                 name={it.name}
                                 imageSrc={it.imageURL}

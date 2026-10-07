@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import styles from "./SwipeCard.module.css";
+import styles from "./Card.module.css";
 import ParallaxCanvas, { type CardTiltMotion, type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import {
   DEFAULT_COLOR_ALGORITHM,
@@ -42,8 +42,19 @@ import {
   SWIPE_PROGRESS_MIN,
   DEVICE_TILT_SATURATION_DEG,
 } from "../lib/constants";
+import {
+  VERDICT_PASS_COLOR,
+  VERDICT_SMASH_COLOR,
+  VERDICT_STAMP_ROTATE_DEG,
+} from "../lib/card/tokens";
 
 export type SwipeDirection = "left" | "right";
+// Which DOM display the card renders: `swipe` is the interactive playing deck
+// (the original, byte-identical path), `preview` is the static editor card, and
+// `review` is the read-only verdict card (smashed grid + DeckRecap).
+export type CardVariant = "swipe" | "preview" | "review";
+// The verdict a `review` card stamps; its colors and rotation come from tokens.
+export type CardVerdict = "smash" | "pass";
 
 import { useSoundEffects } from "../hooks/useSoundEffects";
 import { useCardHoverTracking } from "../hooks/useCardHoverTracking";
@@ -51,7 +62,7 @@ import { useDeviceTiltTracking } from "../hooks/useDeviceTiltTracking";
 import { useMotionPermission } from "../hooks/useMotionPermission";
 import { useAuth } from "../context/AuthContext";
 
-export type SwipeCardProps = {
+export type CardProps = {
   id: string;
   name: string;
   description?: string;
@@ -109,9 +120,25 @@ export type SwipeCardProps = {
   // cards keep the plain graded render. Only the interactive top card shows it
   // (ParallaxCanvas forces uFoil=0 on frozen surfaces).
   foil?: FoilId;
+  // Which display to render. Defaults to the interactive swipe card; `preview`
+  // and `review` are static (never tilt, drag, or swipe) and read-only.
+  variant?: CardVariant;
+  // The verdict stamped on a `review` card. Ignored by the other variants.
+  verdict?: CardVerdict;
+  // Localized SMASH/PASS label for the review stamp; falls back to the uppercase
+  // verdict so the card stays context-free (it cannot assume a language provider).
+  verdictLabel?: string;
+  // Overlay slot rendered inside the card frame above the artwork - DeckRecap
+  // passes its popularity-stats bars and hover percentage label here.
+  children?: React.ReactNode;
+  // Host-applied root class (DeckRecap adds group/ring/shadow) and click handler
+  // (its pin toggle). Wiring onClick marks the card as clickable, so it overrides
+  // the grab cursor the swipe surface bakes into `.card` (inline beats @apply).
+  className?: string;
+  onClick?: React.MouseEventHandler<HTMLDivElement>;
 };
 
-export type SwipeCardHandle = {
+export type CardHandle = {
   triggerSwipe: (direction: SwipeDirection) => void;
 };
 
@@ -129,8 +156,8 @@ type SwipeAnimation = {
 // isotropic by design (see DEVICE_TILT_SATURATION_DEG) and uses 1.
 const DESKTOP_HOVER_PITCH_SCALE = 0.79;
 
-const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
-  ({ id, name, description, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, foil }, ref) => {
+const Card = React.forwardRef<CardHandle, CardProps>(
+  ({ id, name, description, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, foil, variant = "swipe", verdict, verdictLabel, children, className, onClick }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -153,6 +180,13 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     const { motionEnabled } = useAuth();
     const motionPermitted = useMotionPermission();
 
+    // Only the interactive swipe card tilts, drags, and reacts to the pointer.
+    // The static preview/review displays are always inert, so they fold into the
+    // existing `disabled` guards below. The swipe path keeps `disabled` verbatim:
+    // variant === "swipe" makes this identical to the old value, so nothing about
+    // the playing deck changes.
+    const effectiveDisabled = disabled || variant !== "swipe";
+
     // Card-body 3D hover tilt (rotateX/rotateY written to .innerContent). This
     // is the SINGLE tilt source: the pointer over the card steers it, and once
     // the pointer leaves an idle auto-orbit keeps the card alive. Each frame it
@@ -160,7 +194,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
     // drives its depth shift straight off that, so the parallax is always based
     // on the card tilt and can never drift out of phase with it. Gated to the
     // interactive parallax card; stacked/preload/loading/flat cards never tilt.
-    const tiltEnabled = Boolean(imageSrc && depthSrc && !disabled);
+    const tiltEnabled = Boolean(imageSrc && depthSrc && !effectiveDisabled);
     const tiltParamsRef = useRef(params ?? DEFAULT_MOTION_PARAMS);
     // Card kind steers the idle entry (cutouts swing, scenes settle from a
     // left parallax offset owned by ParallaxCanvas); held in a ref so the
@@ -473,7 +507,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
 
     useEffect(() => {
       const el = cardRef.current;
-      if (!el || disabled) return;
+      if (!el || effectiveDisabled) return;
 
       const onPointerDown = (e: PointerEvent) => {
         if (swipeAnimation) return;
@@ -574,7 +608,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       };
     }, [
       beginSwipe,
-      disabled,
+      effectiveDisabled,
       dragScale,
       getDragFeedbackIntensity,
       getSwipeProgress,
@@ -754,7 +788,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
       <>
         <div
           ref={cardRef}
-          className={`${styles.card} ${isDragging ? styles.dragging : ""}`}
+          className={`${styles.card} ${isDragging ? styles.dragging : ""}${className ? ` ${className}` : ""}`}
+          onClick={onClick}
           style={
             {
               "--translate-x": `${translateX}px`,
@@ -763,7 +798,8 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
               "--opacity": opacity,
               transform: `translate3d(var(--translate-x), var(--translate-y), 0) rotate(var(--rotate))`,
               opacity: `var(--opacity)`,
-              touchAction: disabled ? "pan-y" : "none",
+              touchAction: effectiveDisabled ? "pan-y" : "none",
+              cursor: onClick ? "pointer" : undefined,
               transition: isDragging
                 ? "none"
                 : swipeAnimation
@@ -771,7 +807,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                   : `transform ${ANIMATION_DURATION_MS}ms ease, opacity ${ANIMATION_DURATION_MS}ms ease`,
             } as React.CSSProperties
           }
-          aria-disabled={disabled}
+          aria-disabled={effectiveDisabled}
         >
           <div ref={innerContentRef} className={styles.innerContent}>
             {monochrome ? (
@@ -792,7 +828,7 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                 edgeSmoothCells={edgeSmoothCells}
                 edgeJumpSmooth={edgeJumpSmooth}
                 precomputed={precomputed}
-                frozen={Boolean(disabled)}
+                frozen={Boolean(effectiveDisabled)}
                 foil={tiltEnabled ? foil : undefined}
               />
             ) : imageSrc ? (
@@ -815,11 +851,26 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
             {!monochrome && (
               <div className={styles.overlay}>
                 <div className={styles.name}>{name}</div>
-                {description && <div className={styles.description}>{description}</div>}
+                {description && variant !== "review" && (
+                  <div className={styles.description}>{description}</div>
+                )}
               </div>
             )}
 
-            {!grabOnly && (
+            {variant === "review" ? (
+              verdict && (
+                <div
+                  className={`absolute left-1/2 top-1/2 z-[25] -translate-x-1/2 -translate-y-1/2 border-4 px-2 py-1 text-xl font-black uppercase tracking-widest opacity-80 shadow-lg backdrop-blur-sm ${verdict === "smash" ? "bg-green-950/20" : "bg-red-950/20"}`}
+                  style={{
+                    borderColor: verdict === "smash" ? VERDICT_SMASH_COLOR : VERDICT_PASS_COLOR,
+                    color: verdict === "smash" ? VERDICT_SMASH_COLOR : VERDICT_PASS_COLOR,
+                    rotate: `${VERDICT_STAMP_ROTATE_DEG}deg`,
+                  }}
+                >
+                  {verdictLabel ?? (verdict === "smash" ? "SMASH" : "PASS")}
+                </div>
+              )
+            ) : variant === "swipe" && !grabOnly ? (
               <>
                 <div
                   className={`${styles.stamp} ${styles.likeStamp} ${isStamping ? styles.stamping : ''}`}
@@ -837,7 +888,9 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
                   NOPE
                 </div>
               </>
-            )}
+            ) : null}
+
+            {children}
           </div>
         </div >
       </>
@@ -845,6 +898,6 @@ const SwipeCard = React.forwardRef<SwipeCardHandle, SwipeCardProps>(
   }
 );
 
-SwipeCard.displayName = "SwipeCard";
+Card.displayName = "Card";
 
-export default SwipeCard;
+export default Card;

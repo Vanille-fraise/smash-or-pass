@@ -1,7 +1,16 @@
 // Single source of truth for the recap poster's brand language and geometry.
-// Colors mirror the Tailwind values already used across DeckRecap / smashed so
-// the exported image reads as the same product. Per AGENTS.md there are NO
-// gradients here - flat brand colors only.
+// The card geometry and verdict colors are shared with the DOM <Card> through
+// lib/card/tokens so the exported image and the in-app card read as the same
+// product and can never drift. Per AGENTS.md there are NO gradients here - flat
+// brand colors only.
+
+import {
+  CARD_ASPECT_RATIO,
+  CARD_RADIUS_PX,
+  VERDICT_PASS_COLOR,
+  VERDICT_SMASH_COLOR,
+  VERDICT_STAMP_ROTATE_DEG,
+} from "../card/tokens";
 
 export const RECAP_SIZE_PX = 1080;
 
@@ -15,10 +24,10 @@ export const BRAND = {
   fg: "#ededed",
   white: "#ffffff",
   black: "#000000",
-  smash: "#22c55e", // green-500
+  smash: VERDICT_SMASH_COLOR, // green-500
   smashSoft: "#4ade80", // green-400
   smashDeep: "#14532d", // green-900
-  pass: "#ef4444", // red-500
+  pass: VERDICT_PASS_COLOR, // red-500
   passSoft: "#f87171", // red-400
   passDeep: "#7f1d1d", // red-900
 } as const;
@@ -33,9 +42,10 @@ export const RECAP_EMOJI_FONT_FAMILY = "Recap Emoji";
 export const EMOJI_SMASH = "\u{1F4A5}"; // 💥
 export const EMOJI_PASS = "\u{1F494}"; // 💔
 
-// Card geometry echoes the app's `aspect-[3/4] rounded-xl`.
-export const CARD_ASPECT = 3 / 4; // width / height
-export const CARD_RADIUS_PX = 12;
+// Card geometry echoes the app's `aspect-[3/4] rounded-xl`, shared verbatim with
+// the DOM <Card> via lib/card/tokens.
+export const CARD_ASPECT = CARD_ASPECT_RATIO; // width / height
+export { CARD_RADIUS_PX };
 
 // Poster safe-area padding.
 export const POSTER_PADDING_PX = 56;
@@ -69,7 +79,7 @@ export const MARK_GLYPH_RATIO = 0.7;
 
 // The rotated SMASH/PASS stamp motif (border-4, font-black, tracking-widest,
 // rotated) reused by the designs so the stamp matches the in-app look.
-export const STAMP_ROTATE_DEG = -12;
+export const STAMP_ROTATE_DEG = VERDICT_STAMP_ROTATE_DEG;
 export const STAMP_LETTER_SPACING_EM = 0.1; // tracking-widest
 export const STAMP_FONT_WEIGHT = 900;
 

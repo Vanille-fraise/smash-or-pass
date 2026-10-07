@@ -8,7 +8,7 @@ import ListThumbnail from "../../../components/ListThumbnail";
 import DashboardLayout from "../../../components/layout/DashboardLayout";
 import Sidebar from "../../../components/layout/Sidebar";
 import SidebarItem from "../../../components/layout/SidebarItem";
-import SwipeCard from "../../../components/SwipeCard";
+import Card from "../../../components/Card";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 
@@ -326,16 +326,10 @@ export default function SmashedListsPage() {
                             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                                 {selectedReviewItems.map((item) => (
                                     <div key={item.id} className="relative flex flex-col items-center">
-                                        {/* Stamp */}
-                                        <div className={`absolute -right-4 top-4 z-20 rotate-12 transform border-4 px-2 py-1 text-xs font-black uppercase tracking-widest opacity-90 shadow-sm backdrop-blur-sm ${item.status === "smash"
-                                            ? "border-green-500 text-green-500 bg-green-900/30"
-                                            : "border-red-500 text-red-500 bg-red-900/30"
-                                            }`}>
-                                            {item.status === "smash" ? "SMASH" : "PASS"}
-                                        </div>
-
                                         <div className="w-full max-w-[180px]">
-                                            <SwipeCard
+                                            <Card
+                                                variant="review"
+                                                verdict={item.status}
                                                 id={item.id}
                                                 name={item.name}
                                                 imageSrc={item.imageURL}

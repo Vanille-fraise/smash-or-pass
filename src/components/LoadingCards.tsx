@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import styles from "./LoadingCards.module.css";
-import SwipeCard from "./SwipeCard";
+import Card from "./Card";
 import { easeInOutCubic, easeOutCubic } from "../lib/easing";
 
 type CardColor = "black" | "white";
@@ -1193,7 +1193,7 @@ export default function LoadingCards({
                 }}
             >
                 <div ref={whiteRef} className={styles.cardSlot}>
-                    <SwipeCard
+                    <Card
                         id="loading-white"
                         name=""
                         monochrome="white"
@@ -1204,7 +1204,7 @@ export default function LoadingCards({
                     />
                 </div>
                 <div ref={blackRef} className={styles.cardSlot}>
-                    <SwipeCard
+                    <Card
                         id="loading-black"
                         name=""
                         monochrome="black"

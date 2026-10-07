@@ -10,7 +10,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import deckStyles from "../Deck.module.css";
 import styles from "./PreviewDeck.module.css";
-import SwipeCard, { type SwipeCardHandle, type SwipeDirection } from "../SwipeCard";
+import Card, { type CardHandle, type SwipeDirection } from "../Card";
 import DynamicBackground from "../DynamicBackground";
 import { useLoaderGate } from "../../context/LoaderContext";
 import { useLanguage } from "../../context/LanguageContext";
@@ -47,7 +47,7 @@ const PREVIEW_BACKGROUND_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
 export default function PreviewDeck() {
     const { dictionary } = useLanguage();
 
-    const cardRef = useRef<SwipeCardHandle>(null);
+    const cardRef = useRef<CardHandle>(null);
 
     const [cards, setCards] = useState<PreviewCard[]>([]);
     const [index, setIndex] = useState(0);
@@ -290,7 +290,7 @@ export default function PreviewDeck() {
                                 className={deckStyles.stackedCard}
                                 style={{ "--stacked-card-scale": stackedCardScale } as React.CSSProperties}
                             >
-                                <SwipeCard
+                                <Card
                                     id={nextCard.id}
                                     name={nextCard.name}
                                     imageSrc={nextCard.imageSrc}
@@ -311,7 +311,7 @@ export default function PreviewDeck() {
 
                         <div className={deckStyles.activeCardContainer}>
                             {activeCard && (
-                                <SwipeCard
+                                <Card
                                     key={activeCard.id}
                                     ref={cardRef}
                                     id={activeCard.id}

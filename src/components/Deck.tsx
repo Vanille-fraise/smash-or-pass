@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
-import SwipeCard, { type SwipeDirection, type SwipeCardHandle } from "./SwipeCard";
+import Card, { type SwipeDirection, type CardHandle } from "./Card";
 import { useDeck } from "../hooks/useDeck";
 import { useLoader, useLoaderGate } from "../context/LoaderContext";
 import styles from "./Deck.module.css";
@@ -45,7 +45,7 @@ export default function Deck({ initialListId }: DeckProps) {
   const router = useRouter();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
-  const cardRef = useRef<SwipeCardHandle>(null);
+  const cardRef = useRef<CardHandle>(null);
   const activeCardIdRef = useRef<string | null>(null);
   // Analytics: when the active card became interactive (decision-time base), the
   // resolved swipe method (drag/button/keyboard), and the last drag intensity.
@@ -355,7 +355,7 @@ export default function Deck({ initialListId }: DeckProps) {
                   "--stacked-card-scale": stackedCardScale,
                 } as React.CSSProperties}
               >
-                <SwipeCard
+                <Card
                   id={nextCard.id}
                   name={nextCard.name}
                   description={nextCard.description}
@@ -375,7 +375,7 @@ export default function Deck({ initialListId }: DeckProps) {
             <div className={styles.activeCardContainer}>
               {topCard ? (
                 showContent ? (
-                  <SwipeCard
+                  <Card
                     key={topCard.id}
                     ref={cardRef}
                     id={topCard.id}

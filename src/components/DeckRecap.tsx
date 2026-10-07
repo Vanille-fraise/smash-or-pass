@@ -12,6 +12,7 @@ import {
     RECAP_BUTTON_INACTIVE_CLASS,
 } from "./recapButtonClasses";
 import RecapShareButton from "./RecapShare";
+import Card from "./Card";
 import { useLanguage } from "../context/LanguageContext";
 
 const POPULARITY_PERCENT_BASE = 100;
@@ -306,10 +307,17 @@ export default function DeckRecap({
 
             <div className="grid grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {visibleCards.map((card) => (
-                    <div
+                    <Card
                         key={card.id}
+                        variant="review"
+                        verdict={card.status}
+                        verdictLabel={card.status === "smash" ? dictionary.deck.smash : dictionary.deck.pass}
+                        id={card.id}
+                        name={card.name}
+                        imageSrc={card.imageSrc}
+                        onSwipe={() => { }}
+                        className="group shadow-sm ring-1 ring-zinc-800"
                         onClick={() => togglePinned(card.id)}
-                        className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-xl shadow-sm ring-1 bg-zinc-900 ring-zinc-800"
                     >
                         {/* Overlay Stats */}
                         {stats && stats[card.id] && (
@@ -341,37 +349,7 @@ export default function DeckRecap({
                                 </span>
                             </div>
                         )}
-
-                        {/* Card Image */}
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                            src={card.imageSrc || "/placeholder.svg"}
-                            alt={card.name}
-                            className="h-full w-full object-cover"
-                            loading="lazy"
-                            decoding="async"
-                            crossOrigin="anonymous"
-                        />
-
-                        {/* Overlay Content */}
-                        <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/60 to-transparent p-3">
-                            <span className="font-semibold text-white drop-shadow-md">
-                                {card.name}
-                            </span>
-                        </div>
-
-                        {/* Stamp Overlay - Always visible per request, but overlaid content is below hover layer */}
-                        <div
-                            className={`absolute left-1/2 top-1/2 z-[25] -translate-x-1/2 -translate-y-1/2 -rotate-12 border-4 px-2 py-1 text-xl font-black uppercase tracking-widest opacity-80 shadow-lg backdrop-blur-sm ${card.status === "smash"
-                                ? "border-green-500 text-green-500 bg-green-950/20"
-                                : "border-red-500 text-red-500 bg-red-950/20"
-                                }`}
-                        >
-                            {card.status === "smash"
-                                ? dictionary.deck.smash
-                                : dictionary.deck.pass}
-                        </div>
-                    </div>
+                    </Card>
                 ))}
             </div>
 
