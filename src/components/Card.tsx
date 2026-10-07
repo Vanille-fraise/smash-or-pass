@@ -864,7 +864,7 @@ const Card = React.forwardRef<CardHandle, CardProps>(
             {variant === "review" ? (
               verdict && (
                 <div
-                  className={`absolute left-1/2 top-1/2 z-[25] -translate-x-1/2 -translate-y-1/2 border-4 px-2 py-1 text-xl font-black uppercase tracking-widest opacity-80 shadow-lg backdrop-blur-sm ${verdict === "smash" ? "bg-green-950/20" : "bg-red-950/20"}`}
+                  className={`absolute left-1/2 top-1/2 z-[25] -translate-x-1/2 -translate-y-1/2 border-4 px-2 py-1 text-xl font-black uppercase tracking-widest shadow-lg ${verdict === "smash" ? "bg-green-950/80" : "bg-red-950/80"}`}
                   style={{
                     borderColor: verdict === "smash" ? VERDICT_SMASH_COLOR : VERDICT_PASS_COLOR,
                     color: verdict === "smash" ? VERDICT_SMASH_COLOR : VERDICT_PASS_COLOR,
