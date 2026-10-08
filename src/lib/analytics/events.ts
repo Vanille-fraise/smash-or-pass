@@ -20,6 +20,7 @@ export const EVENT = {
     navMenuOpen: "nav.menu_open",
     navLanguage: "nav.language",
     navHome: "nav.home",
+    navCreateList: "nav.create_list",
 
     // Deck controls (button press; distinct from the resolved card_swipe)
     deckLike: "deck.like",

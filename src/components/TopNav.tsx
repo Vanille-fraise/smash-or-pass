@@ -12,6 +12,7 @@ import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 import { EVENT } from "@/lib/analytics/events";
 import AuthModal from "./AuthModal";
 import CompleteProfileModal from "./CompleteProfileModal";
+import CreateListButton, { createListHref } from "./CreateListButton";
 import EditProfileModal from "./EditProfileModal";
 import ReportBugModal from "./ReportBugModal";
 import UserAvatar from "./UserAvatar";
@@ -166,10 +167,16 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
         </Link>
 
         <div className={styles.authContainer}>
+          {/* Deep-links into the editor's guided list creation from any page. */}
+          <CreateListButton
+            href={createListHref(navLang)}
+            analyticsId={EVENT.navCreateList}
+            className="shrink-0 whitespace-nowrap max-md:px-4"
+          />
           {!loading && (
             <>
               {user ? (
-                <div className="relative" ref={profileRef}>
+                <div className="relative min-w-0" ref={profileRef}>
                   <button
                     onClick={() =>
                       isGuest

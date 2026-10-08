@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Card from "../../../components/Card";
 
 import Text from "../../../components/Text";
@@ -14,6 +15,7 @@ import PlayListLink from "../../../components/PlayListLink";
 import AuthModal from "../../../components/AuthModal";
 import CopyLinkButton from "../../../components/CopyLinkButton";
 import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLinkButton";
+import CreateListButton, { CREATE_LIST_QUERY_PARAM, isCreateListDeepLink } from "../../../components/CreateListButton";
 import { getVisibilityIcon, getVisibilityLabelKey, getVisibilityDescKey } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { useAuthPrompt } from "../../../hooks/useAuthPrompt";
@@ -317,11 +319,13 @@ function SortableItem(props: { id: string; children: React.ReactNode }) {
   );
 }
 
-export default function EditSmashListsPage() {
-  const { user, isGuest, language: preferredLang } = useAuth();
+function EditSmashListsPageInner() {
+  const { user, isGuest, loading, language: preferredLang } = useAuth();
   const { dictionary, lang } = useLanguage();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList, updateItem } = useListsApi();
   const [lists, setLists] = useState<ListSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -446,8 +450,11 @@ export default function EditSmashListsPage() {
 
     const label = dictionary.editor.untitled_list || "Untitled";
     try {
-      // Reuse an existing empty "Untitled" draft so abandoned lists never pile up.
-      const reusable = lists.find(l =>
+      // Reuse an existing empty "Untitled" draft so abandoned lists never pile
+      // up. Read the cache fresh rather than from `lists`: the navbar deep link
+      // fires as soon as auth settles, before this page's own fetch has landed.
+      const fresh = await listLists();
+      const reusable = fresh.find(l =>
         l.name.trim().toLowerCase() === label.trim().toLowerCase() &&
         l.itemCount === 0 &&
         !l.thumbnail &&
@@ -476,13 +483,30 @@ export default function EditSmashListsPage() {
     dictionary.auth.guest_cannot_create_list,
     dictionary.editor.untitled_list,
     isGuest,
+    listLists,
     loadLists,
-    lists,
     canShowGuestAuthPrompt,
     markGuestAuthPromptShown,
     showNotification,
     user,
   ]);
+
+  // Navbar deep link (?create=1): start the guided flow once auth has settled,
+  // then drop the param so a refresh or back-nav does not reopen the modal. The
+  // ref fires the effect once per deep link (its other deps change while the
+  // lists load) and re-arms as soon as the cleaned URL removes the param, so
+  // clicking the navbar pill again works without a remount.
+  const createListDeepLinkFired = useRef(false);
+  useEffect(() => {
+    if (!isCreateListDeepLink(searchParams.get(CREATE_LIST_QUERY_PARAM))) {
+      createListDeepLinkFired.current = false;
+      return;
+    }
+    if (loading || createListDeepLinkFired.current) return;
+    createListDeepLinkFired.current = true;
+    router.replace(`/${navLang}/edit`, { scroll: false });
+    handleStartCreateList();
+  }, [searchParams, loading, navLang, router, handleStartCreateList]);
 
   const handleDeleteList = useCallback(async () => {
     if (!selectedId || !selectedList) return;
@@ -1148,7 +1172,6 @@ export default function EditSmashListsPage() {
   const visibilityMenuRef = useRef<HTMLDivElement | null>(null);
   const [moderationStatus, setModerationStatus] = useState<VerifiedStatus>('not_checked');
   const hasNoLists = lists.length === 0;
-  const shouldShowGuestCreateListAction = isGuest;
 
   // Load moderation status from database when list changes
   useEffect(() => {
@@ -1288,16 +1311,12 @@ export default function EditSmashListsPage() {
   const sidebarContent = (
     <>
       <Sidebar title={dictionary.editor.my_lists} footer={
-        <TextButton
+        <CreateListButton
           onClick={handleStartCreateList}
-          data-analytics-id={EVENT.editCreateList}
-          className="w-full rounded-xl px-4 py-2.5 text-sm"
-        >
-          <span className="mr-2 text-base leading-none">+</span>
-          {shouldShowGuestCreateListAction
-            ? (dictionary.editor.create_list_guest_action || "Log or sign to create list")
-            : (dictionary.editor.create_list_action || "Create list")}
-        </TextButton>
+          showGuestLabel
+          analyticsId={EVENT.editCreateList}
+          className="w-full"
+        />
       }>
         {hasNoLists && (
           <div className="p-4 text-center text-sm text-zinc-400">
@@ -1713,5 +1732,15 @@ export default function EditSmashListsPage() {
       )
       }
     </DashboardLayout >
+  );
+}
+
+// Suspense boundary required by useSearchParams on this statically prerendered
+// route ([lang]/layout.tsx declares generateStaticParams).
+export default function EditSmashListsPage() {
+  return (
+    <Suspense fallback={null}>
+      <EditSmashListsPageInner />
+    </Suspense>
   );
 }

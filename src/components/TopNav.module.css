@@ -9,7 +9,7 @@
 }
 
 .menuButton {
-    @apply pointer-events-auto relative h-10 w-10 rounded-full text-foreground shadow-lg backdrop-blur-md transition bg-black/30 hover:bg-black/40;
+    @apply pointer-events-auto relative h-10 w-10 shrink-0 rounded-full text-foreground shadow-lg backdrop-blur-md transition bg-black/30 hover:bg-black/40;
 }
 
 .menuIconBar {
@@ -57,7 +57,9 @@
 }
 
 .authContainer {
-    @apply pointer-events-auto flex items-center gap-3;
+    /* min-w-0 lets the bar absorb a long username (truncated below) instead of
+       overflowing once the Create list pill takes the remaining slack. */
+    @apply pointer-events-auto flex min-w-0 items-center gap-3;
 }
 
 
@@ -67,17 +69,20 @@
 }
 
 .profile {
-    @apply pointer-events-auto flex items-center gap-2 rounded-full pl-1 pr-3 py-1 shadow-lg backdrop-blur-md transition bg-black/30 hover:bg-black/40;
+    /* w-full ties the pill to its wrapper's flex-resolved width so a long
+       username truncates (see .username) instead of overflowing the navbar. */
+    @apply pointer-events-auto flex w-full min-w-0 items-center gap-2 rounded-full pl-1 pr-3 py-1 shadow-lg backdrop-blur-md transition bg-black/30 hover:bg-black/40;
 }
 
 .avatar {
     /* Solid bg + initials colors now come from UserAvatar (only for the initials
-       fallback), so a transparent avatar image is not covered by a solid disc. */
-    @apply flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold;
+       fallback), so a transparent avatar image is not covered by a solid disc.
+       shrink-0 keeps the disc round when a long username is truncated. */
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold;
 }
 
 .username {
-    @apply text-sm font-medium;
+    @apply truncate text-sm font-medium;
 }
 
 .settingsContainer {

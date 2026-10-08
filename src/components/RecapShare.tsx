@@ -5,10 +5,7 @@ import Modal from "./Modal";
 import { type Dictionary } from "../get-dictionary";
 import { optionalAuthFetch } from "../lib/authFetch";
 import { useGlobalNotification } from "../context/NotificationContext";
-import {
-  RECAP_BUTTON_BASE_CLASS,
-  RECAP_BUTTON_INACTIVE_CLASS,
-} from "./recapButtonClasses";
+import { PILL_BUTTON_CLASS_NAME } from "./recapButtonClasses";
 
 // Floating "Share your opinion" export button + modal, shown only for reviews
 // whose recap has at least one verified card (probed from
@@ -33,7 +30,6 @@ const FALLBACK_FILENAME = "smashmaker-recap.png";
 // (text-decoration would stop at the svg), and it only shows on hover.
 const ACTION_LINK_CLASS_NAME =
   "absolute top-1/2 -translate-y-1/2 cursor-pointer text-sm font-semibold text-zinc-200 hover:text-white border-b border-transparent hover:border-current";
-const PILL_BUTTON_CLASS_NAME = `${RECAP_BUTTON_BASE_CLASS} rounded-full gap-2 px-6 ${RECAP_BUTTON_INACTIVE_CLASS}`;
 // White-glass variant of the burger menu panel recipe (TopNav.module.css
 // `.panel`): semi-transparent white fill, blurred backdrop, faint white
 // border. p-8 matches the Modal default padding the export column's 85vh cap
