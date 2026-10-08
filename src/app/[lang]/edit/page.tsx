@@ -431,10 +431,9 @@ function EditSmashListsPageInner() {
     setShowAddForm(true);
   }, []);
 
-  // Guided list creation: create (or reuse an empty) "Untitled" list, select it,
-  // then open the list edit modal in creation mode. The modal's save hands off to
-  // the card creation panel (see handleSaveListDetails).
-  const handleStartCreateList = useCallback(async () => {
+  // Opens the creation modal only; nothing is persisted until the modal is saved
+  // (see handleSaveListDetails), so cancelling leaves no draft behind.
+  const handleOpenCreateList = useCallback(() => {
     const requiresRegisteredAccount = !user || isGuest;
 
     if (requiresRegisteredAccount && canShowGuestAuthPrompt()) {
@@ -444,58 +443,27 @@ function EditSmashListsPageInner() {
     }
 
     if (requiresRegisteredAccount) {
-      showNotification(dictionary.auth.guest_cannot_create_list || "Guests cannot create lists. Please log in.", "error");
+      showNotification(dictionary.auth.guest_cannot_create_list || "Guests cannot create decks. Please log in.", "error");
       return;
     }
 
-    const label = dictionary.editor.untitled_list || "Untitled";
-    try {
-      // Reuse an existing empty "Untitled" draft so abandoned lists never pile
-      // up. Read the cache fresh rather than from `lists`: the navbar deep link
-      // fires as soon as auth settles, before this page's own fetch has landed.
-      const fresh = await listLists();
-      const reusable = fresh.find(l =>
-        l.name.trim().toLowerCase() === label.trim().toLowerCase() &&
-        l.itemCount === 0 &&
-        !l.thumbnail &&
-        l.privacy === "private"
-      );
-
-      let targetId: string;
-      if (reusable) {
-        targetId = reusable.id;
-      } else {
-        const created = await createList(label);
-        if (!created?.id) return;
-        await loadLists();
-        targetId = created.id;
-      }
-
-      setSelectedId(targetId);
-      setThumbnailToEdit(undefined);
-      setIsCreatingList(true);
-      setShowThumbnailModal(true);
-    } catch {
-      showNotification(dictionary.auth.guest_cannot_create_list || "Failed to create list.", "error");
-    }
+    setThumbnailToEdit(undefined);
+    setIsCreatingList(true);
+    setShowThumbnailModal(true);
   }, [
-    createList,
     dictionary.auth.guest_cannot_create_list,
-    dictionary.editor.untitled_list,
     isGuest,
-    listLists,
-    loadLists,
     canShowGuestAuthPrompt,
     markGuestAuthPromptShown,
     showNotification,
     user,
   ]);
 
-  // Navbar deep link (?create=1): start the guided flow once auth has settled,
-  // then drop the param so a refresh or back-nav does not reopen the modal. The
-  // ref fires the effect once per deep link (its other deps change while the
-  // lists load) and re-arms as soon as the cleaned URL removes the param, so
-  // clicking the navbar pill again works without a remount.
+  // Navbar deep link (?create=1): open the creation modal once auth has settled,
+  // then drop the param so a refresh or back-nav does not reopen it. The ref
+  // fires the effect once per deep link (its other deps change while auth and
+  // the lists settle) and re-arms as soon as the cleaned URL removes the param,
+  // so clicking the navbar pill again works without a remount.
   const createListDeepLinkFired = useRef(false);
   useEffect(() => {
     if (!isCreateListDeepLink(searchParams.get(CREATE_LIST_QUERY_PARAM))) {
@@ -505,12 +473,12 @@ function EditSmashListsPageInner() {
     if (loading || createListDeepLinkFired.current) return;
     createListDeepLinkFired.current = true;
     router.replace(`/${navLang}/edit`, { scroll: false });
-    handleStartCreateList();
-  }, [searchParams, loading, navLang, router, handleStartCreateList]);
+    handleOpenCreateList();
+  }, [searchParams, loading, navLang, router, handleOpenCreateList]);
 
   const handleDeleteList = useCallback(async () => {
     if (!selectedId || !selectedList) return;
-    if (!confirm(`Are you sure you want to delete the list "${selectedList.name}"? This cannot be undone.`)) return;
+    if (!confirm(`Are you sure you want to delete the deck "${selectedList.name}"? This cannot be undone.`)) return;
     await deleteList(selectedId);
     await loadLists();
     setSelectedId(null);
@@ -1105,8 +1073,10 @@ function EditSmashListsPageInner() {
   // Lazy load color extraction to avoid heavy initial bundle if possible? 
   // Probably fine to just import.
 
-  const handleSaveListDetails = useCallback(async (newName: string, newThumbnail: string | undefined) => {
-    if (!selectedId) return;
+  // Saves the list edit modal. In creation mode the list does not exist yet: it
+  // is created here from the modal's name/thumbnail, then handed off to the card
+  // panel. Returns false on failure so the modal stays open for a retry.
+  const handleSaveListDetails = useCallback(async (newName: string, newThumbnail: string | undefined): Promise<boolean> => {
     try {
       let finalThumbnailUrl: string | null = null;
       let colors: string[] | undefined = undefined;
@@ -1136,8 +1106,9 @@ function EditSmashListsPageInner() {
         } catch (e) {
           console.error("Failed to extract colors", e);
         }
-      } else {
-        // Thumbnail removed - extract colors from first card's image
+      } else if (!isCreatingList) {
+        // Thumbnail removed - extract colors from first card's image (a list
+        // being created has no cards yet, so there is nothing to fall back to)
         const firstCardImage = items[0]?.imageURL;
         if (firstCardImage) {
           try {
@@ -1149,21 +1120,35 @@ function EditSmashListsPageInner() {
         }
       }
 
-      await updateList(selectedId, { name: newName, thumbnail: finalThumbnailUrl, colors: colors ?? null });
-      // Reset moderation status since metadata changed requires re-verification
-      setModerationStatus('not_checked');
       if (isCreatingList) {
+        const created = await createList(newName);
+        if (!created?.id) {
+          showNotification(dictionary.auth.guest_cannot_create_list || "Failed to create list.", "error");
+          return false;
+        }
+        if (finalThumbnailUrl || colors) {
+          await updateList(created.id, { thumbnail: finalThumbnailUrl, colors: colors ?? null });
+        }
+        setSelectedId(created.id);
+        // Reset moderation status since metadata changed requires re-verification
+        setModerationStatus('not_checked');
         setIsCreatingList(false);
         openAddCardPanel();
       } else {
+        if (!selectedId) return false;
+        await updateList(selectedId, { name: newName, thumbnail: finalThumbnailUrl, colors: colors ?? null });
+        // Reset moderation status since metadata changed requires re-verification
+        setModerationStatus('not_checked');
         showNotification(dictionary.profile.save);
       }
       loadLists();
+      return true;
     } catch (error) {
-      console.error("Failed to update list details:", error);
-      alert("Failed to update list details.");
+      console.error("Failed to save list details:", error);
+      showNotification("Failed to save list details.", "error");
+      return false;
     }
-  }, [selectedId, updateList, loadLists, showNotification, items, dictionary.profile.save, isCreatingList, openAddCardPanel]);
+  }, [selectedId, createList, updateList, loadLists, showNotification, items, dictionary.profile.save, dictionary.auth.guest_cannot_create_list, isCreatingList, openAddCardPanel]);
 
   /* Visibility Logic */
   const [showVisMenu, setShowVisMenu] = useState(false);
@@ -1312,7 +1297,7 @@ function EditSmashListsPageInner() {
     <>
       <Sidebar title={dictionary.editor.my_lists} footer={
         <CreateListButton
-          onClick={handleStartCreateList}
+          onClick={handleOpenCreateList}
           showGuestLabel
           analyticsId={EVENT.editCreateList}
           className="w-full"
@@ -1704,15 +1689,6 @@ function EditSmashListsPageInner() {
             </div>
           </div>
 
-          <EditListThumbnailModal
-            isOpen={showThumbnailModal}
-            onClose={() => { setShowThumbnailModal(false); setIsCreatingList(false); }}
-            currentThumbnail={thumbnailToEdit}
-            currentName={selectedList.name}
-            onSave={handleSaveListDetails}
-            isCreating={isCreatingList}
-          />
-
           <VisibilityChangeModal
             isOpen={showVisConfirm}
             onClose={() => setShowVisConfirm(false)}
@@ -1731,6 +1707,17 @@ function EditSmashListsPageInner() {
         </div>
       )
       }
+
+      {/* Creation mode has no selected list yet, so the modal lives outside the
+          selectedList branch above; inside it, it would never mount. */}
+      <EditListThumbnailModal
+        isOpen={showThumbnailModal}
+        onClose={() => { setShowThumbnailModal(false); setIsCreatingList(false); }}
+        currentThumbnail={thumbnailToEdit}
+        currentName={isCreatingList ? "" : selectedList?.name ?? ""}
+        onSave={handleSaveListDetails}
+        isCreating={isCreatingList}
+      />
     </DashboardLayout >
   );
 }

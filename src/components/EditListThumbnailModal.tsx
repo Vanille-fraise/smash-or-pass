@@ -12,7 +12,8 @@ type EditListThumbnailModalProps = {
     currentThumbnail?: string;
     currentName: string;
     isCreating?: boolean;
-    onSave: (newName: string, newThumbnail: string | undefined) => Promise<void>;
+    // Resolves false when the save failed so the modal stays open for a retry.
+    onSave: (newName: string, newThumbnail: string | undefined) => Promise<boolean>;
 };
 
 export default function EditListThumbnailModal({ isOpen, onClose, currentThumbnail, currentName, isCreating = false, onSave }: EditListThumbnailModalProps) {
@@ -33,8 +34,8 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
         if (!name.trim()) return;
         setLoading(true);
         try {
-            await onSave(name.trim(), image);
-            onClose();
+            const saved = await onSave(name.trim(), image);
+            if (saved) onClose();
         } catch (error) {
             console.error("Failed to save", error);
         } finally {
