@@ -18,6 +18,43 @@ import UserAvatar from "./UserAvatar";
 
 const BRAND_NAME = "smashmaker.cards";
 
+const NAV_ICON_SIZE = 18;
+
+const NAV_ICONS = {
+  home: (
+    <>
+      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+      <polyline points="9 22 9 12 15 12 15 22" />
+    </>
+  ),
+  pen: <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z" />,
+  book: (
+    <>
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+    </>
+  ),
+} as const;
+
+function NavIcon({ name }: { name: keyof typeof NAV_ICONS }) {
+  return (
+    <svg
+      width={NAV_ICON_SIZE}
+      height={NAV_ICON_SIZE}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      {NAV_ICONS[name]}
+    </svg>
+  );
+}
+
 export default function TopNav({ logo }: { logo?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -339,6 +376,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
               onClick={() => setOpen(false)}
               data-analytics-id={EVENT.navHome}
             >
+              <NavIcon name="home" />
               {dictionary.nav.home}
             </Link>
             <Link
@@ -346,6 +384,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
               className={styles.link}
               onClick={() => setOpen(false)}
             >
+              <NavIcon name="pen" />
               {dictionary.nav.edit_lists}
             </Link>
             <Link
@@ -353,6 +392,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
               className={styles.link}
               onClick={() => setOpen(false)}
             >
+              <NavIcon name="book" />
               Smashed lists
             </Link>
           </nav>

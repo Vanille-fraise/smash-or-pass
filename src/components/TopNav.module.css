@@ -53,7 +53,7 @@
 }
 
 .link {
-    @apply rounded-md px-2 py-2 hover:bg-white/10;
+    @apply flex items-center gap-2 rounded-md px-2 py-2 hover:bg-white/10;
 }
 
 .authContainer {
