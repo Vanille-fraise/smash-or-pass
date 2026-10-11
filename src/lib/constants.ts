@@ -4,7 +4,7 @@ export const PHONE_SWIPE_MAX_WIDTH_PX = 768;
 // Nav bar brand logo edge length in px (square). The dev tuning panel's
 // throwable Logo Size slider steers it live through the --logo-size CSS var and
 // writes the tuned value back here on "Set as default".
-export const LOGO_SIZE_PX = 48;
+export const LOGO_SIZE_PX = 44;
 export const ROTATION_MAX_DEG = 15;
 export const ANIMATION_DURATION_MS = 220;
 export const SWIPE_ANIMATION_MAX_DURATION_MS = 520;

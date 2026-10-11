@@ -76,7 +76,7 @@ export default function SmashedListsPage() {
 
                 const enhanced = data.map(r => ({
                     ...r,
-                    listName: listMap.get(r.listId)?.verifiedName ?? listMap.get(r.listId)?.name ?? "Unknown List",
+                    listName: listMap.get(r.listId)?.verifiedName ?? listMap.get(r.listId)?.name ?? "Unknown Deck",
                     listThumbnail: getThumbnail(listMap.get(r.listId)) ?? undefined
                 }));
 
@@ -134,12 +134,12 @@ export default function SmashedListsPage() {
     }, [dictionary?.sidebar?.link_copied, navLang, showNotification]);
 
     const sidebarContent = (
-        <Sidebar title="Smashed Lists">
+        <Sidebar title="Smashed Decks">
             {reviews.map((r) => (
                 <SidebarItem
                     key={r.id}
                     id={r.id}
-                    name={r.listName || "List Review"}
+                    name={r.listName || "Deck Review"}
                     thumbnail={r.listThumbnail}
                     isActive={selectedId === r.id}
                     onClick={() => setSelectedId(r.id)}

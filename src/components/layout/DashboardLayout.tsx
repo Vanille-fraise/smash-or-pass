@@ -122,7 +122,7 @@ export default function DashboardLayout({
                     />
                 )}
 
-                <div className="flex flex-1 flex-col overflow-hidden w-full relative pt-18 md:pt-0">
+                <div className="flex flex-1 flex-col overflow-hidden w-full relative pt-16 md:pt-0">
                     {children}
                 </div>
             </div>

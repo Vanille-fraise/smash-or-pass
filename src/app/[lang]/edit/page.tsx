@@ -636,7 +636,7 @@ function EditSmashListsPageInner() {
 
     // Add mode
     if (existingNamesLower.has(name.toLowerCase())) {
-      alert("Name must be unique in the list.");
+      alert("Name must be unique in the deck.");
       return;
     }
 
@@ -927,7 +927,7 @@ function EditSmashListsPageInner() {
       if (items.length === 1 && currentList && currentList.privacy !== 'private') {
         await updateList(selectedId, { privacy: 'private' });
         await loadLists();
-        showNotification(dictionary.editor?.empty_list_now_private || "List is now empty and has been set to private");
+        showNotification(dictionary.editor?.empty_list_now_private || "Deck is now empty and has been set to private");
       } else {
         await loadLists();
         showNotification("Item deleted");
@@ -1173,7 +1173,7 @@ function EditSmashListsPageInner() {
 
     // Block visibility changes for empty lists (must stay private)
     if (items.length === 0 && vis !== 'private') {
-      showNotification(dictionary.editor?.empty_list_must_be_private || "Empty lists must remain private. Add cards first.", "error");
+      showNotification(dictionary.editor?.empty_list_must_be_private || "Empty decks must remain private. Add cards first.", "error");
       return;
     }
 
@@ -1205,7 +1205,7 @@ function EditSmashListsPageInner() {
         // Start moderation check
         setShowVisConfirm(false);
         setModerationStatus('under_verification');
-        showNotification(dictionary.moderation?.review_in_progress || 'List is being reviewed...');
+        showNotification(dictionary.moderation?.review_in_progress || 'Deck is being reviewed...');
 
         const response = await authFetch(`/api/moderation/check-list`, {
           method: 'POST',
@@ -1254,7 +1254,7 @@ function EditSmashListsPageInner() {
     if (!selectedId) return;
     try {
       setModerationStatus('under_verification');
-      showNotification(dictionary.moderation?.review_in_progress || 'List is being reviewed...');
+      showNotification(dictionary.moderation?.review_in_progress || 'Deck is being reviewed...');
 
       const response = await authFetch(`/api/moderation/check-list`, {
         method: 'POST',
@@ -1277,13 +1277,13 @@ function EditSmashListsPageInner() {
         if (result.cardsRemoved) {
           showNotification(dictionary.moderation?.cards_removed || 'Some items were removed for policy violations');
         } else {
-          showNotification(dictionary.moderation?.review_passed || 'List verified');
+          showNotification(dictionary.moderation?.review_passed || 'Deck verified');
         }
       } else if (!result.metadataFullyVerified) {
         // Metadata failed verification
         setModerationStatus('not_checked');
         await loadLists();
-        showNotification(dictionary.moderation?.metadata_inappropriate || 'List name or thumbnail violates content policy. Please update before publishing.', 'error');
+        showNotification(dictionary.moderation?.metadata_inappropriate || 'Deck name or thumbnail violates content policy. Please update before publishing.', 'error');
       }
     } catch (error) {
       console.error('Failed to verify:', error);
@@ -1305,7 +1305,7 @@ function EditSmashListsPageInner() {
       }>
         {hasNoLists && (
           <div className="p-4 text-center text-sm text-zinc-400">
-            {dictionary.editor.no_lists_yet || "No lists created yet. Create one below to get started."}
+            {dictionary.editor.no_lists_yet || "No decks created yet. Create one below to get started."}
           </div>
         )}
         {displayLists.map((ls) => (
@@ -1459,7 +1459,7 @@ function EditSmashListsPageInner() {
                     onClick={handleDeleteList}
                     data-analytics-id={EVENT.editDeleteList}
                     className="ml-2 rounded-full p-2 text-zinc-400 opacity-100 md:opacity-0 hover:text-red-500 md:group-hover/header:opacity-100 hover:bg-red-900/20"
-                    title="Delete list"
+                    title="Delete deck"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                   </button>
