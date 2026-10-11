@@ -51,7 +51,7 @@ export default function SidebarItem({
     };
 
     const tooltipText = privacy === "private"
-        ? (dictionary.sidebar?.private_list_lock || "Private list")
+        ? (dictionary.sidebar?.private_list_lock || "Private deck")
         : copied
             ? (dictionary.sidebar?.link_copied || "Copied!")
             : (dictionary.sidebar?.copy_link || "Copy Link");
@@ -61,7 +61,7 @@ export default function SidebarItem({
             onClick={handleClick}
             data-analytics-id={EVENT.editSelectList}
             data-analytics-ref={id}
-            className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${isActive
+            className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-base transition-colors ${isActive
                 ? "font-medium bg-zinc-800 text-white"
                 : "text-zinc-400 hover:bg-zinc-800/50"
                 }`}
@@ -69,10 +69,10 @@ export default function SidebarItem({
             <div className="flex items-center overflow-hidden flex-1 min-w-0 mr-2">
                 <ListThumbnail
                     list={listSummary}
-                    className="mr-2 h-6 w-6 shrink-0 rounded-sm object-cover"
-                    fallbackClassName="mr-2 h-6 w-6 shrink-0 rounded-sm text-xs font-bold bg-zinc-700 text-zinc-400"
-                    width={24}
-                    height={24}
+                    className="mr-2 h-7 w-7 shrink-0 rounded-sm object-cover"
+                    fallbackClassName="mr-2 h-7 w-7 shrink-0 rounded-sm text-xs font-bold bg-zinc-700 text-zinc-400"
+                    width={28}
+                    height={28}
                 />
                 <span className="truncate">{name}</span>
             </div>
@@ -86,7 +86,7 @@ export default function SidebarItem({
                         onMouseEnter={() => setShowTooltip(true)}
                         onMouseLeave={() => setShowTooltip(false)}
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                         <Tooltip text={tooltipText} anchorRef={iconRef} show={showTooltip} />
                     </div>
                 ) : (
