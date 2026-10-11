@@ -13,7 +13,7 @@ import DynamicBackground from "../../../components/DynamicBackground";
 import { trackEvent } from "@/lib/analytics/tracker";
 import { EVENT, pathnameToRoute } from "@/lib/analytics/events";
 import { PUBLIC_LISTS_PAGE_SIZE } from "@/lib/listPagination";
-import { fadeUpStaggerStyle } from "@/lib/entranceAnimation";
+import { fadeUpStaggerStyle, useEntranceOnce } from "@/lib/entranceAnimation";
 import styles from "./HomeHero.module.css";
 
 // We need a partial type for what the API returns if it differs, but SmashList should match.
@@ -32,6 +32,8 @@ export default function HomePage() {
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [loading, setLoading] = useState(true);
+    // Cascade the grid tiles only the first time the home grid is seen this session.
+    const animateEntrance = useEntranceOnce("home-grid");
 
     // Infinite scroll: `loadingMore` drives the bottom spinner, `hasMore`
     // unmounts the sentinel once a short/empty page comes back, `seedRef`
@@ -260,7 +262,7 @@ export default function HomePage() {
                     <>
                         <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
                             {lists.map((list, index) => (
-                                <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} onSelect={() => trackEvent(EVENT.homeListSelect, { refId: list.id, value: index, props: { scope: debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE, query: debouncedSearch || null, resultsCount: lists.length } })} style={fadeUpStaggerStyle(index)} className="group relative block aspect-square overflow-hidden rounded-xl border shadow-sm backdrop-blur-md transition-all border-zinc-800/50 bg-zinc-900/50 animate-fade-up">
+                                <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} onSelect={() => trackEvent(EVENT.homeListSelect, { refId: list.id, value: index, props: { scope: debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE, query: debouncedSearch || null, resultsCount: lists.length } })} style={animateEntrance ? fadeUpStaggerStyle(index) : undefined} className={`group relative block aspect-square overflow-hidden rounded-xl border shadow-sm backdrop-blur-md transition-all border-zinc-800/50 bg-zinc-900/50 ${animateEntrance ? "animate-fade-up" : ""}`}>
                                     {/* Thumbnail */}
                                     <div className="absolute inset-0 h-full w-full">
                                         <ListThumbnail

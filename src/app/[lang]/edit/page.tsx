@@ -11,6 +11,7 @@ import { useListsApi, type Item, type ListSummary } from "../../../hooks/useList
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { getThumbnail } from "../../../utils/listUtils";
+import { useEntranceOnce } from "@/lib/entranceAnimation";
 import { EVENT } from "@/lib/analytics/events";
 
 const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
@@ -28,6 +29,8 @@ export default function EditSmashListsPage() {
   const [items, setItems] = useState<Item[]>([]);
   const { notification, showNotification } = useNotification();
   const [, startTransition] = useTransition();
+  // Cascade the sidebar rows only the first time this screen is seen this session.
+  const animateSidebar = useEntranceOnce("edit-sidebar");
 
   const displayLists = useMemo(() => {
     if (!selectedId) return lists;
@@ -101,7 +104,7 @@ export default function EditSmashListsPage() {
           onClick={() => setSelectedId(ls.id)}
           privacy={ls.privacy}
           onCopyLink={() => copyListLink(ls.id)}
-          entranceIndex={index}
+          entranceIndex={animateSidebar ? index : undefined}
         />
       ))}
     </Sidebar>

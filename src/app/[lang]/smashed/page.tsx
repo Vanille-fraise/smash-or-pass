@@ -21,7 +21,7 @@ import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { usePublishElementBottomVar } from "../../../hooks/usePublishElementBottomVar";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
-import { fadeUpStaggerStyle } from "../../../lib/entranceAnimation";
+import { fadeUpStaggerStyle, useEntranceOnce } from "../../../lib/entranceAnimation";
 import { getThumbnail } from "../../../utils/listUtils";
 import RecapShareButton from "../../../components/RecapShare";
 
@@ -57,6 +57,10 @@ export default function SmashedListsPage() {
     const [loadingItems, setLoadingItems] = useState(false);
     const { notification, showNotification } = useNotification();
     const [, startTransition] = useTransition();
+    // Entrance cascade plays once per session for the sidebar, and once per
+    // individual review for the card grid (re-evaluated as `selectedId` changes).
+    const animateSidebar = useEntranceOnce("smashed-sidebar");
+    const animateGrid = useEntranceOnce("smashed-grid:" + (selectedId ?? ""));
 
 
     // Load User Reviews
@@ -150,7 +154,7 @@ export default function SmashedListsPage() {
                     onClick={() => setSelectedId(r.id)}
                     privacy={r.privacy}
                     onCopyLink={() => copyReviewLink(r.id)}
-                    entranceIndex={index}
+                    entranceIndex={animateSidebar ? index : undefined}
                 />
             ))}
             {reviews.length === 0 && (
@@ -331,7 +335,7 @@ export default function SmashedListsPage() {
                         ) : (
                             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
                                 {selectedReviewItems.map((item, index) => (
-                                    <div key={item.id} className="relative flex flex-col items-center animate-fade-up" style={fadeUpStaggerStyle(index)}>
+                                    <div key={item.id} className={`relative flex flex-col items-center ${animateGrid ? "animate-fade-up" : ""}`} style={animateGrid ? fadeUpStaggerStyle(index) : undefined}>
                                         <div className="w-full max-w-[180px]">
                                             <Card
                                                 variant="review"

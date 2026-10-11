@@ -4,6 +4,7 @@ import React from "react";
 import Sidebar from "../layout/Sidebar";
 import SidebarItem from "../layout/SidebarItem";
 import { useLanguage } from "../../context/LanguageContext";
+import { useEntranceOnce } from "@/lib/entranceAnimation";
 
 // The four guided-creation steps, in order. The label keys live under the
 // `creation` dictionary block.
@@ -78,6 +79,8 @@ function StepBadge({
 // /edit (same size/style), with the number/check badge in the thumbnail square.
 export default function StepsSidebar({ stepIndex, maxStepIndex, onSelectStep }: StepsSidebarProps) {
   const { dictionary } = useLanguage();
+  // Cascade the step rows only the first time this screen is seen this session.
+  const animate = useEntranceOnce("list-creation-sidebar");
 
   return (
     <Sidebar title={dictionary.creation.steps_title}>
@@ -96,7 +99,7 @@ export default function StepsSidebar({ stepIndex, maxStepIndex, onSelectStep }: 
               disabled={!isClickable}
               hideActions
               onClick={() => onSelectStep(index)}
-              entranceIndex={index}
+              entranceIndex={animate ? index : undefined}
               leading={
                 <StepBadge index={index} completed={isCompleted} current={isCurrent} clickable={isClickable} />
               }
