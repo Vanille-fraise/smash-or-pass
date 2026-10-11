@@ -22,6 +22,9 @@ import styles from "./HomeHero.module.css";
 const SEARCH_DEBOUNCE_DELAY_MS = 500;
 const PUBLIC_LISTS_SCOPE = "public";
 const RANDOM_PUBLIC_LISTS_SCOPE = "random-public";
+// Stacked strokes forming the border arc: each layer is a touch narrower and
+// longer than the last, so their union tapers to a point at the head/tail.
+const RING_LAYERS = 4;
 
 export default function HomePage() {
     const { dictionary, lang } = useLanguage();
@@ -51,12 +54,12 @@ export default function HomePage() {
     const scrollEmittedRef = useRef(false);
     const resultsCountRef = useRef(0);
 
-    // The border-sweep overlay is an SVG <path> tracing the input's rounded-full
-    // pill. The path is built from the measured wrapper so it starts at the
-    // middle-top and runs clockwise: the visible dash never exceeds the path
-    // length, so it never has to wrap across the seam (which mis-renders the
-    // top-left corner). At rest the arc is dormant, so any first-frame value is
-    // never painted.
+    // The border-sweep overlay is a few stacked SVG layers all tracing one
+    // measured pill <path> (see HomeHero.module.css). The path is built from the
+    // measured wrapper so it starts at the middle-top and runs clockwise: the
+    // visible dash never exceeds the path length, so it never has to wrap
+    // across the seam (which mis-renders the top-left corner). At rest the arc
+    // is dormant, so any first-frame value is never painted.
     const searchWrapRef = useRef<HTMLDivElement>(null);
     const ringPathRef = useRef<SVGPathElement>(null);
     useEffect(() => {
@@ -218,11 +221,22 @@ export default function HomePage() {
 
                     <div className="mt-8 flex justify-center">
                         <div ref={searchWrapRef} className="relative w-full max-w-md">
-                            {/* Additive border-sweep overlay: an SVG pill stroked by arc
-                                length (see HomeHero.module.css) so the highlight travels the
-                                perimeter uniformly. pointer-events:none, no layout impact. */}
+                            {/* Additive border-sweep overlay: stacked SVG layers tracing
+                                one pill path, stroked by arc length and tapered to a point
+                                at the head/tail (see HomeHero.module.css). pointer-events:
+                                none, no layout impact. */}
                             <svg className={styles.ringSvg} aria-hidden="true" focusable="false">
-                                <path ref={ringPathRef} className={styles.ringPath} pathLength={1} />
+                                <defs>
+                                    <path id="home-ring-pill" ref={ringPathRef} pathLength={1} />
+                                </defs>
+                                {Array.from({ length: RING_LAYERS }, (_, i) => (
+                                    <use
+                                        key={i}
+                                        href="#home-ring-pill"
+                                        className={styles.ringLayer}
+                                        style={{ "--p": i / (RING_LAYERS - 1) } as React.CSSProperties}
+                                    />
+                                ))}
                             </svg>
                             <input
                                 type="text"
