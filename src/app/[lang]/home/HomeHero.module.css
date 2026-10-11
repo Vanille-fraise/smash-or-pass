@@ -14,12 +14,11 @@
 
 /* Registered so the ring keyframes interpolate the driver smoothly; the dash
    length/offset below are derived from it (stroke-dasharray is a list, which
-   keyframes would otherwise interpolate per-segment and stall at the full ring).
-   It inherits so the single animation on the SVG root feeds every tapered layer. */
+   keyframes would otherwise interpolate per-segment and stall at the full ring). */
 @property --ring-u {
     syntax: "<number>";
     initial-value: 0;
-    inherits: true;
+    inherits: false;
 }
 
 .titleGradient {
@@ -61,41 +60,26 @@
     /* Above the input: the input's backdrop-filter forms a stacking context that
        would otherwise paint over the stroke's inner half, hiding it. */
     z-index: 1;
-    /* One driver ramp on the root; every <use> layer inherits --ring-u. */
-    animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-    /* Dormant hold: at --ring-u 0 every layer's dash is zero-length, and a
-       zero-length dash under a round cap still paints a dot. Fade the overlay
-       out at rest so the plain zinc border shows through untouched. */
-    opacity: min(1, calc(var(--ring-u) * 20));
 }
 
-/* The arc is drawn as a stack of layers sharing one path and one --ring-u
-   driver, each a touch narrower and longer than the last (see page.tsx). An SVG
-   stroke cannot taper along its own length, so the opaque same-colour union of
-   these layers is what forms the shape: full 2px width at the arc's centre,
-   thinning to a rounded point at the head and tail - a train-nose taper rather
-   than the old flat perpendicular cut. head = min(u, 1) fills from the path
-   start (middle-top, set in page.tsx); once full, tail = u - 1 chases it and
-   drains it back. Because head <= 1 always, the dash never wraps the seam.
-   --p is the per-layer 0..1 position: 0 = narrowest/longest (reaches the tips),
-   1 = widest/shortest (sits at the centre). The taper is scaled by --fade so it
-   collapses to nothing as the ring nears full, leaving a clean closed ring with
-   no pinch at the top seam. Arc-length units (pathLength=1). */
-.ringLayer {
+/* head = min(u, 1) fills the ring from the path start (the middle-top, set in
+   page.tsx); once full, tail = u - 1 chases it and drains it back to nothing.
+   One continuous pass driven by a single ramp, so no phase ever stalls or
+   reverses. Because head <= 1 always, the dash never wraps across the path
+   seam. dasharray = visible dash then a gap >= the rest of the path (only one
+   dash shows); dashoffset shifts the dash start to the tail. Arc-length units. */
+.ringPath {
     fill: none;
     stroke: #a855f7;
+    stroke-width: 2;
+    /* Round the dash ends into a point instead of the flat perpendicular cut.
+       A zero-length dash under a round cap still paints a dot, so fade the
+       overlay out during the dormant hold to keep the rest frame clean. */
     stroke-linecap: round;
-    --head: min(var(--ring-u), 1);
-    --tail: max(0, var(--ring-u) - 1);
-    --len: calc(var(--head) - var(--tail));
-    --fade: clamp(calc((1 - var(--len)) / 0.15), 0, 1);
-    /* The end inset is capped below half the visible arc so a layer's dash can
-       never collapse to zero length while the arc exists (a zero-length dash
-       under a round cap paints a stray dot). */
-    --trim: calc(var(--p) * min(calc(0.06 * var(--fade)), calc(0.45 * var(--len))));
-    stroke-width: calc(0.5 + 1.5 * var(--p));
-    stroke-dasharray: max(0, calc(var(--len) - 2 * var(--trim))) 1;
-    stroke-dashoffset: calc(-1 * (var(--tail) + var(--trim)));
+    opacity: min(1, calc(var(--ring-u) * 20));
+    stroke-dasharray: calc(min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) 1;
+    stroke-dashoffset: calc(-1 * max(0, var(--ring-u) - 1));
+    animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 /* The driver ramps once per period; the dash length/offset above derive the
@@ -116,7 +100,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .titleGradient,
-    .ringSvg {
+    .ringPath {
         animation: none;
     }
 }
