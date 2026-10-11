@@ -9,12 +9,17 @@ import { LOGO_SIZE_PX } from "../lib/constants";
 // fixing desktop aliasing; rasters fall back to next/image.
 const LOGO_FILE = "logo.svg";
 
-const inlineSvg = LOGO_FILE.endsWith(".svg")
+const preparedSvg = LOGO_FILE.endsWith(".svg")
     ? fs
         .readFileSync(path.join(process.cwd(), "public", LOGO_FILE), "utf8")
         .replace(/(<svg[^>]*?)\swidth="[^"]*"/i, '$1 width="100%"')
         .replace(/(<svg[^>]*?)\sheight="[^"]*"/i, '$1 height="100%"')
     : null;
+
+// Slice to the <svg root so no text node precedes the graphic (xml prolog or
+// bogus comment): under an inherited white-space: pre-line any leading text
+// becomes a line box and pushes the logo below its navbar slot.
+const inlineSvg = preparedSvg ? preparedSvg.slice(preparedSvg.indexOf("<svg")) : null;
 
 export default function BrandLogo({ className }: { className?: string }) {
     // Size comes from the --logo-size CSS var (steered live by the dev tuning
@@ -26,7 +31,10 @@ export default function BrandLogo({ className }: { className?: string }) {
         <span
             role="img"
             aria-label="Logo"
-            className={`block ${className ?? ""}`}
+            // whitespace-normal keeps any inherited white-space rule (the
+            // globals.css pre-line incident) from turning svg newlines into
+            // line boxes inside the span.
+            className={`block whitespace-normal ${className ?? ""}`}
             style={sizeStyle}
             dangerouslySetInnerHTML={{ __html: inlineSvg }}
         />
