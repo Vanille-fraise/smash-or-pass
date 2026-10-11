@@ -19,7 +19,7 @@ import UserAvatar from "./UserAvatar";
 
 const BRAND_NAME = "smashmaker.cards";
 
-const NAV_ICON_SIZE = 18;
+const NAV_ICON_SIZE = 20;
 
 const NAV_ICONS = {
   home: (
@@ -199,9 +199,9 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                   </button>
 
                   {profileOpen && !isGuest && (
-                    <div className="absolute right-0 top-12 w-64 rounded-xl border p-2 shadow-xl backdrop-blur-xl border-white/10 bg-black/80">
+                    <div className="absolute right-0 top-14 w-64 rounded-xl border p-2 shadow-xl backdrop-blur-xl border-white/10 bg-black/80">
                       <div className="flex items-start justify-between gap-2 px-3 py-2">
-                        <div className="min-w-0 text-xs text-zinc-400">
+                        <div className="min-w-0 text-sm text-zinc-400">
                           {user.email}
                         </div>
                         <button
@@ -216,7 +216,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                         >
                           <span
                             aria-hidden="true"
-                            className="h-[18px] w-[18px] bg-current"
+                            className="h-5 w-5 bg-current"
                             style={{
                               WebkitMaskImage: "url('/contact.svg')",
                               maskImage: "url('/contact.svg')",
@@ -235,7 +235,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                           setEditProfileOpen(true);
                           setProfileOpen(false);
                         }}
-                        className="w-full rounded-md px-3 py-2 text-left text-sm text-zinc-200 hover:bg-white/10"
+                        className="w-full rounded-md px-3 py-2 text-left text-base text-zinc-200 hover:bg-white/10"
                       >
                         {dictionary.nav.edit_profile}
                       </button>
@@ -244,7 +244,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                           logout();
                           setProfileOpen(false);
                         }}
-                        className="w-full rounded-md px-3 py-2 text-left text-sm text-red-400 hover:bg-white/10"
+                        className="w-full rounded-md px-3 py-2 text-left text-base text-red-400 hover:bg-white/10"
                       >
                         {dictionary.nav.logout}
                       </button>
@@ -301,8 +301,8 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
+                  width="22"
+                  height="22"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -341,8 +341,8 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="20"
-                    height="20"
+                    width="22"
+                    height="22"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -400,7 +400,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
               onClick={() => setOpen(false)}
             >
               <NavIcon name="book" />
-              Smashed lists
+              {dictionary.nav.smashed_lists}
             </Link>
           </nav>
         </div>

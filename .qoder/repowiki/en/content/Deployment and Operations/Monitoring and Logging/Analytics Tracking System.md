@@ -8,14 +8,16 @@
 - [route.ts](file://src/app/api/events/route.ts)
 - [analytics.ts](file://src/db/repositories/analytics.ts)
 - [schema.ts](file://src/db/schema.ts)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Updated Repository section to document the neon-http driver array binding fix in resolveEventTypes() and resolveRoutes() functions
-- Added technical details about ARRAY[...] SQL construct expansion for proper database driver compatibility
-- Enhanced troubleshooting guide with neon-http specific considerations
-- Updated architecture diagrams to reflect the improved data persistence layer
+- Updated Event Registry section to document the new navCreateList event for list creation tracking
+- Added Navigation Bar Integration section to explain how the Create List button tracks user interactions
+- Enhanced Event Names table to include the new navigation event
+- Updated Architecture Overview to reflect the complete navigation tracking flow
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -29,7 +31,7 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the Analytics Tracking System used by the application to capture user interactions and page navigation, normalize and validate events on the server, and persist them into a high-performance analytics schema. The system is designed to be non-blocking for the UI, resilient to failures, and efficient at scale through batching, dictionary encoding, and optimized database indexes. **Updated**: The system now includes critical fixes for neon-http driver compatibility in the data persistence layer.
+This document explains the Analytics Tracking System used by the application to capture user interactions and page navigation, normalize and validate events on the server, and persist them into a high-performance analytics schema. The system is designed to be non-blocking for the UI, resilient to failures, and efficient at scale through batching, dictionary encoding, and optimized database indexes. **Updated**: The system now includes comprehensive navigation tracking including the new list creation feature from the navigation bar.
 
 ## Project Structure
 The analytics system spans client components, a shared event registry, a Next.js API route, and a Drizzle-backed data layer:
@@ -51,6 +53,8 @@ subgraph "Client"
 AT["AnalyticsTracker.tsx"]
 TR["tracker.ts"]
 EV["events.ts"]
+TN["TopNav.tsx"]
+CLB["CreateListButton.tsx"]
 end
 subgraph "Server"
 API["/api/events/route.ts"]
@@ -60,6 +64,8 @@ end
 AT --> TR
 TR --> EV
 TR --> API
+TN --> CLB
+CLB --> EV
 API --> REPO
 REPO --> DB
 ```
@@ -67,14 +73,18 @@ REPO --> DB
 **Diagram sources**
 - [AnalyticsTracker.tsx:1-63](file://src/components/AnalyticsTracker.tsx#L1-L63)
 - [tracker.ts:1-194](file://src/lib/analytics/tracker.ts#L1-L194)
-- [events.ts:1-154](file://src/lib/analytics/events.ts#L1-L154)
+- [events.ts:1-155](file://src/lib/analytics/events.ts#L1-L155)
+- [TopNav.tsx:1-425](file://src/components/TopNav.tsx#L1-L425)
+- [CreateListButton.tsx:1-78](file://src/components/CreateListButton.tsx#L1-L78)
 - [route.ts:1-109](file://src/app/api/events/route.ts#L1-L109)
 - [analytics.ts:1-166](file://src/db/repositories/analytics.ts#L1-L166)
 
 **Section sources**
 - [AnalyticsTracker.tsx:1-63](file://src/components/AnalyticsTracker.tsx#L1-L63)
 - [tracker.ts:1-194](file://src/lib/analytics/tracker.ts#L1-L194)
-- [events.ts:1-154](file://src/lib/analytics/events.ts#L1-L154)
+- [events.ts:1-155](file://src/lib/analytics/events.ts#L1-L155)
+- [TopNav.tsx:1-425](file://src/components/TopNav.tsx#L1-L425)
+- [CreateListButton.tsx:1-78](file://src/components/CreateListButton.tsx#L1-L78)
 - [route.ts:1-109](file://src/app/api/events/route.ts#L1-L109)
 - [analytics.ts:1-166](file://src/db/repositories/analytics.ts#L1-L166)
 - [schema.ts:115-166](file://src/db/schema.ts#L115-L166)
@@ -88,7 +98,7 @@ REPO --> DB
 
 **Section sources**
 - [tracker.ts:1-194](file://src/lib/analytics/tracker.ts#L1-L194)
-- [events.ts:1-154](file://src/lib/analytics/events.ts#L1-L154)
+- [events.ts:1-155](file://src/lib/analytics/events.ts#L1-L155)
 - [route.ts:1-109](file://src/app/api/events/route.ts#L1-L109)
 - [analytics.ts:1-166](file://src/db/repositories/analytics.ts#L1-L166)
 - [schema.ts:115-166](file://src/db/schema.ts#L115-L166)
@@ -101,11 +111,15 @@ sequenceDiagram
 participant UI as "React UI"
 participant Comp as "AnalyticsTracker.tsx"
 participant Trk as "tracker.ts"
+participant Nav as "TopNav.tsx"
+participant Btn as "CreateListButton.tsx"
 participant API as "/api/events/route.ts"
 participant Repo as "db/repositories/analytics.ts"
 participant DB as "PostgreSQL"
 UI->>Comp : User clicks or navigates
 Comp->>Trk : trackEvent(name, payload)
+Nav->>Btn : CreateListButton with analyticsId
+Btn->>Trk : trackEvent(navCreateList)
 Trk->>Trk : Queue event + scheduleFlush()
 Trk->>API : POST /api/events (keepalive, Bearer token)
 API->>API : verifyAuth(), sanitizeEvent()
@@ -120,6 +134,8 @@ API-->>Trk : 204 No Content
 **Diagram sources**
 - [AnalyticsTracker.tsx:16-63](file://src/components/AnalyticsTracker.tsx#L16-L63)
 - [tracker.ts:79-118](file://src/lib/analytics/tracker.ts#L79-L118)
+- [TopNav.tsx:170-175](file://src/components/TopNav.tsx#L170-L175)
+- [CreateListButton.tsx:60-78](file://src/components/CreateListButton.tsx#L60-L78)
 - [route.ts:69-109](file://src/app/api/events/route.ts#L69-L109)
 - [analytics.ts:107-152](file://src/db/repositories/analytics.ts#L107-L152)
 - [schema.ts:143-166](file://src/db/schema.ts#L143-L166)
@@ -151,8 +167,8 @@ TrackBtn --> End
 
 **Diagram sources**
 - [AnalyticsTracker.tsx:16-63](file://src/components/AnalyticsTracker.tsx#L16-L63)
-- [events.ts:69-79](file://src/lib/analytics/events.ts#L69-L79)
-- [events.ts:133-154](file://src/lib/analytics/events.ts#L133-L154)
+- [events.ts:69-80](file://src/lib/analytics/events.ts#L69-L80)
+- [events.ts:133-155](file://src/lib/analytics/events.ts#L133-L155)
 
 **Section sources**
 - [AnalyticsTracker.tsx:1-63](file://src/components/AnalyticsTracker.tsx#L1-L63)
@@ -195,13 +211,43 @@ Schedule --> Flush
 - Ignores transient or development paths to avoid noise.
 
 Key responsibilities:
-- Define EVENT constants for all tracked actions including navigation events (navSoundToggle, navProfileOpen, navSignIn, navMenuOpen, navLanguage, navHome), deck controls, home screen interactions, playing screen events, loading overlay events, editor buttons, and server-side mutation facts.
+- Define EVENT constants for all tracked actions including navigation events (navSoundToggle, navProfileOpen, navSignIn, navMenuOpen, navLanguage, navHome, **navCreateList**), deck controls, home screen interactions, playing screen events, loading overlay events, editor buttons, and server-side mutation facts.
 - Provide isTrackableName to whitelist event names.
 - Provide pathnameToRoute and isIgnoredPath for consistent routing metadata.
 - Encode categorical values compactly (e.g., swipe method and direction).
 
+**Updated**: Added support for the new navCreateList event that tracks list creation interactions from the navigation bar, enabling comprehensive analytics for user journey through the list creation workflow.
+
 **Section sources**
-- [events.ts:1-154](file://src/lib/analytics/events.ts#L1-L154)
+- [events.ts:1-155](file://src/lib/analytics/events.ts#L1-L155)
+
+### Navigation Bar Integration: TopNav.tsx and CreateListButton.tsx
+- The TopNav component integrates the CreateListButton with analytics tracking for list creation functionality.
+- CreateListButton provides a reusable component that renders either as a Link (in navbar) or Button (in sidebar) with proper analytics attribution.
+- The navigation bar "Create List" button triggers the navCreateList event when clicked, providing visibility into user intent to create lists.
+
+Implementation details:
+- TopNav.tsx imports and uses CreateListButton with analyticsId set to EVENT.navCreateList
+- CreateListButton accepts analyticsId prop and applies it to both Link and Button variants
+- The component supports deep-linking to the editor's guided list creation flow
+- Proper handling of guest vs authenticated user states with appropriate labels
+
+```mermaid
+flowchart TD
+User["User clicks 'Create List'"] --> TopNav["TopNav.tsx"]
+TopNav --> CreateListBtn["CreateListButton.tsx"]
+CreateListBtn --> Analytics["data-analytics-id='nav.create_list'"]
+Analytics --> Tracker["AnalyticsTracker captures event"]
+Tracker --> TrackEvent["trackEvent('nav.create_list')"]
+```
+
+**Diagram sources**
+- [TopNav.tsx:170-175](file://src/components/TopNav.tsx#L170-L175)
+- [CreateListButton.tsx:60-78](file://src/components/CreateListButton.tsx#L60-L78)
+
+**Section sources**
+- [TopNav.tsx:170-175](file://src/components/TopNav.tsx#L170-L175)
+- [CreateListButton.tsx:1-78](file://src/components/CreateListButton.tsx#L1-L78)
 
 ### Ingest API: /api/events/route.ts
 - Authenticates requests using Firebase tokens; silently drops unauthenticated requests.
@@ -320,6 +366,8 @@ jsonb props
 - Client-side dependencies:
   - AnalyticsTracker depends on tracker and events modules for initialization, event emission, and path/name validation.
   - Tracker depends on events for route normalization and ignore logic, and on Firebase for auth token management.
+  - TopNav depends on CreateListButton for list creation functionality and events for analytics tracking.
+  - CreateListButton depends on events for analytics event identification.
 - Server-side dependencies:
   - API route depends on authentication utilities and the repository for persistence.
   - Repository depends on Drizzle ORM and schema definitions for SQL generation and inserts with enhanced neon-http driver compatibility.
@@ -333,6 +381,8 @@ AT["AnalyticsTracker.tsx"] --> TR["tracker.ts"]
 TR --> EV["events.ts"]
 TR --> FB["Firebase Auth"]
 TR --> API["/api/events/route.ts"]
+TN["TopNav.tsx"] --> CLB["CreateListButton.tsx"]
+CLB --> EV
 API --> AUTH["verifyAuth()"]
 API --> REPO["db/repositories/analytics.ts"]
 REPO --> SCHEMA["db/schema.ts"]
@@ -342,6 +392,8 @@ REPO --> DB["PostgreSQL (neon-http compatible)"]
 **Diagram sources**
 - [AnalyticsTracker.tsx:11-14](file://src/components/AnalyticsTracker.tsx#L11-L14)
 - [tracker.ts:7-16](file://src/lib/analytics/tracker.ts#L7-L16)
+- [TopNav.tsx:12-15](file://src/components/TopNav.tsx#L12-L15)
+- [CreateListButton.tsx:1-5](file://src/components/CreateListButton.tsx#L1-L5)
 - [route.ts:1-4](file://src/app/api/events/route.ts#L1-L4)
 - [analytics.ts:1-9](file://src/db/repositories/analytics.ts#L1-L9)
 - [schema.ts:115-166](file://src/db/schema.ts#L115-L166)
@@ -349,6 +401,8 @@ REPO --> DB["PostgreSQL (neon-http compatible)"]
 **Section sources**
 - [AnalyticsTracker.tsx:11-14](file://src/components/AnalyticsTracker.tsx#L11-L14)
 - [tracker.ts:7-16](file://src/lib/analytics/tracker.ts#L7-L16)
+- [TopNav.tsx:12-15](file://src/components/TopNav.tsx#L12-L15)
+- [CreateListButton.tsx:1-5](file://src/components/CreateListButton.tsx#L1-L5)
 - [route.ts:1-4](file://src/app/api/events/route.ts#L1-L4)
 - [analytics.ts:1-9](file://src/db/repositories/analytics.ts#L1-L9)
 - [schema.ts:115-166](file://src/db/schema.ts#L115-L166)
@@ -382,15 +436,21 @@ Common issues and mitigations:
   - If experiencing database connection or query issues, verify that the ARRAY[...] SQL construct expansion is working correctly in the resolveEventTypes() and resolveRoutes() functions.
   - The fix ensures JavaScript arrays are properly expanded into individual scalar parameters rather than being stringified as single values.
   - Monitor database logs for any remaining array binding errors that might indicate driver compatibility issues.
+- **Navigation Event Issues**:
+  - If navCreateList events are not being tracked, verify that the CreateListButton component is properly integrated in TopNav.tsx.
+  - Check that the analyticsId prop is correctly set to EVENT.navCreateList.
+  - Ensure the data-analytics-id attribute is being applied to the rendered element.
 
 **Section sources**
 - [route.ts:69-109](file://src/app/api/events/route.ts#L69-L109)
-- [events.ts:69-79](file://src/lib/analytics/events.ts#L69-L79)
-- [events.ts:133-154](file://src/lib/analytics/events.ts#L133-L154)
+- [events.ts:69-80](file://src/lib/analytics/events.ts#L69-L80)
+- [events.ts:133-155](file://src/lib/analytics/events.ts#L133-L155)
 - [analytics.ts:53-80](file://src/db/repositories/analytics.ts#L53-L80)
 - [analytics.ts:83-106](file://src/db/repositories/analytics.ts#L83-L106)
+- [TopNav.tsx:170-175](file://src/components/TopNav.tsx#L170-L175)
+- [CreateListButton.tsx:60-78](file://src/components/CreateListButton.tsx#L60-L78)
 
 ## Conclusion
-The Analytics Tracking System provides a robust, scalable, and low-impact mechanism for capturing user interactions and page views. By centralizing event definitions, enforcing strict validation, and optimizing storage with dictionary encoding and indexes, it balances fidelity with performance. The design ensures resilience—failures do not impact the UI—and offers a clear foundation for future analytics features such as dashboards and rollups. **Updated**: The recent fix for neon-http driver array binding issues ensures reliable data persistence across different database driver implementations, making the system more robust and maintainable.
+The Analytics Tracking System provides a robust, scalable, and low-impact mechanism for capturing user interactions and page views. By centralizing event definitions, enforcing strict validation, and optimizing storage with dictionary encoding and indexes, it balances fidelity with performance. The design ensures resilience—failures do not impact the UI—and offers a clear foundation for future analytics features such as dashboards and rollups. **Updated**: The recent addition of comprehensive navigation tracking, including the navCreateList event for list creation from the navigation bar, enhances the system's ability to track user journeys through key workflows. The recent fix for neon-http driver array binding issues ensures reliable data persistence across different database driver implementations, making the system more robust and maintainable.
 
 [No sources needed since this section summarizes without analyzing specific files]

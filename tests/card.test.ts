@@ -215,6 +215,27 @@ test("Card.module.css keeps the swipe stamp colors locked to the verdict tokens"
   );
 });
 
+test("card text stays literal while dictionary labels can break on \\n", async () => {
+  // globals.css sets `white-space: pre-line` on <body> so any hardcoded
+  // dictionary label can use \n for a real line break; user-entered card text
+  // must opt out and stay literal, so the four card text classes reset to normal.
+  const globals = await readFile("src/app/globals.css", "utf8");
+  const bodyBlocks = [...globals.matchAll(/body\s*\{[^}]*\}/g)].map((m) => m[0]);
+  assert.ok(
+    bodyBlocks.some((block) => block.includes("white-space: pre-line")),
+    "a body rule must set white-space: pre-line so dictionary labels can break on \\n",
+  );
+
+  const css = await readFile("src/components/Card.module.css", "utf8");
+  for (const className of ["name", "description", "reviewName", "placeholderText"]) {
+    const block = css.match(new RegExp(`\\.${className} \\{[^}]*\\}`))?.[0] ?? "";
+    assert.ok(
+      block.includes("whitespace-normal"),
+      `.${className} must reset to whitespace-normal so a user-typed \\n stays literal`,
+    );
+  }
+});
+
 test("recap brand derives its card geometry + verdict colors from the shared tokens", () => {
   // The recap poster stays a server-side satori tile, but it must read the SAME
   // tokens as the DOM <Card> so the two surfaces can never drift apart.

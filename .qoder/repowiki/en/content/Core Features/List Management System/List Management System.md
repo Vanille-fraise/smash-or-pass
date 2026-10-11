@@ -1,5 +1,3 @@
-Based on my analysis of the codebase, I can now update the documentation to reflect the changes related to infinite scroll capabilities, offset-based pagination, and stable ordering through ascending ID tiebreaking. Here's the updated documentation:
-
 # List Management System
 
 <cite>
@@ -19,6 +17,8 @@ Based on my analysis of the codebase, I can now update the documentation to refl
 - [VisibilityUtils.tsx](file://src/components/VisibilityUtils.tsx)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/smash-list/[uuid]/page.tsx)
 - [index.ts](file://src/db/index.ts)
 - [page.tsx](file://src/app/[lang]/edit/page.tsx)
@@ -34,6 +34,9 @@ Based on my analysis of the codebase, I can now update the documentation to refl
 - Enhanced repository pattern section to explain stable ordering through ascending ID tiebreaking
 - Added new section covering client-side infinite scroll implementation
 - Updated performance considerations to include pagination optimization strategies
+- **Updated** Added detailed documentation for the new guided list-creation workflow that creates empty private 'Untitled' lists automatically and provides multi-step creation process
+- **Updated** Enhanced documentation for modal-first approach with deep linking capabilities
+- **Updated** Added comprehensive coverage of the CreateListButton component and its dual usage patterns
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -41,16 +44,18 @@ Based on my analysis of the codebase, I can now update the documentation to refl
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Infinite Scroll Implementation](#infinite-scroll-implementation)
-7. [Offset-Based Pagination](#offset-based-pagination)
-8. [Stable Ordering System](#stable-ordering-system)
-9. [Dependency Analysis](#dependency-analysis)
-10. [Performance Considerations](#performance-considerations)
-11. [Troubleshooting Guide](#troubleshooting-guide)
-12. [Conclusion](#conclusion)
+6. [Guided List Creation Workflow](#guided-list-creation-workflow)
+7. [Deep Linking and Modal-First Approach](#deep-linking-and-modal-first-approach)
+8. [Infinite Scroll Implementation](#infinite-scroll-implementation)
+9. [Offset-Based Pagination](#offset-based-pagination)
+10. [Stable Ordering System](#stable-ordering-system)
+11. [Dependency Analysis](#dependency-analysis)
+12. [Performance Considerations](#performance-considerations)
+13. [Troubleshooting Guide](#troubleshooting-guide)
+14. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the List Management System that powers creation, editing, organization, and consumption of swipeable lists (decks). It covers CRUD operations for lists, thumbnail management, visibility controls, sharing mechanisms, the Deck component architecture for swipe interactions, data models and database relationships, repository pattern usage, API endpoints, permissions and ownership validation, and performance optimization strategies for large lists. The system now includes enhanced infinite scroll capabilities with offset-based pagination and stable ordering through ascending ID tiebreaking.
+This document explains the List Management System that powers creation, editing, organization, and consumption of swipeable lists (decks). It covers CRUD operations for lists, thumbnail management, visibility controls, sharing mechanisms, the Deck component architecture for swipe interactions, data models and database relationships, repository pattern usage, API endpoints, permissions and ownership validation, and performance optimization strategies for large lists. The system now includes enhanced infinite scroll capabilities with offset-based pagination and stable ordering through ascending ID tiebreaking, as well as a sophisticated guided list-creation workflow that streamlines the user experience with modal-first approach and deep linking capabilities.
 
 ## Project Structure
 The list feature spans several layers:
@@ -79,7 +84,10 @@ U4["components/EditListThumbnailModal.tsx"]
 U5["components/VisibilityChangeModal.tsx"]
 U6["components/CopyLinkButton.tsx"]
 U7["components/PlayListLink.tsx"]
-U8["app/[lang]/home/page.tsx"]
+U8["components/CreateListButton.tsx"]
+U9["components/TopNav.tsx"]
+U10["app/[lang]/home/page.tsx"]
+U11["app/[lang]/edit/page.tsx"]
 end
 subgraph "Hooks & Lib"
 H1["hooks/useDeck.ts"]
@@ -99,7 +107,10 @@ U4 --> L1
 U5 --> L1
 U6 --> L1
 U7 --> L1
-U8 --> L2
+U8 --> U9
+U9 --> U11
+U10 --> L2
+U11 --> U4
 ```
 
 **Diagram sources**
@@ -118,7 +129,10 @@ U8 --> L2
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx)
 - [listPagination.ts](file://src/lib/listPagination.ts)
 
 **Section sources**
@@ -137,7 +151,10 @@ U8 --> L2
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx)
 - [listPagination.ts](file://src/lib/listPagination.ts)
 
 ## Core Components
@@ -147,6 +164,8 @@ U8 --> L2
 - Thumbnail and visibility modals: Manage list cover images and public/private states.
 - Sharing utilities: Generate and copy shareable links to lists.
 - Infinite scroll components: Handle progressive loading of large datasets.
+- Guided creation workflow: Streamlined multi-step process for list creation with automatic draft management.
+- **Updated** CreateListButton component: Dual-purpose button supporting both inline actions and deep linking navigation.
 
 Key responsibilities:
 - Lists repository: CRUD for lists and list items, batch operations, filtering/sorting helpers, and pagination support.
@@ -154,6 +173,8 @@ Key responsibilities:
 - Deck hook: Manages current card index, swipe direction, animations, and actions like smash/pass.
 - UI components: Present list details, thumbnails, and user interactions.
 - Home page: Implements infinite scroll with IntersectionObserver for progressive content loading.
+- Edit page: Orchestrates the guided list creation workflow with automatic 'Untitled' list management.
+- **Updated** CreateListButton: Provides consistent UI across sidebar and navbar with deep linking support.
 
 **Section sources**
 - [lists.ts](file://src/db/repositories/lists.ts)
@@ -167,7 +188,10 @@ Key responsibilities:
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx)
 
 ## Architecture Overview
 The system follows a layered architecture:
@@ -394,23 +418,84 @@ Implementation highlights:
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
 - [smashLists.ts](file://src/lib/smashLists.ts)
 
+## Guided List Creation Workflow
+The system now features a sophisticated guided list-creation workflow that significantly improves the user experience by automating common tasks and providing clear step-by-step guidance.
+
+### Key Features
+- **Automatic Draft Management**: Creates empty private 'Untitled' lists automatically as drafts
+- **Smart Reuse Logic**: Reuses existing empty 'Untitled' lists to prevent accumulation of abandoned drafts
+- **Multi-Step Process**: Guides users through list naming, thumbnail selection, and immediate content addition
+- **Guest Protection**: Handles guest users gracefully with appropriate prompts and error messages
+- **Seamless Transition**: Automatically opens the card creation panel after list setup completion
+
+### Implementation Details
+The guided workflow consists of several coordinated steps:
+
+1. **Initial Validation**: Checks user authentication status and displays appropriate prompts for guests
+2. **Draft Discovery**: Searches for existing reusable 'Untitled' lists that meet criteria (empty, no thumbnail, private)
+3. **List Creation**: Creates new 'Untitled' list if no suitable draft exists
+4. **Modal Activation**: Opens the list editing modal in creation mode with pre-filled 'Untitled' name
+5. **Auto-Transition**: Automatically opens the card creation panel after successful list setup
+
+```mermaid
+flowchart TD
+A[User Clicks "Create List"] --> B{Check Auth Status}
+B --> |Guest| C[Show Auth Prompt]
+C --> D[Return to Main Flow]
+B --> |Authenticated| E[Find Reusable 'Untitled' List]
+E --> F{Found Existing Draft?}
+F --> |Yes| G[Select Existing List]
+F --> |No| H[Create New 'Untitled' List]
+G --> I[Set Selected List ID]
+H --> I
+I --> J[Open Edit Modal in Creation Mode]
+J --> K[User Edits Name/Thumbnail]
+K --> L{Save Successful?}
+L --> |Yes| M[Close Modal & Open Card Panel]
+L --> |No| N[Show Error Message]
+M --> O[User Adds Content]
+```
+
+**Diagram sources**
+- [page.tsx](file://src/app/[lang]/edit/page.tsx:430-485)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx:1084-1142)
+
+### Workflow States and Transitions
+The workflow maintains several key states:
+- `isCreatingList`: Boolean flag indicating creation mode vs. edit mode
+- `showThumbnailModal`: Controls visibility of the list editing modal
+- `selectedId`: Tracks the target list being created or edited
+- `thumbnailToEdit`: Manages thumbnail state during creation
+
+### Guest User Handling
+The system provides robust guest user protection:
+- Shows authentication prompt when guests attempt to create lists
+- Displays appropriate error messages when authentication fails
+- Maintains clean UX flow without breaking the main application
+
+**Section sources**
+- [page.tsx](file://src/app/[lang]/edit/page.tsx:430-485)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx:1084-1142)
+- [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
+
 ### Practical Examples: List Creation Workflow
-Typical workflow:
-1. User opens create form.
-2. Enters title, description, and optional thumbnail.
-3. Submits form to POST /api/smash-lists.
-4. Server validates input, creates list, returns list object.
-5. UI navigates to list detail page.
+Typical workflow with guided creation:
+1. User clicks "Create list" button in sidebar
+2. System validates authentication and shows guest prompt if needed
+3. System searches for reusable 'Untitled' draft or creates new one
+4. Edit modal opens with 'Untitled' pre-filled and ready for customization
+5. After saving list details, card creation panel automatically opens
+6. User immediately begins adding content to their new list
 
 Content addition patterns:
-- Add single item via inline form.
-- Bulk upload multiple items using batch endpoint.
-- Reorder items via drag-and-drop or order indices.
+- Add single item via inline form
+- Bulk upload multiple items using batch endpoint
+- Reorder items via drag-and-drop or order indices
 
 Collaborative features:
-- Invite collaborators via email or link.
-- Assign roles (viewer, editor).
-- Real-time sync of changes across devices.
+- Invite collaborators via email or link
+- Assign roles (viewer, editor)
+- Real-time sync of changes across devices
 
 [No sources needed since this section describes conceptual workflows]
 
@@ -426,6 +511,58 @@ Recommendations:
 - Implement conflict resolution for concurrent edits.
 
 [No sources needed since this section provides general guidance]
+
+## Deep Linking and Modal-First Approach
+The system implements a sophisticated deep linking mechanism that allows users to initiate list creation from any page in the application through URL parameters.
+
+### CreateListButton Component
+The CreateListButton component serves as the primary entry point for list creation, supporting two distinct usage patterns:
+
+#### Navbar Usage (Deep Linking)
+When used in the TopNav component, it generates deep links that trigger the guided creation workflow:
+- Uses `createListHref()` function to generate URLs with `?create=1` query parameter
+- Renders as a styled pill button with consistent branding
+- Analytics tracking via `EVENT.navCreateList`
+
+#### Sidebar Usage (Inline Action)
+When used in the sidebar footer, it triggers the guided flow directly:
+- Calls `handleOpenCreateList()` callback
+- Shows guest authentication prompts when needed
+- Analytics tracking via `EVENT.editCreateList`
+
+### Deep Link Implementation
+The edit page handles deep linking through a dedicated effect:
+
+```mermaid
+flowchart TD
+A[URL with ?create=1] --> B[Edit Page Loads]
+B --> C{Check Search Params}
+C --> |Has create param| D[Clean URL - Remove Param]
+D --> E[Open Creation Modal]
+C --> |No create param| F[Normal Page Load]
+```
+
+**Diagram sources**
+- [page.tsx](file://src/app/[lang]/edit/page.tsx:462-477)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx:14-18)
+
+### Modal-First Design Pattern
+The guided workflow follows a modal-first approach:
+1. **Immediate Feedback**: Modal opens instantly upon user action
+2. **Progressive Disclosure**: Complex operations happen in focused contexts
+3. **State Preservation**: Modal maintains context while background remains accessible
+4. **Error Recovery**: Failed operations keep modal open for retry attempts
+
+### User Experience Enhancements
+- **Consistent Branding**: Same visual treatment across navbar and sidebar
+- **Contextual Labels**: Different labels for guest vs authenticated users
+- **Analytics Integration**: Comprehensive tracking of creation initiation points
+- **Responsive Design**: Adapts to mobile and desktop layouts seamlessly
+
+**Section sources**
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx:1-78)
+- [TopNav.tsx](file://src/components/TopNav.tsx:170-175)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx:462-477)
 
 ## Infinite Scroll Implementation
 The home page implements sophisticated infinite scroll functionality using IntersectionObserver for efficient viewport detection:
@@ -554,7 +691,9 @@ UI4["components/EditListThumbnailModal.tsx"] --> Lib
 UI5["components/VisibilityChangeModal.tsx"] --> Lib
 UI6["components/CopyLinkButton.tsx"] --> Lib
 UI7["components/PlayListLink.tsx"] --> Lib
+UI8["components/CreateListButton.tsx"] --> UI9["components/TopNav.tsx"]
 Home["app/[lang]/home/page.tsx"] --> Pagination["lib/listPagination.ts"]
+EditPage["app/[lang]/edit/page.tsx"] --> EditModal["components/EditListThumbnailModal.tsx"]
 ```
 
 **Diagram sources**
@@ -573,7 +712,10 @@ Home["app/[lang]/home/page.tsx"] --> Pagination["lib/listPagination.ts"]
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx)
 - [listPagination.ts](file://src/lib/listPagination.ts)
 
 **Section sources**
@@ -592,7 +734,10 @@ Home["app/[lang]/home/page.tsx"] --> Pagination["lib/listPagination.ts"]
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [CopyLinkButton.tsx](file://src/components/CopyLinkButton.tsx)
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx)
 - [listPagination.ts](file://src/lib/listPagination.ts)
 
 ## Performance Considerations
@@ -612,6 +757,18 @@ Optimization strategies for large lists:
 - **Client-Side Deduplication**: Prevent duplicate entries even with backend issues
 - **Efficient State Updates**: Batch updates to minimize re-renders
 - **Memory Cleanup**: Properly dispose of IntersectionObserver instances
+
+**Updated** Guided creation workflow optimizations:
+- **Smart Draft Reuse**: Prevents accumulation of abandoned 'Untitled' lists
+- **Efficient List Searching**: Uses optimized queries to find reusable drafts
+- **Minimal State Updates**: Reduces unnecessary re-renders during creation flow
+- **Immediate Feedback**: Provides instant user feedback for all actions
+
+**Updated** Deep linking optimizations:
+- **URL Parameter Cleanup**: Automatically removes creation parameters after triggering workflow
+- **Single-Fire Logic**: Prevents multiple modal openings from repeated URL access
+- **Efficient State Management**: Uses refs to track deep link firing state
+- **Minimal Re-renders**: Avoids unnecessary component updates during deep link processing
 
 Memory management:
 - Clean up event listeners and timers.
@@ -636,6 +793,15 @@ Common issues and resolutions:
 - **Infinite scroll not loading more**: Check IntersectionObserver setup, sentinel element visibility, and API offset parameters.
 - **Duplicate lists appearing**: Verify client-side deduplication logic and backend ordering stability.
 - **Random lists repeating**: Ensure session seed is maintained across pagination requests.
+- **Guided creation workflow issues**: 
+  - Guest users unable to create lists: Verify authentication prompt configuration
+  - 'Untitled' lists accumulating: Check draft reuse logic and cleanup procedures
+  - Modal not opening: Verify state management for `isCreatingList` and `showThumbnailModal`
+  - Card panel not auto-opening: Check `openAddCardPanel` function and state transitions
+- **Deep linking problems**:
+  - Modal opens repeatedly: Verify `createListDeepLinkFired` ref logic
+  - URL parameters not cleaned: Check router.replace call in deep link effect
+  - Navigation conflicts: Ensure proper cleanup of search params after deep link processing
 
 Debugging tips:
 - Log API request/response payloads.
@@ -644,6 +810,13 @@ Debugging tips:
 - Check for CSS class conflicts in visibility menu components.
 - Monitor IntersectionObserver callbacks for scroll-triggered loading.
 - Verify offset calculations and pagination parameters in API calls.
+- Track state changes in guided creation workflow using React DevTools.
+- Monitor draft list creation and reuse patterns in the console.
+- **Deep linking debugging**:
+  - Check URL parameters in browser address bar
+  - Monitor useEffect execution for deep link handling
+  - Verify router.replace calls are executing properly
+  - Test deep links from different pages and contexts
 
 **Section sources**
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
@@ -654,6 +827,10 @@ Debugging tips:
 - [page.tsx](file://src/app/[lang]/edit/page.tsx:1369-1394)
 - [page.tsx](file://src/app/[lang]/smashed/page.tsx:281-306)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx:430-485)
+- [page.tsx](file://src/app/[lang]/edit/page.tsx:1084-1142)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
 
 ## Conclusion
-The List Management System provides a robust foundation for creating, editing, and interacting with swipeable lists. Its layered architecture separates concerns effectively, enabling scalability and maintainability. With the recent enhancements including infinite scroll capabilities, offset-based pagination, and stable ordering through ascending ID tiebreaking, the system now handles large datasets efficiently while maintaining consistent user experiences. By leveraging the repository pattern, well-defined API endpoints, intuitive UI components, and modern web APIs like IntersectionObserver, the system supports both individual and collaborative use cases. With attention to permissions, performance, real-time updates, and visual consistency across themes, it delivers a seamless user experience for managing large collections of content.
+The List Management System provides a robust foundation for creating, editing, and interacting with swipeable lists. Its layered architecture separates concerns effectively, enabling scalability and maintainability. With the recent enhancements including infinite scroll capabilities, offset-based pagination, stable ordering through ascending ID tiebreaking, and the sophisticated guided list-creation workflow with modal-first approach and deep linking capabilities, the system now handles large datasets efficiently while maintaining consistent user experiences. The new guided creation workflow significantly improves user onboarding by automating common tasks and providing clear step-by-step guidance. The deep linking system enables seamless navigation from any part of the application, while the modal-first design ensures focused user interactions. By leveraging the repository pattern, well-defined API endpoints, intuitive UI components, modern web APIs like IntersectionObserver, intelligent draft management, and consistent cross-platform navigation patterns, the system supports both individual and collaborative use cases. With attention to permissions, performance, real-time updates, visual consistency across themes, streamlined user workflows, and comprehensive deep linking support, it delivers a seamless experience for managing large collections of content.

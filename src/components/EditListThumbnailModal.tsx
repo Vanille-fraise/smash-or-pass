@@ -11,12 +11,11 @@ type EditListThumbnailModalProps = {
     onClose: () => void;
     currentThumbnail?: string;
     currentName: string;
-    isCreating?: boolean;
     // Resolves false when the save failed so the modal stays open for a retry.
     onSave: (newName: string, newThumbnail: string | undefined) => Promise<boolean>;
 };
 
-export default function EditListThumbnailModal({ isOpen, onClose, currentThumbnail, currentName, isCreating = false, onSave }: EditListThumbnailModalProps) {
+export default function EditListThumbnailModal({ isOpen, onClose, currentThumbnail, currentName, onSave }: EditListThumbnailModalProps) {
     const { dictionary } = useLanguage();
     const [image, setImage] = useState<string | undefined>(currentThumbnail);
     const [name, setName] = useState(currentName);
@@ -79,7 +78,7 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
                         disabled={loading}
                         className="flex-1 rounded-md py-2 font-medium disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200"
                     >
-                        {loading ? dictionary.profile.saving : (isCreating ? dictionary.editor.create_list_action : dictionary.profile.save)}
+                        {loading ? dictionary.profile.saving : dictionary.profile.save}
                     </button>
                 </div>
             </form>

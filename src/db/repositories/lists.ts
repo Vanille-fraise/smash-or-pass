@@ -37,6 +37,8 @@ export type DbOwnedListSummary = {
     autoThumbnail: string | null;
     privacy: ListPrivacy;
     verified: 'not_checked' | 'under_verification' | 'verified';
+    creationStep: string | null;
+    updatedAt: Date;
     itemCount: number;
 };
 
@@ -226,6 +228,8 @@ export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedLis
             autoThumbnail: firstVerifiedCardThumbnail,
             privacy: lists.privacy,
             verified: lists.verified,
+            creationStep: lists.creationStep,
+            updatedAt: lists.updatedAt,
             itemCount: sql<number>`coalesce(${cardCounts.itemCount}, 0)::int`,
         })
         .from(lists)

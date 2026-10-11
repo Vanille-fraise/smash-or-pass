@@ -95,7 +95,7 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
                 <>
                     <p className="mb-4 text-sm text-zinc-400">
                         {dictionary?.moderation?.visibility_change_warning ||
-                            "Before making this list public, all content will be reviewed against our policy:"}
+                            "Before making this deck public, all content will be reviewed against our policy:"}
                     </p>
                     <div className="mb-4 rounded-lg bg-zinc-800 p-4">
                         <h4 className="text-sm font-semibold text-white mb-2">
@@ -119,7 +119,7 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
                     <p className="mb-6 text-sm text-zinc-400">
                         {entityType === "review"
                             ? (dictionary?.editor?.change_visibility_warning_review || "Changing visibility affects who can see your review.")
-                            : (dictionary?.editor?.change_visibility_warning || "Changing visibility affects who can see your list.")}
+                            : (dictionary?.editor?.change_visibility_warning || "Changing visibility affects who can see your deck.")}
                     </p>
                     <p className="text-sm font-medium text-white">
                         Are you sure you want to change to <strong>{pendingVisibility ? visibilityLabels[pendingVisibility] : ""}</strong>?

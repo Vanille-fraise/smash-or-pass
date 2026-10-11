@@ -400,8 +400,8 @@ export default function Deck({ initialListId }: DeckProps) {
               ) : contentReady ? (
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateContent}>
-                    <div className={styles.emptyStateTitle}>{dictionary.deck.list_not_found || "List not found"}</div>
-                    <div className={styles.emptyStateSubtitle}>{initialListId ? (dictionary.deck.could_not_load || "We couldn't load this list.") : dictionary.deck.no_cards}</div>
+                    <div className={styles.emptyStateTitle}>{dictionary.deck.list_not_found || "Deck not found"}</div>
+                    <div className={styles.emptyStateSubtitle}>{initialListId ? (dictionary.deck.could_not_load || "We couldn't load this deck.") : dictionary.deck.no_cards}</div>
                     <div className="mt-4">
                       <Link
                         href={`/${navLang}/home`}

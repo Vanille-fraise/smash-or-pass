@@ -8,7 +8,7 @@
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [schema.ts](file://src/db/schema.ts)
@@ -20,11 +20,11 @@
 
 ## Update Summary
 **Changes Made**
-- Enhanced manual verification system with debounced batch processing for improved efficiency
-- Implemented atomic database operations with dual-state verification mechanism (pending vs terminal state)
-- Added support for deferred card creation in image pipeline for better asset management
-- Improved dashboard drilldown API with computed manuallyVerified status field
-- Enhanced user management with inappropriate attempts counter decrement functionality
+- Migrated content moderation system from Google Gemini to GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint
+- Updated AI integration layer with new GLM implementation supporting additional image formats (HEIC/HEIF)
+- Enhanced error handling and content filtering with improved fail-open/fail-closed strategies
+- Maintained identical API behavior while improving performance and cost efficiency
+- Updated environment configuration to use ZAI_API_KEY instead of Gemini credentials
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -42,10 +42,10 @@
 13. [Conclusion](#conclusion)
 
 ## Introduction
-This document describes the Content Moderation System that uses Google Gemini for AI-powered content analysis, automated moderation workflows, manual review processes, and safety measures. It explains image processing pipelines, content classification algorithms, moderation status tracking, and integration with external AI services. The system now includes a comprehensive manual verification workflow with debounced batch processing, atomic database operations, and deferred card creation capabilities for censored cards.
+This document describes the Content Moderation System that uses GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint for AI-powered content analysis, automated moderation workflows, manual review processes, and safety measures. It explains image processing pipelines, content classification algorithms, moderation status tracking, and integration with external AI services. The system now includes a comprehensive manual verification workflow with debounced batch processing, atomic database operations, and deferred card creation capabilities for censored cards.
 
 ## Project Structure
-The moderation system is implemented as a set of Next.js API routes under src/app/api/moderation and src/app/api/dashboard, backed by libraries for AI integration (Gemini), image processing, manual verification, and database repositories. The frontend includes components to display moderation status and an enhanced dashboard interface for manual verification.
+The moderation system is implemented as a set of Next.js API routes under src/app/api/moderation and src/app/api/dashboard, backed by libraries for AI integration (GLM), image processing, manual verification, and database repositories. The frontend includes components to display moderation status and an enhanced dashboard interface for manual verification.
 
 ```mermaid
 graph TB
@@ -56,7 +56,7 @@ C["/api/dashboard/moderation-verify"]
 D["/api/dashboard/drilldown"]
 end
 subgraph "Libraries"
-E["gemini.ts"]
+E["glm.ts"]
 F["imageProcessing.ts"]
 G["manualVerification.ts"]
 H["cardImagePipeline.ts"]
@@ -94,7 +94,7 @@ M --> K
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [schema.ts](file://src/db/schema.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
@@ -110,7 +110,7 @@ M --> K
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [schema.ts](file://src/db/schema.ts)
@@ -121,8 +121,8 @@ M --> K
 
 ## Core Components
 - **Moderation API endpoints**:
-  - /api/moderation/check-card: Analyzes a single card's content using AI and updates moderation state.
-  - /api/moderation/check-list: Analyzes all items in a list using AI and updates moderation state.
+  - /api/moderation/check-card: Analyzes a single card's content using GLM-5.3-flash and updates moderation state.
+  - /api/moderation/check-list: Analyzes all items in a list using GLM-5.3-flash and updates moderation state.
 - **Enhanced Manual Verification System**:
   - /api/dashboard/moderation-verify: Admin-only endpoint with debounced batch processing for verifying censored cards.
   - /api/dashboard/drilldown: Provides detailed moderation log data with computed manuallyVerified status.
@@ -131,9 +131,9 @@ M --> K
 - **Card Image Pipeline**:
   - cardImagePipeline.ts: Supports deferred card creation and atomic database operations.
 - **AI integration**:
-  - gemini.ts: Encapsulates calls to Google Gemini for text and image analysis.
+  - glm.ts: Encapsulates calls to GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint for text and image analysis.
 - **Image processing**:
-  - imageProcessing.ts: Handles resizing, format conversion, and safe encoding before sending to AI.
+  - imageProcessing.ts: Handles client-side image optimization and compression.
 - **Database schema and repositories**:
   - schema.ts: Defines moderation-related fields including dual-state verification mechanism.
   - reviews.ts and lists.ts: Persist moderation decisions and fetch content for analysis.
@@ -149,7 +149,7 @@ M --> K
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [schema.ts](file://src/db/schema.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
@@ -159,14 +159,14 @@ M --> K
 - [page.tsx](file://src/app/[lang]/dashboard/page.tsx)
 
 ## Architecture Overview
-The moderation workflow integrates API routes, AI services, image processing, persistent storage, and an enhanced manual verification system with debounced batch processing and deferred card creation.
+The moderation workflow integrates API routes, GLM-5.3-flash AI services via Z.ai, image processing, persistent storage, and an enhanced manual verification system with debounced batch processing and deferred card creation.
 
 ```mermaid
 sequenceDiagram
 participant Client as "Client"
 participant API as "check-card route"
 participant ImgProc as "imageProcessing.ts"
-participant AI as "gemini.ts"
+participant AI as "glm.ts (GLM-5.3-flash)"
 participant DB as "reviews.ts"
 participant VerifyAPI as "moderation-verify route"
 participant VerifyEngine as "manualVerification.ts"
@@ -196,7 +196,7 @@ VerifyEngine-->>Admin : {ok : true}
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [users.ts](file://src/db/repositories/users.ts)
@@ -204,11 +204,11 @@ VerifyEngine-->>Admin : {ok : true}
 ## Detailed Component Analysis
 
 ### Moderation API: check-card
-- Purpose: Accepts a card identifier and its media payload, runs preprocessing, invokes Gemini for classification, and persists moderation outcomes.
+- Purpose: Accepts a card identifier and its media payload, runs preprocessing, invokes GLM-5.3-flash for classification, and persists moderation outcomes.
 - Key responsibilities:
   - Input validation and sanitization.
   - Image preprocessing (resize, normalize).
-  - AI call with policy prompts.
+  - AI call with policy prompts via Z.ai endpoint.
   - Update moderation status in the database.
   - Return structured response including decision and confidence.
 
@@ -216,7 +216,7 @@ VerifyEngine-->>Admin : {ok : true}
 flowchart TD
 Start(["Request Received"]) --> Validate["Validate input and permissions"]
 Validate --> Preprocess["Preprocess image"]
-Preprocess --> CallAI["Call Gemini for analysis"]
+Preprocess --> CallAI["Call GLM-5.3-flash for analysis"]
 CallAI --> Decision{"Decision"}
 Decision --> |Safe| MarkSafe["Mark as Safe"]
 Decision --> |Unsafe| MarkUnsafe["Mark as Unsafe"]
@@ -230,13 +230,13 @@ Persist --> Respond["Return moderation status"]
 **Diagram sources**
 - [route.ts](file://src/app/api/moderation/check-card/route.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
 
 **Section sources**
 - [route.ts](file://src/app/api/moderation/check-card/route.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
 
 ### Moderation API: check-list
@@ -253,7 +253,7 @@ sequenceDiagram
 participant Client as "Client"
 participant API as "check-list route"
 participant Repo as "lists.ts"
-participant AI as "gemini.ts"
+participant AI as "glm.ts"
 participant DB as "lists.ts"
 Client->>API : POST {listId}
 API->>Repo : fetchListItems(listId)
@@ -269,51 +269,55 @@ API-->>Client : {summary, errors}
 **Diagram sources**
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 
 **Section sources**
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 
-### AI Integration: gemini.ts
+### AI Integration: glm.ts
 - Responsibilities:
   - Construct prompts aligned with content policy rules.
-  - Send images/text to Google Gemini.
+  - Send images/text to GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint.
   - Parse responses into standardized moderation decisions.
-  - Handle rate limits and retries.
+  - Handle rate limits, retries, and content filtering.
+  - Support additional image formats (JPEG, PNG, WebP, HEIC, HEIF).
   - Log anonymized metrics for monitoring.
+
+**Updated** The AI integration layer has been completely migrated from Google Gemini to GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint. The new implementation maintains identical behavior while providing improved error handling and support for additional image formats.
 
 ```mermaid
 classDiagram
-class GeminiService {
-+analyze(image, policyRules) ModerationResult
-+parseResponse(raw) ModerationResult
-+retryWithBackoff(fn, attempts) any
-+logMetrics(event) void
+class GLMService {
++checkCardContent(imageUrl) ModerationResult
++checkListMetadata(name, thumbnailUrl) ModerationResult
++toDataUrl(imageUrl) Promise~{url : string}|null
++moderate(contentParts) ModerationResult
++extractErrorCode(bodyText) string|undefined
 }
 ```
 
 **Diagram sources**
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 
 **Section sources**
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 
 ### Image Processing: imageProcessing.ts
 - Responsibilities:
-  - Resize and normalize images to reduce bandwidth and improve AI accuracy.
-  - Convert formats to supported types for Gemini.
-  - Sanitize inputs to prevent malicious payloads.
-  - Cache processed images when appropriate.
+  - Client-side image optimization, cropping, and compression.
+  - Format detection for animated and transparent images.
+  - Size reduction and quality optimization for better upload performance.
+  - Support for multiple output formats (WebP, PNG).
 
 ```mermaid
 flowchart TD
-In["Raw Image"] --> Validate["Validate type and size"]
-Validate --> Resize["Resize to target dimensions"]
-Resize --> Normalize["Normalize colorspace and quality"]
-Normalize --> Encode["Encode to supported format"]
-Encode --> Out["Processed Image"]
+In["Raw Image"] --> Analyze["Analyze image properties"]
+Analyze --> Detect["Detect animation/transparency"]
+Detect --> Optimize["Optimize based on properties"]
+Optimize --> Compress["Compress and resize"]
+Compress --> Out["Processed Image"]
 ```
 
 **Diagram sources**
@@ -579,10 +583,10 @@ The moderation system has clear layering: API routes depend on libraries for AI 
 
 ```mermaid
 graph LR
-CheckCard["check-card route"] --> Gemini["gemini.ts"]
+CheckCard["check-card route"] --> GLM["glm.ts"]
 CheckCard --> ImgProc["imageProcessing.ts"]
 CheckCard --> ReviewsRepo["reviews.ts"]
-CheckList["check-list route"] --> Gemini
+CheckList["check-list route"] --> GLM
 CheckList --> ImgProc
 CheckList --> ListsRepo["lists.ts"]
 VerifyAPI["moderation-verify route"] --> VerifyEngine["manualVerification.ts"]
@@ -603,7 +607,7 @@ Pipeline --> Schema
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
@@ -617,7 +621,7 @@ Pipeline --> Schema
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
@@ -628,12 +632,13 @@ Pipeline --> Schema
 - **Concurrency**: Use controlled parallelism when analyzing multiple items in a list to avoid overwhelming AI service quotas.
 - **Caching**: Cache processed images and moderation results keyed by content hash to reduce redundant AI calls.
 - **Rate limiting**: Implement backoff and retry strategies in AI calls to handle transient failures and quota limits.
-- **Payload optimization**: Resize and compress images before sending to Gemini to minimize latency and cost.
+- **Payload optimization**: Resize and compress images before sending to GLM-5.3-flash to minimize latency and cost.
 - **Indexing**: Ensure moderation status and timestamps are indexed for fast dashboard queries and manual review queues.
 - **Batch Processing Efficiency**: Debounced batch processing reduces serverless function invocations and GPU container startups.
 - **Deferred Card Creation**: Cards are only inserted when assets are ready, preventing partial data and improving consistency.
 - **Atomic Operations**: Conditional database updates prevent race conditions and ensure data integrity.
 - **Dashboard Performance**: Limited moderation log retrieval (50 entries) prevents excessive data transfer and rendering overhead.
+- **Cost Optimization**: GLM-5.3-flash provides lower token costs compared to previous Gemini implementation while maintaining accuracy.
 
 ## Troubleshooting Guide
 - **Common issues**:
@@ -643,6 +648,8 @@ Pipeline --> Schema
   - Verification failures: Check admin authentication and entry validity before attempting verification.
   - Batch processing delays: Verify debounce timer configuration and serverless function availability.
   - Deferred card creation issues: Check R2 storage connectivity and Modal pipeline configuration.
+  - Z.ai API authentication: Ensure ZAI_API_KEY environment variable is properly configured.
+  - Content filtering: GLM-5.3-flash may block extremely explicit content at the API level (error code 1301).
 - **Debugging steps**:
   - Enable detailed logging for AI requests/responses (sanitized).
   - Validate input schemas and constraints.
@@ -650,6 +657,7 @@ Pipeline --> Schema
   - Verify admin email configuration for manual verification endpoints.
   - Monitor batch processing queue and pending verification entries.
   - Check card image pipeline status and asset processing logs.
+  - Test Z.ai API connectivity and response parsing.
 - **False positives**:
   - Adjust policy prompts and thresholds in AI configuration.
   - Allow manual override and track appeal outcomes to refine rules.
@@ -661,9 +669,15 @@ Pipeline --> Schema
   - Monitor inappropriate attempts counter decrements
   - Verify debounced batch processing is functioning correctly
   - Check deferred card creation pipeline for asset processing issues
+- **GLM-specific troubleshooting**:
+  - Verify ZAI_API_KEY environment variable is set correctly
+  - Check network connectivity to https://api.z.ai
+  - Monitor response format parsing for JSON extraction
+  - Handle content filter blocks (error code 1301) appropriately
+  - Validate image format support (JPEG, PNG, WebP, HEIC, HEIF)
 
 **Section sources**
-- [gemini.ts](file://src/lib/gemini.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
@@ -671,4 +685,4 @@ Pipeline --> Schema
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 
 ## Conclusion
-The Content Moderation System combines robust API endpoints, AI-driven analysis via Google Gemini, efficient image processing, and persistent moderation tracking. The system now includes an enhanced manual verification workflow with debounced batch processing, atomic database operations, and deferred card creation capabilities for censored cards. It supports automated workflows, manual review, and appeal processes while emphasizing performance, scalability, and compliance with content policies. The addition of admin-only verification capabilities with improved efficiency, inappropriate attempts counter management, and reliable asset processing provides better control over content moderation outcomes and user behavior tracking. Continuous refinement of prompts, thresholds, caching strategies, and manual verification workflows will improve accuracy and efficiency over time.
+The Content Moderation System combines robust API endpoints, AI-driven analysis via GLM-5.3-flash through Z.ai's OpenAI-compatible endpoint, efficient image processing, and persistent moderation tracking. The system now includes an enhanced manual verification workflow with debounced batch processing, atomic database operations, and deferred card creation capabilities for censored cards. The migration from Google Gemini to GLM-5.3-flash provides improved cost efficiency, enhanced error handling, and support for additional image formats while maintaining identical API behavior. It supports automated workflows, manual review, and appeal processes while emphasizing performance, scalability, and compliance with content policies. The addition of admin-only verification capabilities with improved efficiency, inappropriate attempts counter management, and reliable asset processing provides better control over content moderation outcomes and user behavior tracking. Continuous refinement of prompts, thresholds, caching strategies, and manual verification workflows will improve accuracy and efficiency over time.

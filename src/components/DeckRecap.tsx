@@ -226,7 +226,7 @@ export default function DeckRecap({
     }, [filteredCards, getCardOrder, getSmashPercentage, sortMode]);
 
     const unpopularOpinionsButtonClassName = `${RECAP_BUTTON_BASE_CLASS} rounded-full px-6 ${statsLoaded && unpopularOpinions ? RECAP_BUTTON_ACTIVE_CLASS : RECAP_BUTTON_INACTIVE_CLASS}`;
-    const sortButtonClassName = `${RECAP_BUTTON_BASE_CLASS} w-10 rounded-full ${sortMode === SORT_MODE.DEFAULT ? RECAP_BUTTON_INACTIVE_CLASS : RECAP_BUTTON_ACTIVE_CLASS}`;
+    const sortButtonClassName = `${RECAP_BUTTON_BASE_CLASS} w-11 rounded-full ${sortMode === SORT_MODE.DEFAULT ? RECAP_BUTTON_INACTIVE_CLASS : RECAP_BUTTON_ACTIVE_CLASS}`;
 
     const getStatLabel = (cardId: string) => {
         if (!stats || !stats[cardId]) return null;

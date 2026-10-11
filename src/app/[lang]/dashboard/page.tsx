@@ -212,7 +212,7 @@ function DrilldownModal({ state, onClose }: { state: DrilldownState; onClose: ()
         {loading && <p className="py-8 text-center text-sm text-zinc-500">Loading...</p>}
 
         {!loading && state.type === "list-cards" && (
-          cards.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No cards in this list</p> :
+          cards.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No cards in this deck</p> :
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {cards.map((c) => (
               <div key={c.id} className="rounded-lg border border-zinc-800 bg-zinc-950 p-2">
@@ -228,7 +228,7 @@ function DrilldownModal({ state, onClose }: { state: DrilldownState; onClose: ()
         )}
 
         {!loading && state.type === "user-lists" && (
-          userLists.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No lists by this user</p> :
+          userLists.length === 0 ? <p className="py-8 text-center text-sm text-zinc-500">No decks by this user</p> :
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500">
@@ -584,14 +584,14 @@ export default function DashboardPage() {
                     <thead>
                       <tr className="border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-500">
                         <SortableTh label="User" active={topCreatorsSort.sortKey === "username"} dir={topCreatorsSort.sortDir} onClick={() => topCreatorsSort.toggleSort("username")} />
-                        <SortableTh label="Lists" active={topCreatorsSort.sortKey === "listsCreated"} dir={topCreatorsSort.sortDir} onClick={() => topCreatorsSort.toggleSort("listsCreated")} />
+                        <SortableTh label="Decks" active={topCreatorsSort.sortKey === "listsCreated"} dir={topCreatorsSort.sortDir} onClick={() => topCreatorsSort.toggleSort("listsCreated")} />
                         <SortableTh label="Cards" active={topCreatorsSort.sortKey === "cardsCreated"} dir={topCreatorsSort.sortDir} onClick={() => topCreatorsSort.toggleSort("cardsCreated")} />
                         <SortableTh label="Plays" active={topCreatorsSort.sortKey === "totalPlays"} dir={topCreatorsSort.sortDir} onClick={() => topCreatorsSort.toggleSort("totalPlays")} className="" />
                       </tr>
                     </thead>
                     <tbody>
                       {topCreatorsSort.sorted.map((c) => (
-                        <tr key={c.id} className="cursor-pointer border-b border-zinc-800/50 transition-colors hover:bg-zinc-800/50" onClick={() => setDrilldown({ type: "user-lists", title: `${c.username}'s Lists`, userId: c.id })}>
+                        <tr key={c.id} className="cursor-pointer border-b border-zinc-800/50 transition-colors hover:bg-zinc-800/50" onClick={() => setDrilldown({ type: "user-lists", title: `${c.username}'s Decks`, userId: c.id })}>
                           <td className="py-2 pr-4 font-medium text-zinc-200">{c.username}</td>
                           <td className="py-2 pr-4 text-zinc-400">{c.listsCreated}</td>
                           <td className="py-2 pr-4 text-zinc-400">{c.cardsCreated}</td>
@@ -609,7 +609,7 @@ export default function DashboardPage() {
 
             {/* Most Played Lists */}
             <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-              <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Most Played Lists</h2>
+              <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-400">Most Played Decks</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
@@ -644,7 +644,7 @@ export default function DashboardPage() {
             {/* Recently Created Lists */}
             <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4">
               <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Recently Created Lists</h2>
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Recently Created Decks</h2>
                 <select
                   value={listFilter}
                   onChange={(e) => setListFilter(e.target.value)}
@@ -684,7 +684,7 @@ export default function DashboardPage() {
                       </tr>
                     ))}
                     {filteredLists.length === 0 && (
-                      <tr><td colSpan={6} className="py-4 text-center text-zinc-500">No lists match this filter</td></tr>
+                      <tr><td colSpan={6} className="py-4 text-center text-zinc-500">No decks match this filter</td></tr>
                     )}
                   </tbody>
                 </table>

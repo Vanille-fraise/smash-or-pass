@@ -1,0 +1,517 @@
+"use client";
+
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import DashboardLayout from "../../../components/layout/DashboardLayout";
+import ListEditorPanel from "../../../components/editor/ListEditorPanel";
+import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
+import AuthModal from "../../../components/AuthModal";
+import StepsSidebar from "../../../components/list-creation/StepsSidebar";
+import CreateListStep from "../../../components/list-creation/CreateListStep";
+import ShareStep from "../../../components/list-creation/ShareStep";
+import ResumeCreationModal from "../../../components/list-creation/ResumeCreationModal";
+import { PILL_BUTTON_CLASS_NAME } from "../../../components/recapButtonClasses";
+import { useNotification } from "../../../hooks/useNotification";
+import { useListsApi, type Item, type ListSummary, type PrivacyLevel, type VerifiedStatus } from "../../../hooks/useListsApi";
+import { useAuth } from "../../../context/AuthContext";
+import { useLanguage } from "../../../context/LanguageContext";
+import { useAuthPrompt } from "../../../hooks/useAuthPrompt";
+import { GUEST_AUTH_MODAL_PROMPT } from "../../../lib/authPrompts";
+import { authFetch } from "../../../lib/authFetch";
+import { processAndUploadImage } from "../../../lib/imageUpload";
+import { generateUuid } from "../../../lib/uuid";
+
+const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
+const GUEST_FALLBACK = "Guests cannot create decks. Please log in.";
+const NAME_REQUIRED_FALLBACK = "Please enter a list name.";
+const CREATE_FAILED_FALLBACK = "Failed to create list.";
+const EMPTY_LIST_FALLBACK = "Empty decks must remain private. Add cards first.";
+// Maps the persisted creationStep marker to its step index. Step 0 (Create list)
+// has no list yet, so it is never persisted.
+const STEP_FROM_CREATION_STEP: Record<string, number> = { add_cards: 1, validate: 2, share: 3 };
+// Brief pause so the completion toast is readable before navigating to /edit.
+const FINISH_NAVIGATION_DELAY_MS = 1000;
+
+function Spinner() {
+  return <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white" />;
+}
+
+function ListCreationPageInner() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { user, isGuest, loading, language: preferredLang } = useAuth();
+  const { dictionary, lang } = useLanguage();
+  // Use the user's preferred language for navigation when available.
+  const navLang = preferredLang || lang;
+  const { listLists, createList, updateList } = useListsApi();
+  const { notification, showNotification } = useNotification();
+  const { canShowPrompt: canShowGuestAuthPrompt, markPromptShown: markGuestAuthPromptShown } =
+    useAuthPrompt(GUEST_AUTH_MODAL_PROMPT);
+
+  // Optional deep link: ?listId= resumes a specific list, ?new=1 skips the
+  // resume prompt and starts fresh.
+  const deepLinkListId = searchParams.get("listId");
+  const wantsNew = searchParams.get("new") === "1";
+
+  const isGuestUser = !user || isGuest;
+
+  const [bootstrapped, setBootstrapped] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [maxStepIndex, setMaxStepIndex] = useState(0);
+  const [list, setList] = useState<ListSummary | null>(null);
+  const [listId, setListId] = useState<string | null>(null);
+  // Owned by ListEditorPanel; reported up so the Add-cards step can gate the
+  // "Validate step" pill on a non-empty deck (same rule as /edit's visibility menu).
+  const [items, setItems] = useState<Item[]>([]);
+  const [name, setName] = useState("");
+  const [image, setImage] = useState<string | undefined>(undefined);
+  const [isCreating, setIsCreating] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [showVisibilityModal, setShowVisibilityModal] = useState(false);
+  const [moderationStatus, setModerationStatus] = useState<VerifiedStatus>("not_checked");
+  const [showResumeModal, setShowResumeModal] = useState(false);
+  const [resumeTarget, setResumeTarget] = useState<ListSummary | null>(null);
+  const [showGuestAuth, setShowGuestAuth] = useState(false);
+
+  const advanceMax = useCallback((index: number) => {
+    setMaxStepIndex((m) => Math.max(m, index));
+  }, []);
+
+  // Adopts an existing (resumed/deep-linked) list and jumps to its saved step.
+  const adoptList = useCallback((target: ListSummary) => {
+    // A null creationStep means the list is not mid-creation; show it at Add
+    // cards (never the one-time Create step, which would re-create it).
+    const index = target.creationStep ? STEP_FROM_CREATION_STEP[target.creationStep] ?? 1 : 1;
+    setList(target);
+    setListId(target.id);
+    setName(target.name);
+    setImage(target.thumbnail);
+    setItems([]);
+    setStepIndex(index);
+    setMaxStepIndex(index);
+    setModerationStatus(target.verified ?? "not_checked");
+  }, []);
+
+  // One-time bootstrap once auth settles: gate guests, honour a ?listId= deep
+  // link, otherwise offer to resume the latest in-progress creation (unless
+  // ?new=1 asks for a fresh start).
+  const bootstrapFired = useRef(false);
+  useEffect(() => {
+    if (loading || bootstrapFired.current) return;
+    bootstrapFired.current = true;
+
+    if (!user || isGuest) {
+      if (canShowGuestAuthPrompt()) {
+        markGuestAuthPromptShown();
+        setShowGuestAuth(true);
+      } else {
+        showNotification(dictionary.auth.guest_cannot_create_list || GUEST_FALLBACK, "error");
+      }
+      setBootstrapped(true);
+      return;
+    }
+
+    const init = async () => {
+      const owned = await listLists();
+
+      if (deepLinkListId) {
+        const target = owned.find((l) => l.id === deepLinkListId);
+        if (target) {
+          adoptList(target);
+          setBootstrapped(true);
+          return;
+        }
+      }
+
+      if (!wantsNew) {
+        // "Continue" targets the most recently updated in-progress list.
+        const inProgress = owned
+          .filter((l) => l.creationStep != null)
+          .sort((a, b) => new Date(b.updatedAt ?? 0).getTime() - new Date(a.updatedAt ?? 0).getTime());
+        if (inProgress.length > 0) {
+          setResumeTarget(inProgress[0]);
+          setShowResumeModal(true);
+          setBootstrapped(true);
+          return;
+        }
+      }
+
+      setBootstrapped(true);
+    };
+
+    init();
+  }, [
+    loading, user, isGuest, canShowGuestAuthPrompt, markGuestAuthPromptShown,
+    showNotification, dictionary.auth.guest_cannot_create_list, listLists,
+    deepLinkListId, wantsNew, adoptList,
+  ]);
+
+  const reloadList = useCallback(async (id: string): Promise<ListSummary | null> => {
+    const owned = await listLists();
+    return owned.find((l) => l.id === id) ?? null;
+  }, [listLists]);
+
+  // Step 0 -> 1: create the list (parked on add_cards), then attach the optional
+  // thumbnail exactly like the edit modal's save branch (data URL -> upload ->
+  // extract colors).
+  const handleCreateList = useCallback(async () => {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      showNotification(NAME_REQUIRED_FALLBACK, "error");
+      return;
+    }
+    setIsCreating(true);
+    try {
+      const created = await createList(trimmed, "add_cards");
+      const newId: string | undefined = created?.id;
+      if (!newId) {
+        showNotification(dictionary.auth?.guest_cannot_create_list || CREATE_FAILED_FALLBACK, "error");
+        return;
+      }
+
+      if (image) {
+        let finalThumbnailUrl = image;
+        if (image.startsWith("data:")) {
+          const res = await fetch(image);
+          const blob = await res.blob();
+          const thumbnailId = generateUuid();
+          const { url } = await processAndUploadImage(blob, {
+            variant: "portrait",
+            filename: `thumbnail-${thumbnailId}.webp`,
+          });
+          finalThumbnailUrl = url;
+        }
+        let colors: string[] | undefined;
+        try {
+          const { extractColors } = await import("@/lib/colorUtils");
+          colors = await extractColors(finalThumbnailUrl);
+        } catch (e) {
+          console.error("Failed to extract colors", e);
+        }
+        await updateList(newId, { thumbnail: finalThumbnailUrl, colors: colors ?? null });
+      }
+
+      const fresh = await reloadList(newId);
+      setList(fresh ?? { id: newId, name: trimmed, privacy: "private", itemCount: 0, creationStep: "add_cards" });
+      setListId(newId);
+      setName(trimmed);
+      setStepIndex(1);
+      advanceMax(1);
+    } catch (error) {
+      console.error("Failed to create list:", error);
+      showNotification(dictionary.auth?.guest_cannot_create_list || CREATE_FAILED_FALLBACK, "error");
+    } finally {
+      setIsCreating(false);
+    }
+  }, [name, image, createList, updateList, reloadList, advanceMax, showNotification, dictionary.auth?.guest_cannot_create_list]);
+
+  // The "Validate step" pill: its action depends on the current step.
+  const handleValidateStep = useCallback(async () => {
+    if (stepIndex === 0) {
+      // Defensive: never create a second list if one already exists (e.g. the
+      // user revisited Create, or a completed list was deep-linked). Move on.
+      if (listId) {
+        setStepIndex(1);
+        return;
+      }
+      await handleCreateList();
+      return;
+    }
+    if (stepIndex === 1) {
+      if (items.length === 0) {
+        showNotification(dictionary.editor?.empty_list_must_be_private || EMPTY_LIST_FALLBACK, "error");
+        return;
+      }
+      setStepIndex(2);
+      advanceMax(2);
+      if (listId) {
+        await updateList(listId, { creationStep: "validate" });
+        setList((l) => (l ? { ...l, creationStep: "validate" } : l));
+      }
+      setShowVisibilityModal(true);
+      return;
+    }
+    if (stepIndex === 2) {
+      // Retry a failed validation.
+      setShowVisibilityModal(true);
+    }
+  }, [stepIndex, items.length, listId, updateList, advanceMax, handleCreateList, showNotification, dictionary.editor?.empty_list_must_be_private]);
+
+  // VisibilityChangeModal confirm on the Validate step: run the same moderation
+  // pipeline as /edit, flip private -> unlisted, then park on share.
+  const handleConfirmVisibility = useCallback(async () => {
+    if (!listId) return;
+    const currentPrivacy: PrivacyLevel = list?.privacy || "private";
+    setShowVisibilityModal(false);
+    setModerationStatus("under_verification");
+    showNotification(dictionary.moderation?.review_in_progress || "Deck is being reviewed...");
+    try {
+      const response = await authFetch("/api/moderation/check-list", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ listId }),
+      });
+      const result = await response.json();
+
+      if (result.hasErrors) {
+        setModerationStatus("not_checked");
+        showNotification(dictionary.moderation?.api_error || "Verification failed. Please try again.", "error");
+        return;
+      }
+
+      if (result.status === "verified") {
+        setModerationStatus("verified");
+        const updates: { privacy?: PrivacyLevel; creationStep?: "share" } = { creationStep: "share" };
+        // The "set to unlisted" validate behavior: only a private deck flips.
+        if (currentPrivacy === "private") updates.privacy = "unlisted";
+        await updateList(listId, updates);
+        const refreshed = await reloadList(listId);
+        if (refreshed) setList(refreshed);
+        setStepIndex(3);
+        advanceMax(3);
+        showNotification(
+          result.cardsRemoved
+            ? dictionary.moderation?.cards_removed || "Some items were removed for policy violations"
+            : dictionary.moderation?.review_passed || "Visibility updated"
+        );
+        return;
+      }
+
+      // Metadata (name/thumbnail) failed verification.
+      setModerationStatus("not_checked");
+      showNotification(
+        dictionary.moderation?.metadata_inappropriate ||
+          "Deck name or thumbnail violates content policy. Please update before publishing.",
+        "error"
+      );
+    } catch (error) {
+      console.error("Failed to validate deck:", error);
+      setModerationStatus("not_checked");
+      showNotification(dictionary.editor?.visibility_update_failed || "Failed to update visibility", "error");
+    }
+  }, [listId, list?.privacy, updateList, reloadList, advanceMax, showNotification, dictionary]);
+
+  const finishFlow = useCallback(() => {
+    router.push(`/${navLang}/edit`);
+  }, [router, navLang]);
+
+  // Any share action ends the flow: mark creationStep null and return to /edit.
+  const handleCopyPlayingLink = useCallback(async () => {
+    if (!listId) return;
+    const url = `${window.location.origin}/${navLang}/smash-list/${listId}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch (error) {
+      console.error("Failed to copy link:", error);
+    }
+    await updateList(listId, { creationStep: null });
+    showNotification(dictionary?.sidebar?.link_copied || LINK_COPIED_NOTIFICATION_FALLBACK);
+    setTimeout(finishFlow, FINISH_NAVIGATION_DELAY_MS);
+  }, [listId, navLang, updateList, showNotification, dictionary?.sidebar?.link_copied, finishFlow]);
+
+  const handlePublishPublicly = useCallback(async () => {
+    if (!listId) return;
+    setPublishing(true);
+    try {
+      // unlisted -> public needs no moderation (matches /edit's confirmVisibilityChange).
+      await updateList(listId, { privacy: "public", creationStep: null });
+      showNotification(dictionary.creation.published || "Your deck is now public!");
+      setTimeout(finishFlow, FINISH_NAVIGATION_DELAY_MS);
+    } catch (error) {
+      console.error("Failed to publish deck:", error);
+      showNotification(dictionary.editor?.visibility_update_failed || "Failed to update visibility", "error");
+    } finally {
+      setPublishing(false);
+    }
+  }, [listId, updateList, showNotification, dictionary, finishFlow]);
+
+  // Refresh the summary after panel mutations so privacy/verified/count stay current.
+  const handleListChanged = useCallback(async () => {
+    if (!listId) return;
+    const refreshed = await reloadList(listId);
+    if (refreshed) {
+      setList(refreshed);
+      setModerationStatus(refreshed.verified ?? "not_checked");
+    }
+  }, [listId, reloadList]);
+
+  const handleListDeleted = useCallback(() => {
+    router.push(`/${navLang}/edit`);
+  }, [router, navLang]);
+
+  const handleSelectStep = useCallback((index: number) => {
+    setStepIndex(index);
+  }, []);
+
+  const handleResumeContinue = useCallback(() => {
+    if (resumeTarget) adoptList(resumeTarget);
+    setShowResumeModal(false);
+    setResumeTarget(null);
+  }, [resumeTarget, adoptList]);
+
+  const handleResumeNew = useCallback(() => {
+    setShowResumeModal(false);
+    setResumeTarget(null);
+    setList(null);
+    setListId(null);
+    setName("");
+    setImage(undefined);
+    setItems([]);
+    setStepIndex(0);
+    setMaxStepIndex(0);
+  }, []);
+
+  const canValidateStep =
+    stepIndex === 0 ? name.trim().length > 0 : stepIndex === 1 ? items.length > 0 : true;
+  const showPill = !isGuestUser && bootstrapped && stepIndex <= 2 && (stepIndex === 0 || !!list);
+
+  const renderStep = () => {
+    if (!bootstrapped) {
+      return (
+        <div className="flex flex-1 items-center justify-center">
+          <Spinner />
+        </div>
+      );
+    }
+
+    if (isGuestUser) {
+      return (
+        <div className="flex flex-1 flex-col items-center justify-center px-4 text-center">
+          <p className="max-w-sm text-sm text-zinc-400">
+            {dictionary.auth.guest_cannot_create_list || GUEST_FALLBACK}
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowGuestAuth(true)}
+            className={`${PILL_BUTTON_CLASS_NAME} mt-6`}
+          >
+            {dictionary.auth.login}
+          </button>
+        </div>
+      );
+    }
+
+    if (stepIndex === 0) {
+      return (
+        <div className="flex flex-1 flex-col overflow-y-auto">
+          <CreateListStep name={name} onNameChange={setName} image={image} onImageChange={setImage} />
+        </div>
+      );
+    }
+
+    if (stepIndex === 1) {
+      if (!list) {
+        return (
+          <div className="flex flex-1 items-center justify-center">
+            <Spinner />
+          </div>
+        );
+      }
+      return (
+        <ListEditorPanel
+          key={list.id}
+          list={list}
+          navLang={navLang}
+          showNotification={showNotification}
+          onListChanged={handleListChanged}
+          onItemsChange={setItems}
+          onListDeleted={handleListDeleted}
+        />
+      );
+    }
+
+    if (stepIndex === 2) {
+      return (
+        <div className="flex flex-1 flex-col overflow-y-auto px-4 text-center">
+          <div className="m-auto w-full max-w-md py-10">
+            <h2 className="text-2xl font-bold text-white">{dictionary.creation.step_validate}</h2>
+            <p className="mt-3 text-sm text-zinc-400">
+              {moderationStatus === "verified" ? dictionary.creation.validate_done : dictionary.creation.validate_intro}
+            </p>
+            <div className="mt-8 flex justify-center">
+              {moderationStatus === "under_verification" ? (
+                <div className="flex items-center gap-2 text-blue-300">
+                  <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  <span className="text-sm font-medium">
+                    {dictionary.moderation?.review_in_progress || "List is being reviewed"}
+                  </span>
+                </div>
+              ) : moderationStatus === "verified" ? (
+                <div className="flex items-center gap-2 text-green-300">
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span className="text-sm font-medium">
+                    {dictionary.moderation?.review_passed || "List verified"}
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // stepIndex === 3
+    return <ShareStep onCopyLink={handleCopyPlayingLink} onPublish={handlePublishPublicly} publishing={publishing} />;
+  };
+
+  return (
+    <DashboardLayout
+      sidebar={<StepsSidebar stepIndex={stepIndex} maxStepIndex={maxStepIndex} minStepIndex={listId ? 1 : 0} onSelectStep={handleSelectStep} />}
+      notification={notification}
+      autoOpenSidebarOnMobile
+    >
+      {renderStep()}
+
+      {showPill && (
+        <button
+          type="button"
+          onClick={handleValidateStep}
+          disabled={isCreating || moderationStatus === "under_verification" || !canValidateStep}
+          className={`absolute bottom-6 left-1/2 z-40 -translate-x-1/2 ${PILL_BUTTON_CLASS_NAME}`}
+        >
+          {isCreating && (
+            <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+          )}
+          {dictionary.creation.validate_step}
+        </button>
+      )}
+
+      <VisibilityChangeModal
+        isOpen={showVisibilityModal}
+        onClose={() => setShowVisibilityModal(false)}
+        onConfirm={handleConfirmVisibility}
+        pendingVisibility="unlisted"
+        currentVisibility={list?.privacy || "private"}
+        dictionary={dictionary}
+      />
+
+      <ResumeCreationModal isOpen={showResumeModal} onNew={handleResumeNew} onContinue={handleResumeContinue} />
+
+      <AuthModal
+        isOpen={showGuestAuth}
+        onClose={() => setShowGuestAuth(false)}
+        onAuthenticated={() => {
+          setShowGuestAuth(false);
+          // Re-run the bootstrap now that the user is authenticated.
+          bootstrapFired.current = false;
+          setBootstrapped(false);
+        }}
+      />
+    </DashboardLayout>
+  );
+}
+
+// Reads useSearchParams (optional ?listId= / ?new=1) so it must be wrapped in a
+// Suspense boundary: the [lang] route is statically prerendered.
+export default function ListCreationPage() {
+  return (
+    <Suspense fallback={null}>
+      <ListCreationPageInner />
+    </Suspense>
+  );
+}

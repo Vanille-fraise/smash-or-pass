@@ -13,11 +13,12 @@
 
 ## Update Summary
 **Changes Made**
-- Enhanced device tilt and pointer hover synchronization ensuring consistent behavior across platforms with improved hovering state management
-- Updated DEVICE_TILT_SATURATION_DEG constant from 8 to 10 degrees for better parallax sensitivity and smoother mobile tilt response
-- Improved hovering state propagation from device tilt to parallax layer, ensuring device tilt triggers the same depth effects as pointer hover
-- Refined isotropic saturation calculations for more natural phone tilt behavior while maintaining desktop hover compatibility
-- Enhanced stillness detection using absolute orientation drift tracking instead of per-event deltas for more accurate stationary detection
+- Significantly enhanced device orientation tracking with improved mathematical precision using gravity vector projection instead of raw Euler angles
+- Implemented singularity-free tilt calculation that eliminates gimbal-lock issues at vertical orientations (±90°)
+- Enhanced shake detection algorithms with dual-mode detection and improved accuracy
+- Improved automatic neutral pose recalibration using absolute orientation drift tracking
+- Updated DEVICE_TILT_SATURATION_DEG constant from 8 to 10 degrees for better parallax sensitivity
+- Enhanced hovering state synchronization between device tilt and pointer hover interactions
 
 ## Table of Contents
 1. Introduction
@@ -33,7 +34,7 @@
 ## Introduction
 This document explains how device motion and tilt tracking are implemented to create a "frozen-in-space" card effect on mobile devices. The system listens to device orientation events, normalizes them into per-frame tilt values using **singularity-free gravity-based calculations**, and drives 3D transforms for the active card. It also manages cross-browser permission prompts (notably iOS 13+), exposes a user toggle in the navigation, and integrates with the parallax rendering pipeline so depth shifts stay perfectly synchronized with visible card rotation.
 
-**Updated** Recent enhancements include improved relationship between device tilt and pointer hover handling, ensuring consistent behavior across platforms with better synchronization between mobile tilt and desktop hover interactions. The system now properly propagates hovering state from device tilt to the parallax layer, ensuring device tilt produces the same visual depth response as pointer hover. Additionally, the DEVICE_TILT_SATURATION_DEG constant has been increased from 8 to 10 degrees for enhanced parallax sensitivity and smoother mobile tilt response.
+**Updated** Recent enhancements include significantly improved mathematical precision through gravity vector projection instead of raw Euler angles, eliminating gimbal-lock issues at vertical orientations. The system now features enhanced shake detection algorithms with dual-mode detection, improved automatic neutral pose recalibration using absolute orientation drift tracking, and better synchronization between device tilt and pointer hover interactions. Additionally, the DEVICE_TILT_SATURATION_DEG constant has been increased from 8 to 10 degrees for enhanced parallax sensitivity and smoother mobile tilt response.
 
 ## Project Structure
 The feature spans hooks, a shared permission module, UI components, and constants:
@@ -67,14 +68,14 @@ K --> L["Automatic permission detection"]
 - [useMotionPermission.ts:1-31](file://src/hooks/useMotionPermission.ts#L1-L31)
 - [deviceMotion.ts:1-134](file://src/lib/deviceMotion.ts#L1-L134)
 - [SwipeCard.tsx:138-182](file://src/components/SwipeCard.tsx#L138-L182)
-- [useDeviceTiltTracking.ts:112-308](file://src/hooks/useDeviceTiltTracking.ts#L112-L308)
+- [useDeviceTiltTracking.ts:76-259](file://src/hooks/useDeviceTiltTracking.ts#L76-L259)
 - [ParallaxCanvas.tsx:520-545](file://src/components/parallax/ParallaxCanvas.tsx#L520-L545)
 
 **Section sources**
-- [useDeviceTiltTracking.ts:112-308](file://src/hooks/useDeviceTiltTracking.ts#L112-L308)
+- [useDeviceTiltTracking.ts:76-259](file://src/hooks/useDeviceTiltTracking.ts#L76-L259)
 - [useMotionPermission.ts:1-31](file://src/hooks/useMotionPermission.ts#L1-L31)
 - [deviceMotion.ts:1-134](file://src/lib/deviceMotion.ts#L1-L134)
-- [constants.ts:1-65](file://src/lib/constants.ts#L1-L65)
+- [constants.ts:1-69](file://src/lib/constants.ts#L1-L69)
 - [SwipeCard.tsx:138-182](file://src/components/SwipeCard.tsx#L138-L182)
 - [ParallaxCanvas.tsx:520-545](file://src/components/parallax/ParallaxCanvas.tsx#L520-L545)
 - [TopNav.tsx:314-362](file://src/components/TopNav.tsx#L314-L362)
@@ -87,10 +88,10 @@ K --> L["Automatic permission detection"]
   - SwipeCard composes hover tilt and device tilt, applies 3D transforms, and publishes tilt to the parallax layer with correct hovering state.
   - ParallaxCanvas reads the published tilt and selects appropriate strength mode (HOVER vs ORBIT) based on hovering state with isotropic support for phone device-tilt.
 
-**Updated** Major architectural improvements include enhanced device tilt and pointer hover synchronization through proper hovering state propagation, ensuring device tilt triggers the same parallax depth effects as pointer hover. The system now correctly sets `out.hovering = hoverMotion.current.hovering || deviceTiltEnabled` to maintain consistency across input methods. Additionally, DEVICE_TILT_SATURATION_DEG has been increased from 8 to 10 degrees for improved parallax sensitivity and smoother mobile tilt response.
+**Updated** Major architectural improvements include significantly enhanced mathematical precision through gravity vector projection instead of raw Euler angles, eliminating gimbal-lock issues at vertical orientations. The system now features enhanced shake detection algorithms with dual-mode detection, improved automatic neutral pose recalibration using absolute orientation drift tracking, and proper hovering state propagation ensuring device tilt triggers the same parallax depth effects as pointer hover. Additionally, DEVICE_TILT_SATURATION_DEG has been increased from 8 to 10 degrees for improved parallax sensitivity and smoother mobile tilt response.
 
 **Section sources**
-- [useDeviceTiltTracking.ts:112-308](file://src/hooks/useDeviceTiltTracking.ts#L112-L308)
+- [useDeviceTiltTracking.ts:76-259](file://src/hooks/useDeviceTiltTracking.ts#L76-L259)
 - [deviceMotion.ts:23-134](file://src/lib/deviceMotion.ts#L23-L134)
 - [TopNav.tsx:314-362](file://src/components/TopNav.tsx#L314-L362)
 - [SwipeCard.tsx:670-731](file://src/components/SwipeCard.tsx#L670-L731)
@@ -108,8 +109,8 @@ participant Card as "SwipeCard rAF"
 participant PX as "ParallaxCanvas"
 participant Probe as "Passive Motion Probe"
 OS->>DO : fire orientation event
-DO->>Hook : beta, gamma
-Hook->>Hook : compute gravity direction<br/>derive tilt angles<br/>apply isotropic saturation & clamp
+DO->>Hook : alpha, beta, gamma
+Hook->>Hook : compute gravity direction<br/>derive tilt angles via quaternions<br/>apply isotropic saturation & clamp
 Hook-->>Card : m.tilt.x/y (ref)
 Card->>Card : compute rotX/rotY + ambient sway
 Card->>Card : set hovering = deviceTiltEnabled
@@ -121,7 +122,7 @@ PX-->>Card : depth shift in sync with tilt
 ```
 
 **Diagram sources**
-- [useDeviceTiltTracking.ts:156-270](file://src/hooks/useDeviceTiltTracking.ts#L156-L270)
+- [useDeviceTiltTracking.ts:131-227](file://src/hooks/useDeviceTiltTracking.ts#L131-L227)
 - [SwipeCard.tsx:670-731](file://src/components/SwipeCard.tsx#L670-L731)
 - [ParallaxCanvas.tsx:520-545](file://src/components/parallax/ParallaxCanvas.tsx#L520-L545)
 - [deviceMotion.ts:62-77](file://src/lib/deviceMotion.ts#L62-L77)
@@ -145,43 +146,39 @@ Key behaviors:
 - Advanced shake detection recognizes rapid back-and-forth motion with improved accuracy using dual-mode detection and cooldown mechanisms.
 - Clean event listener setup and teardown prevent leaks.
 
-**Updated** Major architectural improvement: Replaced Euler delta-based tilt calculation with **singularity-free gravity-based tilt derivation**. The new approach calculates gravity direction from beta/gamma angles and projects it onto neutral-fixed axes, eliminating gimbal-lock issues that occurred at vertical orientations (beta = ±90°). This provides smooth, reliable tilt tracking across all phone orientations without the sudden jumps or dead zones that plagued the previous implementation.
+**Updated** Major architectural improvement: Replaced Euler delta-based tilt calculation with **singularity-free gravity-based tilt derivation** using quaternion mathematics. The new approach calculates gravity direction from alpha/beta/gamma angles and projects it onto neutral-fixed axes using relative quaternions, eliminating gimbal-lock issues that occurred at vertical orientations (beta = ±90°). This provides smooth, reliable tilt tracking across all phone orientations without the sudden jumps or dead zones that plagued the previous implementation.
 
 ```mermaid
 flowchart TD
-Start(["onOrientation"]) --> Validate{"beta/gamma finite?"}
+Start(["onOrientation"]) --> Validate{"alpha/beta/gamma finite?"}
 Validate --> |No| End
 Validate --> |Yes| FirstSample{"neutral set?"}
-FirstSample --> |No| CaptureNeutral["captureNeutral(beta,gamma)<br/>compute gravityDir()<br/>build tiltBasis()"]
+FirstSample --> |No| CaptureNeutral["captureNeutral(alpha,beta,gamma)<br/>compute gravityDir()<br/>build tiltBasis()"]
 CaptureNeutral --> End
-FirstSample --> |Yes| GravityCalc["Compute gravity direction<br/>from beta/gamma angles"]
-GravityCalc --> Projection["Project gravity onto<br/>neutral-fixed axes (e1,e2)"]
-Projection --> AngleCalc["Derive tilt angles:<br/>lr = asin(g.e1) * RAD2DEG<br/>ud = asin(g.e2) * RAD2DEG"]
-AngleCalc --> MoveCalc["Calculate movement vector<br/>and speed (deg/s)"]
-MoveCalc --> CooldownCheck{"In cooldown period?"}
+FirstSample --> |Yes| QuaternionCalc["Compute relative quaternion<br/>from neutral and current"]
+QuaternionCalc --> RotationVector["Extract rotation vector<br/>using shortest path algorithm"]
+RotationVector --> AxisMap["Map to yaw/pitch via<br/>rotateAxes(screenAngle)"]
+AxisMap --> IsotropicSat["Compute magnitude<br/>Apply circular saturation<br/>tiltX = yaw * norm<br/>tiltY = pitch * norm"]
+IsotropicSat --> WriteRef["m.tilt.x = tiltX<br/>m.tilt.y = tiltY"]
+WriteRef --> CooldownCheck{"In cooldown period?"}
 CooldownCheck --> |Yes| ResetToZero["Reset tilt to 0<br/>Wait for cooldown"]
 CooldownCheck --> |No| ShakeCheck{"Dual-mode shake detected?<br/>reversals >= threshold"}
-ShakeCheck --> |Yes| ResetNeutral["captureNeutral(beta,gamma)<br/>reset tilt to 0<br/>start cooldown<br/>clear shake state"]
-ShakeCheck --> |No| Rotate["rotateAxes(ud,lr,screenAngle)"]
-Rotate --> IsotropicSat["Compute magnitude<br/>Apply circular saturation<br/>tiltX = yaw * norm<br/>tiltY = pitch * norm"]
-IsotropicSat --> WriteRef["m.tilt.x = tiltX<br/>m.tilt.y = tiltY"]
-WriteRef --> Moved{"moved since last?"}
-Moved --> |Yes| ResetTimer["stillSince = null"]
-Moved --> |No| CheckStill{"Absolute drift check:<br/>|ud - still.ud| > EPS<br/>|lr - still.lr| > EPS<br/>now - still.since > threshold<br/>and |tilt| > deadzone"}
-CheckStill --> |Yes| Recalc["captureNeutral(beta,gamma)<br/>reset tilt to 0"]
-CheckStill --> |No| UpdateLast["lastG = g<br/>update shake state"]
+ShakeCheck --> |Yes| ResetNeutral["captureNeutral(alpha,beta,gamma)<br/>reset tilt to 0<br/>start cooldown<br/>clear shake state"]
+ShakeCheck --> |No| StillCheck{"Absolute drift check:<br/>|current - stillAnchor| > EPS<br/>now - still.since > threshold<br/>and |tilt| > deadzone"}
+StillCheck --> |Yes| Recalc["captureNeutral(alpha,beta,gamma)<br/>reset tilt to 0"]
+StillCheck --> |No| UpdateLast["update shake state<br/>lastSampleTime = now"]
 ResetNeutral --> UpdateLast
 ResetToZero --> UpdateLast
 UpdateLast --> End(["frame complete"])
 ```
 
 **Diagram sources**
-- [useDeviceTiltTracking.ts:156-270](file://src/hooks/useDeviceTiltTracking.ts#L156-L270)
-- [constants.ts:40-65](file://src/lib/constants.ts#L40-L65)
+- [useDeviceTiltTracking.ts:131-227](file://src/hooks/useDeviceTiltTracking.ts#L131-L227)
+- [constants.ts:44-68](file://src/lib/constants.ts#L44-L68)
 
 **Section sources**
-- [useDeviceTiltTracking.ts:112-308](file://src/hooks/useDeviceTiltTracking.ts#L112-308)
-- [constants.ts:40-65](file://src/lib/constants.ts#L40-L65)
+- [useDeviceTiltTracking.ts:76-259](file://src/hooks/useDeviceTiltTracking.ts#L76-L259)
+- [constants.ts:44-68](file://src/lib/constants.ts#L44-L68)
 
 ### Hover State Synchronization Enhancement
 The critical enhancement addresses the synchronization between device tilt and parallax depth effects through proper hovering state management:
@@ -225,7 +222,7 @@ The parallax system now features improved sensitivity through updated configurat
 **Implementation**: The constant affects both the tilt saturation calculation and the maximum tilt applied to the card body, ensuring consistent behavior across the entire tilt pipeline.
 
 **Section sources**
-- [constants.ts:45-51](file://src/lib/constants.ts#L45-L51)
+- [constants.ts:44-51](file://src/lib/constants.ts#L44-L51)
 - [SwipeCard.tsx:731-736](file://src/components/SwipeCard.tsx#L731-L736)
 
 ### Permission Management
@@ -374,20 +371,20 @@ probe --> perm
 ```
 
 **Diagram sources**
-- [useDeviceTiltTracking.ts:1-308](file://src/hooks/useDeviceTiltTracking.ts#L1-L308)
+- [useDeviceTiltTracking.ts:1-259](file://src/hooks/useDeviceTiltTracking.ts#L1-L259)
 - [useMotionPermission.ts:1-31](file://src/hooks/useMotionPermission.ts#L1-L31)
 - [deviceMotion.ts:1-134](file://src/lib/deviceMotion.ts#L1-L134)
 - [SwipeCard.tsx:138-182](file://src/components/SwipeCard.tsx#L138-L182)
 - [TopNav.tsx:314-362](file://src/components/TopNav.tsx#L314-L362)
-- [constants.ts:1-65](file://src/lib/constants.ts#L1-L65)
+- [constants.ts:1-69](file://src/lib/constants.ts#L1-L69)
 
 **Section sources**
-- [useDeviceTiltTracking.ts:1-308](file://src/hooks/useDeviceTiltTracking.ts#L1-L308)
+- [useDeviceTiltTracking.ts:1-259](file://src/hooks/useDeviceTiltTracking.ts#L1-L259)
 - [useMotionPermission.ts:1-31](file://src/hooks/useMotionPermission.ts#L1-L31)
 - [deviceMotion.ts:1-134](file://src/lib/deviceMotion.ts#L1-L134)
 - [SwipeCard.tsx:138-182](file://src/components/SwipeCard.tsx#L138-L182)
 - [TopNav.tsx:314-362](file://src/components/TopNav.tsx#L314-L362)
-- [constants.ts:1-65](file://src/lib/constants.ts#L1-L65)
+- [constants.ts:1-69](file://src/lib/constants.ts#L1-L69)
 
 ## Performance Considerations
 - Event-driven updates: Device orientation events drive minimal work in the hook; heavy transform computation happens in SwipeCard's rAF loop once per frame.
@@ -445,10 +442,10 @@ Common issues and resolutions:
 **Section sources**
 - [TopNav.tsx:314-362](file://src/components/TopNav.tsx#L314-L362)
 - [deviceMotion.ts:82-134](file://src/lib/deviceMotion.ts#L82-L134)
-- [useDeviceTiltTracking.ts:156-270](file://src/hooks/useDeviceTiltTracking.ts#L156-L270)
+- [useDeviceTiltTracking.ts:131-227](file://src/hooks/useDeviceTiltTracking.ts#L131-L227)
 - [SwipeCard.tsx:670-731](file://src/components/SwipeCard.tsx#L670-L731)
 - [ParallaxCanvas.tsx:520-545](file://src/components/parallax/ParallaxCanvas.tsx#L520-L545)
-- [constants.ts:40-65](file://src/lib/constants.ts#L40-L65)
+- [constants.ts:44-68](file://src/lib/constants.ts#L44-L68)
 
 ## Conclusion
 The device motion and tilt tracking system delivers a smooth, platform-aware experience by combining robust permission management, precise **gravity-based orientation processing** with **isotropic saturation**, and tight integration with the card's animation and parallax layers. Recent enhancements include advanced shake-to-reset functionality with dual-mode detection, improved cooldown mechanisms, corrected pitch axis calculations for more intuitive control, refined configuration constants for better user experience during device repositioning, and most importantly, **major architectural improvements with singularity-free gravity-based tilt derivation that eliminates gimbal-lock issues**.

@@ -80,13 +80,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { name, privacy } = await request.json();
+    const { name, privacy, creationStep } = await request.json();
     if (!name) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
 
     // Use authenticated user's ID as creator (not from request body)
-    const list = await createList(name, authResult.userId, privacy);
+    const list = await createList(name, authResult.userId, privacy, creationStep);
 
     // Best-effort: analytics must never break the mutation's success path.
     logEventServer(authResult.userId, {

@@ -49,7 +49,7 @@ export default function HomePage() {
             <div className="relative overflow-hidden px-6 py-24 text-center text-white bg-zinc-950 sm:px-16">
                 <div className="relative z-10 mx-auto max-w-2xl">
                     <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-                        Discover <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">Smash Lists</span>
+                        Discover <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600">Smash Decks</span>
                     </h1>
                     <p className="mt-4 text-lg text-zinc-400">
                         Find the best collections to rank. From food to pop culture, smash or pass your favorites.
@@ -59,7 +59,7 @@ export default function HomePage() {
                         <div className="relative w-full max-w-md">
                             <input
                                 type="text"
-                                placeholder="Search lists..."
+                                placeholder="Search decks..."
                                 className="w-full rounded-full border border-zinc-700 bg-zinc-800/50 py-3 pl-5 pr-12 text-sm text-white placeholder-zinc-500 backdrop-blur-sm focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -136,7 +136,7 @@ export default function HomePage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
                         </div>
-                        <h3 className="mt-4 text-sm font-semibold text-white">No lists found</h3>
+                        <h3 className="mt-4 text-sm font-semibold text-white">No decks found</h3>
                         <p className="mt-1 text-sm text-zinc-400">Try adjusting your search terms.</p>
                     </div>
                 )}

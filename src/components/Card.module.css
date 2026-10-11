@@ -41,7 +41,7 @@
 }
 
 .placeholderText {
-  @apply text-zinc-200 text-2xl font-semibold;
+  @apply text-zinc-200 text-2xl font-semibold whitespace-normal;
   user-select: none;
 }
 
@@ -49,12 +49,15 @@
   @apply absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4;
 }
 
+/* Card text is user-entered, so it opts out of the inherited body `pre-line`
+   (globals.css) and stays literal: a \n typed into a name/description must not
+   become a line break. */
 .name {
-  @apply text-white text-2xl font-semibold drop-shadow;
+  @apply text-white text-2xl font-semibold drop-shadow whitespace-normal;
 }
 
 .description {
-  @apply mt-0.5 text-sm font-normal leading-snug text-white/80 drop-shadow line-clamp-4;
+  @apply mt-0.5 text-sm font-normal leading-snug text-white/80 drop-shadow line-clamp-4 whitespace-normal;
 }
 
 /* Read-only review tile (smashed grid + list-review recap): the pre-unification
@@ -66,7 +69,7 @@
 }
 
 .reviewName {
-  @apply font-semibold text-white drop-shadow-md;
+  @apply font-semibold text-white drop-shadow-md whitespace-normal;
 }
 
 .stamp {

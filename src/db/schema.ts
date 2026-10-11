@@ -33,6 +33,10 @@ export const lists = pgTable('lists', {
     colors: text('colors'), // JSON string of hex codes
     creatorId: text('creator_id').references(() => users.id).notNull(),
     verified: verifiedEnum('verified').default('not_checked').notNull(),
+    // Guided list-creation progress marker. Null for a normal/completed list;
+    // otherwise the step the in-progress creation is parked on. Values are
+    // constrained in app code (see CreationStep in src/lib/smashLists.ts).
+    creationStep: text('creation_step'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
     version: integer('version').default(1).notNull(),
