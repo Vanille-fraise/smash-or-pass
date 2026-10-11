@@ -72,3 +72,27 @@ button {
 .animate-mesh-drift {
   animation: mesh-drift 40s ease-in-out infinite;
 }
+
+/* Shared entrance animation: rise slightly while fading in. Lists/grids cascade
+   by setting a per-item animation-delay (see lib/entranceAnimation.ts). */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+}

@@ -38,6 +38,7 @@ import { authFetch } from "@/lib/authFetch";
 import { processAndUploadImage } from "@/lib/imageUpload";
 import { generateUuid } from "@/lib/uuid";
 import { easeInOutCubic } from "@/lib/easing";
+import { fadeUpStaggerStyle } from "@/lib/entranceAnimation";
 import { usePublishElementBottomVar } from "@/hooks/usePublishElementBottomVar";
 import {
   GRAB_BUBBLE_SCALE,
@@ -51,6 +52,8 @@ import { useListsApi, type Item, type ListSummary, type PrivacyLevel, type Verif
 
 const ANIMATION_DURATION = 0.5;
 const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
+// Delay before the guided-creation "Add cards" step auto-opens the panel.
+const AUTO_OPEN_ADD_FORM_DELAY_MS = 500;
 
 // Maps a list privacy to its analytics meta code so the visibility button press
 // records which level was chosen without a magic number at the call site.
@@ -240,6 +243,9 @@ type ListEditorPanelProps = {
   onItemsChange?: (items: Item[]) => void;
   // Called after the list is deleted so the parent can deselect / navigate away.
   onListDeleted?: () => void;
+  // When true, open the add-card panel once on mount (used by the guided
+  // creation flow's "Add cards" step; /edit leaves it closed until requested).
+  autoOpenAddForm?: boolean;
 };
 
 // The per-list editing surface: header (play link, thumbnail, title, item count,
@@ -254,6 +260,7 @@ export default function ListEditorPanel({
   onListChanged,
   onItemsChange,
   onListDeleted,
+  autoOpenAddForm,
 }: ListEditorPanelProps) {
   const { dictionary } = useLanguage();
   const { getItems, addItems, deleteItem, updateList, updateItem, deleteList } = useListsApi();
@@ -334,6 +341,15 @@ export default function ListEditorPanel({
     setNewImage(undefined);
     setShowAddForm(true);
   }, []);
+
+  // Guided creation "Add cards" step: open the panel once, after load. The
+  // setTimeout defers past mount (so the scroll effect can glide to the top)
+  // and keeps this out of the react-hooks/set-state-in-effect path.
+  useEffect(() => {
+    if (!autoOpenAddForm) return;
+    const t = setTimeout(() => openAddCardPanel(), AUTO_OPEN_ADD_FORM_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [autoOpenAddForm, openAddCardPanel]);
 
   const handleDeleteList = useCallback(async () => {
     if (!confirm(`Are you sure you want to delete the deck "${list.name}"? This cannot be undone.`)) return;
@@ -1111,14 +1127,14 @@ export default function ListEditorPanel({
           {/* Desktop: styled like Review button */}
           <PlayListLink
             href={`/${navLang}/smash-list/${list.id}`}
-            className="hidden md:flex group relative h-11 w-32 items-center justify-center rounded-full border-2 text-base font-bold transition-all border-white bg-white text-zinc-900 hover:bg-black hover:text-white"
+            className="hidden md:flex group relative h-11 w-32 items-center justify-center rounded-full border-2 text-base font-bold transition-all border-white bg-white text-zinc-900 hover:bg-black hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
           >
             <span>{dictionary.editor.play}</span>
           </PlayListLink>
           {/* Mobile: circular icon button */}
           <PlayListLink
             href={`/${navLang}/smash-list/${list.id}`}
-            className="flex md:hidden flex-shrink-0 items-center justify-center h-11 w-11 min-w-11 min-h-11 rounded-full border-2 border-white bg-white"
+            className="flex md:hidden flex-shrink-0 items-center justify-center h-11 w-11 min-w-11 min-h-11 rounded-full border-2 border-white bg-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="text-zinc-900">
               <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
@@ -1391,7 +1407,7 @@ export default function ListEditorPanel({
             onDragCancel={handleDragCancel}
           >
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-              <div className="flex w-full flex-col items-center">
+              <div className="flex w-full flex-col items-center animate-fade-up" style={fadeUpStaggerStyle(0)}>
                 <button
                   onClick={() => {
                     // If in add mode (form open, no editing card), close
@@ -1422,9 +1438,9 @@ export default function ListEditorPanel({
                 items={items.map(i => i.id)}
                 strategy={rectSortingStrategy}
               >
-                {items.map((it) => (
+                {items.map((it, i) => (
                   <SortableItem key={it.id} id={it.id}>
-                    <div className="flex flex-col items-center">
+                    <div className="flex flex-col items-center animate-fade-up" style={fadeUpStaggerStyle(i + 1)}>
                       <div
                         className="group relative w-full max-w-[180px] transition-transform duration-200 hover:scale-105 cursor-pointer"
                         onPointerDown={() => { dragActivatedRef.current = false; }}

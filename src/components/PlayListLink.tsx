@@ -12,13 +12,16 @@ import AuthModal from "./AuthModal";
 type PlayListLinkProps = {
   children: React.ReactNode;
   className?: string;
+  // Forwarded to the underlying <Link> (the grid cell) so a host can drive the
+  // shared fade-up entrance cascade via an inline animation-delay.
+  style?: React.CSSProperties;
   href: string;
   // Optional analytics hook fired at the top of handleClick so a host (the home
   // grid) can log the selection intent with its own impression context.
   onSelect?: () => void;
 };
 
-export default function PlayListLink({ children, className, href, onSelect }: PlayListLinkProps) {
+export default function PlayListLink({ children, className, style, href, onSelect }: PlayListLinkProps) {
   const router = useRouter();
   const { isGuest, loading } = useAuth();
   const { beginNavigation } = useLoader();
@@ -67,7 +70,7 @@ export default function PlayListLink({ children, className, href, onSelect }: Pl
 
   return (
     <>
-      <Link href={href} className={className} onClick={handleClick}>
+      <Link href={href} className={className} style={style} onClick={handleClick}>
         {children}
       </Link>
       <AuthModal

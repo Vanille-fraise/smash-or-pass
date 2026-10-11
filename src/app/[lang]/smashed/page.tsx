@@ -21,6 +21,7 @@ import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { usePublishElementBottomVar } from "../../../hooks/usePublishElementBottomVar";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
+import { fadeUpStaggerStyle } from "../../../lib/entranceAnimation";
 import { getThumbnail } from "../../../utils/listUtils";
 import RecapShareButton from "../../../components/RecapShare";
 
@@ -139,7 +140,7 @@ export default function SmashedListsPage() {
 
     const sidebarContent = (
         <Sidebar title="Smashed Decks">
-            {reviews.map((r) => (
+            {reviews.map((r, index) => (
                 <SidebarItem
                     key={r.id}
                     id={r.id}
@@ -149,6 +150,7 @@ export default function SmashedListsPage() {
                     onClick={() => setSelectedId(r.id)}
                     privacy={r.privacy}
                     onCopyLink={() => copyReviewLink(r.id)}
+                    entranceIndex={index}
                 />
             ))}
             {reviews.length === 0 && (
@@ -236,14 +238,14 @@ export default function SmashedListsPage() {
                             {/* Desktop: original rectangle style */}
                             <Link
                                 href={`/${navLang}/list-reviews/${selectedReview.id}`}
-                                className="hidden md:flex group relative h-10 w-28 items-center justify-center rounded-full border-2 text-sm font-bold transition-all border-white bg-white text-zinc-900 hover:bg-black hover:text-white"
+                                className="hidden md:flex group relative h-10 w-28 items-center justify-center rounded-full border-2 text-sm font-bold transition-all border-white bg-white text-zinc-900 hover:bg-black hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
                             >
                                 <span>Review</span>
                             </Link>
                             {/* Mobile: circular icon button */}
                             <Link
                                 href={`/${navLang}/list-reviews/${selectedReview.id}`}
-                                className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-white bg-white"
+                                className="flex md:hidden flex-shrink-0 items-center justify-center h-10 w-10 min-w-10 min-h-10 rounded-full border-2 border-white bg-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
                             >
                                 <Image
                                     src={magnifyingGlassIcon}
@@ -328,8 +330,8 @@ export default function SmashedListsPage() {
                             </div>
                         ) : (
                             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                                {selectedReviewItems.map((item) => (
-                                    <div key={item.id} className="relative flex flex-col items-center">
+                                {selectedReviewItems.map((item, index) => (
+                                    <div key={item.id} className="relative flex flex-col items-center animate-fade-up" style={fadeUpStaggerStyle(index)}>
                                         <div className="w-full max-w-[180px]">
                                             <Card
                                                 variant="review"

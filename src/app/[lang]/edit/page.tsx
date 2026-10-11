@@ -91,7 +91,7 @@ export default function EditSmashListsPage() {
           {dictionary.editor.no_lists_yet || "No decks created yet. Create one below to get started."}
         </div>
       )}
-      {displayLists.map((ls) => (
+      {displayLists.map((ls, index) => (
         <SidebarItem
           key={ls.id}
           id={ls.id}
@@ -101,6 +101,7 @@ export default function EditSmashListsPage() {
           onClick={() => setSelectedId(ls.id)}
           privacy={ls.privacy}
           onCopyLink={() => copyListLink(ls.id)}
+          entranceIndex={index}
         />
       ))}
     </Sidebar>

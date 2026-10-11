@@ -3,6 +3,7 @@
 import React from "react";
 import { type Dictionary } from "../get-dictionary";
 import { optionalAuthFetch } from "../lib/authFetch";
+import { fadeUpStaggerStyle } from "../lib/entranceAnimation";
 import { useAuth } from "../context/AuthContext";
 import { SortIcon, type SortMode } from "./SortIcon";
 import { useLoaderGate } from "../context/LoaderContext";
@@ -306,50 +307,51 @@ export default function DeckRecap({
             </div>
 
             <div className="grid w-full grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {visibleCards.map((card) => (
-                    <Card
-                        key={card.id}
-                        variant="review"
-                        verdict={card.status}
-                        verdictLabel={card.status === "smash" ? dictionary.deck.smash : dictionary.deck.pass}
-                        id={card.id}
-                        name={card.name}
-                        imageSrc={card.imageSrc}
-                        onSwipe={() => { }}
-                        className="group shadow-sm ring-1 ring-zinc-800"
-                        onClick={() => togglePinned(card.id)}
-                    >
-                        {/* Overlay Stats */}
-                        {stats && stats[card.id] && (
-                            <div className="absolute inset-0 z-20 pointer-events-none">
-                                <div
-                                    className="absolute top-0 left-0 w-full bg-green-500/60 transition-[height] duration-1000 ease-out will-change-[height]"
-                                    style={{
-                                        height: showStats
-                                            ? `${(stats[card.id].smashes / stats[card.id].total) * 100}%`
-                                            : "0%",
-                                    }}
-                                />
-                                <div
-                                    className="absolute bottom-0 left-0 w-full bg-red-500/60 transition-[height] duration-1000 ease-out will-change-[height]"
-                                    style={{
-                                        height: showStats
-                                            ? `${(stats[card.id].passes / stats[card.id].total) * 100}%`
-                                            : "0%",
-                                    }}
-                                />
-                            </div>
-                        )}
+                {visibleCards.map((card, index) => (
+                    <div key={card.id} className="animate-fade-up" style={fadeUpStaggerStyle(index)}>
+                        <Card
+                            variant="review"
+                            verdict={card.status}
+                            verdictLabel={card.status === "smash" ? dictionary.deck.smash : dictionary.deck.pass}
+                            id={card.id}
+                            name={card.name}
+                            imageSrc={card.imageSrc}
+                            onSwipe={() => { }}
+                            className="group shadow-sm ring-1 ring-zinc-800"
+                            onClick={() => togglePinned(card.id)}
+                        >
+                            {/* Overlay Stats */}
+                            {stats && stats[card.id] && (
+                                <div className="absolute inset-0 z-20 pointer-events-none">
+                                    <div
+                                        className="absolute top-0 left-0 w-full bg-green-500/60 transition-[height] duration-1000 ease-out will-change-[height]"
+                                        style={{
+                                            height: showStats
+                                                ? `${(stats[card.id].smashes / stats[card.id].total) * 100}%`
+                                                : "0%",
+                                        }}
+                                    />
+                                    <div
+                                        className="absolute bottom-0 left-0 w-full bg-red-500/60 transition-[height] duration-1000 ease-out will-change-[height]"
+                                        style={{
+                                            height: showStats
+                                                ? `${(stats[card.id].passes / stats[card.id].total) * 100}%`
+                                                : "0%",
+                                        }}
+                                    />
+                                </div>
+                            )}
 
-                        {/* Hover/Tap Stats Overlay */}
-                        {stats && stats[card.id] && showStats && (
-                            <div className={`absolute inset-0 z-[30] flex items-center justify-center pointer-events-none transition-opacity duration-200 ${pinnedIds.has(card.id) ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
-                                <span className="text-3xl font-black text-black drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
-                                    {getStatLabel(card.id)}
-                                </span>
-                            </div>
-                        )}
-                    </Card>
+                            {/* Hover/Tap Stats Overlay */}
+                            {stats && stats[card.id] && showStats && (
+                                <div className={`absolute inset-0 z-[30] flex items-center justify-center pointer-events-none transition-opacity duration-200 ${pinnedIds.has(card.id) ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
+                                    <span className="text-3xl font-black text-black drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
+                                        {getStatLabel(card.id)}
+                                    </span>
+                                </div>
+                            )}
+                        </Card>
+                    </div>
                 ))}
             </div>
 

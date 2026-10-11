@@ -2,6 +2,7 @@
 
 import React from "react";
 import Sidebar from "../layout/Sidebar";
+import SidebarItem from "../layout/SidebarItem";
 import { useLanguage } from "../../context/LanguageContext";
 
 // The four guided-creation steps, in order. The label keys live under the
@@ -17,12 +18,9 @@ type StepsSidebarProps = {
   // The step currently shown in the main column (0..3).
   stepIndex: number;
   // The furthest step the user has unlocked. Steps at or below it are clickable
-  // (revisit allowed); steps above it are upcoming and disabled.
+  // (revisit allowed, including Create list); steps above it are upcoming and
+  // disabled.
   maxStepIndex: number;
-  // The earliest selectable step. The one-time "Create list" step (0) becomes
-  // non-selectable once the list exists, since name/thumbnail edits live in the
-  // Add-cards header (identical to /edit) and re-running create would duplicate.
-  minStepIndex: number;
   onSelectStep: (index: number) => void;
 };
 
@@ -45,10 +43,40 @@ function CheckIcon() {
   );
 }
 
+// The number/check badge that stands in for the thumbnail square in each step
+// row. Sized to match ListThumbnail's 28px footprint (including its mr-2 gap) so
+// the steps read exactly like the deck-name rows on /edit.
+function StepBadge({
+  index,
+  completed,
+  current,
+  clickable,
+}: {
+  index: number;
+  completed: boolean;
+  current: boolean;
+  clickable: boolean;
+}) {
+  const tone = current
+    ? "border-white bg-white text-zinc-900"
+    : completed
+      ? "border-zinc-600 text-zinc-300"
+      : clickable
+        ? "border-zinc-700 text-zinc-500"
+        : "border-zinc-800 text-zinc-600";
+  return (
+    <span
+      className={`mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${tone}`}
+    >
+      {completed ? <CheckIcon /> : index + 1}
+    </span>
+  );
+}
+
 // Left column of the guided list-creation flow: the shared Sidebar chrome with
-// the four steps as rows. Mirrors SidebarItem's tokens (rounded-md px-3 py-2
-// text-sm; active = bg-zinc-800 text-white) so it reads like the /edit sidebar.
-export default function StepsSidebar({ stepIndex, maxStepIndex, minStepIndex, onSelectStep }: StepsSidebarProps) {
+// the four steps rendered via SidebarItem so they match the deck-name rows on
+// /edit (same size/style), with the number/check badge in the thumbnail square.
+export default function StepsSidebar({ stepIndex, maxStepIndex, onSelectStep }: StepsSidebarProps) {
   const { dictionary } = useLanguage();
 
   return (
@@ -57,47 +85,22 @@ export default function StepsSidebar({ stepIndex, maxStepIndex, minStepIndex, on
         {STEP_LABEL_KEYS.map((key, index) => {
           const isCurrent = index === stepIndex;
           const isCompleted = index < stepIndex;
-          const isClickable = index >= minStepIndex && index <= maxStepIndex;
-
-          let rowClass = "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors text-left";
-          if (isCurrent) {
-            rowClass += " font-medium bg-zinc-800 text-white";
-          } else if (isClickable) {
-            rowClass += " text-zinc-400 hover:bg-zinc-800/50";
-          } else if (isCompleted) {
-            // Done but no longer selectable (the one-time Create step).
-            rowClass += " text-zinc-500";
-          } else {
-            rowClass += " text-zinc-600 cursor-not-allowed";
-          }
-
-          // Badge: a check for completed steps, otherwise the 1-based position.
-          const badgeClass =
-            "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold " +
-            (isCurrent
-              ? "border-white bg-white text-zinc-900"
-              : isCompleted
-                ? "border-zinc-600 text-zinc-300"
-                : isClickable
-                  ? "border-zinc-700 text-zinc-500"
-                  : "border-zinc-800 text-zinc-600");
-
-          const label = dictionary.creation[key];
-
-          if (!isClickable) {
-            return (
-              <div key={key} className={rowClass} aria-disabled="true">
-                <span className={badgeClass}>{isCompleted ? <CheckIcon /> : index + 1}</span>
-                <span className="truncate">{label}</span>
-              </div>
-            );
-          }
-
+          const isClickable = index <= maxStepIndex;
           return (
-            <button key={key} type="button" className={rowClass} onClick={() => onSelectStep(index)}>
-              <span className={badgeClass}>{isCompleted ? <CheckIcon /> : index + 1}</span>
-              <span className="truncate">{label}</span>
-            </button>
+            <SidebarItem
+              key={key}
+              id={`step-${index}`}
+              analyticsId="creation-step-select"
+              name={dictionary.creation[key]}
+              isActive={isCurrent}
+              disabled={!isClickable}
+              hideActions
+              onClick={() => onSelectStep(index)}
+              entranceIndex={index}
+              leading={
+                <StepBadge index={index} completed={isCompleted} current={isCurrent} clickable={isClickable} />
+              }
+            />
           );
         })}
       </div>
