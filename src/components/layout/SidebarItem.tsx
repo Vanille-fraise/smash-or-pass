@@ -61,7 +61,7 @@ export default function SidebarItem({
             onClick={handleClick}
             data-analytics-id={EVENT.editSelectList}
             data-analytics-ref={id}
-            className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-base transition-colors ${isActive
+            className={`group flex cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-lg transition-colors ${isActive
                 ? "font-medium bg-zinc-800 text-white"
                 : "text-zinc-400 hover:bg-zinc-800/50"
                 }`}
@@ -74,7 +74,10 @@ export default function SidebarItem({
                     width={28}
                     height={28}
                 />
-                <span className="truncate">{name}</span>
+                {/* leading-none keeps the text-lg line box at the font size
+                    (18px), safely under the 28px thumbnail that drives the row
+                    height, so the bigger letters don't grow the row. */}
+                <span className="truncate leading-none">{name}</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
                 {children}
