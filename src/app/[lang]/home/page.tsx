@@ -13,7 +13,7 @@ import DynamicBackground from "../../../components/DynamicBackground";
 import { trackEvent } from "@/lib/analytics/tracker";
 import { EVENT, pathnameToRoute } from "@/lib/analytics/events";
 import { PUBLIC_LISTS_PAGE_SIZE } from "@/lib/listPagination";
-import { fadeUpStaggerStyle } from "@/lib/entranceAnimation";
+import { fadeUpStaggerStyle, useEntranceOnce } from "@/lib/entranceAnimation";
 import styles from "./HomeHero.module.css";
 
 // We need a partial type for what the API returns if it differs, but SmashList should match.
@@ -24,7 +24,8 @@ const PUBLIC_LISTS_SCOPE = "public";
 const RANDOM_PUBLIC_LISTS_SCOPE = "random-public";
 // Stacked strokes forming the border arc: each layer is a touch narrower and
 // longer than the last, so their union tapers to a point at the head/tail.
-const RING_LAYERS = 4;
+// Dense enough that the width steps stay sub-pixel and the outline reads smooth.
+const RING_LAYERS = 16;
 
 export default function HomePage() {
     const { dictionary, lang } = useLanguage();
@@ -35,6 +36,9 @@ export default function HomePage() {
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [loading, setLoading] = useState(true);
+    // Play the entrance cascade only the first time the home grid is seen this
+    // session; later visits (SPA nav back) render the tiles instantly.
+    const animateEntrance = useEntranceOnce("home-grid");
 
     // Infinite scroll: `loadingMore` drives the bottom spinner, `hasMore`
     // unmounts the sentinel once a short/empty page comes back, `seedRef`
@@ -229,14 +233,20 @@ export default function HomePage() {
                                 <defs>
                                     <path id="home-ring-pill" ref={ringPathRef} pathLength={1} />
                                 </defs>
-                                {Array.from({ length: RING_LAYERS }, (_, i) => (
-                                    <use
-                                        key={i}
-                                        href="#home-ring-pill"
-                                        className={styles.ringLayer}
-                                        style={{ "--p": i / (RING_LAYERS - 1) } as React.CSSProperties}
-                                    />
-                                ))}
+                                {Array.from({ length: RING_LAYERS }, (_, i) => {
+                                    const q = i / (RING_LAYERS - 1);
+                                    return (
+                                        <use
+                                            key={i}
+                                            href="#home-ring-pill"
+                                            className={styles.ringLayer}
+                                            /* Uniform width steps keep each layer's shoulder
+                                               sub-pixel; quadratic trim spacing samples the
+                                               outline densely where the nose curves most. */
+                                            style={{ "--w": q, "--x": q * q } as React.CSSProperties}
+                                        />
+                                    );
+                                })}
                             </svg>
                             <input
                                 type="text"
@@ -274,7 +284,7 @@ export default function HomePage() {
                     <>
                         <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
                             {lists.map((list, index) => (
-                                <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} onSelect={() => trackEvent(EVENT.homeListSelect, { refId: list.id, value: index, props: { scope: debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE, query: debouncedSearch || null, resultsCount: lists.length } })} style={fadeUpStaggerStyle(index)} className="group relative block aspect-square overflow-hidden rounded-xl border shadow-sm backdrop-blur-md transition-all border-zinc-800/50 bg-zinc-900/50 animate-fade-up">
+                                <PlayListLink key={list.id} href={`/${navLang}/smash-list/${list.id}`} onSelect={() => trackEvent(EVENT.homeListSelect, { refId: list.id, value: index, props: { scope: debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE, query: debouncedSearch || null, resultsCount: lists.length } })} style={animateEntrance ? fadeUpStaggerStyle(index) : undefined} className={`group relative block aspect-square overflow-hidden rounded-xl border shadow-sm backdrop-blur-md transition-all border-zinc-800/50 bg-zinc-900/50 ${animateEntrance ? "animate-fade-up" : ""}`}>
                                     {/* Thumbnail */}
                                     <div className="absolute inset-0 h-full w-full">
                                         <ListThumbnail

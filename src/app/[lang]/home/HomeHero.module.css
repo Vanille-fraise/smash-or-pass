@@ -76,9 +76,11 @@
    the centre and steps down to a rounded point at the head and tail. head =
    min(u, 1) fills from the path start (middle-top); once full, tail = u - 1
    chases it and drains it back, and because head <= 1 the dash never wraps the
-   seam. --p is the layer's 0..1 rank: 0 = narrowest/longest (reaches the tips),
-   1 = widest/shortest (the centre). --fade collapses the taper as the ring
-   nears full so the closed ring stays one clean band with no seam pinch. */
+   seam. --w is the layer's width fraction and --x its trim fraction (see
+   page.tsx: --x is quadratic so layers cluster where the nose curves most);
+   together they trace a rounded convex outline. --fade collapses the taper as
+   the ring nears full so the closed ring stays one clean band with no seam
+   pinch. */
 .ringLayer {
     fill: none;
     stroke: #a855f7;
@@ -89,8 +91,8 @@
     --fade: clamp(calc((1 - var(--len)) / 0.15), 0, 1);
     /* End inset, capped below half the visible arc so no layer's dash can
        collapse to zero length (and paint a dot) while the arc exists. */
-    --trim: calc(var(--p) * min(calc(0.05 * var(--fade)), calc(0.45 * var(--len))));
-    stroke-width: calc(0.5 + 1.5 * var(--p));
+    --trim: calc(var(--x) * min(calc(0.05 * var(--fade)), calc(0.45 * var(--len))));
+    stroke-width: calc(0.5 + 1.5 * var(--w));
     stroke-dasharray: max(0, calc(var(--len) - 2 * var(--trim))) 1;
     stroke-dashoffset: calc(-1 * (var(--tail) + var(--trim)));
 }
