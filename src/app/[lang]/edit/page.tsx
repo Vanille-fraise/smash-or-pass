@@ -19,6 +19,7 @@ import CreateListButton, { CREATE_LIST_QUERY_PARAM, isCreateListDeepLink } from 
 import { getVisibilityIcon, getVisibilityLabelKey, getVisibilityDescKey } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { useAuthPrompt } from "../../../hooks/useAuthPrompt";
+import { usePublishElementBottomVar } from "../../../hooks/usePublishElementBottomVar";
 import DashboardLayout from "../../../components/layout/DashboardLayout";
 import Sidebar from "../../../components/layout/Sidebar";
 import SidebarItem from "../../../components/layout/SidebarItem";
@@ -324,6 +325,9 @@ function EditSmashListsPageInner() {
   const { dictionary, lang } = useLanguage();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
+  // Publish this page's header extent so the Sidebar title block can start
+  // exactly at the divider line continued across the screen.
+  const setHeaderRef = usePublishElementBottomVar("--list-header-height");
   const router = useRouter();
   const searchParams = useSearchParams();
   const { listLists, createList, deleteList, getItems, addItems, deleteItem, updateList, updateItem } = useListsApi();
@@ -1335,7 +1339,7 @@ function EditSmashListsPageInner() {
       {selectedId && selectedList ? (
         <>
           {/* Header */}
-          <div className="group/header relative z-10 flex items-center justify-between border-b px-4 md:px-8 py-4 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80">
+          <div ref={setHeaderRef} className="group/header relative z-10 flex items-center justify-between border-b px-4 md:px-8 py-4 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80">
             <div className="flex items-center gap-4">
               {/* Desktop: styled like Review button */}
               <PlayListLink

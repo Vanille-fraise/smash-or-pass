@@ -19,6 +19,7 @@ import CopyLinkButton from "../../../components/CopyLinkButton";
 import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLinkButton";
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
+import { usePublishElementBottomVar } from "../../../hooks/usePublishElementBottomVar";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
 import { getThumbnail } from "../../../utils/listUtils";
 import RecapShareButton from "../../../components/RecapShare";
@@ -46,6 +47,9 @@ export default function SmashedListsPage() {
     const { dictionary, lang } = useLanguage();
     // Use user's preferred language for navigation if available, otherwise fall back to URL lang
     const navLang = preferredLang || lang;
+    // Publish this page's header extent so the Sidebar title block can start
+    // exactly at the divider line continued across the screen.
+    const setHeaderRef = usePublishElementBottomVar("--list-header-height");
     const [reviews, setReviews] = useState<ReviewWithList[]>([]);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [selectedReviewItems, setSelectedReviewItems] = useState<ReviewCardItem[]>([]);
@@ -227,7 +231,7 @@ export default function SmashedListsPage() {
             {selectedId && selectedReview ? (
                 <>
                     {/* Header */}
-                    <div className="relative z-30 flex items-center justify-between border-b px-4 md:px-8 py-4 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80">
+                    <div ref={setHeaderRef} className="relative z-30 flex items-center justify-between border-b px-4 md:px-8 py-4 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80">
                         <div className="flex items-center gap-4">
                             {/* Desktop: original rectangle style */}
                             <Link

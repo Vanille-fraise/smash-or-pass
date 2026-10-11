@@ -9,7 +9,11 @@ interface SidebarProps {
 
 export default function Sidebar({ title, children, footer }: SidebarProps) {
     return (
-        <div className="flex h-full w-72 flex-col pt-12">
+        // paddingTop tracks the list-edit header's full extent (published to
+        // --list-header-height by the edit/smashed pages) so the title block
+        // starts exactly where the header's divider line continues across the
+        // screen; 7.5rem fallback covers first paint and no-selection state.
+        <div className="flex h-full w-72 flex-col" style={{ paddingTop: "var(--list-header-height, 7.5rem)" }}>
             <div className="p-4">
                 <Text variant="label" as="h2">{title}</Text>
             </div>
