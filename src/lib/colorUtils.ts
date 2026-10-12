@@ -1,11 +1,11 @@
 import ColorThief from "colorthief";
 
-const loadImage = (url: string, useCors: boolean): Promise<HTMLImageElement> => {
+const loadImage = (url: string): Promise<HTMLImageElement> => {
     return new Promise((resolve, reject) => {
         const img = new Image();
-        if (useCors) {
-            img.crossOrigin = "Anonymous";
-        }
+        // Pixel readback (ColorThief) requires a CORS-clean canvas; without
+        // crossOrigin the canvas is tainted and getImageData throws SecurityError.
+        img.crossOrigin = "Anonymous";
         img.onload = () => resolve(img);
         img.onerror = (e) => reject(e);
         img.src = url;
@@ -15,23 +15,8 @@ const loadImage = (url: string, useCors: boolean): Promise<HTMLImageElement> => 
 export const extractColors = async (imageUrl: string, count: number = 3): Promise<string[]> => {
     if (!imageUrl) return [];
 
-    // Determine if we should use CORS (only for http/https URLs, not data URLs)
-    const isDataUrl = imageUrl.startsWith("data:");
-    const useCors = !isDataUrl;
-
     try {
-        let img: HTMLImageElement;
-        try {
-            img = await loadImage(imageUrl, useCors);
-        } catch {
-            // If CORS load failed and we were using CORS, retry without
-            if (useCors) {
-                console.warn("Color extraction: retrying without CORS");
-                img = await loadImage(imageUrl, false);
-            } else {
-                throw new Error("Image load failed");
-            }
-        }
+        const img = await loadImage(imageUrl);
 
         const colorThief = new ColorThief();
         const palette = colorThief.getPalette(img, count) as [number, number, number][];
@@ -44,7 +29,7 @@ export const extractColors = async (imageUrl: string, count: number = 3): Promis
             "#" + rgb.map(x => x.toString(16).padStart(2, "0")).join("")
         );
     } catch (e) {
-        console.error("Color extraction failed:", e);
+        console.warn("Color extraction failed:", e);
         return [];
     }
 };
