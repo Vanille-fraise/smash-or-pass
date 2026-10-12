@@ -72,13 +72,7 @@
     fill: none;
     stroke: #a855f7;
     stroke-width: 2;
-    /* Round the dash ends instead of the flat perpendicular cut. A zero-length
-       dash under a round cap still paints a dot, and both holds (u=0 at rest,
-       u=2 at the end of the drain) have zero visible dash, so the fade tracks
-       the visible dash length: invisible in both holds, fully opaque once the
-       arc is a few percent of the perimeter. */
     stroke-linecap: round;
-    opacity: min(1, calc((min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) * 40));
     stroke-dasharray: calc(min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) 1;
     stroke-dashoffset: calc(-1 * max(0, var(--ring-u) - 1));
     animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
