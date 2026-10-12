@@ -74,10 +74,10 @@
     stroke-width: 2;
     stroke-linecap: round;
     /* A zero-length dash under a round cap still paints a dot, and both idle holds
-       (u=0 at rest, u=2 at the end of the drain) have zero visible dash, so the fade
-       tracks the visible dash length: invisible in both holds, fully opaque once the
-       arc is a few percent of the perimeter. */
-    opacity: min(1, calc((min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) * 40));
+       (u=0 at rest, u=2 at the end of the drain) have zero visible dash, so the arc
+       is hidden by default and the ringSweep keyframes light it up only while it
+       exists - plain numeric opacity stops, no math an engine could drop. */
+    opacity: 0;
     stroke-dasharray: calc(min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) 1;
     stroke-dashoffset: calc(-1 * max(0, var(--ring-u) - 1));
     animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
@@ -92,10 +92,16 @@
     0%,
     27.5% {
         --ring-u: 0; /* dormant: the original zinc-700 border shows through */
+        opacity: 0; /* zero-length dash would paint a round-cap dot: stay hidden */
+    }
+    30%,
+    95% {
+        opacity: 1; /* arc exists: fully opaque for the whole pass */
     }
     97.5%,
     100% {
         --ring-u: 2; /* single t^3 ramp: fill to the full ring, then drain */
+        opacity: 0; /* drained back to a zero-length dash: hide it again */
     }
 }
 
