@@ -4,12 +4,10 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./ImageUpload.module.css";
 import RepositionButton from "./RepositionButton";
-import RemoveCrossButton from "./RemoveCrossButton";
-import ImageRepositionEditor from "./ImageRepositionEditor";
+import ImageRepositionOverlay from "./ImageRepositionOverlay";
 import { useLanguage } from "../context/LanguageContext";
-import { fileFromImageUrl, type ImageVariant } from "../lib/imageProcessing";
+import { fileFromImageUrl, type CropRect, type ImageVariant } from "../lib/imageProcessing";
 import { processAndUploadImage } from "../lib/imageUpload";
-import type { Area } from "react-easy-crop";
 
 export type ImageUploadProps = {
   value?: string;
@@ -27,12 +25,14 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
   const [isUploading, setIsUploading] = useState(false);
   const [processingStatus, setProcessingStatus] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
   // Reposition-editor source: the FULL uncropped image introduced this session.
   // Null for DB-loaded images (no uncropped original left) so the pen is hidden.
   const [fullSource, setFullSource] = useState<string | null>(null);
   const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [editing, setEditing] = useState(false);
-  const [lastRect, setLastRect] = useState<Area | null>(null);
+  const [lastRect, setLastRect] = useState<CropRect | null>(null);
+  const [frameRect, setFrameRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
 
   const isDisabled = disabled || isUploading;
 
@@ -107,47 +107,52 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
   }, [value, fullSource]);
 
   const canEdit = Boolean(value && fullSource && variant !== "default");
-  const editorAspect = variant === "portrait" ? 3 / 4 : 1;
 
-  const handleConfirm = useCallback(async () => {
-    if (!fullSource) return;
-    setEditing(false);
-    setIsUploading(true);
-    setProcessingStatus("Optimizing image...");
-    try {
-      const file = originalFile ?? (await fileFromImageUrl(fullSource));
-      const { url, filename: finalName } = await processAndUploadImage(file, {
-        variant,
-        filename,
-        cropRect: lastRect ?? undefined,
-        onProgress: setProcessingStatus,
-      });
-      onChange(url, finalName);
-    } catch (error) {
-      console.error("Reposition upload failed:", error);
-      alert("Failed to update image.");
-    } finally {
-      setIsUploading(false);
-      setProcessingStatus(null);
-    }
-  }, [fullSource, originalFile, lastRect, variant, filename, onChange]);
-
-  // Enter validates / Escape cancels from anywhere while the modal editor is
-  // open (focus may sit on the cropper, the zoom slider or the body).
+  // While editing, keep the overlay's crop hole glued to the preview frame's
+  // on-screen rect (re-measured on resize / scroll).
   useEffect(() => {
     if (!editing) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleConfirm();
-      } else if (e.key === "Escape") {
-        e.preventDefault();
-        setEditing(false);
-      }
+    const measure = () => {
+      const el = frameRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      setFrameRect({ left: r.left, top: r.top, width: r.width, height: r.height });
     };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [editing, handleConfirm]);
+    measure();
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+    };
+  }, [editing]);
+
+  const handleConfirm = useCallback(
+    async (rect: CropRect | null) => {
+      if (!fullSource) return;
+      setLastRect(rect);
+      setEditing(false);
+      setIsUploading(true);
+      setProcessingStatus("Optimizing image...");
+      try {
+        const file = originalFile ?? (await fileFromImageUrl(fullSource));
+        const { url, filename: finalName } = await processAndUploadImage(file, {
+          variant,
+          filename,
+          cropRect: rect ?? undefined,
+          onProgress: setProcessingStatus,
+        });
+        onChange(url, finalName);
+      } catch (error) {
+        console.error("Reposition upload failed:", error);
+        alert("Failed to update image.");
+      } finally {
+        setIsUploading(false);
+        setProcessingStatus(null);
+      }
+    },
+    [fullSource, originalFile, variant, filename, onChange]
+  );
 
   return (
     <div className={`${styles.container} ${isDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
@@ -200,7 +205,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
       ) : null}
       {value ? (
         <div className={styles.previewContainer}>
-          <div className="group relative inline-block">
+          <div className="group relative inline-block" ref={frameRef}>
             <Image src={value} alt="Preview" className={styles.previewImage} width={128} height={128} />
             {canEdit && !editing && (
               <RepositionButton
@@ -222,30 +227,18 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
           </button>
         </div>
       ) : null}
-      {editing && canEdit && fullSource ? (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/80 p-4"
-        >
-          <div className="relative aspect-square w-[min(80vw,420px)] overflow-hidden rounded-xl bg-zinc-900">
-            <ImageRepositionEditor
-              src={fullSource}
-              aspect={editorAspect}
-              initialRect={lastRect}
-              onRectChange={setLastRect}
-            />
-            <RepositionButton
-              editing
-              title={dictionary.editor.confirm}
-              onClick={handleConfirm}
-              disabled={isUploading}
-            />
-            <RemoveCrossButton
-              title={dictionary.editor.cancel}
-              onClick={() => setEditing(false)}
-              alwaysVisible
-            />
-          </div>
-        </div>
+      {editing && canEdit && fullSource && frameRect ? (
+        <ImageRepositionOverlay
+          src={fullSource}
+          frameRect={frameRect}
+          shape="rounded"
+          initialRect={lastRect}
+          onConfirm={handleConfirm}
+          onCancel={() => setEditing(false)}
+          confirmTitle={dictionary.editor.confirm}
+          cancelTitle={dictionary.editor.cancel}
+          busy={isUploading}
+        />
       ) : null}
     </div>
   );
