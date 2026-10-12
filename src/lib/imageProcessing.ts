@@ -5,6 +5,15 @@
 
 export type ImageVariant = 'square' | 'portrait' | 'default';
 
+// A crop window in natural-source pixels, used to override the default center
+// crop when the user repositions the kept slice in the editor.
+export interface CropRect {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
 export interface ImageProcessingOptions {
     variant: ImageVariant;
     maxSizeKB?: number;
@@ -12,6 +21,7 @@ export interface ImageProcessingOptions {
     quality?: number;
     preserveFormat?: boolean; // If true, return original file (for animated images)
     outputFormat?: 'webp' | 'png'; // Output format - png for transparency, webp otherwise
+    cropRect?: CropRect; // Explicit crop window (natural px); overrides center crop
 }
 
 export interface ImageAnalysis {
@@ -196,6 +206,15 @@ export async function processImage(
         }
     }
 
+    // An explicit crop window (user-repositioned) replaces the center crop.
+    if (options.cropRect && variant !== 'default') {
+        const r = options.cropRect;
+        cropWidth = Math.min(Math.max(1, r.width), imageBitmap.width);
+        cropHeight = Math.min(Math.max(1, r.height), imageBitmap.height);
+        cropX = Math.min(Math.max(0, r.x), imageBitmap.width - cropWidth);
+        cropY = Math.min(Math.max(0, r.y), imageBitmap.height - cropHeight);
+    }
+
     // Setup canvas
     const canvas = document.createElement('canvas');
     let finalWidth = cropWidth;
@@ -313,6 +332,17 @@ export async function processImage(
         const newFilename = file.name.replace(/\.[^/.]+$/, "") + ".webp";
         return new File([blob], newFilename, { type: 'image/webp' });
     }
+}
+
+/**
+ * Build a File from an image URL / object URL / data URL. Used to re-process a
+ * pasted (never-uploaded) source when the user confirms a repositioned crop.
+ */
+export async function fileFromImageUrl(url: string, name?: string): Promise<File> {
+    const res = await fetch(url);
+    const blob = await res.blob();
+    const filename = name || `image-${Date.now()}.png`;
+    return new File([blob], filename, { type: blob.type || 'image/png' });
 }
 
 /**

@@ -1,11 +1,12 @@
 import { authFetch } from "./authFetch";
-import { optimizeImageFile, analyzeImage, type ImageVariant } from "./imageProcessing";
+import { optimizeImageFile, analyzeImage, type ImageVariant, type CropRect } from "./imageProcessing";
 import { generateUuid } from "./uuid";
 
 export interface UploadOptions {
     variant: ImageVariant;
     filename?: string;
     onProgress?: (status: string) => void;
+    cropRect?: CropRect; // User-repositioned crop window (natural px)
 }
 
 /**
@@ -19,7 +20,7 @@ export async function processAndUploadImage(
     file: File | Blob,
     options: UploadOptions
 ): Promise<{ url: string; filename: string }> {
-    const { variant, filename, onProgress } = options;
+    const { variant, filename, onProgress, cropRect } = options;
 
     // Convert Blob to File if needed
     let fileToProcess: File;
@@ -63,6 +64,7 @@ export async function processAndUploadImage(
         maxSizeKB,
         outputFormat,
         preserveFormat: analysis.isAnimated,
+        cropRect,
     });
 
     // Determine final filename - ALWAYS use a unique UUID to prevent collisions

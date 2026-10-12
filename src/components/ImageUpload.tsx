@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./ImageUpload.module.css";
+import RepositionButton from "./RepositionButton";
+import RemoveCrossButton from "./RemoveCrossButton";
+import ImageRepositionEditor from "./ImageRepositionEditor";
 import { useLanguage } from "../context/LanguageContext";
-import { type ImageVariant } from "../lib/imageProcessing";
+import { fileFromImageUrl, type ImageVariant } from "../lib/imageProcessing";
 import { processAndUploadImage } from "../lib/imageUpload";
+import type { Area } from "react-easy-crop";
 
 export type ImageUploadProps = {
   value?: string;
@@ -23,6 +27,12 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
   const [isUploading, setIsUploading] = useState(false);
   const [processingStatus, setProcessingStatus] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  // Reposition-editor source: the FULL uncropped image introduced this session.
+  // Null for DB-loaded images (no uncropped original left) so the pen is hidden.
+  const [fullSource, setFullSource] = useState<string | null>(null);
+  const [originalFile, setOriginalFile] = useState<File | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [lastRect, setLastRect] = useState<Area | null>(null);
 
   const isDisabled = disabled || isUploading;
 
@@ -31,6 +41,10 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
       // Basic client-side check, robust check is in the utility
       if (!file.type.startsWith("image/")) return;
 
+      setOriginalFile(file);
+      setFullSource(URL.createObjectURL(file));
+      setLastRect(null);
+      setEditing(false);
       setIsUploading(true);
       setProcessingStatus("Optimizing image...");
       try {
@@ -80,6 +94,60 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
     },
     [handleUploadFile]
   );
+
+  // A pasted image arrives as a data URL set directly on `value` by the parent
+  // (onPasteClick); treat any fresh data URL as the full uncropped source.
+  useEffect(() => {
+    if (value && value.startsWith("data:") && !fullSource) {
+      setOriginalFile(null);
+      setFullSource(value);
+      setLastRect(null);
+      setEditing(false);
+    }
+  }, [value, fullSource]);
+
+  const canEdit = Boolean(value && fullSource && variant !== "default");
+  const editorAspect = variant === "portrait" ? 3 / 4 : 1;
+
+  const handleConfirm = useCallback(async () => {
+    if (!fullSource) return;
+    setEditing(false);
+    setIsUploading(true);
+    setProcessingStatus("Optimizing image...");
+    try {
+      const file = originalFile ?? (await fileFromImageUrl(fullSource));
+      const { url, filename: finalName } = await processAndUploadImage(file, {
+        variant,
+        filename,
+        cropRect: lastRect ?? undefined,
+        onProgress: setProcessingStatus,
+      });
+      onChange(url, finalName);
+    } catch (error) {
+      console.error("Reposition upload failed:", error);
+      alert("Failed to update image.");
+    } finally {
+      setIsUploading(false);
+      setProcessingStatus(null);
+    }
+  }, [fullSource, originalFile, lastRect, variant, filename, onChange]);
+
+  // Enter validates / Escape cancels from anywhere while the modal editor is
+  // open (focus may sit on the cropper, the zoom slider or the body).
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleConfirm();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        setEditing(false);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [editing, handleConfirm]);
 
   return (
     <div className={`${styles.container} ${isDisabled ? 'opacity-50 pointer-events-none' : ''}`}>
@@ -132,7 +200,18 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
       ) : null}
       {value ? (
         <div className={styles.previewContainer}>
-          <Image src={value} alt="Preview" className={styles.previewImage} width={128} height={128} />
+          <div className="group relative inline-block">
+            <Image src={value} alt="Preview" className={styles.previewImage} width={128} height={128} />
+            {canEdit && !editing && (
+              <RepositionButton
+                editing={false}
+                title={dictionary.editor.reposition_image}
+                onClick={() => setEditing(true)}
+                disabled={isDisabled}
+                positionClass="right-2 top-2"
+              />
+            )}
+          </div>
           <button
             type="button"
             onClick={() => onChange(undefined)}
@@ -141,6 +220,31 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
           >
             {dictionary.editor.remove_image}
           </button>
+        </div>
+      ) : null}
+      {editing && canEdit && fullSource ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-zinc-950/80 p-4"
+        >
+          <div className="relative aspect-square w-[min(80vw,420px)] overflow-hidden rounded-xl bg-zinc-900">
+            <ImageRepositionEditor
+              src={fullSource}
+              aspect={editorAspect}
+              initialRect={lastRect}
+              onRectChange={setLastRect}
+            />
+            <RepositionButton
+              editing
+              title={dictionary.editor.confirm}
+              onClick={handleConfirm}
+              disabled={isUploading}
+            />
+            <RemoveCrossButton
+              title={dictionary.editor.cancel}
+              onClick={() => setEditing(false)}
+              alwaysVisible
+            />
+          </div>
         </div>
       ) : null}
     </div>
