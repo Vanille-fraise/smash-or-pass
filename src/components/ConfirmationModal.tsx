@@ -1,5 +1,6 @@
 import React from 'react';
 import Modal from './Modal';
+import { BUTTON_TEXT_CLASS } from './recapButtonClasses';
 
 type ConfirmationModalProps = {
     isOpen: boolean;
@@ -58,14 +59,14 @@ export default function ConfirmationModal({
                     <button
                         onClick={onClose}
                         disabled={loading}
-                        className="flex-1 rounded-md border px-4 py-2 text-sm font-medium border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                        className={`flex-1 rounded-md border px-4 py-2 ${BUTTON_TEXT_CLASS} border-zinc-700 text-zinc-300 hover:bg-zinc-800`}
                     >
                         {cancelText}
                     </button>
                     <button
                         onClick={onConfirm}
                         disabled={loading || confirmDisabled}
-                        className={`flex-1 rounded-md px-4 py-2 text-sm font-medium text-white ${buttonColor} disabled:opacity-50 disabled:cursor-not-allowed`}
+                        className={`flex-1 rounded-md px-4 py-2 ${BUTTON_TEXT_CLASS} text-white ${buttonColor} disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                         {loading ? "..." : confirmText}
                     </button>

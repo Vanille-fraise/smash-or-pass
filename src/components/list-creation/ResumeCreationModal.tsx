@@ -2,6 +2,7 @@
 
 import React from "react";
 import Modal from "../Modal";
+import { BUTTON_TEXT_CLASS } from "../recapButtonClasses";
 import { useLanguage } from "../../context/LanguageContext";
 
 type ResumeCreationModalProps = {
@@ -27,14 +28,14 @@ export default function ResumeCreationModal({ isOpen, onNew, onContinue }: Resum
           <button
             type="button"
             onClick={onContinue}
-            className="w-full rounded-md bg-white px-4 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-200"
+            className={`w-full rounded-md bg-white px-4 py-2 ${BUTTON_TEXT_CLASS} text-zinc-900 hover:bg-zinc-200`}
           >
             {dictionary.creation.resume_continue}
           </button>
           <button
             type="button"
             onClick={onNew}
-            className="w-full rounded-md border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-300 hover:bg-zinc-800"
+            className={`w-full rounded-md border border-zinc-700 px-4 py-2 ${BUTTON_TEXT_CLASS} text-zinc-300 hover:bg-zinc-800`}
           >
             {dictionary.creation.resume_new}
           </button>

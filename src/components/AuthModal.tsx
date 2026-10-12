@@ -8,6 +8,7 @@ import { i18n } from "../i18n-config";
 import { getFirebaseAuthErrorMessage } from "../lib/firebaseAuthErrorMessage";
 import { useRouter } from "next/navigation";
 import Modal from "./Modal";
+import { BUTTON_TEXT_CLASS } from "./recapButtonClasses";
 
 type AuthModalProps = {
     isOpen: boolean;
@@ -119,7 +120,7 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full rounded-md py-2 font-medium disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200"
+                    className={`w-full rounded-md py-2 ${BUTTON_TEXT_CLASS} disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200`}
                 >
                     {loading ? "Loading..." : isLogin ? dictionary.auth.login : dictionary.auth.signup}
                 </button>
@@ -146,7 +147,7 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
             <button
                 onClick={handleGoogle}
                 type="button"
-                className="flex w-full items-center justify-center gap-2 rounded-md border py-2 font-medium border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                className={`flex w-full items-center justify-center gap-2 rounded-md border py-2 ${BUTTON_TEXT_CLASS} border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700`}
             >
                 <svg className="h-5 w-5" viewBox="0 0 24 24">
                     <path
@@ -178,7 +179,7 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
 
             <button
                 onClick={handleGuest}
-                className="flex w-full items-center justify-center gap-2 rounded-md border py-2 font-medium border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700 mt-4"
+                className={`flex w-full items-center justify-center gap-2 rounded-md border py-2 ${BUTTON_TEXT_CLASS} border-zinc-700 bg-zinc-800 text-zinc-300 hover:bg-zinc-700 mt-4`}
             >
                 {isGuest ? dictionary.auth.logged_as_guest : dictionary.auth.login_as_guest}
             </button>

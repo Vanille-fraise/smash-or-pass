@@ -5,6 +5,7 @@ import Modal from "./Modal";
 import MultiImageUpload, { type ContactAttachment, revokeAttachmentPreviews } from "./MultiImageUpload";
 import Text from "./Text";
 import TextButton from "./TextButton";
+import { BUTTON_TEXT_CLASS } from "./recapButtonClasses";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useGlobalNotification } from "../context/NotificationContext";
@@ -213,7 +214,7 @@ export default function ReportBugModal({ isOpen, onClose }: ReportBugModalProps)
                             <button
                                 type="button"
                                 onClick={handleClose}
-                                className="cursor-pointer flex-1 rounded-md border px-6 py-2 text-sm font-medium border-zinc-700 bg-black text-zinc-300 hover:bg-zinc-900"
+                                className={`cursor-pointer flex-1 rounded-md border px-6 py-2 ${BUTTON_TEXT_CLASS} border-zinc-700 bg-black text-zinc-300 hover:bg-zinc-900`}
                                 disabled={loading}
                             >
                                 {dictionary.profile.cancel}
@@ -243,7 +244,7 @@ export default function ReportBugModal({ isOpen, onClose }: ReportBugModalProps)
                     <button
                         type="button"
                         onClick={handleSuccessClose}
-                        className="w-full rounded-md py-2 font-medium bg-white text-zinc-900 hover:bg-zinc-200"
+                        className={`w-full rounded-md py-2 ${BUTTON_TEXT_CLASS} bg-white text-zinc-900 hover:bg-zinc-200`}
                     >
                         {dictionary.editor.confirm}
                     </button>

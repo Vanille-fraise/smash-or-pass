@@ -1,9 +1,13 @@
-// Shared styling for the app's pill buttons: the recap page's "Show Stats",
-// sort and export share/copy buttons, the floating "Share your opinion" button
-// and the "Create list" buttons (editor sidebar + navbar). Every one of them
-// reuses the exact same look instead of duplicating class strings.
+// Shared styling for the app's buttons. `BUTTON_TEXT_CLASS` is the single
+// source of truth for button label typography (reused by the recap pills,
+// TextButton and the modal action buttons). The pill constants below cover the
+// recap page's "Show Stats", sort and export share/copy buttons, the floating
+// "Share your opinion" button and the "Create list" buttons (editor sidebar +
+// navbar). Every one of them reuses the exact same look instead of duplicating
+// class strings.
+export const BUTTON_TEXT_CLASS = "text-base font-bold";
 export const RECAP_BUTTON_BASE_CLASS =
-  "cursor-pointer flex items-center justify-center h-11 border-2 text-base font-bold transition-all disabled:opacity-50 border-zinc-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]";
+  `cursor-pointer flex items-center justify-center h-11 border-2 ${BUTTON_TEXT_CLASS} transition-all disabled:opacity-50 border-zinc-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]`;
 export const RECAP_BUTTON_INACTIVE_CLASS =
   "bg-zinc-100 text-zinc-900 hover:border-zinc-800 hover:bg-zinc-800 hover:text-zinc-100";
 export const RECAP_BUTTON_ACTIVE_CLASS =

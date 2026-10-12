@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Modal from "./Modal";
 import Text from "./Text";
 import ImageDropPreview from "./ImageDropPreview";
+import { BUTTON_TEXT_CLASS } from "./recapButtonClasses";
 import { useLanguage } from "../context/LanguageContext";
 
 type EditListThumbnailModalProps = {
@@ -69,14 +70,14 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex-1 rounded-md border py-2 font-medium border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+                        className={`flex-1 rounded-md border py-2 ${BUTTON_TEXT_CLASS} border-zinc-700 text-zinc-300 hover:bg-zinc-800`}
                     >
                         {dictionary.profile.cancel}
                     </button>
                     <button
                         type="submit"
                         disabled={loading}
-                        className="flex-1 rounded-md py-2 font-medium disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200"
+                        className={`flex-1 rounded-md py-2 ${BUTTON_TEXT_CLASS} disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200`}
                     >
                         {loading ? dictionary.profile.saving : dictionary.profile.save}
                     </button>
