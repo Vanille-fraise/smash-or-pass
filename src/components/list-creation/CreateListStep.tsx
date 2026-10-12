@@ -4,6 +4,7 @@ import React from "react";
 import Text from "../Text";
 import ImageDropPreview from "../ImageDropPreview";
 import { useLanguage } from "../../context/LanguageContext";
+import { fadeUpStaggerStyle } from "@/lib/entranceAnimation";
 
 type CreateListStepProps = {
   name: string;
@@ -22,7 +23,7 @@ export default function CreateListStep({ name, onNameChange, image, onImageChang
   return (
     <div className="m-auto w-full max-w-md px-4 py-10">
       <div className="space-y-6">
-        <div>
+        <div className="animate-fade-up" style={fadeUpStaggerStyle(0)}>
           <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.list_name}</Text>
           <input
             type="text"
@@ -33,7 +34,7 @@ export default function CreateListStep({ name, onNameChange, image, onImageChang
             autoFocus
           />
         </div>
-        <div>
+        <div className="animate-fade-up" style={fadeUpStaggerStyle(1)}>
           <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.list_thumbnail_optional}</Text>
           <ImageDropPreview
             value={image}
