@@ -53,7 +53,7 @@ import { useListsApi, type Item, type ListSummary, type PrivacyLevel, type Verif
 const ANIMATION_DURATION = 0.5;
 const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
 // Delay before the guided-creation "Add cards" step auto-opens the panel.
-const AUTO_OPEN_ADD_FORM_DELAY_MS = 1000;
+const AUTO_OPEN_ADD_FORM_DELAY_MS = 800;
 
 // Maps a list privacy to its analytics meta code so the visibility button press
 // records which level was chosen without a magic number at the call site.
