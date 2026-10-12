@@ -13,6 +13,8 @@
 - [check-list moderation route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [parallaxCore.ts](file://src/components/parallax/parallaxCore.ts)
 - [ParallaxCanvas.tsx](file://src/components/parallax/ParallaxCanvas.tsx)
+- [colorUtils.ts](file://src/lib/colorUtils.ts)
+- [DynamicBackground.tsx](file://src/components/DynamicBackground.tsx)
 - [AGENTS.md](file://AGENTS.md)
 - [package.json](file://package.json)
 - [r2.ts](file://src/lib/r2.ts)
@@ -20,11 +22,10 @@
 
 ## Update Summary
 **Changes Made**
-- **Enhanced Image Processing Pipeline**: Added `compute_edge_jump()` function for calculating silhouette depth discontinuity metrics across both Modal backend and local runner implementations
-- **RGBA Depth Image Processing Support**: Enhanced depth image processing with proper RGBA format handling and alpha channel utilization for improved artifact prediction
-- **Edge Ring Detection Algorithms**: Implemented sophisticated edge ring detection using Chebyshev distance dilation for cutout cards and gradient-based analysis for scene cards
-- **Frontend Integration**: Added corresponding TypeScript implementation in parallaxCore.ts that mirrors the backend calculations exactly
-- **Artifact Prediction System**: Integrated edge jump metrics into the parallax rendering pipeline for improved visual quality assessment
+- **Critical Security Fix for ColorThief CORS Handling**: Implemented proper CORS handling in color extraction to prevent canvas tainting and SecurityError issues when crossOrigin=anonymous fails
+- **Enhanced Error Handling**: Failed CORS loads now properly reject and return empty arrays while logging warnings for better debugging
+- **Improved WebGL Texture Loading**: Fixed CORS headers for RGBA foreground images to ensure consistent WebGL texture loading across all card types
+- **Security Error Prevention**: Added comprehensive error handling to prevent "The operation is insecure" SecurityError from texSubImage2D operations
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -51,8 +52,9 @@ The current production implementation includes:
 - **API Integration**: Upload endpoints for object storage and moderation endpoints that trigger automatic parallax processing after verification
 - **CORS-Optimized Storage**: Enhanced RGBA foreground image uploads with proper CORS headers for consistent WebGL texture loading across all card types
 - **Advanced Artifact Prediction**: Enhanced silhouette depth discontinuity calculation using `compute_edge_jump()` function for improved visual quality assessment and rendering optimization
+- **Critical Security Fixes**: Proper CORS handling for ColorThief library to prevent canvas tainting and SecurityError issues during color extraction
 
-**Updated** Recent enhancements include improved network resilience with bounded retries and exponential backoff for transient errors, GPU optimization through CPU orchestrator functions, enhanced watchdog timing systems for better performance and reliability, CORS header improvements for RGBA foreground images to ensure consistent WebGL texture loading, and sophisticated edge discontinuity metrics for artifact prediction.
+**Updated** Recent enhancements include improved network resilience with bounded retries and exponential backoff for transient errors, GPU optimization through CPU orchestrator functions, enhanced watchdog timing systems for better performance and reliability, CORS header improvements for RGBA foreground images to ensure consistent WebGL texture loading, sophisticated edge discontinuity metrics for artifact prediction, and critical security fixes for ColorThief CORS handling to prevent canvas tainting and SecurityError issues.
 
 ## Project Structure
 The pipeline spans both the async Modal backend and local execution capabilities:
@@ -82,10 +84,12 @@ G["imageProcessing.ts"]
 H["imageUpload.ts"]
 I["parallaxCore.ts<br/>CORS-aware loading + Edge Jump"]
 J["ParallaxCanvas.tsx<br/>Artifact Prediction"]
+K["colorUtils.ts<br/>Secure Color Extraction"]
+L["DynamicBackground.tsx<br/>Color Visualization"]
 end
 subgraph "Legacy (Reference)"
-K["pipeline.py<br/>Local Processing"]
-L["setup.sh<br/>Environment Setup"]
+M["pipeline.py<br/>Local Processing"]
+N["setup.sh<br/>Environment Setup"]
 end
 H --> G
 H --> E
@@ -96,6 +100,7 @@ D --> B
 E -. HTTP API .-> A
 I -. loads .-> H
 J -. uses .-> I
+K -. extracts colors .-> L
 ```
 
 **Diagram sources**
@@ -111,6 +116,8 @@ J -. uses .-> I
 - [check-list moderation route.ts:1-225](file://src/app/api/moderation/check-list/route.ts#L1-L225)
 - [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
 - [ParallaxCanvas.tsx:176-204](file://src/components/parallax/ParallaxCanvas.tsx#L176-L204)
+- [colorUtils.ts:1-36](file://src/lib/colorUtils.ts#L1-L36)
+- [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
 
 **Section sources**
 - [cardImagePipeline.ts:1-489](file://src/lib/cardImagePipeline.ts#L1-L489)
@@ -124,6 +131,8 @@ J -. uses .-> I
 - [check-list moderation route.ts:1-225](file://src/app/api/moderation/check-list/route.ts#L1-L225)
 - [parallaxCore.ts:1-573](file://src/components/parallax/parallaxCore.ts#L1-L573)
 - [ParallaxCanvas.tsx:1-373](file://src/components/parallax/ParallaxCanvas.tsx#L1-L373)
+- [colorUtils.ts:1-36](file://src/lib/colorUtils.ts#L1-L36)
+- [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
 
 ## Core Components
 - **Modal Async Backend (scripts/image-pipeline/modal/modal_app.py)**: Production-grade serverless GPU application with separate CPU web front (`@modal.asgi_app()`) and GPU worker functions. Implements async job pattern with `/accept` endpoint for fast batch submission and `/result/{call_id}` for polling completion. Features comprehensive cost-safety watchdogs, persistent model caching, and OpenCV integration fixes. **Updated** Now includes enhanced network resilience with bounded retries and exponential backoff for transient errors, plus CORS-optimized RGBA foreground image uploads for scene and transparent card types, and sophisticated `compute_edge_jump()` function for silhouette depth discontinuity calculation.
@@ -135,6 +144,8 @@ J -. uses .-> I
 - **CORS-Optimized Foreground Uploads**: Enhanced RGBA foreground image uploads for scene and transparent card types with proper CORS headers, ensuring consistent WebGL texture loading behavior across all card types like cutout cards.
 - **Advanced Artifact Prediction System**: Integrated `compute_edge_jump()` function calculates silhouette depth discontinuity metrics for improved visual quality assessment. Uses different algorithms for cutout cards (edge ring analysis) vs scene cards (gradient-based analysis).
 - **Frontend Artifact Prediction Integration**: TypeScript implementation in parallaxCore.ts mirrors backend calculations exactly, providing real-time artifact prediction for parallax rendering optimization.
+- **Secure Color Extraction System**: Enhanced colorUtils.ts with proper CORS handling for ColorThief library to prevent canvas tainting and SecurityError issues. Implements robust error handling that returns empty arrays on failures while logging warnings for debugging.
+- **Dynamic Background Visualization**: DynamicBackground.tsx component that renders extracted color palettes as animated gradient backgrounds for enhanced user experience.
 - **Legacy Local Pipeline (scripts/image-pipeline/pipeline.py)**: Original Python-based pipeline for development and reference, maintaining identical processing logic but running locally on CPU/MPS.
 - **Environment Setup (scripts/image-pipeline/setup.sh)**: Legacy environment setup script for local development with Python virtual environment and dependency installation.
 - **Client Image Processing (src/lib/imageProcessing.ts)**: Browser-based image optimization utilities that detect animation/transparency, crop/resize/compress images, preserving formats where necessary.
@@ -154,10 +165,12 @@ J -. uses .-> I
 - [check-list moderation route.ts:1-225](file://src/app/api/moderation/check-list/route.ts#L1-L225)
 - [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
 - [ParallaxCanvas.tsx:176-204](file://src/components/parallax/ParallaxCanvas.tsx#L176-L204)
+- [colorUtils.ts:1-36](file://src/lib/colorUtils.ts#L1-L36)
+- [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
 - [package.json:10-14](file://package.json#L10-L14)
 
 ## Architecture Overview
-End-to-end flow with dual backend support, pluggable transport architecture, and advanced artifact prediction:
+End-to-end flow with dual backend support, pluggable transport architecture, advanced artifact prediction, and secure color extraction:
 - Client uploads images via UI, which are optimized and uploaded to object storage using presigned URLs.
 - After moderation passes, the server automatically invokes the pipeline through the pluggable transport layer.
 - **Transport Abstraction**: Default uses Modal HTTP endpoints (`POST /accept` → `GET /result/{call_id}`), but can be configured to use local subprocess execution via `ProcessCardsOptions.transport`.
@@ -165,6 +178,7 @@ End-to-end flow with dual backend support, pluggable transport architecture, and
 - **CPU Orchestrator**: New `run_list` function manages chunking and depth-1 pipelining to optimize GPU utilization and eliminate cold starts.
 - **CORS-Optimized Storage**: Enhanced RGBA foreground image uploads with proper CORS headers ensure consistent WebGL texture loading across all card types.
 - **Advanced Artifact Prediction**: `compute_edge_jump()` function calculates silhouette depth discontinuity metrics for improved visual quality assessment and rendering optimization.
+- **Secure Color Extraction**: ColorThief integration with proper CORS handling prevents canvas tainting and SecurityError issues during palette extraction.
 - Results are persisted in the database with status tracking, enabling resumable processing and progress monitoring regardless of backend used.
 
 ```mermaid
@@ -180,6 +194,8 @@ participant Worker as "process_batch (GPU)"
 participant R2 as "R2 Storage"
 participant DB as "Neon Database"
 participant Frontend as "Parallax Canvas"
+participant ColorExtractor as "colorUtils.ts"
+participant BG as "DynamicBackground"
 Client->>UploadAPI : POST /api/upload (metadata)
 UploadAPI-->>Client : { uploadUrl, publicUrl }
 Client->>Moderation : POST /api/moderation/check-list
@@ -218,6 +234,11 @@ Driver->>DB : Update card_images with results
 Driver-->>Moderation : Processing complete
 Note over Frontend : Uses precomputed edgeJump for artifact prediction
 Frontend->>Frontend : computeEdgeJump() mirrors backend
+Note over ColorExtractor : Secure color extraction with CORS handling
+ColorExtractor->>ColorExtractor : loadImage with crossOrigin="Anonymous"
+ColorExtractor->>ColorExtractor : extractColors with error handling
+ColorExtractor-->>BG : color palette or empty array
+BG->>BG : Render dynamic background with colors
 ```
 
 **Diagram sources**
@@ -233,6 +254,8 @@ Frontend->>Frontend : computeEdgeJump() mirrors backend
 - [modal_app.py:426-446](file://scripts/image-pipeline/modal/modal_app.py#L426-L446)
 - [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
 - [ParallaxCanvas.tsx:176-204](file://src/components/parallax/ParallaxCanvas.tsx#L176-L204)
+- [colorUtils.ts:1-36](file://src/lib/colorUtils.ts#L1-L36)
+- [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
 
 ## Detailed Component Analysis
 
@@ -410,6 +433,76 @@ EdgeJump --> Artifacts["Artifact Prediction"]
 - [local_runner.py:368-388](file://scripts/image-pipeline/local_runner.py#L368-L388)
 - [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
 
+### Secure Color Extraction System (src/lib/colorUtils.ts)
+**Critical Security Enhancement**: The color extraction system now implements proper CORS handling to prevent canvas tainting and SecurityError issues when working with the ColorThief library.
+
+**Key Security Improvements**:
+- **Proper CORS Configuration**: Sets `img.crossOrigin = "Anonymous"` before loading images to ensure CORS-compliant canvas operations
+- **Comprehensive Error Handling**: Failed CORS loads now properly reject and return empty arrays while logging warnings for debugging
+- **Security Error Prevention**: Prevents "The operation is insecure" SecurityError from getImageData operations inside ColorThief
+- **Graceful Degradation**: When CORS fails, the system returns empty color arrays instead of crashing the application
+
+**Implementation Details**:
+- **Secure Image Loading**: The `loadImage` function creates HTMLImageElement with proper CORS headers before setting the source
+- **Robust Error Handling**: Try-catch blocks around ColorThief operations ensure failures are caught and handled gracefully
+- **Warning Logging**: Console warnings provide debugging information when color extraction fails due to CORS issues
+- **Empty Array Fallback**: Returns empty arrays on any failure, allowing the application to continue functioning without color data
+
+```mermaid
+flowchart TD
+Start(["extractColors(imageUrl)"]) --> CheckURL{"Valid URL?"}
+CheckURL --> |No| ReturnEmpty["Return []"]
+CheckURL --> |Yes| LoadImage["Load Image with crossOrigin='Anonymous'"]
+LoadImage --> TryColorThief["Try ColorThiff.getPalette()"]
+TryColorThief --> Success{"Success?"}
+Success --> |Yes| ProcessPalette["Process RGB to Hex Colors"]
+Success --> |No| LogWarning["Log Warning + Return []"]
+ProcessPalette --> ReturnColors["Return Color Array"]
+LogWarning --> ReturnEmpty
+ReturnEmpty --> End(["Complete"])
+ReturnColors --> End
+```
+
+**Diagram sources**
+- [colorUtils.ts:3-13](file://src/lib/colorUtils.ts#L3-L13)
+- [colorUtils.ts:15-35](file://src/lib/colorUtils.ts#L15-L35)
+
+**Section sources**
+- [colorUtils.ts:1-36](file://src/lib/colorUtils.ts#L1-L36)
+
+### Dynamic Background Visualization (src/components/DynamicBackground.tsx)
+**Enhanced Color Visualization**: The DynamicBackground component renders extracted color palettes as animated gradient backgrounds for enhanced user experience.
+
+**Key Features**:
+- **Adaptive Rendering**: Dynamically adjusts gradient composition based on available color count (1-3 colors)
+- **Animated Mesh**: Uses CSS animations to create drifting mesh effect with multiple layered gradients
+- **Opacity Control**: Implements sophisticated opacity control with primary and secondary opacity levels
+- **Responsive Design**: Adapts to different screen sizes and maintains visual consistency across devices
+
+**Visual Effects**:
+- **Multi-layered Gradients**: Creates complex visual effects using multiple radial gradients with varying positions and sizes
+- **Smooth Animations**: CSS-driven animations provide smooth, performant motion effects
+- **Blur Integration**: Optional blur filter enhances the atmospheric quality of the background
+
+```mermaid
+flowchart TD
+Colors["Color Palette"] --> CountCheck{"Color Count?"}
+CountCheck --> |1| SingleColor["Use single color for all layers"]
+CountCheck --> |2| TwoColors["Alternate between two colors"]
+CountCheck --> |3| ThreeColors["Use all three colors"]
+SingleColor --> BuildGradients["Build Multi-layered Gradients"]
+TwoColors --> BuildGradients
+ThreeColors --> BuildGradients
+BuildGradients --> ApplyAnimation["Apply CSS Animations"]
+ApplyAnimation --> Render["Render Animated Background"]
+```
+
+**Diagram sources**
+- [DynamicBackground.tsx:36-72](file://src/components/DynamicBackground.tsx#L36-L72)
+
+**Section sources**
+- [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
+
 ### Enhanced Manifest Generation (scripts/image-pipeline/pipeline.py)
 The legacy local pipeline includes sophisticated manifest generation that creates a comprehensive index of all processed cards across multiple lists:
 
@@ -585,8 +678,9 @@ Key implementation highlights:
 - **Legacy Pipeline**: Local Python dependencies for development and reference implementations
 - **R2 Storage Integration**: AWS4Fetch for presigned URL generation and direct R2 bucket access
 - **Data Backfill Scripts**: Node.js scripts for historical data correction and foreground image regeneration
+- **ColorThief Library**: External dependency for color palette extraction with proper CORS handling requirements
 
-**Updated** The enhanced transport abstraction eliminates tight coupling to specific compute backends while maintaining identical processing logic across Modal serverless GPU infrastructure and local macOS execution environments. Recent improvements include enhanced network resilience, optimized GPU utilization through CPU orchestrator functions, CORS-optimized RGBA foreground image uploads for consistent WebGL texture loading, and sophisticated artifact prediction system with `compute_edge_jump()` function for improved visual quality assessment.
+**Updated** The enhanced transport abstraction eliminates tight coupling to specific compute backends while maintaining identical processing logic across Modal serverless GPU infrastructure and local macOS execution environments. Recent improvements include enhanced network resilience, optimized GPU utilization through CPU orchestrator functions, CORS-optimized RGBA foreground image uploads for consistent WebGL texture loading, sophisticated artifact prediction system with `compute_edge_jump()` function for improved visual quality assessment, and critical security fixes for ColorThief CORS handling to prevent canvas tainting and SecurityError issues.
 
 **Diagram sources**
 - [imageProcessing.ts:1-334](file://src/lib/imageProcessing.ts#L1-L334)
@@ -599,6 +693,8 @@ Key implementation highlights:
 - [r2.ts:1-194](file://src/lib/r2.ts#L1-L194)
 - [package.json:10-14](file://package.json#L10-L14)
 - [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
+- [colorUtils.ts:1-36](file://src/lib/colorUtils.ts#L1-L36)
+- [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
 
 **Section sources**
 - [modal_app.py:1-874](file://scripts/image-pipeline/modal/modal_app.py#L1-L874)
@@ -611,6 +707,8 @@ Key implementation highlights:
 - [r2.ts:1-194](file://src/lib/r2.ts#L1-L194)
 - [package.json:10-14](file://package.json#L10-L14)
 - [parallaxCore.ts:214-281](file://src/components/parallax/parallaxCore.ts#L214-L281)
+- [colorUtils.ts:1-36](file://src/lib/colorUtils.ts#L1-L36)
+- [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
 
 ## Performance Considerations
 - **GPU Acceleration**: Modal L4 GPUs provide significant performance improvements over CPU processing; local MPS provides native macOS GPU acceleration
@@ -631,8 +729,9 @@ Key implementation highlights:
 - **CORS Optimization**: Proper CORS headers for RGBA foreground images eliminate WebGL texture loading failures and security errors
 - **WebGL Performance**: Cross-origin image loading with anonymous mode enables efficient WebGL texture creation without context tainting
 - **Artifact Prediction Performance**: Precomputed edgeJump values eliminate expensive pixel-based calculations in production, falling back to real-time calculation only when needed
+- **Color Extraction Performance**: Efficient color palette extraction with proper error handling prevents blocking operations and provides graceful degradation
 
-**Updated** Recent enhancements significantly improve performance through enhanced network resilience, GPU optimization with CPU orchestrator functions, improved watchdog timing systems, CORS-optimized RGBA foreground image uploads that eliminate WebGL texture loading failures across all card types, and sophisticated artifact prediction system that provides efficient visual quality assessment without compromising rendering performance.
+**Updated** Recent enhancements significantly improve performance through enhanced network resilience, GPU optimization with CPU orchestrator functions, improved watchdog timing systems, CORS-optimized RGBA foreground image uploads that eliminate WebGL texture loading failures across all card types, sophisticated artifact prediction system that provides efficient visual quality assessment without compromising rendering performance, and secure color extraction that prevents canvas tainting while maintaining application stability.
 
 [No sources needed since this section provides general guidance]
 
@@ -665,8 +764,12 @@ Common issues and resolutions:
 - **Edge Ring Detection Problems**: Verify alpha channel processing in RGBA depth images; check mask threshold values (>127)
 - **Gradient Analysis Issues**: Ensure proper gradient computation for scene cards; verify percentile calculations (p99.5)
 - **Frontend Integration**: Confirm parallaxCore.ts computeEdgeJump() mirrors backend calculations exactly; check precomputed value usage
+- **Color Extraction CORS Issues**: Verify images are loaded with crossOrigin="Anonymous" to prevent canvas tainting; check browser console for SecurityError messages
+- **ColorThief Library Errors**: Ensure ColorThief library is properly imported and CORS headers are present on image servers
+- **Dynamic Background Rendering**: Check that color arrays are properly formatted and passed to DynamicBackground component
+- **Canvas Tainting Prevention**: Verify that all external images have proper CORS configuration to prevent canvas tainting
 
-**Updated** Added troubleshooting guidance for new features including network retry mechanisms, CPU orchestrator functionality, enhanced watchdog timing systems, CORS-related WebGL texture loading issues, and artifact prediction system with edge discontinuity metrics.
+**Updated** Added troubleshooting guidance for new features including network retry mechanisms, CPU orchestrator functionality, enhanced watchdog timing systems, CORS-related WebGL texture loading issues, artifact prediction system with edge discontinuity metrics, and critical ColorThief CORS handling issues that prevent canvas tainting and SecurityError problems.
 
 **Section sources**
 - [cardImagePipeline.ts:270-274](file://src/lib/cardImagePipeline.ts#L270-L274)
@@ -681,6 +784,8 @@ Common issues and resolutions:
 - [modal_app.py:426-446](file://scripts/image-pipeline/modal/modal_app.py#L426-L446)
 - [local_runner.py:368-388](file://scripts/image-pipeline/local_runner.py#L368-L388)
 - [package.json:10-14](file://package.json#L10-L14)
+- [colorUtils.ts:1-36](file://src/lib/colorUtils.ts#L1-L36)
+- [DynamicBackground.tsx:1-122](file://src/components/DynamicBackground.tsx#L1-L122)
 
 ## Conclusion
 The parallax image processing pipeline has undergone a **transformative architectural evolution** from a synchronous web endpoint model to a production-grade async job + polling system running on Modal serverless GPU infrastructure, now enhanced with comprehensive local execution capabilities and advanced artifact prediction. This modernization delivers significant benefits including:
@@ -711,12 +816,14 @@ The parallax image processing pipeline has undergone a **transformative architec
 
 **Advanced Artifact Prediction**: The sophisticated `compute_edge_jump()` function provides silhouette depth discontinuity metrics for improved visual quality assessment, using different algorithms for cutout cards (edge ring analysis) vs scene cards (gradient-based analysis).
 
+**Secure Color Extraction**: Critical security fixes for ColorThief library CORS handling prevent canvas tainting and SecurityError issues, ensuring reliable color palette extraction across all environments.
+
+**Dynamic Background Visualization**: Enhanced color visualization system provides animated gradient backgrounds that respond to extracted color palettes for improved user experience.
+
 **Data Backfill Capabilities**: Package.json entries for historical data correction scripts enable systematic regeneration of foreground images and correction of existing card image data.
 
 **Frontend Integration**: The TypeScript implementation in parallaxCore.ts mirrors backend calculations exactly, providing real-time artifact prediction for parallax rendering optimization while maintaining performance through precomputed value usage.
 
 The most significant advancement is the production-ready async job architecture combined with comprehensive local execution capabilities and advanced artifact prediction that process images on dedicated GPU infrastructure while maintaining the exact same processing logic as the local pipeline. This ensures consistency while delivering enterprise-grade reliability, scalability, and performance characteristics essential for production deployments, along with streamlined development workflows and sophisticated visual quality assessment capabilities.
 
-**Updated** The recent enhancements represent a substantial improvement in system reliability, performance, maintainability, and visual quality assessment. The enhanced network resilience, GPU optimization, improved watchdog timing systems, CORS-optimized RGBA foreground image uploads, and sophisticated artifact prediction system address critical production challenges while maintaining the proven processing algorithms and output formats that users depend on. The pluggable transport abstraction specifically addresses the need for both production scalability and local development efficiency, while the CORS improvements ensure consistent WebGL texture loading across all card types. The new artifact prediction system provides valuable insights into potential rendering artifacts, enabling better quality control and optimization opportunities.
-
-[No sources needed since this section summarizes without analyzing specific files]
+**Updated** The recent enhancements represent a substantial improvement in system reliability, performance, maintainability, and visual quality assessment. The enhanced network resilience, GPU optimization, improved watchdog timing systems, CORS-optimized RGBA foreground image uploads, sophisticated artifact prediction system, and critical ColorThief CORS handling address critical production challenges while maintaining the proven processing algorithms and output formats that users depend on. The pluggable transport abstraction specifically addresses the need for both production scalability and local development efficiency, while the CORS improvements ensure consistent WebGL texture loading across all card types. The new artifact prediction system provides valuable insights into potential rendering artifacts, enabling better quality control and optimization opportunities. The secure color extraction system prevents canvas tainting issues that could crash applications, while the dynamic background visualization enhances the overall user experience with responsive color-based animations.

@@ -20,6 +20,14 @@
 - [route.ts](file://src/app/api/static/smash/[list]/[file]/route.ts)
 </cite>
 
+## Update Summary
+**Changes Made**
+- Updated Create List endpoint documentation to include the new `creationStep` parameter
+- Enhanced response format documentation to show creation progress information
+- Added detailed explanation of guided list creation workflow with step tracking
+- Updated data models to include creationStep field and its enum values
+- Added examples of creation step progression through the guided workflow
+
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
@@ -33,15 +41,15 @@
 10. [Appendices](#appendices)
 
 ## Introduction
-This document provides comprehensive API documentation for list management endpoints focused on smash lists. It covers CRUD operations, sharing mechanisms, visibility controls, and statistics retrieval. It also details list structure, thumbnail handling, access permissions, authentication requirements, ownership validation, and collaborative features. Examples illustrate list creation, editing, deletion, metadata updates, sharing workflows, and embedding capabilities.
+This document provides comprehensive API documentation for list management endpoints focused on smash lists. It covers CRUD operations, sharing mechanisms, visibility controls, and statistics retrieval. It also details list structure, thumbnail handling, access permissions, authentication requirements, ownership validation, and collaborative features. Examples illustrate list creation with guided workflow support, editing, deletion, metadata updates, sharing workflows, and embedding capabilities.
 
 ## Project Structure
 The list management functionality is implemented as Next.js App Router API routes under src/app/api/smash-lists with supporting database repositories and utilities:
 - API routes:
-  - POST /api/smash-lists (create list)
+  - POST /api/smash-lists (create list with optional creation step)
   - GET /api/smash-lists (list all accessible lists)
   - GET /api/smash-lists/[list] (get list by identifier)
-  - PATCH /api/smash-lists/[list] (update list metadata)
+  - PATCH /api/smash-lists/[list] (update list metadata including creation step)
   - DELETE /api/smash-lists/[list] (delete list)
   - GET /api/smash-lists/[list]/stats (retrieve list statistics)
 - Data layer:
@@ -115,14 +123,14 @@ API --> Static["Static Serve<br/>/api/static/smash/:list/:file"]
 
 ## Core Components
 - API Layer:
-  - Create list endpoint: validates input, authenticates user, creates list metadata, sets default visibility, returns created list.
-  - Read list endpoint: resolves list by ID or slug, enforces visibility rules, returns list data.
-  - Update list endpoint: validates ownership or collaboration permissions, applies partial updates to metadata, persists changes.
+  - Create list endpoint: validates input, authenticates user, creates list metadata with optional creation step, sets default visibility, returns created list with progress information.
+  - Read list endpoint: resolves list by ID or slug, enforces visibility rules, returns list data including creation progress.
+  - Update list endpoint: validates ownership or collaboration permissions, applies partial updates to metadata including creation step, persists changes.
   - Delete list endpoint: validates ownership, cascades deletions if needed, returns success status.
   - Stats endpoint: aggregates counts and metrics for a list based on stored data.
 - Data Layer:
   - Repository functions encapsulate CRUD operations against the database schema.
-  - Schema defines tables and relationships for lists, cards, users, and related entities.
+  - Schema defines tables and relationships for lists, cards, users, and related entities with creation step tracking.
 - Authentication and Authorization:
   - Auth helpers parse and verify tokens, extract user context.
   - Identity module maps authenticated sessions to user records.
@@ -147,10 +155,10 @@ API --> Static["Static Serve<br/>/api/static/smash/:list/:file"]
 - [route.ts](file://src/app/api/static/smash/[list]/[file]/route.ts)
 
 ## Architecture Overview
-The list management system follows a layered architecture:
-- Presentation/API Layer: Next.js API routes handle HTTP requests, validate inputs, enforce auth, and delegate to services.
-- Service Layer: Utility modules provide business logic for list operations, sharing, visibility, and stats aggregation.
-- Data Access Layer: Repository functions abstract database interactions using Drizzle ORM and schema definitions.
+The list management system follows a layered architecture with enhanced guided creation workflow support:
+- Presentation/API Layer: Next.js API routes handle HTTP requests, validate inputs, enforce auth, and delegate to services with creation step tracking.
+- Service Layer: Utility modules provide business logic for list operations, sharing, visibility, stats aggregation, and guided creation workflow management.
+- Data Access Layer: Repository functions abstract database interactions using Drizzle ORM and schema definitions with creation step persistence.
 - Storage Layer: R2 client manages object storage for thumbnails and list assets; upload route orchestrates processing and persistence.
 
 ```mermaid
@@ -161,14 +169,14 @@ participant Auth as "Auth Helper"
 participant Repo as "List Repository"
 participant DB as "Database"
 participant Storage as "R2 Storage"
-Client->>API : "POST /api/smash-lists {title, description, visibility}"
+Client->>API : "POST /api/smash-lists {name, privacy, creationStep}"
 API->>Auth : "Verify token and extract user"
 Auth-->>API : "Authenticated user context"
-API->>Repo : "Create list with metadata"
-Repo->>DB : "Insert into lists table"
-DB-->>Repo : "Created list record"
-Repo-->>API : "List object"
-API-->>Client : "201 Created + list payload"
+API->>Repo : "Create list with metadata and creation step"
+Repo->>DB : "Insert into lists table with creation_step"
+DB-->>Repo : "Created list record with creation step"
+Repo-->>API : "List object with creation progress"
+API-->>Client : "201 Created + list payload with creationStep"
 ```
 
 **Diagram sources**
@@ -185,21 +193,24 @@ API-->>Client : "201 Created + list payload"
 - Path: /api/smash-lists
 - Authentication: Required (Bearer token)
 - Request body fields:
-  - title: string, required
-  - description: string, optional
-  - visibility: enum ("private", "public", "unlisted"), defaults to "private"
-  - thumbnail_url: string, optional (URL from upload endpoint)
+  - name: string, required
+  - privacy: enum ("private", "public", "unlisted"), defaults to "private"
+  - creationStep: enum ("add_cards", "validate", "share") or null, optional
+    - "add_cards": Parked during card addition phase
+    - "validate": Parked during validation/moderation phase  
+    - "share": Parked during sharing configuration phase
+    - null: Normal/completed list without guided workflow
 - Response:
-  - 201 Created: list object including id, uuid, owner_id, visibility, timestamps
+  - 201 Created: list object including id, uuid, owner_id, visibility, creationStep, timestamps
   - 400 Bad Request: validation errors
   - 401 Unauthorized: missing or invalid token
-  - 403 Forbidden: insufficient permissions
+  - 403 Forbidden: insufficient permissions or guest user
 - Behavior:
   - Validates input using validators
   - Generates unique identifiers (uuid)
-  - Sets default visibility if not provided
-  - Persists list metadata via repository
-  - Returns full list object
+  - Sets default privacy if not provided
+  - Persists list metadata with creation step via repository
+  - Returns full list object with creation progress information
 
 ```mermaid
 flowchart TD
@@ -207,13 +218,13 @@ Start(["Request Received"]) --> Validate["Validate Input Fields"]
 Validate --> Valid{"Valid?"}
 Valid --> |No| Error400["Return 400 Bad Request"]
 Valid --> |Yes| Authenticate["Authenticate User"]
-Authenticate --> AuthOK{"Auth OK?"}
-AuthOK --> |No| Error401["Return 401 Unauthorized"]
-AuthOK --> |Yes| CreateList["Create List Record"]
+Authenticate --> AuthOK{"Auth OK & Not Guest?"}
+AuthOK --> |No| Error403["Return 403 Forbidden"]
+AuthOK --> |Yes| CreateList["Create List Record with creationStep"]
 CreateList --> Persist["Persist to Database"]
-Persist --> Success["Return 201 Created + List Object"]
+Persist --> Success["Return 201 Created + List Object with creationStep"]
 Error400 --> End(["End"])
-Error401 --> End
+Error403 --> End
 Success --> End
 ```
 
@@ -231,6 +242,34 @@ Success --> End
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [uuid.ts](file://src/lib/uuid.ts)
 
+### Guided Creation Workflow
+The API supports a guided list creation workflow through the `creationStep` parameter:
+
+- **Step 1 - Add Cards**: When creating a list with `creationStep: "add_cards"`, the list is parked at the card addition phase
+- **Step 2 - Validate**: When updating to `creationStep: "validate"`, the list enters moderation/validation phase
+- **Step 3 - Share**: When updating to `creationStep: "share"`, the list is ready for sharing configuration
+- **Completion**: Setting `creationStep: null` completes the guided workflow
+
+```mermaid
+stateDiagram-v2
+[*] --> AddCards : creationStep = "add_cards"
+AddCards --> Validate : creationStep = "validate"
+Validate --> Share : creationStep = "share"
+Share --> [*] : creationStep = null
+note right of AddCards : User adds cards to list
+note right of Validate : List undergoes moderation
+note right of Share : Configure sharing options
+note right of [*] : Guided workflow complete
+```
+
+**Diagram sources**
+- [smashLists.ts](file://src/lib/smashLists.ts)
+- [schema.ts](file://src/db/schema.ts)
+
+**Section sources**
+- [smashLists.ts](file://src/lib/smashLists.ts)
+- [schema.ts](file://src/db/schema.ts)
+
 ### Read List Endpoint
 - Method: GET
 - Path: /api/smash-lists/[list]
@@ -238,7 +277,7 @@ Success --> End
   - list: string (UUID or slug)
 - Authentication: Optional (required for private lists)
 - Response:
-  - 200 OK: list object with metadata and visibility-appropriate data
+  - 200 OK: list object with metadata, visibility-appropriate data, and creationStep
   - 404 Not Found: list does not exist
   - 403 Forbidden: access denied due to visibility rules
 - Behavior:
@@ -247,7 +286,7 @@ Success --> End
     - public: accessible to all
     - unlisted: accessible with valid link
     - private: requires owner or collaborator
-  - Returns sanitized list data
+  - Returns sanitized list data including creation progress state
 
 ```mermaid
 sequenceDiagram
@@ -258,10 +297,10 @@ participant DB as "Database"
 Client->>API : "GET /api/smash-lists/ : list"
 API->>Repo : "Find list by identifier"
 Repo->>DB : "Query lists table"
-DB-->>Repo : "List record"
+DB-->>Repo : "List record with creationStep"
 Repo-->>API : "List object"
 API->>API : "Apply visibility rules"
-API-->>Client : "200 OK + list data"
+API-->>Client : "200 OK + list data with creationStep"
 ```
 
 **Diagram sources**
@@ -279,17 +318,21 @@ API-->>Client : "200 OK + list data"
 - Path: /api/smash-lists/[list]
 - Authentication: Required
 - Request body fields (partial update):
-  - title: string, optional
+  - name: string, optional
   - description: string, optional
-  - visibility: enum, optional
+  - privacy: enum, optional
   - thumbnail_url: string, optional
+  - creationStep: enum or null, optional
+    - Updates guide the list through the creation workflow
+    - Setting to null completes the guided workflow
 - Response:
-  - 200 OK: updated list object
+  - 200 OK: updated list object with creation progress
   - 403 Forbidden: not owner or collaborator
   - 404 Not Found: list does not exist
 - Behavior:
   - Validates ownership or collaboration permissions
-  - Applies partial updates to list metadata
+  - Applies partial updates to list metadata including creation step
+  - Creation step updates do not reset verification status
   - Persists changes and returns updated object
 
 ```mermaid
@@ -300,8 +343,8 @@ Owner --> |No| Error403["Return 403 Forbidden"]
 Owner --> |Yes| ValidateUpdate["Validate Partial Update"]
 ValidateUpdate --> Valid{"Valid?"}
 Valid --> |No| Error400["Return 400 Bad Request"]
-Valid --> |Yes| UpdateDB["Update List Metadata"]
-UpdateDB --> Success["Return 200 OK + Updated List"]
+Valid --> |Yes| UpdateDB["Update List Metadata & creationStep"]
+UpdateDB --> Success["Return 200 OK + Updated List with creationStep"]
 Error403 --> End(["End"])
 Error400 --> End
 Success --> End
@@ -453,6 +496,7 @@ class List {
 +string title
 +string description
 +string thumbnail_url
++CreationStep creationStep
 +datetime created_at
 +datetime updated_at
 }
@@ -483,11 +527,12 @@ User ||--o{ Collaboration : "participates in"
 - [smashLists.ts](file://src/lib/smashLists.ts)
 
 ## Dependency Analysis
-The list management system has clear dependency boundaries:
-- API routes depend on authentication, validation, and repository layers
-- Repository layer depends on database schema and ORM configuration
+The list management system has clear dependency boundaries with enhanced creation workflow support:
+- API routes depend on authentication, validation, and repository layers with creation step handling
+- Repository layer depends on database schema and ORM configuration with creation step persistence
 - Media handling depends on upload processing and R2 storage
 - Collaboration features depend on user identity and permission checks
+- Creation workflow depends on step state management and progression logic
 
 ```mermaid
 graph TB
@@ -502,6 +547,7 @@ API --> Media["Media Services"]
 Media --> Upload["Upload Handler"]
 Media --> R2["R2 Storage"]
 Media --> Static["Static Server"]
+Utils --> CreationFlow["Creation Flow Logic"]
 ```
 
 **Diagram sources**
@@ -514,6 +560,7 @@ Media --> Static["Static Server"]
 - [uuid.ts](file://src/lib/uuid.ts)
 - [imageUpload.ts](file://src/lib/imageUpload.ts)
 - [r2.ts](file://src/lib/r2.ts)
+- [smashLists.ts](file://src/lib/smashLists.ts)
 
 **Section sources**
 - [route.ts](file://src/app/api/smash-lists/route.ts)
@@ -525,6 +572,7 @@ Media --> Static["Static Server"]
 - [uuid.ts](file://src/lib/uuid.ts)
 - [imageUpload.ts](file://src/lib/imageUpload.ts)
 - [r2.ts](file://src/lib/r2.ts)
+- [smashLists.ts](file://src/lib/smashLists.ts)
 
 ## Performance Considerations
 - Database queries should use appropriate indexes for list lookups by UUID and slug
@@ -532,6 +580,7 @@ Media --> Static["Static Server"]
 - Caching strategies for frequently accessed public lists can reduce database load
 - Pagination for list enumeration endpoints improves performance with large datasets
 - Efficient media serving through CDN integration enhances delivery speed
+- Creation step updates are lightweight operations that don't impact verification status
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -547,6 +596,10 @@ Common issues and resolutions:
   - Verify file size limits and MIME types
   - Check R2 storage permissions and quotas
   - Validate image processing pipeline
+- Creation workflow issues:
+  - Verify creationStep values are valid enum values
+  - Check that guests cannot create lists
+  - Ensure proper step progression order
 - Data consistency:
   - Monitor database transaction integrity
   - Implement retry logic for transient failures
@@ -557,29 +610,76 @@ Common issues and resolutions:
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [imageUpload.ts](file://src/lib/imageUpload.ts)
 - [r2.ts](file://src/lib/r2.ts)
+- [smashLists.ts](file://src/lib/smashLists.ts)
 
 ## Conclusion
-The list management API provides comprehensive CRUD operations for smash lists with robust authentication, authorization, and media handling capabilities. The modular architecture ensures maintainability and scalability while supporting collaborative features and flexible visibility controls. Proper implementation of these endpoints enables secure and efficient list management for end users.
+The list management API provides comprehensive CRUD operations for smash lists with robust authentication, authorization, and media handling capabilities. The enhanced guided creation workflow through the `creationStep` parameter enables structured list building with progress tracking. The modular architecture ensures maintainability and scalability while supporting collaborative features and flexible visibility controls. Proper implementation of these endpoints enables secure and efficient list management for end users with guided workflow support.
 
 ## Appendices
 
 ### API Reference Summary
-- Create List: POST /api/smash-lists
+- Create List: POST /api/smash-lists (with optional creationStep)
 - Get List: GET /api/smash-lists/[list]
-- Update List: PATCH /api/smash-lists/[list]
+- Update List: PATCH /api/smash-lists/[list] (supports creationStep updates)
 - Delete List: DELETE /api/smash-lists/[list]
 - Get Stats: GET /api/smash-lists/[list]/stats
 - Upload File: POST /api/upload
 - Serve Static: GET /api/static/smash/[list]/[file]
 
 ### Data Models
-- List: Contains metadata, visibility settings, and ownership information
+- List: Contains metadata, visibility settings, ownership information, and creationStep for guided workflow
 - User: Represents authenticated users with roles and permissions
 - Collaboration: Manages shared access between users and lists
+- CreationStep: Enum type with values 'add_cards', 'validate', 'share' for guided workflow progression
 
 ### Security Considerations
 - All write operations require authentication
+- Guests cannot create lists (returns 403 error)
 - Ownership validation prevents unauthorized modifications
 - Visibility controls restrict data access appropriately
 - Input validation protects against malicious payloads
 - Secure storage practices for sensitive data
+- Creation step updates don't affect verification status
+
+### Creation Workflow Examples
+
+#### Creating a List with Guided Workflow
+```json
+// Request
+POST /api/smash-lists
+{
+  "name": "My Awesome List",
+  "privacy": "private",
+  "creationStep": "add_cards"
+}
+
+// Response
+{
+  "id": "uuid-here",
+  "name": "My Awesome List",
+  "privacy": "private",
+  "creationStep": "add_cards",
+  "createdAt": "2024-01-01T00:00:00Z",
+  "updatedAt": "2024-01-01T00:00:00Z"
+}
+```
+
+#### Progressing Through Creation Steps
+```json
+// Move to validation step
+PATCH /api/smash-lists/{listId}
+{
+  "creationStep": "validate"
+}
+
+// Complete guided workflow
+PATCH /api/smash-lists/{listId}
+{
+  "creationStep": null
+}
+```
+
+**Section sources**
+- [route.ts](file://src/app/api/smash-lists/route.ts)
+- [smashLists.ts](file://src/lib/smashLists.ts)
+- [schema.ts](file://src/db/schema.ts)

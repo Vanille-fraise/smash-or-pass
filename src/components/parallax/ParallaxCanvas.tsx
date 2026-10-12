@@ -360,8 +360,11 @@ export default function ParallaxCanvas({
             three.mesh.position.x = 0;
             three.mesh.position.y = 0;
         } else {
-            // No depth map (ParallaxCanvas only mounts with a depthSrc, so this is
-            // a safety fallback): translate the whole plane, exactly as before.
+            // No depth map: a color-only card (a tiny image the pipeline graded
+            // but skipped depth for) mounts here on purpose, and a depth card
+            // whose texture failed to load lands here as a safety fallback. The
+            // whole plane translates with the tilt, so the card keeps its graded
+            // color + hover motion with no depth displacement.
             three.mesh.position.x = tiltX * STRENGTH_HOVER * 0.6;
             three.mesh.position.y = -m.tilt.y * STRENGTH_HOVER * 0.35;
         }

@@ -10,6 +10,7 @@ import StepsSidebar from "../../../components/list-creation/StepsSidebar";
 import CreateListStep from "../../../components/list-creation/CreateListStep";
 import ShareStep from "../../../components/list-creation/ShareStep";
 import ResumeCreationModal from "../../../components/list-creation/ResumeCreationModal";
+import { EnhancingIndicator } from "../../../components/ModerationStatus";
 import { PILL_BUTTON_CLASS_NAME } from "../../../components/recapButtonClasses";
 import { useNotification } from "../../../hooks/useNotification";
 import { useListsApi, type Item, type ListSummary, type PrivacyLevel, type VerifiedStatus } from "../../../hooks/useListsApi";
@@ -25,12 +26,18 @@ const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
 const GUEST_FALLBACK = "Guests cannot create decks. Please log in.";
 const NAME_REQUIRED_FALLBACK = "Please enter a list name.";
 const CREATE_FAILED_FALLBACK = "Failed to create list.";
+const SAVE_FAILED_FALLBACK = "Failed to save changes.";
 const EMPTY_LIST_FALLBACK = "Empty decks must remain private. Add cards first.";
 // Maps the persisted creationStep marker to its step index. Step 0 (Create list)
 // has no list yet, so it is never persisted.
 const STEP_FROM_CREATION_STEP: Record<string, number> = { add_cards: 1, validate: 2, share: 3 };
 // Brief pause so the completion toast is readable before navigating to /edit.
 const FINISH_NAVIGATION_DELAY_MS = 1000;
+// After moderation passes, the card images process in the background. The wizard
+// shows "Deck is being enhanced" and polls the status endpoint on this cadence
+// until the pipeline reports done, bounded by a safety cap so it can never hang.
+const ENHANCE_POLL_INTERVAL_MS = 4000;
+const ENHANCE_POLL_MAX_MS = 180000;
 
 function Spinner() {
   return <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white" />;
@@ -151,6 +158,82 @@ function ListCreationPageInner() {
     return owned.find((l) => l.id === id) ?? null;
   }, [listLists]);
 
+  // Cancellation token for the enhancement poll, cleared on unmount so a
+  // navigation away never leaves it running or setting state.
+  const enhancePollRef = useRef<{ cancelled: boolean } | null>(null);
+  useEffect(
+    () => () => {
+      if (enhancePollRef.current) enhancePollRef.current.cancelled = true;
+    },
+    []
+  );
+
+  // After moderation passes, advance to Share. When the deck is `being_enhanced`
+  // (card images still processing) stay on the verification step showing the
+  // indicator and poll the status endpoint until the pipeline reports done (or the
+  // safety cap); a plain `verified` result advances immediately. Either way the
+  // usual pass/removed toast fires.
+  const finishVerification = useCallback(
+    async (id: string, status: VerifiedStatus, cardsRemoved: boolean) => {
+      if (status === "being_enhanced") {
+        const token = { cancelled: false };
+        enhancePollRef.current = token;
+        const deadline = Date.now() + ENHANCE_POLL_MAX_MS;
+        while (Date.now() < deadline && !token.cancelled) {
+          await new Promise((resolve) => setTimeout(resolve, ENHANCE_POLL_INTERVAL_MS));
+          if (token.cancelled) return;
+          try {
+            const res = await authFetch(`/api/moderation/list-status?listId=${id}`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data.status !== "being_enhanced") break;
+            }
+          } catch {
+            // Transient: keep polling until the deadline.
+          }
+        }
+        if (token.cancelled) return;
+      }
+      setModerationStatus("verified");
+      setStepIndex(3);
+      advanceMax(3);
+      showNotification(
+        cardsRemoved
+          ? dictionary.moderation?.cards_removed || "Some items were removed for policy violations"
+          : dictionary.moderation?.review_passed || "Visibility updated"
+      );
+    },
+    [advanceMax, showNotification, dictionary]
+  );
+
+  // Resolves the optional thumbnail: a freshly picked data URL is uploaded (and
+  // its palette extracted); an already-hosted URL is returned unchanged. Shared
+  // by the create path and the Create-list revisit-save path.
+  const resolveThumbnail = useCallback(
+    async (source: string): Promise<{ url: string; colors?: string[] }> => {
+      let url = source;
+      if (source.startsWith("data:")) {
+        const res = await fetch(source);
+        const blob = await res.blob();
+        const thumbnailId = generateUuid();
+        const uploaded = await processAndUploadImage(blob, {
+          variant: "portrait",
+          filename: `thumbnail-${thumbnailId}.webp`,
+        });
+        url = uploaded.url;
+      }
+      let colors: string[] | undefined;
+      try {
+        const { extractColors } = await import("@/lib/colorUtils");
+        colors = await extractColors(url);
+      } catch (e) {
+        console.error("Failed to extract colors", e);
+      }
+      return { url, colors };
+    },
+    []
+  );
+
   // Step 0 -> 1: create the list (parked on add_cards), then attach the optional
   // thumbnail exactly like the edit modal's save branch (data URL -> upload ->
   // extract colors).
@@ -170,25 +253,10 @@ function ListCreationPageInner() {
       }
 
       if (image) {
-        let finalThumbnailUrl = image;
-        if (image.startsWith("data:")) {
-          const res = await fetch(image);
-          const blob = await res.blob();
-          const thumbnailId = generateUuid();
-          const { url } = await processAndUploadImage(blob, {
-            variant: "portrait",
-            filename: `thumbnail-${thumbnailId}.webp`,
-          });
-          finalThumbnailUrl = url;
-        }
-        let colors: string[] | undefined;
-        try {
-          const { extractColors } = await import("@/lib/colorUtils");
-          colors = await extractColors(finalThumbnailUrl);
-        } catch (e) {
-          console.error("Failed to extract colors", e);
-        }
-        await updateList(newId, { thumbnail: finalThumbnailUrl, colors: colors ?? null });
+        const { url, colors } = await resolveThumbnail(image);
+        await updateList(newId, { thumbnail: url, colors: colors ?? null });
+        // Sync state to the hosted URL so revisiting Create list won't re-upload.
+        setImage(url);
       }
 
       const fresh = await reloadList(newId);
@@ -203,15 +271,58 @@ function ListCreationPageInner() {
     } finally {
       setIsCreating(false);
     }
-  }, [name, image, createList, updateList, reloadList, advanceMax, showNotification, dictionary.auth?.guest_cannot_create_list]);
+  }, [name, image, createList, updateList, reloadList, advanceMax, showNotification, resolveThumbnail, dictionary.auth?.guest_cannot_create_list]);
+
+  // Create-list step validated while a list already exists (a revisit): persist
+  // any name/thumbnail change, then advance. A metadata change resets `verified`
+  // server-side, so cap progress at Add cards and require re-validation.
+  const handleSaveCreateEdits = useCallback(async () => {
+    if (!listId) return;
+    const trimmed = name.trim();
+    if (!trimmed) {
+      showNotification(NAME_REQUIRED_FALLBACK, "error");
+      return;
+    }
+    const nameChanged = trimmed !== list?.name;
+    // A freshly picked local image is a data URL that differs from the hosted one.
+    const thumbChanged = !!image && image !== list?.thumbnail;
+    if (!nameChanged && !thumbChanged) {
+      setStepIndex(1);
+      return;
+    }
+    setIsCreating(true);
+    try {
+      const updates: { name?: string; thumbnail?: string; colors?: string[] | null } = {};
+      if (nameChanged) updates.name = trimmed;
+      if (thumbChanged && image) {
+        const { url, colors } = await resolveThumbnail(image);
+        updates.thumbnail = url;
+        updates.colors = colors ?? null;
+        setImage(url);
+      }
+      await updateList(listId, updates);
+      // Renaming/re-thumbnailing invalidates the prior moderation pass.
+      setModerationStatus("not_checked");
+      setMaxStepIndex(1);
+      const fresh = await reloadList(listId);
+      if (fresh) setList(fresh);
+      setName(trimmed);
+      setStepIndex(1);
+    } catch (error) {
+      console.error("Failed to save list details:", error);
+      showNotification(SAVE_FAILED_FALLBACK, "error");
+    } finally {
+      setIsCreating(false);
+    }
+  }, [listId, list?.name, list?.thumbnail, name, image, updateList, reloadList, resolveThumbnail, showNotification]);
 
   // The "Validate step" pill: its action depends on the current step.
   const handleValidateStep = useCallback(async () => {
     if (stepIndex === 0) {
-      // Defensive: never create a second list if one already exists (e.g. the
-      // user revisited Create, or a completed list was deep-linked). Move on.
+      // A list already exists (revisit / deep link): save any name/thumbnail
+      // edits and advance — never create a duplicate.
       if (listId) {
-        setStepIndex(1);
+        await handleSaveCreateEdits();
         return;
       }
       await handleCreateList();
@@ -235,7 +346,7 @@ function ListCreationPageInner() {
       // Retry a failed validation.
       setShowVisibilityModal(true);
     }
-  }, [stepIndex, items.length, listId, updateList, advanceMax, handleCreateList, showNotification, dictionary.editor?.empty_list_must_be_private]);
+  }, [stepIndex, items.length, listId, updateList, advanceMax, handleCreateList, handleSaveCreateEdits, showNotification, dictionary.editor?.empty_list_must_be_private]);
 
   // VisibilityChangeModal confirm on the Validate step: run the same moderation
   // pipeline as /edit, flip private -> unlisted, then park on share.
@@ -259,21 +370,17 @@ function ListCreationPageInner() {
         return;
       }
 
-      if (result.status === "verified") {
-        setModerationStatus("verified");
+      if (result.status === "verified" || result.status === "being_enhanced") {
+        // Set the returned status directly so a `being_enhanced` deck never
+        // flashes "verified" before the indicator appears.
+        setModerationStatus(result.status);
         const updates: { privacy?: PrivacyLevel; creationStep?: "share" } = { creationStep: "share" };
         // The "set to unlisted" validate behavior: only a private deck flips.
         if (currentPrivacy === "private") updates.privacy = "unlisted";
         await updateList(listId, updates);
         const refreshed = await reloadList(listId);
         if (refreshed) setList(refreshed);
-        setStepIndex(3);
-        advanceMax(3);
-        showNotification(
-          result.cardsRemoved
-            ? dictionary.moderation?.cards_removed || "Some items were removed for policy violations"
-            : dictionary.moderation?.review_passed || "Visibility updated"
-        );
+        await finishVerification(listId, result.status, Boolean(result.cardsRemoved));
         return;
       }
 
@@ -289,7 +396,7 @@ function ListCreationPageInner() {
       setModerationStatus("not_checked");
       showNotification(dictionary.editor?.visibility_update_failed || "Failed to update visibility", "error");
     }
-  }, [listId, list?.privacy, updateList, reloadList, advanceMax, showNotification, dictionary]);
+  }, [listId, list?.privacy, updateList, reloadList, finishVerification, showNotification, dictionary]);
 
   const finishFlow = useCallback(() => {
     router.push(`/${navLang}/edit`);
@@ -416,6 +523,7 @@ function ListCreationPageInner() {
           onListChanged={handleListChanged}
           onItemsChange={setItems}
           onListDeleted={handleListDeleted}
+          autoOpenAddForm
         />
       );
     }
@@ -429,7 +537,9 @@ function ListCreationPageInner() {
               {moderationStatus === "verified" ? dictionary.creation.validate_done : dictionary.creation.validate_intro}
             </p>
             <div className="mt-8 flex justify-center">
-              {moderationStatus === "under_verification" ? (
+              {moderationStatus === "being_enhanced" ? (
+                <EnhancingIndicator dictionary={dictionary} labelClassName="text-sm font-medium text-blue-300 inline-block" />
+              ) : moderationStatus === "under_verification" ? (
                 <div className="flex items-center gap-2 text-blue-300">
                   <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -461,7 +571,7 @@ function ListCreationPageInner() {
 
   return (
     <DashboardLayout
-      sidebar={<StepsSidebar stepIndex={stepIndex} maxStepIndex={maxStepIndex} minStepIndex={listId ? 1 : 0} onSelectStep={handleSelectStep} />}
+      sidebar={<StepsSidebar stepIndex={stepIndex} maxStepIndex={maxStepIndex} onSelectStep={handleSelectStep} />}
       notification={notification}
       autoOpenSidebarOnMobile
     >
@@ -471,7 +581,7 @@ function ListCreationPageInner() {
         <button
           type="button"
           onClick={handleValidateStep}
-          disabled={isCreating || moderationStatus === "under_verification" || !canValidateStep}
+          disabled={isCreating || moderationStatus === "under_verification" || moderationStatus === "being_enhanced" || !canValidateStep}
           className={`absolute bottom-6 left-1/2 z-40 -translate-x-1/2 ${PILL_BUTTON_CLASS_NAME}`}
         >
           {isCreating && (

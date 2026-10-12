@@ -71,9 +71,7 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
     const moderationRules = [
         dictionary?.moderation?.rule_no_sexual || "No sexual or nudity content",
         dictionary?.moderation?.rule_no_minors || "No content involving minors",
-        dictionary?.moderation?.rule_no_ads || "No ads or commercial displays",
-        dictionary?.moderation?.rule_no_drugs_weapons || "No drugs or weapons images",
-        dictionary?.moderation?.rule_no_copyrighted || "No copyrighted content with watermarks",
+        dictionary?.moderation?.rule_no_drugs_violence || "No promotion of drugs or violence",
     ];
 
     const confirmText = canConfirm
@@ -88,7 +86,7 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
             title={dictionary?.editor?.change_visibility_title || "Change Visibility"}
             confirmText={confirmText}
             cancelText={dictionary?.editor?.cancel || "Cancel"}
-            variant="warning"
+            variant="info"
             confirmDisabled={!canConfirm}
         >
             {showModerationRules ? (
@@ -104,7 +102,7 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
                         <ul className="space-y-1.5">
                             {moderationRules.map((rule, index) => (
                                 <li key={index} className="flex items-start gap-2 text-sm text-zinc-400">
-                                    <span className="text-red-500 mt-0.5">•</span>
+                                    <span className="text-green-500 mt-0.5">•</span>
                                     <span>{rule}</span>
                                 </li>
                             ))}

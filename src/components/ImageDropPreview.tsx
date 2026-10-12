@@ -14,8 +14,9 @@ type ImageDropPreviewProps = {
   value?: string;
   onChange: (value: string | undefined) => void;
   // Portrait renders a 3:4 frame (the card visual); square renders a 1:1 frame
-  // (the list thumbnail). The variant also drives the upload crop.
-  variant?: "portrait" | "square";
+  // (the list thumbnail); circle renders a 1:1 round frame (the profile avatar).
+  // The variant also drives the upload crop.
+  variant?: "portrait" | "square" | "circle";
   disabled?: boolean;
   // Optional filename base forwarded to processAndUploadImage for pick/drop.
   uploadFilename?: string;
@@ -26,10 +27,11 @@ type ImageDropPreviewProps = {
 };
 
 // The shared click / drag-drop / paste image uploader used by the card creation
-// panel (portrait) and the list edit modal (square). Empty shows the dashed drop
-// zone; filled shows renderPreview (or a cover image) plus the remove cross and
-// an uploading overlay. Picked/dropped files upload immediately to a URL, while
-// a clipboard paste stays a data URL for the caller to upload on save.
+// panel (portrait), the list edit modal (square) and the profile modal (circle).
+// Empty shows the dashed drop zone; filled shows renderPreview (or a cover image)
+// plus the remove cross and an uploading overlay. Picked/dropped files upload
+// immediately to a URL, while a clipboard paste stays a data URL for the caller
+// to upload on save.
 export default function ImageDropPreview({
   value,
   onChange,
@@ -52,8 +54,10 @@ export default function ImageDropPreview({
   const [lastRect, setLastRect] = useState<Area | null>(null);
 
   const isDisabled = disabled || isUploading;
-  const uploadVariant: ImageVariant = variant === "square" ? "square" : "portrait";
-  const aspectClass = variant === "square" ? "aspect-square" : "aspect-[3/4]";
+  const isCircle = variant === "circle";
+  const uploadVariant: ImageVariant = variant === "portrait" ? "portrait" : "square";
+  const aspectClass = variant === "portrait" ? "aspect-[3/4]" : "aspect-square";
+  const roundedClass = isCircle ? "rounded-full" : "rounded-xl";
 
   const { handlePaste } = useClipboardImage((dataUrl) => {
     setOriginalFile(null);
@@ -189,11 +193,11 @@ export default function ImageDropPreview({
             renderPreview(value)
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={value} alt="" className="absolute inset-0 h-full w-full rounded-xl object-cover" />
+            <img src={value} alt="" className={`absolute inset-0 h-full w-full ${roundedClass} object-cover`} />
           )}
           {editing && canEdit && fullSource ? (
             <div
-              className="absolute inset-0 z-30 overflow-hidden rounded-xl bg-zinc-950"
+              className={`absolute inset-0 z-30 overflow-hidden ${roundedClass} bg-zinc-950`}
             >
               <ImageRepositionEditor
                 src={fullSource}
@@ -230,7 +234,7 @@ export default function ImageDropPreview({
             </>
           )}
           {isUploading && (
-            <div className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-zinc-950/60">
+            <div className={`absolute inset-0 z-20 flex items-center justify-center ${roundedClass} bg-zinc-950/60`}>
               {spinner}
             </div>
           )}
@@ -241,7 +245,7 @@ export default function ImageDropPreview({
           tabIndex={0}
           onClick={openPicker}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(); } }}
-          className={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-700 bg-zinc-900/50 p-6 text-center ${isDisabled ? "pointer-events-none opacity-50" : "hover:border-zinc-600 hover:bg-zinc-800/50"}`}
+          className={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center ${isCircle ? "gap-2 p-2" : "gap-3 p-6"} ${roundedClass} border-2 border-dashed border-zinc-700 bg-zinc-900/50 text-center ${isDisabled ? "pointer-events-none opacity-50" : "hover:border-zinc-600 hover:bg-zinc-800/50"}`}
         >
           {isUploading ? (
             <>
@@ -250,30 +254,33 @@ export default function ImageDropPreview({
             </>
           ) : (
             <>
-              <svg className="h-8 w-8 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className={`${isCircle ? "h-6 w-6" : "h-8 w-8"} text-zinc-600`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <div className="text-sm text-zinc-400">
-                <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
-              </div>
+              {!isCircle && (
+                <div className="text-sm text-zinc-400">
+                  <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
+                </div>
+              )}
               <button
                 type="button"
+                title={dictionary.editor.paste_clipboard}
                 onClick={(e) => { e.stopPropagation(); handlePaste(); }}
                 disabled={isDisabled}
-                className="inline-flex items-center gap-2 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-300 hover:bg-zinc-800"
+                className={`inline-flex items-center gap-2 rounded-md border border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 ${isCircle ? "p-1.5" : "px-3 py-2 text-sm"}`}
               >
                 <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                 </svg>
-                {dictionary.editor.paste_clipboard}
+                {!isCircle && dictionary.editor.paste_clipboard}
               </button>
             </>
           )}
         </div>
       )}
       {isDragOver && (
-        <div className="pointer-events-none absolute inset-0 z-20 rounded-xl border-2 border-blue-500 bg-blue-950/40" />
+        <div className={`pointer-events-none absolute inset-0 z-20 ${roundedClass} border-2 border-blue-500 bg-blue-950/40`} />
       )}
       <input
         ref={fileInputRef}

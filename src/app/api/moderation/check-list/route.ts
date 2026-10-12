@@ -148,31 +148,40 @@ export async function POST(request: NextRequest) {
             listStatus = 'not_checked';
         }
 
-        await updateListVerified(listId, listStatus);
+        // A verified list with images still to process enters the transient
+        // `being_enhanced` status; the background pipeline promotes it to
+        // `verified` once every card settles. A verified list with nothing to
+        // process (empty, or no card images) is `verified` outright.
+        const freshCards = await getAllCardsForList(listId);
+        const verifiedCards = freshCards
+            .filter((card) => card.verified === 'verified' && card.imageURL)
+            .map((card) => ({ id: card.id, imageURL: card.imageURL }));
+        const finalStatus: 'verified' | 'not_checked' | 'being_enhanced' =
+            listStatus === 'verified' && verifiedCards.length > 0 ? 'being_enhanced' : listStatus;
 
-        // Once a list is verified, generate its parallax assets in the
-        // background (Modal L4 GPU). This never blocks the response: cards are
-        // playable immediately with the flat image and gain depth/parallax when
-        // the pipeline finishes. Failures stay queued/failed for the backfill
-        // script (scripts/backfill-card-images.ts) to retry.
-        if (listStatus === 'verified') {
+        await updateListVerified(listId, finalStatus);
+
+        // Generate the parallax/color assets in the background (Modal L4 GPU).
+        // This never blocks the response: cards are playable immediately with the
+        // flat image and gain depth/parallax when the pipeline finishes. The list
+        // is promoted to `verified` once processing settles - a failed image still
+        // renders flat, so it must not hold the deck back (the `list-status` poll
+        // self-heals the rare case where this hook never runs).
+        if (finalStatus === 'being_enhanced') {
             after(async () => {
                 try {
-                    const verifiedCards = (await getAllCardsForList(listId))
-                        .filter((card) => card.verified === 'verified' && card.imageURL)
-                        .map((card) => ({ id: card.id, imageURL: card.imageURL }));
-                    if (verifiedCards.length > 0) {
-                        await processCards(verifiedCards);
-                    }
+                    await processCards(verifiedCards);
                 } catch (error) {
                     console.error('[check-list] card image pipeline failed:', error);
+                } finally {
+                    await updateListVerified(listId, 'verified');
                 }
             });
         }
 
         return NextResponse.json({
             listId,
-            status: listStatus,
+            status: finalStatus,
             cardsRemoved,
             hasErrors,
             nameVerified,

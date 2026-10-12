@@ -67,7 +67,7 @@ function StepBadge({
         : "border-zinc-800 text-zinc-600";
   return (
     <span
-      className={`mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${tone}`}
+      className={`mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-base font-semibold leading-none ${tone}`}
     >
       {completed ? <CheckIcon /> : index + 1}
     </span>
@@ -87,7 +87,7 @@ export default function StepsSidebar({ stepIndex, maxStepIndex, onSelectStep }: 
       <div className="space-y-1">
         {STEP_LABEL_KEYS.map((key, index) => {
           const isCurrent = index === stepIndex;
-          const isCompleted = index < stepIndex;
+          const isCompleted = index < maxStepIndex;
           const isClickable = index <= maxStepIndex;
           return (
             <SidebarItem

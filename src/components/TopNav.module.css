@@ -56,6 +56,10 @@
     @apply flex items-center gap-2 rounded-md px-3 py-2.5 text-lg hover:bg-white/10;
 }
 
+.linkDanger {
+    @apply text-red-400;
+}
+
 .authContainer {
     /* min-w-0 lets the bar absorb a long username (truncated below) instead of
        overflowing once the Create list pill takes the remaining slack. */

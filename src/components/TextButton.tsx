@@ -8,7 +8,7 @@ interface TextButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> 
 
 export default function TextButton({ href, children, className, ...props }: TextButtonProps) {
     const baseStyles =
-        "group relative flex items-center justify-center rounded-full border-2 text-sm font-bold transition-all border-white bg-white text-zinc-900 enabled:hover:bg-black enabled:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed";
+        "group relative flex items-center justify-center rounded-full border-2 text-sm font-bold transition-all border-white bg-white text-zinc-900 enabled:hover:bg-black enabled:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]";
 
     const combinedClassName = `${baseStyles} ${className || ""}`;
 

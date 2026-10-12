@@ -11,6 +11,7 @@ import { needsPermissionPrompt, requestMotionPermission } from "../lib/deviceMot
 import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 import { EVENT } from "@/lib/analytics/events";
 import AuthModal from "./AuthModal";
+import BurgerMenu, { BurgerElement } from "./BurgerMenu";
 import CompleteProfileModal from "./CompleteProfileModal";
 import CreateListButton, { createListHref } from "./CreateListButton";
 import EditProfileModal from "./EditProfileModal";
@@ -19,43 +20,6 @@ import UserAvatar from "./UserAvatar";
 
 const BRAND_NAME = "smashmaker.cards";
 
-const NAV_ICON_SIZE = 20;
-
-const NAV_ICONS = {
-  home: (
-    <>
-      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-      <polyline points="9 22 9 12 15 12 15 22" />
-    </>
-  ),
-  pen: <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4z" />,
-  book: (
-    <>
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-    </>
-  ),
-} as const;
-
-function NavIcon({ name }: { name: keyof typeof NAV_ICONS }) {
-  return (
-    <svg
-      width={NAV_ICON_SIZE}
-      height={NAV_ICON_SIZE}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      {NAV_ICONS[name]}
-    </svg>
-  );
-}
-
 export default function TopNav({ logo }: { logo?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -63,8 +27,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [reportBugOpen, setReportBugOpen] = useState(false);
   const [isMobileFormat, setIsMobileFormat] = useState(false);
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const profileRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const {
     user,
@@ -120,8 +83,8 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
 
   // Dynamically compute exact TopNav height for pages that need to sit flush beneath it
   useEffect(() => {
-    if (!panelRef.current?.parentElement) return;
-    const navContainer = panelRef.current.parentElement;
+    const navContainer = containerRef.current;
+    if (!navContainer) return;
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -139,20 +102,6 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
     return () => resizeObserver.disconnect();
   }, []);
 
-  // Close profile dropdown when clicking outside
-  useEffect(() => {
-    const onClickOutside = (e: MouseEvent) => {
-      if (
-        profileRef.current &&
-        !profileRef.current.contains(e.target as Node)
-      ) {
-        setProfileOpen(false);
-      }
-    };
-    if (profileOpen) document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
-  }, [profileOpen]);
-
   // Display name: "Guest" for guests, username for regular users
   const displayName = isGuest
     ? dictionary.auth.guest_display_name || "Guest"
@@ -160,7 +109,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
 
   return (
     <>
-      <div className={styles.container}>
+      <div className={styles.container} ref={containerRef}>
         <Link href={`/${navLang}/home`} className={styles.logo} data-analytics-id={EVENT.navHome}>
           {logo}
           {!isMobileFormat ? <span>{BRAND_NAME}</span> : null}
@@ -176,13 +125,16 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
           {!loading && (
             <>
               {user ? (
-                <div className="relative min-w-0" ref={profileRef}>
+                <div className="relative min-w-0">
                   <button
-                    onClick={() =>
-                      isGuest
-                        ? setAuthModalOpen(true)
-                        : setProfileOpen(!profileOpen)
-                    }
+                    onClick={() => {
+                      if (isGuest) {
+                        setAuthModalOpen(true);
+                        return;
+                      }
+                      setProfileOpen((v) => !v);
+                      setOpen(false);
+                    }}
                     className={`${styles.profile} cursor-pointer`}
                     data-analytics-id={EVENT.navProfileOpen}
                   >
@@ -197,59 +149,6 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                     />
                     <span className={styles.username}>{displayName}</span>
                   </button>
-
-                  {profileOpen && !isGuest && (
-                    <div className="absolute right-0 top-14 w-64 rounded-xl border p-2 shadow-xl backdrop-blur-xl border-white/10 bg-black/80">
-                      <div className="flex items-start justify-between gap-2 px-3 py-2">
-                        <div className="min-w-0 text-sm text-zinc-400">
-                          {user.email}
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setReportBugOpen(true);
-                            setProfileOpen(false);
-                          }}
-                          className={`${styles.settingButton} !bg-transparent hover:!bg-white/20`}
-                          title={dictionary.profile.report_bug.open}
-                          aria-label={dictionary.profile.report_bug.open}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="h-5 w-5 bg-current"
-                            style={{
-                              WebkitMaskImage: "url('/contact.svg')",
-                              maskImage: "url('/contact.svg')",
-                              WebkitMaskRepeat: "no-repeat",
-                              maskRepeat: "no-repeat",
-                              WebkitMaskPosition: "center",
-                              maskPosition: "center",
-                              WebkitMaskSize: "contain",
-                              maskSize: "contain",
-                            }}
-                          />
-                        </button>
-                      </div>
-                      <button
-                        onClick={() => {
-                          setEditProfileOpen(true);
-                          setProfileOpen(false);
-                        }}
-                        className="w-full rounded-md px-3 py-2 text-left text-base text-zinc-200 hover:bg-white/10"
-                      >
-                        {dictionary.nav.edit_profile}
-                      </button>
-                      <button
-                        onClick={() => {
-                          logout();
-                          setProfileOpen(false);
-                        }}
-                        className="w-full rounded-md px-3 py-2 text-left text-base text-red-400 hover:bg-white/10"
-                      >
-                        {dictionary.nav.logout}
-                      </button>
-                    </div>
-                  )}
                 </div>
               ) : (
                 <>
@@ -267,7 +166,10 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
 
           <button
             aria-label="Open menu"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => {
+              setOpen((v) => !v);
+              setProfileOpen(false);
+            }}
             className={`${styles.menuButton} cursor-pointer`}
             data-analytics-id={EVENT.navMenuOpen}
           >
@@ -277,22 +179,13 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
           </button>
         </div>
 
-        {/* Overlay */}
-        {open ? (
-          <div className={styles.overlay} onClick={() => setOpen(false)} />
-        ) : null}
-
-        {/* Panel */}
-        <div
-          ref={panelRef}
-          className={`${styles.panel} ${open ? styles.panelOpen : styles.panelClosed}`}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <div className={styles.menuLabel} style={{ marginBottom: 0 }}>
-              {dictionary.nav.menu}
-            </div>
-
-            <div className={styles.settingsContainer}>
+        {/* Burger menu panel */}
+        <BurgerMenu
+          open={open}
+          onClose={() => setOpen(false)}
+          title={dictionary.nav.menu}
+          settings={
+            <>
               <button
                 onClick={() => toggleSound()}
                 className={`${styles.settingButton} ${!soundsEnabled ? styles.crossedOut : ""}`}
@@ -373,37 +266,83 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                   </svg>
                 </button>
               )}
-            </div>
-          </div>
+            </>
+          }
+        >
+          <BurgerElement
+            href={`/${navLang}/home`}
+            icon="home"
+            label={dictionary.nav.home}
+            onClick={() => setOpen(false)}
+            analyticsId={EVENT.navHome}
+          />
+          <BurgerElement
+            href={`/${navLang}/edit`}
+            icon="pen"
+            label={dictionary.nav.edit_lists}
+            onClick={() => setOpen(false)}
+          />
+          <BurgerElement
+            href={`/${navLang}/smashed`}
+            icon="book"
+            label={dictionary.nav.smashed_lists}
+            onClick={() => setOpen(false)}
+          />
+        </BurgerMenu>
 
-          <nav className={styles.nav}>
-            <Link
-              href={`/${navLang}/home`}
-              className={styles.link}
-              onClick={() => setOpen(false)}
-              data-analytics-id={EVENT.navHome}
-            >
-              <NavIcon name="home" />
-              {dictionary.nav.home}
-            </Link>
-            <Link
-              href={`/${navLang}/edit`}
-              className={styles.link}
-              onClick={() => setOpen(false)}
-            >
-              <NavIcon name="pen" />
-              {dictionary.nav.edit_lists}
-            </Link>
-            <Link
-              href={`/${navLang}/smashed`}
-              className={styles.link}
-              onClick={() => setOpen(false)}
-            >
-              <NavIcon name="book" />
-              {dictionary.nav.smashed_lists}
-            </Link>
-          </nav>
-        </div>
+        {/* User panel (reuses the same BurgerMenu component) */}
+        {user && !isGuest && (
+          <BurgerMenu
+            open={profileOpen}
+            onClose={() => setProfileOpen(false)}
+            title={dictionary.nav.user}
+            settings={
+              <button
+                type="button"
+                onClick={() => {
+                  setReportBugOpen(true);
+                  setProfileOpen(false);
+                }}
+                className={styles.settingButton}
+                title={dictionary.profile.report_bug.open}
+                aria-label={dictionary.profile.report_bug.open}
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-5 w-5 bg-current"
+                  style={{
+                    WebkitMaskImage: "url('/contact.svg')",
+                    maskImage: "url('/contact.svg')",
+                    WebkitMaskRepeat: "no-repeat",
+                    maskRepeat: "no-repeat",
+                    WebkitMaskPosition: "center",
+                    maskPosition: "center",
+                    WebkitMaskSize: "contain",
+                    maskSize: "contain",
+                  }}
+                />
+              </button>
+            }
+          >
+            <BurgerElement
+              icon="user"
+              label={dictionary.nav.edit_profile}
+              onClick={() => {
+                setEditProfileOpen(true);
+                setProfileOpen(false);
+              }}
+            />
+            <BurgerElement
+              icon="logout"
+              label={dictionary.nav.logout}
+              danger
+              onClick={() => {
+                logout();
+                setProfileOpen(false);
+              }}
+            />
+          </BurgerMenu>
+        )}
       </div>
 
       <AuthModal

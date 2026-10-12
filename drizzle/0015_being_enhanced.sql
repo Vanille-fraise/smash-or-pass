@@ -1,0 +1,1 @@
+ALTER TYPE "public"."verified" ADD VALUE 'being_enhanced';

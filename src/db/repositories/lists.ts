@@ -36,7 +36,7 @@ export type DbOwnedListSummary = {
     verifiedThumbnail: string | null;
     autoThumbnail: string | null;
     privacy: ListPrivacy;
-    verified: 'not_checked' | 'under_verification' | 'verified';
+    verified: 'not_checked' | 'under_verification' | 'verified' | 'being_enhanced';
     creationStep: string | null;
     updatedAt: Date;
     itemCount: number;
@@ -457,7 +457,7 @@ export async function updateCardVerified(cardId: string, status: 'not_checked' |
 }
 
 // Update list verification status
-export async function updateListVerified(listId: string, status: 'not_checked' | 'under_verification' | 'verified'): Promise<void> {
+export async function updateListVerified(listId: string, status: 'not_checked' | 'under_verification' | 'verified' | 'being_enhanced'): Promise<void> {
     await db.update(lists).set({ verified: status, updatedAt: new Date() }).where(eq(lists.id, listId));
 }
 

@@ -24,7 +24,7 @@ export type SmashList = {
   description?: string;
   cards: string[]; // Array of Card IDs
   privacy: "public" | "private" | "unlisted";
-  verified: "not_checked" | "under_verification" | "verified";
+  verified: "not_checked" | "under_verification" | "verified" | "being_enhanced";
   thumbnail?: string;
   verifiedThumbnail?: string;
   autoThumbnail?: string;
@@ -71,7 +71,7 @@ export type OwnedSmashListSummary = {
   verifiedThumbnail?: string;
   autoThumbnail?: string;
   privacy: "public" | "private" | "unlisted";
-  verified?: "not_checked" | "under_verification" | "verified";
+  verified?: "not_checked" | "under_verification" | "verified" | "being_enhanced";
   creationStep?: CreationStep | null;
   updatedAt: string;
   itemCount: number;
@@ -158,6 +158,26 @@ function mapDbCardToSmashCard(c: DbCard): SmashCard {
   }
 
   return smashCard;
+}
+
+// Card-image statuses that mean "the pipeline is done with this card" (success or
+// permanent failure). Anything else (a missing row, `queued`, `processing`) is
+// still pending, so the list is mid-enhancement.
+const TERMINAL_CARD_IMAGE_STATUSES = new Set(['ready', 'failed']);
+
+// Whether any verified card on the list still has image assets that are not
+// terminal (`ready`/`failed`). Independent of the list's own status: used to
+// self-heal a `being_enhanced` list back to `verified` once the pipeline has
+// settled. `ready`/`failed` are terminal so this always eventually clears - a
+// permanently failed image does not spin forever.
+export async function listHasPendingCardImages(listId: string): Promise<boolean> {
+  const dbList = await listRepo.getListById(listId);
+  if (!dbList) return false;
+  return dbList.cards.some(
+    (c) =>
+      c.verified === 'verified' &&
+      (!c.cardImage || !TERMINAL_CARD_IMAGE_STATUSES.has(c.cardImage.status))
+  );
 }
 
 async function populateCreator(list: SmashList): Promise<PublicSmashList> {

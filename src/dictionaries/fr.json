@@ -134,6 +134,7 @@
         "card_description": "Description de la carte",
         "create_card": "Créer la carte",
         "card_visual": "Visuel de la carte",
+        "edit_deck": "Modifier le deck",
         "list_name": "Nom du deck",
         "list_thumbnail_optional": "Miniature du deck (facultatif)",
         "or": "OU",

@@ -192,9 +192,12 @@ const Card = React.forwardRef<CardHandle, CardProps>(
     // the pointer leaves an idle auto-orbit keeps the card alive. Each frame it
     // publishes the angle it rotated the body to (cardTilt) and <ParallaxCanvas>
     // drives its depth shift straight off that, so the parallax is always based
-    // on the card tilt and can never drift out of phase with it. Gated to the
-    // interactive parallax card; stacked/preload/loading/flat cards never tilt.
-    const tiltEnabled = Boolean(imageSrc && depthSrc && !effectiveDisabled);
+    // on the card tilt and can never drift out of phase with it. Gated to a
+    // processed card: one with a depth map gets parallax, a color-only card (a
+    // tiny image the pipeline graded but skipped depth for) still tilts + grades.
+    // Preload/unprocessed cards (neither depthSrc nor precomputed) stay flat.
+    const hasGradedSurface = Boolean(imageSrc && (depthSrc || precomputed));
+    const tiltEnabled = Boolean(hasGradedSurface && !effectiveDisabled);
     const tiltParamsRef = useRef(params ?? DEFAULT_MOTION_PARAMS);
     // Card kind steers the idle entry (cutouts swing, scenes settle from a
     // left parallax offset owned by ParallaxCanvas); held in a ref so the
@@ -815,7 +818,7 @@ const Card = React.forwardRef<CardHandle, CardProps>(
                 className={styles.monochromeSurface}
                 style={{ backgroundColor: monochrome === "black" ? "#000" : "#fff" }}
               />
-            ) : imageSrc && depthSrc ? (
+            ) : imageSrc && (depthSrc || precomputed) ? (
               <ParallaxCanvas
                 imageSrc={imageSrc}
                 depthSrc={depthSrc}

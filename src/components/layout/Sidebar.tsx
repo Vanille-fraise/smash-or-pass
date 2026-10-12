@@ -17,7 +17,7 @@ export default function Sidebar({ title, children, footer }: SidebarProps) {
         // 16px below the divider line, putting the title itself ~8px under it
         // - just below the divider continued across the whole screen.
         <div
-            className="flex h-full w-80 flex-col"
+            className="flex h-full w-72 flex-col"
             style={{ paddingTop: "calc(var(--navbar-height, 48px) + 2.5rem)" }}
         >
             <div className="p-4">

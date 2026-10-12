@@ -40,7 +40,6 @@ export default function CreateListStep({ name, onNameChange, image, onImageChang
             value={image}
             onChange={onImageChange}
             variant="square"
-            className="mx-auto w-full max-w-[200px]"
           />
         </div>
       </div>

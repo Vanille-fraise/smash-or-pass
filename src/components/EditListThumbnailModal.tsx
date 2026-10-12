@@ -44,6 +44,7 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
 
     return (
         <Modal isOpen={isOpen} onClose={onClose}>
+            <Text variant="h2" className="mb-6 text-center">{dictionary.editor.edit_deck}</Text>
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
                     <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.list_name}</Text>
@@ -61,7 +62,6 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
                         value={image}
                         onChange={setImage}
                         variant="square"
-                        className="mx-auto w-full max-w-[200px]"
                     />
                 </div>
 

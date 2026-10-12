@@ -72,14 +72,14 @@ export default function Deck({ initialListId }: DeckProps) {
   // (interactive) card and the stacked card below both get them, so the stacked
   // card renders the same graded artwork frozen at rest; preload cards stay flat.
   const topCardPrecomputed = useMemo<ParallaxPrecomputed | undefined>(() => {
-    if (!topCard?.depthSrc) return undefined;
-    if (typeof topCard.depthMin !== "number" || typeof topCard.depthRange !== "number") {
-      return undefined;
-    }
+    // Build precomputed for ANY processed card: depth-bearing (parallax) or
+    // color-only (a tiny image the pipeline graded but gave no depth map). Both
+    // carry colorStats + scalars, so the WebGL surface renders graded either way.
+    if (!topCard || (!topCard.depthSrc && !topCard.colorStats)) return undefined;
     return {
       colorStats: topCard.colorStats ?? null,
-      depthMin: topCard.depthMin,
-      depthRange: topCard.depthRange,
+      depthMin: topCard.depthMin ?? 0,
+      depthRange: topCard.depthRange ?? 1,
       edgeJump: topCard.edgeJump ?? null,
     };
   }, [topCard]);
@@ -87,14 +87,11 @@ export default function Deck({ initialListId }: DeckProps) {
   // Same scalars for the card below the top one, so its frozen preview matches
   // the graded surface it becomes on promotion (no vanilla-to-graded jump).
   const nextCardPrecomputed = useMemo<ParallaxPrecomputed | undefined>(() => {
-    if (!nextCard?.depthSrc) return undefined;
-    if (typeof nextCard.depthMin !== "number" || typeof nextCard.depthRange !== "number") {
-      return undefined;
-    }
+    if (!nextCard || (!nextCard.depthSrc && !nextCard.colorStats)) return undefined;
     return {
       colorStats: nextCard.colorStats ?? null,
-      depthMin: nextCard.depthMin,
-      depthRange: nextCard.depthRange,
+      depthMin: nextCard.depthMin ?? 0,
+      depthRange: nextCard.depthRange ?? 1,
       edgeJump: nextCard.edgeJump ?? null,
     };
   }, [nextCard]);

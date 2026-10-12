@@ -62,6 +62,11 @@ BORDER_STD_MAX = 25.0               # must be near-uniform to count as solid BG
 TRIM_MARGIN_FRACTION = 0.03         # margin kept around the subject bbox when trimming
 SRGB_TO_LINEAR_EXPONENT = 2.2
 
+# Resolution gate for the parallax stage (mirrors modal_app.py). The fetched
+# source is the browser's post-crop/resize copy; under this many total pixels we
+# run the COLOR stage only (foreground + colorStats, no depth map).
+MIN_PARALLAX_PIXELS = 50_000
+
 # Keep identical to modal_app.py's PIPELINE_VERSION / CARD_IMAGE_PIPELINE_VERSION
 # so locally-processed rows are indistinguishable from Modal-processed ones.
 PIPELINE_VERSION = "modal-1.0.0"
@@ -483,6 +488,36 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
     t0 = time.time()
 
     img = ImageOps.exif_transpose(fetch_source(source_url))
+
+    # Resolution gate: a too-small used image skips the parallax stage entirely
+    # (no Lucida matte, no Depth-Anything-3, no depth PNG). We still upload the
+    # foreground to R2 (CORS-clean for the WebGL texture) and compute colorStats,
+    # so the card renders graded + tilted on display with no depth displacement.
+    gw, gh = img.size
+    if gw * gh < MIN_PARALLAX_PIXELS:
+        rgba = img.convert("RGBA")
+        if fg_put:
+            put_bytes(fg_put, pil_to_png_bytes(rgba))
+            foreground_url = fg_public
+        else:
+            foreground_url = None
+        return {
+            "id": card_id,
+            "ok": True,
+            "kind": "scene",
+            "classification": "color-only",
+            "classificationDetail": f"{gw}x{gh} < {MIN_PARALLAX_PIXELS}px: parallax skipped",
+            "foregroundUrl": foreground_url,
+            "depthUrl": None,
+            "colorStats": compute_image_stats(np.asarray(rgba)),
+            "depthMin": 0.0,
+            "depthRange": 1.0,
+            "edgeJump": None,
+            "width": int(gw),
+            "height": int(gh),
+            "durationS": round(time.time() - t0, 2),
+        }
+
     classification = classify_image(img)
     kind_class = classification.kind
 

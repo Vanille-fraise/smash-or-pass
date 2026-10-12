@@ -1,3 +1,5 @@
+Now I have a comprehensive understanding of the changes. Let me update the database design documentation to reflect the new `creation_step` field for tracking guided list creation progress.
+
 # Database Design
 
 <cite>
@@ -12,16 +14,21 @@
 - [route.ts](file://src/app/api/events/route.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
-- [0010_illegal_vivisector.sql](file://drizzle/0010_illegal_vivisector.sql)
-- [0011_workable_brother_voodoo.sql](file://drizzle/0011_workable_brother_voodoo.sql)
+- [smashLists.ts](file://src/lib/smashLists.ts)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [StepsSidebar.tsx](file://src/components/list-creation/StepsSidebar.tsx)
+- [CreateListStep.tsx](file://src/components/list-creation/CreateListStep.tsx)
+- [ShareStep.tsx](file://src/components/list-creation/ShareStep.tsx)
+- [0014_puzzling_rachel_grey.sql](file://drizzle/0014_puzzling_rachel_grey.sql)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Enhanced card image processing pipeline with deferred card creation capability via optional `card` parameter in `ProcessCardInput` type
-- Added support for creating card database rows only after all image assets are processed and marked as ready
-- Updated manual verification workflow to leverage deferred card creation for improved data integrity
-- Enhanced card lifecycle management to ensure cards never appear in lists before full processing completion
+- Added new `creation_step` field to the lists table for tracking guided list creation progress
+- Implemented four-step guided list creation workflow: Create List → Add Cards → Validate → Share
+- Enhanced list creation and update operations to support step progression tracking
+- Updated data model to include CreationStep type with values 'add_cards', 'validate', and 'share'
+- Integrated guided creation flow with moderation and validation processes
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -29,17 +36,18 @@
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Analytics Star Schema](#analytics-star-schema)
-7. [Enhanced Card Image Processing Pipeline](#enhanced-card-image-processing-pipeline)
-8. [Deferred Card Creation Workflow](#deferred-card-creation-workflow)
-9. [Dependency Analysis](#dependency-analysis)
-10. [Performance Considerations](#performance-considerations)
-11. [Troubleshooting Guide](#troubleshooting-guide)
-12. [Conclusion](#conclusion)
-13. [Appendices](#appendices)
+6. [Guided List Creation Workflow](#guided-list-creation-workflow)
+7. [Analytics Star Schema](#analytics-star-schema)
+8. [Enhanced Card Image Processing Pipeline](#enhanced-card-image-processing-pipeline)
+9. [Deferred Card Creation Workflow](#deferred-card-creation-workflow)
+10. [Dependency Analysis](#dependency-analysis)
+11. [Performance Considerations](#performance-considerations)
+12. [Troubleshooting Guide](#troubleshooting-guide)
+13. [Conclusion](#conclusion)
+14. [Appendices](#appendices)
 
 ## Introduction
-This document provides comprehensive data model documentation for the Smash or Pass application database. It focuses on entity relationships among users, smash lists, reviews, votes, avatars, card images, and the new analytics star schema; field definitions and constraints; indexes and referential integrity; data access patterns via repository classes; caching strategies; query optimization techniques; data lifecycle and retention policies; and security and privacy considerations. The schema is defined using Drizzle ORM and migrations are managed through Drizzle Kit. **Updated** to include the enhanced card image pipeline with deferred card creation capability that ensures data integrity by preventing cards from appearing in lists before their parallax assets are fully processed.
+This document provides comprehensive data model documentation for the Smash or Pass application database. It focuses on entity relationships among users, smash lists, reviews, votes, avatars, card images, and the new analytics star schema; field definitions and constraints; indexes and referential integrity; data access patterns via repository classes; caching strategies; query optimization techniques; data lifecycle and retention policies; and security and privacy considerations. The schema is defined using Drizzle ORM and migrations are managed through Drizzle Kit. **Updated** to include the enhanced card image pipeline with deferred card creation capability that ensures data integrity by preventing cards from appearing in lists before their parallax assets are fully processed, as well as the new guided list creation workflow with step progression tracking.
 
 ## Project Structure
 The database layer is organized under src/db with:
@@ -50,11 +58,13 @@ The database layer is organized under src/db with:
 - Enhanced card image processing pipeline with deferred card creation
 - Manual verification system leveraging deferred card creation
 - Analytics event tracking system with dictionary encoding
+- Guided list creation workflow with step progression tracking
 
 ```mermaid
 graph TB
 subgraph "App Layer"
 API["API Routes"]
+GuidedCreation["Guided List Creation UI"]
 end
 subgraph "Data Access Layer"
 RepoLists["Repository: Lists"]
@@ -78,6 +88,7 @@ API --> RepoReviews
 API --> RepoUsers
 API --> RepoCardImages
 API --> RepoAnalytics
+GuidedCreation --> RepoLists
 RepoLists --> DB
 RepoReviews --> DB
 RepoUsers --> DB
@@ -100,12 +111,13 @@ Tracker --> API
 - [analytics.ts](file://src/db/repositories/analytics.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
 
 ## Core Components
 The core data model centers around these entities:
 - User: Represents an authenticated user profile and account state
 - Avatar: Stores avatar image metadata and references per user
-- Smash List: A curated collection of items (e.g., cards) associated with a user
+- Smash List: A curated collection of items (e.g., cards) associated with a user, now including guided creation progress tracking
 - Card: Individual items within a list with optional processed image assets
 - Review: A review entry tied to a specific list and item
 - Vote: A vote record linked to a review and optionally a user
@@ -120,23 +132,27 @@ Key responsibilities:
 - Manage the enhanced card image processing pipeline with deferred card creation
 - Support manual verification workflows with deferred card insertion
 - Track user interactions and system events with optimized storage
+- **New**: Track guided list creation progress through the creation_step field
 
 **Section sources**
 - [schema.ts](file://src/db/schema.ts)
 - [index.ts](file://src/db/index.ts)
+- [smashLists.ts](file://src/lib/smashLists.ts)
 
 ## Architecture Overview
-The data architecture follows a layered approach with enhanced card image processing and analytics capabilities:
+The data architecture follows a layered approach with enhanced card image processing, analytics capabilities, and guided list creation:
 - API routes handle HTTP requests, validate inputs, and call repositories
 - Repositories implement CRUD operations and complex queries using Drizzle ORM
 - Enhanced card image pipeline processes raw images into parallax assets via Modal GPU service with deferred card creation
 - Manual verification system leverages deferred card creation for improved data integrity
 - Analytics system tracks user interactions with dictionary-encoded dimensions for storage efficiency
+- Guided list creation workflow manages multi-step list creation with progress persistence
 - The database enforces constraints and indexes for performance and integrity
 
 ```mermaid
 sequenceDiagram
 participant Client as "Client"
+participant GuidedUI as "Guided List Creation UI"
 participant API as "API Route"
 participant Repo as "Repository"
 participant ManualVerify as "Manual Verification"
@@ -144,8 +160,8 @@ participant Pipeline as "Enhanced Card Image Pipeline"
 participant Analytics as "Analytics System"
 participant Modal as "Modal GPU Service"
 participant DB as "Database"
-Client->>API : "HTTP Request"
-API->>API : "Validate Input"
+Client->>GuidedUI : "Start Guided Creation"
+GuidedUI->>API : "Create List with Step Progress"
 API->>Repo : "Call Repository Method"
 Repo->>DB : "Execute Query/Mutation"
 Note over Repo,Pipeline : Optional : Trigger card image processing
@@ -163,7 +179,8 @@ Repo->>Analytics : "Log analytics event"
 Analytics->>DB : "Insert event with dictionary encoding"
 DB-->>Repo : "Result"
 Repo-->>API : "Transformed Result"
-API-->>Client : "HTTP Response"
+API-->>GuidedUI : "HTTP Response with Step Progress"
+GuidedUI-->>Client : "Updated UI State"
 ```
 
 **Diagram sources**
@@ -172,11 +189,12 @@ API-->>Client : "HTTP Response"
 - [schema.ts](file://src/db/schema.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
 
 ## Detailed Component Analysis
 
 ### Data Model Entities and Relationships
-The following diagram outlines the primary entities and their relationships, including the new analytics star schema and enhanced card image processing:
+The following diagram outlines the primary entities and their relationships, including the new analytics star schema, enhanced card image processing, and guided list creation tracking:
 
 ```mermaid
 erDiagram
@@ -210,6 +228,7 @@ text verified_name
 text verified_thumbnail
 text colors
 enum verified
+text creation_step
 timestamp created_at
 timestamp updated_at
 integer version
@@ -322,6 +341,7 @@ Notes:
 - Enums and JSON fields capture structured and flexible data where appropriate
 - Card images store processed parallax assets with status tracking for the processing pipeline
 - Moderation log tracks manual verification status and supports deferred card creation
+- **New**: Lists now include creation_step field for tracking guided list creation progress ('add_cards', 'validate', 'share')
 - Analytics uses dictionary encoding to optimize storage of high-volume event data
 
 **Diagram sources**
@@ -341,10 +361,10 @@ Notes:
   - Indexes: index on user_id for fast lookup by user
   - Constraints: foreign key to users; filename uniqueness may be enforced at storage level
 
-- Smash Lists
-  - Fields: id (UUID PK), creator_id (FK to users.id), name, description, privacy, thumbnail, verified_name, verified_thumbnail, colors, verified, created_at, updated_at, version
+- **Smash Lists (Enhanced)**
+  - Fields: id (UUID PK), creator_id (FK to users.id), name, description, privacy, thumbnail, verified_name, verified_thumbnail, colors, verified, **creation_step**, created_at, updated_at, version
   - Indexes: index on creator_id; optional index on privacy for filtering
-  - Constraints: foreign key to users; privacy enum restricts values
+  - Constraints: foreign key to users; privacy enum restricts values; **creation_step tracks guided creation progress**
 
 - Cards
   - Fields: id (UUID PK), list_id (FK to smash_lists.id), creator_id (FK to users.id), name, description, image_url, card_image_id (FK to card_images.id), position, verified, created_at
@@ -393,7 +413,7 @@ Notes:
 
 **Section sources**
 - [schema.ts](file://src/db/schema.ts)
-- [0010_illegal_vivisector.sql](file://drizzle/0010_illegal_vivisector.sql)
+- [0014_puzzling_rachel_grey.sql](file://drizzle/0014_puzzling_rachel_grey.sql)
 
 ### Data Validation Rules and Business Constraints
 - Email uniqueness enforced at the database level for users
@@ -404,6 +424,11 @@ Notes:
   - Vote type must be boolean (smashed/not smashed)
 - Visibility policy:
   - Public lists are discoverable; private lists restrict access to owner and authorized users
+- **Guided List Creation Rules:**
+  - creation_step values: null (completed/normal list), 'add_cards' (adding cards), 'validate' (validation phase), 'share' (sharing phase)
+  - Step progression: add_cards → validate → share → null (completion)
+  - Step persistence: creation_step is stored in database to resume interrupted flows
+  - Step validation: certain steps require prerequisites (e.g., cards must exist before validation)
 - Card Image Processing Rules:
   - Status transitions: queued → processing → ready/failed
   - Idempotent processing: already ready cards are skipped unless force flag is set
@@ -423,6 +448,8 @@ Notes:
 
 **Section sources**
 - [schema.ts](file://src/db/schema.ts)
+- [smashLists.ts](file://src/lib/smashLists.ts)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
 - [route.ts](file://src/app/api/events/route.ts)
 - [events.ts](file://src/lib/analytics/events.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
@@ -437,16 +464,22 @@ Notes:
   - Card rows are created only after card_images reach 'ready' status
   - Moderation log entries support deferred card creation without immediate database insertion
   - Verified status is automatically set for cards created through manual verification workflow
+- **Guided Creation Lifecycle:**
+  - creation_step persists across page reloads to support interrupted flows
+  - Step progression is validated against business rules
+  - Null creation_step indicates completed or normal list operation
 - **Analytics**: No foreign keys on analytics_events for maximum insert performance; relationships maintained through surrogate keys
 
 **Section sources**
 - [schema.ts](file://src/db/schema.ts)
+- [smashLists.ts](file://src/lib/smashLists.ts)
 
 ### Data Access Patterns via Repository Classes
 - Lists Repository
   - Methods: createList, getListById, updateList, deleteList, getStats
   - Queries: filtered by owner_id and visibility; aggregated stats for public metrics
   - Enhanced: Now includes card image joins for parallax asset retrieval
+  - **New**: Supports creation_step field in create/update operations
 
 - Reviews Repository
   - Methods: createReview, getReviewsByListId, updateReview, deleteReview
@@ -486,6 +519,7 @@ Notes:
 - Enhanced: Cache card image processing status to avoid redundant processing calls
 - **Enhanced**: Cache manual verification pending entries to optimize batch processing
 - **Enhanced**: Analytics events are designed for direct insertion without caching due to append-only nature
+- **New**: Cache guided creation state to support resume functionality
 
 **Section sources**
 - [lists.ts](file://src/db/repositories/lists.ts)
@@ -507,6 +541,7 @@ Notes:
   - Reporting view (analytics_events_v) simplifies complex joins for analysis
   - Small integer types (smallint, bigint) minimize storage footprint
   - Append-only design eliminates update overhead
+- **New**: Filter queries by creation_step for guided creation workflows
 
 **Section sources**
 - [schema.ts](file://src/db/schema.ts)
@@ -527,6 +562,11 @@ Notes:
   - Manual verification workflow maintains audit trail while deferring actual card insertion
   - Position calculation ensures proper ordering for deferred card creation
   - Idempotent card insertion prevents duplicates during re-publish scenarios
+- **Guided Creation Lifecycle:**
+  - creation_step persists throughout the guided flow
+  - Steps can be resumed from any point
+  - completion clears creation_step to null
+  - Incomplete flows remain trackable until explicitly cleared
 - **Analytics Data:**
   - Append-only design preserves complete event history
   - Dictionary tables grow monotonically but remain bounded (~100 event types, ~20 routes)
@@ -536,9 +576,10 @@ Notes:
 
 **Section sources**
 - [schema.ts](file://src/db/schema.ts)
-- [0010_illegal_vivisector.sql](file://drizzle/0010_illegal_vivisector.sql)
+- [0014_puzzling_rachel_grey.sql](file://drizzle/0014_puzzling_rachel_grey.sql)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [smashLists.ts](file://src/lib/smashLists.ts)
 
 ### Security Measures, Privacy Compliance, and Access Control
 - Authentication via Firebase Admin SDK; JWT-based session handling
@@ -556,6 +597,10 @@ Notes:
   - Deferred card creation prevents exposure of incomplete card data
   - Manual verification workflow maintains security audit trail
   - Verified status ensures only fully processed cards are displayed
+- **Guided Creation Security:**
+  - creation_step validation prevents unauthorized step progression
+  - Ownership verification ensures only list creators can modify creation progress
+  - Step transitions follow business rules to maintain data integrity
 
 **Section sources**
 - [route.ts](file://src/app/api/events/route.ts)
@@ -565,6 +610,54 @@ Notes:
 - [route.ts](file://src/app/api/users/merge-guest/route.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+
+## Guided List Creation Workflow
+
+### Overview
+The guided list creation workflow provides a structured, step-by-step interface for creating new lists. It tracks progress through the creation_step field, supporting resumption of interrupted flows and ensuring proper validation at each stage.
+
+### Four-Step Creation Process
+```mermaid
+flowchart TD
+A["Step 0: Create List"] --> B{"Has Name?"}
+B --> |No| A
+B --> |Yes| C["Step 1: Add Cards"]
+C --> D{"Has Cards?"}
+D --> |No| C
+D --> |Yes| E["Step 2: Validate"]
+E --> F{"Validation Passed?"}
+F --> |No| E
+F --> |Yes| G["Step 3: Share"]
+G --> H["Completion: Clear creation_step"]
+```
+
+### Key Features
+- **Progress Persistence**: creation_step stored in database enables resume functionality
+- **Step Validation**: Each step has prerequisite requirements (name, cards, etc.)
+- **Resume Capability**: Users can return to interrupted flows and continue from saved progress
+- **Business Rule Enforcement**: Certain steps require specific conditions to proceed
+- **Integration with Moderation**: Validation step triggers content moderation pipeline
+
+### Implementation Details
+The guided creation workflow consists of several coordinated components:
+
+1. **Step Navigation**: UI controls guide users through the creation process
+2. **State Management**: creation_step tracks current progress and enables resume functionality
+3. **Validation Logic**: Each step validates prerequisites before allowing progression
+4. **Moderation Integration**: Validation step triggers content checking and approval workflow
+5. **Completion Handling**: Final step clears creation_step and returns to normal list operations
+
+**Section sources**
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [smashLists.ts](file://src/lib/smashLists.ts)
+- [StepsSidebar.tsx](file://src/components/list-creation/StepsSidebar.tsx)
+
+### Benefits
+- **Improved UX**: Structured guidance helps users create lists correctly
+- **Resilience**: Interrupted flows can be resumed without data loss
+- **Quality Assurance**: Built-in validation ensures proper list setup
+- **Audit Trail**: creation_step provides insight into user behavior and flow completion rates
 
 ## Analytics Star Schema
 
@@ -914,6 +1007,10 @@ Repo_Users --> Firebase
   - Debounced batch processing reduces GPU container startup overhead
   - Audit trail maintenance without blocking card restoration
   - Idempotent operations prevent duplicate processing
+- **New**: Guided creation optimizations:
+  - creation_step queries optimized for resume functionality
+  - Step progression validation cached for performance
+  - Resume state persisted efficiently to minimize database load
 
 ## Troubleshooting Guide
 Common issues and resolutions:
@@ -938,15 +1035,21 @@ Common issues and resolutions:
   - Duplicate card creation: verify idempotent card insertion logic
   - Audit trail gaps: ensure moderation_log entries are properly maintained
   - Performance bottlenecks: monitor batch processing efficiency and GPU utilization
+- **New**: Guided Creation Issues:
+  - Resume not working: verify creation_step persistence and database connectivity
+  - Step progression blocked: check business rule validation and prerequisite requirements
+  - Flow interruption: investigate network errors and browser storage issues
+  - State inconsistency: verify creation_step matches expected workflow state
 
 **Section sources**
 - [route.ts](file://src/app/api/events/route.ts)
 - [schema.ts](file://src/db/schema.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
 
 ## Conclusion
-The Smash or Pass database design emphasizes strong referential integrity, clear separation of concerns, and efficient data access patterns. The addition of the analytics star schema significantly enhances the application's capability to track user interactions with optimized storage and query performance. The enhanced card image processing pipeline with deferred card creation delivers rich, interactive parallax experiences while ensuring data integrity by preventing cards from appearing in lists before full processing completion. The manual verification system leverages deferred card creation to maintain audit trails while providing seamless card restoration workflows. By leveraging Drizzle ORM, dictionary encoding, BRIN indexing, robust validation, optimized processing pipelines, and deferred card creation capabilities, the system supports scalable and secure operations. Continuous monitoring and optimization will further enhance performance and reliability.
+The Smash or Pass database design emphasizes strong referential integrity, clear separation of concerns, and efficient data access patterns. The addition of the analytics star schema significantly enhances the application's capability to track user interactions with optimized storage and query performance. The enhanced card image processing pipeline with deferred card creation delivers rich, interactive parallax experiences while ensuring data integrity by preventing cards from appearing in lists before full processing completion. The manual verification system leverages deferred card creation to maintain audit trails while providing seamless card restoration workflows. **Updated** to include the new guided list creation workflow with creation_step tracking, which provides structured user guidance and resilient flow management. By leveraging Drizzle ORM, dictionary encoding, BRIN indexing, robust validation, optimized processing pipelines, deferred card creation capabilities, and guided creation workflows, the system supports scalable and secure operations. Continuous monitoring and optimization will further enhance performance and reliability.
 
 ## Appendices
 
@@ -957,6 +1060,7 @@ The Smash or Pass database design emphasizes strong referential integrity, clear
 - Smash Lists
   - CRUD operations with visibility controls
   - Stats aggregation for public metrics
+  - **New**: Guided creation support with creation_step tracking
 - Users
   - Profile management and avatar uploads
   - Guest account merging workflow
@@ -974,6 +1078,10 @@ The Smash or Pass database design emphasizes strong referential integrity, clear
   - Moderation verification endpoints with deferred card creation
   - Audit trail maintenance for compliance requirements
   - Debounced batch processing for operational efficiency
+- **New**: Guided List Creation:
+  - List creation with step progression tracking
+  - Resume functionality for interrupted flows
+  - Step validation and business rule enforcement
 
 **Section sources**
 - [route.ts](file://src/app/api/events/route.ts)
@@ -990,6 +1098,7 @@ The Smash or Pass database design emphasizes strong referential integrity, clear
 - [analytics.ts](file://src/db/repositories/analytics.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
 
 ### Migration History
 - **Migration 0010**: Added analytics star schema with dictionary encoding
@@ -1001,6 +1110,10 @@ The Smash or Pass database design emphasizes strong referential integrity, clear
 - **Migration 0011**: Removed analytics_daily table (deprecated)
   - Cleaned up unused daily aggregation table
   - Simplified schema to focus on real-time event tracking
+- **Migration 0014**: Added guided list creation support
+  - Added creation_step column to lists table
+  - Supports tracking of guided creation workflow progress
+  - Enables resume functionality for interrupted flows
 - **Enhanced Card Image Pipeline**: Added deferred card creation capability
   - Enhanced ProcessCardInput type with optional card parameter
   - Updated card creation logic to support deferred insertion
@@ -1010,5 +1123,7 @@ The Smash or Pass database design emphasizes strong referential integrity, clear
 **Section sources**
 - [0010_illegal_vivisector.sql](file://drizzle/0010_illegal_vivisector.sql)
 - [0011_workable_brother_voodoo.sql](file://drizzle/0011_workable_brother_voodoo.sql)
+- [0014_puzzling_rachel_grey.sql](file://drizzle/0014_puzzling_rachel_grey.sql)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [smashLists.ts](file://src/lib/smashLists.ts)

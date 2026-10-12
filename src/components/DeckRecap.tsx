@@ -14,6 +14,8 @@ import {
 } from "./recapButtonClasses";
 import RecapShareButton from "./RecapShare";
 import Card from "./Card";
+import GoatMedal from "./GoatMedal";
+import { RecapStatFill, RecapStatPill } from "./recapCardStats";
 import { useLanguage } from "../context/LanguageContext";
 
 const POPULARITY_PERCENT_BASE = 100;
@@ -231,9 +233,14 @@ export default function DeckRecap({
     const unpopularOpinionsButtonClassName = `${RECAP_BUTTON_BASE_CLASS} rounded-full px-6 ${statsLoaded && unpopularOpinions ? RECAP_BUTTON_ACTIVE_CLASS : RECAP_BUTTON_INACTIVE_CLASS}`;
     const sortButtonClassName = `${RECAP_BUTTON_BASE_CLASS} w-11 rounded-full ${sortMode === SORT_MODE.DEFAULT ? RECAP_BUTTON_INACTIVE_CLASS : RECAP_BUTTON_ACTIVE_CLASS}`;
 
-    const getStatLabel = (cardId: string) => {
-        if (!stats || !stats[cardId]) return null;
-        return `❤ ${getSmashPercentage(cardId).toFixed(1)}%`;
+    // Minority verdict: the crowd mostly disagreed with this card's smash/pass.
+    const isUnpopularOpinion = (card: Card) => {
+        const cardStats = stats?.[card.id];
+        if (!cardStats || cardStats.total <= 0 || !card.status) return false;
+        const smashPercent = getSmashPercentage(card.id);
+        if (card.status === "smash" && smashPercent < POPULARITY_NEUTRAL_PERCENT) return true;
+        if (card.status === "pass" && smashPercent > POPULARITY_NEUTRAL_PERCENT) return true;
+        return false;
     };
 
     // The recap reports its loading to the persistent on-top overlay and keeps
@@ -324,33 +331,26 @@ export default function DeckRecap({
                         >
                             {/* Overlay Stats */}
                             {stats && stats[card.id] && (
-                                <div className="absolute inset-0 z-20 pointer-events-none">
-                                    <div
-                                        className="absolute top-0 left-0 w-full bg-green-500/60 transition-[height] duration-1000 ease-out will-change-[height]"
-                                        style={{
-                                            height: showStats
-                                                ? `${(stats[card.id].smashes / stats[card.id].total) * 100}%`
-                                                : "0%",
-                                        }}
-                                    />
-                                    <div
-                                        className="absolute bottom-0 left-0 w-full bg-red-500/60 transition-[height] duration-1000 ease-out will-change-[height]"
-                                        style={{
-                                            height: showStats
-                                                ? `${(stats[card.id].passes / stats[card.id].total) * 100}%`
-                                                : "0%",
-                                        }}
-                                    />
-                                </div>
+                                <RecapStatFill
+                                    smashes={stats[card.id].smashes}
+                                    passes={stats[card.id].passes}
+                                    total={stats[card.id].total}
+                                    shown={showStats}
+                                />
                             )}
 
                             {/* Hover/Tap Stats Overlay */}
                             {stats && stats[card.id] && showStats && (
-                                <div className={`absolute inset-0 z-[30] flex items-center justify-center pointer-events-none transition-opacity duration-200 ${pinnedIds.has(card.id) ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
-                                    <span className="text-3xl font-black text-black drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]">
-                                        {getStatLabel(card.id)}
-                                    </span>
-                                </div>
+                                <RecapStatPill
+                                    smashes={stats[card.id].smashes}
+                                    passes={stats[card.id].passes}
+                                    pinned={pinnedIds.has(card.id)}
+                                />
+                            )}
+
+                            {/* Minority-verdict medal */}
+                            {stats && stats[card.id] && showStats && isUnpopularOpinion(card) && (
+                                <GoatMedal label={dictionary.deck.unpopular_opinions} />
                             )}
                         </Card>
                     </div>

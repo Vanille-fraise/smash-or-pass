@@ -25,18 +25,25 @@
 - [page.tsx](file://src/app/[lang]/smashed/page.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
 - [listPagination.ts](file://src/lib/listPagination.ts)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [CreateListStep.tsx](file://src/components/list-creation/CreateListStep.tsx)
+- [ShareStep.tsx](file://src/components/list-creation/ShareStep.tsx)
+- [StepsSidebar.tsx](file://src/components/list-creation/StepsSidebar.tsx)
+- [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
+- [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
+- [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
+- [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Added comprehensive documentation for infinite scroll capabilities with IntersectionObserver implementation
-- Updated API endpoints section to document offset-based pagination parameters
-- Enhanced repository pattern section to explain stable ordering through ascending ID tiebreaking
-- Added new section covering client-side infinite scroll implementation
-- Updated performance considerations to include pagination optimization strategies
-- **Updated** Added detailed documentation for the new guided list-creation workflow that creates empty private 'Untitled' lists automatically and provides multi-step creation process
-- **Updated** Enhanced documentation for modal-first approach with deep linking capabilities
-- **Updated** Added comprehensive coverage of the CreateListButton component and its dual usage patterns
+- Updated List Editor Panel UI improvements including enhanced hover states for thumbnail editing affordances
+- Improved delete button discoverability with better visual feedback and styling
+- Enhanced deck-verified status display with improved moderation status integration
+- Integrated entrance animation system for smoother user experiences with fade-up stagger animations
+- Added comprehensive documentation for the enhanced thumbnail editing interface and hover interactions
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -46,16 +53,19 @@
 5. [Detailed Component Analysis](#detailed-component-analysis)
 6. [Guided List Creation Workflow](#guided-list-creation-workflow)
 7. [Deep Linking and Modal-First Approach](#deep-linking-and-modal-first-approach)
-8. [Infinite Scroll Implementation](#infinite-scroll-implementation)
-9. [Offset-Based Pagination](#offset-based-pagination)
-10. [Stable Ordering System](#stable-ordering-system)
-11. [Dependency Analysis](#dependency-analysis)
-12. [Performance Considerations](#performance-considerations)
-13. [Troubleshooting Guide](#troubleshooting-guide)
-14. [Conclusion](#conclusion)
+8. [Enhanced Editor Architecture](#enhanced-editor-architecture)
+9. [Batch Operations and Conflict Resolution](#batch-operations-and-conflict-resolution)
+10. [Mobile Support and Touch Interactions](#mobile-support-and-touch-interactions)
+11. [Infinite Scroll Implementation](#infinite-scroll-implementation)
+12. [Offset-Based Pagination](#offset-based-pagination)
+13. [Stable Ordering System](#stable-ordering-system)
+14. [Dependency Analysis](#dependency-analysis)
+15. [Performance Considerations](#performance-considerations)
+16. [Troubleshooting Guide](#troubleshooting-guide)
+17. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the List Management System that powers creation, editing, organization, and consumption of swipeable lists (decks). It covers CRUD operations for lists, thumbnail management, visibility controls, sharing mechanisms, the Deck component architecture for swipe interactions, data models and database relationships, repository pattern usage, API endpoints, permissions and ownership validation, and performance optimization strategies for large lists. The system now includes enhanced infinite scroll capabilities with offset-based pagination and stable ordering through ascending ID tiebreaking, as well as a sophisticated guided list-creation workflow that streamlines the user experience with modal-first approach and deep linking capabilities.
+This document explains the List Management System that powers creation, editing, organization, and consumption of swipeable lists (decks). It covers CRUD operations for lists, thumbnail management, visibility controls, sharing mechanisms, the Deck component architecture for swipe interactions, data models and database relationships, repository pattern usage, API endpoints, permissions and ownership validation, and performance optimization strategies for large lists. The system now includes enhanced infinite scroll capabilities with offset-based pagination and stable ordering through ascending ID tiebreaking, as well as a sophisticated guided list-creation workflow that streamlines the user experience with modal-first approach and deep linking capabilities. Recent enhancements include improved editor architecture with batch operations, better mobile support, advanced touch interactions, and refined UI interactions with enhanced hover states and animation systems.
 
 ## Project Structure
 The list feature spans several layers:
@@ -88,11 +98,16 @@ U8["components/CreateListButton.tsx"]
 U9["components/TopNav.tsx"]
 U10["app/[lang]/home/page.tsx"]
 U11["app/[lang]/edit/page.tsx"]
+U12["app/[lang]/list-creation/page.tsx"]
+U13["components/editor/ListEditorPanel.tsx"]
+U14["components/layout/DashboardLayout.tsx"]
+U15["components/ModerationStatus.tsx"]
 end
 subgraph "Hooks & Lib"
 H1["hooks/useDeck.ts"]
 L1["lib/smashLists.ts"]
 L2["lib/listPagination.ts"]
+L3["lib/entranceAnimation.ts"]
 end
 A1 --> D2
 A2 --> D2
@@ -111,6 +126,10 @@ U8 --> U9
 U9 --> U11
 U10 --> L2
 U11 --> U4
+U12 --> U13
+U12 --> U14
+U13 --> L3
+U13 --> U15
 ```
 
 **Diagram sources**
@@ -133,6 +152,11 @@ U11 --> U4
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
 - [page.tsx](file://src/app/[lang]/edit/page.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
+- [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
 - [listPagination.ts](file://src/lib/listPagination.ts)
 
 **Section sources**
@@ -155,6 +179,11 @@ U11 --> U4
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
 - [page.tsx](file://src/app/[lang]/edit/page.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
+- [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
 - [listPagination.ts](file://src/lib/listPagination.ts)
 
 ## Core Components
@@ -166,6 +195,9 @@ U11 --> U4
 - Infinite scroll components: Handle progressive loading of large datasets.
 - Guided creation workflow: Streamlined multi-step process for list creation with automatic draft management.
 - **Updated** CreateListButton component: Dual-purpose button supporting both inline actions and deep linking navigation.
+- **Updated** Enhanced ListEditorPanel: Advanced editor with batch operations, conflict resolution, mobile touch support, and refined UI interactions.
+- **Updated** DashboardLayout: Mobile-responsive layout with auto-open sidebar functionality.
+- **Updated** ModerationStatus component: Enhanced verification status display with improved visual indicators.
 
 Key responsibilities:
 - Lists repository: CRUD for lists and list items, batch operations, filtering/sorting helpers, and pagination support.
@@ -175,6 +207,9 @@ Key responsibilities:
 - Home page: Implements infinite scroll with IntersectionObserver for progressive content loading.
 - Edit page: Orchestrates the guided list creation workflow with automatic 'Untitled' list management.
 - **Updated** CreateListButton: Provides consistent UI across sidebar and navbar with deep linking support.
+- **Updated** ListEditorPanel: Handles complex batch operations, touch interactions, responsive design, enhanced hover states, and smooth animations.
+- **Updated** DashboardLayout: Manages mobile sidebar behavior and responsive layouts.
+- **Updated** ModerationStatus: Displays verification status with improved visual feedback and accessibility.
 
 **Section sources**
 - [lists.ts](file://src/db/repositories/lists.ts)
@@ -192,6 +227,9 @@ Key responsibilities:
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
 - [page.tsx](file://src/app/[lang]/edit/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
+- [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 
 ## Architecture Overview
 The system follows a layered architecture:
@@ -238,27 +276,31 @@ UI->>UI : Render Deck + Cards
 - List entity: Represents a user-owned or shared collection with metadata such as title, description, thumbnail URL, visibility, and timestamps.
 - List item entity: Represents individual cards within a list, including content fields, ordering, and optional media references.
 - Ownership and permissions: Each list has an owner identifier; visibility flags control public access. Shared lists may include collaborator roles.
+- **Updated** Creation step tracking: Lists now support a `creationStep` field to track progress through the guided creation workflow.
 
 ```mermaid
 erDiagram
 LIST {
 uuid id PK
-string title
+string name
 text description
-string thumbnail_url
-enum visibility
-uuid owner_id FK
+string thumbnail
+enum privacy
+string creator_id FK
+enum verified
+string creation_step
 timestamp created_at
 timestamp updated_at
 }
 LIST_ITEM {
 uuid id PK
 uuid list_id FK
-text content
-int order_index
-string media_url
+text name
+text description
+string image_url
+int position
+enum verified
 timestamp created_at
-timestamp updated_at
 }
 LIST ||--o{ LIST_ITEM : contains
 ```
@@ -276,6 +318,7 @@ The repository encapsulates all list-related persistence logic:
 - Filtering and sorting helpers for large datasets.
 - Transactional boundaries where needed to maintain consistency.
 - **Updated** Enhanced pagination support with offset-based queries and stable ordering through ascending ID tiebreaking.
+- **Updated** Creation step management for guided workflow support.
 
 Best practices:
 - Validate inputs before mutations.
@@ -377,6 +420,88 @@ Workflow:
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
 - [smashLists.ts](file://src/lib/smashLists.ts)
 
+### Enhanced Thumbnail Editing Interface with Hover States
+The List Editor Panel now features significantly improved thumbnail editing affordances with enhanced hover states and visual feedback:
+
+#### Key Features
+- **Hover-Revealed Edit Affordance**: A pencil icon overlay appears when hovering over the thumbnail or title area, providing clear indication of editability
+- **Synchronized Hover States**: Both thumbnail and title elements share hover state to reveal editing affordances consistently
+- **Visual Feedback**: Smooth opacity transitions and background overlays enhance discoverability
+- **Accessibility**: Proper focus states and keyboard navigation support
+
+#### Implementation Details
+The enhanced interface uses a combination of CSS classes and React state management:
+
+```typescript
+// Hover state management for thumbnail editing affordances
+const [isEditHover, setIsEditHover] = useState(false);
+
+// Thumbnail container with hover listeners
+<div
+  className={`relative h-11 w-11 md:h-18 md:w-18 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-900 ${list.thumbnail && list.thumbnail !== list.verifiedThumbnail
+    ? 'border-amber-500'
+    : 'border-zinc-800'
+    }`}
+  onClick={handleOpenThumbnailModal}
+  onMouseEnter={() => setIsEditHover(true)}
+  onMouseLeave={() => setIsEditHover(false)}
+>
+  <ListThumbnail list={list} className="h-full w-full object-cover" />
+  {/* Hover overlay with edit icon */}
+  <div className={`absolute inset-0 flex items-center justify-center bg-black/50 transition-opacity ${isEditHover ? "opacity-100" : "opacity-0"}`}>
+    <svg>...</svg>
+  </div>
+</div>
+```
+
+**Section sources**
+- [ListEditorPanel.tsx:276-278](file://src/components/editor/ListEditorPanel.tsx#L276-L278)
+- [ListEditorPanel.tsx:1151-1173](file://src/components/editor/ListEditorPanel.tsx#L1151-L1173)
+- [ListEditorPanel.tsx:1175-1192](file://src/components/editor/ListEditorPanel.tsx#L1175-L1192)
+
+### Enhanced Delete Button Discoverability
+The delete button has been improved with better visual feedback and styling to enhance discoverability:
+
+#### Visual Improvements
+- **Hover Effects**: Red color transition and background highlight on hover
+- **Consistent Styling**: Matches the overall design system with proper spacing and sizing
+- **Clear Intent**: Semantic SVG icon with descriptive title attribute
+- **Accessibility**: Proper ARIA attributes and keyboard navigation support
+
+#### Implementation
+```tsx
+<button
+  onClick={handleDeleteList}
+  data-analytics-id={EVENT.editDeleteList}
+  className="ml-2 rounded-full p-2 text-zinc-400 hover:text-red-500 hover:bg-red-900/20"
+  title="Delete deck"
+>
+  <svg>...</svg>
+</button>
+```
+
+**Section sources**
+- [ListEditorPanel.tsx:1256-1264](file://src/components/editor/ListEditorPanel.tsx#L1256-L1264)
+
+### Enhanced Moderation Status Display
+The ModerationStatus component provides improved visual feedback for deck verification status:
+
+#### Status States
+- **Under Verification**: Shows animated spinner with blue styling
+- **Verify Changes**: Interactive button for initiating verification process
+- **Verified**: Green checkmark with success styling
+- **Not Checked**: No visible indicator (hidden state)
+
+#### Visual Design
+- **Color Coding**: Blue for processing, green for success, amber for pending actions
+- **Responsive Layout**: Adapts to different screen sizes with hidden text on mobile
+- **Interactive Elements**: Hover effects and proper focus states
+- **Accessibility**: Semantic markup and screen reader support
+
+**Section sources**
+- [ModerationStatus.tsx:1-68](file://src/components/ModerationStatus.tsx#L1-L68)
+- [ListEditorPanel.tsx:1244-1254](file://src/components/editor/ListEditorPanel.tsx#L1244-L1254)
+
 ### Visibility Controls and Permissions
 Visibility controls allow owners to set lists as public or private:
 - Public lists are discoverable and viewable without authentication.
@@ -457,8 +582,8 @@ M --> O[User Adds Content]
 ```
 
 **Diagram sources**
-- [page.tsx](file://src/app/[lang]/edit/page.tsx:430-485)
-- [page.tsx](file://src/app/[lang]/edit/page.tsx:1084-1142)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:114-147)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:157-206)
 
 ### Workflow States and Transitions
 The workflow maintains several key states:
@@ -466,6 +591,8 @@ The workflow maintains several key states:
 - `showThumbnailModal`: Controls visibility of the list editing modal
 - `selectedId`: Tracks the target list being created or edited
 - `thumbnailToEdit`: Manages thumbnail state during creation
+- `stepIndex`: Current step in the guided workflow (0-3)
+- `maxStepIndex`: Furthest step unlocked by the user
 
 ### Guest User Handling
 The system provides robust guest user protection:
@@ -474,9 +601,9 @@ The system provides robust guest user protection:
 - Maintains clean UX flow without breaking the main application
 
 **Section sources**
-- [page.tsx](file://src/app/[lang]/edit/page.tsx:430-485)
-- [page.tsx](file://src/app/[lang]/edit/page.tsx:1084-1142)
-- [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:114-147)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:157-206)
+- [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
 
 ### Practical Examples: List Creation Workflow
 Typical workflow with guided creation:
@@ -520,7 +647,7 @@ The CreateListButton component serves as the primary entry point for list creati
 
 #### Navbar Usage (Deep Linking)
 When used in the TopNav component, it generates deep links that trigger the guided creation workflow:
-- Uses `createListHref()` function to generate URLs with `?create=1` query parameter
+- Uses `createListHref()` function to generate URLs with `/list-creation` path
 - Renders as a styled pill button with consistent branding
 - Analytics tracking via `EVENT.navCreateList`
 
@@ -531,20 +658,25 @@ When used in the sidebar footer, it triggers the guided flow directly:
 - Analytics tracking via `EVENT.editCreateList`
 
 ### Deep Link Implementation
-The edit page handles deep linking through a dedicated effect:
+The list-creation page handles deep linking through query parameters:
+- `?listId=` - Resumes a specific list by ID
+- `?new=1` - Forces fresh creation without resume prompt
 
 ```mermaid
 flowchart TD
-A[URL with ?create=1] --> B[Edit Page Loads]
+A[URL with ?listId= or ?new=1] --> B[List Creation Page Loads]
 B --> C{Check Search Params}
-C --> |Has create param| D[Clean URL - Remove Param]
-D --> E[Open Creation Modal]
-C --> |No create param| F[Normal Page Load]
+C --> |Has listId param| D[Adopt Specific List]
+C --> |Has new param| E[Force Fresh Creation]
+C --> |No params| F[Normal Page Load]
+D --> G[Resume Existing Workflow]
+E --> H[Start New Workflow]
+F --> I[Check for In-Progress Lists]
 ```
 
 **Diagram sources**
-- [page.tsx](file://src/app/[lang]/edit/page.tsx:462-477)
-- [CreateListButton.tsx](file://src/components/CreateListButton.tsx:14-18)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:114-147)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx:10-10)
 
 ### Modal-First Design Pattern
 The guided workflow follows a modal-first approach:
@@ -560,9 +692,147 @@ The guided workflow follows a modal-first approach:
 - **Responsive Design**: Adapts to mobile and desktop layouts seamlessly
 
 **Section sources**
-- [CreateListButton.tsx](file://src/components/CreateListButton.tsx:1-78)
-- [TopNav.tsx](file://src/components/TopNav.tsx:170-175)
-- [page.tsx](file://src/app/[lang]/edit/page.tsx:462-477)
+- [CreateListButton.tsx](file://src/components/CreateListButton.tsx:1-70)
+- [TopNav.tsx](file://src/components/TopNav.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:114-147)
+
+## Enhanced Editor Architecture
+The ListEditorPanel component has been significantly enhanced with advanced features for better user experience and productivity.
+
+### Key Features
+- **Advanced Drag and Drop**: Sophisticated touch interactions with press-and-hold mechanics
+- **Batch File Processing**: Parallel uploads with progress tracking and conflict resolution
+- **Responsive Design**: Mobile-optimized layout with adaptive grid systems
+- **Smooth Animations**: Polished transitions and micro-interactions
+- **Conflict Resolution**: Intelligent handling of duplicate names during batch operations
+- **Enhanced Hover States**: Improved visual feedback for thumbnail editing affordances
+- **Improved Delete Button**: Better discoverability with enhanced visual feedback
+- **Entrance Animation Integration**: Smooth fade-up animations using the entrance animation system
+
+### Implementation Details
+The enhanced editor includes:
+
+1. **Touch-Optimized Interactions**: Press-and-hold drag mechanics with haptic feedback
+2. **Parallel Upload Processing**: Concurrent file processing with progress indicators
+3. **Conflict Resolution Strategies**: Keep both, replace, or ignore duplicate names
+4. **Responsive Grid Layout**: Adaptive column counts based on screen size
+5. **Smooth Scrolling**: Animated scroll transitions when opening/closing panels
+6. **Enhanced Hover States**: Synchronized hover states for thumbnail and title editing affordances
+7. **Improved Delete Button**: Better visual feedback with red hover effects and proper styling
+8. **Entrance Animation System**: Integration with `useEntranceOnce` hook for smooth fade-up animations
+
+```mermaid
+flowchart TD
+A[File Upload] --> B{Process Files}
+B --> C[Parallel Upload Processing]
+C --> D[Conflict Detection]
+D --> E{Conflicts Found?}
+E --> |Yes| F[Show Conflict Resolution]
+E --> |No| G[Add Items]
+F --> H[User Chooses Strategy]
+H --> I[Apply Strategy]
+I --> G
+G --> J[Refresh Display]
+J --> K[Animate Entrance]
+```
+
+**Diagram sources**
+- [ListEditorPanel.tsx:515-596](file://src/components/editor/ListEditorPanel.tsx#L515-L596)
+
+### Entrance Animation Integration
+The ListEditorPanel now integrates with the entrance animation system for smoother user experiences:
+
+#### Animation Features
+- **Fade-Up Stagger**: Items appear with cascading fade-up animations
+- **Session-Based**: Animations play once per session for each list
+- **Performance Optimized**: Efficient animation timing and resource management
+- **Accessible**: Respects reduced motion preferences
+
+#### Implementation
+```typescript
+// Entrance animation integration
+const animateEntrance = useEntranceOnce("list-editor:" + list.id);
+
+// Applied to grid items with stagger effect
+<div className={`flex w-full flex-col items-center ${animateEntrance ? "animate-fade-up" : ""}`} 
+     style={animateEntrance ? fadeUpStaggerStyle(i + 1) : undefined}>
+  {/* Card content */}
+</div>
+```
+
+**Section sources**
+- [ListEditorPanel.tsx:1-1510](file://src/components/editor/ListEditorPanel.tsx#L1-L1510)
+- [entranceAnimation.ts:1-43](file://src/lib/entranceAnimation.ts#L1-L43)
+
+## Batch Operations and Conflict Resolution
+The system now supports advanced batch operations for efficient content management.
+
+### Batch Upload Features
+- **Parallel Processing**: Multiple files uploaded simultaneously for optimal performance
+- **Progress Tracking**: Real-time progress updates during batch operations
+- **Error Handling**: Graceful handling of failed uploads with retry capabilities
+- **Memory Optimization**: Efficient memory management for large file batches
+
+### Conflict Resolution Strategies
+When batch operations encounter duplicate names, users can choose from three strategies:
+
+1. **Keep Both**: Automatically renames duplicates with numeric suffixes
+2. **Replace**: Deletes existing items and replaces with new ones
+3. **Ignore**: Skips conflicting items entirely
+
+### Implementation Details
+The batch processing system includes:
+
+```mermaid
+flowchart TD
+A[Multiple Files Selected] --> B[Generate Unique IDs]
+B --> C[Detect Name Conflicts]
+C --> D{Conflicts > 0?}
+D --> |Yes| E[Show Conflict Dialog]
+D --> |No| F[Process All Files]
+E --> G[User Selects Strategy]
+G --> H[Apply Chosen Strategy]
+H --> F
+F --> I[Parallel Upload Processing]
+I --> J[Batch Add Items]
+J --> K[Refresh Display]
+```
+
+**Diagram sources**
+- [ListEditorPanel.tsx:645-760](file://src/components/editor/ListEditorPanel.tsx#L645-L760)
+
+**Section sources**
+- [ListEditorPanel.tsx:515-596](file://src/components/editor/ListEditorPanel.tsx#L515-L596)
+- [ListEditorPanel.tsx:645-760](file://src/components/editor/ListEditorPanel.tsx#L645-L760)
+
+## Mobile Support and Touch Interactions
+The system has been significantly enhanced with comprehensive mobile support and touch interactions.
+
+### Key Mobile Features
+- **Press-and-Hold Drag**: Intuitive touch drag mechanics with visual feedback
+- **Auto-Open Sidebar**: Smart sidebar behavior on mobile devices
+- **Responsive Layouts**: Adaptive designs that work seamlessly across device sizes
+- **Touch Gestures**: Optimized gesture recognition for mobile interactions
+- **Haptic Feedback**: Subtle vibration feedback for touch interactions
+
+### Touch Interaction Implementation
+The touch system includes sophisticated press-and-hold mechanics:
+
+1. **Activation Threshold**: Hold for specified duration to activate drag
+2. **Movement Tolerance**: Allow slight movement without canceling activation
+3. **Visual Feedback**: Scale animation and haptic feedback during activation
+4. **Release Animation**: Smooth transition back to normal state on release
+
+### Mobile Layout Optimizations
+- **Adaptive Grid**: Column count adjusts based on screen width
+- **Touch-Friendly Controls**: Larger tap targets and spacing
+- **Gesture Recognition**: Optimized for touch input patterns
+- **Performance Optimization**: Reduced animations and effects on mobile devices
+
+**Section sources**
+- [ListEditorPanel.tsx:783-801](file://src/components/editor/ListEditorPanel.tsx#L783-L801)
+- [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
+- [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 
 ## Infinite Scroll Implementation
 The home page implements sophisticated infinite scroll functionality using IntersectionObserver for efficient viewport detection:
@@ -694,6 +964,10 @@ UI7["components/PlayListLink.tsx"] --> Lib
 UI8["components/CreateListButton.tsx"] --> UI9["components/TopNav.tsx"]
 Home["app/[lang]/home/page.tsx"] --> Pagination["lib/listPagination.ts"]
 EditPage["app/[lang]/edit/page.tsx"] --> EditModal["components/EditListThumbnailModal.tsx"]
+ListCreation["app/[lang]/list-creation/page.tsx"] --> EditorPanel["components/editor/ListEditorPanel.tsx"]
+EditorPanel --> Dashboard["components/layout/DashboardLayout.tsx"]
+EditorPanel --> EntranceAnim["lib/entranceAnimation.ts"]
+EditorPanel --> Moderation["components/ModerationStatus.tsx"]
 ```
 
 **Diagram sources**
@@ -716,6 +990,11 @@ EditPage["app/[lang]/edit/page.tsx"] --> EditModal["components/EditListThumbnail
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
 - [page.tsx](file://src/app/[lang]/edit/page.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
+- [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
+- [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [listPagination.ts](file://src/lib/listPagination.ts)
 
 **Section sources**
@@ -738,6 +1017,11 @@ EditPage["app/[lang]/edit/page.tsx"] --> EditModal["components/EditListThumbnail
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
 - [page.tsx](file://src/app/[lang]/edit/page.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
+- [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
+- [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [listPagination.ts](file://src/lib/listPagination.ts)
 
 ## Performance Considerations
@@ -770,15 +1054,36 @@ Optimization strategies for large lists:
 - **Efficient State Management**: Uses refs to track deep link firing state
 - **Minimal Re-renders**: Avoids unnecessary component updates during deep link processing
 
+**Updated** Mobile performance optimizations:
+- **Touch Event Optimization**: Efficient touch event handling with proper cleanup
+- **Reduced Animations**: Simplified animations on mobile devices for better performance
+- **Memory Management**: Proper cleanup of touch event listeners and animation frames
+- **Responsive Images**: Optimized image loading for mobile bandwidth constraints
+
+**Updated** Batch operation optimizations:
+- **Parallel Processing**: Concurrent file uploads for optimal performance
+- **Progressive Processing**: Incremental updates during batch operations
+- **Memory Efficiency**: Efficient memory management for large file batches
+- **Error Recovery**: Graceful handling of failed operations with retry logic
+
+**Updated** Entrance animation optimizations:
+- **Session-Based Animation**: Animations play once per session to avoid redundant processing
+- **Efficient Stagger Timing**: Optimized animation delays for smooth cascading effects
+- **Performance Monitoring**: Tracks animation performance and resource usage
+- **Graceful Degradation**: Falls back to simple animations on low-performance devices
+
 Memory management:
 - Clean up event listeners and timers.
 - Avoid retaining large objects in state unnecessarily.
 - Dispose of IntersectionObserver instances when components unmount.
+- **Updated** Clean up touch event listeners and animation frames properly.
+- **Updated** Properly manage entrance animation state and cleanup.
 
 Network efficiency:
 - Compress responses where appropriate.
 - Use conditional requests (ETag/Last-Modified) for caching.
 - Implement proper error handling and retry logic for failed requests.
+- **Updated** Optimize batch upload requests with proper error handling and progress tracking.
 
 [No sources needed since this section provides general guidance]
 
@@ -802,6 +1107,30 @@ Common issues and resolutions:
   - Modal opens repeatedly: Verify `createListDeepLinkFired` ref logic
   - URL parameters not cleaned: Check router.replace call in deep link effect
   - Navigation conflicts: Ensure proper cleanup of search params after deep link processing
+- **Mobile interaction issues**:
+  - Touch drag not working: Verify touch sensor configuration and activation thresholds
+  - Sidebar not auto-opening: Check `autoOpenSidebarOnMobile` prop and mobile viewport detection
+  - Performance issues on mobile: Review animation complexity and touch event handling
+- **Batch operation problems**:
+  - Parallel uploads failing: Check network connectivity and file size limits
+  - Conflict resolution not working: Verify duplicate name detection logic
+  - Progress tracking incorrect: Review batch processing state management
+- **Thumbnail editing hover issues**:
+  - Edit affordance not appearing: Check hover state management and CSS class application
+  - Synchronized hover states not working: Verify mouse event handlers on both thumbnail and title elements
+  - Overlay positioning issues: Ensure proper z-index and positioning styles
+- **Delete button discoverability issues**:
+  - Hover effects not working: Check CSS class application and hover state management
+  - Button not visible: Verify parent container styling and spacing
+  - Accessibility issues: Ensure proper ARIA attributes and keyboard navigation
+- **Moderation status display issues**:
+  - Status not updating: Check moderation status state management and API integration
+  - Visual indicators not showing: Verify CSS classes and color coding
+  - Verification button not appearing: Check conditions for displaying verify changes button
+- **Entrance animation issues**:
+  - Animations not playing: Verify `useEntranceOnce` hook usage and key management
+  - Stagger timing incorrect: Check `fadeUpStaggerStyle` function and animation delay calculations
+  - Performance issues: Monitor animation performance and consider reducing complexity
 
 Debugging tips:
 - Log API request/response payloads.
@@ -817,6 +1146,31 @@ Debugging tips:
   - Monitor useEffect execution for deep link handling
   - Verify router.replace calls are executing properly
   - Test deep links from different pages and contexts
+- **Mobile debugging**:
+  - Test touch interactions on actual mobile devices
+  - Monitor touch event listeners and cleanup
+  - Check responsive breakpoints and layout behavior
+  - Review performance metrics on mobile devices
+- **Batch operation debugging**:
+  - Monitor parallel upload progress and errors
+  - Check conflict detection and resolution logic
+  - Review memory usage during large batch operations
+  - Verify error handling and retry mechanisms
+- **Thumbnail editing debugging**:
+  - Check hover state variables and event handlers
+  - Verify CSS class application and transitions
+  - Test mouse event propagation and stopping
+  - Monitor overlay positioning and z-index stacking
+- **Moderation status debugging**:
+  - Check API responses and status updates
+  - Verify component props and conditional rendering
+  - Monitor state changes during verification process
+  - Test different status scenarios and edge cases
+- **Entrance animation debugging**:
+  - Verify animation keys and session tracking
+  - Check animation timing and stagger calculations
+  - Monitor performance impact of animations
+  - Test on different devices and browsers
 
 **Section sources**
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
@@ -827,10 +1181,14 @@ Debugging tips:
 - [page.tsx](file://src/app/[lang]/edit/page.tsx:1369-1394)
 - [page.tsx](file://src/app/[lang]/smashed/page.tsx:281-306)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
-- [page.tsx](file://src/app/[lang]/edit/page.tsx:430-485)
-- [page.tsx](file://src/app/[lang]/edit/page.tsx:1084-1142)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:114-147)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:157-206)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
+- [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
 
 ## Conclusion
-The List Management System provides a robust foundation for creating, editing, and interacting with swipeable lists. Its layered architecture separates concerns effectively, enabling scalability and maintainability. With the recent enhancements including infinite scroll capabilities, offset-based pagination, stable ordering through ascending ID tiebreaking, and the sophisticated guided list-creation workflow with modal-first approach and deep linking capabilities, the system now handles large datasets efficiently while maintaining consistent user experiences. The new guided creation workflow significantly improves user onboarding by automating common tasks and providing clear step-by-step guidance. The deep linking system enables seamless navigation from any part of the application, while the modal-first design ensures focused user interactions. By leveraging the repository pattern, well-defined API endpoints, intuitive UI components, modern web APIs like IntersectionObserver, intelligent draft management, and consistent cross-platform navigation patterns, the system supports both individual and collaborative use cases. With attention to permissions, performance, real-time updates, visual consistency across themes, streamlined user workflows, and comprehensive deep linking support, it delivers a seamless experience for managing large collections of content.
+The List Management System provides a robust foundation for creating, editing, and interacting with swipeable lists. Its layered architecture separates concerns effectively, enabling scalability and maintainability. With the recent enhancements including infinite scroll capabilities, offset-based pagination, stable ordering through ascending ID tiebreaking, and the sophisticated guided list-creation workflow with modal-first approach and deep linking capabilities, the system now handles large datasets efficiently while maintaining consistent user experiences. The new guided creation workflow significantly improves user onboarding by automating common tasks and providing clear step-by-step guidance. The deep linking system enables seamless navigation from any part of the application, while the modal-first design ensures focused user interactions. The enhanced editor architecture with batch operations, conflict resolution, mobile touch support, refined UI interactions, and smooth animations provides a professional-grade editing experience. By leveraging the repository pattern, well-defined API endpoints, intuitive UI components, modern web APIs like IntersectionObserver, intelligent draft management, responsive design patterns, advanced touch interactions, comprehensive mobile support, enhanced hover states, improved visual feedback, and the integrated entrance animation system, the system supports both individual and collaborative use cases. With attention to permissions, performance, real-time updates, visual consistency across themes, streamlined user workflows, comprehensive deep linking support, mobile optimization, advanced batch processing capabilities, enhanced thumbnail editing affordances, improved delete button discoverability, and smooth entrance animations, it delivers a seamless experience for managing large collections of content across all devices and platforms.

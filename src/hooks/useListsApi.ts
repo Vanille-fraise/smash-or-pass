@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { authFetch } from "../lib/authFetch";
 
 export type PrivacyLevel = "public" | "private" | "unlisted";
-export type VerifiedStatus = "not_checked" | "under_verification" | "verified";
+export type VerifiedStatus = "not_checked" | "under_verification" | "verified" | "being_enhanced";
 
 export type ListSummary = {
   id: string;

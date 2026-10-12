@@ -3,10 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 
-import ImageUpload from "./ImageUpload";
-import ImagePreview from "./ImagePreview";
 import Modal from "./Modal";
-import { useClipboardImage } from "../hooks/useClipboardImage";
+import Text from "./Text";
+import ImageDropPreview from "./ImageDropPreview";
 import { isValidUsername, USERNAME_RULES_MESSAGE } from "../lib/validators";
 
 type EditProfileModalProps = {
@@ -28,9 +27,6 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
     const [selectedLang, setSelectedLang] = useState(lang);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
-    const { handlePaste } = useClipboardImage((dataUrl) => {
-        setImage(dataUrl);
-    });
 
     useEffect(() => {
         if (isOpen) {
@@ -85,9 +81,9 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
 
     return (
         <Modal isOpen={isOpen} onClose={onClose}>
-                <h2 className="mb-6 text-center text-2xl font-bold text-white">
+                <Text variant="h2" className="mb-6 text-center">
                     {dictionary.profile.edit}
-                </h2>
+                </Text>
 
                 {error && (
                     <div className="mb-4 rounded-md p-3 text-sm bg-red-900/20 text-red-400">
@@ -96,46 +92,32 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="flex flex-col items-center gap-4">
-                        {image ? (
-                            <ImagePreview
-                                src={image}
-                                alt="Profile"
-                                variant="circle"
-                                allowRemove={false}
-                            />
-                        ) : (
-                            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 text-2xl font-bold text-zinc-400 border-zinc-700 bg-zinc-800">
-                                {username ? username[0].toUpperCase() : "?"}
-                            </div>
-                        )}
-                        <ImageUpload
+                    <div className="mx-auto w-40">
+                        <ImageDropPreview
                             value={image || undefined}
-                            onChange={(val) => setImage(val || null)}
-                            hideLabel
-                            onPasteClick={handlePaste}
-                            variant="square"
+                            onChange={(val) => setImage(val ?? null)}
+                            variant="circle"
                         />
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-zinc-300">{dictionary.profile.username}</label>
+                        <Text variant="label" as="label" className="mb-1.5 block">{dictionary.profile.username}</Text>
                         <input
                             type="text"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800 placeholder:text-zinc-400"
+                            className="w-full rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 text-white"
                             placeholder={currentUsername || dictionary.profile.username}
                             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                         />
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-zinc-300">{dictionary.profile.language}</label>
+                        <Text variant="label" as="label" className="mb-1.5 block">{dictionary.profile.language}</Text>
                         <select
                             value={selectedLang}
                             onChange={(e) => setSelectedLang(e.target.value)}
-                            className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800"
+                            className="w-full rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 text-white"
                         >
                             {i18n.locales.map((l) => (
                                 <option key={l} value={l}>

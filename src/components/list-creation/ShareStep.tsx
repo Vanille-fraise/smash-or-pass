@@ -18,7 +18,7 @@ function CardsIcon() {
       xmlns="http://www.w3.org/2000/svg"
       width={ICON_SIZE}
       height={ICON_SIZE}
-      viewBox="-5 -10 110 135"
+      viewBox="8.86 5.812 82.285 88.373"
       fill="currentColor"
       aria-hidden="true"
     >

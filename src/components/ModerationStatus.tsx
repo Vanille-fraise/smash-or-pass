@@ -1,12 +1,46 @@
 import React from 'react';
+import styles from './ModerationStatus.module.css';
 
 interface ModerationStatusProps {
-    status: 'not_checked' | 'under_verification' | 'verified';
+    status: 'not_checked' | 'under_verification' | 'verified' | 'being_enhanced';
     isPublicOrUnlisted?: boolean;
     hasUnverifiedMetadata?: boolean;
     onVerify?: () => void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     dictionary: any;
+}
+
+/**
+ * The "Deck is being enhanced" indicator: the same blue spinner as the
+ * verification step, plus magic applied to the WHOLE label - the text shimmers
+ * (glow pulse) while sparkles drift up from points distributed across its width.
+ * Shared by the edit-header status and the creation wizard's verification step.
+ */
+export function EnhancingIndicator({
+    dictionary,
+    labelClassName = 'text-base font-medium text-blue-300 hidden md:inline-block',
+}: {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    dictionary: any;
+    labelClassName?: string;
+}) {
+    return (
+        <div className={`flex items-center gap-2 text-blue-300 ${styles.enhancing}`}>
+            <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            </svg>
+            <span className={`${styles.labelWrap} ${labelClassName}`}>
+                {dictionary?.moderation?.being_enhanced || 'Deck is being enhanced'}
+                <span className={styles.sparkles} aria-hidden="true">
+                    <i className={styles.sparkle} />
+                    <i className={styles.sparkle} />
+                    <i className={styles.sparkle} />
+                    <i className={styles.sparkle} />
+                </span>
+            </span>
+        </div>
+    );
 }
 
 const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrUnlisted, hasUnverifiedMetadata, onVerify, dictionary }) => {
@@ -26,6 +60,11 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
                 </span>
             </div>
         );
+    }
+
+    // Priority 1b: moderation passed but the image pipeline is still running.
+    if (status === 'being_enhanced') {
+        return <EnhancingIndicator dictionary={dictionary} />;
     }
 
     // Priority 2: Show "Verify changes" button for:

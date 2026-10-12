@@ -54,6 +54,11 @@ const ANIMATION_DURATION = 0.5;
 const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
 // Delay before the guided-creation "Add cards" step auto-opens the panel.
 const AUTO_OPEN_ADD_FORM_DELAY_MS = 800;
+// After a deck is verified, its card images process in the background. The header
+// shows "Deck is being enhanced" and polls the status endpoint on this cadence
+// until done, bounded by a safety cap so it never polls forever.
+const ENHANCE_POLL_INTERVAL_MS = 4000;
+const ENHANCE_POLL_MAX_MS = 180000;
 
 // Maps a list privacy to its analytics meta code so the visibility button press
 // records which level was chosen without a magic number at the call site.
@@ -1001,6 +1006,44 @@ export default function ListEditorPanel({
     }
   }, [list.verified, list.id]);
 
+  // While a deck is `being_enhanced`, poll the status endpoint until the pipeline
+  // promotes it to `verified` (or the safety cap), so the header flips from
+  // "Deck is being enhanced" to "Deck verified" on its own.
+  useEffect(() => {
+    if (moderationStatus !== 'being_enhanced') return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const deadline = Date.now() + ENHANCE_POLL_MAX_MS;
+    const poll = async () => {
+      if (cancelled) return;
+      try {
+        const res = await authFetch(`/api/moderation/list-status?listId=${list.id}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (cancelled) return;
+          if (data.status !== 'being_enhanced') {
+            setModerationStatus(data.status);
+            onListChanged?.();
+            return; // cleared -> stop polling
+          }
+        }
+      } catch {
+        // Transient: fall through to the next scheduled poll.
+      }
+      if (cancelled) return;
+      if (Date.now() < deadline) {
+        timer = setTimeout(poll, ENHANCE_POLL_INTERVAL_MS);
+      } else {
+        setModerationStatus('verified'); // safety cap: never spin forever
+      }
+    };
+    poll();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [moderationStatus, list.id, onListChanged]);
+
   const handleVisibilityClick = useCallback((vis: PrivacyLevel) => {
     setShowVisMenu(false);
     if (list.privacy === vis) return;
@@ -1054,9 +1097,12 @@ export default function ListEditorPanel({
           setModerationStatus('not_checked');
           onListChanged?.();
           showNotification(dictionary.moderation?.api_error || 'Verification failed. Please try again.', 'error');
-        } else if (result.status === 'verified') {
-          // All remaining cards passed, update visibility
-          setModerationStatus('verified');
+        } else if (result.status === 'verified' || result.status === 'being_enhanced') {
+          // All remaining cards passed; update visibility. A `being_enhanced`
+          // deck is moderation-approved but still processing images - set the
+          // status directly (no verified flash); the poll effect flips it to
+          // verified once the pipeline finishes.
+          setModerationStatus(result.status);
           await updateList(list.id, { privacy: pendingVis });
           onListChanged?.();
           await refreshItems(list.id);
@@ -1102,8 +1148,8 @@ export default function ListEditorPanel({
         setModerationStatus('not_checked');
         onListChanged?.();
         showNotification(dictionary.moderation?.api_error || 'Verification failed. Please try again.', 'error');
-      } else if (result.status === 'verified') {
-        setModerationStatus('verified');
+      } else if (result.status === 'verified' || result.status === 'being_enhanced') {
+        setModerationStatus(result.status);
         onListChanged?.();
         await refreshItems(list.id);
 

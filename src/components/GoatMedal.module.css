@@ -1,0 +1,36 @@
+/* The GOAT medal marker: resting drop-shadow plus the click-triggered
+   jump-and-spin replay (remounted per click through a keyed span). */
+.medal {
+    display: block;
+    height: 3rem;
+    width: auto;
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.45));
+}
+
+.spin {
+    animation: medal-jump-spin 750ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes medal-jump-spin {
+    0% {
+        transform: translateY(0) rotateY(0deg);
+    }
+    45% {
+        transform: translateY(-14px) rotateY(160deg);
+    }
+    75% {
+        transform: translateY(0) rotateY(280deg);
+    }
+    85% {
+        transform: translateY(-5px) rotateY(320deg);
+    }
+    100% {
+        transform: translateY(0) rotateY(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spin {
+        animation: none;
+    }
+}

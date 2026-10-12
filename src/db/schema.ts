@@ -3,7 +3,7 @@ import { sql, relations } from 'drizzle-orm';
 
 // Enums
 export const privacyEnum = pgEnum('privacy', ['public', 'private', 'unlisted']);
-export const verifiedEnum = pgEnum('verified', ['not_checked', 'under_verification', 'verified']);
+export const verifiedEnum = pgEnum('verified', ['not_checked', 'under_verification', 'verified', 'being_enhanced']);
 
 // --- TABLES ---
 
