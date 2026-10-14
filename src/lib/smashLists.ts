@@ -4,6 +4,7 @@ import * as listRepo from "../db/repositories/lists";
 import * as reviewRepo from "../db/repositories/reviews";
 import { DbCard, DbList, DbOwnedListSummary, DbPublicListPreview, ListPrivacy, PUBLIC_LIST_PREVIEW_LIMIT } from "../db/repositories/lists";
 import { deleteFileFromR2, deleteFilesFromR2 } from "./r2";
+import { getThumbnail } from "../utils/listUtils";
 import type { CardImageColorStats, CardImageKind } from "./cardImagePipeline";
 
 // Re-export this for use in other files if needed, or keep internal
@@ -109,6 +110,10 @@ export type ListReview = {
   createdAt: string;
   privacy: "public" | "private" | "unlisted";
 };
+
+// Optional: a review whose deck cannot be resolved simply omits them, and
+// callers keep their existing fallbacks.
+export type ListReviewWithList = ListReview & { listName?: string; listThumbnail?: string };
 
 // --- Helpers ---
 
@@ -724,17 +729,29 @@ export async function getReview(id: string): Promise<ListReview | null> {
   };
 }
 
-export async function getReviewsByUser(userId: string): Promise<ListReview[]> {
+export async function getReviewsByUser(userId: string): Promise<ListReviewWithList[]> {
   const reviews = await reviewRepo.getReviewsByUserId(userId);
-  return reviews.map(r => ({
-    id: r.id,
-    listId: r.listId,
-    userId: r.userId,
-    listVersion: 1,
-    privacy: r.privacy as ListReview['privacy'],
-    createdAt: r.createdAt.toISOString(),
-    cards: r.votes.map(v => ({ cardId: v.cardId, smashed: v.smashed }))
-  }));
+  // One batched lookup rather than resolving each review's deck separately;
+  // keyed by id so unlisted decks resolve exactly like public ones.
+  const displayByListId = new Map(
+    (await listRepo.getListsDisplayByIds([...new Set(reviews.map(r => r.listId))]))
+      .map(l => [l.id, l])
+  );
+
+  return reviews.map(r => {
+    const display = displayByListId.get(r.listId);
+    return {
+      id: r.id,
+      listId: r.listId,
+      userId: r.userId,
+      listVersion: 1,
+      privacy: r.privacy as ListReview['privacy'],
+      createdAt: r.createdAt.toISOString(),
+      cards: r.votes.map(v => ({ cardId: v.cardId, smashed: v.smashed })),
+      listName: display?.verifiedName || display?.name,
+      listThumbnail: getThumbnail(display) ?? undefined
+    };
+  });
 }
 
 export async function getReviewsByList(listId: string): Promise<ListReview[]> {

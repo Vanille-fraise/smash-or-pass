@@ -14,13 +14,16 @@ export type DbList = typeof lists.$inferSelect & {
 
 export type ListPrivacy = 'public' | 'private' | 'unlisted';
 
-export type DbPublicListPreview = {
+export type DbListDisplay = {
     id: string;
     name: string;
     verifiedName: string | null;
     thumbnail: string | null;
     verifiedThumbnail: string | null;
     autoThumbnail: string | null;
+};
+
+export type DbPublicListPreview = DbListDisplay & {
     creatorId: string;
     creatorUsername: string;
     creatorPhotoURL: string | null;
@@ -28,13 +31,7 @@ export type DbPublicListPreview = {
     playCount: number;
 };
 
-export type DbOwnedListSummary = {
-    id: string;
-    name: string;
-    verifiedName: string | null;
-    thumbnail: string | null;
-    verifiedThumbnail: string | null;
-    autoThumbnail: string | null;
+export type DbOwnedListSummary = DbListDisplay & {
     privacy: ListPrivacy;
     verified: 'not_checked' | 'under_verification' | 'verified' | 'being_enhanced';
     creationStep: string | null;
@@ -45,6 +42,15 @@ export type DbOwnedListSummary = {
 export const PUBLIC_LIST_PREVIEW_LIMIT = PUBLIC_LISTS_PAGE_SIZE;
 const SEARCH_TERM_SEPARATOR = /\s+/;
 const RANDOM_PUBLIC_LIST_ORDER = sql`random()`;
+// Correlated on lists.id, so only valid in a query whose outer table is `lists`.
+const FIRST_VERIFIED_CARD_THUMBNAIL = sql<string | null>`(
+    select ${cards.imageURL}
+    from ${cards}
+    where ${cards.listId} = ${lists.id}
+      and ${cards.verified} = 'verified'
+    order by ${cards.position} asc
+    limit 1
+)`;
 
 function buildPublicListSearchCondition(query?: string) {
     const normalizedQuery = query?.trim();
@@ -97,22 +103,12 @@ function buildPublicListPreviewQueryParts() {
         .groupBy(reviews.listId)
         .as('play_counts');
 
-    const firstVerifiedCardThumbnail = sql<string | null>`(
-        select ${cards.imageURL}
-        from ${cards}
-        where ${cards.listId} = ${lists.id}
-          and ${cards.verified} = 'verified'
-        order by ${cards.position} asc
-        limit 1
-    )`;
-
-    return { cardCounts, playCounts, firstVerifiedCardThumbnail };
+    return { cardCounts, playCounts };
 }
 
 function buildPublicListPreviewSelect({
     cardCounts,
     playCounts,
-    firstVerifiedCardThumbnail,
 }: ReturnType<typeof buildPublicListPreviewQueryParts>) {
     return {
         id: lists.id,
@@ -120,7 +116,7 @@ function buildPublicListPreviewSelect({
         verifiedName: lists.verifiedName,
         thumbnail: lists.thumbnail,
         verifiedThumbnail: lists.verifiedThumbnail,
-        autoThumbnail: firstVerifiedCardThumbnail,
+        autoThumbnail: FIRST_VERIFIED_CARD_THUMBNAIL,
         creatorId: lists.creatorId,
         creatorUsername: users.username,
         creatorPhotoURL: users.photoURL,
@@ -209,15 +205,6 @@ export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedLis
         .groupBy(cards.listId)
         .as('card_counts');
 
-    const firstVerifiedCardThumbnail = sql<string | null>`(
-        select ${cards.imageURL}
-        from ${cards}
-        where ${cards.listId} = ${lists.id}
-          and ${cards.verified} = 'verified'
-        order by ${cards.position} asc
-        limit 1
-    )`;
-
     return await db
         .select({
             id: lists.id,
@@ -225,7 +212,7 @@ export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedLis
             verifiedName: lists.verifiedName,
             thumbnail: lists.thumbnail,
             verifiedThumbnail: lists.verifiedThumbnail,
-            autoThumbnail: firstVerifiedCardThumbnail,
+            autoThumbnail: FIRST_VERIFIED_CARD_THUMBNAIL,
             privacy: lists.privacy,
             verified: lists.verified,
             creationStep: lists.creationStep,
@@ -236,6 +223,24 @@ export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedLis
         .leftJoin(cardCounts, eq(cardCounts.listId, lists.id))
         .where(eq(lists.creatorId, ownerId))
         .orderBy(desc(lists.createdAt));
+}
+
+// Name + thumbnail for a known set of lists, with no privacy filter: labels
+// reviews of unlisted decks, which the public browse catalog never returns.
+export async function getListsDisplayByIds(ids: string[]): Promise<DbListDisplay[]> {
+    if (ids.length === 0) return [];
+
+    return await db
+        .select({
+            id: lists.id,
+            name: lists.name,
+            verifiedName: lists.verifiedName,
+            thumbnail: lists.thumbnail,
+            verifiedThumbnail: lists.verifiedThumbnail,
+            autoThumbnail: FIRST_VERIFIED_CARD_THUMBNAIL,
+        })
+        .from(lists)
+        .where(inArray(lists.id, ids));
 }
 
 export async function getListById(id: string): Promise<DbList | null> {

@@ -13,7 +13,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 
 /* Types for Review Data */
-import { ListReview, PublicSmashListPreview } from "../../../lib/smashLists";
+import { type ListReviewWithList } from "../../../lib/smashLists";
 import VisibilityChangeModal from "../../../components/VisibilityChangeModal";
 import CopyLinkButton from "../../../components/CopyLinkButton";
 import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLinkButton";
@@ -22,15 +22,9 @@ import { useNotification } from "../../../hooks/useNotification";
 import { usePublishElementBottomVar } from "../../../hooks/usePublishElementBottomVar";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
 import { fadeUpStaggerStyle, useEntranceOnce } from "../../../lib/entranceAnimation";
-import { getThumbnail } from "../../../utils/listUtils";
 import RecapShareButton from "../../../components/RecapShare";
 
 type PrivacyLevel = "public" | "private" | "unlisted";
-
-type ReviewWithList = ListReview & {
-    listName?: string;
-    listThumbnail?: string;
-};
 
 /* Type for Grid Items */
 type ReviewCardItem = {
@@ -51,7 +45,7 @@ export default function SmashedListsPage() {
     // Publish this page's header extent so the Sidebar title block can start
     // exactly at the divider line continued across the screen.
     const setHeaderRef = usePublishElementBottomVar("--list-header-height");
-    const [reviews, setReviews] = useState<ReviewWithList[]>([]);
+    const [reviews, setReviews] = useState<ListReviewWithList[]>([]);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [selectedReviewItems, setSelectedReviewItems] = useState<ReviewCardItem[]>([]);
     const [loadingItems, setLoadingItems] = useState(false);
@@ -70,26 +64,9 @@ export default function SmashedListsPage() {
             try {
                 const res = await authFetch(`/api/reviews?userId=${user.uid}`);
                 if (!res.ok) throw new Error("Failed to fetch reviews");
-                const data: ListReview[] = await res.json();
+                const data: ListReviewWithList[] = await res.json();
 
-                // Enhance with List names - fetching all lists is suboptimal but ok for list scale
-                // Ideally we fetch list details for each review or have an endpoint.
-                // For efficiency in this constrained env, let's fetch list details as needed or just basic info
-                // Let's rely on fetching list details when selecting or minimal info map?
-                // Actually Sidebar needs names.
-                // Let's fetch all lists map since we likely want to show names.
-
-                const listRes = await fetch("/api/smash-lists");
-                const allLists: PublicSmashListPreview[] = await listRes.json();
-                const listMap = new Map(allLists.map(l => [l.id, l]));
-
-                const enhanced = data.map(r => ({
-                    ...r,
-                    listName: listMap.get(r.listId)?.verifiedName ?? listMap.get(r.listId)?.name ?? "Unknown Deck",
-                    listThumbnail: getThumbnail(listMap.get(r.listId)) ?? undefined
-                }));
-
-                setReviews(enhanced);
+                setReviews(data);
             } catch (err) {
                 console.error(err);
             }
