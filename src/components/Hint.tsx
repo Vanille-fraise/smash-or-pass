@@ -21,10 +21,12 @@ export default function Hint({ text }: HintProps) {
                 ref={iconRef}
                 onMouseEnter={() => setShowTooltip(true)}
                 onMouseLeave={() => setShowTooltip(false)}
-                /* Sized to the label's optical height (its caps), not its line box:
-                   a line box always carries line-height whitespace, so matching it in
-                   px would dwarf the letters and sit above them. */
-                className="ml-1.5 inline-flex h-3.5 w-3.5 cursor-help align-middle text-zinc-500 transition-colors hover:text-zinc-400"
+                /* Sized to the label's optical height (its caps). align-top pins the
+                   box to the line-box top, then the relative offset drops it by the
+                   label's half-leading + (ascent - cap height) so the ring's top edge
+                   sits flush with the caps. Relative shifts paint only, so the icon
+                   can never grow the label's line box. */
+                className="ml-1.5 inline-flex h-3.5 w-3.5 cursor-help align-top relative top-[0.27em] text-zinc-500 transition-colors hover:text-zinc-400"
             >
                 {/* viewBox cropped to the ring outer edge (r + strokeWidth / 2) so
                     the circle fills the icon box instead of keeping lucide's
