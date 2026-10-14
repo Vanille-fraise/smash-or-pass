@@ -78,8 +78,11 @@
        is hidden by default and the ringSweep keyframes light it up only while it
        exists - plain numeric opacity stops, no math an engine could drop. */
     opacity: 0;
-    stroke-dasharray: calc(min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) 1;
-    stroke-dashoffset: calc(-1 * max(0, var(--ring-u) - 1));
+    /* The *1px keeps the math <length>-typed: Firefox rejects a unitless calc/min/max
+       result in stroke-dash* (invalid at computed-value time -> dasharray none, i.e. a
+       solid full ring). pathLength=1 maps 1px to one arc-length unit. */
+    stroke-dasharray: calc((min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) * 1px) 1px;
+    stroke-dashoffset: calc(-1 * max(0, var(--ring-u) - 1) * 1px);
     animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
