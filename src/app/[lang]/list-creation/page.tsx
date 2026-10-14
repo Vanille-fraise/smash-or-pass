@@ -567,6 +567,7 @@ function ListCreationPageInner() {
           onItemsChange={setItems}
           onListDeleted={handleListDeleted}
           autoOpenAddForm
+          isCreationFlow
         />
       );
     }

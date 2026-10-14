@@ -251,13 +251,17 @@ type ListEditorPanelProps = {
   // When true, open the add-card panel once on mount (used by the guided
   // creation flow's "Add cards" step; /edit leaves it closed until requested).
   autoOpenAddForm?: boolean;
+  // When true the panel is the guided creation flow's "Add cards" step, which
+  // drives visibility, verification and publishing itself through the wizard.
+  // The /edit-only header controls would duplicate or contradict that flow.
+  isCreationFlow?: boolean;
 };
 
 // The per-list editing surface: header (play link, thumbnail, title, item count,
 // visibility menu, copy link, moderation status, delete) + the scrollable content
 // (conflict bar, add-item form, dnd-kit grid) + the visibility/thumbnail modals.
-// Extracted verbatim from the /edit page so the guided list-creation "Add cards"
-// step is strictly identical.
+// Shared by the /edit page and the guided list-creation "Add cards" step;
+// isCreationFlow trims the header down to what the wizard does not already own.
 export default function ListEditorPanel({
   list,
   navLang,
@@ -266,6 +270,7 @@ export default function ListEditorPanel({
   onItemsChange,
   onListDeleted,
   autoOpenAddForm,
+  isCreationFlow,
 }: ListEditorPanelProps) {
   const { dictionary } = useLanguage();
   const { getItems, addItems, deleteItem, updateList, updateItem, deleteList } = useListsApi();
@@ -1239,75 +1244,79 @@ export default function ListEditorPanel({
               <div className="flex items-center gap-3">
                 <Text variant="small" className="text-base">{list.itemCount} {dictionary.home.items}</Text>
 
-                {/* Visibility Badge */}
-                <div ref={visibilityMenuRef} className="relative">
-                  <button
-                    onClick={() => setShowVisMenu(!showVisMenu)}
-                    data-analytics-id={EVENT.editVisibilityMenu}
-                    className={`flex items-center justify-center gap-1.5 rounded-full ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-sm font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700`}
-                  >
-                    {getVisibilityIcon(list.privacy || 'public')}
+                {!isCreationFlow && (
+                  <>
+                    {/* Visibility Badge */}
+                    <div ref={visibilityMenuRef} className="relative">
+                      <button
+                        onClick={() => setShowVisMenu(!showVisMenu)}
+                        data-analytics-id={EVENT.editVisibilityMenu}
+                        className={`flex items-center justify-center gap-1.5 rounded-full ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-sm font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700`}
+                      >
+                        {getVisibilityIcon(list.privacy || 'public')}
 
-                    <span className="hidden md:inline">{dictionary.editor[getVisibilityLabelKey(list.privacy || 'public')]}</span>
-                  </button>
+                        <span className="hidden md:inline">{dictionary.editor[getVisibilityLabelKey(list.privacy || 'public')]}</span>
+                      </button>
 
-                  {showVisMenu && (
-                    <div className="fixed inset-x-4 top-24 md:absolute md:inset-auto md:left-0 md:top-full md:mt-2 w-auto md:w-72 origin-top rounded-lg border p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none border-zinc-700 bg-zinc-900 z-50">
-                      {(["public", "unlisted", "private"] as const).map((v) => (
-                        <button
-                          key={v}
-                          onClick={() => handleVisibilityClick(v)}
-                          data-analytics-id={EVENT.editVisibilitySet}
-                          data-analytics-meta={VISIBILITY_ANALYTICS_META[v]}
-                          className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${list.privacy === v ? "bg-zinc-800" : "hover:bg-zinc-800"}`}
-                        >
-                          <span className={`mt-0.5 ${list.privacy === v ? "text-white" : "text-zinc-400"}`}>
-                            {getVisibilityIcon(v)}
-                          </span>
-                          <div>
-                            <span className={`block font-medium ${list.privacy === v ? "text-white" : "text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
-                            <span className="block text-xs text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
-                          </div>
-                          {list.privacy === v && (
-                            <div className="ml-auto self-center text-white">
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            </div>
-                          )}
-                        </button>
-                      ))}
+                      {showVisMenu && (
+                        <div className="fixed inset-x-4 top-24 md:absolute md:inset-auto md:left-0 md:top-full md:mt-2 w-auto md:w-72 origin-top rounded-lg border p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none border-zinc-700 bg-zinc-900 z-50">
+                          {(["public", "unlisted", "private"] as const).map((v) => (
+                            <button
+                              key={v}
+                              onClick={() => handleVisibilityClick(v)}
+                              data-analytics-id={EVENT.editVisibilitySet}
+                              data-analytics-meta={VISIBILITY_ANALYTICS_META[v]}
+                              className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${list.privacy === v ? "bg-zinc-800" : "hover:bg-zinc-800"}`}
+                            >
+                              <span className={`mt-0.5 ${list.privacy === v ? "text-white" : "text-zinc-400"}`}>
+                                {getVisibilityIcon(v)}
+                              </span>
+                              <div>
+                                <span className={`block font-medium ${list.privacy === v ? "text-white" : "text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
+                                <span className="block text-xs text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
+                              </div>
+                              {list.privacy === v && (
+                                <div className="ml-auto self-center text-white">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
 
-                {list.privacy !== "private" && (
-                  <CopyLinkButton
-                    onClick={() => copyListLink(list.id)}
-                    label={dictionary?.sidebar?.copy_link || "Copy Link"}
-                    variant="header"
-                  />
+                    {list.privacy !== "private" && (
+                      <CopyLinkButton
+                        onClick={() => copyListLink(list.id)}
+                        label={dictionary?.sidebar?.copy_link || "Copy Link"}
+                        variant="header"
+                      />
+                    )}
+
+                    {/* Moderation Status */}
+                    <ModerationStatus
+                      status={moderationStatus}
+                      dictionary={dictionary}
+                      isPublicOrUnlisted={list.privacy !== 'private'}
+                      hasUnverifiedMetadata={
+                        (list.name !== list.verifiedName) ||
+                        (list.thumbnail && list.thumbnail !== list.verifiedThumbnail) || false
+                      }
+                      onVerify={handleVerifyChanges}
+                    />
+
+                    {/* Delete Button */}
+                    <button
+                      onClick={handleDeleteList}
+                      data-analytics-id={EVENT.editDeleteList}
+                      className="ml-2 rounded-full p-2 text-zinc-400 hover:text-red-500 hover:bg-red-900/20"
+                      title="Delete deck"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                  </>
                 )}
-
-                {/* Moderation Status */}
-                <ModerationStatus
-                  status={moderationStatus}
-                  dictionary={dictionary}
-                  isPublicOrUnlisted={list.privacy !== 'private'}
-                  hasUnverifiedMetadata={
-                    (list.name !== list.verifiedName) ||
-                    (list.thumbnail && list.thumbnail !== list.verifiedThumbnail) || false
-                  }
-                  onVerify={handleVerifyChanges}
-                />
-
-                {/* Delete Button */}
-                <button
-                  onClick={handleDeleteList}
-                  data-analytics-id={EVENT.editDeleteList}
-                  className="ml-2 rounded-full p-2 text-zinc-400 hover:text-red-500 hover:bg-red-900/20"
-                  title="Delete deck"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                </button>
               </div>
             </div>
           </div>
