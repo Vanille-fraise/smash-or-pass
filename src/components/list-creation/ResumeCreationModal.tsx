@@ -39,6 +39,9 @@ export default function ResumeCreationModal({ isOpen, onNew, onContinue }: Resum
             className={`w-full rounded-md border border-zinc-700 px-4 py-2 ${BUTTON_TEXT_CLASS} text-zinc-300 hover:bg-zinc-800`}
           >
             {dictionary.creation.resume_new}
+            <span className="mt-1 block text-sm font-normal text-zinc-400">
+              {dictionary.creation.resume_new_hint}
+            </span>
           </button>
         </div>
       </div>

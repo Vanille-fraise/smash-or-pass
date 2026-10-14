@@ -178,6 +178,7 @@
         "resume_title": "Continuer votre deck ?",
         "resume_body": "Vous avez déjà une création de deck en cours.",
         "resume_new": "Créer un nouveau deck",
+        "resume_new_hint": "La progression du deck précédent reste accessible dans la page Modifier mes decks",
         "resume_continue": "Continuer la création précédente",
         "validate_intro": "Validez votre deck pour examiner son contenu selon nos règles. Une fois vérifié, il devient non répertorié et prêt à partager.",
         "validate_done": "Votre deck est validé et prêt à partager.",
