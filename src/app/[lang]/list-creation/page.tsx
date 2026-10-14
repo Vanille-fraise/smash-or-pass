@@ -92,9 +92,44 @@ function ListCreationPageInner() {
   const [resumeTarget, setResumeTarget] = useState<ListSummary | null>(null);
   const [showGuestAuth, setShowGuestAuth] = useState(false);
 
+  // A completed verification goes stale as soon as the deck's content changes on
+  // an earlier step; these refs track that without writing anything to the DB.
+  const itemsKeyRef = useRef<string | null>(null);
+  const verificationInvalidatedRef = useRef(false);
+  const maxStepIndexRef = useRef(0);
+  useEffect(() => {
+    maxStepIndexRef.current = maxStepIndex;
+  }, [maxStepIndex]);
+
+  const resetVerificationTracking = useCallback(() => {
+    itemsKeyRef.current = null;
+    verificationInvalidatedRef.current = false;
+  }, []);
+
   const advanceMax = useCallback((index: number) => {
     setMaxStepIndex((m) => Math.max(m, index));
   }, []);
+
+  // Uncheck the Verification step and lock Share so the only way forward is the
+  // re-validate walk; the review endpoint then re-stamps only what diverged.
+  const invalidateVerification = useCallback(() => {
+    if (maxStepIndexRef.current < 3 || verificationInvalidatedRef.current) return;
+    verificationInvalidatedRef.current = true;
+    setModerationStatus("not_checked");
+    setMaxStepIndex(1);
+  }, []);
+
+  // The panel reports its items on every change; the id sequence catches add,
+  // delete and reorder. Card edits keep their ids — handleListChanged catches those.
+  // `next` must reach setItems by reference: the panel's report effect re-fires on
+  // callback identity and only an identical reference makes React bail out.
+  const handleItemsChange = useCallback((next: Item[]) => {
+    setItems(next);
+    const key = next.map((i) => i.id).join(",");
+    const prev = itemsKeyRef.current;
+    itemsKeyRef.current = key;
+    if (prev !== null && prev !== key) invalidateVerification();
+  }, [invalidateVerification]);
 
   // Adopts an existing (resumed/deep-linked) list and jumps to its saved step.
   const adoptList = useCallback((target: ListSummary) => {
@@ -109,7 +144,8 @@ function ListCreationPageInner() {
     setStepIndex(index);
     setMaxStepIndex(index);
     setModerationStatus(target.verified ?? "not_checked");
-  }, []);
+    resetVerificationTracking();
+  }, [resetVerificationTracking]);
 
   // One-time bootstrap once auth settles: gate guests, honour a ?listId= deep
   // link, otherwise continue the latest in-progress creation — prompting only
@@ -210,13 +246,16 @@ function ListCreationPageInner() {
       setModerationStatus("verified");
       setStepIndex(3);
       advanceMax(3);
+      // The snapshot must drop too: moderation may have removed cards, and a
+      // shorter server list would otherwise read as a delete on the next mount.
+      resetVerificationTracking();
       showNotification(
         cardsRemoved
           ? dictionary.moderation?.cards_removed || "Some items were removed for policy violations"
           : dictionary.moderation?.review_passed || "Visibility updated"
       );
     },
-    [advanceMax, showNotification, dictionary]
+    [advanceMax, showNotification, dictionary, resetVerificationTracking]
   );
 
   // Resolves the optional thumbnail: a freshly picked data URL is uploaded (and
@@ -317,6 +356,7 @@ function ListCreationPageInner() {
       // Renaming/re-thumbnailing invalidates the prior moderation pass.
       setModerationStatus("not_checked");
       setMaxStepIndex(1);
+      verificationInvalidatedRef.current = true;
       const fresh = await reloadList(listId);
       if (fresh) setList(fresh);
       setName(trimmed);
@@ -451,9 +491,18 @@ function ListCreationPageInner() {
     const refreshed = await reloadList(listId);
     if (refreshed) {
       setList(refreshed);
+      // While invalidated, the DB still reads `verified` for delete/reorder;
+      // syncing here would flip the status straight back.
+      if (verificationInvalidatedRef.current) return;
+      // Edits keep the id sequence, but the server resets `verified` to
+      // not_checked for unlisted decks — the signal handleItemsChange cannot see.
+      if (refreshed.verified === "not_checked") {
+        invalidateVerification();
+        return;
+      }
       setModerationStatus(refreshed.verified ?? "not_checked");
     }
-  }, [listId, reloadList]);
+  }, [listId, reloadList, invalidateVerification]);
 
   const handleListDeleted = useCallback(() => {
     router.push(`/${navLang}/edit`);
@@ -482,7 +531,8 @@ function ListCreationPageInner() {
     setItems([]);
     setStepIndex(0);
     setMaxStepIndex(0);
-  }, []);
+    resetVerificationTracking();
+  }, [resetVerificationTracking]);
 
   // Navbar "Create deck" pill clicked while already on this page: re-run the
   // arrival decision — offer to resume the latest in-progress deck, or silently
@@ -564,7 +614,7 @@ function ListCreationPageInner() {
           navLang={navLang}
           showNotification={showNotification}
           onListChanged={handleListChanged}
-          onItemsChange={setItems}
+          onItemsChange={handleItemsChange}
           onListDeleted={handleListDeleted}
           autoOpenAddForm
           isCreationFlow
