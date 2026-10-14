@@ -1,4 +1,5 @@
 import React from "react";
+import Hint from "./Hint";
 
 type TextVariant =
     | "h1"
@@ -14,6 +15,8 @@ interface TextProps extends React.HTMLAttributes<HTMLElement> {
     variant: TextVariant;
     as?: React.ElementType;
     children: React.ReactNode;
+    // Adds a circled question mark after the text that reveals this on hover.
+    hint?: string;
 }
 
 const variants: Record<TextVariant, string> = {
@@ -32,6 +35,7 @@ export default function Text({
     as,
     className = "",
     children,
+    hint,
     ...props
 }: TextProps) {
     const tag = as || getDefaultElement(variant);
@@ -40,7 +44,7 @@ export default function Text({
     return React.createElement(
         tag,
         { className: `${variantStyles} ${className}`, ...props },
-        children
+        hint ? <>{children}<Hint text={hint} /></> : children
     );
 }
 

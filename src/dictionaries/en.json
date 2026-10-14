@@ -137,6 +137,7 @@
     "edit_deck": "Edit Deck",
     "list_name": "Deck name",
     "list_thumbnail_optional": "Deck thumbnail (optional)",
+    "list_thumbnail_hint": "The default thumbnail is the first card of the deck.",
     "or": "OR",
     "upload_folder": "Upload Folder",
     "select_list": "Select a deck",

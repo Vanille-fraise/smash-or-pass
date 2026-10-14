@@ -137,6 +137,7 @@
         "edit_deck": "Modifier le deck",
         "list_name": "Nom du deck",
         "list_thumbnail_optional": "Miniature du deck (facultatif)",
+        "list_thumbnail_hint": "La miniature par défaut est la première carte du deck.",
         "or": "OU",
         "upload_folder": "Importer un dossier",
         "select_list": "Sélectionner un deck",

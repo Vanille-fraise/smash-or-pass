@@ -58,7 +58,7 @@ export default function EditListThumbnailModal({ isOpen, onClose, currentThumbna
                     />
                 </div>
                 <div>
-                    <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.list_thumbnail_optional}</Text>
+                    <Text variant="label" as="label" className="mb-1.5 block" hint={dictionary.editor.list_thumbnail_hint}>{dictionary.editor.list_thumbnail_optional}</Text>
                     <ImageDropPreview
                         value={image}
                         onChange={setImage}

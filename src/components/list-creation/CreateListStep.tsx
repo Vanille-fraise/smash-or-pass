@@ -35,7 +35,7 @@ export default function CreateListStep({ name, onNameChange, image, onImageChang
           />
         </div>
         <div className="animate-fade-up" style={fadeUpStaggerStyle(1)}>
-          <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.list_thumbnail_optional}</Text>
+          <Text variant="label" as="label" className="mb-1.5 block" hint={dictionary.editor.list_thumbnail_hint}>{dictionary.editor.list_thumbnail_optional}</Text>
           <ImageDropPreview
             value={image}
             onChange={onImageChange}
