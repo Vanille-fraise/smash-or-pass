@@ -10,7 +10,7 @@ import StepsSidebar from "../../../components/list-creation/StepsSidebar";
 import CreateListStep from "../../../components/list-creation/CreateListStep";
 import ShareStep from "../../../components/list-creation/ShareStep";
 import ResumeCreationModal from "../../../components/list-creation/ResumeCreationModal";
-import { CREATE_DECK_REQUEST_EVENT } from "../../../components/CreateListButton";
+import { CREATE_DECK_REQUEST_EVENT, consumeCreateDeckPress } from "../../../components/CreateListButton";
 import ModerationStatus from "../../../components/ModerationStatus";
 import { PILL_BUTTON_CLASS_NAME } from "../../../components/recapButtonClasses";
 import { useNotification } from "../../../hooks/useNotification";
@@ -112,12 +112,14 @@ function ListCreationPageInner() {
   }, []);
 
   // One-time bootstrap once auth settles: gate guests, honour a ?listId= deep
-  // link, otherwise offer to resume the latest in-progress creation (unless
-  // ?new=1 asks for a fresh start).
+  // link, otherwise continue the latest in-progress creation — prompting only
+  // when a "Create deck" pill was pressed to get here (unless ?new=1).
   const bootstrapFired = useRef(false);
   useEffect(() => {
     if (loading || bootstrapFired.current) return;
     bootstrapFired.current = true;
+    // Read synchronously so the press can never be left stale for a later arrival.
+    const pressedCreateDeck = consumeCreateDeckPress();
 
     if (!user || isGuest) {
       if (canShowGuestAuthPrompt()) {
@@ -142,14 +144,15 @@ function ListCreationPageInner() {
         }
       }
 
-      if (!wantsNew) {
-        // "Continue" targets the most recently updated in-progress list.
-        const latest = findLatestInProgress(owned);
-        if (latest) {
+      // Arriving by URL or reload continues the deck in progress silently;
+      // only an explicit "Create deck" press asks whether to start over.
+      const latest = wantsNew ? null : findLatestInProgress(owned);
+      if (latest) {
+        if (pressedCreateDeck) {
           setResumeTarget(latest);
           setShowResumeModal(true);
-          setBootstrapped(true);
-          return;
+        } else {
+          adoptList(latest);
         }
       }
 

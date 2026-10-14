@@ -13,9 +13,10 @@ type ResumeCreationModalProps = {
   onContinue: () => void;
 };
 
-// Shown on arrival at /list-creation when the user already has a deck creation
-// in progress (creationStep != null) and did not deep-link a specific target.
-// Dismissing the modal starts a fresh creation.
+// Shown when a "Create deck" pill is pressed while a deck creation is already
+// in progress (creationStep != null). Arriving at /list-creation by URL or
+// reload continues that creation silently instead. "Create a new deck" starts
+// a fresh creation at step 0.
 export default function ResumeCreationModal({ isOpen, onNew, onContinue }: ResumeCreationModalProps) {
   const { dictionary } = useLanguage();
 
