@@ -10,6 +10,7 @@ import StepsSidebar from "../../../components/list-creation/StepsSidebar";
 import CreateListStep from "../../../components/list-creation/CreateListStep";
 import ShareStep from "../../../components/list-creation/ShareStep";
 import ResumeCreationModal from "../../../components/list-creation/ResumeCreationModal";
+import { CREATE_DECK_REQUEST_EVENT } from "../../../components/CreateListButton";
 import { EnhancingIndicator } from "../../../components/ModerationStatus";
 import { PILL_BUTTON_CLASS_NAME } from "../../../components/recapButtonClasses";
 import { useNotification } from "../../../hooks/useNotification";
@@ -38,6 +39,17 @@ const FINISH_NAVIGATION_DELAY_MS = 1000;
 // until the pipeline reports done, bounded by a safety cap so it can never hang.
 const ENHANCE_POLL_INTERVAL_MS = 4000;
 const ENHANCE_POLL_MAX_MS = 180000;
+
+// The most recently updated in-progress creation, or null. Shared by the
+// arrival bootstrap and the navbar pill's re-trigger.
+function findLatestInProgress(owned: ListSummary[]): ListSummary | null {
+  return (
+    owned
+      .filter((l) => l.creationStep != null)
+      .sort((a, b) => new Date(b.updatedAt ?? 0).getTime() - new Date(a.updatedAt ?? 0).getTime())[0] ??
+    null
+  );
+}
 
 function Spinner() {
   return <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-700 border-t-white" />;
@@ -132,11 +144,9 @@ function ListCreationPageInner() {
 
       if (!wantsNew) {
         // "Continue" targets the most recently updated in-progress list.
-        const inProgress = owned
-          .filter((l) => l.creationStep != null)
-          .sort((a, b) => new Date(b.updatedAt ?? 0).getTime() - new Date(a.updatedAt ?? 0).getTime());
-        if (inProgress.length > 0) {
-          setResumeTarget(inProgress[0]);
+        const latest = findLatestInProgress(owned);
+        if (latest) {
+          setResumeTarget(latest);
           setShowResumeModal(true);
           setBootstrapped(true);
           return;
@@ -451,10 +461,13 @@ function ListCreationPageInner() {
   }, []);
 
   const handleResumeContinue = useCallback(() => {
-    if (resumeTarget) adoptList(resumeTarget);
+    // Re-adopting the already-loaded deck would clear `items` while the
+    // ListEditorPanel (keyed by list.id, so not remounted) never re-reports
+    // them, permanently disabling the "Validate step" pill. Just close.
+    if (resumeTarget && resumeTarget.id !== listId) adoptList(resumeTarget);
     setShowResumeModal(false);
     setResumeTarget(null);
-  }, [resumeTarget, adoptList]);
+  }, [resumeTarget, listId, adoptList]);
 
   const handleResumeNew = useCallback(() => {
     setShowResumeModal(false);
@@ -467,6 +480,33 @@ function ListCreationPageInner() {
     setStepIndex(0);
     setMaxStepIndex(0);
   }, []);
+
+  // Navbar "Create deck" pill clicked while already on this page: re-run the
+  // arrival decision — offer to resume the latest in-progress deck, or silently
+  // start fresh at step 0.
+  const handleCreateDeckRequest = useCallback(async () => {
+    if (isGuestUser) {
+      setShowGuestAuth(true);
+      return;
+    }
+    // The arrival bootstrap is still deciding; let it make the same call.
+    if (!bootstrapped) return;
+    const latest = findLatestInProgress(await listLists());
+    if (latest) {
+      setResumeTarget(latest);
+      setShowResumeModal(true);
+    } else {
+      handleResumeNew();
+    }
+  }, [isGuestUser, bootstrapped, listLists, handleResumeNew]);
+
+  useEffect(() => {
+    const onRequest = () => {
+      void handleCreateDeckRequest();
+    };
+    window.addEventListener(CREATE_DECK_REQUEST_EVENT, onRequest);
+    return () => window.removeEventListener(CREATE_DECK_REQUEST_EVENT, onRequest);
+  }, [handleCreateDeckRequest]);
 
   const canValidateStep =
     stepIndex === 0 ? name.trim().length > 0 : stepIndex === 1 ? items.length > 0 : true;

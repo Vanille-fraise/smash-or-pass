@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { PILL_BUTTON_CLASS_NAME } from "./recapButtonClasses";
@@ -9,8 +10,14 @@ import { PILL_BUTTON_CLASS_NAME } from "./recapButtonClasses";
 // /list-creation flow.
 export const createListHref = (lang: string) => `/${lang}/list-creation`;
 
+// Window event fired when the pill is clicked while already on /list-creation,
+// where it has nowhere to navigate. The navbar lives outside the page's React
+// subtree, so the page listens for this to re-run its resume-or-fresh decision.
+export const CREATE_DECK_REQUEST_EVENT = "smashmaker:create-deck";
+
 type CreateListButtonProps = {
-  // Renders a link when given (navbar), a plain button otherwise (sidebar).
+  // Renders a link when given (navbar), a plain button otherwise (sidebar) or
+  // when already on the linked page.
   href?: string;
   onClick?: () => void;
   // The sidebar spells out the auth requirement for guests; the navbar keeps
@@ -29,6 +36,10 @@ export default function CreateListButton({
 }: CreateListButtonProps) {
   const { isGuest } = useAuth();
   const { dictionary } = useLanguage();
+  const pathname = usePathname();
+  // Already on the destination: fall through to the button variant and signal
+  // the page instead of re-navigating (which would scroll to top mid-edit).
+  const requestCreateDeck = !!href && pathname === href;
   const label =
     showGuestLabel && isGuest
       ? dictionary.editor.create_list_guest_action
@@ -49,7 +60,7 @@ export default function CreateListButton({
     </>
   );
 
-  if (href) {
+  if (href && !requestCreateDeck) {
     return (
       <Link href={href} className={pillClassName} data-analytics-id={analyticsId}>
         {content}
@@ -60,7 +71,11 @@ export default function CreateListButton({
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={
+        requestCreateDeck
+          ? () => window.dispatchEvent(new Event(CREATE_DECK_REQUEST_EVENT))
+          : onClick
+      }
       className={pillClassName}
       data-analytics-id={analyticsId}
     >
