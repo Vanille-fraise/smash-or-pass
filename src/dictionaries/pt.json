@@ -134,7 +134,7 @@
         "card_name": "Nome do cartão",
         "card_description": "Descrição do cartão",
         "create_card": "Criar cartão",
-        "card_visual": "Visual do cartão",
+        "card_visual": "Pré-visualização do cartão",
         "edit_deck": "Editar deck",
         "list_name": "Nome do deck",
         "list_thumbnail_optional": "Miniatura do deck (opcional)",

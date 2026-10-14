@@ -1364,7 +1364,7 @@ export default function ListEditorPanel({
                     the taller preview column, so the description textarea absorbs the
                     slack and the fields column bottom aligns with the preview. */}
                 <div className="flex flex-col gap-6 md:flex-row md:items-stretch md:justify-center">
-                  {/* Left: "Card visual" - shared 3:4 image drop/preview.
+                  {/* Left: "Card preview" - shared 3:4 image drop/preview.
                       Fixed 240px column at md, centered/capped on mobile. */}
                   <div className="mx-auto flex w-full max-w-[240px] flex-col md:mx-0 md:w-[240px] md:max-w-none md:shrink-0">
                     <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.card_visual}</Text>
