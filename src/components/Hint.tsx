@@ -21,7 +21,10 @@ export default function Hint({ text }: HintProps) {
                 ref={iconRef}
                 onMouseEnter={() => setShowTooltip(true)}
                 onMouseLeave={() => setShowTooltip(false)}
-                className="ml-1.5 inline-flex h-3.5 w-3.5 cursor-help align-middle text-zinc-600 transition-colors hover:text-zinc-400"
+                /* Same box as the label line box (text-xs line-height) so both
+                   heights always match; align-top keeps that line box from
+                   growing and centers the ring on the uppercase text. */
+                className="ml-1.5 inline-flex h-4 w-4 cursor-help align-top text-zinc-500 transition-colors hover:text-zinc-400"
             >
                 {/* viewBox cropped to the ring outer edge (r + strokeWidth / 2) so
                     the circle fills the icon box instead of keeping lucide's
