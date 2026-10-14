@@ -1,5 +1,5 @@
 import { authFetch } from "./authFetch";
-import { optimizeImageFile, analyzeImage, type ImageVariant, type CropRect } from "./imageProcessing";
+import { optimizeImageFile, analyzeImage, MAX_SIZE_KB, SPECIAL_MAX_SIZE_KB, type ImageVariant, type CropRect } from "./imageProcessing";
 import { generateUuid } from "./uuid";
 
 export interface UploadOptions {
@@ -39,8 +39,9 @@ export async function processAndUploadImage(
     // Analyze for animation and transparency
     const analysis = await analyzeImage(fileToProcess);
 
-    // Determine size limit: 1.2MB for animated or transparent, 400KB otherwise
-    const maxSizeKB = analysis.isSpecial ? 1200 : 400;
+    // Determine size limit: the larger special budget for animated or transparent
+    // sources, the standard one otherwise
+    const maxSizeKB = analysis.isSpecial ? SPECIAL_MAX_SIZE_KB : MAX_SIZE_KB;
 
     // Determine output format: PNG for transparent (to preserve alpha), WebP otherwise
     const outputFormat = analysis.hasTransparency ? 'png' : 'webp';

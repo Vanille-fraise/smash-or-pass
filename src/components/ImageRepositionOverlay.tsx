@@ -30,6 +30,14 @@ type View = { zoom: number; offsetX: number; offsetY: number };
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
 
+// Guide thickness over the crop hole: the frame border and the thirds lines.
+const BORDER_PX = 3;
+const GRID_PX = 2;
+const BORDER_COLOR = "rgba(255,255,255,0.75)";
+const GRID_COLOR = "rgba(255,255,255,0.55)";
+// Rule-of-thirds guide positions, centered on the line thickness.
+const THIRDS = ["33.333%", "66.666%"];
+
 // Cover scale: the zoom=1 factor that makes the image fully cover the frame.
 function coverScale(nat: Nat, rect: FrameRect) {
     return Math.max(rect.width / nat.w, rect.height / nat.h);
@@ -322,13 +330,15 @@ export default function ImageRepositionOverlay({
                     borderRadius: radius,
                     overflow: "hidden",
                     pointerEvents: "none",
-                    boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.55)",
+                    boxShadow: `inset 0 0 0 ${BORDER_PX}px ${BORDER_COLOR}`,
                 }}
             >
-                <div style={{ position: "absolute", top: 0, bottom: 0, left: "33.333%", width: 1, background: "rgba(255,255,255,0.4)" }} />
-                <div style={{ position: "absolute", top: 0, bottom: 0, left: "66.666%", width: 1, background: "rgba(255,255,255,0.4)" }} />
-                <div style={{ position: "absolute", left: 0, right: 0, top: "33.333%", height: 1, background: "rgba(255,255,255,0.4)" }} />
-                <div style={{ position: "absolute", left: 0, right: 0, top: "66.666%", height: 1, background: "rgba(255,255,255,0.4)" }} />
+                {THIRDS.map((at) => (
+                    <div key={`v-${at}`} style={{ position: "absolute", top: 0, bottom: 0, left: at, width: GRID_PX, marginLeft: -GRID_PX / 2, background: GRID_COLOR }} />
+                ))}
+                {THIRDS.map((at) => (
+                    <div key={`h-${at}`} style={{ position: "absolute", left: 0, right: 0, top: at, height: GRID_PX, marginTop: -GRID_PX / 2, background: GRID_COLOR }} />
+                ))}
             </div>
             {/* Check (confirm) + cross (cancel) pinned to the frame's top-right. */}
             <div

@@ -6,7 +6,8 @@ import styles from "./ImageUpload.module.css";
 import RepositionButton from "./RepositionButton";
 import ImageRepositionOverlay from "./ImageRepositionOverlay";
 import { useLanguage } from "../context/LanguageContext";
-import { fileFromImageUrl, type CropRect, type ImageVariant } from "../lib/imageProcessing";
+import { useReframeSession } from "../hooks/useReframeSession";
+import { fileFromImageUrl, normalizedImageFile, type CropRect, type ImageVariant } from "../lib/imageProcessing";
 import { processAndUploadImage } from "../lib/imageUpload";
 
 export type ImageUploadProps = {
@@ -26,13 +27,12 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
   const [processingStatus, setProcessingStatus] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
-  // Reposition-editor source: the FULL uncropped image introduced this session.
-  // Null for DB-loaded images (no uncropped original left) so the pen is hidden.
-  const [fullSource, setFullSource] = useState<string | null>(null);
-  const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [editing, setEditing] = useState(false);
-  const [lastRect, setLastRect] = useState<CropRect | null>(null);
   const [frameRect, setFrameRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  // The uncropped source behind `value`, which the reframe editor re-crops. Null
+  // for DB-loaded images (no uncropped original left) and for any value this
+  // component did not produce, which hides the pen once the field is saved.
+  const { session, beginSession, bindSession } = useReframeSession(value);
 
   const isDisabled = disabled || isUploading;
 
@@ -41,20 +41,22 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
       // Basic client-side check, robust check is in the utility
       if (!file.type.startsWith("image/")) return;
 
-      setOriginalFile(file);
-      setFullSource(URL.createObjectURL(file));
-      setLastRect(null);
       setEditing(false);
       setIsUploading(true);
       setProcessingStatus("Optimizing image...");
       try {
-        const { url, filename: finalName } = await processAndUploadImage(file, {
+        // A vector is stamped with an explicit pixel size first, so the reframe
+        // editor measures the same source the upload pipeline goes on to rasterize.
+        const source = await normalizedImageFile(file);
+        beginSession(URL.createObjectURL(source), source);
+        const { url, filename: finalName } = await processAndUploadImage(source, {
           variant,
           filename,
           onProgress: setProcessingStatus
         });
 
         onChange(url, finalName);
+        bindSession(url);
       } catch (error) {
         console.error("Upload failed:", error);
         alert("Failed to upload image.");
@@ -63,7 +65,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
         setProcessingStatus(null);
       }
     },
-    [onChange, variant, filename]
+    [onChange, variant, filename, beginSession, bindSession]
   );
 
   const onDragOver = useCallback((e: React.DragEvent) => {
@@ -98,15 +100,13 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
   // A pasted image arrives as a data URL set directly on `value` by the parent
   // (onPasteClick); treat any fresh data URL as the full uncropped source.
   useEffect(() => {
-    if (value && value.startsWith("data:") && !fullSource) {
-      setOriginalFile(null);
-      setFullSource(value);
-      setLastRect(null);
+    if (value && value.startsWith("data:") && session?.value !== value) {
+      beginSession(value, null, value);
       setEditing(false);
     }
-  }, [value, fullSource]);
+  }, [value, session, beginSession]);
 
-  const canEdit = Boolean(value && fullSource && variant !== "default");
+  const canEdit = Boolean(session && variant !== "default");
 
   // While editing, keep the overlay's crop hole glued to the preview frame's
   // on-screen rect (re-measured on resize / scroll).
@@ -129,13 +129,12 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
 
   const handleConfirm = useCallback(
     async (rect: CropRect | null) => {
-      if (!fullSource) return;
-      setLastRect(rect);
+      if (!session) return;
       setEditing(false);
       setIsUploading(true);
       setProcessingStatus("Optimizing image...");
       try {
-        const file = originalFile ?? (await fileFromImageUrl(fullSource));
+        const file = session.file ?? (await fileFromImageUrl(session.source));
         const { url, filename: finalName } = await processAndUploadImage(file, {
           variant,
           filename,
@@ -143,6 +142,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
           onProgress: setProcessingStatus,
         });
         onChange(url, finalName);
+        bindSession(url, rect);
       } catch (error) {
         console.error("Reposition upload failed:", error);
         alert("Failed to update image.");
@@ -151,7 +151,7 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
         setProcessingStatus(null);
       }
     },
-    [fullSource, originalFile, variant, filename, onChange]
+    [session, variant, filename, onChange, bindSession]
   );
 
   return (
@@ -227,12 +227,12 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
           </button>
         </div>
       ) : null}
-      {editing && canEdit && fullSource && frameRect ? (
+      {editing && session && frameRect ? (
         <ImageRepositionOverlay
-          src={fullSource}
+          src={session.source}
           frameRect={frameRect}
           shape="rounded"
-          initialRect={lastRect}
+          initialRect={session.rect}
           onConfirm={handleConfirm}
           onCancel={() => setEditing(false)}
           confirmTitle={dictionary.editor.confirm}

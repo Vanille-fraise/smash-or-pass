@@ -30,8 +30,13 @@ export interface ImageAnalysis {
     isSpecial: boolean; // true if animated OR has transparency
 }
 
+// Byte budget of a processed upload. Sources that have to keep extra data (an
+// animation, an alpha channel) are allowed the larger special budget instead.
+export const MAX_SIZE_KB = 400;
+export const SPECIAL_MAX_SIZE_KB = 1200;
+
 const DEFAULT_OPTIONS = {
-    maxSizeKB: 400,
+    maxSizeKB: MAX_SIZE_KB,
     maxWidth: 1200,
     quality: 0.9
 };
@@ -105,6 +110,106 @@ export async function isAnimatedImage(file: File): Promise<boolean> {
     return false;
 }
 
+const SVG_MIME = 'image/svg+xml';
+
+// A vector has no pixels of its own, so it is rasterized onto this long edge.
+// Going larger is wasted work: processImage caps the output at maxWidth and then
+// shrinks it further until the encoded file fits the byte budget.
+const VECTOR_RASTER_LONG_EDGE = 2048;
+
+// Intrinsic size assumed for an SVG declaring neither width/height nor viewBox.
+const VECTOR_FALLBACK_SIZE = { w: 512, h: 512 };
+
+export function isVectorImage(file: Blob): boolean {
+    if (file.type.toLowerCase() === SVG_MIME) return true;
+    // Drag-and-dropped files sometimes arrive with an empty MIME type.
+    return file instanceof File && /\.svg$/i.test(file.name);
+}
+
+// The size an SVG declares for itself, in user units. Percentages and physical
+// units need a viewport to resolve, so they are ignored in favour of the viewBox.
+function vectorIntrinsicSize(markup: string): { w: number; h: number } {
+    const root = markup.match(/<svg[^>]*>/i)?.[0] ?? '';
+    const length = (name: string) => {
+        const raw = root.match(new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, 'i'))?.[1]?.trim();
+        const unitless = raw ? /^(\d*\.?\d+)(px)?$/i.exec(raw) : null;
+        return unitless ? parseFloat(unitless[1]) : 0;
+    };
+    const w = length('width');
+    const h = length('height');
+    if (w > 0 && h > 0) return { w, h };
+    const box = (root.match(/\sviewBox\s*=\s*["']([^"']*)["']/i)?.[1] ?? '').trim().split(/[\s,]+/).map(Number);
+    if (box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0) return { w: box[2], h: box[3] };
+    if (w > 0) return { w, h: w };
+    if (h > 0) return { w: h, h };
+    return VECTOR_FALLBACK_SIZE;
+}
+
+// Stamp the raster size onto the root <svg> so every browser decodes it at exactly
+// the dimensions computed here instead of guessing from the viewBox.
+function sizedVectorMarkup(markup: string, w: number, h: number): string {
+    return markup.replace(
+        /<svg\b([^>]*?)(\/?)>/i,
+        (_match, attrs: string, selfClosing: string) =>
+            `<svg${attrs.replace(/\s(?:width|height)\s*=\s*["'][^"']*["']/gi, '')} width="${w}" height="${h}"${selfClosing}>`
+    );
+}
+
+function loadImageElement(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Could not decode image'));
+        img.src = src;
+    });
+}
+
+export type ImageSource = { drawable: CanvasImageSource; width: number; height: number };
+
+/**
+ * Re-declare a vector at an explicit raster size; raster files pass through.
+ *
+ * This is what makes SVG usable downstream. The reframe overlay and the canvas
+ * pipeline then read the same intrinsic size, so a crop rect measured in one lands
+ * on the same window in the other. And an explicitly sized SVG is rasterized once
+ * on load instead of being re-read from its URL at every draw, which is also what
+ * makes it safe to release that URL afterwards.
+ */
+export async function normalizedImageFile(file: File): Promise<File> {
+    if (!isVectorImage(file)) return file;
+
+    const markup = await file.text();
+    const intrinsic = vectorIntrinsicSize(markup);
+    const scale = VECTOR_RASTER_LONG_EDGE / Math.max(intrinsic.w, intrinsic.h);
+    const width = Math.max(1, Math.round(intrinsic.w * scale));
+    const height = Math.max(1, Math.round(intrinsic.h * scale));
+    return new File([sizedVectorMarkup(markup, width, height)], file.name, { type: SVG_MIME });
+}
+
+/**
+ * Load an image as something a 2D canvas can draw, together with its pixel size.
+ * Raster formats decode straight to an ImageBitmap. SVG has no bitmap of its own,
+ * so it is decoded as an <img> element and left to the canvas to rasterize at
+ * whatever size it is drawn to, which keeps the vector sharp at every pass of the
+ * byte-budget loop.
+ */
+export async function loadImageSource(file: File): Promise<ImageSource> {
+    const normalized = await normalizedImageFile(file);
+
+    if (!isVectorImage(normalized)) {
+        const bitmap = await createImageBitmap(normalized);
+        return { drawable: bitmap, width: bitmap.width, height: bitmap.height };
+    }
+
+    const url = URL.createObjectURL(normalized);
+    try {
+        const img = await loadImageElement(url);
+        return { drawable: img, width: img.naturalWidth, height: img.naturalHeight };
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
 /**
  * Detect if an image has any transparent pixels by drawing to canvas and checking alpha values.
  */
@@ -114,18 +219,18 @@ export async function hasTransparency(file: File): Promise<boolean> {
     if (type === 'image/jpeg' || type === 'image/jpg') return false;
 
     try {
-        const imageBitmap = await createImageBitmap(file);
+        const { drawable, width, height } = await loadImageSource(file);
         const canvas = document.createElement('canvas');
         // Use smaller size for performance (scale down large images)
         const maxDim = 256;
-        const scale = Math.min(1, maxDim / Math.max(imageBitmap.width, imageBitmap.height));
-        canvas.width = Math.floor(imageBitmap.width * scale);
-        canvas.height = Math.floor(imageBitmap.height * scale);
+        const scale = Math.min(1, maxDim / Math.max(width, height));
+        canvas.width = Math.floor(width * scale);
+        canvas.height = Math.floor(height * scale);
 
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         if (!ctx) return false;
 
-        ctx.drawImage(imageBitmap, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(drawable, 0, 0, canvas.width, canvas.height);
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
         const data = imageData.data;
 
@@ -175,44 +280,44 @@ export async function processImage(
         return file;
     }
 
-    const imageBitmap = await createImageBitmap(file);
+    const { drawable, width: srcWidth, height: srcHeight } = await loadImageSource(file);
 
     // Calculate crop dimensions
-    let cropWidth = imageBitmap.width;
-    let cropHeight = imageBitmap.height;
+    let cropWidth = srcWidth;
+    let cropHeight = srcHeight;
     let cropX = 0;
     let cropY = 0;
 
     if (variant === 'square') {
-        const minDim = Math.min(imageBitmap.width, imageBitmap.height);
+        const minDim = Math.min(srcWidth, srcHeight);
         cropWidth = minDim;
         cropHeight = minDim;
-        cropX = (imageBitmap.width - minDim) / 2;
-        cropY = (imageBitmap.height - minDim) / 2;
+        cropX = (srcWidth - minDim) / 2;
+        cropY = (srcHeight - minDim) / 2;
     } else if (variant === 'portrait') {
         const targetRatio = 3 / 4;
-        const currentRatio = imageBitmap.width / imageBitmap.height;
+        const currentRatio = srcWidth / srcHeight;
 
         if (currentRatio > targetRatio) {
-            cropWidth = imageBitmap.height * targetRatio;
-            cropHeight = imageBitmap.height;
-            cropX = (imageBitmap.width - cropWidth) / 2;
+            cropWidth = srcHeight * targetRatio;
+            cropHeight = srcHeight;
+            cropX = (srcWidth - cropWidth) / 2;
             cropY = 0;
         } else {
-            cropWidth = imageBitmap.width;
-            cropHeight = imageBitmap.width / targetRatio;
+            cropWidth = srcWidth;
+            cropHeight = srcWidth / targetRatio;
             cropX = 0;
-            cropY = (imageBitmap.height - cropHeight) / 2;
+            cropY = (srcHeight - cropHeight) / 2;
         }
     }
 
     // An explicit crop window (user-repositioned) replaces the center crop.
     if (options.cropRect && variant !== 'default') {
         const r = options.cropRect;
-        cropWidth = Math.min(Math.max(1, r.width), imageBitmap.width);
-        cropHeight = Math.min(Math.max(1, r.height), imageBitmap.height);
-        cropX = Math.min(Math.max(0, r.x), imageBitmap.width - cropWidth);
-        cropY = Math.min(Math.max(0, r.y), imageBitmap.height - cropHeight);
+        cropWidth = Math.min(Math.max(1, r.width), srcWidth);
+        cropHeight = Math.min(Math.max(1, r.height), srcHeight);
+        cropX = Math.min(Math.max(0, r.x), srcWidth - cropWidth);
+        cropY = Math.min(Math.max(0, r.y), srcHeight - cropHeight);
     }
 
     // Setup canvas
@@ -236,7 +341,7 @@ export async function processImage(
     ctx.imageSmoothingQuality = 'high';
 
     ctx.drawImage(
-        imageBitmap,
+        drawable,
         cropX, cropY, cropWidth, cropHeight,
         0, 0, finalWidth, finalHeight
     );
@@ -274,7 +379,7 @@ export async function processImage(
             canvas.height = currentHeight;
 
             ctx.drawImage(
-                imageBitmap,
+                drawable,
                 cropX, cropY, cropWidth, cropHeight,
                 0, 0, currentWidth, currentHeight
             );
@@ -320,7 +425,7 @@ export async function processImage(
             canvas.height = currentHeight;
 
             ctx.drawImage(
-                imageBitmap,
+                drawable,
                 cropX, cropY, cropWidth, cropHeight,
                 0, 0, currentWidth, currentHeight
             );

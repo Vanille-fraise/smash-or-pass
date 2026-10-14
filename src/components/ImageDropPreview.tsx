@@ -5,9 +5,10 @@ import RemoveCrossButton from "./RemoveCrossButton";
 import RepositionButton from "./RepositionButton";
 import ImageRepositionOverlay from "./ImageRepositionOverlay";
 import { useClipboardImage } from "../hooks/useClipboardImage";
+import { useReframeSession } from "../hooks/useReframeSession";
 import { useLanguage } from "../context/LanguageContext";
 import { processAndUploadImage } from "../lib/imageUpload";
-import { fileFromImageUrl, type CropRect, type ImageVariant } from "../lib/imageProcessing";
+import { fileFromImageUrl, normalizedImageFile, type CropRect, type ImageVariant } from "../lib/imageProcessing";
 
 type ImageDropPreviewProps = {
   value?: string;
@@ -45,14 +46,13 @@ export default function ImageDropPreview({
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
-  // Reposition-editor source: the FULL uncropped image introduced this session
-  // (object URL for pick/drop, data URL for paste). Null for images loaded from
-  // the DB, which have no uncropped original left client-side (pen hidden).
-  const [fullSource, setFullSource] = useState<string | null>(null);
-  const [originalFile, setOriginalFile] = useState<File | null>(null);
   const [editing, setEditing] = useState(false);
-  const [lastRect, setLastRect] = useState<CropRect | null>(null);
   const [frameRect, setFrameRect] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  // The uncropped source behind `value`, which the reframe editor re-crops. Null
+  // for images loaded from the DB (no uncropped original left client-side) and for
+  // any value this component did not produce, which is what hides the pen once a
+  // card is saved or a different one is opened.
+  const { session, beginSession, bindSession } = useReframeSession(value);
 
   const isDisabled = disabled || isUploading;
   const isCircle = variant === "circle";
@@ -61,9 +61,7 @@ export default function ImageDropPreview({
   const roundedClass = isCircle ? "rounded-full" : "rounded-xl";
 
   const { handlePaste } = useClipboardImage((dataUrl) => {
-    setOriginalFile(null);
-    setFullSource(dataUrl);
-    setLastRect(null);
+    beginSession(dataUrl, null, dataUrl);
     setEditing(false);
     onChange(dataUrl);
   });
@@ -71,17 +69,19 @@ export default function ImageDropPreview({
   const handleFile = useCallback(
     async (file: File) => {
       if (!file.type.startsWith("image/")) return;
-      setOriginalFile(file);
-      setFullSource(URL.createObjectURL(file));
-      setLastRect(null);
       setEditing(false);
       setIsUploading(true);
       try {
-        const { url } = await processAndUploadImage(file, {
+        // A vector is stamped with an explicit pixel size first, so the reframe
+        // editor measures the same source the upload pipeline goes on to rasterize.
+        const source = await normalizedImageFile(file);
+        beginSession(URL.createObjectURL(source), source);
+        const { url } = await processAndUploadImage(source, {
           variant: uploadVariant,
           filename: uploadFilename,
         });
         onChange(url);
+        bindSession(url);
       } catch (error) {
         console.error("Preview upload failed:", error);
         alert("Failed to upload image.");
@@ -89,7 +89,7 @@ export default function ImageDropPreview({
         setIsUploading(false);
       }
     },
-    [uploadVariant, uploadFilename, onChange]
+    [uploadVariant, uploadFilename, onChange, beginSession, bindSession]
   );
 
   const handlePick = useCallback(
@@ -131,7 +131,7 @@ export default function ImageDropPreview({
     [handleFile, isDisabled]
   );
 
-  const canEdit = Boolean(value && fullSource);
+  const canEdit = Boolean(session);
   const shape: "circle" | "rounded" = variant === "circle" ? "circle" : "rounded";
 
   // While editing, keep the overlay's crop hole glued to the frame's on-screen
@@ -158,18 +158,18 @@ export default function ImageDropPreview({
   // no File (clipboard source).
   const handleConfirm = useCallback(
     async (rect: CropRect | null) => {
-      if (!fullSource) return;
-      setLastRect(rect);
+      if (!session) return;
       setEditing(false);
       setIsUploading(true);
       try {
-        const file = originalFile ?? (await fileFromImageUrl(fullSource));
+        const file = session.file ?? (await fileFromImageUrl(session.source));
         const { url } = await processAndUploadImage(file, {
           variant: uploadVariant,
           filename: uploadFilename,
           cropRect: rect ?? undefined,
         });
         onChange(url);
+        bindSession(url, rect);
       } catch (error) {
         console.error("Reposition upload failed:", error);
         alert("Failed to update image.");
@@ -177,7 +177,7 @@ export default function ImageDropPreview({
         setIsUploading(false);
       }
     },
-    [fullSource, originalFile, uploadVariant, uploadFilename, onChange]
+    [session, uploadVariant, uploadFilename, onChange, bindSession]
   );
 
   const spinner = (
@@ -203,12 +203,12 @@ export default function ImageDropPreview({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={value} alt="" className={`absolute inset-0 h-full w-full ${roundedClass} object-cover`} />
           )}
-          {editing && canEdit && fullSource && frameRect ? (
+          {editing && session && frameRect ? (
             <ImageRepositionOverlay
-              src={fullSource}
+              src={session.source}
               frameRect={frameRect}
               shape={shape}
-              initialRect={lastRect}
+              initialRect={session.rect}
               onConfirm={handleConfirm}
               onCancel={() => setEditing(false)}
               confirmTitle={dictionary.editor.confirm}
