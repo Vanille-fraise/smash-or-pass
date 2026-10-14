@@ -55,6 +55,7 @@
   "profile": {
     "edit": "Edit Profile",
     "username": "Username",
+    "username_hint": "Username will be displayed when playing or sharing a deck.",
     "language": "Language",
     "save": "Save Changes",
     "cancel": "Cancel",

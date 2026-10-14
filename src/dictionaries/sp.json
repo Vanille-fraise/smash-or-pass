@@ -55,6 +55,7 @@
     "profile": {
         "edit": "Editar Perfil",
         "username": "Nombre de usuario",
+        "username_hint": "El nombre de usuario se mostrará al jugar o compartir un deck.",
         "language": "Idioma",
         "save": "Guardar cambios",
         "cancel": "Cancelar",

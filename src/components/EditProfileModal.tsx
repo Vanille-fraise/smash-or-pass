@@ -102,7 +102,7 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                     </div>
 
                     <div>
-                        <Text variant="label" as="label" className="mb-1.5 block">{dictionary.profile.username}</Text>
+                        <Text variant="label" as="label" className="mb-1.5 block" hint={dictionary.profile.username_hint}>{dictionary.profile.username}</Text>
                         <input
                             type="text"
                             value={username}
