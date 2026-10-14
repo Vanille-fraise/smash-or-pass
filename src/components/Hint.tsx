@@ -23,7 +23,10 @@ export default function Hint({ text }: HintProps) {
                 onMouseLeave={() => setShowTooltip(false)}
                 className="ml-1.5 inline-flex h-3.5 w-3.5 cursor-help align-middle text-zinc-600 transition-colors hover:text-zinc-400"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-full w-full"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
+                {/* viewBox cropped to the ring outer edge (r + strokeWidth / 2) so
+                    the circle fills the icon box instead of keeping lucide's
+                    1-unit safety margin. */}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 22 22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-full w-full"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
             </span>
             <Tooltip
                 text={text}
