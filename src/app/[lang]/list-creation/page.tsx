@@ -11,7 +11,7 @@ import CreateListStep from "../../../components/list-creation/CreateListStep";
 import ShareStep from "../../../components/list-creation/ShareStep";
 import ResumeCreationModal from "../../../components/list-creation/ResumeCreationModal";
 import { CREATE_DECK_REQUEST_EVENT } from "../../../components/CreateListButton";
-import { EnhancingIndicator } from "../../../components/ModerationStatus";
+import ModerationStatus from "../../../components/ModerationStatus";
 import { PILL_BUTTON_CLASS_NAME } from "../../../components/recapButtonClasses";
 import { useNotification } from "../../../hooks/useNotification";
 import { useListsApi, type Item, type ListSummary, type PrivacyLevel, type VerifiedStatus } from "../../../hooks/useListsApi";
@@ -577,28 +577,7 @@ function ListCreationPageInner() {
               {moderationStatus === "verified" ? dictionary.creation.validate_done : dictionary.creation.validate_intro}
             </p>
             <div className="mt-8 flex justify-center">
-              {moderationStatus === "being_enhanced" ? (
-                <EnhancingIndicator dictionary={dictionary} labelClassName="text-sm font-medium text-blue-300 inline-block" />
-              ) : moderationStatus === "under_verification" ? (
-                <div className="flex items-center gap-2 text-blue-300">
-                  <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
-                  <span className="text-sm font-medium">
-                    {dictionary.moderation?.review_in_progress || "List is being reviewed"}
-                  </span>
-                </div>
-              ) : moderationStatus === "verified" ? (
-                <div className="flex items-center gap-2 text-green-300">
-                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                  <span className="text-sm font-medium">
-                    {dictionary.moderation?.review_passed || "List verified"}
-                  </span>
-                </div>
-              ) : null}
+              <ModerationStatus status={moderationStatus} dictionary={dictionary} alwaysShowLabel />
             </div>
           </div>
         </div>

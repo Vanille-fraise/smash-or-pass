@@ -6,9 +6,17 @@ interface ModerationStatusProps {
     isPublicOrUnlisted?: boolean;
     hasUnverifiedMetadata?: boolean;
     onVerify?: () => void;
+    alwaysShowLabel?: boolean;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     dictionary: any;
 }
+
+/**
+ * The edit-header status row is cramped, so labels collapse to icon-only below
+ * md there; roomy callers (the creation wizard's Verification step) opt out.
+ */
+const labelClass = (alwaysShowLabel?: boolean) =>
+    `text-base font-medium ${alwaysShowLabel ? 'inline-block' : 'hidden md:inline-block'}`;
 
 /**
  * The "Deck is being enhanced" indicator: the same blue spinner as the
@@ -16,13 +24,13 @@ interface ModerationStatusProps {
  * (glow pulse) while sparkles drift up from points distributed across its width.
  * Shared by the edit-header status and the creation wizard's verification step.
  */
-export function EnhancingIndicator({
+function EnhancingIndicator({
     dictionary,
-    labelClassName = 'text-base font-medium text-blue-300 hidden md:inline-block',
+    alwaysShowLabel,
 }: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     dictionary: any;
-    labelClassName?: string;
+    alwaysShowLabel?: boolean;
 }) {
     return (
         <div className={`flex items-center gap-2 text-blue-300 ${styles.enhancing}`}>
@@ -30,7 +38,7 @@ export function EnhancingIndicator({
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            <span className={`${styles.labelWrap} ${labelClassName}`}>
+            <span className={`${styles.labelWrap} ${labelClass(alwaysShowLabel)}`}>
                 {dictionary?.moderation?.being_enhanced || 'Deck is being enhanced'}
                 <span className={styles.sparkles} aria-hidden="true">
                     <i className={styles.sparkle} />
@@ -43,7 +51,7 @@ export function EnhancingIndicator({
     );
 }
 
-const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrUnlisted, hasUnverifiedMetadata, onVerify, dictionary }) => {
+const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrUnlisted, hasUnverifiedMetadata, onVerify, alwaysShowLabel, dictionary }) => {
     // Priority 1: If under_verification, always show the spinner (don't show verify button)
     // This is checked first to prevent the verify button appearing during review
     if (status === 'under_verification') {
@@ -55,7 +63,7 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                     </svg>
                 </span>
-                <span className="text-base font-medium text-blue-300 hidden md:inline">
+                <span className={`${labelClass(alwaysShowLabel)} text-blue-300`}>
                     {dictionary?.moderation?.review_in_progress || 'Deck is being reviewed'}
                 </span>
             </div>
@@ -64,7 +72,7 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
 
     // Priority 1b: moderation passed but the image pipeline is still running.
     if (status === 'being_enhanced') {
-        return <EnhancingIndicator dictionary={dictionary} />;
+        return <EnhancingIndicator dictionary={dictionary} alwaysShowLabel={alwaysShowLabel} />;
     }
 
     // Priority 2: Show "Verify changes" button for:
@@ -93,7 +101,7 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
                 </span>
-                <span className="text-base font-medium text-green-300 hidden md:inline">
+                <span className={`${labelClass(alwaysShowLabel)} text-green-300`}>
                     {dictionary?.moderation?.review_passed || 'Deck verified'}
                 </span>
             </div>
