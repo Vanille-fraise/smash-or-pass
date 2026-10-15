@@ -15,9 +15,10 @@ type ResumeCreationModalProps = {
 };
 
 // Shown when a "Create deck" pill is pressed while a deck creation is already
-// in progress (creationStep != null). Arriving at /list-creation by URL or
-// reload continues that creation silently instead. "Create a new deck" starts
-// a fresh creation at step 0.
+// in progress (creationStep != null): always on the list-creation page, and
+// from another page only once the deck went untouched for 24h. Arriving at
+// /list-creation by URL or reload continues that creation silently instead.
+// "Create a new deck" starts a fresh creation at step 0.
 export default function ResumeCreationModal({ isOpen, onNew, onContinue }: ResumeCreationModalProps) {
   const { dictionary } = useLanguage();
 

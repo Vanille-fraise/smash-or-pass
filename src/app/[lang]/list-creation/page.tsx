@@ -19,6 +19,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useAuthPrompt } from "../../../hooks/useAuthPrompt";
 import { GUEST_AUTH_MODAL_PROMPT } from "../../../lib/authPrompts";
+import { isStaleForResume } from "../../../lib/resumePrompt";
 import { authFetch } from "../../../lib/authFetch";
 import { processAndUploadImage } from "../../../lib/imageUpload";
 import { generateUuid } from "../../../lib/uuid";
@@ -149,7 +150,8 @@ function ListCreationPageInner() {
 
   // One-time bootstrap once auth settles: gate guests, honour a ?listId= deep
   // link, otherwise continue the latest in-progress creation — prompting only
-  // when a "Create deck" pill was pressed to get here (unless ?new=1).
+  // when a "Create deck" press from another page arrives at a deck left
+  // untouched for 24h (unless ?new=1).
   const bootstrapFired = useRef(false);
   useEffect(() => {
     if (loading || bootstrapFired.current) return;
@@ -180,11 +182,12 @@ function ListCreationPageInner() {
         }
       }
 
-      // Arriving by URL or reload continues the deck in progress silently;
-      // only an explicit "Create deck" press asks whether to start over.
+      // Arriving by URL or reload continues the deck in progress silently, and
+      // so does a "Create deck" press from another page while the deck was
+      // touched in the last 24h; only a stale deck gets the resume question.
       const latest = wantsNew ? null : findLatestInProgress(owned);
       if (latest) {
-        if (pressedCreateDeck) {
+        if (pressedCreateDeck && isStaleForResume(latest.updatedAt)) {
           setResumeTarget(latest);
           setShowResumeModal(true);
         } else {
@@ -534,9 +537,9 @@ function ListCreationPageInner() {
     resetVerificationTracking();
   }, [resetVerificationTracking]);
 
-  // Navbar "Create deck" pill clicked while already on this page: re-run the
-  // arrival decision — offer to resume the latest in-progress deck, or silently
-  // start fresh at step 0.
+  // Navbar "Create deck" pill clicked while already on this page: always offer
+  // to resume the latest in-progress deck (the 24h grace applies only to
+  // presses from other pages), or silently start fresh at step 0.
   const handleCreateDeckRequest = useCallback(async () => {
     if (isGuestUser) {
       setShowGuestAuth(true);
