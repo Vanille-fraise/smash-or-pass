@@ -41,10 +41,16 @@ export default function Tooltip({ text, anchorRef, show, maxWidth }: TooltipProp
                 transform: "translate(-50%, -100%)"
             }}
         >
-            {text}
+            {renderBoldRuns(text)}
         </div>,
         document.body
     );
+}
+
+// Dictionary strings mark bold runs with ** pairs; a string without them
+// renders unchanged.
+function renderBoldRuns(text: string) {
+    return text.split("**").map((part, index) => (index % 2 === 1 ? <strong key={index}>{part}</strong> : part));
 }
 
 // A centered bubble is kept on screen by bounding its center to where its full
