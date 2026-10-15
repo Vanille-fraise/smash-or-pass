@@ -282,6 +282,9 @@ export default function ListEditorPanel({
   const animateEntrance = useEntranceOnce("list-editor:" + list.id);
 
   const [items, setItems] = useState<Item[]>([]);
+  // False until the first fetch settles; gates the onItemsChange report so the
+  // initial empty state is never pushed to the parent as if it were the list.
+  const [itemsLoaded, setItemsLoaded] = useState(false);
   const [showAddForm, setShowAddForm] = useState(false);
   // Pen affordance on the thumbnail is revealed while hovering the elements that
   // open the edit modal (thumbnail, title), not the other header controls.
@@ -322,10 +325,12 @@ export default function ListEditorPanel({
     async (id: string) => {
       if (!id) {
         setItems([]);
+        setItemsLoaded(true);
         return;
       }
       const fetched = await getItems(id);
       setItems(fetched || []);
+      setItemsLoaded(true);
     },
     [getItems]
   );
@@ -335,10 +340,14 @@ export default function ListEditorPanel({
     refreshItems(list.id);
   }, [list.id, refreshItems]);
 
-  // Keep the parent's optimistic auto-thumbnail derivation in sync.
+  // Keep the parent's optimistic auto-thumbnail derivation in sync. Parents also
+  // diff successive reports (the creation wizard invalidates a completed
+  // verification on add/delete/reorder), so the pre-fetch empty state must never
+  // be reported: on every remount it would read as a delete-all.
   useEffect(() => {
+    if (!itemsLoaded) return;
     onItemsChange?.(items);
-  }, [items, onItemsChange]);
+  }, [items, itemsLoaded, onItemsChange]);
 
   const existingNamesLower = useMemo(() => new Set(items.map((i) => i.name.toLowerCase())), [items]);
 
