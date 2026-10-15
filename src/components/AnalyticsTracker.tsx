@@ -11,11 +11,15 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { initTracker, trackEvent } from "@/lib/analytics/tracker";
-import { EVENT, isIgnoredPath, isTrackableName } from "@/lib/analytics/events";
+import { EVENT, isIgnoredPath, isTrackableName, pathnameToRoute } from "@/lib/analytics/events";
+
+// A trailing uuid is the same screen with another entry open (/edit/<uuid>), not
+// another page.
+const TRAILING_UUID_ROUTE = /\/\[uuid\]$/;
 
 export default function AnalyticsTracker() {
     const pathname = usePathname();
-    const lastRoute = useRef<string | null>(null);
+    const lastRouteKey = useRef<string | null>(null);
 
     // One-time wiring of the tracker module (session, token cache, flush hooks).
     useEffect(() => {
@@ -23,11 +27,17 @@ export default function AnalyticsTracker() {
     }, []);
 
     // Page views: emit on each real navigation, skipping redirect hops and
-    // ignored (preview/index) paths, and de-duping repeated identical routes.
+    // ignored (preview/index) paths. De-duped on the normalized route with a
+    // trailing uuid collapsed, so switching entry on a sidebar-driven screen
+    // stays one visit - those clicks are already tracked as edit.select_list.
+    // The emitted route keeps the uuid, so a deep link still reports where it
+    // landed.
     useEffect(() => {
         if (!pathname || isIgnoredPath(pathname)) return;
-        if (lastRoute.current === pathname) return;
-        lastRoute.current = pathname;
+        const route = pathnameToRoute(pathname);
+        const key = route.replace(TRAILING_UUID_ROUTE, "");
+        if (lastRouteKey.current === key) return;
+        lastRouteKey.current = key;
         trackEvent(EVENT.pageView);
     }, [pathname]);
 

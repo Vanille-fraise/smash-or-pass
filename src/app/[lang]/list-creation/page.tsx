@@ -454,11 +454,12 @@ function ListCreationPageInner() {
     }
   }, [listId, list?.privacy, updateList, reloadList, finishVerification, showNotification, dictionary]);
 
-  const finishFlow = useCallback(() => {
-    router.push(`/${navLang}/edit`);
+  const finishFlow = useCallback((id: string) => {
+    router.push(`/${navLang}/edit/${id}`);
   }, [router, navLang]);
 
-  // Any share action ends the flow: mark creationStep null and return to /edit.
+  // Any share action ends the flow: mark creationStep null and open the finished
+  // deck on /edit.
   const handleCopyPlayingLink = useCallback(async () => {
     if (!listId) return;
     const url = `${window.location.origin}/${navLang}/smash-list/${listId}`;
@@ -469,7 +470,7 @@ function ListCreationPageInner() {
     }
     await updateList(listId, { creationStep: null });
     showNotification(dictionary?.sidebar?.link_copied || LINK_COPIED_NOTIFICATION_FALLBACK);
-    setTimeout(finishFlow, FINISH_NAVIGATION_DELAY_MS);
+    setTimeout(() => finishFlow(listId), FINISH_NAVIGATION_DELAY_MS);
   }, [listId, navLang, updateList, showNotification, dictionary?.sidebar?.link_copied, finishFlow]);
 
   const handlePublishPublicly = useCallback(async () => {
@@ -479,7 +480,7 @@ function ListCreationPageInner() {
       // unlisted -> public needs no moderation (matches /edit's confirmVisibilityChange).
       await updateList(listId, { privacy: "public", creationStep: null });
       showNotification(dictionary.creation.published || "Your deck is now public!");
-      setTimeout(finishFlow, FINISH_NAVIGATION_DELAY_MS);
+      setTimeout(() => finishFlow(listId), FINISH_NAVIGATION_DELAY_MS);
     } catch (error) {
       console.error("Failed to publish deck:", error);
       showNotification(dictionary.editor?.visibility_update_failed || "Failed to update visibility", "error");

@@ -20,7 +20,7 @@ import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLi
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { usePublishElementBottomVar } from "../../../hooks/usePublishElementBottomVar";
-import { useAutoSelectFirst } from "../../../hooks/useAutoSelectFirst";
+import { useUrlSyncedSelection } from "../../../hooks/useUrlSyncedSelection";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
 import { fadeUpStaggerStyle, useEntranceOnce } from "../../../lib/entranceAnimation";
 import RecapShareButton from "../../../components/RecapShare";
@@ -80,8 +80,14 @@ export default function SmashedListsPage() {
         startTransition(() => { fetchReviews(); });
     }, [user]);
 
-    // Land on the most recently played session instead of making the user pick one.
-    useAutoSelectFirst(reviews, setSelectedId);
+    // Land on the recap the URL names, else on the most recently played session,
+    // and keep /smashed/<uuid> in step with whatever is open.
+    const { open: openReview } = useUrlSyncedSelection({
+        base: "smashed",
+        entries: reviews,
+        selectedId,
+        setSelectedId,
+    });
 
     // Load Review Details when Selected
     useEffect(() => {
@@ -137,7 +143,7 @@ export default function SmashedListsPage() {
                     name={r.listName || "Deck Review"}
                     thumbnail={r.listThumbnail}
                     isActive={selectedId === r.id}
-                    onClick={() => setSelectedId(r.id)}
+                    onClick={() => openReview(r.id)}
                     privacy={r.privacy}
                     onCopyLink={() => copyReviewLink(r.id)}
                     entranceIndex={animateSidebar ? index : undefined}

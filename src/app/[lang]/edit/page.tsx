@@ -8,7 +8,7 @@ import Sidebar from "../../../components/layout/Sidebar";
 import SidebarItem from "../../../components/layout/SidebarItem";
 import { useNotification } from "../../../hooks/useNotification";
 import { useListsApi, type Item, type ListSummary } from "../../../hooks/useListsApi";
-import { useAutoSelectFirst } from "../../../hooks/useAutoSelectFirst";
+import { useUrlSyncedSelection } from "../../../hooks/useUrlSyncedSelection";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { getThumbnail } from "../../../utils/listUtils";
@@ -58,8 +58,14 @@ export default function EditSmashListsPage() {
     startTransition(() => { loadLists(); });
   }, [authLoading, loadLists]);
 
-  // Land on the most recently active deck instead of making the user pick one.
-  useAutoSelectFirst(lists, setSelectedId);
+  // Land on the deck the URL names, else on the most recently active one, and
+  // keep /edit/<uuid> in step with whatever is open.
+  const { open: openList, clear: clearSelection } = useUrlSyncedSelection({
+    base: "edit",
+    entries: lists,
+    selectedId,
+    setSelectedId,
+  });
 
   // Refresh list summaries when switching lists to get updated verified status.
   // Wrapped in a transition (like the mount load above) so the compiler treats
@@ -86,8 +92,8 @@ export default function EditSmashListsPage() {
 
   const handleListDeleted = useCallback(() => {
     loadLists();
-    setSelectedId(null);
-  }, [loadLists]);
+    clearSelection();
+  }, [loadLists, clearSelection]);
 
   const sidebarContent = (
     <Sidebar title={dictionary.editor.my_lists} footer={
@@ -110,7 +116,7 @@ export default function EditSmashListsPage() {
           name={ls.name}
           thumbnail={getThumbnail(ls, false) ?? undefined}
           isActive={selectedId === ls.id}
-          onClick={() => setSelectedId(ls.id)}
+          onClick={() => openList(ls.id)}
           privacy={ls.privacy}
           onCopyLink={() => copyListLink(ls.id)}
           entranceIndex={animateSidebar ? index : undefined}
