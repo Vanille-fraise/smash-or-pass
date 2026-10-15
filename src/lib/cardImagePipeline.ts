@@ -38,7 +38,7 @@ import { getPresignedUploadUrl } from './r2';
 import { generateUuid } from './uuid';
 
 /** Keep in sync with PIPELINE_VERSION in scripts/image-pipeline/modal/modal_app.py. */
-export const CARD_IMAGE_PIPELINE_VERSION = 'modal-1.0.0';
+export const CARD_IMAGE_PIPELINE_VERSION = 'modal-1.1.0';
 
 /**
  * Presigned PUT lifetime. Must outlast the WHOLE list: every URL is presigned up

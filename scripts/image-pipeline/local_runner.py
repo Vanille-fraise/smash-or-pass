@@ -69,7 +69,7 @@ MIN_PARALLAX_PIXELS = 50_000
 
 # Keep identical to modal_app.py's PIPELINE_VERSION / CARD_IMAGE_PIPELINE_VERSION
 # so locally-processed rows are indistinguishable from Modal-processed ones.
-PIPELINE_VERSION = "modal-1.0.0"
+PIPELINE_VERSION = "modal-1.1.0"
 DA3_REPO = "https://github.com/bytedance-seed/depth-anything-3"
 LUCIDA_MODEL = "egeorcun/lucida"
 DA3_MODEL = "depth-anything/DA3-SMALL"
@@ -501,10 +501,15 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
             foreground_url = fg_public
         else:
             foreground_url = None
+        # The client keys letterbox-vs-cover-fit, the subject shadow and the float
+        # layer off kind != "scene". No matte runs here, so a solid-bg source keeps
+        # its background and stays a scene, but an already-transparent source must
+        # keep "transparent" or it gets cropped instead of letterboxed.
+        kind = "transparent" if classify_image(img).kind == "transparent" else "scene"
         return {
             "id": card_id,
             "ok": True,
-            "kind": "scene",
+            "kind": kind,
             "classification": "color-only",
             "classificationDetail": f"{gw}x{gh} < {MIN_PARALLAX_PIXELS}px: parallax skipped",
             "foregroundUrl": foreground_url,
