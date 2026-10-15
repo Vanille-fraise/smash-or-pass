@@ -17,6 +17,7 @@ import Card from "./Card";
 import GoatMedal from "./GoatMedal";
 import { RecapStatFill, RecapStatPill } from "./recapCardStats";
 import { useLanguage } from "../context/LanguageContext";
+import { useAmbientBackground } from "../hooks/useAmbientBackground";
 
 const POPULARITY_PERCENT_BASE = 100;
 const POPULARITY_NEUTRAL_PERCENT = 50;
@@ -68,6 +69,9 @@ export default function DeckRecap({
     const [unpopularOpinions, setUnpopularOpinions] = React.useState(false);
     const [sortMode, setSortMode] = React.useState<SortMode>(SORT_MODE.DEFAULT);
     const [listId, setListId] = React.useState<string>();
+    // Resolved by the review-cards endpoint from the deck this recap belongs to;
+    // drives the page background.
+    const [listThumbnail, setListThumbnail] = React.useState<string | null>(null);
 
     const [notAccessible, setNotAccessible] = React.useState(false);
 
@@ -76,6 +80,8 @@ export default function DeckRecap({
     // it. Clicking/tapping pins the overlay instead, letting those devices
     // toggle it on and off; several cards can stay pinned at once.
     const [pinnedIds, setPinnedIds] = React.useState<Set<string>>(new Set());
+
+    useAmbientBackground({ thumbnail: listThumbnail });
 
     const togglePinned = (cardId: string) => {
         setPinnedIds((previous) => {
@@ -112,6 +118,7 @@ export default function DeckRecap({
                 }
                 const data = await res.json();
                 setListId(data.listId);
+                setListThumbnail(data.listThumbnail ?? null);
 
                 const likedCards: Card[] = [];
                 const dislikedCards: Card[] = [];

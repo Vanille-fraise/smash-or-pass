@@ -8,7 +8,7 @@ interface DynamicBackgroundProps {
 }
 
 // Hand-tuned values for optimal visual effect (2024-12-20)
-const OPACITY = 0.10;
+const OPACITY = 0.20;
 const BLUR = 15;
 const GRADIENT_SIZE = 160;
 const FADE_STOP = 35;
@@ -31,7 +31,10 @@ export default function DynamicBackground({ colors, velocity }: DynamicBackgroun
     useEffect(() => {
         const rate = getPlaybackRate(velocity);
         meshRef.current?.getAnimations().forEach(anim => { anim.playbackRate = rate; });
-    }, [velocity]);
+        // `colors` is a dependency because an empty palette renders no mesh at
+        // all, so the ref is null and the rate has to be reapplied once colors
+        // arrive - a velocity that never changes would not re-run this.
+    }, [velocity, colors]);
 
     if (!colors || colors.length === 0) return null;
 

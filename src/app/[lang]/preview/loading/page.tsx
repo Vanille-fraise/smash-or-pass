@@ -6,7 +6,6 @@ import LoadingCards, {
     type LoadingCardsTuning,
     type RollEasing,
 } from "../../../../components/LoadingCards";
-import DynamicBackground from "../../../../components/DynamicBackground";
 import deckStyles from "../../../../components/Deck.module.css";
 
 // Easing options offered by the picker; the component's default
@@ -104,11 +103,6 @@ export default function PreviewLoadingPage() {
                             ❤
                         </button>
                     </div>
-
-                    <DynamicBackground
-                        colors={["#71717a", "#a1a1aa", "#52525b"]}
-                        velocity={0}
-                    />
                 </div>
             </main>
 

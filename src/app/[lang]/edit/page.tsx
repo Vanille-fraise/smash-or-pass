@@ -12,6 +12,7 @@ import { useUrlSyncedSelection } from "../../../hooks/useUrlSyncedSelection";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { getThumbnail } from "../../../utils/listUtils";
+import { useAmbientBackground } from "../../../hooks/useAmbientBackground";
 import { useEntranceOnce } from "@/lib/entranceAnimation";
 import { EVENT } from "@/lib/analytics/events";
 
@@ -47,6 +48,10 @@ export default function EditSmashListsPage() {
   }, [lists, selectedId, items]);
 
   const selectedList = displayLists.find(l => l.id === selectedId);
+
+  // Same unverified resolution the sidebar thumbnails use, so the page
+  // background and the selected row can never disagree.
+  useAmbientBackground({ thumbnail: getThumbnail(selectedList, false) });
 
   const loadLists = useCallback(async () => {
     setLists(await listLists());

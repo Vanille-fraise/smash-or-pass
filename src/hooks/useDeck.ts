@@ -5,6 +5,7 @@ import type { CardColorStats, CardItem } from "../types";
 import type { ParallaxCardKind } from "../lib/parallaxPreview";
 import { optionalAuthFetch } from "../lib/authFetch";
 import { auth } from "../lib/firebase";
+import { getThumbnail } from "../utils/listUtils";
 // Deck persistence is intentionally disabled to avoid cross-list data bleed.
 
 // The pipeline emits three kinds; the parallax layer only distinguishes floating
@@ -22,6 +23,9 @@ export function useDeck() {
   const [disliked, setDisliked] = useState<CardItem[]>([]);
   const [activeList, setActiveList] = useState<string | null>(null);
   const [listColors, setListColors] = useState<string[]>([]);
+  // Fallback palette source for a list saved before `colors` existed. Set and
+  // cleared alongside listColors so the two can never disagree.
+  const [listThumbnail, setListThumbnail] = useState<string | null>(null);
   const [listVersion, setListVersion] = useState<number>(1);
   const [isLoading, setIsLoading] = useState(false);
   const [hasAttemptedLoad, setHasAttemptedLoad] = useState(false);
@@ -121,6 +125,7 @@ export function useDeck() {
     if (!listId) {
       setActiveList(null);
       setListColors([]);
+      setListThumbnail(null);
       setListVersion(1);
       resetWith([]);
       return;
@@ -136,6 +141,7 @@ export function useDeck() {
         }
         setActiveList(null);
         setListColors([]);
+        setListThumbnail(null);
         setListVersion(1);
         resetWith([]);
         return;
@@ -173,6 +179,7 @@ export function useDeck() {
       });
       setActiveList(listId);
       setListColors(data.colors || []);
+      setListThumbnail(getThumbnail(data, false));
       setListVersion(data.version || 1);
       // Track total and already seen for progress display
       const total = data.totalCards || mapped.length;
@@ -187,6 +194,7 @@ export function useDeck() {
       console.error("Error loading list:", err);
       setActiveList(null);
       setListColors([]);
+      setListThumbnail(null);
       setListVersion(1);
       resetWith([]);
     } finally {
@@ -195,7 +203,7 @@ export function useDeck() {
     }
   }, [resetWith]);
 
-  return { deck, topCard, nextCard, preloadCards, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listColors, listVersion, loadFromList, isLoading, hasAttemptedLoad, totalCards, alreadySeen, waitForPendingVotes };
+  return { deck, topCard, nextCard, preloadCards, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listColors, listThumbnail, listVersion, loadFromList, isLoading, hasAttemptedLoad, totalCards, alreadySeen, waitForPendingVotes };
 }
 
 

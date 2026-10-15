@@ -10,7 +10,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
 import AuthModal from "./AuthModal";
-import DynamicBackground from "./DynamicBackground";
+import { useAmbientBackground } from "../hooks/useAmbientBackground";
 import { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import { DEFAULT_COLOR_ALGORITHM, DEFAULT_MOTION_PARAMS } from "../lib/parallaxPreview";
 import { trackEvent } from "@/lib/analytics/tracker";
@@ -39,7 +39,10 @@ type SwipeProgressState = {
 };
 
 export default function Deck({ initialListId }: DeckProps) {
-  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, liked, disliked, isLoading, hasAttemptedLoad, waitForPendingVotes } = useDeck();
+  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listThumbnail, liked, disliked, isLoading, hasAttemptedLoad, waitForPendingVotes } = useDeck();
+  // The deck's own palette: the list's persisted colors, or its thumbnail when
+  // a list predates the colors column. Dragging speeds the mesh up.
+  const setAmbientVelocity = useAmbientBackground({ colors: listColors, thumbnail: listThumbnail });
   const { dictionary, lang } = useLanguage();
   const { user, loading: authLoading, language: preferredLang } = useAuth();
   const router = useRouter();
@@ -57,7 +60,6 @@ export default function Deck({ initialListId }: DeckProps) {
   const [showAuthModal, setShowAuthModal] = React.useState(false);
   const hasSavedReview = useRef(false);
 
-  const [dragVelocity, setDragVelocity] = React.useState(0);
   const [swipeProgressState, setSwipeProgressState] = React.useState<SwipeProgressState>({
     cardId: null,
     progress: SWIPE_PROGRESS_MIN,
@@ -176,8 +178,8 @@ export default function Deck({ initialListId }: DeckProps) {
   // value synchronously without adding state churn.
   const handleDrag = useCallback((intensity: number) => {
     dragVelocityRef.current = intensity;
-    setDragVelocity(intensity);
-  }, []);
+    setAmbientVelocity(intensity);
+  }, [setAmbientVelocity]);
 
   const handleAbandon = useCallback(
     (id: string, info: { dwellMs: number; maxProgress: number }) => {
@@ -446,9 +448,6 @@ export default function Deck({ initialListId }: DeckProps) {
           <span>{dictionary.deck.pass}: {stats.disliked} · {dictionary.deck.smash}: {stats.liked}</span>
         </div>
       )}
-
-      {/* Dynamic Background - use website colors as fallback */}
-      <DynamicBackground colors={listColors.length > 0 ? listColors : ['#71717a', '#a1a1aa', '#52525b']} velocity={dragVelocity} />
     </div>
   );
 }

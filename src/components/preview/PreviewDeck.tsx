@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import deckStyles from "../Deck.module.css";
 import styles from "./PreviewDeck.module.css";
 import Card, { type CardHandle, type SwipeDirection } from "../Card";
-import DynamicBackground from "../DynamicBackground";
+import { useAmbientBackground } from "../../hooks/useAmbientBackground";
 import { useLoaderGate } from "../../context/LoaderContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
@@ -42,7 +42,6 @@ import type { TunableValue } from "../../lib/tuning/types";
 import TuningPanel from "./TuningPanel";
 
 const PRELOAD_COUNT = 3;
-const PREVIEW_BACKGROUND_COLORS = ["#71717a", "#a1a1aa", "#52525b"];
 
 export default function PreviewDeck() {
     const { dictionary } = useLanguage();
@@ -72,7 +71,9 @@ export default function PreviewDeck() {
     // exactly like production (which passes no foil).
     const [foil, setFoil] = useState<FoilId>(DEFAULT_FOIL);
 
-    const [dragVelocity, setDragVelocity] = useState(0);
+    // No list of its own, so the preview shows the default palette; dragging
+    // still drives the mesh speed exactly like the production deck.
+    const setAmbientVelocity = useAmbientBackground();
     const [swipeProgress, setSwipeProgress] = useState(0);
     const [likedCount, setLikedCount] = useState(0);
     const [dislikedCount, setDislikedCount] = useState(0);
@@ -137,10 +138,10 @@ export default function PreviewDeck() {
         } else {
             setDislikedCount((count) => count + 1);
         }
-        setDragVelocity(SWIPE_PROGRESS_MIN);
+        setAmbientVelocity(SWIPE_PROGRESS_MIN);
         setSwipeProgress(SWIPE_PROGRESS_MIN);
         setIndex((current) => current + 1);
-    }, []);
+    }, [setAmbientVelocity]);
 
     const handleSwipeProgress = useCallback((progress: number) => {
         setSwipeProgress(Math.min(Math.max(progress, SWIPE_PROGRESS_MIN), SWIPE_PROGRESS_MAX));
@@ -319,7 +320,7 @@ export default function PreviewDeck() {
                                     imageSrc={activeCard.imageSrc}
                                     onSwipe={handleSwipe}
                                     priority={true}
-                                    onDrag={setDragVelocity}
+                                    onDrag={setAmbientVelocity}
                                     onSwipeProgress={handleSwipeProgress}
                                     depthSrc={activeCard.depthSrc}
                                     kind={activeCard.kind}
@@ -365,8 +366,6 @@ export default function PreviewDeck() {
                     {dictionary.deck.pass}: {dislikedCount} · {dictionary.deck.smash}: {likedCount}
                 </span>
             </div>
-
-            <DynamicBackground colors={PREVIEW_BACKGROUND_COLORS} velocity={dragVelocity} />
         </div>
     );
 }

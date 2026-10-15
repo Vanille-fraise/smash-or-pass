@@ -97,7 +97,7 @@ export default function HomePage() {
                                 {/* Thumbnail */}
                                 <div className="absolute inset-0 h-full w-full">
                                     {list.thumbnail ? (
-                                        <Image src={list.thumbnail} alt={list.name} fill className="object-cover transition-transform duration-300 group-hover:scale-105" />
+                                        <Image src={list.thumbnail} alt={list.name} fill crossOrigin="anonymous" className="object-cover transition-transform duration-300 group-hover:scale-105" />
                                     ) : (
                                         <div className="flex h-full w-full items-center justify-center text-zinc-400 bg-zinc-800">
                                             <span className="text-6xl select-none">🎲</span>

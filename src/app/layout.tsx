@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { LoaderProvider } from "../context/LoaderContext";
+import { AmbientBackgroundProvider } from "../context/AmbientBackgroundContext";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,8 +34,12 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         {/* Mounted here (not in [lang]/layout) so one loader instance persists
-            across every navigation, including the global /_not-found. */}
-        <LoaderProvider>{children}</LoaderProvider>
+            across every navigation, including the global /_not-found. The
+            ambient background lives here for the same reason: one mesh that
+            keeps drifting instead of restarting on every route change. */}
+        <LoaderProvider>
+          <AmbientBackgroundProvider>{children}</AmbientBackgroundProvider>
+        </LoaderProvider>
       </body>
     </html>
   );

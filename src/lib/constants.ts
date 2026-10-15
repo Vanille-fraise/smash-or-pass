@@ -66,3 +66,9 @@ export const DEVICE_TILT_STILL_DEADZONE = 0.05;
 export const DEVICE_TILT_SHAKE_MIN_SPEED_DEG_S = 150;
 export const DEVICE_TILT_SHAKE_WINDOW_MS = 500;
 export const DEVICE_TILT_SHAKE_COOLDOWN_MS = 1500;
+// Ambient page background (DynamicBackground). White leads the default so a page
+// with no list to derive a color from still reads as lit; the two zincs are the
+// app's existing neutral fallback and keep the drifting blobs from flattening
+// into one uniform sheet.
+export const DEFAULT_BACKGROUND_COLORS = ["#ffffff", "#e4e4e7", "#a1a1aa"];
+export const HOME_BACKGROUND_COLORS = ["#561289", "#240850"];
