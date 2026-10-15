@@ -44,7 +44,12 @@ export default function Text({
     return React.createElement(
         tag,
         { className: `${variantStyles} ${className}`, ...props },
-        hint ? <>{children}<Hint text={hint} /></> : children
+        hint ? (
+            <span className="inline-flex items-center gap-1.5">
+                {children}
+                <Hint text={hint} />
+            </span>
+        ) : children
     );
 }
 
