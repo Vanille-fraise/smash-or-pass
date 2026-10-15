@@ -1176,6 +1176,14 @@ export default function ListEditorPanel({
     }
   }, [list.id, showNotification, dictionary, onListChanged, refreshItems]);
 
+  // /edit is the only surface that reports "metadata diverged from what was
+  // verified": the wizard owns that walk, and a brand-new deck has no
+  // verifiedName or verifiedThumbnail at all, so both cues would light up from
+  // the first render.
+  const nameUnverified = !isCreationFlow && list.name !== list.verifiedName;
+  const thumbnailUnverified =
+    !isCreationFlow && !!list.thumbnail && list.thumbnail !== list.verifiedThumbnail;
+
   return (
     <>
       {/* Header */}
@@ -1200,7 +1208,7 @@ export default function ListEditorPanel({
 
           <div className="flex items-center gap-4">
             <div
-              className={`relative h-11 w-11 md:h-18 md:w-18 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-900 ${list.thumbnail && list.thumbnail !== list.verifiedThumbnail
+              className={`relative h-11 w-11 md:h-18 md:w-18 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-900 ${thumbnailUnverified
                 ? 'border-amber-500'
                 : 'border-zinc-800'
                 }`}
@@ -1230,12 +1238,12 @@ export default function ListEditorPanel({
                 onMouseEnter={() => setIsEditHover(true)}
                 onMouseLeave={() => setIsEditHover(false)}
               >
-                {list.name !== list.verifiedName && (
+                {nameUnverified && (
                   <div className="h-2 w-2 rounded-full bg-amber-500" />
                 )}
                 <Text
                   variant="h2"
-                  className={`cursor-pointer text-3xl ${list.name !== list.verifiedName ? '!text-zinc-400' : ''}`}
+                  className={`cursor-pointer text-3xl ${nameUnverified ? '!text-zinc-400' : ''}`}
                   onClick={handleOpenThumbnailModal}
                 >
                   {list.name}
@@ -1299,10 +1307,7 @@ export default function ListEditorPanel({
                       status={moderationStatus}
                       dictionary={dictionary}
                       isPublicOrUnlisted={list.privacy !== 'private'}
-                      hasUnverifiedMetadata={
-                        (list.name !== list.verifiedName) ||
-                        (list.thumbnail && list.thumbnail !== list.verifiedThumbnail) || false
-                      }
+                      hasUnverifiedMetadata={nameUnverified || thumbnailUnverified}
                       onVerify={handleVerifyChanges}
                     />
 
