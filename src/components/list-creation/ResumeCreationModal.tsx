@@ -2,6 +2,7 @@
 
 import React from "react";
 import Modal from "../Modal";
+import Hint from "../Hint";
 import { BUTTON_TEXT_CLASS } from "../recapButtonClasses";
 import { useLanguage } from "../../context/LanguageContext";
 
@@ -39,9 +40,7 @@ export default function ResumeCreationModal({ isOpen, onNew, onContinue }: Resum
             className={`w-full rounded-md border border-zinc-700 px-4 py-2 ${BUTTON_TEXT_CLASS} text-zinc-300 hover:bg-zinc-800`}
           >
             {dictionary.creation.resume_new}
-            <span className="mt-1 block text-sm font-normal text-zinc-400">
-              {dictionary.creation.resume_new_hint}
-            </span>
+            <Hint text={dictionary.creation.resume_new_hint} />
           </button>
         </div>
       </div>
