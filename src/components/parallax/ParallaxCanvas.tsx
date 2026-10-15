@@ -357,17 +357,11 @@ export default function ParallaxCanvas({
             const shiftX = Math.min(shiftMaxX, Math.max(-shiftMaxX, tiltX * m.strength * PARALLAX_SHIFT_X));
             const shiftY = Math.min(shiftMaxY, Math.max(-shiftMaxY, -m.tilt.y * m.strength * factorY));
             (uniforms.uShift.value as THREE.Vector2).set(shiftX, shiftY);
-            three.mesh.position.x = 0;
-            three.mesh.position.y = 0;
-        } else {
-            // No depth map: a color-only card (a tiny image the pipeline graded
-            // but skipped depth for) mounts here on purpose, and a depth card
-            // whose texture failed to load lands here as a safety fallback. The
-            // whole plane translates with the tilt, so the card keeps its graded
-            // color + hover motion with no depth displacement.
-            three.mesh.position.x = tiltX * STRENGTH_HOVER * 0.6;
-            three.mesh.position.y = -m.tilt.y * STRENGTH_HOVER * 0.35;
         }
+        // With no depth map (a color-only card, or a depth card whose map failed
+        // to load) the plane is left exactly as built: centered, unscaled,
+        // unshifted. Grading still runs, so the artwork is a flat print and the
+        // card body's CSS tilt is the only motion it gets.
         try {
             three.renderer.render(three.scene, three.camera);
         } catch {
@@ -577,10 +571,11 @@ export default function ParallaxCanvas({
             if (!drawScene()) return;
 
             // Hologram-style desync: cutout subjects float on their own (damped
-            // follow + ambient sway/scale), independent of the card body.
+            // follow + ambient sway/scale), independent of the card body. A
+            // no-depth card has no subject to desync, so its artwork stays put.
             const floatLayerEl = floatLayerRef.current;
             if (floatLayerEl) {
-                if (isCutout) {
+                if (isCutout && threeRef.current?.hasDepth) {
                     const eF = Math.exp(-50 * dt);
                     m.floatPos.x = eF * m.floatPos.x + (1 - eF) * m.tilt.x * 12 * params.floatAmt;
                     m.floatPos.y = eF * m.floatPos.y + (1 - eF) * m.tilt.y * 8 * params.floatAmt;
