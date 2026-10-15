@@ -20,6 +20,7 @@ import { HEADER_ACTION_BUTTON_SIZE_CLASS_NAME } from "../../../components/CopyLi
 import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { usePublishElementBottomVar } from "../../../hooks/usePublishElementBottomVar";
+import { useAutoSelectFirst } from "../../../hooks/useAutoSelectFirst";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
 import { fadeUpStaggerStyle, useEntranceOnce } from "../../../lib/entranceAnimation";
 import RecapShareButton from "../../../components/RecapShare";
@@ -46,6 +47,9 @@ export default function SmashedListsPage() {
     // exactly at the divider line continued across the screen.
     const setHeaderRef = usePublishElementBottomVar("--list-header-height");
     const [reviews, setReviews] = useState<ListReviewWithList[]>([]);
+    // Stays false until a fetch settles, so the empty-state pane below does not
+    // flash while auth and the first load are still in flight.
+    const [reviewsLoaded, setReviewsLoaded] = useState(false);
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [selectedReviewItems, setSelectedReviewItems] = useState<ReviewCardItem[]>([]);
     const [loadingItems, setLoadingItems] = useState(false);
@@ -69,10 +73,15 @@ export default function SmashedListsPage() {
                 setReviews(data);
             } catch (err) {
                 console.error(err);
+            } finally {
+                setReviewsLoaded(true);
             }
         };
         startTransition(() => { fetchReviews(); });
     }, [user]);
+
+    // Land on the most recently played session instead of making the user pick one.
+    useAutoSelectFirst(reviews, setSelectedId);
 
     // Load Review Details when Selected
     useEffect(() => {
@@ -340,13 +349,13 @@ export default function SmashedListsPage() {
                         />
                     )}
                 </>
-            ) : (
+            ) : reviewsLoaded ? (
                 <div className="flex h-full flex-col items-center justify-center text-zinc-400">
                     <div className="mb-4 text-6xl">🕰️</div>
                     <h2 className="text-xl font-semibold text-white">Start reviewing</h2>
                     <p className="mt-2 max-w-xs text-center text-sm">Select a past session to see who you smashed or passed.</p>
                 </div>
-            )}
+            ) : null}
         </DashboardLayout>
     );
 }

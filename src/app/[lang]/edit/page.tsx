@@ -8,6 +8,7 @@ import Sidebar from "../../../components/layout/Sidebar";
 import SidebarItem from "../../../components/layout/SidebarItem";
 import { useNotification } from "../../../hooks/useNotification";
 import { useListsApi, type Item, type ListSummary } from "../../../hooks/useListsApi";
+import { useAutoSelectFirst } from "../../../hooks/useAutoSelectFirst";
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { getThumbnail } from "../../../utils/listUtils";
@@ -17,12 +18,15 @@ import { EVENT } from "@/lib/analytics/events";
 const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
 
 export default function EditSmashListsPage() {
-  const { language: preferredLang } = useAuth();
+  const { language: preferredLang, loading: authLoading } = useAuth();
   const { dictionary, lang } = useLanguage();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
   const { listLists } = useListsApi();
   const [lists, setLists] = useState<ListSummary[]>([]);
+  // Stays false until a fetch settles, so the empty-state pane below does not
+  // flash while auth and the first load are still in flight.
+  const [listsLoaded, setListsLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Items are owned by ListEditorPanel; it reports them up so the sidebar can
   // derive an optimistic auto-thumbnail without waiting on loadLists().
@@ -46,11 +50,16 @@ export default function EditSmashListsPage() {
 
   const loadLists = useCallback(async () => {
     setLists(await listLists());
+    setListsLoaded(true);
   }, [listLists]);
 
   useEffect(() => {
+    if (authLoading) return;
     startTransition(() => { loadLists(); });
-  }, [loadLists]);
+  }, [authLoading, loadLists]);
+
+  // Land on the most recently active deck instead of making the user pick one.
+  useAutoSelectFirst(lists, setSelectedId);
 
   // Refresh list summaries when switching lists to get updated verified status.
   // Wrapped in a transition (like the mount load above) so the compiler treats
@@ -126,13 +135,13 @@ export default function EditSmashListsPage() {
           onItemsChange={setItems}
           onListDeleted={handleListDeleted}
         />
-      ) : (
+      ) : listsLoaded ? (
         <div className="flex h-full flex-col items-center justify-center text-zinc-400">
           <div className="mb-4 text-6xl">📝</div>
           <h2 className="text-xl font-semibold text-white">{dictionary.editor.select_list}</h2>
           <p className="mt-2 max-w-xs text-center text-sm">{dictionary.editor.select_list_desc}</p>
         </div>
-      )}
+      ) : null}
     </DashboardLayout>
   );
 }
