@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="108.8" height="140.8" viewBox="0 0 108.8 140.8">
+<svg xmlns="http://www.w3.org/2000/svg" width="217.6" height="140.8" viewBox="0 0 217.6 140.8">
   <!--
     Modal panel doodle tile, axis-aligned in card space: the CSS layer that
     paints it (see .modal-doodle::before in src/app/globals.css) applies the
@@ -6,12 +6,18 @@
     bg-zinc-900 (#18181b) shows through, and the outlines are Tailwind zinc-800
     (#27272a) at reduced alpha so they stay a quiet step above the surface.
 
-    The tile holds a 2x2 checkerboard of cards on a rectangular lattice whose
-    pitch is the card plus a 6.4px clear gap on each axis - 48+6.4 = 54.4
-    across columns, 64+6.4 = 70.4 down a column - so both the within-column and
-    the between-column gaps are exactly 6.4px (10% of the 64px card height).
-    Every card sits fully inside its cell (2.8+48 < 54.4, 3.2+64 < 70.4), so
-    the repeat is seamless without wrapped duplicates.
+    The tile holds four columns (u pitch 54.4) over two v pitches (70.4 each, so
+    the 0.8/0.5 checkerboard survives down a column). Each pitch is the 48x64
+    card plus a 6.4px clear gap - 10% of its height - so the within-column and
+    the between-column gaps are both exactly 6.4px.
+
+    Each column carries its own phase along v (0, 12, 5, 17): sliding a whole
+    column along its own axis staggers the card tops from one column to the
+    next without touching either gap, which per-card jitter would break. Keep
+    the stagger per-column for that reason; the tile is four u pitches wide so
+    the phase pattern repeats seamlessly. Cards never cross the left/right
+    edges (2.8+48 < 54.4); those crossing the bottom are drawn again at - one
+    tile height.
 
     Card geometry is derived from src/lib/card/tokens.ts: CARD_ASPECT_RATIO is
     3/4, so 48 wide means 64 tall; CARD_RADIUS_PX is 12 against a 384px-wide
@@ -19,8 +25,15 @@
   -->
   <g fill="none" stroke="#27272a" stroke-width="1.5">
     <rect x="2.8" y="3.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
-    <rect x="57.2" y="3.2" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
     <rect x="2.8" y="73.6" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
-    <rect x="57.2" y="73.6" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="57.2" y="15.2" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
+    <rect x="57.2" y="85.6" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="57.2" y="-55.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="111.6" y="8.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="111.6" y="78.6" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
+    <rect x="111.6" y="-62.2" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
+    <rect x="166" y="20.2" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
+    <rect x="166" y="90.6" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="166" y="-50.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
   </g>
 </svg>

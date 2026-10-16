@@ -80,8 +80,10 @@ button {
    The tile is axis-aligned in card space - pitch 54.4 x 70.4, i.e. the 48x64
    card plus a 6.4px (10% of its height) clear gap on both axes - and the whole
    layer is turned -45deg, so the columns of cards lean diagonally while both
-   the within-column and the between-column gaps stay exactly 6.4px. Baking
-   that oblique lattice into one axis-aligned tile instead would need a
+   the within-column and the between-column gaps stay exactly 6.4px. Each
+   column carries its own phase along its axis (see the tile), which staggers
+   the card tops between neighbouring columns without touching either gap.
+   Baking that oblique lattice into one axis-aligned tile instead would need a
    ~1693px tile, hence the transform. The oversized inset keeps the turned
    layer covering the panel corners; the position offset de-anchors the lattice
    phase so every panel edge slices cards mid-body. */
@@ -90,7 +92,7 @@ button {
   position: absolute;
   inset: -125%;
   background-image: url("/modal-doodle.svg");
-  background-size: 108.8px 140.8px;
+  background-size: 217.6px 140.8px;
   background-position: -60px -25px;
   background-repeat: repeat;
   transform: rotate(-45deg);
