@@ -12,10 +12,10 @@ const HOSTED = "https://pub-1.r2.dev/thumb-hosted.webp";
 const LOCAL = "data:image/webp;base64,AAAA";
 
 test("explicit colors win over a thumbnail and round-trip through the key", () => {
-    const key = paletteCacheKey(["#561289", "#240850"], HOSTED);
+    const key = paletteCacheKey(["#123456", "#654321"], HOSTED);
     assert.deepEqual(resolveAmbientPalette(key), {
         kind: "palette",
-        colors: ["#561289", "#240850"],
+        colors: ["#123456", "#654321"],
     });
 });
 

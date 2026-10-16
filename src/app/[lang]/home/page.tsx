@@ -9,8 +9,6 @@ import { type PublicSmashListPreview } from "../../../lib/smashLists";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useAuth } from "../../../context/AuthContext";
 import Text from "../../../components/Text";
-import { useAmbientBackground } from "../../../hooks/useAmbientBackground";
-import { HOME_BACKGROUND_COLORS } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics/tracker";
 import { EVENT, pathnameToRoute } from "@/lib/analytics/events";
 import { PUBLIC_LISTS_PAGE_SIZE } from "@/lib/listPagination";
@@ -27,9 +25,6 @@ const RANDOM_PUBLIC_LISTS_SCOPE = "random-public";
 export default function HomePage() {
     const { dictionary, lang } = useLanguage();
     const { language: preferredLang } = useAuth();
-    // The landing page has no list to derive a palette from, so it keeps the
-    // brand purple instead of the default white.
-    useAmbientBackground({ colors: HOME_BACKGROUND_COLORS });
     // Use user's preferred language for navigation if available, otherwise fall back to URL lang
     const navLang = preferredLang || lang;
     const [lists, setLists] = useState<PublicSmashListPreview[]>([]);
