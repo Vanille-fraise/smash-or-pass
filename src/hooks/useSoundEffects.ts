@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
+import { celestial } from "@/lib/sounds/styles/celestial";
 
 // Audio context and buffer cache (module-level for persistence)
 let globalAudioContext: AudioContext | null = null;
@@ -300,6 +301,13 @@ export function useSoundEffects() {
         playBuffer("stamp", 0.28);
     }, [playBuffer, soundsEnabled]);
 
+    // List-complete sting. Reuses the Celestial audition set's Finish unchanged, so
+    // what the player hears matches the reference button on /preview/sounds.
+    const playFinishSound = useCallback(() => {
+        if (!soundsEnabled) return;
+        celestial.playFinish(getAudioContext());
+    }, [getAudioContext, soundsEnabled]);
+
     // For sound test page - plays by name (like1, like2, swoosh1, etc.)
     const playSound = useCallback((name: string) => {
         const likeMatch = name.match(/^like(\d+)$/);
@@ -325,5 +333,5 @@ export function useSoundEffects() {
         swoosh: SWOOSH_VARIATION_COUNT,
     }), []);
 
-    return { playLikeSound, playNopeSound, playStampSound, playSound, getVariationCounts };
+    return { playLikeSound, playNopeSound, playStampSound, playFinishSound, playSound, getVariationCounts };
 }
