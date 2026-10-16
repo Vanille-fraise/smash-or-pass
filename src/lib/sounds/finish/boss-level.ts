@@ -15,15 +15,16 @@ const TRIAD = [0, 2, 4];
 // Root and fifth only, voiced as a power chord: a square wave triad at this tempo
 // is all intermodulation.
 const POWER_CHORD = [0, 4];
-// Rising major-scale run; degree 12 wraps to the fifth an octave up.
-const JINGLE_DEGREES = [0, 2, 4, 7, 9, 11, 12];
+// Rising major-scale run; degree 12 wraps to the root an octave up. Six notes fit
+// inside the three-beat groove, so the jingle lands before the downbeat.
+const JINGLE_DEGREES = [0, 2, 4, 7, 9, 12];
 
-const RISER = 0.35;
-const GROOVE_BEATS = 4;
+const RISER = 0.15;
+const GROOVE_BEATS = 3;
 const JINGLE_SUBDIVISION = 2;
 
-const CROWD_ATTACK = 0.25;
-const CROWD_DECAY = 0.5;
+const CROWD_ATTACK = 0.15;
+const CROWD_DECAY = 0.3;
 // Wide detune and heavy vibrato: the smear is what turns three singers into a
 // crowd rather than a chord.
 const CROWD_SPREAD_CENTS = 40;
@@ -56,8 +57,8 @@ export const bossLevel: FinishVariant = {
       bpm: BPM,
       beats: GROOVE_BEATS,
       when: RISER,
-      kick: [0, 1, 2, 3],
-      snare: [0.5, 1.5, 2.5, 3.5],
+      kick: [0, 1, 2],
+      snare: [0.5, 1.5, 2.5],
       hat: grid(GROOVE_BEATS, 4),
       accent: 1.2,
       kit: {
@@ -96,25 +97,25 @@ export const bossLevel: FinishVariant = {
         type: "square",
         cutoff: 3000,
         attack: 0.004,
-        decay: 0.7,
+        decay: 0.45,
         peak: 0.13,
       },
-      sub: { freq: 100, end: 45, decay: 0.55, peak: 0.4 },
+      sub: { freq: 100, end: 45, decay: 0.4, peak: 0.4 },
       voice: {
         freqs: crowd,
         vowel: "aah",
         singers: 4,
         detuneSpreadCents: CROWD_SPREAD_CENTS,
-        attack: 0.05,
-        hold: 0.35,
-        decay: 0.5,
+        attack: 0.04,
+        hold: 0.2,
+        decay: 0.35,
         peak: 0.12,
       },
-      crash: { decay: 0.85, peak: 0.24 },
+      crash: { decay: 0.55, peak: 0.24 },
       impact: {
         bodyFreq: 260,
         bodyEnd: 90,
-        bodyDecay: 0.14,
+        bodyDecay: 0.12,
         bodyPeak: 0.5,
         bodyType: "square",
         clickFreq: 3800,

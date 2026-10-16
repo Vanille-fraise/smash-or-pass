@@ -8,18 +8,18 @@ import { playFinalHit } from "./hit";
 // Variant 4 - War Drums. Percussion-forward: an accelerating tom roll under a
 // low ohh chant, resolving into the biggest impact in the bank. Reuses the old
 // taiko set's roll idea inside a full arrangement.
-const BPM = 140;
+const BPM = 150;
 const ROOT_MIDI = 57; // A3
 const CHOIR_ROOT_MIDI = ROOT_MIDI + 12;
 const CHANT_ROOT_MIDI = 52; // E3, below the formant-safe vocal register
 const TRIAD = [0, 2, 4];
 const CHANT_BEATS = [0, 1];
 
-const RISER = 0.4;
-const GROOVE_BEATS = 3;
-const ROLL_HITS = 12;
+const RISER = 0.15;
+const GROOVE_BEATS = 2;
+const ROLL_HITS = 14;
 // The roll starts behind the groove so the first kicks land clean.
-const ROLL_START = 0.45;
+const ROLL_START = 0.25;
 
 // A saw has no energy between its harmonics, so a chant this low needs its own
 // sine sub underneath or the vowel goes thin.
@@ -27,8 +27,8 @@ const SUB_OCTAVE = 2;
 
 const ROLL_TOM = { freq: 150, freqEnd: 70, decay: 0.24 };
 
-const CHANT_ENVELOPE = { attack: 0.08, hold: 0.25, decay: 0.4, peak: 0.16 };
-const SUB_DECAY = 0.5;
+const CHANT_ENVELOPE = { attack: 0.04, hold: 0.08, decay: 0.25, peak: 0.16 };
+const SUB_DECAY = 0.35;
 
 export const warDrums: FinishVariant = {
   id: "war-drums",
@@ -58,9 +58,9 @@ export const warDrums: FinishVariant = {
       bpm: BPM,
       beats: GROOVE_BEATS,
       when: RISER,
-      kick: [0, 1, 2],
-      kit: { kick: { decay: 0.24 } },
-      accent: 1.15,
+      kick: [0, 1],
+      kit: { kick: { decay: 0.2 } },
+      accent: 1.2,
     });
 
     const hitAt = RISER + groove;
@@ -97,23 +97,23 @@ export const warDrums: FinishVariant = {
         freqs: chordFreqs(0, TRIAD, SCALE_MINOR, ROOT_MIDI),
         cutoff: 1400,
         attack: 0.02,
-        decay: 0.9,
+        decay: 0.6,
         peak: 0.13,
       },
-      sub: { freq: 70, end: 32, decay: 0.8, peak: 0.5 },
+      sub: { freq: 70, end: 32, decay: 0.55, peak: 0.5 },
       voice: {
         freqs: chordFreqs(0, TRIAD, SCALE_MINOR, CHOIR_ROOT_MIDI),
         vowel: "ohh",
-        attack: 0.06,
-        hold: 0.3,
-        decay: 0.6,
+        attack: 0.05,
+        hold: 0.18,
+        decay: 0.4,
         peak: 0.15,
       },
-      crash: { decay: 1.0, peak: 0.26 },
+      crash: { decay: 0.6, peak: 0.26 },
       impact: {
         bodyFreq: 130,
         bodyEnd: 38,
-        bodyDecay: 0.6,
+        bodyDecay: 0.45,
         bodyPeak: 0.9,
         clickFreq: 1800,
         clickPeak: 0.24,

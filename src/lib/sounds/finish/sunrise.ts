@@ -8,18 +8,19 @@ import { playFinalHit } from "./hit";
 // Variant 5 - Sunrise. The quiet one: a swung brushed kit under a warm analog
 // major-7th pad and a rhodes arp, with a tape delay instead of a big hall. Warmth
 // comes from detune and swing rather than from level.
-const BPM = 84;
+const BPM = 120;
 const ROOT_MIDI = 55; // G3
 const VOICE_ROOT_MIDI = ROOT_MIDI + 12;
 const MAJ7 = [0, 2, 4, 6];
 
-const RISER = 0.5;
+const RISER = 0.2;
 const GROOVE_BEATS = 2;
 const SWING = 0.16;
-const ARP_SUBDIVISION = 2;
+// Sixteenths against a swung kit: the arp moves while the drums stay loose.
+const ARP_SUBDIVISION = 4;
 
-const PAD_ATTACK = 0.25;
-const PAD_DECAY = 0.5;
+const PAD_ATTACK = 0.15;
+const PAD_DECAY = 0.3;
 // Roughly ten cents sharp: the second layer is what makes the pad read as analog
 // rather than as a single sampled voice. Borrowed from the analog set.
 const PAD_DETUNE = 1.006;
@@ -35,7 +36,7 @@ const RHODES_PARTIALS = [
   { ratio: 3.5, level: 0.1 },
 ];
 
-const VOICE_ENVELOPE = { attack: 0.3, hold: 0.5, decay: 0.6, peak: 0.1 };
+const VOICE_ENVELOPE = { attack: 0.12, hold: 0.3, decay: 0.3, peak: 0.1 };
 
 export const sunrise: FinishVariant = {
   id: "sunrise",
@@ -99,7 +100,7 @@ export const sunrise: FinishVariant = {
       {
         type: "sine",
         attack: 0.01,
-        decay: 0.55,
+        decay: 0.4,
         peak: 0.14,
         harmonics: RHODES_PARTIALS,
       },
@@ -119,24 +120,24 @@ export const sunrise: FinishVariant = {
         freqs: chordFreqs(0, MAJ7, SCALE_MAJOR, ROOT_MIDI),
         type: "triangle",
         cutoff: 1500,
-        attack: 0.08,
-        decay: 0.9,
+        attack: 0.05,
+        decay: 0.55,
         peak: 0.14,
       },
-      sub: { freq: 85, end: 50, decay: 0.6, peak: 0.3 },
+      sub: { freq: 85, end: 50, decay: 0.45, peak: 0.3 },
       voice: {
         freqs: chordFreqs(0, MAJ7, SCALE_MAJOR, VOICE_ROOT_MIDI),
         vowel: "ooh",
-        attack: 0.15,
-        hold: 0.25,
-        decay: 0.6,
+        attack: 0.1,
+        hold: 0.18,
+        decay: 0.4,
         peak: 0.12,
       },
-      crash: { decay: 0.95, peak: 0.18 },
+      crash: { decay: 0.6, peak: 0.18 },
       impact: {
         bodyFreq: 170,
         bodyEnd: 58,
-        bodyDecay: 0.2,
+        bodyDecay: 0.16,
         bodyPeak: 0.4,
         bodyType: "triangle",
         clickFreq: 1300,

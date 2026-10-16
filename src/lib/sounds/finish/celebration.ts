@@ -16,15 +16,18 @@ const TRIAD = [0, 2, 4];
 // Up the pentatonic, then a dip and a second climb: a run, not a scale exercise.
 const BELL_DEGREES = [0, 2, 4, 3, 5, 7];
 
-const RISER = 0.45;
-const GROOVE_BEATS = 3;
-const BELL_SUBDIVISION = 2;
+const RISER = 0.2;
+const GROOVE_BEATS = 2;
+// Sixteenths: the run finishes inside the groove and leaves room for the sparkle.
+const BELL_SUBDIVISION = 4;
 
-const LIFT_ATTACK = 0.2;
-const LIFT_DECAY = 0.55;
+const LIFT_ATTACK = 0.12;
+const LIFT_DECAY = 0.3;
 
 // One octave partial is enough for struck metal; more reads as an organ.
 const BELL_PARTIALS = [{ ratio: 2, level: 0.2 }];
+
+const SPARKLE = { attack: 0.01, decay: 0.4, peak: 0.1 };
 
 export const celebration: FinishVariant = {
   id: "celebration",
@@ -35,7 +38,7 @@ export const celebration: FinishVariant = {
   play(ctx) {
     const spb = beatSeconds(BPM);
     const stage = makeStage(ctx, {
-      reverb: { wet: 0.4, duration: 1.1, decay: 2.6 },
+      reverb: { wet: 0.4, duration: 1.0, decay: 2.6 },
     }).input;
 
     playRiser(ctx, stage, {
@@ -52,10 +55,10 @@ export const celebration: FinishVariant = {
       bpm: BPM,
       beats: GROOVE_BEATS,
       when: RISER,
-      kick: [0, 2],
-      clap: [1],
+      kick: [0, 1],
+      clap: [0.5, 1.5],
       shaker: grid(GROOVE_BEATS, 2),
-      hat: grid(GROOVE_BEATS, 2),
+      hat: grid(GROOVE_BEATS, 4),
       accent: 1.15,
       kit: {
         kick: { decay: 0.15, peak: 0.45 },
@@ -71,8 +74,8 @@ export const celebration: FinishVariant = {
       BELL_DEGREES.map((d) => degreeToFreq(d, SCALE_PENTATONIC, BELL_ROOT_MIDI)),
       {
         type: "triangle",
-        attack: 0.004,
-        decay: 0.55,
+        attack: SPARKLE.attack / 2,
+        decay: SPARKLE.decay,
         peak: 0.16,
         harmonics: BELL_PARTIALS,
       },
@@ -84,9 +87,7 @@ export const celebration: FinishVariant = {
     playTone(ctx, stage, {
       freq: degreeToFreq(0, SCALE_PENTATONIC, SPARKLE_ROOT_MIDI),
       type: "triangle",
-      attack: 0.01,
-      decay: 0.6,
-      peak: 0.1,
+      ...SPARKLE,
       harmonics: BELL_PARTIALS,
       when: RISER + (BELL_DEGREES.length * spb) / BELL_SUBDIVISION,
     });
@@ -110,23 +111,23 @@ export const celebration: FinishVariant = {
         type: "triangle",
         cutoff: 3000,
         attack: 0.01,
-        decay: 0.95,
+        decay: 0.62,
         peak: 0.16,
       },
-      sub: { freq: 95, end: 48, decay: 0.6, peak: 0.32 },
+      sub: { freq: 95, end: 48, decay: 0.45, peak: 0.32 },
       voice: {
         freqs: choir,
         vowel: "aah",
-        attack: 0.08,
-        hold: 0.3,
-        decay: 0.62,
+        attack: 0.06,
+        hold: 0.2,
+        decay: 0.42,
         peak: 0.14,
       },
-      crash: { decay: 1.05, peak: 0.26 },
+      crash: { decay: 0.65, peak: 0.26 },
       impact: {
         bodyFreq: 200,
         bodyEnd: 64,
-        bodyDecay: 0.24,
+        bodyDecay: 0.2,
         bodyPeak: 0.5,
         clickFreq: 1900,
         clickPeak: 0.16,

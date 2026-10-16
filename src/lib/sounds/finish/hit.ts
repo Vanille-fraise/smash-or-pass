@@ -6,9 +6,11 @@ import { playCrash } from "../drums";
 import { playImpact, playTone, type ImpactOptions, type OscType } from "../engine";
 import { playVoiceChord, type VoiceOptions } from "../voice";
 
-// Every layer is voiced to die out about this long after the impact, so a
-// variant's total length is simply its hit time plus FINAL_TAIL.
-export const FINAL_TAIL = 1.0;
+// The sustaining layers (chord, crash, voice) all decay over this, which sets the
+// hit's total length once the source tail and the chord stagger are added. Kept
+// short on purpose: these sit next to the nine audition sets' finishes, which run
+// 0.9-2.4 s, and a three-second stinger drags beside those.
+const SUSTAIN_DECAY = 0.68;
 
 // Notes of the chord are offset by this much so the downbeat blooms rather than
 // machine-guns.
@@ -61,16 +63,16 @@ const DEFAULTS = {
     type: "sawtooth",
     cutoff: 2600,
     attack: 0.02,
-    decay: FINAL_TAIL,
+    decay: SUSTAIN_DECAY,
     peak: 0.13,
   },
-  sub: { freq: 85, end: 36, decay: 0.7, peak: 0.4 },
-  voice: { vowel: "aah", attack: 0.08, hold: 0.3, decay: 0.62, peak: 0.14 },
-  crash: { decay: FINAL_TAIL, peak: 0.3 },
+  sub: { freq: 85, end: 36, decay: 0.5, peak: 0.4 },
+  voice: { vowel: "aah", attack: 0.06, hold: 0.2, decay: 0.42, peak: 0.14 },
+  crash: { decay: SUSTAIN_DECAY, peak: 0.3 },
   impact: {
     bodyFreq: 150,
     bodyEnd: 42,
-    bodyDecay: 0.4,
+    bodyDecay: 0.34,
     bodyPeak: 0.7,
     clickFreq: 2000,
     clickPeak: 0.2,

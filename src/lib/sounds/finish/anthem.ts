@@ -1,4 +1,4 @@
-import { beatSeconds, playDrumPattern } from "../drums";
+import { beatSeconds, grid, playDrumPattern } from "../drums";
 import { makeStage, playArp, playRiser } from "../engine";
 import { chordFreqs, SCALE_MAJOR } from "../scale";
 import type { FinishVariant } from "../types";
@@ -14,12 +14,14 @@ const CHOIR_ROOT_MIDI = ROOT_MIDI + 12;
 const TRIAD = [0, 2, 4];
 // Root plus fifth only; a third in a fast saw stab turns to mud.
 const POWER_CHORD = [0, 4];
-const STAB_BEATS = [0, 2];
+// Downbeat plus a syncopated push into the hit, rather than two squared-off stabs.
+const STAB_BEATS = [0, 0.75];
+const HAT_SUBDIVISION = 4;
 
-const RISER = 0.45;
-const GROOVE_BEATS = 4;
-const CHOIR_ATTACK = 0.15;
-const CHOIR_DECAY = 0.6;
+const RISER = 0.2;
+const GROOVE_BEATS = 2;
+const CHOIR_ATTACK = 0.1;
+const CHOIR_DECAY = 0.3;
 
 export const anthem: FinishVariant = {
   id: "anthem",
@@ -28,10 +30,10 @@ export const anthem: FinishVariant = {
     "Stadium four-on-the-floor under a bright aah choir, brass stabs into a crash-and-sub downbeat.",
 
   play(ctx) {
+    const spb = beatSeconds(BPM);
     const stage = makeStage(ctx, {
       reverb: { wet: 0.35, duration: 1.05 },
     }).input;
-    const spb = beatSeconds(BPM);
 
     playRiser(ctx, stage, { duration: RISER });
 
@@ -39,9 +41,9 @@ export const anthem: FinishVariant = {
       bpm: BPM,
       beats: GROOVE_BEATS,
       when: RISER,
-      kick: [0, 1, 2, 3],
-      snare: [1, 3],
-      hat: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5],
+      kick: [0, 1],
+      snare: [1],
+      hat: grid(GROOVE_BEATS, HAT_SUBDIVISION),
       accent: 1.15,
     });
 
@@ -62,7 +64,7 @@ export const anthem: FinishVariant = {
         ctx,
         stage,
         brass,
-        { type: "sawtooth", cutoff: 2500, attack: 0.01, decay: 0.3, peak: 0.12 },
+        { type: "sawtooth", cutoff: 2500, attack: 0.01, decay: 0.2, peak: 0.12 },
         0,
         RISER + beat * spb
       );
@@ -77,7 +79,7 @@ export const anthem: FinishVariant = {
       },
       sub: { freq: 90, end: 35, peak: 0.45 },
       voice: { freqs: choir },
-      crash: { decay: 1.05, peak: 0.32 },
+      crash: { peak: 0.32 },
     });
   },
 };

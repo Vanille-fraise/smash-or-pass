@@ -14,23 +14,25 @@ const CHOIR_ROOT_MIDI = ROOT_MIDI + 12;
 const TRIAD = [0, 2, 4];
 // Root and fifth only; a third inside a fast stab turns to mud.
 const STAB_DEGREES = [0, 4];
+// Eight notes at a sixteenth fill the two-beat groove exactly, so the arp is the
+// groove's spine rather than something laid over it.
 const ARP_DEGREES = [0, 2, 4, 7, 9, 7, 4, 2];
-const STAB_BEATS = [0, 2];
+const ARP_SUBDIVISION = 4;
+const STAB_BEATS = [0, 1];
 
-const RISER = 0.3;
-const GROOVE_BEATS = 4;
+const RISER = 0.15;
+const GROOVE_BEATS = 2;
 // A dotted eighth is the classic synthwave throw time.
 const DOTTED_EIGHTH_BEATS = 0.75;
-const ARP_SUBDIVISION = 2;
 
 // Deliberately clipped, so the stabs read as vocoder hits and not as a choir.
-const STAB_ENVELOPE = { attack: 0.02, hold: 0.1, decay: 0.3, peak: 0.1 };
+const STAB_ENVELOPE = { attack: 0.015, hold: 0.05, decay: 0.18, peak: 0.1 };
 
 export const neonTriumph: FinishVariant = {
   id: "neon-triumph",
   name: "Neon Triumph",
   description:
-    "Gated snares and a saw pluck arp under square-wave vocal stabs, thrown into a ping-pong delay.",
+    "Gated snares and a sixteenth-note saw pluck arp under square-wave vocal stabs, thrown into a ping-pong delay.",
 
   play(ctx) {
     const spb = beatSeconds(BPM);
@@ -59,9 +61,9 @@ export const neonTriumph: FinishVariant = {
       bpm: BPM,
       beats: GROOVE_BEATS,
       when: RISER,
-      kick: [0, 2, 2.5],
-      snare: [1, 3],
-      hat: grid(GROOVE_BEATS, 4),
+      kick: [0, 1.5],
+      snare: [1],
+      hat: grid(GROOVE_BEATS, ARP_SUBDIVISION),
       // Short decay and a raised centre: the 80s gated snare.
       kit: { snare: { decay: 0.08, peak: 0.42, brightness: 2600 } },
       accent: 1.1,
@@ -74,7 +76,7 @@ export const neonTriumph: FinishVariant = {
       ctx,
       stage,
       arp,
-      { type: "sawtooth", cutoff: 3000, attack: 0.008, decay: 0.3, peak: 0.12 },
+      { type: "sawtooth", cutoff: 3000, attack: 0.008, decay: 0.22, peak: 0.12 },
       spb / ARP_SUBDIVISION,
       RISER
     );
@@ -96,23 +98,23 @@ export const neonTriumph: FinishVariant = {
         freqs: chordFreqs(0, TRIAD, SCALE_MINOR, ROOT_MIDI),
         cutoff: 3200,
         attack: 0.01,
-        decay: 0.95,
+        decay: 0.6,
         peak: 0.14,
       },
       sub: { freq: 80, end: 38, peak: 0.4 },
       voice: {
         freqs: chordFreqs(0, TRIAD, SCALE_MINOR, CHOIR_ROOT_MIDI),
         vowel: "eeh",
-        attack: 0.05,
-        hold: 0.3,
-        decay: 0.6,
+        attack: 0.04,
+        hold: 0.18,
+        decay: 0.4,
         peak: 0.13,
       },
-      crash: { decay: 1.0, peak: 0.28 },
+      crash: { decay: 0.6, peak: 0.28 },
       impact: {
         bodyFreq: 200,
         bodyEnd: 60,
-        bodyDecay: 0.25,
+        bodyDecay: 0.2,
         bodyPeak: 0.6,
         clickFreq: 4200,
         clickPeak: 0.22,

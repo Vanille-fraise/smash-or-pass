@@ -17,10 +17,12 @@ const CURRENT_TIME = 12.5;
 // every assertion is in seconds, not samples.
 const SAMPLE_RATE = 8000;
 
-// Variants are specified as ~2.5-3.0 s stingers. The upper bound leaves room for
-// the longest source tail but catches an arrangement drifting into a full track.
-const VARIANT_MIN_SECONDS = 2.5;
-const VARIANT_MAX_SECONDS = 3.15;
+// Variants are specified as compact stingers in the same ballpark as the nine
+// audition sets' finishes (0.9-2.4 s). The bounds are tight enough that losing a
+// layer or a beat of the groove fails, and the upper one catches an arrangement
+// drifting back into a full track.
+const VARIANT_MIN_SECONDS = 1.55;
+const VARIANT_MAX_SECONDS = 2.0;
 
 const STYLE_EVENTS: SoundEvent[] = ["like", "pass", "stamp", "finish"];
 // Two points on the evolution curve: the start, and the plateau the asymptote
