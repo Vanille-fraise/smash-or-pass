@@ -73,7 +73,7 @@ button {
   animation: mesh-drift 40s ease-in-out infinite;
 }
 
-/* Modal panel surface: scattered 3:4 playing-card outlines, one step lighter
+/* Modal panel surface: tiled 3:4 playing-card outlines, one step lighter
    than the panel's bg-zinc-900. The panel is its own scroll container, so a
    background-image stays fixed to its border box while content scrolls over it
    (an absolutely positioned overlay would scroll away and leave a bare band).
@@ -81,7 +81,7 @@ button {
    edge slices cards mid-body instead of starting on a clean card boundary. */
 .modal-doodle {
   background-image: url("/modal-doodle.svg");
-  background-size: 307.72px 307.72px;
+  background-size: 297.1292px 297.1292px;
   background-position: -60px -25px;
   background-repeat: repeat;
 }
