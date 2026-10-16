@@ -2,34 +2,49 @@
   <!--
     Modal panel doodle tile. Background is transparent: the panel's own
     bg-zinc-900 (#18181b) shows through, and the outlines are Tailwind zinc-800
-    (#27272a) so they read one step lighter than the surface they sit on.
+    (#27272a) at low alpha so they sit only a few RGB steps above the surface.
+
+    Every card shares one -45deg tilt and sits on a 3x3 grid (nominal centres
+    56.7 / 170 / 283.3 on both axes) nudged a few px off its slot, so the cards
+    read as aligned while no two tops line up.
 
     Card geometry is derived from src/lib/card/tokens.ts: CARD_ASPECT_RATIO is
-    3/4, so 72 wide means 96 tall; CARD_RADIUS_PX is 12 against a 384px-wide
-    card, i.e. 1/32 of the width, which gives rx 2.25 here.
+    3/4, so 48 wide means 64 tall; CARD_RADIUS_PX is 12 against a 384px-wide
+    card, i.e. 1/32 of the width, which gives rx 1.5 here.
 
-    Every card's rotated bounding box stays inside the 340x340 tile (worst-case
-    half-extent is (36+48)*sin45 = 59.4, and all centres sit at least 60 from an
-    edge), so the tile repeats seamlessly with nothing to mirror at the edges.
+    The tile repeats seamlessly: at 45deg the rotated half-extent is
+    (24+32)*sin45 = 39.6, plus the max 6px jitter and half the 1.5 stroke gives
+    ~46.4 from a nominal centre, and the edge centres sit 56.7 and 283.3, so
+    every shape keeps >=10px of clear margin inside the 340x340 tile. Re-check
+    this margin whenever the card size or the tilt changes.
   -->
-  <g fill="none" stroke="#27272a" stroke-width="1.75">
-    <g transform="translate(78 74) rotate(-15)">
-      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+  <g fill="none" stroke="#27272a" stroke-width="1.5">
+    <g transform="translate(60.7 51.7) rotate(-45)" stroke-opacity="0.35">
+      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(215 62) rotate(18)" stroke-opacity="0.6">
-      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    <g transform="translate(164 59.7) rotate(-45)" stroke-opacity="0.22">
+      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(278 170) rotate(-25)">
-      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    <g transform="translate(285.3 62.7) rotate(-45)" stroke-opacity="0.35">
+      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(148 176) rotate(33)" stroke-opacity="0.6">
-      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    <g transform="translate(51.7 166) rotate(-45)" stroke-opacity="0.22">
+      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(68 268) rotate(12)">
-      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    <g transform="translate(176 174) rotate(-45)" stroke-opacity="0.35">
+      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(245 272) rotate(-8)" stroke-opacity="0.6">
-      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    <g transform="translate(280.3 164) rotate(-45)" stroke-opacity="0.22">
+      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
+    </g>
+    <g transform="translate(62.7 285.3) rotate(-45)" stroke-opacity="0.35">
+      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
+    </g>
+    <g transform="translate(166 277.3) rotate(-45)" stroke-opacity="0.22">
+      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
+    </g>
+    <g transform="translate(288.3 280.3) rotate(-45)" stroke-opacity="0.35">
+      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
   </g>
 </svg>
