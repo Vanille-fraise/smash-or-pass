@@ -6,7 +6,7 @@ import { DEFAULT_BACKGROUND_COLORS } from "../lib/constants";
 import { paletteCacheKey, rememberPalette, resolveAmbientPalette } from "../lib/ambientPalette";
 
 export type AmbientSource = {
-    // A palette already known (a list's persisted colors, /home's brand purple).
+    // A palette already known, i.e. a list's persisted colors.
     colors?: string[] | null;
     // Otherwise the image to sample. A list's resolved thumbnail, which is the
     // first verified card when the list has none of its own.
@@ -17,7 +17,7 @@ export type AmbientSource = {
 // hands back a setter for the drag velocity that speeds the mesh up.
 export function useAmbientBackground(source?: AmbientSource) {
     const id = useId();
-    const { claim, release, setVelocity: publishVelocity } = useAmbient();
+    const { claim, reserve, release, setVelocity: publishVelocity } = useAmbient();
     const key = paletteCacheKey(source?.colors, source?.thumbnail);
 
     // Released on unmount only, not when the source changes: picking another
@@ -32,6 +32,12 @@ export function useAmbientBackground(source?: AmbientSource) {
             return;
         }
 
+        // Sampling takes a network round trip, and a screen whose list is still
+        // loading has no source at all yet: take ownership but leave whatever is
+        // on screen alone until a palette of this screen's own lands.
+        reserve(id);
+        if (resolution.kind === "hold") return;
+
         // A slower extraction for a source that has since changed must not
         // overwrite the current one.
         let cancelled = false;
@@ -44,7 +50,7 @@ export function useAmbientBackground(source?: AmbientSource) {
         })();
 
         return () => { cancelled = true; };
-    }, [key, id, claim]);
+    }, [key, id, claim, reserve]);
 
     return useCallback(
         (velocity: number) => publishVelocity(id, velocity),

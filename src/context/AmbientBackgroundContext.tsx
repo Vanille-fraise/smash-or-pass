@@ -9,15 +9,21 @@ import React, {
     useState,
 } from "react";
 import DynamicBackground from "../components/DynamicBackground";
-import { DEFAULT_BACKGROUND_COLORS } from "../lib/constants";
+import { AMBIENT_RELEASE_GRACE_MS, DEFAULT_BACKGROUND_COLORS } from "../lib/constants";
 
 export type AmbientApi = {
     // Take ownership of the background and show these colors.
     claim: (id: string, colors: string[]) => void;
+    // Take ownership without changing what is on screen, for a screen whose
+    // palette still has to be sampled: the departing screen's colors stay up
+    // until the sampled ones arrive, instead of the default flashing between them.
+    reserve: (id: string) => void;
     // Drop ownership. Ignored unless the caller still owns the background, so a
     // page unmounting can never blank the palette the page it navigated to has
     // already claimed - React does not order cleanups before effects across a
-    // Suspense or transition boundary.
+    // Suspense or transition boundary. The return to the default is deferred by
+    // the same grace period, so a page mounting right after this one still gets
+    // to take over first.
     release: (id: string) => void;
     // Drag intensity 0..1, which speeds up the mesh drift.
     setVelocity: (id: string, velocity: number) => void;
@@ -37,17 +43,35 @@ export function AmbientBackgroundProvider({ children }: { children: React.ReactN
     const [colors, setColors] = useState<string[]>(DEFAULT_BACKGROUND_COLORS);
     const [velocity, setVelocityState] = useState(0);
     const ownerRef = useRef<string | null>(null);
+    // Pending return to the default palette, or null while a screen owns the
+    // background. Only ever set by release, so reserve and claim can cancel it.
+    const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const cancelReset = useCallback(() => {
+        if (resetTimerRef.current === null) return;
+        clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = null;
+    }, []);
+
+    const reserve = useCallback((id: string) => {
+        cancelReset();
+        ownerRef.current = id;
+    }, [cancelReset]);
 
     const claim = useCallback((id: string, next: string[]) => {
+        cancelReset();
         ownerRef.current = id;
         setColors(next);
-    }, []);
+    }, [cancelReset]);
 
     const release = useCallback((id: string) => {
         if (ownerRef.current !== id) return;
         ownerRef.current = null;
-        setColors(DEFAULT_BACKGROUND_COLORS);
         setVelocityState(0);
+        resetTimerRef.current = setTimeout(() => {
+            resetTimerRef.current = null;
+            setColors(DEFAULT_BACKGROUND_COLORS);
+        }, AMBIENT_RELEASE_GRACE_MS);
     }, []);
 
     const setVelocity = useCallback((id: string, next: number) => {
@@ -59,8 +83,8 @@ export function AmbientBackgroundProvider({ children }: { children: React.ReactN
     // changes identity: publishing a palette or a drag frame re-renders this
     // provider and the mesh, never the page subtree.
     const api = useMemo<AmbientApi>(
-        () => ({ claim, release, setVelocity }),
-        [claim, release, setVelocity]
+        () => ({ claim, reserve, release, setVelocity }),
+        [claim, reserve, release, setVelocity]
     );
 
     return (

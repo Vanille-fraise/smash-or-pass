@@ -69,3 +69,11 @@ export const DEVICE_TILT_SHAKE_COOLDOWN_MS = 1500;
 // Ambient page background (DynamicBackground). The brand purple is the default so
 // every page with no list to derive a color from still reads as the app's own.
 export const DEFAULT_BACKGROUND_COLORS = ["#561289", "#240850"];
+// Gradients cannot be interpolated by CSS, so a palette change is blended frame by
+// frame over this long. The spots keep their place and the drift keeps its phase:
+// only the colors move.
+export const AMBIENT_COLOR_TRANSITION_MS = 600;
+// How long a departing screen's palette stays on screen before the default takes
+// over. Long enough for the arriving screen to claim (or reserve) the background
+// first, so navigation never passes through the default on its way somewhere else.
+export const AMBIENT_RELEASE_GRACE_MS = 120;
