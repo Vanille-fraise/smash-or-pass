@@ -18,8 +18,6 @@ import { useListsApi, type Item, type ListSummary, type PrivacyLevel, type Verif
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useAuthPrompt } from "../../../hooks/useAuthPrompt";
-import { useAmbientBackground } from "../../../hooks/useAmbientBackground";
-import { getThumbnail } from "../../../utils/listUtils";
 import { GUEST_AUTH_MODAL_PROMPT } from "../../../lib/authPrompts";
 import { isStaleForResume } from "../../../lib/resumePrompt";
 import { authFetch } from "../../../lib/authFetch";
@@ -94,13 +92,6 @@ function ListCreationPageInner() {
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [resumeTarget, setResumeTarget] = useState<ListSummary | null>(null);
   const [showGuestAuth, setShowGuestAuth] = useState(false);
-
-  // The deck being created: a freshly picked image (still a local data URL until
-  // it is uploaded), else the adopted list's resolved thumbnail. Going through
-  // getThumbnail matters because adoptList only seeds `image` from a custom
-  // thumbnail, so a resumed deck whose cover is its first card would otherwise
-  // fall back to the default palette.
-  useAmbientBackground({ thumbnail: image ?? getThumbnail(list, false) });
 
   // A completed verification goes stale as soon as the deck's content changes on
   // an earlier step; these refs track that without writing anything to the DB.
