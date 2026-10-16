@@ -35,7 +35,7 @@ const ACTION_LINK_CLASS_NAME =
 // border. p-8 matches the Modal default padding the export column's 85vh cap
 // is computed against.
 const GLASS_PANEL_CLASS_NAME =
-  "rounded-2xl border border-white/10 bg-white/30 backdrop-blur-xl p-8 shadow-2xl";
+  "rounded-2xl border border-white/10 bg-white/30 backdrop-blur-xl shadow-2xl";
 // The burger menu overlay recipe (`.overlay`): a light dim, so the page stays
 // visible through the panel blur — a heavier backdrop would hide the glass.
 const GLASS_BACKDROP_CLASS_NAME = "bg-black/30 backdrop-blur-sm";

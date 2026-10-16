@@ -17,9 +17,10 @@ const MODAL_SIZE_CLASSNAMES = {
     wide: "max-w-3xl",
 } as const;
 
-// Visual classes of the panel; callers may replace them via panelClassName
-// (structural classes below stay fixed).
-const DEFAULT_PANEL_CLASS = "rounded-xl p-8 shadow-2xl bg-zinc-900 modal-doodle";
+// Visual classes of the panel shell; callers may replace them via panelClassName
+// (structural classes below stay fixed). Padding lives on the inner scroller so
+// it scrolls away with the content.
+const DEFAULT_PANEL_CLASS = "rounded-xl shadow-2xl bg-zinc-900 modal-doodle";
 // Visual classes of the backdrop dim; callers may replace them via
 // backdropClassName (structural classes below stay fixed).
 const DEFAULT_BACKDROP_CLASS = "bg-black/80 backdrop-blur-sm";
@@ -43,10 +44,12 @@ export default function Modal({ isOpen, onClose, closable = true, size = "defaul
             onClick={closable ? onClose : undefined}
         >
             <div
-                className={`relative w-full ${MODAL_SIZE_CLASSNAMES[size]} max-h-[85vh] overflow-y-auto ${panelClassName}`}
+                className={`relative w-full ${MODAL_SIZE_CLASSNAMES[size]} overflow-hidden ${panelClassName}`}
                 onClick={e => e.stopPropagation()}
             >
-                {children}
+                <div className="relative max-h-[85vh] overflow-y-auto p-8">
+                    {children}
+                </div>
             </div>
         </div>
     );

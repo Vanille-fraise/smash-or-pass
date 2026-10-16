@@ -1,54 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="297.1292" height="297.1292" viewBox="0 0 297.1292 297.1292">
+<svg xmlns="http://www.w3.org/2000/svg" width="108.8" height="140.8" viewBox="0 0 108.8 140.8">
   <!--
-    Modal panel doodle tile. Background is transparent: the panel's own
+    Modal panel doodle tile, axis-aligned in card space: the CSS layer that
+    paints it (see .modal-doodle::before in src/app/globals.css) applies the
+    -45deg tilt to the whole sheet. Background is transparent: the panel's own
     bg-zinc-900 (#18181b) shows through, and the outlines are Tailwind zinc-800
     (#27272a) at reduced alpha so they stay a quiet step above the surface.
 
-    Every card shares one -45deg tilt and the whole sheet is a tight lattice on
-    a square grid of pitch 74.2823 = 48*sqrt(2) + 6.4. A -45deg card spans
-    48*sqrt(2) = 67.8823 across each axis, so that pitch leaves exactly 6.4px
-    (10% of the 64px card height) of clear gap both between a card and the one
-    below it in a column and between two neighbouring columns; the perpendicular
-    gap between the parallel long edges of diagonal neighbours works out to
-    pitch/sqrt(2) - 48 = 4.53. Four pitches make one tile, so the lattice is
-    commensurate with the square and repeats seamlessly; cards whose outline
-    crosses a tile edge are drawn again at + one tile (the grid below is the
-    4x4 lattice plus those wraps), and the SVG viewport clips the rest.
+    The tile holds a 2x2 checkerboard of cards on a rectangular lattice whose
+    pitch is the card plus a 6.4px clear gap on each axis - 48+6.4 = 54.4
+    across columns, 64+6.4 = 70.4 down a column - so both the within-column and
+    the between-column gaps are exactly 6.4px (10% of the 64px card height).
+    Every card sits fully inside its cell (2.8+48 < 54.4, 3.2+64 < 70.4), so
+    the repeat is seamless without wrapped duplicates.
 
     Card geometry is derived from src/lib/card/tokens.ts: CARD_ASPECT_RATIO is
     3/4, so 48 wide means 64 tall; CARD_RADIUS_PX is 12 against a 384px-wide
-    card, i.e. 1/32 of the width, which gives rx 1.5 here. The 6.4 gap fixes the
-    pitch via width*sqrt(2) + gap; recompute it together with the tile size
-    whenever the card size or the tilt changes.
+    card, i.e. 1/32 of the width, which gives rx 1.5 here.
   -->
-  <defs>
-    <rect id="card" x="-24" y="-32" width="48" height="64" rx="1.5"/>
-  </defs>
   <g fill="none" stroke="#27272a" stroke-width="1.5">
-    <use href="#card" transform="translate(0 0) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(74.2823 0) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(148.5646 0) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(222.8469 0) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(0 74.2823) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(74.2823 74.2823) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(148.5646 74.2823) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(222.8469 74.2823) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(0 148.5646) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(74.2823 148.5646) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(148.5646 148.5646) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(222.8469 148.5646) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(0 222.8469) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(74.2823 222.8469) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(148.5646 222.8469) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(222.8469 222.8469) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(297.1292 0) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(297.1292 74.2823) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(297.1292 148.5646) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(297.1292 222.8469) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(0 297.1292) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(74.2823 297.1292) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(148.5646 297.1292) rotate(-45)" stroke-opacity="0.8"/>
-    <use href="#card" transform="translate(222.8469 297.1292) rotate(-45)" stroke-opacity="0.5"/>
-    <use href="#card" transform="translate(297.1292 297.1292) rotate(-45)" stroke-opacity="0.8"/>
+    <rect x="2.8" y="3.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="57.2" y="3.2" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
+    <rect x="2.8" y="73.6" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
+    <rect x="57.2" y="73.6" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
   </g>
 </svg>
