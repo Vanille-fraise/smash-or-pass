@@ -11,13 +11,14 @@
     card plus a 6.4px clear gap - 10% of its height - so the within-column and
     the between-column gaps are both exactly 6.4px.
 
-    Each column carries its own phase along v (0, 12, 5, 17): sliding a whole
-    column along its own axis staggers the card tops from one column to the
-    next without touching either gap, which per-card jitter would break. Keep
-    the stagger per-column for that reason; the tile is four u pitches wide so
-    the phase pattern repeats seamlessly. Cards never cross the left/right
-    edges (2.8+48 < 54.4); those crossing the bottom are drawn again at - one
-    tile height.
+    The columns alternate at half the v pitch (phases 0 and 35.2), so the middle
+    of every card sits on the middle of the space between cards of each
+    adjacent column; sliding a whole column along its own axis leaves both gaps
+    untouched, which per-card jitter would break, so keep the stagger
+    per-column. The tile is four u pitches wide, so the pattern repeats
+    seamlessly. Cards never cross the left/right edges (2.8+48 < 54.4); the
+    phase-35.2 columns cross the bottom and are drawn again at - one tile
+    height, ending 6.4 clear of the row above.
 
     Card geometry is derived from src/lib/card/tokens.ts: CARD_ASPECT_RATIO is
     3/4, so 48 wide means 64 tall; CARD_RADIUS_PX is 12 against a 384px-wide
@@ -26,14 +27,13 @@
   <g fill="none" stroke="#27272a" stroke-width="1.5">
     <rect x="2.8" y="3.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
     <rect x="2.8" y="73.6" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
-    <rect x="57.2" y="15.2" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
-    <rect x="57.2" y="85.6" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
-    <rect x="57.2" y="-55.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
-    <rect x="111.6" y="8.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
-    <rect x="111.6" y="78.6" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
-    <rect x="111.6" y="-62.2" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
-    <rect x="166" y="20.2" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
-    <rect x="166" y="90.6" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
-    <rect x="166" y="-50.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="57.2" y="38.4" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
+    <rect x="57.2" y="108.8" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="57.2" y="-32" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="111.6" y="3.2" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="111.6" y="73.6" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
+    <rect x="166" y="38.4" width="48" height="64" rx="1.5" stroke-opacity="0.5"/>
+    <rect x="166" y="108.8" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
+    <rect x="166" y="-32" width="48" height="64" rx="1.5" stroke-opacity="0.8"/>
   </g>
 </svg>
