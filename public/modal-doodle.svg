@@ -1,50 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 340 340">
+<svg xmlns="http://www.w3.org/2000/svg" width="307.72" height="307.72" viewBox="0 0 307.72 307.72">
   <!--
     Modal panel doodle tile. Background is transparent: the panel's own
     bg-zinc-900 (#18181b) shows through, and the outlines are Tailwind zinc-800
     (#27272a) at reduced alpha so they stay a quiet step above the surface.
 
-    Every card shares one -45deg tilt and sits on a 3x3 grid (nominal centres
-    56.7 / 170 / 283.3 on both axes) nudged a few px off its slot, so the cards
-    read as aligned while no two tops line up.
+    Every card shares one -45deg tilt and the whole sheet is a tight lattice:
+    the pitch is 76.93, which leaves exactly 6.4px (10% of the 64px card height)
+    of clear gap between the parallel long edges of neighbouring cards. Four
+    pitches make one tile, so the lattice is commensurate with the square and
+    repeats seamlessly; cards whose outline crosses a tile edge are drawn again
+    at +/- one tile (the 6x6 grid below is the 4x4 lattice plus those wraps),
+    and the SVG viewport clips the rest.
 
     Card geometry is derived from src/lib/card/tokens.ts: CARD_ASPECT_RATIO is
     3/4, so 48 wide means 64 tall; CARD_RADIUS_PX is 12 against a 384px-wide
-    card, i.e. 1/32 of the width, which gives rx 1.5 here.
-
-    The tile repeats seamlessly: at 45deg the rotated half-extent is
-    (24+32)*sin45 = 39.6, plus the max 6px jitter and half the 1.5 stroke gives
-    ~46.4 from a nominal centre, and the edge centres sit 56.7 and 283.3, so
-    every shape keeps >=10px of clear margin inside the 340x340 tile. Re-check
-    this margin whenever the card size or the tilt changes.
+    card, i.e. 1/32 of the width, which gives rx 1.5 here. The 6.4 gap fixes the
+    pitch via (24+32)*2/sqrt(2) + gap*sqrt(2); recompute it together with the
+    tile size whenever the card size or the tilt changes.
   -->
+  <defs>
+    <rect id="card" x="-24" y="-32" width="48" height="64" rx="1.5"/>
+  </defs>
   <g fill="none" stroke="#27272a" stroke-width="1.5">
-    <g transform="translate(60.7 51.7) rotate(-45)" stroke-opacity="0.8">
-      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
-    </g>
-    <g transform="translate(164 59.7) rotate(-45)" stroke-opacity="0.5">
-      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
-    </g>
-    <g transform="translate(285.3 62.7) rotate(-45)" stroke-opacity="0.8">
-      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
-    </g>
-    <g transform="translate(51.7 166) rotate(-45)" stroke-opacity="0.5">
-      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
-    </g>
-    <g transform="translate(176 174) rotate(-45)" stroke-opacity="0.8">
-      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
-    </g>
-    <g transform="translate(280.3 164) rotate(-45)" stroke-opacity="0.5">
-      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
-    </g>
-    <g transform="translate(62.7 285.3) rotate(-45)" stroke-opacity="0.8">
-      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
-    </g>
-    <g transform="translate(166 277.3) rotate(-45)" stroke-opacity="0.5">
-      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
-    </g>
-    <g transform="translate(288.3 280.3) rotate(-45)" stroke-opacity="0.8">
-      <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
-    </g>
+    <use href="#card" transform="translate(-38.47 -38.47) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(38.47 -38.47) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(115.4 -38.47) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(192.33 -38.47) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(269.26 -38.47) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(346.19 -38.47) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(-38.47 38.47) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(38.47 38.47) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(115.4 38.47) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(192.33 38.47) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(269.26 38.47) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(346.19 38.47) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(-38.47 115.4) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(38.47 115.4) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(115.4 115.4) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(192.33 115.4) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(269.26 115.4) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(346.19 115.4) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(-38.47 192.33) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(38.47 192.33) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(115.4 192.33) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(192.33 192.33) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(269.26 192.33) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(346.19 192.33) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(-38.47 269.26) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(38.47 269.26) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(115.4 269.26) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(192.33 269.26) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(269.26 269.26) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(346.19 269.26) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(-38.47 346.19) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(38.47 346.19) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(115.4 346.19) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(192.33 346.19) rotate(-45)" stroke-opacity="0.8"/>
+    <use href="#card" transform="translate(269.26 346.19) rotate(-45)" stroke-opacity="0.5"/>
+    <use href="#card" transform="translate(346.19 346.19) rotate(-45)" stroke-opacity="0.8"/>
   </g>
 </svg>
