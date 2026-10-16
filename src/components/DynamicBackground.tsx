@@ -8,7 +8,7 @@ interface DynamicBackgroundProps {
 }
 
 // Hand-tuned values for optimal visual effect (2024-12-20)
-const OPACITY = 0.10;
+const OPACITY = 0.15;
 const BLUR = 15;
 const GRADIENT_SIZE = 160;
 const FADE_STOP = 35;

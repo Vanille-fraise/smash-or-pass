@@ -21,7 +21,6 @@ import { getVisibilityIcon } from "../../../components/VisibilityUtils";
 import { useNotification } from "../../../hooks/useNotification";
 import { usePublishElementBottomVar } from "../../../hooks/usePublishElementBottomVar";
 import { useUrlSyncedSelection } from "../../../hooks/useUrlSyncedSelection";
-import { useAmbientBackground } from "../../../hooks/useAmbientBackground";
 import { authFetch, optionalAuthFetch } from "../../../lib/authFetch";
 import { fadeUpStaggerStyle, useEntranceOnce } from "../../../lib/entranceAnimation";
 import RecapShareButton from "../../../components/RecapShare";
@@ -128,10 +127,6 @@ export default function SmashedListsPage() {
 
 
     const selectedReview = reviews.find(r => r.id === selectedId);
-
-    // The recap header already resolves this list's thumbnail, so the page
-    // background samples the same image.
-    useAmbientBackground({ thumbnail: selectedReview?.listThumbnail });
 
     const copyReviewLink = React.useCallback((reviewId: string) => {
         const url = `${window.location.origin}/${navLang}/list-reviews/${reviewId}`;
