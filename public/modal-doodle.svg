@@ -2,7 +2,7 @@
   <!--
     Modal panel doodle tile. Background is transparent: the panel's own
     bg-zinc-900 (#18181b) shows through, and the outlines are Tailwind zinc-800
-    (#27272a) at low alpha so they sit only a few RGB steps above the surface.
+    (#27272a) at reduced alpha so they stay a quiet step above the surface.
 
     Every card shares one -45deg tilt and sits on a 3x3 grid (nominal centres
     56.7 / 170 / 283.3 on both axes) nudged a few px off its slot, so the cards
@@ -19,31 +19,31 @@
     this margin whenever the card size or the tilt changes.
   -->
   <g fill="none" stroke="#27272a" stroke-width="1.5">
-    <g transform="translate(60.7 51.7) rotate(-45)" stroke-opacity="0.35">
+    <g transform="translate(60.7 51.7) rotate(-45)" stroke-opacity="0.8">
       <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(164 59.7) rotate(-45)" stroke-opacity="0.22">
+    <g transform="translate(164 59.7) rotate(-45)" stroke-opacity="0.5">
       <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(285.3 62.7) rotate(-45)" stroke-opacity="0.35">
+    <g transform="translate(285.3 62.7) rotate(-45)" stroke-opacity="0.8">
       <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(51.7 166) rotate(-45)" stroke-opacity="0.22">
+    <g transform="translate(51.7 166) rotate(-45)" stroke-opacity="0.5">
       <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(176 174) rotate(-45)" stroke-opacity="0.35">
+    <g transform="translate(176 174) rotate(-45)" stroke-opacity="0.8">
       <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(280.3 164) rotate(-45)" stroke-opacity="0.22">
+    <g transform="translate(280.3 164) rotate(-45)" stroke-opacity="0.5">
       <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(62.7 285.3) rotate(-45)" stroke-opacity="0.35">
+    <g transform="translate(62.7 285.3) rotate(-45)" stroke-opacity="0.8">
       <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(166 277.3) rotate(-45)" stroke-opacity="0.22">
+    <g transform="translate(166 277.3) rotate(-45)" stroke-opacity="0.5">
       <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
-    <g transform="translate(288.3 280.3) rotate(-45)" stroke-opacity="0.35">
+    <g transform="translate(288.3 280.3) rotate(-45)" stroke-opacity="0.8">
       <rect x="-24" y="-32" width="48" height="64" rx="1.5"/>
     </g>
   </g>
