@@ -21,9 +21,9 @@ export default function Hint({ text }: HintProps) {
                 ref={iconRef}
                 onMouseEnter={() => setShowTooltip(true)}
                 onMouseLeave={() => setShowTooltip(false)}
-                /* Vertical placement belongs to the flex wrapper in Text; the icon
-                   contributes only its own box so it can never stretch the label. */
-                className="inline-flex h-3.5 w-3.5 shrink-0 cursor-help text-zinc-500 transition-colors hover:text-zinc-400"
+                /* The icon carries its own separation from preceding content; vertical
+                   placement belongs to the flex wrapper in Text. */
+                className="ml-1.5 inline-flex h-3.5 w-3.5 shrink-0 cursor-help text-zinc-500 transition-colors hover:text-zinc-400"
             >
                 {/* viewBox cropped to the ring outer edge (r + strokeWidth / 2) so
                     the circle fills the icon box instead of keeping lucide's

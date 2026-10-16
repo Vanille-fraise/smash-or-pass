@@ -45,7 +45,7 @@ export default function Text({
         tag,
         { className: `${variantStyles} ${className}`, ...props },
         hint ? (
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center">
                 {children}
                 <Hint text={hint} />
             </span>
