@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { getAudioContext } from "@/lib/sounds/engine";
-import { SOUND_STYLES, type SoundEvent } from "@/lib/sounds";
+import { FINISH_VARIANTS, SOUND_STYLES, type SoundEvent } from "@/lib/sounds";
 
 // Client hook for the /[lang]/preview/sounds audition page. Deliberately NOT
 // gated by the user's soundsEnabled toggle: this is a dev preview surface
@@ -31,5 +31,11 @@ export function usePreviewSounds() {
     []
   );
 
-  return { styles: SOUND_STYLES, play };
+  // Finish variants are self-contained arrangements: no event to switch on and no
+  // evolution index to pass.
+  const playVariant = useCallback((variantId: string) => {
+    FINISH_VARIANTS.find((v) => v.id === variantId)?.play(getAudioContext());
+  }, []);
+
+  return { styles: SOUND_STYLES, variants: FINISH_VARIANTS, play, playVariant };
 }

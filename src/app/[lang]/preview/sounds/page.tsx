@@ -11,17 +11,25 @@ const MAX_INDEX = 40;
 const DEMO_LIKES = 16;
 const DEMO_INTERVAL_MS = 380;
 
+// Shared by a style's Finish and a variant's Play: both fire a resolution cue, so
+// they should read as the same kind of action.
+const RESOLVE_BUTTON_CLASSES =
+  "bg-sky-600/20 text-sky-300 hover:bg-sky-600/30 border-sky-700/40";
+
+const CARD_CLASSES =
+  "flex flex-col gap-3 rounded-lg border border-zinc-800 bg-zinc-900 p-4";
+
 const EVENT_BUTTONS: { event: SoundEvent; label: string; className: string }[] = [
   { event: "like", label: "Like", className: "bg-green-600/20 text-green-300 hover:bg-green-600/30 border-green-700/40" },
   { event: "pass", label: "Pass", className: "bg-red-600/20 text-red-300 hover:bg-red-600/30 border-red-700/40" },
   { event: "stamp", label: "Stamp", className: "bg-zinc-700/40 text-zinc-200 hover:bg-zinc-700/60 border-zinc-600/40" },
-  { event: "finish", label: "Finish", className: "bg-sky-600/20 text-sky-300 hover:bg-sky-600/30 border-sky-700/40" },
+  { event: "finish", label: "Finish", className: RESOLVE_BUTTON_CLASSES },
 ];
 
 export default function PreviewSoundsPage() {
   const params = useParams<{ lang: string }>();
   const lang = params?.lang ?? "en";
-  const { styles, play } = usePreviewSounds();
+  const { styles, variants, play, playVariant } = usePreviewSounds();
   const [index, setIndex] = useState(0);
   const [demoingId, setDemoingId] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -64,7 +72,7 @@ export default function PreviewSoundsPage() {
         <header className="text-center">
           <h1 className="text-3xl font-bold">Preview Sound Sets</h1>
           <p className="mt-2 text-zinc-400">
-            Sixteen audition sets for the swipe sounds. Like, Pass and Stamp evolve
+            Audition sets for the swipe sounds. Like, Pass and Stamp evolve
             with the index; Finish is a fixed resolution.
           </p>
         </header>
@@ -90,10 +98,7 @@ export default function PreviewSoundsPage() {
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {styles.map((style) => (
-            <section
-              key={style.id}
-              className="flex flex-col gap-3 rounded-lg border border-zinc-800 bg-zinc-900 p-4"
-            >
+            <section key={style.id} className={CARD_CLASSES}>
               <div>
                 <h2 className="text-lg font-semibold">{style.name}</h2>
                 <p className="text-sm text-zinc-400">{style.description}</p>
@@ -120,6 +125,36 @@ export default function PreviewSoundsPage() {
               </button>
             </section>
           ))}
+        </div>
+
+        {/* Longer, denser resolution cues. The Finish buttons above are the A/B
+            reference: those stay exactly as they were. */}
+        <div className="flex flex-col gap-4">
+          <div className="text-center">
+            <h2 className="text-xl font-semibold">Finish Variants</h2>
+            <p className="mt-2 text-sm text-zinc-400">
+              Full list-completion stingers built from the same library: a drum kit,
+              a formant vowel choir and a shared crash-and-sub downbeat.
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {variants.map((variant) => (
+              <section key={variant.id} className={CARD_CLASSES}>
+                <div>
+                  <h3 className="text-lg font-semibold">{variant.name}</h3>
+                  <p className="text-sm text-zinc-400">{variant.description}</p>
+                </div>
+
+                <button
+                  onClick={() => playVariant(variant.id)}
+                  className={`rounded-md border px-3 py-2 text-sm font-medium transition-colors ${RESOLVE_BUTTON_CLASSES}`}
+                >
+                  Play
+                </button>
+              </section>
+            ))}
+          </div>
         </div>
 
         <div className="pb-8 text-center">
