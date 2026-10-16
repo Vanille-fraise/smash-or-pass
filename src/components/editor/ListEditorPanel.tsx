@@ -249,7 +249,8 @@ type ListEditorPanelProps = {
   // Called after the list is deleted so the parent can deselect / navigate away.
   onListDeleted?: () => void;
   // When true, open the add-card panel once on mount (used by the guided
-  // creation flow's "Add cards" step; /edit leaves it closed until requested).
+  // creation flow's "Add cards" step while that step is still ahead of the user;
+  // /edit leaves it closed until requested).
   autoOpenAddForm?: boolean;
   // When true the panel is the guided creation flow's "Add cards" step, which
   // drives visibility, verification and publishing itself through the wizard.
@@ -369,12 +370,16 @@ export default function ListEditorPanel({
 
   // Guided creation "Add cards" step: open the panel once, after load. The
   // setTimeout defers past mount (so the scroll effect can glide to the top)
-  // and keeps this out of the react-hooks/set-state-in-effect path.
+  // and keeps this out of the react-hooks/set-state-in-effect path. The flag is
+  // captured at mount because the wizard drops its progress marker mid-session
+  // when a card change invalidates a completed verification, which must not pop
+  // the panel open while the user is already working in it.
+  const [autoOpenOnMount] = useState(autoOpenAddForm);
   useEffect(() => {
-    if (!autoOpenAddForm) return;
+    if (!autoOpenOnMount) return;
     const t = setTimeout(() => openAddCardPanel(), AUTO_OPEN_ADD_FORM_DELAY_MS);
     return () => clearTimeout(t);
-  }, [autoOpenAddForm, openAddCardPanel]);
+  }, [autoOpenOnMount, openAddCardPanel]);
 
   const handleDeleteList = useCallback(async () => {
     if (!confirm(`Are you sure you want to delete the deck "${list.name}"? This cannot be undone.`)) return;

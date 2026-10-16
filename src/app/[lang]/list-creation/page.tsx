@@ -620,7 +620,7 @@ function ListCreationPageInner() {
           onListChanged={handleListChanged}
           onItemsChange={handleItemsChange}
           onListDeleted={handleListDeleted}
-          autoOpenAddForm
+          autoOpenAddForm={maxStepIndex < STEP_FROM_CREATION_STEP.validate}
           isCreationFlow
         />
       );
