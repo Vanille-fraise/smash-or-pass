@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 340 340">
+  <!--
+    Modal panel doodle tile. Background is transparent: the panel's own
+    bg-zinc-900 (#18181b) shows through, and the outlines are Tailwind zinc-800
+    (#27272a) so they read one step lighter than the surface they sit on.
+
+    Card geometry is derived from src/lib/card/tokens.ts: CARD_ASPECT_RATIO is
+    3/4, so 72 wide means 96 tall; CARD_RADIUS_PX is 12 against a 384px-wide
+    card, i.e. 1/32 of the width, which gives rx 2.25 here.
+
+    Every card's rotated bounding box stays inside the 340x340 tile (worst-case
+    half-extent is (36+48)*sin45 = 59.4, and all centres sit at least 60 from an
+    edge), so the tile repeats seamlessly with nothing to mirror at the edges.
+  -->
+  <g fill="none" stroke="#27272a" stroke-width="1.75">
+    <g transform="translate(78 74) rotate(-15)">
+      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    </g>
+    <g transform="translate(215 62) rotate(18)" stroke-opacity="0.6">
+      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    </g>
+    <g transform="translate(278 170) rotate(-25)">
+      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    </g>
+    <g transform="translate(148 176) rotate(33)" stroke-opacity="0.6">
+      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    </g>
+    <g transform="translate(68 268) rotate(12)">
+      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    </g>
+    <g transform="translate(245 272) rotate(-8)" stroke-opacity="0.6">
+      <rect x="-36" y="-48" width="72" height="96" rx="2.25"/>
+    </g>
+  </g>
+</svg>

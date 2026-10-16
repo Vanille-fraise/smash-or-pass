@@ -73,6 +73,16 @@ button {
   animation: mesh-drift 40s ease-in-out infinite;
 }
 
+/* Modal panel surface: scattered 3:4 playing-card outlines, one step lighter
+   than the panel's bg-zinc-900. The panel is its own scroll container, so a
+   background-image stays fixed to its border box while content scrolls over it
+   (an absolutely positioned overlay would scroll away and leave a bare band). */
+.modal-doodle {
+  background-image: url("/modal-doodle.svg");
+  background-size: 340px 340px;
+  background-repeat: repeat;
+}
+
 /* Shared entrance animation: rise slightly while fading in. Lists/grids cascade
    by setting a per-item animation-delay (see lib/entranceAnimation.ts). */
 @keyframes fade-up {

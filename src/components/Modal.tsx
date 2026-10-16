@@ -19,7 +19,7 @@ const MODAL_SIZE_CLASSNAMES = {
 
 // Visual classes of the panel; callers may replace them via panelClassName
 // (structural classes below stay fixed).
-const DEFAULT_PANEL_CLASS = "rounded-xl p-8 shadow-2xl bg-zinc-900";
+const DEFAULT_PANEL_CLASS = "rounded-xl p-8 shadow-2xl bg-zinc-900 modal-doodle";
 // Visual classes of the backdrop dim; callers may replace them via
 // backdropClassName (structural classes below stay fixed).
 const DEFAULT_BACKDROP_CLASS = "bg-black/80 backdrop-blur-sm";
