@@ -1,11 +1,21 @@
 import { useCallback, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { celestial } from "@/lib/sounds/styles/celestial";
+import { ensureAudioContext, unlockAudioContext } from "@/lib/audioContext";
 
-// Audio context and buffer cache (module-level for persistence)
-let globalAudioContext: AudioContext | null = null;
-const audioBuffers: { [key: string]: AudioBuffer } = {};
+// Decoded-sample cache (module-level for persistence). Memoizes the decode promise
+// rather than the buffer, so overlapping plays can never decode the same file twice.
+const audioBuffers: Record<string, Promise<AudioBuffer | null>> = {};
 let globalLikeIndex = 0;
+
+// The only sampled effect: every other sound here is generated algorithmically.
+const STAMP_SOUND = {
+    key: "stamp",
+    url: "/sounds/stamp.mp3",
+    volume: 0.28,
+} as const;
+
+type SampledSound = typeof STAMP_SOUND;
 
 // Sound variation configs
 const SWOOSH_VARIATION_COUNT = 7;
@@ -25,50 +35,42 @@ const generateSwooshParamsFromIndex = (index: number): {
 export function useSoundEffects() {
     const { soundsEnabled } = useAuth();
 
-    const getAudioContext = useCallback(() => {
-        if (!globalAudioContext) {
-            const AudioContextClass = window.AudioContext || (window as unknown as Window & { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-            globalAudioContext = new AudioContextClass();
-        }
-        if (globalAudioContext.state === 'suspended') {
-            globalAudioContext.resume().catch(err => console.error("Failed to resume AudioContext:", err));
-        }
-        return globalAudioContext;
+    const loadSound = useCallback((audioContext: AudioContext, { key, url }: SampledSound) => {
+        // A failed decode is evicted so a later play retries instead of leaving the
+        // sample permanently silent for the rest of the session.
+        return (audioBuffers[key] ??= fetch(url)
+            .then((response) => response.arrayBuffer())
+            .then((arrayBuffer) => audioContext.decodeAudioData(arrayBuffer))
+            .catch((error) => {
+                console.error(`Failed to load sound: ${url}`, error);
+                delete audioBuffers[key];
+                return null;
+            }));
     }, []);
 
-    const loadSound = useCallback(async (url: string, key: string) => {
-        const audioContext = getAudioContext();
-        if (audioBuffers[key]) return;
-        try {
-            const response = await fetch(url);
-            const arrayBuffer = await response.arrayBuffer();
-            audioBuffers[key] = await audioContext.decodeAudioData(arrayBuffer);
-        } catch (error) {
-            console.error(`Failed to load sound: ${url}`, error);
-        }
-    }, [getAudioContext]);
-
     useEffect(() => {
-        // smash sound is generated algorithmically, only stamp is loaded from file
-        loadSound("/sounds/stamp.mp3", "stamp");
+        // Decoding needs an AudioContext, and Safari only unlocks one that is built
+        // inside a user gesture - so the prefetch waits for the first pointer/key
+        // press instead of constructing a doomed context here at mount.
+        unlockAudioContext().then((audioContext) => loadSound(audioContext, STAMP_SOUND));
     }, [loadSound]);
 
-    const playBuffer = useCallback((key: string, volume = 1.0) => {
-        const audioContext = getAudioContext();
-        const buffer = audioBuffers[key];
+    const playBuffer = useCallback(async (sound: SampledSound) => {
+        const audioContext = await ensureAudioContext();
+        if (!audioContext) return;
+        const buffer = await loadSound(audioContext, sound);
         if (!buffer) return;
 
         const source = audioContext.createBufferSource();
         source.buffer = buffer;
         const gainNode = audioContext.createGain();
-        gainNode.gain.value = volume;
+        gainNode.gain.value = sound.volume;
         source.connect(gainNode);
         gainNode.connect(audioContext.destination);
         source.start(0);
-    }, [getAudioContext]);
+    }, [loadSound]);
 
-    const createNoiseBuffer = useCallback(() => {
-        const audioContext = getAudioContext();
+    const createNoiseBuffer = useCallback((audioContext: AudioContext) => {
         const bufferSize = audioContext.sampleRate * 2;
         const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
         const data = buffer.getChannelData(0);
@@ -76,7 +78,7 @@ export function useSoundEffects() {
             data[i] = Math.random() * 2 - 1;
         }
         return buffer;
-    }, [getAudioContext]);
+    }, []);
 
     // C Major scale: converts scale degree to semitones
     const getScaleSemistones = (degree: number): number => {
@@ -106,8 +108,7 @@ export function useSoundEffects() {
     };
 
     // Create a short reverb impulse response for subtle room feel
-    const createReverbImpulse = useCallback((duration: number, decay: number) => {
-        const audioContext = getAudioContext();
+    const createReverbImpulse = useCallback((audioContext: AudioContext, duration: number, decay: number) => {
         const sampleRate = audioContext.sampleRate;
         const length = sampleRate * duration;
         const impulse = audioContext.createBuffer(2, length, sampleRate);
@@ -121,11 +122,14 @@ export function useSoundEffects() {
             }
         }
         return impulse;
-    }, [getAudioContext]);
+    }, []);
 
     // "Like" sound - algorithmic
-    const playLikeSoundByIndex = useCallback((index: number) => {
-        const audioContext = getAudioContext();
+    const playLikeSoundByIndex = useCallback(async (index: number) => {
+        // Awaited before currentTime is read: a context that is not yet rendering has
+        // a frozen clock, and every envelope scheduled against it lands in the past.
+        const audioContext = await ensureAudioContext();
+        if (!audioContext) return;
         const now = audioContext.currentTime;
 
         // === AUDIO ROUTING WITH SUBTLE REVERB ===
@@ -142,7 +146,7 @@ export function useSoundEffects() {
 
         // Wet path (subtle reverb)
         const convolver = audioContext.createConvolver();
-        convolver.buffer = createReverbImpulse(0.4, 2.5); // Short, fast-decaying reverb
+        convolver.buffer = createReverbImpulse(audioContext, 0.4, 2.5); // Short, fast-decaying reverb
         const wetGain = audioContext.createGain();
         wetGain.gain.setValueAtTime(0.15, now); // 15% wet
         masterGain.connect(convolver);
@@ -257,16 +261,17 @@ export function useSoundEffects() {
         drumGn.connect(masterGain);
         drumOsc.start(now);
         drumOsc.stop(now + 1.0);
-    }, [getAudioContext, createReverbImpulse]);
+    }, [createReverbImpulse]);
 
     // "Swoosh" sound - index-based parameter generation (infinitely scalable)
-    const playSwooshSoundByIndex = useCallback((index: number) => {
-        const audioContext = getAudioContext();
+    const playSwooshSoundByIndex = useCallback(async (index: number) => {
+        const audioContext = await ensureAudioContext();
+        if (!audioContext) return;
         const now = audioContext.currentTime;
         const params = generateSwooshParamsFromIndex(index);
 
         const source = audioContext.createBufferSource();
-        source.buffer = createNoiseBuffer();
+        source.buffer = createNoiseBuffer(audioContext);
         const filter = audioContext.createBiquadFilter();
         const gainNode = audioContext.createGain();
         source.connect(filter);
@@ -281,11 +286,13 @@ export function useSoundEffects() {
         gainNode.gain.linearRampToValueAtTime(0, now + params.duration);
         source.start(now);
         source.stop(now + params.duration + 0.1);
-    }, [getAudioContext, createNoiseBuffer]);
+    }, [createNoiseBuffer]);
 
     // Public API
     const playLikeSound = useCallback(() => {
         if (!soundsEnabled) return;
+        // Not awaited on purpose: the index must be read and incremented within the
+        // same synchronous step, or two rapid smashes would both resolve to this one.
         playLikeSoundByIndex(globalLikeIndex);
         globalLikeIndex = globalLikeIndex + 1; // Infinite growth
     }, [playLikeSoundByIndex, soundsEnabled]);
@@ -298,15 +305,17 @@ export function useSoundEffects() {
 
     const playStampSound = useCallback(() => {
         if (!soundsEnabled) return;
-        playBuffer("stamp", 0.28);
+        playBuffer(STAMP_SOUND);
     }, [playBuffer, soundsEnabled]);
 
     // List-complete sting. Reuses the Celestial audition set's Finish unchanged, so
     // what the player hears matches the reference button on /preview/sounds.
-    const playFinishSound = useCallback(() => {
+    const playFinishSound = useCallback(async () => {
         if (!soundsEnabled) return;
-        celestial.playFinish(getAudioContext());
-    }, [getAudioContext, soundsEnabled]);
+        const audioContext = await ensureAudioContext();
+        if (!audioContext) return;
+        celestial.playFinish(audioContext);
+    }, [soundsEnabled]);
 
     // For sound test page - plays by name (like1, like2, swoosh1, etc.)
     const playSound = useCallback((name: string) => {

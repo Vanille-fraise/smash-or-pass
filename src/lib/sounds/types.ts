@@ -4,8 +4,8 @@
 //
 // Contexts are BaseAudioContext, not AudioContext: OfflineAudioContext is a
 // sibling rather than a subclass, and the graph-capture test drives these through
-// a mock context. getAudioContext() still returns an AudioContext, which is
-// assignable here.
+// a mock context. ensureAudioContext() still resolves to an AudioContext, which
+// is assignable here.
 export type SoundEvent = "like" | "pass" | "stamp" | "finish";
 
 export interface SoundStyle {

@@ -8,26 +8,6 @@
 
 import { clamp } from "./scale";
 
-let globalAudioContext: AudioContext | null = null;
-
-// Lazy singleton AudioContext that resumes itself if the browser suspended it
-// (mirrors the behavior of the existing useSoundEffects hook).
-export function getAudioContext(): AudioContext {
-  if (!globalAudioContext) {
-    const AudioContextClass =
-      window.AudioContext ||
-      (window as unknown as Window & { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    globalAudioContext = new AudioContextClass();
-  }
-  if (globalAudioContext.state === "suspended") {
-    globalAudioContext
-      .resume()
-      .catch((err) => console.error("Failed to resume AudioContext:", err));
-  }
-  return globalAudioContext;
-}
-
 export type OscType = OscillatorType;
 
 // exponentialRampToValueAtTime cannot target zero, so every gain envelope starts
