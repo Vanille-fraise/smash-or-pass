@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { i18n } from './i18n-config';
+import { isDevOnlyPath } from './lib/devOnlyRoutes';
 import { match as matchLocale } from '@formatjs/intl-localematcher';
 import Negotiator from 'negotiator';
 
@@ -25,6 +26,18 @@ function getLocale(request: NextRequest): string | undefined {
 export function proxy(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
 
+    // Dev-only routes (/[lang]/preview/*, /preview/*, /api/preview/*) are never
+    // served outside `next dev`. Checked before locale negotiation so a bare
+    // /preview/x 404s instead of redirecting to /en/preview/x.
+    if (process.env.NODE_ENV !== 'development' && isDevOnlyPath(pathname)) {
+        return new NextResponse(null, { status: 404 });
+    }
+
+    // API routes never carry a locale prefix. Required now that the matcher
+    // admits /api/preview/*: without this, dev would 307 every preview API call
+    // to /en/api/preview/... and break it.
+    if (pathname.startsWith('/api/')) return;
+
     // Check if there is any supported locale in the pathname
     const pathnameIsMissingLocale = i18n.locales.every(
         (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
@@ -47,5 +60,9 @@ export function proxy(request: NextRequest) {
 
 export const config = {
     // Ignore API, Next internals, and file requests from /public.
-    matcher: ['/((?!api|_next/static|_next/image|favicon.ico|sounds|.*\\..*).*)'],
+    matcher: [
+        '/((?!api|_next/static|_next/image|favicon.ico|sounds|.*\\..*).*)',
+        // Dev-only preview APIs must reach the proxy so production can 404 them.
+        '/api/preview/:path*',
+    ],
 };

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
-import { notFound } from "next/navigation";
 import Modal from "../../../../components/Modal";
 import { RECAP_DESIGNS } from "../../../../lib/recap/designs";
 import { EXAMPLE_SIZES } from "../../../../lib/recap/types";
@@ -272,8 +271,6 @@ export default function RecapGalleryPage() {
     trigger: HTMLButtonElement;
   } | null>(null);
   const closeViewer = useCallback(() => setViewer(null), []);
-
-  if (process.env.NODE_ENV !== "development") notFound();
 
   const designs = RECAP_DESIGNS.filter(
     (d) => designFilter === "all" || d.id === designFilter,

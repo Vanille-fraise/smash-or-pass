@@ -16,6 +16,7 @@ Database change workflow:
 * Every aspect and detail of the app UI has been thought through thoroughly and must be preserved unless an explicit UI request requires otherwise.
 * If the UI is not satisfactory, keep working and re-test it.
 * If the task includes multiple UI sub-tasks, verify each one individually.
+* Every page created meant for testing must be created under `/preview/<test-page-name>`; that whole subtree is excluded from production, so a test page placed anywhere else ships publicly.
 
 Commit workflow:
 

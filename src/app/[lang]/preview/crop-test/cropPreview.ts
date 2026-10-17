@@ -1,4 +1,4 @@
-// Shared helpers for the /{lang}/crop-test evaluation harness.
+// Shared helpers for the /{lang}/preview/crop-test evaluation harness.
 // Kept self-contained inside the route folder so production upload/crop code
 // (src/lib/imageProcessing.ts, ImageDropPreview, etc.) stays untouched.
 

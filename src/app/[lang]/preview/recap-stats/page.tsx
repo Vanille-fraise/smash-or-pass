@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { notFound } from "next/navigation";
 import Card from "@/components/Card";
 import GoatMedal from "@/components/GoatMedal";
 import { RecapStatFill, RecapStatPill } from "@/components/recapCardStats";
@@ -71,10 +70,6 @@ export default function RecapStatsPreviewPage() {
             cancelled = true;
         };
     }, []);
-
-    // Same dev-only guard as /preview/recap. Placed after the hooks so the hook
-    // order is stable within a build.
-    if (process.env.NODE_ENV !== "development") notFound();
 
     // paddingTop clears the fixed TopNav (--navbar-height, same convention as
     // /preview/swipe) plus the original 2.5rem breathing room.

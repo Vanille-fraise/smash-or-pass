@@ -130,13 +130,12 @@ const UUID_SEGMENT =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Paths we never track: the bare index and locale root (immediate redirect
-// hops), the dev preview/tuning pages, and the sound-test utility page.
+// hops), and the dev preview/tuning pages.
 export function isIgnoredPath(pathname: string): boolean {
     if (!pathname) return true;
     const segments = pathname.split("/").filter(Boolean);
     if (segments.length === 0) return true; // "/"
     if (segments.includes("preview")) return true; // /[lang]/preview/*
-    if (segments.includes("sound-test")) return true;
     // "/[lang]" alone is the redirect hop before landing on a real page.
     if (segments.length === 1 && LOCALES.has(segments[0])) return true;
     return false;
