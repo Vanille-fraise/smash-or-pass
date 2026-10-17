@@ -266,6 +266,15 @@ export default function HomePage() {
                                         />
                                     </div>
 
+                                    {/* Same pill as the item count below, mirrored
+                                        into the top-right corner so the two share a
+                                        right edge. */}
+                                    {list.isNew && (
+                                        <Badge className="absolute right-4 top-4">
+                                            {dictionary.home.new}
+                                        </Badge>
+                                    )}
+
                                     {/* Info */}
                                     <div className="absolute inset-x-0 bottom-0 z-10 p-4 backdrop-blur-md bg-zinc-950/80">
                                         <Text variant="h3" className="truncate">{list.verifiedName ?? list.name}</Text>

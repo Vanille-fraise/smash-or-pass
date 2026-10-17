@@ -62,6 +62,7 @@ export type PublicSmashListPreview = {
   };
   itemCount: number;
   playCount: number;
+  isNew: boolean;
 };
 
 export type OwnedSmashListSummary = {
@@ -213,6 +214,7 @@ function mapDbPublicListPreview(dbList: DbPublicListPreview): PublicSmashListPre
     },
     itemCount: dbList.itemCount,
     playCount: dbList.playCount,
+    isNew: dbList.isNew,
   };
 }
 

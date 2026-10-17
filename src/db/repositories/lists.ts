@@ -29,6 +29,7 @@ export type DbPublicListPreview = DbListDisplay & {
     creatorPhotoURL: string | null;
     itemCount: number;
     playCount: number;
+    isNew: boolean;
 };
 
 export type DbOwnedListSummary = DbListDisplay & {
@@ -42,6 +43,12 @@ export type DbOwnedListSummary = DbListDisplay & {
 export const PUBLIC_LIST_PREVIEW_LIMIT = PUBLIC_LISTS_PAGE_SIZE;
 const SEARCH_TERM_SEPARATOR = /\s+/;
 const RANDOM_PUBLIC_LIST_ORDER = sql`random()`;
+const NEW_LIST_WINDOW_DAYS = 7;
+const NEW_LIST_PROMOTION_LIMIT = 4;
+// Single source of truth for "this deck is new": the same predicate feeds the
+// client-facing isNew flag and the shuffle promotion below, so the badge and the
+// ranking can never disagree.
+const IS_NEW_LIST = sql<boolean>`(${lists.createdAt} >= now() - (${NEW_LIST_WINDOW_DAYS} * interval '1 day'))`;
 // Correlated on lists.id, so only valid in a query whose outer table is `lists`.
 const FIRST_VERIFIED_CARD_THUMBNAIL = sql<string | null>`(
     select ${cards.imageURL}
@@ -122,6 +129,7 @@ function buildPublicListPreviewSelect({
         creatorPhotoURL: users.photoURL,
         itemCount: sql<number>`coalesce(${cardCounts.itemCount}, 0)::int`,
         playCount: sql<number>`coalesce(${playCounts.playCount}, 0)::int`,
+        isNew: IS_NEW_LIST,
     };
 }
 
@@ -172,9 +180,16 @@ export async function getRandomPublicListPreviews(options: {
     // With a seed the order is a stable pseudo-random permutation keyed by
     // list id, so offset paging across requests never repeats a list. Without
     // a seed each request reshuffles (legacy single-page behavior).
-    const order = options.seed
+    const orderKey = options.seed
         ? sql`md5(${lists.id} || ${options.seed})`
         : RANDOM_PUBLIC_LIST_ORDER;
+    // The first NEW_LIST_PROMOTION_LIMIT new decks in shuffle order jump to the
+    // front; every other deck keeps its plain shuffle position. Both keys are
+    // pure functions of (id, seed), so the permutation stays total and offset
+    // paging still never repeats a deck. Skipped without a seed, where the
+    // order is already unstable across requests.
+    const newListRank = sql`row_number() over (partition by ${IS_NEW_LIST} order by ${orderKey})`;
+    const promotion = sql`(case when ${IS_NEW_LIST} and ${newListRank} <= ${NEW_LIST_PROMOTION_LIMIT} then 0 else 1 end)`;
 
     const queryBuilder = db
         .select(buildPublicListPreviewSelect(queryParts))
@@ -183,7 +198,7 @@ export async function getRandomPublicListPreviews(options: {
         .leftJoin(queryParts.cardCounts, eq(queryParts.cardCounts.listId, lists.id))
         .leftJoin(queryParts.playCounts, eq(queryParts.playCounts.listId, lists.id))
         .where(and(eq(lists.privacy, 'public'), eq(lists.verified, 'verified')))
-        .orderBy(order)
+        .orderBy(...(options.seed ? [promotion, orderKey] : [orderKey]))
         .limit(limit);
 
     if (options.offset !== undefined) {
