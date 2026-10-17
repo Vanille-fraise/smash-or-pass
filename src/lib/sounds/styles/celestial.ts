@@ -11,6 +11,10 @@ import type { SoundStyle } from "../types";
 // Slow, wide ascent so a long session keeps climbing but never shrills.
 const CURVE = { start: 3, range: 16, k: 14 };
 
+// Trim above unity on the finish only: it resolves a whole session, so it has to
+// sit clearly above the like/pass sounds that precede it.
+const FINISH_GAIN = 1.5;
+
 // Style 1 - Celestial: warm sine bells on a pentatonic scale, soft shimmer and
 // a gentle reverb tail. Positive, airy, "heavenly chime".
 export const celestial: SoundStyle = {
@@ -89,7 +93,10 @@ export const celestial: SoundStyle = {
   },
 
   playFinish(ctx) {
-    const dest = makeBus(ctx, 0.4, 1.4, 3).input;
+    const bus = makeBus(ctx, 0.4, 1.4, 3);
+    const dest = ctx.createGain();
+    dest.gain.value = FINISH_GAIN;
+    dest.connect(bus.input);
     const arp = [0, 2, 4, 5, 7];
     arp.forEach((deg, i) => {
       playTone(ctx, dest, {

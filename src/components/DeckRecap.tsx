@@ -18,6 +18,7 @@ import GoatMedal from "./GoatMedal";
 import { RecapStatFill, RecapStatPill } from "./recapCardStats";
 import { useLanguage } from "../context/LanguageContext";
 import { useAmbientBackground } from "../hooks/useAmbientBackground";
+import { useSoundEffects } from "../hooks/useSoundEffects";
 
 const POPULARITY_PERCENT_BASE = 100;
 const POPULARITY_NEUTRAL_PERCENT = 50;
@@ -56,6 +57,7 @@ export default function DeckRecap({
 }: DeckRecapProps) {
     const { loading: authLoading } = useAuth();
     const { lang } = useLanguage();
+    const { playFinishSound } = useSoundEffects();
     // Entrance cascade plays once per individual review this session.
     const animateEntrance = useEntranceOnce("recap:" + reviewId);
     const [liked, setLiked] = React.useState<Card[]>([]);
@@ -253,6 +255,12 @@ export default function DeckRecap({
     // The recap reports its loading to the persistent on-top overlay and keeps
     // its content hidden until that overlay has come to rest.
     const { showContent } = useLoaderGate(loading, "recap");
+
+    // Sting the recap as it is revealed, not while the overlay is still up. Fires
+    // on every load; the private-review screen is not a completed deck.
+    React.useEffect(() => {
+        if (showContent && !notAccessible) playFinishSound();
+    }, [showContent, notAccessible, playFinishSound]);
 
     if (!showContent) {
         // Layout-preserving spacer: the overlay is the loader now.

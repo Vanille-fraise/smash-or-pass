@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import Card, { type SwipeDirection, type CardHandle } from "./Card";
 import { useDeck } from "../hooks/useDeck";
-import { useSoundEffects } from "../hooks/useSoundEffects";
 import { useLoader, useLoaderGate } from "../context/LoaderContext";
 import styles from "./Deck.module.css";
 import Link from "next/link";
@@ -46,7 +45,6 @@ export default function Deck({ initialListId }: DeckProps) {
   const setAmbientVelocity = useAmbientBackground({ colors: listColors, thumbnail: listThumbnail });
   const { dictionary, lang } = useLanguage();
   const { user, loading: authLoading, language: preferredLang } = useAuth();
-  const { playFinishSound } = useSoundEffects();
   const router = useRouter();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
@@ -285,12 +283,6 @@ export default function Deck({ initialListId }: DeckProps) {
       cardActiveAtRef.current = performance.now();
     }
   }, [activeCardId, showContent]);
-
-  // The last card has been played, so sting the completed list. Gated inside the
-  // hook by the user's soundsEnabled preference.
-  useEffect(() => {
-    if (isFinished) playFinishSound();
-  }, [isFinished, playFinishSound]);
 
   useEffect(() => {
     if (isFinished && !hasSavedReview.current && !reviewId && !isSaving && activeList) {
