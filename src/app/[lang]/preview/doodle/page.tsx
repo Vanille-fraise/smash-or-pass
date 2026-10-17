@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
-import AuthModal from "../../../../components/AuthModal";
+import { AuthModalContent } from "../../../../components/AuthModal";
 import CompleteProfileModal from "../../../../components/CompleteProfileModal";
 import EditProfileModal from "../../../../components/EditProfileModal";
 import Modal from "../../../../components/Modal";
@@ -20,7 +20,7 @@ import {
 } from "../../../../lib/modalDoodle";
 
 const MODAL_OPTIONS = [
-    { id: "none", label: "None (Log In stays open beside the sample)" },
+    { id: "none", label: "None (the Log In panel stays beside the sample)" },
     { id: "complete", label: "Complete Profile" },
     { id: "edit", label: "Edit Profile" },
     { id: "bug", label: "Report a Bug (wide)" },
@@ -67,10 +67,10 @@ function Slider({
     );
 }
 
-// Dev-only bench for the modal panel doodle: the Log In modal stays open next
-// to a full-bleed sample of the sheet while the sliders tune it live through
-// the --doodle-* vars consumed in globals.css; the picker layers any other
-// real modal on top.
+// Dev-only bench for the modal panel doodle: the Log In panel sits in the page
+// flow next to a full-bleed sample of the sheet while the sliders tune it live
+// through the --doodle-* vars consumed in globals.css; the picker layers any
+// other real modal on top.
 export default function PreviewDoodlePage() {
     if (process.env.NODE_ENV !== "development") notFound();
 
@@ -101,7 +101,7 @@ export default function PreviewDoodlePage() {
                 <header>
                     <h1 className="text-lg font-bold text-white">Modal doodle tuner</h1>
                     <p className="text-sm text-zinc-400">
-                        Dev-only bench: the Log In modal and a full-bleed sample show the
+                        Dev-only bench: the Log In panel and a full-bleed sample show the
                         playing-card sheet live while the sliders tune it. Production keeps
                         the committed tile unless these vars are set.
                     </p>
@@ -190,10 +190,12 @@ export default function PreviewDoodlePage() {
                 </section>
 
                 <section className="grid gap-6 md:grid-cols-2">
-                    {/* The transform makes the modal's fixed backdrop resolve
-                        against this pane instead of the viewport. */}
-                    <div className={`relative ${PANE_HEIGHT_CLASS} overflow-hidden rounded-xl [transform:translateZ(0)]`}>
-                        <AuthModal isOpen onClose={() => {}} />
+                    {/* Same shell and inner scroller as the Modal panel, but in
+                        the page flow so the bench stays fully usable. */}
+                    <div className={`modal-doodle relative ${PANE_HEIGHT_CLASS} overflow-hidden rounded-xl shadow-2xl bg-zinc-900`}>
+                        <div className="relative h-full overflow-y-auto p-8">
+                            <AuthModalContent onClose={() => {}} />
+                        </div>
                     </div>
                     <div
                         aria-label="Doodle sheet sample"

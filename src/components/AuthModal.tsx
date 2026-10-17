@@ -16,7 +16,7 @@ type AuthModalProps = {
     onAuthenticated?: () => void;
 };
 
-export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) {
+export function AuthModalContent({ onClose, onAuthenticated }: Omit<AuthModalProps, "isOpen">) {
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -26,8 +26,6 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
     const { dictionary, lang } = useLanguage();
     const { showNotification } = useGlobalNotification();
     const router = useRouter();
-
-    if (!isOpen) return null;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -86,7 +84,7 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} closable={!!user}>
+        <>
             <h2 className="mb-6 text-center text-2xl font-bold text-white">
                 {isLogin ? dictionary.auth.login : dictionary.auth.signup}
             </h2>
@@ -212,6 +210,18 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
                     ✕
                 </button>
             )}
+        </>
+    );
+}
+
+export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModalProps) {
+    const { user } = useAuth();
+
+    if (!isOpen) return null;
+
+    return (
+        <Modal isOpen onClose={onClose} closable={!!user}>
+            <AuthModalContent onClose={onClose} onAuthenticated={onAuthenticated} />
         </Modal>
     );
 }
