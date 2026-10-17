@@ -137,8 +137,8 @@ export default function PreviewDoodlePage() {
                             value={tuning.stagger}
                             min={0}
                             max={1}
-                            step={0.01}
-                            display={`${tuning.stagger.toFixed(2)} × pitch`}
+                            step={0.1}
+                            display={`${tuning.stagger.toFixed(1)} × pitch`}
                             onChange={(stagger) => set({ stagger })}
                         />
                         <Slider

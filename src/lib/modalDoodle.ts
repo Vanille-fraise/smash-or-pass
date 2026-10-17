@@ -5,13 +5,14 @@
 //
 // Geometry: COLS columns (u pitch = card + gap) over ROWS rows (v pitch), the
 // gap being 10% of the card height on both axes so the within-column and the
-// between-column clear gaps match. Odd columns are shifted by `stagger`
-// fractions of the v pitch; sliding a whole column along its own axis leaves
-// both gaps untouched, which per-card jitter would break. COLS is even so the
-// alternation wraps seamlessly across tiles, and ROWS is two so the strong/
-// faint checkerboard survives down a column. Columns that cross the tile
-// bottom are drawn again one tile height up, ending one gap clear of the row
-// above. Card proportions follow src/lib/card/tokens.ts: 3/4 aspect, radius
+// between-column clear gaps match. Each column's phase advances `stagger`
+// fractions of the v pitch over the previous column, a staircase down the
+// sheet; sliding a whole column along its own axis leaves both gaps untouched,
+// which per-card jitter would break. `stagger` is quantized to 1/COLS of the
+// pitch so the staircase closes exactly where the tile repeats, and ROWS is
+// two so the strong/faint checkerboard survives down a column. Columns that
+// cross the tile bottom are drawn again one tile height up, ending one gap
+// clear of the row above. Card proportions follow src/lib/card/tokens.ts: 3/4 aspect, radius
 // 1/32 of the width.
 //
 // Faces: one rank per column, A to 10, suits cycling so every rank appears
@@ -23,7 +24,8 @@
 // alpha, with 0.5 reproducing the production strong/faint pair.
 
 export type DoodleTuning = {
-    // Phase offset of odd columns, as a fraction of the v pitch (0..1).
+    // How much each column's phase advances over the previous column, as a
+    // fraction of the v pitch; quantized to 1/COLS steps (0..1).
     stagger: number;
     // Card size multiplier; gaps and indices scale with it, stroke weight does not.
     scale: number;
@@ -110,13 +112,12 @@ export function buildDoodleTile({
     const v = cardH + gapV;
     const width = COLS * u;
     const height = ROWS * v;
-    const phase = stagger * v;
     const alpha = 2 * visibility;
 
     const cards: string[] = [];
     for (let i = 0; i < COLS; i++) {
         const x = gapU / 2 + u * i;
-        const shift = i % 2 === 1 ? phase : 0;
+        const shift = ((i * stagger) % 1) * v;
         const rank = RANKS[i];
         for (let j = 0; j < ROWS; j++) {
             const y = gapV / 2 + shift + v * j;
