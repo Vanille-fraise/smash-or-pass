@@ -16,7 +16,6 @@ import {
     CONTACT_FORM_LANGUAGE_FIELD,
     CONTACT_FORM_MESSAGE_FIELD,
     CONTACT_FORM_TOPIC_FIELD,
-    CONTACT_MODAL_SIZE,
 } from "../lib/contact";
 
 type ReportBugModalProps = {
@@ -154,7 +153,7 @@ export default function ReportBugModal({ isOpen, onClose }: ReportBugModalProps)
 
     return (
         <>
-            <Modal isOpen={isOpen} onClose={handleClose} size={CONTACT_MODAL_SIZE}>
+            <Modal isOpen={isOpen && !isSuccessOpen} onClose={handleClose} size="wide">
                 <div className="space-y-6">
                     <div className="space-y-2">
                         <h2 className="text-center text-2xl font-bold text-white">

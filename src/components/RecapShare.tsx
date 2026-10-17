@@ -30,15 +30,6 @@ const FALLBACK_FILENAME = "smashmaker-recap.png";
 // (text-decoration would stop at the svg), and it only shows on hover.
 const ACTION_LINK_CLASS_NAME =
   "absolute top-1/2 -translate-y-1/2 cursor-pointer text-sm font-semibold text-zinc-200 hover:text-white border-b border-transparent hover:border-current";
-// White-glass variant of the burger menu panel recipe (TopNav.module.css
-// `.panel`): semi-transparent white fill, blurred backdrop, faint white
-// border. p-8 matches the Modal default padding the export column's 85vh cap
-// is computed against.
-export const GLASS_PANEL_CLASS_NAME =
-  "rounded-2xl border border-white/10 bg-white/30 backdrop-blur-xl shadow-2xl";
-// The burger menu overlay recipe (`.overlay`): a light dim, so the page stays
-// visible through the panel blur — a heavier backdrop would hide the glass.
-export const GLASS_BACKDROP_CLASS_NAME = "bg-black/30 backdrop-blur-sm";
 
 function ShareIcon() {
   return (
@@ -231,8 +222,6 @@ function RecapShareModal({
       isOpen
       onClose={onClose}
       size="wide"
-      panelClassName={GLASS_PANEL_CLASS_NAME}
-      backdropClassName={GLASS_BACKDROP_CLASS_NAME}
     >
       <div
         role="dialog"

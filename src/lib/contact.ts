@@ -21,5 +21,3 @@ export const CONTACT_ATTACHMENT_MAX_WIDTH_PX = 1600;
 export const CONTACT_EMAIL_TOTAL_PAYLOAD_MAX_BYTES = 8 * 1024 * 1024;
 
 export const CONTACT_ATTACHMENT_VARIANT: ImageVariant = "default";
-
-export const CONTACT_MODAL_SIZE = "wide" as const;

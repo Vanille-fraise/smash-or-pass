@@ -1,15 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { notFound } from "next/navigation";
 import { AuthModalContent } from "../../../../components/AuthModal";
 import CompleteProfileModal from "../../../../components/CompleteProfileModal";
 import EditProfileModal from "../../../../components/EditProfileModal";
-import Modal from "../../../../components/Modal";
-import {
-    GLASS_BACKDROP_CLASS_NAME,
-    GLASS_PANEL_CLASS_NAME,
-} from "../../../../components/RecapShare";
 import ReportBugModal from "../../../../components/ReportBugModal";
 import VisibilityChangeModal from "../../../../components/VisibilityChangeModal";
 import {
@@ -25,7 +19,6 @@ const MODAL_OPTIONS = [
     { id: "edit", label: "Edit Profile" },
     { id: "bug", label: "Report a Bug (wide)" },
     { id: "visibility", label: "Change Visibility" },
-    { id: "glass", label: "Recap Share (glass, no doodle)" },
 ] as const;
 type ModalId = (typeof MODAL_OPTIONS)[number]["id"];
 
@@ -72,8 +65,6 @@ function Slider({
 // through the --doodle-* vars consumed in globals.css; the picker layers any
 // other real modal on top.
 export default function PreviewDoodlePage() {
-    if (process.env.NODE_ENV !== "development") notFound();
-
     const [tuning, setTuning] = useState<DoodleTuning>(DEFAULT_DOODLE_TUNING);
     const [modalId, setModalId] = useState<ModalId>("none");
 
@@ -225,21 +216,6 @@ export default function PreviewDoodlePage() {
                 currentVisibility="private"
                 dictionary={{}}
             />
-            <Modal
-                isOpen={modalId === "glass"}
-                onClose={close}
-                size="wide"
-                panelClassName={GLASS_PANEL_CLASS_NAME}
-                backdropClassName={GLASS_BACKDROP_CLASS_NAME}
-            >
-                <h2 className="mb-6 text-center text-2xl font-bold text-zinc-900">
-                    Recap share (glass)
-                </h2>
-                <div className="aspect-square w-full rounded-lg bg-white/40" />
-                <p className="mt-6 text-center text-sm text-zinc-800">
-                    The glass panel opts out of the doodle on purpose.
-                </p>
-            </Modal>
         </main>
     );
 }
