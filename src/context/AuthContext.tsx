@@ -25,6 +25,7 @@ import {
     buildGuestUsername,
     requiresProfileCompletion,
 } from "../lib/userIdentity";
+import { getLocaleFromPath } from "../i18n-config";
 
 type AuthContextType = {
     user: User | null;
@@ -38,6 +39,7 @@ type AuthContextType = {
     motionEnabled: boolean;
     toggleSound: () => Promise<void>;
     toggleMotion: () => Promise<void>;
+    setLanguage: (newLanguage: string) => Promise<void>;
     signInWithGoogle: () => Promise<void>;
     signInAsGuest: () => Promise<void>;
     linkWithGoogle: () => Promise<void>;
@@ -208,6 +210,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                                 body: JSON.stringify({
                                     username: buildGuestUsername(u.uid),
                                     isGuest: true,
+                                    language: getLocaleFromPath(window.location.pathname),
                                 }),
                             });
                             await ensureSuccessfulResponse(createRes, "Failed to create guest profile");
@@ -384,6 +387,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     };
 
+    // Unlike the toggles this must not swallow failures: the URL language segment is
+    // reconciled against the stored preference, so a lost write would bounce the user back.
+    const setLanguage = async (newLanguage: string) => {
+        const response = await authFetch("/api/users", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ language: newLanguage }),
+        });
+
+        await ensureSuccessfulResponse(response, "Failed to update language");
+        const data = await response.json();
+        setLanguageState(data.language);
+    };
+
     const completeProfile = async (newUsername: string, newPhotoURL: string | null, newLanguage: string) => {
         if (!user) return;
 
@@ -450,6 +467,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 motionEnabled,
                 toggleSound,
                 toggleMotion,
+                setLanguage,
                 signInWithGoogle,
                 signInAsGuest,
                 linkWithGoogle,

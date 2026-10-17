@@ -16,7 +16,7 @@ type EditProfileModalProps = {
 
 import { useRouter } from "next/navigation";
 import { useLanguage } from "../context/LanguageContext";
-import { i18n } from "../i18n-config";
+import { i18n, withLocale } from "../i18n-config";
 
 export default function EditProfileModal({ isOpen, onClose }: EditProfileModalProps) {
     const { user, username: currentUsername, photoURL: currentPhotoURL, language: currentLanguage, updateProfile } = useAuth();
@@ -57,14 +57,7 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
 
             // If language changed, redirect
             if (selectedLang !== lang) {
-                // Replace current lang segment with new lang
-                const currentPath = window.location.pathname;
-                // Assuming path is like /en/some/path
-                const segments = currentPath.split("/");
-                // segments[0] is empty, segments[1] is lang
-                segments[1] = selectedLang;
-                const newPath = segments.join("/");
-                router.push(newPath);
+                router.push(withLocale(window.location.pathname, selectedLang));
             }
 
             onClose();

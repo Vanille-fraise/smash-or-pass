@@ -1,7 +1,7 @@
 export const GUEST_USERNAME_PREFIX = "guest-";
 export const TEMPORARY_USERNAME_PREFIX = "user_";
 export const TEMPORARY_USERNAME_UID_LENGTH = 12;
-const TEMPORARY_USERNAME_ALLOWED_CHARACTERS_REGEX = /[^a-zA-Z0-9_]/g;
+const TEMPORARY_USERNAME_ALLOWED_CHARACTERS_REGEX = /[^a-zA-Z0-9_-]/g;
 
 export function buildGuestUsername(uid: string): string {
     return `${GUEST_USERNAME_PREFIX}${uid}`;

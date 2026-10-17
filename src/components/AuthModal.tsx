@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useGlobalNotification } from "../context/NotificationContext";
-import { i18n } from "../i18n-config";
+import { i18n, withLocale } from "../i18n-config";
 import { getFirebaseAuthErrorMessage } from "../lib/firebaseAuthErrorMessage";
 import { useRouter } from "next/navigation";
 import Modal from "./Modal";
@@ -22,7 +22,7 @@ export function AuthModalContent({ onClose, onAuthenticated }: Omit<AuthModalPro
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
 
-    const { user, loginWithEmail, signupWithEmail, signInWithGoogle, signInAsGuest, isGuest, linkWithGoogle } = useAuth();
+    const { loginWithEmail, signupWithEmail, signInWithGoogle, signInAsGuest, isGuest, linkWithGoogle, setLanguage } = useAuth();
     const { dictionary, lang } = useLanguage();
     const { showNotification } = useGlobalNotification();
     const router = useRouter();
@@ -73,14 +73,17 @@ export function AuthModalContent({ onClose, onAuthenticated }: Omit<AuthModalPro
         }
     };
 
-    const handleLanguageChange = (newLang: string) => {
-        // Navigate to the same page but with the new language
-        const currentPath = window.location.pathname;
-        const segments = currentPath.split("/");
-        segments[1] = newLang;
-        const newPath = segments.join("/");
-        router.push(newPath);
-        onClose();
+    const handleLanguageChange = async (newLang: string) => {
+        try {
+            // The preference must be stored before the URL changes, otherwise
+            // LanguageRedirectGuard reconciles the new URL back to the old language.
+            await setLanguage(newLang);
+            router.push(withLocale(window.location.pathname, newLang));
+            onClose();
+        } catch (err: unknown) {
+            console.error(err);
+            showNotification(err instanceof Error ? err.message : String(err), "error");
+        }
     };
 
     return (
@@ -200,15 +203,6 @@ export function AuthModalContent({ onClose, onAuthenticated }: Omit<AuthModalPro
                         ))}
                     </select>
                 </div>
-            )}
-
-            {user && (
-                <button
-                    onClick={onClose}
-                    className="absolute right-4 top-4 text-zinc-400 hover:text-zinc-200"
-                >
-                    ✕
-                </button>
             )}
         </>
     );

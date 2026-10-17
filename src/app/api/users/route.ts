@@ -1,6 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createUser, checkUsernameUnique, updateUser } from "@/lib/users";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
+import { isValidUsername, USERNAME_RULES_MESSAGE } from "@/lib/validators";
+import { GUEST_USERNAME_PREFIX } from "@/lib/userIdentity";
+
+// The guest- prefix drives isGuestUsername/requiresProfileCompletion, so letting a
+// registered account claim it would both mislabel them publicly and loop them back
+// through profile completion forever.
+function invalidUsernameResponse(username: string, isAnonymous: boolean): NextResponse | null {
+    if (!isValidUsername(username)) {
+        return NextResponse.json({ error: USERNAME_RULES_MESSAGE }, { status: 400 });
+    }
+
+    if (!isAnonymous && username.startsWith(GUEST_USERNAME_PREFIX)) {
+        return NextResponse.json({ error: `Username must not start with "${GUEST_USERNAME_PREFIX}"` }, { status: 400 });
+    }
+
+    return null;
+}
 
 export async function POST(request: NextRequest) {
     try {
@@ -17,12 +34,13 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "Username required" }, { status: 400 });
         }
 
-        // Skip username format validation for guest users (they have guest-<id> format)
-        if (!isGuest) {
-            if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-                return NextResponse.json({ error: "Username must contain only letters, numbers, and underscores" }, { status: 400 });
-            }
+        const invalidUsername = invalidUsernameResponse(username, authResult.isAnonymous);
+        if (invalidUsername) {
+            return invalidUsername;
+        }
 
+        // Guest usernames are derived from the unique Firebase uid, so they need no probe.
+        if (!isGuest) {
             const isUnique = await checkUsernameUnique(username);
             if (!isUnique) {
                 return NextResponse.json({ error: "Username already taken" }, { status: 409 });
@@ -53,8 +71,9 @@ export async function PUT(request: NextRequest) {
         const updates: { username?: string; imageURL?: string; language?: string; isGuest?: boolean; soundsEnabled?: boolean; motionEnabled?: boolean } = {};
 
         if (username !== undefined) {
-            if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-                return NextResponse.json({ error: "Username must contain only letters, numbers, and underscores" }, { status: 400 });
+            const invalidUsername = invalidUsernameResponse(username, authResult.isAnonymous);
+            if (invalidUsername) {
+                return invalidUsername;
             }
             const isUnique = await checkUsernameUnique(username, authResult.userId);
             if (!isUnique) {
