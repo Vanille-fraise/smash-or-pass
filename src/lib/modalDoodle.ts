@@ -56,7 +56,7 @@ export const DEFAULT_DOODLE_TUNING: DoodleTuning = {
     stagger: 0.5,
     scale: 1.3,
     visibility: 0.3,
-    faceRatio: 0.35,
+    faceRatio: 0.4,
     gapInColumn: CARD_H * GAP_RATIO,
     gapBetweenColumns: CARD_H * GAP_RATIO,
 };
