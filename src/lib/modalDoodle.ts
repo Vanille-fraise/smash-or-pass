@@ -21,7 +21,7 @@
 // rotated 180deg in the bottom-right, like a real playing card; `faceRatio`
 // spreads the faced slots evenly over the tile (0.2 faces one card in five),
 // the remaining slots stay plain outlines. `visibility` scales every card
-// alpha, with 0.5 reproducing the production strong/faint pair.
+// alpha, with 0.5 painting the strong/faint pair verbatim and 1 fully opaque.
 
 export type DoodleTuning = {
     // How much each column's phase advances over the previous column, as a
@@ -29,8 +29,8 @@ export type DoodleTuning = {
     stagger: number;
     // Card size multiplier; gaps and indices scale with it, stroke weight does not.
     scale: number;
-    // How visible the sheet is: 0.5 paints the production alphas, 0 hides the
-    // sheet, 1 draws every stroke fully opaque.
+    // How visible the sheet is: 0.5 paints the strong/faint alphas verbatim,
+    // 0 hides the sheet, 1 draws every stroke fully opaque.
     visibility: number;
     // Share of card slots drawn as real playing-card faces; the rest stay
     // plain outlines (0.2 faces one card in five).
@@ -54,9 +54,9 @@ const FAINT = 0.5;
 
 export const DEFAULT_DOODLE_TUNING: DoodleTuning = {
     stagger: 0.5,
-    scale: 1,
-    visibility: 0.5,
-    faceRatio: 1,
+    scale: 1.3,
+    visibility: 0.3,
+    faceRatio: 0.35,
     gapInColumn: CARD_H * GAP_RATIO,
     gapBetweenColumns: CARD_H * GAP_RATIO,
 };

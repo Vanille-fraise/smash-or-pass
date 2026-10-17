@@ -151,7 +151,7 @@ export default function PreviewDoodlePage() {
                             onChange={(scale) => set({ scale })}
                         />
                         <Slider
-                            label="Visibility (50% = current)"
+                            label={`Visibility (${Math.round(DEFAULT_DOODLE_TUNING.visibility * 100)}% = default)`}
                             value={tuning.visibility}
                             min={0}
                             max={1}
