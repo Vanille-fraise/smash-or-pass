@@ -20,8 +20,7 @@ import {
 } from "../../../../lib/modalDoodle";
 
 const MODAL_OPTIONS = [
-    { id: "none", label: "None" },
-    { id: "auth", label: "Log In / Sign Up" },
+    { id: "none", label: "None (Log In stays open beside the sample)" },
     { id: "complete", label: "Complete Profile" },
     { id: "edit", label: "Edit Profile" },
     { id: "bug", label: "Report a Bug (wide)" },
@@ -29,6 +28,8 @@ const MODAL_OPTIONS = [
     { id: "glass", label: "Recap Share (glass, no doodle)" },
 ] as const;
 type ModalId = (typeof MODAL_OPTIONS)[number]["id"];
+
+const PANE_HEIGHT_CLASS = "h-[680px]";
 
 function Slider({
     label,
@@ -66,19 +67,20 @@ function Slider({
     );
 }
 
-// Dev-only bench for the modal panel doodle: opens each real modal and tunes
-// the card sheet live through the --doodle-* vars consumed in globals.css.
+// Dev-only bench for the modal panel doodle: the Log In modal stays open next
+// to a full-bleed sample of the sheet while the sliders tune it live through
+// the --doodle-* vars consumed in globals.css; the picker layers any other
+// real modal on top.
 export default function PreviewDoodlePage() {
     if (process.env.NODE_ENV !== "development") notFound();
 
     const [tuning, setTuning] = useState<DoodleTuning>(DEFAULT_DOODLE_TUNING);
-    const [modalId, setModalId] = useState<ModalId>("auth");
+    const [modalId, setModalId] = useState<ModalId>("none");
 
     useEffect(() => {
         const root = document.documentElement.style;
         root.setProperty("--doodle-image", doodleTileCssImage(tuning));
         root.setProperty("--doodle-size", doodleTileCssSize(tuning));
-        root.setProperty("--doodle-opacity", String(tuning.opacity));
     }, [tuning]);
 
     useEffect(
@@ -86,79 +88,118 @@ export default function PreviewDoodlePage() {
             const root = document.documentElement.style;
             root.removeProperty("--doodle-image");
             root.removeProperty("--doodle-size");
-            root.removeProperty("--doodle-opacity");
         },
         []
     );
 
     const close = () => setModalId("none");
+    const set = (patch: Partial<DoodleTuning>) => setTuning(t => ({ ...t, ...patch }));
 
     return (
-        <main className="min-h-dvh bg-zinc-950 px-6 py-8 text-zinc-300">
-            <div className="mx-auto max-w-3xl space-y-6">
+        <main className="min-h-dvh bg-zinc-950 px-6 pb-8 text-zinc-300" style={{ paddingTop: "calc(var(--navbar-height, 68px) + 2rem)" }}>
+            <div className="mx-auto max-w-5xl space-y-6">
                 <header>
                     <h1 className="text-lg font-bold text-white">Modal doodle tuner</h1>
                     <p className="text-sm text-zinc-400">
-                        Dev-only bench: open any real modal and tune the playing-card sheet
-                        live. Production keeps the committed tile unless these vars are set.
+                        Dev-only bench: the Log In modal and a full-bleed sample show the
+                        playing-card sheet live while the sliders tune it. Production keeps
+                        the committed tile unless these vars are set.
                     </p>
                 </header>
 
                 <section className="space-y-4 rounded-xl border border-zinc-700 bg-zinc-900 p-4">
-                    <label className="block text-xs">
-                        <span className="mb-1 block">Modal</span>
-                        <select
-                            value={modalId}
-                            onChange={(e) => setModalId(e.target.value as ModalId)}
-                            className="w-full rounded-md border border-zinc-600 bg-transparent px-1 py-0.5 text-zinc-300"
+                    <div className="flex flex-wrap items-end gap-4">
+                        <label className="block min-w-56 flex-1 text-xs">
+                            <span className="mb-1 block">Open another modal</span>
+                            <select
+                                value={modalId}
+                                onChange={(e) => setModalId(e.target.value as ModalId)}
+                                className="w-full rounded-md border border-zinc-600 bg-transparent px-1 py-0.5 text-zinc-300"
+                            >
+                                {MODAL_OPTIONS.map(option => (
+                                    <option key={option.id} value={option.id} className="bg-zinc-900">
+                                        {option.label}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <button
+                            type="button"
+                            onClick={() => setTuning(DEFAULT_DOODLE_TUNING)}
+                            className="cursor-pointer select-none rounded-md border border-zinc-600 px-2 py-0.5 text-zinc-300"
                         >
-                            {MODAL_OPTIONS.map(option => (
-                                <option key={option.id} value={option.id} className="bg-zinc-900">
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <Slider
-                        label="Offset per row"
-                        value={tuning.stagger}
-                        min={0}
-                        max={1}
-                        step={0.01}
-                        display={`${tuning.stagger.toFixed(2)} × pitch`}
-                        onChange={(stagger) => setTuning(t => ({ ...t, stagger }))}
-                    />
-                    <Slider
-                        label="Card size"
-                        value={tuning.scale}
-                        min={0.5}
-                        max={2}
-                        step={0.05}
-                        display={`${tuning.scale.toFixed(2)}×`}
-                        onChange={(scale) => setTuning(t => ({ ...t, scale }))}
-                    />
-                    <Slider
-                        label="Transparency"
-                        value={1 - tuning.opacity}
-                        min={0}
-                        max={1}
-                        step={0.05}
-                        display={`${Math.round((1 - tuning.opacity) * 100)}%`}
-                        onChange={(transparency) => setTuning(t => ({ ...t, opacity: 1 - transparency }))}
-                    />
-                    <button
-                        type="button"
-                        onClick={() => setTuning(DEFAULT_DOODLE_TUNING)}
-                        className="cursor-pointer select-none rounded-md border border-zinc-600 px-2 py-0.5 text-zinc-300"
-                    >
-                        Reset
-                    </button>
+                            Reset
+                        </button>
+                    </div>
+                    <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                        <Slider
+                            label="Offset per row"
+                            value={tuning.stagger}
+                            min={0}
+                            max={1}
+                            step={0.01}
+                            display={`${tuning.stagger.toFixed(2)} × pitch`}
+                            onChange={(stagger) => set({ stagger })}
+                        />
+                        <Slider
+                            label="Card size"
+                            value={tuning.scale}
+                            min={0.5}
+                            max={2}
+                            step={0.05}
+                            display={`${tuning.scale.toFixed(2)}×`}
+                            onChange={(scale) => set({ scale })}
+                        />
+                        <Slider
+                            label="Visibility (50% = current)"
+                            value={tuning.visibility}
+                            min={0}
+                            max={1}
+                            step={0.05}
+                            display={`${Math.round(tuning.visibility * 100)}%`}
+                            onChange={(visibility) => set({ visibility })}
+                        />
+                        <Slider
+                            label="Playing cards"
+                            value={tuning.faceRatio}
+                            min={0}
+                            max={1}
+                            step={0.05}
+                            display={`${Math.round(tuning.faceRatio * 100)}%`}
+                            onChange={(faceRatio) => set({ faceRatio })}
+                        />
+                        <Slider
+                            label="Gap in a column"
+                            value={tuning.gapInColumn}
+                            min={0}
+                            max={25.6}
+                            step={0.4}
+                            display={`${tuning.gapInColumn.toFixed(1)}px`}
+                            onChange={(gapInColumn) => set({ gapInColumn })}
+                        />
+                        <Slider
+                            label="Gap between columns"
+                            value={tuning.gapBetweenColumns}
+                            min={0}
+                            max={25.6}
+                            step={0.4}
+                            display={`${tuning.gapBetweenColumns.toFixed(1)}px`}
+                            onChange={(gapBetweenColumns) => set({ gapBetweenColumns })}
+                        />
+                    </div>
                 </section>
 
-                <section
-                    aria-label="Doodle sheet sample"
-                    className="modal-doodle relative h-[420px] overflow-hidden rounded-xl shadow-2xl bg-zinc-900"
-                />
+                <section className="grid gap-6 md:grid-cols-2">
+                    {/* The transform makes the modal's fixed backdrop resolve
+                        against this pane instead of the viewport. */}
+                    <div className={`relative ${PANE_HEIGHT_CLASS} overflow-hidden rounded-xl [transform:translateZ(0)]`}>
+                        <AuthModal isOpen onClose={() => {}} />
+                    </div>
+                    <div
+                        aria-label="Doodle sheet sample"
+                        className={`modal-doodle relative ${PANE_HEIGHT_CLASS} overflow-hidden rounded-xl shadow-2xl bg-zinc-900`}
+                    />
+                </section>
             </div>
 
             {modalId !== "none" && (
@@ -171,7 +212,6 @@ export default function PreviewDoodlePage() {
                 </button>
             )}
 
-            <AuthModal isOpen={modalId === "auth"} onClose={close} />
             <CompleteProfileModal isOpen={modalId === "complete"} />
             <EditProfileModal isOpen={modalId === "edit"} onClose={close} />
             <ReportBugModal isOpen={modalId === "bug"} onClose={close} />

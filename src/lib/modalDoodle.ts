@@ -15,23 +15,28 @@
 // 1/32 of the width.
 //
 // Faces: one rank per column, A to 10, suits cycling so every rank appears
-// twice under two different suits and all four suits are present. Each card
-// carries its rank over its suit pip in the top-left corner and again rotated
-// 180deg in the bottom-right, like a real playing card.
+// twice under two different suits and all four suits are present. Each faced
+// card carries its rank over its suit pip in the top-left corner and again
+// rotated 180deg in the bottom-right, like a real playing card; `faceRatio`
+// spreads the faced slots evenly over the tile (0.2 faces one card in five),
+// the remaining slots stay plain outlines. `visibility` scales every card
+// alpha, with 0.5 reproducing the production strong/faint pair.
 
 export type DoodleTuning = {
     // Phase offset of odd columns, as a fraction of the v pitch (0..1).
     stagger: number;
     // Card size multiplier; gaps and indices scale with it, stroke weight does not.
     scale: number;
-    // Opacity of the whole doodle layer (0..1).
-    opacity: number;
-};
-
-export const DEFAULT_DOODLE_TUNING: DoodleTuning = {
-    stagger: 0.5,
-    scale: 1,
-    opacity: 1,
+    // How visible the sheet is: 0.5 paints the production alphas, 0 hides the
+    // sheet, 1 draws every stroke fully opaque.
+    visibility: number;
+    // Share of card slots drawn as real playing-card faces; the rest stay
+    // plain outlines (0.2 faces one card in five).
+    faceRatio: number;
+    // Clear gap between two cards of the same column, in px at scale 1.
+    gapInColumn: number;
+    // Clear gap between two neighbouring columns, in px at scale 1.
+    gapBetweenColumns: number;
 };
 
 const CARD_W = 48;
@@ -44,6 +49,15 @@ const STROKE_W = 1.5;
 const CARD_RADIUS = 1.5; // 1/32 of CARD_W
 const STRONG = 0.8;
 const FAINT = 0.5;
+
+export const DEFAULT_DOODLE_TUNING: DoodleTuning = {
+    stagger: 0.5,
+    scale: 1,
+    visibility: 0.5,
+    faceRatio: 1,
+    gapInColumn: CARD_H * GAP_RATIO,
+    gapBetweenColumns: CARD_H * GAP_RATIO,
+};
 
 const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 const SUITS = ["spade", "heart", "diamond", "club"] as const;
@@ -70,38 +84,49 @@ function cornerIndex(rank: string, suit: Suit): string {
     );
 }
 
-function card(x: number, y: number, rank: string, suit: Suit, opacity: number, scale: number): string {
+function card(x: number, y: number, rank: string, suit: Suit, opacity: number, scale: number, faced: boolean): string {
     const index = cornerIndex(rank, suit);
     return (
-        `<g transform="translate(${fmt(x)} ${fmt(y)}) scale(${fmt(scale)})" opacity="${opacity}">` +
+        `<g transform="translate(${fmt(x)} ${fmt(y)}) scale(${fmt(scale)})" opacity="${fmt(opacity)}">` +
         `<rect width="${CARD_W}" height="${CARD_H}" rx="${CARD_RADIUS}" stroke-width="${fmt(STROKE_W / scale)}"/>` +
-        index +
-        `<g transform="rotate(180 24 32)">${index}</g>` +
+        (faced ? index + `<g transform="rotate(180 24 32)">${index}</g>` : "") +
         `</g>`
     );
 }
 
-export function buildDoodleTile({ stagger, scale }: DoodleTuning): { svg: string; width: number; height: number } {
-    const gap = CARD_H * GAP_RATIO * scale;
+export function buildDoodleTile({
+    stagger,
+    scale,
+    visibility,
+    faceRatio,
+    gapInColumn,
+    gapBetweenColumns,
+}: DoodleTuning): { svg: string; width: number; height: number } {
+    const gapU = gapBetweenColumns * scale;
+    const gapV = gapInColumn * scale;
     const cardW = CARD_W * scale;
     const cardH = CARD_H * scale;
-    const u = cardW + gap;
-    const v = cardH + gap;
+    const u = cardW + gapU;
+    const v = cardH + gapV;
     const width = COLS * u;
     const height = ROWS * v;
     const phase = stagger * v;
+    const alpha = 2 * visibility;
 
     const cards: string[] = [];
     for (let i = 0; i < COLS; i++) {
-        const x = gap / 2 + u * i;
+        const x = gapU / 2 + u * i;
         const shift = i % 2 === 1 ? phase : 0;
         const rank = RANKS[i];
         for (let j = 0; j < ROWS; j++) {
-            const y = gap / 2 + shift + v * j;
-            const opacity = (i + j) % 2 === 0 ? STRONG : FAINT;
+            const y = gapV / 2 + shift + v * j;
+            const slot = i * ROWS + j;
+            const base = (i + j) % 2 === 0 ? STRONG : FAINT;
+            const opacity = Math.min(1, base * alpha);
             const suit = SUITS[(i + 2 * j) % SUITS.length];
-            cards.push(card(x, y, rank, suit, opacity, scale));
-            if (y + cardH > height) cards.push(card(x, y - height, rank, suit, opacity, scale));
+            const faced = Math.floor((slot + 1) * faceRatio) > Math.floor(slot * faceRatio);
+            cards.push(card(x, y, rank, suit, opacity, scale, faced));
+            if (y + cardH > height) cards.push(card(x, y - height, rank, suit, opacity, scale, faced));
         }
     }
 
