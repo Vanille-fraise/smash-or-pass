@@ -26,6 +26,10 @@ export type TunableField = {
     // Header rendered above the field when it differs from the previous
     // field's section, so the field list reads as grouped blocks.
     section?: string;
+    // Visibility tags for the dynamic panel view: a tagged field is only shown
+    // when one of its tags matches the currently selected option. Untagged
+    // fields are always visible. See parallaxGroupView().
+    tags?: string[];
     target: TunableTarget;
 };
 

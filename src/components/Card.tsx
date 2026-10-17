@@ -13,7 +13,12 @@ import {
   SWAY_FREQ,
   SWAY_GAIN,
   type ColorAlgorithm,
-  type FoilId,
+  type CircleHoloParams,
+  type EditionId,
+  type FireworkHoloParams,
+  type HoloParams,
+  type HoloTextureFormulaParams,
+  type HoloTextureId,
   type MotionParams,
   type ParallaxCardKind,
 } from "../lib/parallaxPreview";
@@ -115,11 +120,16 @@ export type CardProps = {
   // GRAB_BUBBLE_SCALE from constants; the dev preview panel steers it live so
   // the tuning writes back into the same constant.
   grabBubbleScale?: number;
-  // Foil (holographic surface finish) composited inside the parallax fragment
-  // pass, so it wraps the depth-warped 3D surface; omitted in production so
-  // cards keep the plain graded render. Only the interactive top card shows it
-  // (ParallaxCanvas forces uFoil=0 on frozen surfaces).
-  foil?: FoilId;
+  // Edition (holo foil) finish composited inside the parallax fragment pass, so
+  // it wraps the depth-warped 3D surface; omitted in production so cards keep
+  // the plain graded render. Only the interactive top card shows it
+  // (ParallaxCanvas forces uEdition=0 on frozen surfaces).
+  edition?: EditionId;
+  holoParams?: HoloParams;
+  holoTexture?: HoloTextureId;
+  circleHoloParams?: CircleHoloParams;
+  fireworkHoloParams?: FireworkHoloParams;
+  textureFormulaParams?: HoloTextureFormulaParams;
   // Which display to render. Defaults to the interactive swipe card; `preview`
   // and `review` are static (never tilt, drag, or swipe) and read-only.
   variant?: CardVariant;
@@ -157,7 +167,7 @@ type SwipeAnimation = {
 const DESKTOP_HOVER_PITCH_SCALE = 0.79;
 
 const Card = React.forwardRef<CardHandle, CardProps>(
-  ({ id, name, description, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, foil, variant = "swipe", verdict, verdictLabel, children, className, onClick }, ref) => {
+  ({ id, name, description, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams, variant = "swipe", verdict, verdictLabel, children, className, onClick }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -832,7 +842,12 @@ const Card = React.forwardRef<CardHandle, CardProps>(
                 edgeJumpSmooth={edgeJumpSmooth}
                 precomputed={precomputed}
                 frozen={Boolean(effectiveDisabled)}
-                foil={tiltEnabled ? foil : undefined}
+                edition={tiltEnabled ? edition : undefined}
+                holoParams={holoParams}
+                holoTexture={holoTexture}
+                circleHoloParams={circleHoloParams}
+                fireworkHoloParams={fireworkHoloParams}
+                textureFormulaParams={textureFormulaParams}
               />
             ) : imageSrc ? (
               <Image

@@ -116,20 +116,42 @@ export function buildFragmentShader(encodeOutput: boolean): string {
   varying vec2 vUv;
   varying float vDepth;
 
-  // --- Holographic foil (composited in this same pass) -----------------------
-  // uFoil: 0 none, 1 regular, 2 cosmos, 3 reverse, 4 secret, 5 v-full-art.
-  // The foil is evaluated at vUv, which is glued to the depth-displaced
-  // vertices, so it wraps the card's 3D bend and rides the parallax for free
-  // and is alpha-masked to the silhouette. uTilt is the live body tilt.
-  uniform int uFoil;
+  // --- Card editions (holo foil) ---------------------------------------------
+  // uEdition: 0 none, 1 circle holo, 2 firework holo. The foil is evaluated at
+  // vUv, which is glued to the depth-displaced vertices, so it wraps the card's
+  // 3D bend, rides the parallax for free and is alpha-masked to the silhouette.
+  // uTilt is the live body tilt.
+  uniform int uEdition;
   uniform vec2 uTilt;
-  uniform float uFoilStrength;
-  uniform sampler2D uFoilGlitter;
-  uniform sampler2D uFoilGeometric;
-  uniform sampler2D uFoilIllusion;
-  uniform sampler2D uFoilCosmosTop;
-  uniform sampler2D uFoilCosmosMid;
-  uniform sampler2D uFoilCosmosBot;
+  uniform float uHoloIntensity;
+  uniform float uHoloSheen;
+  uniform int uTexture;
+  uniform float uHoloTexture;
+  // Per-option formula parameters (see parallaxPreview): the shape constants of
+  // each edition and heightfield, tunable from the dev panel. Counts break out
+  // of constant-bound loops, so the GLSL ES 1.00 loop rules still hold.
+  uniform int uCircleRings;
+  uniform float uCircleRadiusBase;
+  uniform float uCircleRadiusVar;
+  uniform float uCircleWobbleAmp;
+  uniform float uCircleWobbleFreq;
+  uniform float uCircleEdge;
+  uniform int uFwBursts;
+  uniform float uFwSpokeBase;
+  uniform float uFwSpokeVar;
+  uniform float uFwRadialFreq;
+  uniform float uFwShardSharp;
+  uniform float uFwBurstRadius;
+  uniform float uFwBurstCore;
+  uniform float uFwSilverMix;
+  uniform float uTfScale;
+  uniform int uTfOctaves;
+  uniform float uTfLacunarity;
+  uniform float uTfGain;
+  uniform float uTfSharpness;
+  uniform float uTfJitter;
+  uniform float uHoloScale;
+  uniform float uHoloDepth;
 
   #include <tonemapping_pars_fragment>
 
@@ -184,18 +206,21 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     return c;
   }
 
-  // --- Foil toolkit ----------------------------------------------------------
-  // Blend modes and gradients mirror the vendored pokemon-cards-css layer
-  // model; the darkening luminosity/exclusion stacks are deliberately replaced
-  // by additive/screen speculars so hover never nets darker.
+  // --- Card editions (holo foil) ---------------------------------------------
+  // Procedural foils composited over the graded artwork in this same pass: no
+  // extra textures, no extra draw call, constant-bound loops only, so phones
+  // keep the single cheap fragment program. uEdition == 0 never enters here,
+  // which keeps the no-edition render bit-identical.
 
   float holoHash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
     p += dot(p, p + 45.32);
     return fract(p.x * p.y);
   }
+
   float holoNoise(vec2 p) {
-    vec2 i = floor(p); vec2 f = fract(p);
+    vec2 i = floor(p);
+    vec2 f = fract(p);
     f = f * f * (3.0 - 2.0 * f);
     float a = holoHash(i);
     float b = holoHash(i + vec2(1.0, 0.0));
@@ -203,165 +228,201 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     float d = holoHash(i + vec2(1.0, 1.0));
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
   }
+
+  // Cosine palette: one smooth iridescent hue cycle.
   vec3 holoRainbow(float t) {
     return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));
   }
-  float holoPerlin(vec2 p) {
-    vec2 i = floor(p); vec2 f = fract(p);
+
+  // --- Topographic heightfields (foil micro-relief) --------------------------
+  // Deterministic, smooth heightfields - the canonical family used for 3D map
+  // generation. The foil relief is a VERY slight extra 3D variation layered on
+  // top of the card's real depth displacement: never random speckle.
+
+  // Unit gradient vector for a lattice point, from the lattice hash.
+  vec2 holoGradVec(vec2 p) {
+    float a = 6.28318 * holoHash(p);
+    return vec2(cos(a), sin(a));
+  }
+
+  // Classic Perlin gradient noise: lattice gradients interpolated by a quintic
+  // fade - the standard heightfield of 3D map generation.
+  float hPerlin(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
     vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-    float a = holoHash(i);
-    float b = holoHash(i + vec2(1.0, 0.0));
-    float c = holoHash(i + vec2(0.0, 1.0));
-    float d = holoHash(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+    float a = dot(holoGradVec(i), f);
+    float b = dot(holoGradVec(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
+    float c = dot(holoGradVec(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0));
+    float d = dot(holoGradVec(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) * 0.5 + 0.5;
   }
 
-  // Photoshop blend formulas (b = backdrop, s = source).
-  vec3 blendScreen(vec3 b, vec3 s) { return 1.0 - (1.0 - b) * (1.0 - s); }
-  vec3 blendMultiply(vec3 b, vec3 s) { return b * s; }
-  vec3 blendOverlay(vec3 b, vec3 s) {
-    return mix(2.0 * b * s, 1.0 - 2.0 * (1.0 - b) * (1.0 - s), step(0.5, b));
-  }
-  vec3 blendHardLight(vec3 b, vec3 s) { return blendOverlay(s, b); }
-  vec3 blendSoftLight(vec3 b, vec3 s) {
-    return mix(
-      2.0 * b * s + b * b * (1.0 - 2.0 * s),
-      sqrt(max(b, vec3(0.0))) * (2.0 * s - 1.0) + 2.0 * b * (1.0 - s),
-      step(0.5, s));
-  }
-  vec3 blendLighten(vec3 b, vec3 s) { return max(b, s); }
-  vec3 blendColorDodge(vec3 b, vec3 s) {
-    return min(b / max(1.0 - s, vec3(1e-3)), vec3(1.0));
-  }
-  vec3 blendExclusion(vec3 b, vec3 s) { return b + s - 2.0 * b * s; }
-
-  // brightness/contrast/saturate, matching CSS filter() ordering.
-  vec3 fBCS(vec3 c, float br, float ct, float sa) {
-    c *= br;
-    c = (c - 0.5) * ct + 0.5;
-    float l = colorLuminance(max(c, vec3(0.0)));
-    return clamp(mix(vec3(l), c, sa), 0.0, 1.0);
+  // Simplex noise on the skewed 2D lattice (Gustavson's formulation).
+  float hSimplex(vec2 p) {
+    const vec2 C = vec2(0.211324865405187, 0.366025403784439);
+    vec2 i = floor(p + dot(p, C.yy));
+    vec2 x0 = p - i + dot(i, C.xx);
+    vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+    vec2 x1 = x0 - i1 + C.xx;
+    vec2 x2 = x0 - 1.0 + 2.0 * C.xx;
+    vec3 w = max(0.5 - vec3(dot(x0, x0), dot(x1, x1), dot(x2, x2)), 0.0);
+    w = w * w * w * w;
+    float n = dot(w, vec3(
+      dot(holoGradVec(i), x0),
+      dot(holoGradVec(i + i1), x1),
+      dot(holoGradVec(i + 1.0), x2)));
+    return clamp(70.0 * n * 0.5 + 0.5, 0.0, 1.0);
   }
 
-  // Repeating linear gradient sawtooth 0..1 along an angle, with a phase so the
-  // pattern slides with the tilt like CSS background-position.
-  float repLinear(vec2 uv, float deg, float freq, float phase) {
-    vec2 d = vec2(cos(radians(deg)), sin(radians(deg)));
-    return fract(dot(uv, d) * freq + phase);
-  }
-  float radialAt(vec2 uv, vec2 c, float asp) {
-    return length((uv - c) * vec2(asp, 1.0));
-  }
-  float conicAt(vec2 uv, vec2 c) {
-    return atan(uv.y - c.y, uv.x - c.x) / 6.28318 + 0.5;
-  }
-
-  // Light coordinate: where the specular gloss sits on the face. Only the
-  // LIGHT travels with the tilt (a reflection crossing the surface); every
-  // printed pattern below stays glued to vUv so the foil reads as ink on the
-  // card, not as a layer sliding over it.
-  vec2 foilRC() {
-    return (vUv - 0.5) + uTilt * 0.55 + vDepth * 0.10;
-  }
-  // In-place iridescence: the hue at each printed point cycles with the
-  // viewing angle (over a gentle static face gradient and depth offset), so
-  // tilting recolors the pattern in place instead of translating it.
-  float foilHue(vec2 uv) {
-    return uv.x * 0.5 + uv.y * 0.3 + dot(uTilt, vec2(0.4, 0.25))
-      + vDepth * 0.15;
-  }
-  // Micro-relief: a very slight bump that bends the reflection like real foil.
-  vec2 foilReliefGrad(vec2 uv) {
-    vec2 hp = uv * 24.0;
-    float e = 0.05;
-    float h = holoPerlin(hp);
-    vec2 g = vec2(holoPerlin(hp + vec2(e, 0.0)) - h, holoPerlin(hp + vec2(0.0, e)) - h) / e;
-    return g * 0.06;
-  }
-  // Narrow specular band crossing the face with the tilt (additive, never dark).
-  float foilSpecular(vec2 rc, vec2 center) {
-    float d = radialAt(rc + 0.5, center, 0.75);
-    return pow(max(0.0, 1.0 - d * 1.6), 3.0);
+  // Fractal Brownian motion: four Perlin octaves, the terrain-workhorse sum.
+  float hFbm(vec2 p) {
+    float sum = 0.0;
+    float amp = 0.5;
+    for (int o = 0; o < 8; o++) {
+      if (o >= uTfOctaves) break;
+      sum += amp * (hPerlin(p) * 2.0 - 1.0);
+      p *= uTfLacunarity;
+      amp *= uTfGain;
+    }
+    return sum * 0.5 + 0.5;
   }
 
-  // --- Per-foil recipes (rgb + weight in .a) ---------------------------------
-  vec4 foilRegular(vec2 uv, vec2 rc) {
-    // Streak positions are printed (static phase); the tilt only cycles the
-    // color each streak shows, exactly like tilting a real holo card.
-    float t = repLinear(uv, 110.0, 4.0, 0.0) + foilHue(uv);
-    vec3 streak = holoRainbow(t);
-    float scan = 0.5 + 0.5 * sin(uv.x * 700.0);
-    vec3 col = blendOverlay(streak, vec3(scan));
-    float bars = smoothstep(0.55, 0.75, sin(uv.x * 40.0) * 0.5 + 0.5);
-    col = blendHardLight(col, vec3(bars));
-    col = fBCS(col, 1.1, 1.1, 1.6);
-    return vec4(col, 0.65 + 0.25 * foilSpecular(rc, vec2(0.5) + uTilt * 0.3));
-  }
-  vec4 foilCosmos(vec2 uv, vec2 rc) {
-    vec3 base = holoRainbow(repLinear(uv, 70.0, 2.0, 0.0) + foilHue(uv));
-    // Starfield layers are printed at fixed offsets; only their hue reacts.
-    vec3 bot = texture2D(uFoilCosmosBot, uv).rgb;
-    vec3 mid = texture2D(uFoilCosmosMid, uv + 0.31).rgb;
-    vec3 top = texture2D(uFoilCosmosTop, uv + 0.62).rgb;
-    vec3 col = blendScreen(base * 0.5, bot);
-    col = blendScreen(col, mid);
-    col = blendLighten(col, top);
-    col = fBCS(col, 1.2, 1.4, 1.2);
-    return vec4(col, 0.6 + 0.25 * foilSpecular(rc, vec2(0.5) + uTilt * 0.3));
-  }
-  vec4 foilReverse(vec2 uv, vec2 rc) {
-    vec3 pat = texture2D(uFoilGeometric, uv).rgb;
-    vec3 tint = holoRainbow(repLinear(uv, 45.0, 1.5, 0.0) + foilHue(uv));
-    vec3 col = blendOverlay(pat, tint);
-    col = blendHardLight(col, tint);
-    col = fBCS(col, 1.1, 1.5, 1.4);
-    return vec4(col, 0.6 + 0.25 * foilSpecular(rc, vec2(0.5)));
-  }
-  vec4 foilSecret(vec2 uv, vec2 rc) {
-    vec3 glit = texture2D(uFoilGlitter, uv * 3.0).rgb;
-    vec3 glit2 = texture2D(uFoilGlitter, uv * 3.5 + 0.37).rgb;
-    float cone = conicAt(uv, vec2(0.5) + uTilt * 0.2);
-    vec3 gold = mix(vec3(0.85, 0.65, 0.13), vec3(1.0, 0.9, 0.4), cone);
-    // glitter.png is white sparkles on black, so its luminance IS the sparkle
-    // mask. The sparkle POSITIONS are printed; the viewing angle only chooses
-    // which of them catch the light (twinkle), like real glitter ink.
-    float sp1 = colorLuminance(glit);
-    float sp2 = colorLuminance(glit2);
-    float flick = 0.5 + 0.5 * sin(sp1 * 60.0 + dot(uTilt, vec2(7.0, 5.0)) * 3.0);
-    vec3 col = gold * (0.3 + 0.7 * smoothstep(0.12, 0.5, sp1));
-    col += gold * (pow(sp1, 2.0) * flick + 0.5 * pow(sp2, 2.0) * (1.0 - flick)) * 1.6;
-    col = fBCS(col, 1.2, 1.3, 1.4);
-    return vec4(col, 0.6 + 0.25 * foilSpecular(rc, vec2(0.5)));
-  }
-  vec4 foilVFullArt(vec2 uv, vec2 rc) {
-    vec3 ill = texture2D(uFoilIllusion, uv).rgb;
-    vec3 sweep = holoRainbow(repLinear(uv, 0.0, 1.5, 0.0) + foilHue(uv));
-    // Keep the artwork readable: the prismatic sweep is halved into both blends
-    // (exclusion toward mid-grey, overlay at half contrast) instead of recoloring.
-    vec3 col = blendExclusion(ill * 0.6, mix(vec3(0.5), sweep, 0.6));
-    col = blendOverlay(col, mix(vec3(0.5), sweep, 0.5));
-    col = fBCS(col, 1.1, 1.3, 1.2);
-    return vec4(col, 0.45 + 0.2 * foilSpecular(rc, vec2(0.5)));
+  // Ridged multifractal: creased octaves, mountain-range contour relief.
+  float hRidged(vec2 p) {
+    float sum = 0.0;
+    float amp = 0.5;
+    for (int o = 0; o < 8; o++) {
+      if (o >= uTfOctaves) break;
+      float n = 1.0 - abs(hPerlin(p) * 2.0 - 1.0);
+      sum += pow(n, uTfSharpness) * amp;
+      p *= uTfLacunarity;
+      amp *= uTfGain;
+    }
+    return clamp(sum, 0.0, 1.0);
   }
 
-  vec3 applyFoil(vec3 c, float alpha) {
-    vec2 rc = foilRC() + foilReliefGrad(vUv);
-    vec4 f;
-    if (uFoil == 1) f = foilRegular(vUv, rc);
-    else if (uFoil == 2) f = foilCosmos(vUv, rc);
-    else if (uFoil == 3) f = foilReverse(vUv, rc);
-    else if (uFoil == 4) f = foilSecret(vUv, rc);
-    else f = foilVFullArt(vUv, rc);
-    // Foil reads strongest in mid/dark ink; highlights stay clean.
+  // Voronoi (Worley F1): distance to the nearest feature point of a cellular
+  // lattice - cracked/cellular terrain relief.
+  float hVoronoi(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    float d = 2.0;
+    for (int y = -1; y <= 1; y++) {
+      for (int x = -1; x <= 1; x++) {
+        vec2 g = vec2(float(x), float(y));
+        vec2 o = uTfJitter * vec2(holoHash(i + g), holoHash(i + g + 3.7));
+        d = min(d, length(g + o - f));
+      }
+    }
+    return clamp(d, 0.0, 1.0);
+  }
+
+  float holoHeight(vec2 p) {
+    p *= uTfScale;
+    // No extra texture: flat field, so the relief gradient and depth term stay 0.
+    if (uTexture == 0) return 0.5;
+    if (uTexture == 1) return hPerlin(p);
+    if (uTexture == 2) return hSimplex(p);
+    if (uTexture == 3) return hFbm(p);
+    if (uTexture == 4) return hRidged(p);
+    return hVoronoi(p);
+  }
+
+  // One rainbow field over the whole face: every foil shape below is only a
+  // MASK on top of it, so shapes that intersect share the exact same colour at
+  // the shared coordinate. Tilt (rc) and the depth term move this single field,
+  // which keeps the foil glued to the card's 3D pose. Nothing here reads a
+  // clock: the foil is ink printed on the card, so it stays still until tilted.
+  float holoHueField(vec2 uv, vec2 rc, float depthTerm) {
+    return uv.x * 0.55 + uv.y * 0.35
+      + rc.x * 1.1 + rc.y * 0.7
+      + depthTerm * uHoloDepth * 0.45;
+  }
+
+  // Circle holo (cosmo rings): sharp-edged, organically disturbed rings that
+  // mask the global rainbow field (no per-ring hue, so crossings agree).
+  vec3 circleHolo(vec2 uv, vec2 rc, float depthTerm) {
+    vec3 tint = holoRainbow(holoHueField(uv, rc, depthTerm));
+    vec3 acc = vec3(0.0);
+    vec2 asp = vec2(0.75, 1.0);
+    for (int i = 0; i < 8; i++) {
+      if (i >= uCircleRings) break;
+      float fi = float(i);
+      vec2 c = vec2(holoHash(vec2(fi, 3.7)), holoHash(vec2(fi, 9.1)));
+      vec2 dv = (uv - c) * asp;
+      float dist = length(dv);
+      float ang = atan(dv.y, dv.x);
+      // Organic disturbance: smooth low-frequency wobble of the radius,
+      // sampled on the unit direction so it is periodic (no seam) and the
+      // shape reads as a hand-drawn circle, not a true one.
+      vec2 dir = vec2(cos(ang), sin(ang));
+      float wob = holoNoise(dir * uCircleWobbleFreq + fi * 7.0) - 0.5;
+      float rad = (uCircleRadiusBase + uCircleRadiusVar * holoHash(vec2(fi, 5.3)))
+        * (1.0 + uCircleWobbleAmp * wob);
+      float band = abs(dist - rad);
+      // Very sharp border: a pixel or two of anti-aliasing, no halo at all.
+      float ring = 1.0 - smoothstep(uCircleEdge, uCircleEdge * 2.0, band);
+      acc += tint * ring;
+    }
+    return acc;
+  }
+
+  // Firework holo (crystal burst): polar spoke bursts around a few centers,
+  // sharpened into shards; like the rings they only mask the global field.
+  vec3 fireworkHolo(vec2 uv, vec2 rc, float depthTerm) {
+    // Silver-biased tint: real crystal foil reads metallic with rainbow glints.
+    vec3 tint = mix(holoRainbow(holoHueField(uv, rc, depthTerm)), vec3(0.85), uFwSilverMix);
+    vec3 acc = vec3(0.0);
+    vec2 asp = vec2(0.75, 1.0);
+    for (int i = 0; i < 8; i++) {
+      if (i >= uFwBursts) break;
+      float fi = float(i);
+      vec2 c = vec2(holoHash(vec2(fi, 1.3)), holoHash(vec2(fi, 8.2)));
+      vec2 d = (uv - c) * asp;
+      float rad = length(d);
+      float ang = atan(d.y, d.x);
+      // Dense fine needles: high ANGULAR frequency with only a slow radial
+      // modulation, so each burst reads as radial shards from its centre (a
+      // fast radial term turns the whole face into a concentric moire mesh).
+      float spokes = 0.5 + 0.5 * sin(ang * (uFwSpokeBase + uFwSpokeVar * holoHash(vec2(fi, 4.4))) + rad * uFwRadialFreq * uHoloScale);
+      float burst = pow(spokes, uFwShardSharp) * smoothstep(uFwBurstRadius, uFwBurstCore, rad);
+      acc += tint * burst;
+    }
+    return acc;
+  }
+
+  vec3 applyEdition(vec3 c, float alpha) {
+    // Reflection coordinate: face position + live card tilt (strong weight so
+    // the colour sweep clearly follows the body rotation) + per-depth offset.
+    vec2 rc = (vUv - 0.5) + uTilt * 1.2 + vDepth * uHoloDepth * 0.18;
+    // Topographic micro-relief: a very slight extra 3D variation on top of the
+    // real depth displacement. The heightfield gradient bends the reflection
+    // like a bump map and the height nudges the depth term that drives hue.
+    vec2 hp = vUv * uHoloScale * 8.0;
+    float h = holoHeight(hp);
+    float e = 0.02;
+    vec2 grad = vec2(
+      holoHeight(hp + vec2(e, 0.0)) - h,
+      holoHeight(hp + vec2(0.0, e)) - h) / e;
+    rc += grad * uHoloTexture * 0.08;
+    float depthTerm = vDepth + (h - 0.5) * uHoloTexture * 1.2;
     float lum = colorLuminance(c);
-    float ink = mix(1.0, 1.0 - lum * 0.7, 0.7);
-    float w = clamp(f.a * uFoilStrength * ink, 0.0, 1.0);
-    vec3 dodged = blendColorDodge(c, f.rgb * 0.6);
-    vec3 outc = mix(c, dodged, w);
-    outc += holoRainbow(foilHue(vUv) + 0.5)
-      * foilSpecular(rc, vec2(0.5) + uTilt * 0.3) * 0.25 * uFoilStrength;
-    // Keep cutout transparency: no foil where the surface is transparent.
-    return mix(c, outc, alpha);
+    vec3 holo;
+    if (uEdition == 1) {
+      holo = circleHolo(vUv, rc, depthTerm);
+    } else {
+      holo = fireworkHolo(vUv, rc, depthTerm);
+    }
+    // Foil reads strongest in mid/dark ink; highlights stay clean.
+    float foil = mix(1.0, 1.0 - lum * 0.75, 0.7);
+    // Specular sweep: a narrow rainbow band crossing the face with the tilt,
+    // coloured by the same global field (offset by half a cycle).
+    float sweep = pow(max(0.0, 1.0 - abs((rc.x + rc.y) * 2.2)), 8.0);
+    vec3 add = holo * uHoloIntensity * foil
+      + holoRainbow(holoHueField(vUv, rc, depthTerm) + 0.5) * sweep * uHoloSheen;
+    // Alpha-masked so cutout subjects keep their transparency.
+    return c + add * alpha;
   }
 
   void main() {
@@ -373,8 +434,8 @@ export function buildFragmentShader(encodeOutput: boolean): string {
     } else {
       a = fg.a;
     }
-    if (uFoil > 0) {
-      c = applyFoil(c, a);
+    if (uEdition != 0) {
+      c = applyEdition(c, a);
     }
     gl_FragColor = vec4(c, a);${encodeOutput ? "\n    #include <colorspace_fragment>" : ""}
   }
@@ -423,47 +484,6 @@ export function makeTexture(img: HTMLImageElement, srgb: boolean): THREE.Texture
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
-}
-
-// A 1x1 white stand-in so the foil samplers are always bound (three warns and
-// substitutes an empty texture for null samplers). Only used when the host is
-// not foil-capable, in which case uFoil is 0 and they are never sampled.
-function makePlaceholderTexture(): THREE.Texture {
-    const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
-    tex.needsUpdate = true;
-    return tex;
-}
-
-// The vendored pokemon-cards-css image assets, reused as foil samplers so the
-// shader recipes keep the library's textures (glitter / geometric / illusion /
-// cosmos starfield). Loaded once per page and cached.
-export const FOIL_TEXTURE_PATHS = {
-    glitter: "/foil/img/glitter.png",
-    geometric: "/foil/img/geometric.png",
-    illusion: "/foil/img/illusion.png",
-    cosmosTop: "/foil/img/cosmos-top-trans.png",
-    cosmosMid: "/foil/img/cosmos-middle-trans.png",
-    cosmosBot: "/foil/img/cosmos-bottom.png",
-} as const;
-
-export type FoilImages = Record<keyof typeof FOIL_TEXTURE_PATHS, HTMLImageElement>;
-
-let foilImagesCache: Promise<FoilImages> | null = null;
-export function loadFoilImages(): Promise<FoilImages> {
-    if (!foilImagesCache) {
-        foilImagesCache = (async () => {
-            const [glitter, geometric, illusion, cosmosTop, cosmosMid, cosmosBot] = await Promise.all([
-                loadImage(FOIL_TEXTURE_PATHS.glitter),
-                loadImage(FOIL_TEXTURE_PATHS.geometric),
-                loadImage(FOIL_TEXTURE_PATHS.illusion),
-                loadImage(FOIL_TEXTURE_PATHS.cosmosTop),
-                loadImage(FOIL_TEXTURE_PATHS.cosmosMid),
-                loadImage(FOIL_TEXTURE_PATHS.cosmosBot),
-            ]);
-            return { glitter, geometric, illusion, cosmosTop, cosmosMid, cosmosBot };
-        })();
-    }
-    return foilImagesCache;
 }
 
 // CPU-side depth extremes over the masked foreground (alpha > 0.5), used to
@@ -784,10 +804,6 @@ export type ParallaxSceneInput = {
     edgeSmoothCells: number;
     edgeJumpSmooth: number;
     encodeOutput: boolean;
-    // Foil texture sources. null/undefined = host is not foil-capable (the
-    // samplers get 1x1 placeholders and uFoil stays 0, so the no-foil render is
-    // untouched).
-    foilImgs?: FoilImages | null;
 };
 
 // Smoothing footprint in texture px for a grid-relative band, as the mip LOD
@@ -799,7 +815,7 @@ export function edgeSmoothLod(cells: number, width: number): number {
 // Builds the orthographic Three.js scene: one foreground plane displaced by the
 // depth map in the vertex shader and graded by the algorithm fragment shader.
 export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
-    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, edgeJump, edgeSmoothCells, edgeJumpSmooth, encodeOutput, foilImgs } = input;
+    const { canvas, fgImg, depthImg, stats, depthMin, depthRange, edgeJump, edgeSmoothCells, edgeJumpSmooth, encodeOutput } = input;
 
     const W = fgImg.naturalWidth;
     const H = fgImg.naturalHeight;
@@ -835,16 +851,37 @@ export function initParallaxScene(input: ParallaxSceneInput): ThreeObjects {
         uEdgeCov: { value: EDGE_COVERAGE },
         uEdgeJump: { value: edgeJumpSmooth },
         uInvPlaneScale: { value: new THREE.Vector2(1, 1) },
-        // Foil: 0 = none (early-out in the fragment shader, pixel-identical).
-        uFoil: { value: 0 },
+        // Edition (holo foil) uniforms. uEdition 0 = no foil: the fragment stage
+        // then skips the holo block entirely. The live values are written every
+        // frame by ParallaxCanvas, so switching edition is a uniform write only.
+        uEdition: { value: 0 },
         uTilt: { value: new THREE.Vector2(0, 0) },
-        uFoilStrength: { value: 0.85 },
-        uFoilGlitter: { value: foilImgs ? makeTexture(foilImgs.glitter, true) : makePlaceholderTexture() },
-        uFoilGeometric: { value: foilImgs ? makeTexture(foilImgs.geometric, true) : makePlaceholderTexture() },
-        uFoilIllusion: { value: foilImgs ? makeTexture(foilImgs.illusion, true) : makePlaceholderTexture() },
-        uFoilCosmosTop: { value: foilImgs ? makeTexture(foilImgs.cosmosTop, true) : makePlaceholderTexture() },
-        uFoilCosmosMid: { value: foilImgs ? makeTexture(foilImgs.cosmosMid, true) : makePlaceholderTexture() },
-        uFoilCosmosBot: { value: foilImgs ? makeTexture(foilImgs.cosmosBot, true) : makePlaceholderTexture() },
+        uHoloIntensity: { value: 0 },
+        uHoloSheen: { value: 0 },
+        uTexture: { value: 1 },
+        uHoloTexture: { value: 0 },
+        uCircleRings: { value: 4 },
+        uCircleRadiusBase: { value: 0.16 },
+        uCircleRadiusVar: { value: 0.2 },
+        uCircleWobbleAmp: { value: 0.25 },
+        uCircleWobbleFreq: { value: 1.6 },
+        uCircleEdge: { value: 0.002 },
+        uFwBursts: { value: 5 },
+        uFwSpokeBase: { value: 48 },
+        uFwSpokeVar: { value: 40 },
+        uFwRadialFreq: { value: 24 },
+        uFwShardSharp: { value: 10 },
+        uFwBurstRadius: { value: 0.4 },
+        uFwBurstCore: { value: 0.06 },
+        uFwSilverMix: { value: 0.45 },
+        uTfScale: { value: 1 },
+        uTfOctaves: { value: 4 },
+        uTfLacunarity: { value: 2 },
+        uTfGain: { value: 0.5 },
+        uTfSharpness: { value: 2 },
+        uTfJitter: { value: 1 },
+        uHoloScale: { value: 1 },
+        uHoloDepth: { value: 0 },
     };
     const material = new THREE.ShaderMaterial({
         uniforms,
@@ -883,9 +920,6 @@ export function disposeParallaxScene(three: ThreeObjects): void {
     three.mesh.geometry.dispose();
     (three.material.uniforms.uFg.value as THREE.Texture | null)?.dispose();
     (three.material.uniforms.uDepth.value as THREE.Texture | null)?.dispose();
-    for (const key of ["uFoilGlitter", "uFoilGeometric", "uFoilIllusion", "uFoilCosmosTop", "uFoilCosmosMid", "uFoilCosmosBot"]) {
-        (three.material.uniforms[key].value as THREE.Texture | null)?.dispose();
-    }
     three.material.dispose();
     three.renderer.dispose();
 }

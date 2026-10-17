@@ -21,18 +21,30 @@ import styles from "./ParallaxCanvas.module.css";
 import {
     CARD_ASPECT,
     COVER_CROP_EPSILON,
+    DEFAULT_CIRCLE_HOLO_PARAMS,
     DEFAULT_EDGE_JUMP_SMOOTH,
     DEFAULT_EDGE_SMOOTH_CELLS,
+    DEFAULT_EDITION,
+    DEFAULT_FIREWORK_HOLO_PARAMS,
+    DEFAULT_HOLO_PARAMS,
+    DEFAULT_HOLO_TEXTURE,
+    DEFAULT_HOLO_TEXTURE_FORMULAS,
+    EDITION_SHADER_IDS,
     FLOAT_BASE_CUTOUT,
     FLOAT_BASE_SCENE,
-    FOIL_SHADER_IDS,
+    HOLO_TEXTURE_SHADER_IDS,
     PARALLAX_SHIFT_X,
     PARALLAX_SHIFT_Y_DESKTOP,
     SCENE_ENTRY_SHIFT,
     STRENGTH_HOVER,
     STRENGTH_ORBIT,
+    type CircleHoloParams,
     type ColorAlgorithm,
-    type FoilId,
+    type EditionId,
+    type FireworkHoloParams,
+    type HoloParams,
+    type HoloTextureFormulaParams,
+    type HoloTextureId,
     type MotionParams,
     type ParallaxCardKind,
 } from "../../lib/parallaxPreview";
@@ -47,9 +59,7 @@ import {
     edgeSmoothLod,
     imageStatsFromWire,
     initParallaxScene,
-    loadFoilImages,
     loadImage,
-    type FoilImages,
     type GradingUniforms,
     type ThreeObjects,
 } from "./parallaxCore";
@@ -148,10 +158,6 @@ export type ParallaxCanvasProps = {
     // there is no self-tracked fallback.
     cardTilt: RefObject<CardTiltMotion>;
     precomputed?: ParallaxPrecomputed;
-    // Holographic foil recipe. Undefined = host is not foil-capable (the foil
-    // samplers stay 1x1 placeholders and uFoil is 0, so the render is identical
-    // to no-foil). "none" = capable but off. Production passes nothing.
-    foil?: FoilId;
     // Render the graded surface once at rest with no pointer tracking, orbit or
     // rAF loop. The stacked card below the top one uses it to show the already
     // processed image, so promotion only "activates" motion - invisibly.
@@ -159,6 +165,19 @@ export type ParallaxCanvasProps = {
     showSubjectShadow?: boolean;
     edgeSmoothCells?: number;
     edgeJumpSmooth?: number;
+    // Edition (holo foil) finish and its look parameters. "none" (the default)
+    // renders bit-identically to the plain graded surface. Live-switchable: the
+    // values are uniform writes, never a scene rebuild - and deliberately NOT
+    // part of the handoff signature, so a promoted card still adopts the frozen
+    // stacked scene and starts applying the foil from the very next frame.
+    edition?: EditionId;
+    holoParams?: HoloParams;
+    holoTexture?: HoloTextureId;
+    // Formula parameters of each foil and of the selected heightfield: uniform
+    // writes only, like the look params above.
+    circleHoloParams?: CircleHoloParams;
+    fireworkHoloParams?: FireworkHoloParams;
+    textureFormulaParams?: HoloTextureFormulaParams;
     className?: string;
 };
 
@@ -171,11 +190,16 @@ export default function ParallaxCanvas({
     invertDepth,
     cardTilt,
     precomputed,
-    foil,
     frozen = false,
     showSubjectShadow = false,
     edgeSmoothCells = DEFAULT_EDGE_SMOOTH_CELLS,
     edgeJumpSmooth = DEFAULT_EDGE_JUMP_SMOOTH,
+    edition = DEFAULT_EDITION,
+    holoParams = DEFAULT_HOLO_PARAMS,
+    holoTexture = DEFAULT_HOLO_TEXTURE,
+    circleHoloParams = DEFAULT_CIRCLE_HOLO_PARAMS,
+    fireworkHoloParams = DEFAULT_FIREWORK_HOLO_PARAMS,
+    textureFormulaParams = DEFAULT_HOLO_TEXTURE_FORMULAS[DEFAULT_HOLO_TEXTURE],
     className,
 }: ParallaxCanvasProps) {
     const rootRef = useRef<HTMLDivElement | null>(null);
@@ -213,9 +237,9 @@ export default function ParallaxCanvas({
     // the current render's props - a passive effect would run too late on the
     // reused stacked instance and deposit/adopt under the previous card's
     // signature, rejecting the promotion handoff.
-    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, foil });
+    const propsRef = useRef({ imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams });
     useLayoutEffect(() => {
-        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, foil };
+        propsRef.current = { imageSrc, params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams };
     });
 
     // precomputed is stable per card; hold it in a ref so the scene effect can
@@ -247,7 +271,7 @@ export default function ParallaxCanvas({
     const renderFrame = useCallback((): "ok" | "empty" | "error" => {
         const three = threeRef.current;
         if (!three) return "empty"; // scene not built yet; nothing to draw
-        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, foil } = propsRef.current;
+        const { params, invertDepth, colorAlgorithm, kind, edgeSmoothCells, edgeJumpSmooth, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams } = propsRef.current;
         const isCutout = kind !== "scene";
         const uniforms = three.material.uniforms;
         const m = motion.current;
@@ -266,10 +290,40 @@ export default function ParallaxCanvas({
             (isCutout
                 ? 0
                 : -(SCENE_ENTRY_SHIFT / (STRENGTH_ORBIT * PARALLAX_SHIFT_X)) * (1 - entryOut));
-        // Foil recipe + live tilt + time. Frozen surfaces (the stacked preview)
-        // never show a foil, so a deposited scene adopts cleanly on promotion.
-        uniforms.uFoil.value = frozenRef.current ? 0 : (foil ? FOIL_SHADER_IDS[foil] : 0);
+        // Edition foil: branch id plus the live tilt (the same eased pointer/
+        // orbit signal that steers the depth shift and the card-body rotation).
+        // Uniform writes only. Frozen surfaces (the stacked preview) never show
+        // a foil, so a deposited scene adopts cleanly on promotion.
+        uniforms.uEdition.value = frozenRef.current ? 0 : EDITION_SHADER_IDS[edition];
         (uniforms.uTilt.value as THREE.Vector2).set(tiltX, m.tilt.y);
+        uniforms.uHoloIntensity.value = holoParams.intensity;
+        uniforms.uHoloSheen.value = holoParams.sheen;
+        uniforms.uTexture.value = HOLO_TEXTURE_SHADER_IDS[holoTexture];
+        uniforms.uHoloTexture.value = holoParams.texture;
+        uniforms.uHoloScale.value = holoParams.patternScale;
+        uniforms.uHoloDepth.value = holoParams.depthCoupling;
+        // Per-option formula parameters: shape constants of the selected foil
+        // and heightfield, uniform writes like everything else above.
+        uniforms.uCircleRings.value = circleHoloParams.rings;
+        uniforms.uCircleRadiusBase.value = circleHoloParams.radiusBase;
+        uniforms.uCircleRadiusVar.value = circleHoloParams.radiusVar;
+        uniforms.uCircleWobbleAmp.value = circleHoloParams.wobbleAmp;
+        uniforms.uCircleWobbleFreq.value = circleHoloParams.wobbleFreq;
+        uniforms.uCircleEdge.value = circleHoloParams.edge;
+        uniforms.uFwBursts.value = fireworkHoloParams.bursts;
+        uniforms.uFwSpokeBase.value = fireworkHoloParams.spokeBase;
+        uniforms.uFwSpokeVar.value = fireworkHoloParams.spokeVar;
+        uniforms.uFwRadialFreq.value = fireworkHoloParams.radialFreq;
+        uniforms.uFwShardSharp.value = fireworkHoloParams.shardSharp;
+        uniforms.uFwBurstRadius.value = fireworkHoloParams.burstRadius;
+        uniforms.uFwBurstCore.value = fireworkHoloParams.burstCore;
+        uniforms.uFwSilverMix.value = fireworkHoloParams.silverMix;
+        uniforms.uTfScale.value = textureFormulaParams.scale;
+        uniforms.uTfOctaves.value = textureFormulaParams.octaves;
+        uniforms.uTfLacunarity.value = textureFormulaParams.lacunarity;
+        uniforms.uTfGain.value = textureFormulaParams.gain;
+        uniforms.uTfSharpness.value = textureFormulaParams.sharpness;
+        uniforms.uTfJitter.value = textureFormulaParams.jitter;
         // Adaptive grading: derived from this image's statistics, recomputed only
         // when the scene or algorithm changes.
         const cache = gradingCache.current;
@@ -457,17 +511,6 @@ export default function ParallaxCanvas({
                                 ? computeEdgeJump(depthImg, propsRef.current.kind !== "scene")
                                 : 0;
 
-                    // Foil textures: only fetched when the host is foil-capable
-                    // (preview), cached module-level so repeat cards are free.
-                    let foilImgs: FoilImages | null = null;
-                    if (propsRef.current.foil !== undefined) {
-                        try {
-                            foilImgs = await loadFoilImages();
-                        } catch {
-                            foilImgs = null;
-                        }
-                    }
-
                     const built = document.createElement("canvas");
                     built.className = `${styles.canvas}${propsRef.current.kind !== "scene" ? ` ${styles.contain}` : ""}`;
                     three = initParallaxScene({
@@ -481,7 +524,6 @@ export default function ParallaxCanvas({
                         edgeSmoothCells: propsRef.current.edgeSmoothCells,
                         edgeJumpSmooth: propsRef.current.edgeJumpSmooth,
                         encodeOutput,
-                        foilImgs,
                     });
                     // Append only after a successful init: the host is never
                     // unmounted now, so a failed init must not leave a stray canvas
