@@ -1,0 +1,4748 @@
+{
+  "name": "Rick and Morty",
+  "slug": "rick-and-morty",
+  "category": "Trending shows",
+  "sourceType": "fandom-category-pageimages",
+  "sourceHost": "rickandmorty.fandom.com",
+  "sourceCategories": [
+    "Sanchez-Smith family",
+    "Recurring Characters"
+  ],
+  "rosterUnionSource": null,
+  "coverageNotes": "Source-backed from rickandmorty.fandom.com categories Sanchez-Smith family and Recurring Characters. This wiki has no main-character category, so the family tier carries the main cast and Recurring Characters carries the rest. Groups, comic-only characters, one-time characters, real people, unseen characters, locations, deletion candidates, under-16 characters, alternate-dimension variants, species and object pages, and entries with no page-attached image were skipped; every card must have an image.",
+  "itemCount": 62,
+  "items": [
+    {
+      "name": "Rick Sanchez",
+      "fileName": "Rick Sanchez.webp",
+      "contentType": "image/webp",
+      "bytes": 100886,
+      "width": 848,
+      "height": 1080,
+      "pixelCount": 915840,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/a/a6/Rick_Sanchez.png/revision/latest?cb=20250817060829",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez",
+      "sourceTitle": "Rick Sanchez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Summer Smith",
+      "fileName": "Summer Smith.webp",
+      "contentType": "image/webp",
+      "bytes": 71876,
+      "width": 654,
+      "height": 996,
+      "pixelCount": 651384,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/a/ad/Summer_is_cool.jpeg/revision/latest?cb=20160919183158",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith",
+      "sourceTitle": "Summer Smith",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Beth Smith",
+      "fileName": "Beth Smith.webp",
+      "contentType": "image/webp",
+      "bytes": 38264,
+      "width": 573,
+      "height": 713,
+      "pixelCount": 408549,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/5/58/Beth_Smith.png/revision/latest?cb=20231221010211",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Smith",
+      "sourceTitle": "Beth Smith",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jerry Smith",
+      "fileName": "Jerry Smith.webp",
+      "contentType": "image/webp",
+      "bytes": 40172,
+      "width": 688,
+      "height": 1012,
+      "pixelCount": 696256,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/f/f1/Jerry_Smith.png/revision/latest?cb=20260914135038",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Smith",
+      "sourceTitle": "Jerry Smith",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Beth Smith Prime",
+      "fileName": "Beth Smith Prime.webp",
+      "contentType": "image/webp",
+      "bytes": 70710,
+      "width": 823,
+      "height": 700,
+      "pixelCount": 576100,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/3/32/Updated_C137_Beth.png/revision/latest?cb=20170403131737",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Smith_Prime",
+      "sourceTitle": "Beth Smith Prime",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Diane Sanchez",
+      "fileName": "Diane Sanchez.webp",
+      "contentType": "image/webp",
+      "bytes": 59820,
+      "width": 570,
+      "height": 992,
+      "pixelCount": 565440,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/a/ad/Diane_Fear_Hole.png/revision/latest?cb=20231220181225",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Diane_Sanchez",
+      "sourceTitle": "Diane Sanchez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Hemorrhage",
+      "fileName": "Hemorrhage.webp",
+      "contentType": "image/webp",
+      "bytes": 74648,
+      "width": 732,
+      "height": 944,
+      "pixelCount": 691008,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/1/10/Hambelridge.png/revision/latest?cb=20170731153320",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Hemorrhage",
+      "sourceTitle": "Hemorrhage",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jerry Smith Prime",
+      "fileName": "Jerry Smith Prime.webp",
+      "contentType": "image/webp",
+      "bytes": 127386,
+      "width": 775,
+      "height": 1002,
+      "pixelCount": 776550,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/4/47/Updated_C137_Gerry.png/revision/latest?cb=20220905233350",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Smith_Prime",
+      "sourceTitle": "Jerry Smith Prime",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Morty Jr.",
+      "fileName": "Morty Jr..webp",
+      "contentType": "image/webp",
+      "bytes": 40438,
+      "width": 453,
+      "height": 718,
+      "pixelCount": 325254,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/4/4d/Morty_Jr_Sitting.JPG/revision/latest?cb=20140502135245",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Jr.",
+      "sourceTitle": "Morty Jr.",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Nana",
+      "fileName": "Nana.webp",
+      "contentType": "image/webp",
+      "bytes": 24458,
+      "width": 454,
+      "height": 880,
+      "pixelCount": 399520,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/d/d5/Jerrysgrandma.png/revision/latest?cb=20231211212211",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Nana",
+      "sourceTitle": "Nana",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Slow Mobius",
+      "fileName": "Slow Mobius.webp",
+      "contentType": "image/webp",
+      "bytes": 58266,
+      "width": 497,
+      "height": 722,
+      "pixelCount": 358834,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/7/79/Uncle_Slow.jpeg/revision/latest?cb=20231116122430",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Slow_Mobius",
+      "sourceTitle": "Slow Mobius",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Space Beth",
+      "fileName": "Space Beth.webp",
+      "contentType": "image/webp",
+      "bytes": 54426,
+      "width": 548,
+      "height": 960,
+      "pixelCount": 526080,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/2/2c/Beth.PNG/revision/latest?cb=20260909102812",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Space_Beth",
+      "sourceTitle": "Space Beth",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Summer Smith Prime",
+      "fileName": "Summer Smith Prime.webp",
+      "contentType": "image/webp",
+      "bytes": 126562,
+      "width": 914,
+      "height": 979,
+      "pixelCount": 894806,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/2/22/Apocalypse_Summer_Prime.png/revision/latest?cb=20231111195236",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith_Prime",
+      "sourceTitle": "Summer Smith Prime",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Abrodolph Lincoler",
+      "fileName": "Abrodolph Lincoler.webp",
+      "contentType": "image/webp",
+      "bytes": 104390,
+      "width": 502,
+      "height": 1422,
+      "pixelCount": 713844,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/c/c8/AbrodolphLincoler-render.png/revision/latest?cb=20250927125942",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Abrodolph_Lincoler",
+      "sourceTitle": "Abrodolph Lincoler",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Alan Chomps",
+      "fileName": "Alan Chomps.webp",
+      "contentType": "image/webp",
+      "bytes": 55384,
+      "width": 617,
+      "height": 824,
+      "pixelCount": 508408,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/a/ad/Alan_Chomps_%28currently%29.png/revision/latest?cb=20260818034327",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Alan_Chomps",
+      "sourceTitle": "Alan Chomps",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Alien Elle",
+      "fileName": "Alien Elle.webp",
+      "contentType": "image/webp",
+      "bytes": 30198,
+      "width": 885,
+      "height": 1067,
+      "pixelCount": 944295,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/d/d6/AlienElle.jpeg/revision/latest?cb=20250225052814",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Alien_Elle",
+      "sourceTitle": "Alien Elle",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Birdperson",
+      "fileName": "Birdperson.webp",
+      "contentType": "image/webp",
+      "bytes": 169650,
+      "width": 760,
+      "height": 1849,
+      "pixelCount": 1405240,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/6/69/Birdperson-render.png/revision/latest?cb=20250927130625",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Birdperson",
+      "sourceTitle": "Birdperson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "BugAnne",
+      "fileName": "BugAnne.webp",
+      "contentType": "image/webp",
+      "bytes": 38918,
+      "width": 392,
+      "height": 696,
+      "pixelCount": 272832,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/4/40/BugAnne1.jpg/revision/latest?cb=20250728204507",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/BugAnne",
+      "sourceTitle": "BugAnne",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Calypso",
+      "fileName": "Calypso.webp",
+      "contentType": "image/webp",
+      "bytes": 197774,
+      "width": 994,
+      "height": 1323,
+      "pixelCount": 1315062,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/f/fa/CalypsoVindicators2.png/revision/latest?cb=20220725184722",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Calypso",
+      "sourceTitle": "Calypso",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Carl",
+      "fileName": "Carl.webp",
+      "contentType": "image/webp",
+      "bytes": 18596,
+      "width": 289,
+      "height": 466,
+      "pixelCount": 134674,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/c/c1/CarlGeneral.jpeg/revision/latest?cb=20250225051515",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Carl",
+      "sourceTitle": "Carl",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Davin",
+      "fileName": "Davin.webp",
+      "contentType": "image/webp",
+      "bytes": 50482,
+      "width": 472,
+      "height": 600,
+      "pixelCount": 283200,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/f/f9/Davin2.png/revision/latest?cb=20140516044315",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Davin",
+      "sourceTitle": "Davin",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Diablo Verde",
+      "fileName": "Diablo Verde.webp",
+      "contentType": "image/webp",
+      "bytes": 232820,
+      "width": 1370,
+      "height": 1230,
+      "pixelCount": 1685100,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/4/41/DiabloVerdeVindicators2.png/revision/latest?cb=20220725184655",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Diablo_Verde",
+      "sourceTitle": "Diablo Verde",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dwayne",
+      "fileName": "Dwayne.webp",
+      "contentType": "image/webp",
+      "bytes": 10858,
+      "width": 217,
+      "height": 337,
+      "pixelCount": 73129,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/c/ce/Dwayne.png/revision/latest?cb=20210801215642",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dwayne",
+      "sourceTitle": "Dwayne",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ethan",
+      "fileName": "Ethan.webp",
+      "contentType": "image/webp",
+      "bytes": 18702,
+      "width": 400,
+      "height": 500,
+      "pixelCount": 200000,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/9/9f/Ethan-render.png/revision/latest?cb=20260609153528",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ethan",
+      "sourceTitle": "Ethan",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Evil Rick",
+      "fileName": "Evil Rick.webp",
+      "contentType": "image/webp",
+      "bytes": 59100,
+      "width": 450,
+      "height": 975,
+      "pixelCount": 438750,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/5/58/Evil_Rick.png/revision/latest?cb=20260718154153",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Evil_Rick",
+      "sourceTitle": "Evil Rick",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Father Bob",
+      "fileName": "Father Bob.webp",
+      "contentType": "image/webp",
+      "bytes": 19672,
+      "width": 401,
+      "height": 541,
+      "pixelCount": 216941,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/9/96/Screenshot_2015-09-29_at_10.46.55_AM.png/revision/latest?cb=20150929144756",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Father_Bob",
+      "sourceTitle": "Father Bob",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gene",
+      "fileName": "Gene.webp",
+      "contentType": "image/webp",
+      "bytes": 68966,
+      "width": 855,
+      "height": 923,
+      "pixelCount": 789165,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/e/eb/GeneS7.jpeg/revision/latest?cb=20231023221718",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gene",
+      "sourceTitle": "Gene",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Helen Wong",
+      "fileName": "Helen Wong.webp",
+      "contentType": "image/webp",
+      "bytes": 76542,
+      "width": 1086,
+      "height": 980,
+      "pixelCount": 1064280,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/a/a4/Dr._Wong.png/revision/latest?cb=20170804214823",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Helen_Wong",
+      "sourceTitle": "Helen Wong",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jiro",
+      "fileName": "Jiro.webp",
+      "contentType": "image/webp",
+      "bytes": 28068,
+      "width": 336,
+      "height": 534,
+      "pixelCount": 179424,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/5/5a/Jiro.png/revision/latest?cb=20250610043026",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jiro",
+      "sourceTitle": "Jiro",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kenny Finch",
+      "fileName": "Kenny Finch.webp",
+      "contentType": "image/webp",
+      "bytes": 88590,
+      "width": 897,
+      "height": 1078,
+      "pixelCount": 966966,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/9/98/Finch.png/revision/latest?cb=20260818111236",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kenny_Finch",
+      "sourceTitle": "Kenny Finch",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Lady Katana",
+      "fileName": "Lady Katana.webp",
+      "contentType": "image/webp",
+      "bytes": 83456,
+      "width": 570,
+      "height": 916,
+      "pixelCount": 522120,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/3/37/LadyKatanaVindicators2.png/revision/latest?cb=20220725184745",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Lady_Katana",
+      "sourceTitle": "Lady Katana",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Magma-Q",
+      "fileName": "Magma-Q.webp",
+      "contentType": "image/webp",
+      "bytes": 31942,
+      "width": 306,
+      "height": 398,
+      "pixelCount": 121788,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/a/af/Magma-Q.PNG/revision/latest?cb=20150902091556",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Magma-Q",
+      "sourceTitle": "Magma-Q",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Magnesium-J",
+      "fileName": "Magnesium-J.webp",
+      "contentType": "image/webp",
+      "bytes": 39836,
+      "width": 422,
+      "height": 646,
+      "pixelCount": 272612,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/1/13/Magnesium_J.png/revision/latest?cb=20150829165110",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Magnesium-J",
+      "sourceTitle": "Magnesium-J",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Maximums Rickimus",
+      "fileName": "Maximums Rickimus.webp",
+      "contentType": "image/webp",
+      "bytes": 52716,
+      "width": 581,
+      "height": 797,
+      "pixelCount": 463057,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/d/d9/Maximums_Rickimus.png/revision/latest?cb=20160129021941",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Maximums_Rickimus",
+      "sourceTitle": "Maximums Rickimus",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Memory Rick",
+      "fileName": "Memory Rick.webp",
+      "contentType": "image/webp",
+      "bytes": 28602,
+      "width": 550,
+      "height": 650,
+      "pixelCount": 357500,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/b/bf/Memory_Rick_Transparent.png/revision/latest?cb=20260712105127",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Memory_Rick",
+      "sourceTitle": "Memory Rick",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mr. Goldenfold",
+      "fileName": "Mr. Goldenfold.webp",
+      "contentType": "image/webp",
+      "bytes": 99360,
+      "width": 522,
+      "height": 1435,
+      "pixelCount": 749070,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/2/25/MrGoldenfold-render.png/revision/latest?cb=20250927130100",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Goldenfold",
+      "sourceTitle": "Mr. Goldenfold",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mr. Meeseeks",
+      "fileName": "Mr. Meeseeks.webp",
+      "contentType": "image/webp",
+      "bytes": 92272,
+      "width": 765,
+      "height": 1462,
+      "pixelCount": 1118430,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/f/f2/MrMeeseeks-render.png/revision/latest?cb=20250927155434",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Meeseeks",
+      "sourceTitle": "Mr. Meeseeks",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mr. Nimbus",
+      "fileName": "Mr. Nimbus.webp",
+      "contentType": "image/webp",
+      "bytes": 117226,
+      "width": 890,
+      "height": 1898,
+      "pixelCount": 1689220,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/1/15/Image_2023-06-08_194836910.png/revision/latest?cb=20230609004929",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Nimbus",
+      "sourceTitle": "Mr. Nimbus",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mr. Poopybutthole",
+      "fileName": "Mr. Poopybutthole.webp",
+      "contentType": "image/webp",
+      "bytes": 46362,
+      "width": 300,
+      "height": 876,
+      "pixelCount": 262800,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/3/37/Mr_poopy_butthole.png/revision/latest?cb=20150819161234",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Poopybutthole",
+      "sourceTitle": "Mr. Poopybutthole",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mr. Stabby",
+      "fileName": "Mr. Stabby.webp",
+      "contentType": "image/webp",
+      "bytes": 86904,
+      "width": 602,
+      "height": 664,
+      "pixelCount": 399728,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/b/bb/MrStabby.png/revision/latest?cb=20250224050451",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Stabby_(character)",
+      "sourceTitle": "Mr. Stabby (character)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mrs. Poopybutthole",
+      "fileName": "Mrs. Poopybutthole.webp",
+      "contentType": "image/webp",
+      "bytes": 33360,
+      "width": 342,
+      "height": 794,
+      "pixelCount": 271548,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/9/97/Mrs._Poopybutthole.png/revision/latest?cb=20171002214318",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mrs._Poopybutthole",
+      "sourceTitle": "Mrs. Poopybutthole",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mullet Rick",
+      "fileName": "Mullet Rick.webp",
+      "contentType": "image/webp",
+      "bytes": 81088,
+      "width": 1268,
+      "height": 1398,
+      "pixelCount": 1772664,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/4/47/MulletRick.png/revision/latest?cb=20250209071727",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mullet_Rick",
+      "sourceTitle": "Mullet Rick",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Nancy",
+      "fileName": "Nancy.webp",
+      "contentType": "image/webp",
+      "bytes": 14812,
+      "width": 250,
+      "height": 335,
+      "pixelCount": 83750,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/0/03/Nancy.png/revision/latest?cb=20140415170346",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Nancy",
+      "sourceTitle": "Nancy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Paul Fleishman",
+      "fileName": "Paul Fleishman.webp",
+      "contentType": "image/webp",
+      "bytes": 23992,
+      "width": 357,
+      "height": 610,
+      "pixelCount": 217770,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/1/10/Paul_Fleishmam.png/revision/latest?cb=20151018211431",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Paul_Fleishman",
+      "sourceTitle": "Paul Fleishman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Principal Vagina",
+      "fileName": "Principal Vagina.webp",
+      "contentType": "image/webp",
+      "bytes": 91108,
+      "width": 503,
+      "height": 1418,
+      "pixelCount": 713254,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/d/db/PrincipalVagina-render.png/revision/latest?cb=20250927130350",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Principal_Vagina",
+      "sourceTitle": "Principal Vagina",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Quantum Rick",
+      "fileName": "Quantum Rick.webp",
+      "contentType": "image/webp",
+      "bytes": 29784,
+      "width": 264,
+      "height": 448,
+      "pixelCount": 118272,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/7/79/QuantumRickS3.png/revision/latest?cb=20170517215951",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Quantum_Rick",
+      "sourceTitle": "Quantum Rick",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Revolio Clockberg, Jr.",
+      "fileName": "Revolio Clockberg, Jr..webp",
+      "contentType": "image/webp",
+      "bytes": 140590,
+      "width": 696,
+      "height": 1352,
+      "pixelCount": 940992,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/c/cf/Gearhead-HD.png/revision/latest?cb=20231116100530",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Revolio_Clockberg%2C_Jr.",
+      "sourceTitle": "Revolio Clockberg, Jr.",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Rick Prime",
+      "fileName": "Rick Prime.webp",
+      "contentType": "image/webp",
+      "bytes": 35782,
+      "width": 586,
+      "height": 983,
+      "pixelCount": 576038,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/a/a1/WeirdRickNew.png/revision/latest?cb=20231116001035",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Prime",
+      "sourceTitle": "Rick Prime",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "RickBot",
+      "fileName": "RickBot.webp",
+      "contentType": "image/webp",
+      "bytes": 43182,
+      "width": 303,
+      "height": 573,
+      "pixelCount": 173619,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/1/18/Rickbot_now.png/revision/latest?cb=20221227124422",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/RickBot",
+      "sourceTitle": "RickBot",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ricktiminus Sancheziminius",
+      "fileName": "Ricktiminus Sancheziminius.webp",
+      "contentType": "image/webp",
+      "bytes": 49228,
+      "width": 671,
+      "height": 703,
+      "pixelCount": 471713,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/f/fc/Ricktiminus_Sancheziminius.png/revision/latest?cb=20160129022720",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ricktiminus_Sancheziminius",
+      "sourceTitle": "Ricktiminus Sancheziminius",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Riq IV",
+      "fileName": "Riq IV.webp",
+      "contentType": "image/webp",
+      "bytes": 66272,
+      "width": 982,
+      "height": 1039,
+      "pixelCount": 1020298,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/9/93/Riqiv.png/revision/latest?cb=20160118042103",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Riq_IV",
+      "sourceTitle": "Riq IV",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Roy Parsons",
+      "fileName": "Roy Parsons.webp",
+      "contentType": "image/webp",
+      "bytes": 76742,
+      "width": 704,
+      "height": 720,
+      "pixelCount": 506880,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/d/d2/Roy_Parsons.png/revision/latest?cb=20260103152902",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Roy_Parsons",
+      "sourceTitle": "Roy Parsons",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sharon Lewis",
+      "fileName": "Sharon Lewis.webp",
+      "contentType": "image/webp",
+      "bytes": 33854,
+      "width": 369,
+      "height": 584,
+      "pixelCount": 215496,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/6/68/Sharon_Lewis_rick_and_morty_season_8_episode_1.png/revision/latest?cb=20250526085217",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sharon_Lewis",
+      "sourceTitle": "Sharon Lewis",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Shleemypants",
+      "fileName": "Shleemypants.webp",
+      "contentType": "image/webp",
+      "bytes": 159110,
+      "width": 844,
+      "height": 1356,
+      "pixelCount": 1144464,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/9/92/Shleemypants-render.png/revision/latest?cb=20250927130849",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Shleemypants",
+      "sourceTitle": "Shleemypants",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Shonda",
+      "fileName": "Shonda.webp",
+      "contentType": "image/webp",
+      "bytes": 26744,
+      "width": 306,
+      "height": 519,
+      "pixelCount": 158814,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/3/37/Shonda_.jpg/revision/latest?cb=20250607061003",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Shonda",
+      "sourceTitle": "Shonda",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Snuffles",
+      "fileName": "Snuffles.webp",
+      "contentType": "image/webp",
+      "bytes": 34564,
+      "width": 500,
+      "height": 500,
+      "pixelCount": 250000,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/9/9f/Snuffles.png/revision/latest?cb=20260717132741",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Snuffles",
+      "sourceTitle": "Snuffles",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Squanchy",
+      "fileName": "Squanchy.webp",
+      "contentType": "image/webp",
+      "bytes": 69348,
+      "width": 824,
+      "height": 1080,
+      "pixelCount": 889920,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/e/e9/NewSquanchyImage.jpg/revision/latest?cb=20230525152727",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Squanchy",
+      "sourceTitle": "Squanchy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Story Lord",
+      "fileName": "Story Lord.webp",
+      "contentType": "image/webp",
+      "bytes": 50456,
+      "width": 587,
+      "height": 563,
+      "pixelCount": 330481,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/8/87/Story_lord_portrait.jpg/revision/latest?cb=20230223144910",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Story_Lord",
+      "sourceTitle": "Story Lord",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tammy Guterman",
+      "fileName": "Tammy Guterman.webp",
+      "contentType": "image/webp",
+      "bytes": 41412,
+      "width": 298,
+      "height": 869,
+      "pixelCount": 258962,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/0/0c/Tammy_Uniform.png/revision/latest?cb=20260717113110",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tammy_Guterman",
+      "sourceTitle": "Tammy Guterman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tom Randolph",
+      "fileName": "Tom Randolph.webp",
+      "contentType": "image/webp",
+      "bytes": 69200,
+      "width": 591,
+      "height": 599,
+      "pixelCount": 354009,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/5/53/TomRandolphTV.png/revision/latest?cb=20170515203158",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tom_Randolph",
+      "sourceTitle": "Tom Randolph",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tricia Lange",
+      "fileName": "Tricia Lange.webp",
+      "contentType": "image/webp",
+      "bytes": 50186,
+      "width": 745,
+      "height": 1200,
+      "pixelCount": 894000,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/f/f7/Tricia_Lange.jpg/revision/latest?cb=20250222001659",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tricia_Lange",
+      "sourceTitle": "Tricia Lange",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Zeta Alpha Rick",
+      "fileName": "Zeta Alpha Rick.webp",
+      "contentType": "image/webp",
+      "bytes": 18042,
+      "width": 273,
+      "height": 362,
+      "pixelCount": 98826,
+      "imageUrl": "https://static.wikia.nocookie.net/rickandmorty/images/9/91/ZetaAlphaRickS3.png/revision/latest?cb=20170517215025",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Zeta_Alpha_Rick",
+      "sourceTitle": "Zeta Alpha Rick",
+      "sourceType": "fandom-pageimage"
+    }
+  ],
+  "skipped": [
+    {
+      "name": "8-Ball",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/8-Ball"
+    },
+    {
+      "name": "A Trip to ‘Spongebob Universe Show’",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/A_Trip_to_%E2%80%98Spongebob_Universe_Show%E2%80%99"
+    },
+    {
+      "name": "Adam",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Adam"
+    },
+    {
+      "name": "Adult Morty (Rickmurai Jack)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Adult_Morty_(Rickmurai_Jack)"
+    },
+    {
+      "name": "Agent Gribbles",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Agent_Gribbles"
+    },
+    {
+      "name": "Albert Einstein",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Albert_Einstein"
+    },
+    {
+      "name": "Alexandre",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Alexandre"
+    },
+    {
+      "name": "Alien Gangsters",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Alien_Gangsters"
+    },
+    {
+      "name": "Alphabetrium",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Alphabetrium"
+    },
+    {
+      "name": "Alyson Hannigan",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Alyson_Hannigan"
+    },
+    {
+      "name": "Amber Bunks",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Amber_Bunks"
+    },
+    {
+      "name": "Amelia Earhart",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Amelia_Earhart"
+    },
+    {
+      "name": "Amish Cyborg",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Amish_Cyborg"
+    },
+    {
+      "name": "Anderson Cooper",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Anderson_Cooper"
+    },
+    {
+      "name": "Andre Curtis",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Andre_Curtis"
+    },
+    {
+      "name": "Andy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Andy"
+    },
+    {
+      "name": "Angie Flint",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Angie_Flint"
+    },
+    {
+      "name": "Annie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Annie"
+    },
+    {
+      "name": "Annika",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Annika"
+    },
+    {
+      "name": "Antonio",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Antonio"
+    },
+    {
+      "name": "Ants in my Eyes Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ants_in_my_Eyes_Morty"
+    },
+    {
+      "name": "Apeborg",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Apeborg"
+    },
+    {
+      "name": "Arabic Ambassador",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Arabic_Ambassador"
+    },
+    {
+      "name": "Arbor Knight",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Arbor_Knight"
+    },
+    {
+      "name": "Arcade Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Arcade_Morty"
+    },
+    {
+      "name": "Arm Head Mutant Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Arm_Head_Mutant_Morty"
+    },
+    {
+      "name": "Arthricia",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Arthricia"
+    },
+    {
+      "name": "Asher Hess",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Asher_Hess"
+    },
+    {
+      "name": "Audit Observer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Audit_Observer"
+    },
+    {
+      "name": "Aunt Bulgogi",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Aunt_Bulgogi"
+    },
+    {
+      "name": "Baby Wizard",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Baby_Wizard"
+    },
+    {
+      "name": "Bald Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bald_Morty"
+    },
+    {
+      "name": "Balthromaw",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Balthromaw"
+    },
+    {
+      "name": "Bandholz Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bandholz_Morty"
+    },
+    {
+      "name": "Barbarica",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Barbarica"
+    },
+    {
+      "name": "Barber Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Barber_Rick"
+    },
+    {
+      "name": "Barnabas Marsh",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Barnabas_Marsh"
+    },
+    {
+      "name": "Baron Thistle",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Baron_Thistle"
+    },
+    {
+      "name": "Bathroom",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bathroom"
+    },
+    {
+      "name": "Battlebeth",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Battlebeth"
+    },
+    {
+      "name": "Bearded Lady",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bearded_Lady"
+    },
+    {
+      "name": "Beau",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beau"
+    },
+    {
+      "name": "Beauty Mark Beth",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beauty_Mark_Beth"
+    },
+    {
+      "name": "Benjamin Franklin",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Benjamin_Franklin"
+    },
+    {
+      "name": "Bertie",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bertie"
+    },
+    {
+      "name": "Beta-Seven",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beta-Seven"
+    },
+    {
+      "name": "Beth and the Beths",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_and_the_Beths"
+    },
+    {
+      "name": "Beth Sanchez (C-137)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Sanchez_(C-137)"
+    },
+    {
+      "name": "Beth Smith (304-X)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Smith_(304-X)"
+    },
+    {
+      "name": "Beth Smith (5126)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Smith_(5126)"
+    },
+    {
+      "name": "Beth Smith (C-1239)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Smith_(C-1239)"
+    },
+    {
+      "name": "Beth Smith (C-130)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Smith_(C-130)"
+    },
+    {
+      "name": "Beth Smith (C-132)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Smith_(C-132)"
+    },
+    {
+      "name": "Beth Smith (M-616)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Smith_(M-616)"
+    },
+    {
+      "name": "Beth Smith (Parmesan Dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth_Smith_(Parmesan_Dimension)"
+    },
+    {
+      "name": "Beth's Clone",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beth's_Clone"
+    },
+    {
+      "name": "Beverly Mills",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Beverly_Mills"
+    },
+    {
+      "name": "Bible-Saurus",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bible-Saurus"
+    },
+    {
+      "name": "Big Doug",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Big_Doug"
+    },
+    {
+      "name": "Big Fat Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Big_Fat_Rick"
+    },
+    {
+      "name": "Big Legs Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Big_Legs_Rick"
+    },
+    {
+      "name": "Big Mike",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Big_Mike"
+    },
+    {
+      "name": "Bigfoot",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bigfoot"
+    },
+    {
+      "name": "Bill Galliams",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bill_Galliams"
+    },
+    {
+      "name": "Bird World",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bird_World"
+    },
+    {
+      "name": "Birddaughter",
+      "reason": "Under-16 or teen depiction: Wiki states teenager in one appearance and child in another",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Birddaughter"
+    },
+    {
+      "name": "Black Magic Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Black_Magic_Rick"
+    },
+    {
+      "name": "Black Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Black_Morty"
+    },
+    {
+      "name": "Black Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Black_Rick"
+    },
+    {
+      "name": "Blagnar the Eternal",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Blagnar_the_Eternal"
+    },
+    {
+      "name": "Blazen",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Blazen"
+    },
+    {
+      "name": "Bleph",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bleph"
+    },
+    {
+      "name": "Blip Blop",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Blip_Blop"
+    },
+    {
+      "name": "Blips and Chitz",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Blips_and_Chitz"
+    },
+    {
+      "name": "Blog: I made a Fanon",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Blog%3A_I_made_a_Fanon"
+    },
+    {
+      "name": "Bobby Moynihan",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bobby_Moynihan"
+    },
+    {
+      "name": "Book of Gadgets and Inventions",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Book_of_Gadgets_and_Inventions"
+    },
+    {
+      "name": "Boss Jerry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Boss_Jerry"
+    },
+    {
+      "name": "Bova",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bova"
+    },
+    {
+      "name": "Bowser",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bowser"
+    },
+    {
+      "name": "Brad",
+      "reason": "Under-16 or teen depiction: Age 15",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Brad"
+    },
+    {
+      "name": "Brad Anderson",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Brad_Anderson"
+    },
+    {
+      "name": "Brittany",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Brittany"
+    },
+    {
+      "name": "Bruce",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bruce"
+    },
+    {
+      "name": "Bruce Chutback",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bruce_Chutback"
+    },
+    {
+      "name": "BugAnne's Father",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/BugAnne's_Father"
+    },
+    {
+      "name": "BugAnne's Mother",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/BugAnne's_Mother"
+    },
+    {
+      "name": "Bunface",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bunface"
+    },
+    {
+      "name": "Bunker Gene",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bunker_Gene"
+    },
+    {
+      "name": "Burned Jerry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Burned_Jerry"
+    },
+    {
+      "name": "Bushworld Adventures Beth",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bushworld_Adventures_Beth"
+    },
+    {
+      "name": "Bushworld Adventures Summer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Bushworld_Adventures_Summer"
+    },
+    {
+      "name": "Butt-Face Michael",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Butt-Face_Michael"
+    },
+    {
+      "name": "Buttworld",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Buttworld"
+    },
+    {
+      "name": "Buzz Advil",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Buzz_Advil"
+    },
+    {
+      "name": "Captain Sky",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Captain_Sky"
+    },
+    {
+      "name": "Carl (Ricktional Mortpoon's Rickmas Mortcation)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Carl_(Ricktional_Mortpoon's_Rickmas_Mortcation)"
+    },
+    {
+      "name": "Cat Beth",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cat_Beth"
+    },
+    {
+      "name": "Cat Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cat_Morty"
+    },
+    {
+      "name": "Cat Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cat_Rick"
+    },
+    {
+      "name": "Cathy",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cathy"
+    },
+    {
+      "name": "Catogami",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Catogami"
+    },
+    {
+      "name": "Caveman Snake",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Caveman_Snake"
+    },
+    {
+      "name": "Cecelia",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cecelia"
+    },
+    {
+      "name": "Chachi",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Chachi"
+    },
+    {
+      "name": "Chairenberg",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Chairenberg"
+    },
+    {
+      "name": "Chang",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Chang"
+    },
+    {
+      "name": "Changeformers",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Changeformers"
+    },
+    {
+      "name": "Chi-Chi",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Chi-Chi"
+    },
+    {
+      "name": "Christ Troopers",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Christ_Troopers"
+    },
+    {
+      "name": "Christina LaCroix (C-1239)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Christina_LaCroix_(C-1239)"
+    },
+    {
+      "name": "Christina LaCroix (C-131)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Christina_LaCroix_(C-131)"
+    },
+    {
+      "name": "Christopher James Motorola",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Christopher_James_Motorola"
+    },
+    {
+      "name": "Chud King",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Chud_King"
+    },
+    {
+      "name": "Chuds",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Chuds"
+    },
+    {
+      "name": "Churry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Churry"
+    },
+    {
+      "name": "Chuxly",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Chuxly"
+    },
+    {
+      "name": "Cisco",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cisco"
+    },
+    {
+      "name": "Citadel's militia",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Citadel's_militia"
+    },
+    {
+      "name": "Class-2 Clonerbeast",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Class-2_Clonerbeast"
+    },
+    {
+      "name": "Cleopatra",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cleopatra"
+    },
+    {
+      "name": "Clone 5617B",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Clone_5617B"
+    },
+    {
+      "name": "Coach Feratu",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Coach_Feratu"
+    },
+    {
+      "name": "Concept of Time",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Concept_of_Time"
+    },
+    {
+      "name": "Connie TinuityError",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Connie_TinuityError"
+    },
+    {
+      "name": "Construction Dancer Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Construction_Dancer_Morty"
+    },
+    {
+      "name": "Cookie Magneto",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cookie_Magneto"
+    },
+    {
+      "name": "Cookie President",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cookie_President"
+    },
+    {
+      "name": "Coop",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Coop"
+    },
+    {
+      "name": "Corsica",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Corsica"
+    },
+    {
+      "name": "Council of Orbship",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Council_of_Orbship"
+    },
+    {
+      "name": "Council of Ricks",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Council_of_Ricks"
+    },
+    {
+      "name": "Cousin Nicky",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cousin_Nicky"
+    },
+    {
+      "name": "Cow Skull Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cow_Skull_Morty"
+    },
+    {
+      "name": "Cowboy Dancer Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cowboy_Dancer_Morty"
+    },
+    {
+      "name": "Crazy Cat Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Crazy_Cat_Rick"
+    },
+    {
+      "name": "Cromulons",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cromulons"
+    },
+    {
+      "name": "Cronenbergs",
+      "reason": "A species page rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cronenbergs"
+    },
+    {
+      "name": "Crossy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Crossy"
+    },
+    {
+      "name": "Crow Aliens",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Crow_Aliens"
+    },
+    {
+      "name": "Crow Horse",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Crow_Horse"
+    },
+    {
+      "name": "Crumbles Smith",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Crumbles_Smith"
+    },
+    {
+      "name": "Crustula",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Crustula"
+    },
+    {
+      "name": "Cthulhu Monster",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cthulhu_Monster"
+    },
+    {
+      "name": "Cypress",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Cypress"
+    },
+    {
+      "name": "Dagon",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dagon"
+    },
+    {
+      "name": "Danny Publitz",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Danny_Publitz"
+    },
+    {
+      "name": "Daphna",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Daphna"
+    },
+    {
+      "name": "Daphne",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Daphne"
+    },
+    {
+      "name": "Darth Poopybutthole",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Darth_Poopybutthole"
+    },
+    {
+      "name": "David Letterman",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/David_Letterman"
+    },
+    {
+      "name": "David Prime",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/David_Prime"
+    },
+    {
+      "name": "Death Stalkers",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Death_Stalkers"
+    },
+    {
+      "name": "Debra",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Debra"
+    },
+    {
+      "name": "Debranavox",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Debranavox"
+    },
+    {
+      "name": "Decimal Point",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Decimal_Point"
+    },
+    {
+      "name": "Delivery Drone",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Delivery_Drone"
+    },
+    {
+      "name": "Delta",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Delta"
+    },
+    {
+      "name": "Devil's Advocate Bot",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Devil's_Advocate_Bot"
+    },
+    {
+      "name": "Diane Sanchez (C-1031)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Diane_Sanchez_(C-1031)"
+    },
+    {
+      "name": "Diane Sanchez (C-131)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Diane_Sanchez_(C-131)"
+    },
+    {
+      "name": "Diane Sanchez (M-616)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Diane_Sanchez_(M-616)"
+    },
+    {
+      "name": "Dichotomous Daniel",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dichotomous_Daniel"
+    },
+    {
+      "name": "Diesel Weasel",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Diesel_Weasel"
+    },
+    {
+      "name": "Digestibot",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Digestibot"
+    },
+    {
+      "name": "Dimension 5126",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dimension_5126"
+    },
+    {
+      "name": "Dimension B-617",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dimension_B-617"
+    },
+    {
+      "name": "Dimension C-131",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dimension_C-131"
+    },
+    {
+      "name": "Dimension C-131 (character)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dimension_C-131_(character)"
+    },
+    {
+      "name": "Dimension C-137",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dimension_C-137"
+    },
+    {
+      "name": "Dimension C-137 (character)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dimension_C-137_(character)"
+    },
+    {
+      "name": "Dimension C-773",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dimension_C-773"
+    },
+    {
+      "name": "Dimensional travel family",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dimensional_travel_family"
+    },
+    {
+      "name": "Dining Room",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dining_Room"
+    },
+    {
+      "name": "Dinosaurs",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dinosaurs"
+    },
+    {
+      "name": "Diseases",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Diseases"
+    },
+    {
+      "name": "Doc Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Doc_Morty"
+    },
+    {
+      "name": "Doctor (Cryo Mort a Rickver)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Doctor_(Cryo_Mort_a_Rickver)"
+    },
+    {
+      "name": "Doctor Buckles",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Doctor_Buckles"
+    },
+    {
+      "name": "Doofus Jerry",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Doofus_Jerry"
+    },
+    {
+      "name": "Double Microwave",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Double_Microwave"
+    },
+    {
+      "name": "Doug Jamerson",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Doug_Jamerson"
+    },
+    {
+      "name": "Dougie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dougie"
+    },
+    {
+      "name": "Dr. Dogballs",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dr._Dogballs"
+    },
+    {
+      "name": "Dr. Wong's Office",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dr._Wong's_Office"
+    },
+    {
+      "name": "Dracula (Mort: Ragnarick)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dracula_(Mort%3A_Ragnarick)"
+    },
+    {
+      "name": "Drippy Boy",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Drippy_Boy"
+    },
+    {
+      "name": "Drizz",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Drizz"
+    },
+    {
+      "name": "Druggie Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Druggie_Rick"
+    },
+    {
+      "name": "Duck with Muscles",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Duck_with_Muscles"
+    },
+    {
+      "name": "Dumb Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Dumb_Rick"
+    },
+    {
+      "name": "Earl Bunks",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Earl_Bunks"
+    },
+    {
+      "name": "Earl of Earth",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Earl_of_Earth"
+    },
+    {
+      "name": "Earring Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Earring_Rick"
+    },
+    {
+      "name": "Earth",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Earth"
+    },
+    {
+      "name": "Easter Aliens",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Easter_Aliens"
+    },
+    {
+      "name": "Easter Bunnies",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Easter_Bunnies"
+    },
+    {
+      "name": "Edna Bunks",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Edna_Bunks"
+    },
+    {
+      "name": "Eli",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Eli"
+    },
+    {
+      "name": "Elliot Poop",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Elliot_Poop"
+    },
+    {
+      "name": "Elon Musk (Character)",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Elon_Musk_(Character)"
+    },
+    {
+      "name": "Elon Tusk",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Elon_Tusk"
+    },
+    {
+      "name": "Elvis Impersonator",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Elvis_Impersonator"
+    },
+    {
+      "name": "Emperor Dread Nought",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Emperor_Dread_Nought"
+    },
+    {
+      "name": "Entryway Room",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Entryway_Room"
+    },
+    {
+      "name": "Evil Morty",
+      "reason": "Under-16 or teen depiction: Age 14, a Morty variant",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Evil_Morty"
+    },
+    {
+      "name": "Evil Rick's Target Dimension",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Evil_Rick's_Target_Dimension"
+    },
+    {
+      "name": "Eyehole Man",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Eyehole_Man"
+    },
+    {
+      "name": "Family Breakfast",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Family_Breakfast"
+    },
+    {
+      "name": "Fancy Eats",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fancy_Eats"
+    },
+    {
+      "name": "Fancy Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fancy_Rick"
+    },
+    {
+      "name": "Fantabulous",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fantabulous"
+    },
+    {
+      "name": "Farty McFartface",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Farty_McFartface"
+    },
+    {
+      "name": "Fascism-fighting Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fascism-fighting_Morty"
+    },
+    {
+      "name": "Fascist Gearhead",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fascist_Gearhead"
+    },
+    {
+      "name": "Fascist Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fascist_Morty"
+    },
+    {
+      "name": "Fascist Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fascist_Rick"
+    },
+    {
+      "name": "Fauntleroy",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fauntleroy"
+    },
+    {
+      "name": "Fear Hole salesman",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fear_Hole_salesman"
+    },
+    {
+      "name": "Female Doofus Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Female_Doofus_Rick"
+    },
+    {
+      "name": "Female Jerry",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Female_Jerry"
+    },
+    {
+      "name": "Finch",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Finch"
+    },
+    {
+      "name": "Flash Back",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Flash_Back"
+    },
+    {
+      "name": "Fleeblebox IV",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fleeblebox_IV"
+    },
+    {
+      "name": "Fleeflak",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fleeflak"
+    },
+    {
+      "name": "Flex Xando",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Flex_Xando"
+    },
+    {
+      "name": "Florp Squad",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Florp_Squad"
+    },
+    {
+      "name": "Frank Palicky",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Frank_Palicky"
+    },
+    {
+      "name": "Frankenstein's Monster (Mort: Ragnarick)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Frankenstein's_Monster_(Mort%3A_Ragnarick)"
+    },
+    {
+      "name": "Frankenstein's Monster (Total Rickall)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Frankenstein's_Monster_(Total_Rickall)"
+    },
+    {
+      "name": "Franklin D. Roosevelt",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Franklin_D._Roosevelt"
+    },
+    {
+      "name": "Freckled Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Freckled_Morty"
+    },
+    {
+      "name": "Fred Bunks",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Fred_Bunks"
+    },
+    {
+      "name": "Freedom Fighters Crew",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Freedom_Fighters_Crew"
+    },
+    {
+      "name": "Furp Rock",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Furp_Rock"
+    },
+    {
+      "name": "Futuristic Cyborg Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Futuristic_Cyborg_Morty"
+    },
+    {
+      "name": "Galactic Federation",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Galactic_Federation"
+    },
+    {
+      "name": "Galactic Federation Prison",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Galactic_Federation_Prison"
+    },
+    {
+      "name": "Galactic Sauce Vault",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Galactic_Sauce_Vault"
+    },
+    {
+      "name": "Garage",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Garage"
+    },
+    {
+      "name": "Garblovians",
+      "reason": "A species page rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Garblovians"
+    },
+    {
+      "name": "Garthamor",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Garthamor"
+    },
+    {
+      "name": "Gary",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gary"
+    },
+    {
+      "name": "Gazorpians",
+      "reason": "A species page rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gazorpians"
+    },
+    {
+      "name": "Gear World",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gear_World"
+    },
+    {
+      "name": "Geardude",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Geardude"
+    },
+    {
+      "name": "General Ronkonkomus Joe",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/General_Ronkonkomus_Joe"
+    },
+    {
+      "name": "Genius Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Genius_Morty"
+    },
+    {
+      "name": "Ghost in a Jar",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ghost_in_a_Jar"
+    },
+    {
+      "name": "Giant butt-eating Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Giant_butt-eating_Morty"
+    },
+    {
+      "name": "Giant butt-eating Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Giant_butt-eating_Rick"
+    },
+    {
+      "name": "Giant Court",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Giant_Court"
+    },
+    {
+      "name": "Gill-Man",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gill-Man"
+    },
+    {
+      "name": "Glar",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Glar"
+    },
+    {
+      "name": "Glarb",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Glarb"
+    },
+    {
+      "name": "Glizop",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Glizop"
+    },
+    {
+      "name": "Glockenspiel Beth",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Glockenspiel_Beth"
+    },
+    {
+      "name": "Glockenspiel Jerry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Glockenspiel_Jerry"
+    },
+    {
+      "name": "Glockenspiel Summer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Glockenspiel_Summer"
+    },
+    {
+      "name": "Glootie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Glootie"
+    },
+    {
+      "name": "Glorzo",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Glorzo"
+    },
+    {
+      "name": "Gobblers",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gobblers"
+    },
+    {
+      "name": "Goddess Beth",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Goddess_Beth"
+    },
+    {
+      "name": "Godiva",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Godiva"
+    },
+    {
+      "name": "Googa Aliens",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Googa_Aliens"
+    },
+    {
+      "name": "Googas",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Googas"
+    },
+    {
+      "name": "Gorpathian Dermaks",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gorpathian_Dermaks"
+    },
+    {
+      "name": "Governor of Virginia",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Governor_of_Virginia"
+    },
+    {
+      "name": "Grace",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Grace"
+    },
+    {
+      "name": "Grace Smith",
+      "reason": "Under-16 or teen depiction: Age 14",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Grace_Smith"
+    },
+    {
+      "name": "Grandpa's Spaceship",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Grandpa's_Spaceship"
+    },
+    {
+      "name": "Green Alien",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Green_Alien"
+    },
+    {
+      "name": "Green Alien's son",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Green_Alien's_son"
+    },
+    {
+      "name": "Green Alien's wife",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Green_Alien's_wife"
+    },
+    {
+      "name": "Gromflom Prime",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gromflom_Prime"
+    },
+    {
+      "name": "Gromflomite Queen",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gromflomite_Queen"
+    },
+    {
+      "name": "Gromflomites",
+      "reason": "A species page rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gromflomites"
+    },
+    {
+      "name": "Guffy Chachaco",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Guffy_Chachaco"
+    },
+    {
+      "name": "Gul'Karna",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Gul'Karna"
+    },
+    {
+      "name": "Guy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Guy"
+    },
+    {
+      "name": "Hamurai",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Hamurai"
+    },
+    {
+      "name": "Harold the Garbage Goober",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Harold_the_Garbage_Goober"
+    },
+    {
+      "name": "Harry Herpson Herpsons",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Harry_Herpson_Herpsons"
+    },
+    {
+      "name": "Harry Herpson High School",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Harry_Herpson_High_School"
+    },
+    {
+      "name": "Headism",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Headism"
+    },
+    {
+      "name": "Healthy Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Healthy_Rick"
+    },
+    {
+      "name": "Hell Demons",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Hell_Demons"
+    },
+    {
+      "name": "Henchweeds",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Henchweeds"
+    },
+    {
+      "name": "Heroin Keith",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Heroin_Keith"
+    },
+    {
+      "name": "Hog Resistance",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Hog_Resistance"
+    },
+    {
+      "name": "Homesteader Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Homesteader_Rick"
+    },
+    {
+      "name": "Hoovy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Hoovy"
+    },
+    {
+      "name": "Hothead Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Hothead_Rick"
+    },
+    {
+      "name": "Hugh Jackman (character)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Hugh_Jackman_(character)"
+    },
+    {
+      "name": "Human Fangirl",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Human_Fangirl"
+    },
+    {
+      "name": "Ice Cube",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ice_Cube"
+    },
+    {
+      "name": "Imperfect",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Imperfect"
+    },
+    {
+      "name": "Indestructalegs Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Indestructalegs_Rick"
+    },
+    {
+      "name": "Infinity",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Infinity"
+    },
+    {
+      "name": "Interdimensional Rift",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Interdimensional_Rift"
+    },
+    {
+      "name": "Invisi-troopers",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Invisi-troopers"
+    },
+    {
+      "name": "Itchy Smith",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Itchy_Smith"
+    },
+    {
+      "name": "Itchy's granddaughter",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Itchy's_granddaughter"
+    },
+    {
+      "name": "Jack the Ripper",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jack_the_Ripper"
+    },
+    {
+      "name": "Jackie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jackie"
+    },
+    {
+      "name": "Jackpoo",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jackpoo"
+    },
+    {
+      "name": "Jackson-X Smith",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jackson-X_Smith"
+    },
+    {
+      "name": "Jacqueline",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jacqueline"
+    },
+    {
+      "name": "Jagoff",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jagoff"
+    },
+    {
+      "name": "Jaguar",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jaguar"
+    },
+    {
+      "name": "James Gunn (character)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/James_Gunn_(character)"
+    },
+    {
+      "name": "Jan-Michael Vincent",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jan-Michael_Vincent"
+    },
+    {
+      "name": "Japheth",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Japheth"
+    },
+    {
+      "name": "Jeff",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jeff"
+    },
+    {
+      "name": "Jeffrey Dahmer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jeffrey_Dahmer"
+    },
+    {
+      "name": "Jennith Padrow-Chunt",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jennith_Padrow-Chunt"
+    },
+    {
+      "name": "Jerricky",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerricky"
+    },
+    {
+      "name": "Jerry and Beth's Room",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_and_Beth's_Room"
+    },
+    {
+      "name": "Jerry Jr.",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Jr."
+    },
+    {
+      "name": "Jerry Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Rick"
+    },
+    {
+      "name": "Jerry Smith (304-X)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Smith_(304-X)"
+    },
+    {
+      "name": "Jerry Smith (C-130)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Smith_(C-130)"
+    },
+    {
+      "name": "Jerry Smith (C-131)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Smith_(C-131)"
+    },
+    {
+      "name": "Jerry Smith (C-132)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Smith_(C-132)"
+    },
+    {
+      "name": "Jerry Smith (D-324)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Smith_(D-324)"
+    },
+    {
+      "name": "Jerry Smith (M-616)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Smith_(M-616)"
+    },
+    {
+      "name": "Jerry Smith (Parmesan Dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry_Smith_(Parmesan_Dimension)"
+    },
+    {
+      "name": "Jerry's Apartment",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry's_Apartment"
+    },
+    {
+      "name": "Jerry's Man Cave",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry's_Man_Cave"
+    },
+    {
+      "name": "Jerry's school friend",
+      "reason": "Unnamed placeholder entry; the title is a relationship description",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerry's_school_friend"
+    },
+    {
+      "name": "Jerryboree",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerryboree"
+    },
+    {
+      "name": "Jerryboree receptionist",
+      "reason": "Unnamed background entry; the title is a placeholder description",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jerryboree_receptionist"
+    },
+    {
+      "name": "Jessica (C-130)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jessica_(C-130)"
+    },
+    {
+      "name": "Jessica (C-131)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jessica_(C-131)"
+    },
+    {
+      "name": "Jessica (Parmesan Dimension)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jessica_(Parmesan_Dimension)"
+    },
+    {
+      "name": "Jessica Prime",
+      "reason": "Under-16 or teen depiction: Wiki states only \"Teens\"; she is Morty's classmate, so plausibly under 16",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jessica_Prime"
+    },
+    {
+      "name": "Jessica's Grandma",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jessica's_Grandma"
+    },
+    {
+      "name": "Jesus Christ",
+      "reason": "A real-world religious figure, not a fictional character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jesus_Christ"
+    },
+    {
+      "name": "Jez",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jez"
+    },
+    {
+      "name": "Jimmy Haddicker",
+      "reason": "Under-16 or teen depiction: Described as a boy at Harry Herpson High School",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jimmy_Haddicker"
+    },
+    {
+      "name": "Jimmy Jamerson",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jimmy_Jamerson"
+    },
+    {
+      "name": "Joanna",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Joanna"
+    },
+    {
+      "name": "Jodie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jodie"
+    },
+    {
+      "name": "Joe Rogan",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Joe_Rogan"
+    },
+    {
+      "name": "Johnny Carson",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Johnny_Carson"
+    },
+    {
+      "name": "Johnny Depp",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Johnny_Depp"
+    },
+    {
+      "name": "Jons",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Jons"
+    },
+    {
+      "name": "Joseph Campbell",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Joseph_Campbell"
+    },
+    {
+      "name": "Josiah",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Josiah"
+    },
+    {
+      "name": "Josuke Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Josuke_Rick"
+    },
+    {
+      "name": "Joyce Smith",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Joyce_Smith"
+    },
+    {
+      "name": "Joyce Smith (5126)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Joyce_Smith_(5126)"
+    },
+    {
+      "name": "Joyce Smith (C-131)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Joyce_Smith_(C-131)"
+    },
+    {
+      "name": "Joyce Smith (Parmesan Dimension)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Joyce_Smith_(Parmesan_Dimension)"
+    },
+    {
+      "name": "Judge",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Judge"
+    },
+    {
+      "name": "Judge Observer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Judge_Observer"
+    },
+    {
+      "name": "Julian Hapsburg",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Julian_Hapsburg"
+    },
+    {
+      "name": "Kanye's B-Day Song",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kanye's_B-Day_Song"
+    },
+    {
+      "name": "Karen Jamerson",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Karen_Jamerson"
+    },
+    {
+      "name": "Karvesshians",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Karvesshians"
+    },
+    {
+      "name": "Katarina",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Katarina"
+    },
+    {
+      "name": "Katherine Heffelfinger",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Katherine_Heffelfinger"
+    },
+    {
+      "name": "Kathy Ireland",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kathy_Ireland"
+    },
+    {
+      "name": "Katie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Katie"
+    },
+    {
+      "name": "Kendra",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kendra"
+    },
+    {
+      "name": "Kenneth",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kenneth"
+    },
+    {
+      "name": "Kevin (Rick: A Mort Well Lived)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kevin_(Rick%3A_A_Mort_Well_Lived)"
+    },
+    {
+      "name": "Key Catcher",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Key_Catcher"
+    },
+    {
+      "name": "Kickpuncher",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kickpuncher"
+    },
+    {
+      "name": "Killer Droid Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Killer_Droid_Rick"
+    },
+    {
+      "name": "King Jellybean",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/King_Jellybean"
+    },
+    {
+      "name": "King of the Sun",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/King_of_the_Sun"
+    },
+    {
+      "name": "King Stephen",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/King_Stephen"
+    },
+    {
+      "name": "Kitchen",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kitchen"
+    },
+    {
+      "name": "Kitlers",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kitlers"
+    },
+    {
+      "name": "Knights of the Sun",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Knights_of_the_Sun"
+    },
+    {
+      "name": "Krandor",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Krandor"
+    },
+    {
+      "name": "Kristen Stewart",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kristen_Stewart"
+    },
+    {
+      "name": "Krombopulos Amy",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Krombopulos_Amy"
+    },
+    {
+      "name": "Kwyatt",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Kwyatt"
+    },
+    {
+      "name": "Lawrence Maps",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Lawrence_Maps"
+    },
+    {
+      "name": "Lawyer Observer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Lawyer_Observer"
+    },
+    {
+      "name": "Leah",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Leah"
+    },
+    {
+      "name": "Leg Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Leg_Rick"
+    },
+    {
+      "name": "Legion of Hitlers",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Legion_of_Hitlers"
+    },
+    {
+      "name": "Leonard Smith",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Leonard_Smith"
+    },
+    {
+      "name": "Leonard Smith (5126)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Leonard_Smith_(5126)"
+    },
+    {
+      "name": "Leonard Smith (C-131)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Leonard_Smith_(C-131)"
+    },
+    {
+      "name": "Leonard Smith (Parmesan Dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Leonard_Smith_(Parmesan_Dimension)"
+    },
+    {
+      "name": "Leonard's Brother",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Leonard's_Brother"
+    },
+    {
+      "name": "List of real world events",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/List_of_real_world_events"
+    },
+    {
+      "name": "Lithium-P",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Lithium-P"
+    },
+    {
+      "name": "Little Mike",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Little_Mike"
+    },
+    {
+      "name": "Little Ricky Wrap-it-up",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Little_Ricky_Wrap-it-up"
+    },
+    {
+      "name": "Liu Sin",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Liu_Sin"
+    },
+    {
+      "name": "Living Room",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Living_Room"
+    },
+    {
+      "name": "Lizzy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Lizzy"
+    },
+    {
+      "name": "Loch Ness Monster",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Loch_Ness_Monster"
+    },
+    {
+      "name": "Lockerean",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Lockerean"
+    },
+    {
+      "name": "Logic (character)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Logic_(character)"
+    },
+    {
+      "name": "Lucius Needful",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Lucius_Needful"
+    },
+    {
+      "name": "Maa'lgamia Screnshun",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Maa'lgamia_Screnshun"
+    },
+    {
+      "name": "Madame President",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Madame_President"
+    },
+    {
+      "name": "Madison",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Madison"
+    },
+    {
+      "name": "Maggie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Maggie"
+    },
+    {
+      "name": "Magma-T",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Magma-T"
+    },
+    {
+      "name": "Mailboxians",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mailboxians"
+    },
+    {
+      "name": "Mailman",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mailman"
+    },
+    {
+      "name": "Marc Ellerby",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Marc_Ellerby"
+    },
+    {
+      "name": "Marcus",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Marcus"
+    },
+    {
+      "name": "Mario",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mario"
+    },
+    {
+      "name": "Marjorie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Marjorie"
+    },
+    {
+      "name": "Marquis of Mars",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Marquis_of_Mars"
+    },
+    {
+      "name": "Marvin D",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Marvin_D"
+    },
+    {
+      "name": "Mary",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mary"
+    },
+    {
+      "name": "Mary Lou",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mary_Lou"
+    },
+    {
+      "name": "Matrix Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Matrix_Morty"
+    },
+    {
+      "name": "Matrix Summer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Matrix_Summer"
+    },
+    {
+      "name": "Mega Gargantuans",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mega_Gargantuans"
+    },
+    {
+      "name": "Melody",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Melody"
+    },
+    {
+      "name": "Memory Beths",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Memory_Beths"
+    },
+    {
+      "name": "Memory Diane",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Memory_Diane"
+    },
+    {
+      "name": "Memory Gene",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Memory_Gene"
+    },
+    {
+      "name": "Memory Parasites",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Memory_Parasites"
+    },
+    {
+      "name": "Memory Tammy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Memory_Tammy"
+    },
+    {
+      "name": "Merpal's Mall",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Merpal's_Mall"
+    },
+    {
+      "name": "Meteors",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Meteors"
+    },
+    {
+      "name": "Michael (The ABC's of Beth)",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Michael_(The_ABC's_of_Beth)"
+    },
+    {
+      "name": "Michael (Wet Kuat Amortican Summer)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Michael_(Wet_Kuat_Amortican_Summer)"
+    },
+    {
+      "name": "Michael Nathaniel",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Michael_Nathaniel"
+    },
+    {
+      "name": "Miggs",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Miggs"
+    },
+    {
+      "name": "Mike Johnson",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mike_Johnson"
+    },
+    {
+      "name": "Mike Triscuit",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mike_Triscuit"
+    },
+    {
+      "name": "Miles Knightly",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Miles_Knightly"
+    },
+    {
+      "name": "Million Ants",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Million_Ants"
+    },
+    {
+      "name": "Mindblower Room",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mindblower_Room"
+    },
+    {
+      "name": "Miner Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Miner_Morty"
+    },
+    {
+      "name": "Miss Lead",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Miss_Lead"
+    },
+    {
+      "name": "Mongo Bongo",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mongo_Bongo"
+    },
+    {
+      "name": "Monitor Lord",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Monitor_Lord"
+    },
+    {
+      "name": "Monogatron Queen",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Monogatron_Queen"
+    },
+    {
+      "name": "Mooch Jerry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mooch_Jerry"
+    },
+    {
+      "name": "Mordi",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mordi"
+    },
+    {
+      "name": "Mort's Dimension",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mort's_Dimension"
+    },
+    {
+      "name": "Morty Jr. (C-130)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Jr._(C-130)"
+    },
+    {
+      "name": "Morty Jr. (Parmesan Dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Jr._(Parmesan_Dimension)"
+    },
+    {
+      "name": "Morty Mart",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Mart"
+    },
+    {
+      "name": "Morty Prime",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Prime"
+    },
+    {
+      "name": "Morty Smith",
+      "reason": "Under-16 or teen depiction: Age 14 throughout the series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith"
+    },
+    {
+      "name": "Morty Smith (304-X)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith_(304-X)"
+    },
+    {
+      "name": "Morty Smith (5126)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith_(5126)"
+    },
+    {
+      "name": "Morty Smith (9-2184C)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith_(9-2184C)"
+    },
+    {
+      "name": "Morty Smith (C-130)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith_(C-130)"
+    },
+    {
+      "name": "Morty Smith (C-132)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith_(C-132)"
+    },
+    {
+      "name": "Morty Smith (C-594)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith_(C-594)"
+    },
+    {
+      "name": "Morty Smith (Goo Monster Target)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith_(Goo_Monster_Target)"
+    },
+    {
+      "name": "Morty Smith (M-616)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith_(M-616)"
+    },
+    {
+      "name": "Morty Smith (Parmesan Dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty_Smith_(Parmesan_Dimension)"
+    },
+    {
+      "name": "Morty's Girlfriend",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty's_Girlfriend"
+    },
+    {
+      "name": "Morty's Room",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Morty's_Room"
+    },
+    {
+      "name": "Mortyburg",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mortyburg"
+    },
+    {
+      "name": "Mortyism",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mortyism"
+    },
+    {
+      "name": "Mouth Monster",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mouth_Monster"
+    },
+    {
+      "name": "Mr. Always Wants To Be Hunted",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Always_Wants_To_Be_Hunted"
+    },
+    {
+      "name": "Mr. Brothers",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Brothers"
+    },
+    {
+      "name": "Mr. Celery",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Celery"
+    },
+    {
+      "name": "Mr. Chimney",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Chimney"
+    },
+    {
+      "name": "Mr. Frundles",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Frundles"
+    },
+    {
+      "name": "Mr. Goldenfold (M-616)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Goldenfold_(M-616)"
+    },
+    {
+      "name": "Mr. Goldenfold (Wasp Universe)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Goldenfold_(Wasp_Universe)"
+    },
+    {
+      "name": "Mr. Goldenfold's Larvae",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Goldenfold's_Larvae"
+    },
+    {
+      "name": "Mr. Hapsburg",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Hapsburg"
+    },
+    {
+      "name": "Mr. Meeseeks (Kirkland)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Meeseeks_(Kirkland)"
+    },
+    {
+      "name": "Mr. Platinumfold",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Platinumfold"
+    },
+    {
+      "name": "Mr. Poopybutthole Prime",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Poopybutthole_Prime"
+    },
+    {
+      "name": "Mr. Stringbean",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Stringbean"
+    },
+    {
+      "name": "Mr. Twist",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mr._Twist"
+    },
+    {
+      "name": "Mrs. Nguyen",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mrs._Nguyen"
+    },
+    {
+      "name": "Mrs. Refrigerator",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mrs._Refrigerator"
+    },
+    {
+      "name": "Mummy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mummy"
+    },
+    {
+      "name": "Mutant Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mutant_Morty"
+    },
+    {
+      "name": "Mutant Sperm",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Mutant_Sperm"
+    },
+    {
+      "name": "Napoleon Bonaparte",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Napoleon_Bonaparte"
+    },
+    {
+      "name": "Nargles",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Nargles"
+    },
+    {
+      "name": "Naruto Smith",
+      "reason": "Under-16 or teen depiction: An infant offspring, nicknamed the Giant Incest Baby",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Naruto_Smith"
+    },
+    {
+      "name": "Neeeews Reporter",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Neeeews_Reporter"
+    },
+    {
+      "name": "Nega-Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Nega-Rick"
+    },
+    {
+      "name": "New Lizzy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/New_Lizzy"
+    },
+    {
+      "name": "Nick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Nick"
+    },
+    {
+      "name": "Night Beth",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Night_Beth"
+    },
+    {
+      "name": "Night Jerry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Night_Jerry"
+    },
+    {
+      "name": "Night Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Night_Morty"
+    },
+    {
+      "name": "Night Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Night_Rick"
+    },
+    {
+      "name": "Night Summer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Night_Summer"
+    },
+    {
+      "name": "Nikto",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Nikto"
+    },
+    {
+      "name": "No-Outline Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/No-Outline_Morty"
+    },
+    {
+      "name": "Noelle Goldenfold",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Noelle_Goldenfold"
+    },
+    {
+      "name": "Noelle Platinumfold",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Noelle_Platinumfold"
+    },
+    {
+      "name": "Nunzumel",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Nunzumel"
+    },
+    {
+      "name": "Nyarlathotep",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Nyarlathotep"
+    },
+    {
+      "name": "Oddjob Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Oddjob_Rick"
+    },
+    {
+      "name": "Old God Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Old_God_Rick"
+    },
+    {
+      "name": "Old Lady Thompson",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Old_Lady_Thompson"
+    },
+    {
+      "name": "Old M. Hucksbee",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Old_M._Hucksbee"
+    },
+    {
+      "name": "Onyx",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Onyx"
+    },
+    {
+      "name": "Palm D'Or",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Palm_D'Or"
+    },
+    {
+      "name": "Pants on Head Mutant Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Pants_on_Head_Mutant_Morty"
+    },
+    {
+      "name": "Parmesan Dimension",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Parmesan_Dimension"
+    },
+    {
+      "name": "Parmesan Dimension (character)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Parmesan_Dimension_(character)"
+    },
+    {
+      "name": "Partially sighted aliens",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Partially_sighted_aliens"
+    },
+    {
+      "name": "Paul Fleishman (Five o'clock shadow dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Paul_Fleishman_(Five_o'clock_shadow_dimension)"
+    },
+    {
+      "name": "Peacock Jones",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Peacock_Jones"
+    },
+    {
+      "name": "Pencilvester",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Pencilvester"
+    },
+    {
+      "name": "Peter",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Peter"
+    },
+    {
+      "name": "Peter Casey",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Peter_Casey"
+    },
+    {
+      "name": "Phone Universe",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Phone_Universe"
+    },
+    {
+      "name": "Photography Raptor",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Photography_Raptor"
+    },
+    {
+      "name": "Pickles the Drummer",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Pickles_the_Drummer"
+    },
+    {
+      "name": "Pissmaster",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Pissmaster"
+    },
+    {
+      "name": "Pissmaster's daughter",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Pissmaster's_daughter"
+    },
+    {
+      "name": "Pizza Box Robot",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Pizza_Box_Robot"
+    },
+    {
+      "name": "Planet Squanch",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Planet_Squanch"
+    },
+    {
+      "name": "Planetina",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Planetina"
+    },
+    {
+      "name": "Poncho",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Poncho"
+    },
+    {
+      "name": "Poñeta",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Po%C3%B1eta"
+    },
+    {
+      "name": "Poop Jesus",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Poop_Jesus"
+    },
+    {
+      "name": "Poopy Jr.",
+      "reason": "Under-16 or teen depiction: The child of Mr. and Mrs. Poopybutthole, also called Baby Poopybutthole",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Poopy_Jr."
+    },
+    {
+      "name": "Pop-Pop",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Pop-Pop"
+    },
+    {
+      "name": "Precogs",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Precogs"
+    },
+    {
+      "name": "President Jerry",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/President_Jerry"
+    },
+    {
+      "name": "Previous Leon",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Previous_Leon"
+    },
+    {
+      "name": "Priest Witherspoon",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Priest_Witherspoon"
+    },
+    {
+      "name": "Prime Dimension",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Prime_Dimension"
+    },
+    {
+      "name": "Prime Dimension (character)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Prime_Dimension_(character)"
+    },
+    {
+      "name": "Princess Decoria",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Princess_Decoria"
+    },
+    {
+      "name": "Professor Tock",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Professor_Tock"
+    },
+    {
+      "name": "Prosecutor Observer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Prosecutor_Observer"
+    },
+    {
+      "name": "Protago Nick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Protago_Nick"
+    },
+    {
+      "name": "Punchy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Punchy"
+    },
+    {
+      "name": "Purple Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Purple_Morty"
+    },
+    {
+      "name": "Purpose Robot",
+      "reason": "A Pocket Mortys gadget, not a series character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Purpose_Robot"
+    },
+    {
+      "name": "Rachel",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rachel"
+    },
+    {
+      "name": "Randotron",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Randotron"
+    },
+    {
+      "name": "Rebel Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rebel_Rick"
+    },
+    {
+      "name": "Recapricorn",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Recapricorn"
+    },
+    {
+      "name": "Redwood",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Redwood"
+    },
+    {
+      "name": "Reek",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Reek"
+    },
+    {
+      "name": "Reggie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Reggie"
+    },
+    {
+      "name": "Reinhard Kincaid",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Reinhard_Kincaid"
+    },
+    {
+      "name": "Reverse Giraffe",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Reverse_Giraffe"
+    },
+    {
+      "name": "Rhett Caan",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rhett_Caan"
+    },
+    {
+      "name": "Ricardo Montoya",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ricardo_Montoya"
+    },
+    {
+      "name": "Richard",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Richard"
+    },
+    {
+      "name": "Rick and Morty Answer IGN Questions",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_and_Morty_Answer_IGN_Questions"
+    },
+    {
+      "name": "Rick and Morty Character Guide",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_and_Morty_Character_Guide"
+    },
+    {
+      "name": "Rick and Morty Glow-in-the-Dark Coloring Book",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_and_Morty_Glow-in-the-Dark_Coloring_Book"
+    },
+    {
+      "name": "Rick and Morty Official Coloring Book",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_and_Morty_Official_Coloring_Book"
+    },
+    {
+      "name": "Rick and Morty Play Trover Saves the Universe",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_and_Morty_Play_Trover_Saves_the_Universe"
+    },
+    {
+      "name": "Rick and Morty: The Official Coloring Book: Sometimes Science is More Art Than Science",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_and_Morty%3A_The_Official_Coloring_Book%3A_Sometimes_Science_is_More_Art_Than_Science"
+    },
+    {
+      "name": "Rick and Morty: The Official Cookbook",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_and_Morty%3A_The_Official_Cookbook"
+    },
+    {
+      "name": "Rick Jerry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Jerry"
+    },
+    {
+      "name": "Rick Prime (Council of Ricks)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Prime_(Council_of_Ricks)"
+    },
+    {
+      "name": "Rick Sanchez (5126)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(5126)"
+    },
+    {
+      "name": "Rick Sanchez (C-130)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(C-130)"
+    },
+    {
+      "name": "Rick Sanchez (C-131)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(C-131)"
+    },
+    {
+      "name": "Rick Sanchez (C-132)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(C-132)"
+    },
+    {
+      "name": "Rick Sanchez (D716-B)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(D716-B)"
+    },
+    {
+      "name": "Rick Sanchez (D716)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(D716)"
+    },
+    {
+      "name": "Rick Sanchez (dictator Morty's Rick)",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(dictator_Morty's_Rick)"
+    },
+    {
+      "name": "Rick Sanchez (Goo Monster Target)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(Goo_Monster_Target)"
+    },
+    {
+      "name": "Rick Sanchez (J19α7)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(J19%CE%B17)"
+    },
+    {
+      "name": "Rick Sanchez (K-22)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(K-22)"
+    },
+    {
+      "name": "Rick Sanchez (M-616)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(M-616)"
+    },
+    {
+      "name": "Rick Sanchez (Parmesan Dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(Parmesan_Dimension)"
+    },
+    {
+      "name": "Rick Sanchez (S-223)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick_Sanchez_(S-223)"
+    },
+    {
+      "name": "Rick's Father",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick's_Father"
+    },
+    {
+      "name": "Rick's Foal",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick's_Foal"
+    },
+    {
+      "name": "Rick's Room",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rick's_Room"
+    },
+    {
+      "name": "Ricklets",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ricklets"
+    },
+    {
+      "name": "Rickstaverse: McGlaargle Issues",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rickstaverse%3A_McGlaargle_Issues"
+    },
+    {
+      "name": "Riddler Hitler",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Riddler_Hitler"
+    },
+    {
+      "name": "Robert",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Robert"
+    },
+    {
+      "name": "Robo Trees",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Robo_Trees"
+    },
+    {
+      "name": "Robo-Ghost",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Robo-Ghost"
+    },
+    {
+      "name": "Robobros",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Robobros"
+    },
+    {
+      "name": "Robot Soldiers",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Robot_Soldiers"
+    },
+    {
+      "name": "Rodent Morty",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rodent_Morty"
+    },
+    {
+      "name": "Roger Wayne Marder",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Roger_Wayne_Marder"
+    },
+    {
+      "name": "Rosy Parsons",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rosy_Parsons"
+    },
+    {
+      "name": "Ruben",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ruben"
+    },
+    {
+      "name": "Rule 63 Cosplay Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rule_63_Cosplay_Rick"
+    },
+    {
+      "name": "Running Bird",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Running_Bird"
+    },
+    {
+      "name": "Rurtaugh",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Rurtaugh"
+    },
+    {
+      "name": "Ruth Bader Ginsburg",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ruth_Bader_Ginsburg"
+    },
+    {
+      "name": "Sal",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sal"
+    },
+    {
+      "name": "Salvatron",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Salvatron"
+    },
+    {
+      "name": "Samantha (Ricker than Fiction)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Samantha_(Ricker_than_Fiction)"
+    },
+    {
+      "name": "Sandy (comics character)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sandy_(comics_character)"
+    },
+    {
+      "name": "Sandy (Valkyrick)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sandy_(Valkyrick)"
+    },
+    {
+      "name": "Scarecrow Beth",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Scarecrow_Beth"
+    },
+    {
+      "name": "Scarecrow Jerry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Scarecrow_Jerry"
+    },
+    {
+      "name": "Scarecrow Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Scarecrow_Morty"
+    },
+    {
+      "name": "Scarecrow Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Scarecrow_Rick"
+    },
+    {
+      "name": "Scarecrow Summer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Scarecrow_Summer"
+    },
+    {
+      "name": "Scary Brandon",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Scary_Brandon"
+    },
+    {
+      "name": "Scary Melissa",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Scary_Melissa"
+    },
+    {
+      "name": "Scary Olderson",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Scary_Olderson"
+    },
+    {
+      "name": "Scary Terry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Scary_Terry"
+    },
+    {
+      "name": "Sci-Fi Politician Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sci-Fi_Politician_Rick"
+    },
+    {
+      "name": "SEAL Team Ricks",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/SEAL_Team_Ricks"
+    },
+    {
+      "name": "Seek 'n' Find",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Seek_'n'_Find"
+    },
+    {
+      "name": "Self-Referential Six",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Self-Referential_Six"
+    },
+    {
+      "name": "SeRicknity (2019)",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/SeRicknity_(2019)"
+    },
+    {
+      "name": "Shadow Council of Ricks",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Shadow_Council_of_Ricks"
+    },
+    {
+      "name": "Shadow Jacker",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Shadow_Jacker"
+    },
+    {
+      "name": "Shane",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Shane"
+    },
+    {
+      "name": "Sheriff",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sheriff"
+    },
+    {
+      "name": "Sheriff Roy",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sheriff_Roy"
+    },
+    {
+      "name": "Shoney's",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Shoney's"
+    },
+    {
+      "name": "Short Shorts Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Short_Shorts_Morty"
+    },
+    {
+      "name": "Show Me What You Got: The Gallery 1988 Artwork",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Show_Me_What_You_Got%3A_The_Gallery_1988_Artwork"
+    },
+    {
+      "name": "Shrimp Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Shrimp_Morty"
+    },
+    {
+      "name": "Simulation Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Simulation_Morty"
+    },
+    {
+      "name": "Singing Robot",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Singing_Robot"
+    },
+    {
+      "name": "Sir Helios",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sir_Helios"
+    },
+    {
+      "name": "Slice of cake",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Slice_of_cake"
+    },
+    {
+      "name": "Sliced Rick (Chili Dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sliced_Rick_(Chili_Dimension)"
+    },
+    {
+      "name": "Slippy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Slippy"
+    },
+    {
+      "name": "Slow Jamz Rick",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Slow_Jamz_Rick"
+    },
+    {
+      "name": "Slow Mobius's daughter",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Slow_Mobius's_daughter"
+    },
+    {
+      "name": "Slow Mobius's son",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Slow_Mobius's_son"
+    },
+    {
+      "name": "Slow Mobius's wife",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Slow_Mobius's_wife"
+    },
+    {
+      "name": "Smith Residence",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Smith_Residence"
+    },
+    {
+      "name": "Snake Abraham Lincoln",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Snake_Abraham_Lincoln"
+    },
+    {
+      "name": "Snake Arms",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Snake_Arms"
+    },
+    {
+      "name": "Snake President",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Snake_President"
+    },
+    {
+      "name": "Sonia Sotomayor",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sonia_Sotomayor"
+    },
+    {
+      "name": "Space Beth (Parmesan Dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Space_Beth_(Parmesan_Dimension)"
+    },
+    {
+      "name": "Space Cruiser",
+      "reason": "A vehicle, not a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Space_Cruiser"
+    },
+    {
+      "name": "Space Jerry",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Space_Jerry"
+    },
+    {
+      "name": "Space Morty",
+      "reason": "Under-16 or teen depiction: A version of Morty, age 14",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Space_Morty"
+    },
+    {
+      "name": "Space Snakes",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Space_Snakes"
+    },
+    {
+      "name": "Species (Beth and Summer)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Species_(Beth_and_Summer)"
+    },
+    {
+      "name": "Spectre of Undeath",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Spectre_of_Undeath"
+    },
+    {
+      "name": "Sperm Queen",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sperm_Queen"
+    },
+    {
+      "name": "Spoogler",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Spoogler"
+    },
+    {
+      "name": "St. Equis Hospital",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/St._Equis_Hospital"
+    },
+    {
+      "name": "Stacy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Stacy"
+    },
+    {
+      "name": "Stan Lee Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Stan_Lee_Rick"
+    },
+    {
+      "name": "Steve (Mortyplicity)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Steve_(Mortyplicity)"
+    },
+    {
+      "name": "Steve (Promortyus)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Steve_(Promortyus)"
+    },
+    {
+      "name": "Steve Graynor",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Steve_Graynor"
+    },
+    {
+      "name": "Sticky",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sticky"
+    },
+    {
+      "name": "Story Train Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Story_Train_Morty"
+    },
+    {
+      "name": "Story Train Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Story_Train_Rick"
+    },
+    {
+      "name": "Straw Hat Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Straw_Hat_Morty"
+    },
+    {
+      "name": "Subject One",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Subject_One"
+    },
+    {
+      "name": "Sublevel B1",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sublevel_B1"
+    },
+    {
+      "name": "Sublevel B10",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sublevel_B10"
+    },
+    {
+      "name": "Sublevel B15",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sublevel_B15"
+    },
+    {
+      "name": "Sublevel B2",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sublevel_B2"
+    },
+    {
+      "name": "Sublevel B3",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sublevel_B3"
+    },
+    {
+      "name": "Summer Smith (304-X)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith_(304-X)"
+    },
+    {
+      "name": "Summer Smith (5126)",
+      "reason": "Alternate-dimension variant of a character already in the deck; the parenthetical dimension tag is not a valid card name",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith_(5126)"
+    },
+    {
+      "name": "Summer Smith (C-1239)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith_(C-1239)"
+    },
+    {
+      "name": "Summer Smith (C-130)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith_(C-130)"
+    },
+    {
+      "name": "Summer Smith (C-132)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith_(C-132)"
+    },
+    {
+      "name": "Summer Smith (M-616)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith_(M-616)"
+    },
+    {
+      "name": "Summer Smith (Parmesan Dimension)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith_(Parmesan_Dimension)"
+    },
+    {
+      "name": "Summer Smith (S-223)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer_Smith_(S-223)"
+    },
+    {
+      "name": "Summer's Boyfriend",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer's_Boyfriend"
+    },
+    {
+      "name": "Summer's Future",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer's_Future"
+    },
+    {
+      "name": "Summer's Girlfriend",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer's_Girlfriend"
+    },
+    {
+      "name": "Summer's Room",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Summer's_Room"
+    },
+    {
+      "name": "Sunglasses Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sunglasses_Morty"
+    },
+    {
+      "name": "Sunglasses Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sunglasses_Rick"
+    },
+    {
+      "name": "Swamptopus",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Swamptopus"
+    },
+    {
+      "name": "Sympathid",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Sympathid"
+    },
+    {
+      "name": "Tag-Man",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tag-Man"
+    },
+    {
+      "name": "Tannenbaum",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tannenbaum"
+    },
+    {
+      "name": "Tanya Radcliffe",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tanya_Radcliffe"
+    },
+    {
+      "name": "Task Force Alpha",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Task_Force_Alpha"
+    },
+    {
+      "name": "Ted",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ted"
+    },
+    {
+      "name": "Teddy Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Teddy_Rick"
+    },
+    {
+      "name": "Terrence",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Terrence"
+    },
+    {
+      "name": "The Amazing Johnathan",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Amazing_Johnathan"
+    },
+    {
+      "name": "The Art of Rick and Morty",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Art_of_Rick_and_Morty"
+    },
+    {
+      "name": "The Art of Rick and Morty Volume 2",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Art_of_Rick_and_Morty_Volume_2"
+    },
+    {
+      "name": "The Brachiosaurus",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Brachiosaurus"
+    },
+    {
+      "name": "The Citadel",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Citadel"
+    },
+    {
+      "name": "The Collective",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Collective"
+    },
+    {
+      "name": "The Defiance",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Defiance"
+    },
+    {
+      "name": "The High Intern",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_High_Intern"
+    },
+    {
+      "name": "The Kerblin",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Kerblin"
+    },
+    {
+      "name": "The New Galactic Federation",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_New_Galactic_Federation"
+    },
+    {
+      "name": "The One True Morty",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_One_True_Morty"
+    },
+    {
+      "name": "The Pentagon",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Pentagon"
+    },
+    {
+      "name": "The Pope",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Pope"
+    },
+    {
+      "name": "The President (Ice Cream Universe)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_President_(Ice_Cream_Universe)"
+    },
+    {
+      "name": "The Queen",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Queen"
+    },
+    {
+      "name": "The Shape Shiftress",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Shape_Shiftress"
+    },
+    {
+      "name": "The Triceratops",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Triceratops"
+    },
+    {
+      "name": "The Tyrannosaurus",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Tyrannosaurus"
+    },
+    {
+      "name": "The Vindicators",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Vindicators"
+    },
+    {
+      "name": "The Wizard",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_Wizard"
+    },
+    {
+      "name": "The World According to Rick",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/The_World_According_to_Rick"
+    },
+    {
+      "name": "Thomas Lipnip",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Thomas_Lipnip"
+    },
+    {
+      "name": "Tiara Why",
+      "reason": "Real person appearing as themselves",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tiara_Why"
+    },
+    {
+      "name": "Tibs",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tibs"
+    },
+    {
+      "name": "Tickets Please Guy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tickets_Please_Guy"
+    },
+    {
+      "name": "Tim",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tim"
+    },
+    {
+      "name": "Time Cops",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Time_Cops"
+    },
+    {
+      "name": "Timmy Smith",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Timmy_Smith"
+    },
+    {
+      "name": "Timmy Timtim",
+      "reason": "Under-16 or teen depiction: Described as a student at Harry Herpson High School",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Timmy_Timtim"
+    },
+    {
+      "name": "Tina-Teers",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tina-Teers"
+    },
+    {
+      "name": "Tinkles",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tinkles"
+    },
+    {
+      "name": "Titanium D",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Titanium_D"
+    },
+    {
+      "name": "Toby Matthews",
+      "reason": "Under-16 or teen depiction: Described as a boy at Harry Herpson High School",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Toby_Matthews"
+    },
+    {
+      "name": "Tom (Air Force Wong)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tom_(Air_Force_Wong)"
+    },
+    {
+      "name": "Tom (C-132)",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tom_(C-132)"
+    },
+    {
+      "name": "Tom (Observer)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tom_(Observer)"
+    },
+    {
+      "name": "Tom Hanks",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tom_Hanks"
+    },
+    {
+      "name": "Tony (Rick: A Mort Well Lived)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tony_(Rick%3A_A_Mort_Well_Lived)"
+    },
+    {
+      "name": "Tony (The Old Man and the Seat)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tony_(The_Old_Man_and_the_Seat)"
+    },
+    {
+      "name": "Tony Hawk",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tony_Hawk"
+    },
+    {
+      "name": "Tony's Wife",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tony's_Wife"
+    },
+    {
+      "name": "Tophat Jones",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tophat_Jones"
+    },
+    {
+      "name": "Toxic Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Toxic_Morty"
+    },
+    {
+      "name": "Toxic Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Toxic_Rick"
+    },
+    {
+      "name": "Trafficker Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Trafficker_Rick"
+    },
+    {
+      "name": "Trash of the Trash",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Trash_of_the_Trash"
+    },
+    {
+      "name": "Tree Warden",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tree_Warden"
+    },
+    {
+      "name": "Triple Trunks",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Triple_Trunks"
+    },
+    {
+      "name": "Troy",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Troy"
+    },
+    {
+      "name": "Truckula",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Truckula"
+    },
+    {
+      "name": "Tubesteak",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Tubesteak"
+    },
+    {
+      "name": "Turkey Monsters",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Turkey_Monsters"
+    },
+    {
+      "name": "Turkey President",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Turkey_President"
+    },
+    {
+      "name": "Turtleneck Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Turtleneck_Morty"
+    },
+    {
+      "name": "Turtleneck Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Turtleneck_Rick"
+    },
+    {
+      "name": "Two Crows",
+      "reason": "A pair of sidekicks rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Two_Crows"
+    },
+    {
+      "name": "Twothreefold",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Twothreefold"
+    },
+    {
+      "name": "Uli",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Uli"
+    },
+    {
+      "name": "Ultromflomites",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ultromflomites"
+    },
+    {
+      "name": "Uncle Barry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Uncle_Barry"
+    },
+    {
+      "name": "Uncle Nibbles",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Uncle_Nibbles"
+    },
+    {
+      "name": "Uncle Scoob",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Uncle_Scoob"
+    },
+    {
+      "name": "Uncle Steve",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Uncle_Steve"
+    },
+    {
+      "name": "Unity",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Unity"
+    },
+    {
+      "name": "Unnamed air woman",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Unnamed_air_woman"
+    },
+    {
+      "name": "Valhalla Vikings",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Valhalla_Vikings"
+    },
+    {
+      "name": "Ventriloquiver",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Ventriloquiver"
+    },
+    {
+      "name": "Verl",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Verl"
+    },
+    {
+      "name": "Vermigurber",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Vermigurber"
+    },
+    {
+      "name": "Vermigurber’s child",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Vermigurber%E2%80%99s_child"
+    },
+    {
+      "name": "Veronica Ann Bennet",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Veronica_Ann_Bennet"
+    },
+    {
+      "name": "Viscount of Venus",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Viscount_of_Venus"
+    },
+    {
+      "name": "Voiceovarian",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Voiceovarian"
+    },
+    {
+      "name": "Voltamatron",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Voltamatron"
+    },
+    {
+      "name": "Vomits Grocery",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Vomits_Grocery"
+    },
+    {
+      "name": "Vultureperson",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Vultureperson"
+    },
+    {
+      "name": "Waiter Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Waiter_Morty"
+    },
+    {
+      "name": "Wasp Beth",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Wasp_Beth"
+    },
+    {
+      "name": "Wasp Jerry",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Wasp_Jerry"
+    },
+    {
+      "name": "Wasp Morty",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Wasp_Morty"
+    },
+    {
+      "name": "Wasp Summer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Wasp_Summer"
+    },
+    {
+      "name": "Wendy Williams",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Wendy_Williams"
+    },
+    {
+      "name": "When Wolf (character)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/When_Wolf_(character)"
+    },
+    {
+      "name": "Whistler",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Whistler"
+    },
+    {
+      "name": "White House",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/White_House"
+    },
+    {
+      "name": "William Shakespeare",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/William_Shakespeare"
+    },
+    {
+      "name": "Winslow",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Winslow"
+    },
+    {
+      "name": "Wintergreen",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Wintergreen"
+    },
+    {
+      "name": "Wolf Man",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Wolf_Man"
+    },
+    {
+      "name": "Xander",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Xander"
+    },
+    {
+      "name": "Xing Ho",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Xing_Ho"
+    },
+    {
+      "name": "Yard",
+      "reason": "A location rather than a character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Yard"
+    },
+    {
+      "name": "Yellow Headed Doctor",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Yellow_Headed_Doctor"
+    },
+    {
+      "name": "Young Rick",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Young_Rick"
+    },
+    {
+      "name": "Zack Snyder (character)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Zack_Snyder_(character)"
+    },
+    {
+      "name": "Zadok Allen",
+      "reason": "Comic-only character, never appears in the animated series",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Zadok_Allen"
+    },
+    {
+      "name": "Zeep Xanflorp",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Zeep_Xanflorp"
+    },
+    {
+      "name": "Zoologist",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://rickandmorty.fandom.com/wiki/Zoologist"
+    }
+  ],
+  "notes": [
+    "Age policy is under-16 only, so Summer Smith (17), Tammy Guterman (17-18), Nancy (17), Ethan (17 or 18) and Tricia Lange (17) stay in the deck while Morty Smith (14), Evil Morty (14), Brad (15) and Grace Smith (14) are dropped. Every age is the wiki's own infobox value.",
+    "Card 0 is Rick Sanchez. Morty Smith is deliberately absent despite being a titular character: the wiki lists his age as 14, which the under-16 rule removes.",
+    "Alternate-dimension variants such as Rick Sanchez (C-131), Beth Smith (5126) and Jessica (Parmesan Dimension) are skipped because the parenthetical dimension tag is not a valid card name and the base character is already in the deck.",
+    "Every image clears the 50,000 px parallax gate.",
+    "Images are the full-resolution fandom page originals, never the scale-to-width-down variants. Per the agreed quality policy nothing was AI-upscaled, so most cards sit below the 2,000,000 px target in local-work/AGENTS.md, matching the seven existing tredings packs.",
+    "Item order is the deck order: scripts/lib/import-local-lists-to-db.ts assigns cards.position from the manifest array index, so an import must use the source manifest to keep the intended order."
+  ],
+  "generatedAt": "2026-10-19T22:16:29.260Z"
+}

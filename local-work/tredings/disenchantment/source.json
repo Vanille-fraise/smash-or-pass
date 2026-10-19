@@ -1,0 +1,1200 @@
+{
+  "name": "Disenchantment",
+  "slug": "disenchantment",
+  "category": "Trending shows",
+  "sourceType": "fandom-category-pageimages",
+  "sourceHost": "disenchantment.fandom.com",
+  "sourceCategories": [
+    "Major Characters",
+    "Recurring Characters"
+  ],
+  "rosterUnionSource": null,
+  "coverageNotes": "Source-backed from disenchantment.fandom.com categories Major Characters and Recurring Characters. Every age call in skipped comes from the wiki's own infobox or article prose: Bean is listed as 19 at the start of the series and is kept, and Prince Derek is the only under-16 member of the main cast. Groups, pairs, unnamed entries, joke characters, one-off characters, unseen characters, comic-exclusive characters, deletion candidates and entries with no page-attached image were also skipped.",
+  "itemCount": 42,
+  "items": [
+    {
+      "name": "Bean",
+      "fileName": "Bean.webp",
+      "contentType": "image/webp",
+      "bytes": 202252,
+      "width": 1026,
+      "height": 904,
+      "pixelCount": 927504,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/8/85/Queen_Tiabeanie_of_Dreamland.png/revision/latest?cb=20220122065631",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Bean",
+      "sourceTitle": "Bean",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Elfo",
+      "fileName": "Elfo.webp",
+      "contentType": "image/webp",
+      "bytes": 127966,
+      "width": 1157,
+      "height": 1968,
+      "pixelCount": 2276976,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/0/0e/Elfo.jpg/revision/latest?cb=20180523182247",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Elfo",
+      "sourceTitle": "Elfo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Luci",
+      "fileName": "Luci.webp",
+      "contentType": "image/webp",
+      "bytes": 23704,
+      "width": 709,
+      "height": 1144,
+      "pixelCount": 811096,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/8/8d/Lucille.png/revision/latest?cb=20230903225600",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Luci",
+      "sourceTitle": "Luci",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "King Zøg",
+      "fileName": "King Zøg.webp",
+      "contentType": "image/webp",
+      "bytes": 72100,
+      "width": 579,
+      "height": 768,
+      "pixelCount": 444672,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/5/50/Zog.jpg/revision/latest?cb=20180817235827",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/King_Z%C3%B8g",
+      "sourceTitle": "King Zøg",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Alva Gunderson",
+      "fileName": "Alva Gunderson.webp",
+      "contentType": "image/webp",
+      "bytes": 61688,
+      "width": 857,
+      "height": 654,
+      "pixelCount": 560478,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/e/ef/Alva.png/revision/latest?cb=20210116150524",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Alva_Gunderson",
+      "sourceTitle": "Alva Gunderson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Arch-Druidess",
+      "fileName": "Arch-Druidess.webp",
+      "contentType": "image/webp",
+      "bytes": 19540,
+      "width": 340,
+      "height": 711,
+      "pixelCount": 241740,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/8/83/Priestess_front.jpg/revision/latest?cb=20181002214554",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Arch-Druidess",
+      "sourceTitle": "Arch-Druidess",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Big Jo",
+      "fileName": "Big Jo.webp",
+      "contentType": "image/webp",
+      "bytes": 39396,
+      "width": 590,
+      "height": 887,
+      "pixelCount": 523330,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/a/ae/Big_Jo.jpg/revision/latest?cb=20180818032855",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Big_Jo",
+      "sourceTitle": "Big Jo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bunty",
+      "fileName": "Bunty.webp",
+      "contentType": "image/webp",
+      "bytes": 48690,
+      "width": 645,
+      "height": 910,
+      "pixelCount": 586950,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/b/be/Bunty.jpg/revision/latest?cb=20180818032508",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Bunty",
+      "sourceTitle": "Bunty",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Chazzzzz",
+      "fileName": "Chazzzzz.webp",
+      "contentType": "image/webp",
+      "bytes": 32562,
+      "width": 285,
+      "height": 492,
+      "pixelCount": 140220,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/f/f0/Chazz_2.png/revision/latest?cb=20180908235706",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Chazzzzz",
+      "sourceTitle": "Chazzzzz",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Edith",
+      "fileName": "Edith.webp",
+      "contentType": "image/webp",
+      "bytes": 355166,
+      "width": 2048,
+      "height": 1152,
+      "pixelCount": 2359296,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/a/a1/Edith_the_Fortune_Telling_Head.png/revision/latest?cb=20210125024517",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Edith",
+      "sourceTitle": "Edith",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Emperor Cloyd",
+      "fileName": "Emperor Cloyd.webp",
+      "contentType": "image/webp",
+      "bytes": 23762,
+      "width": 338,
+      "height": 552,
+      "pixelCount": 186576,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/3/3e/Cloyd.jpg/revision/latest?cb=20180819033532",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Emperor_Cloyd",
+      "sourceTitle": "Emperor Cloyd",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gwen",
+      "fileName": "Gwen.webp",
+      "contentType": "image/webp",
+      "bytes": 54666,
+      "width": 873,
+      "height": 912,
+      "pixelCount": 796176,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/8/8b/Gwen.jpg/revision/latest?cb=20180818172548",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Gwen",
+      "sourceTitle": "Gwen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Herald",
+      "fileName": "Herald.webp",
+      "contentType": "image/webp",
+      "bytes": 44276,
+      "width": 630,
+      "height": 795,
+      "pixelCount": 500850,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/e/e9/The_Herald_2.jpg/revision/latest?cb=20180826200623",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Herald",
+      "sourceTitle": "Herald",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jerry",
+      "fileName": "Jerry.webp",
+      "contentType": "image/webp",
+      "bytes": 54834,
+      "width": 1062,
+      "height": 883,
+      "pixelCount": 937746,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/3/38/Jerry.jpg/revision/latest?cb=20180819040215",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Jerry",
+      "sourceTitle": "Jerry",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jester",
+      "fileName": "Jester.webp",
+      "contentType": "image/webp",
+      "bytes": 38732,
+      "width": 640,
+      "height": 620,
+      "pixelCount": 396800,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/1/1b/Jester.jpg/revision/latest?cb=20180825164814",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Jester",
+      "sourceTitle": "Jester",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "King Radu",
+      "fileName": "King Radu.webp",
+      "contentType": "image/webp",
+      "bytes": 31092,
+      "width": 371,
+      "height": 520,
+      "pixelCount": 192920,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/f/fe/King_and_queen_of_dankmire.jpg/revision/latest?cb=20180905020450",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/King_Radu",
+      "sourceTitle": "King Radu",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "King Rulo",
+      "fileName": "King Rulo.webp",
+      "contentType": "image/webp",
+      "bytes": 53944,
+      "width": 631,
+      "height": 778,
+      "pixelCount": 490918,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/e/ee/Elf_King.jpg/revision/latest?cb=20180817225222",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/King_Rulo",
+      "sourceTitle": "King Rulo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kissy",
+      "fileName": "Kissy.webp",
+      "contentType": "image/webp",
+      "bytes": 27842,
+      "width": 506,
+      "height": 659,
+      "pixelCount": 333454,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/8/89/Kissy.jpg/revision/latest?cb=20180817223749",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Kissy",
+      "sourceTitle": "Kissy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Lady Bowmore",
+      "fileName": "Lady Bowmore.webp",
+      "contentType": "image/webp",
+      "bytes": 32744,
+      "width": 500,
+      "height": 500,
+      "pixelCount": 250000,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/2/26/LadyBowmore.png/revision/latest?cb=20210119222749",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Lady_Bowmore",
+      "sourceTitle": "Lady Bowmore",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Miri",
+      "fileName": "Miri.webp",
+      "contentType": "image/webp",
+      "bytes": 149478,
+      "width": 1280,
+      "height": 1437,
+      "pixelCount": 1839360,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/d/d3/Miri.png/revision/latest?cb=20200225012751",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Miri",
+      "sourceTitle": "Miri",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Miss Moonpence",
+      "fileName": "Miss Moonpence.webp",
+      "contentType": "image/webp",
+      "bytes": 80514,
+      "width": 1266,
+      "height": 796,
+      "pixelCount": 1007736,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/2/22/Screenshot_1790.png/revision/latest?cb=20230901193650",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Miss_Moonpence",
+      "sourceTitle": "Miss Moonpence",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Odval",
+      "fileName": "Odval.webp",
+      "contentType": "image/webp",
+      "bytes": 41390,
+      "width": 650,
+      "height": 939,
+      "pixelCount": 610350,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/b/b2/Odval.jpg/revision/latest?cb=20180818043416",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Odval",
+      "sourceTitle": "Odval",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "P.T. McGee",
+      "fileName": "P.T. McGee.webp",
+      "contentType": "image/webp",
+      "bytes": 137700,
+      "width": 650,
+      "height": 1047,
+      "pixelCount": 680550,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/9/9d/PT.png/revision/latest?cb=20210120005609",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/P.T._McGee",
+      "sourceTitle": "P.T. McGee",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Pig-Merkimer",
+      "fileName": "Pig-Merkimer.webp",
+      "contentType": "image/webp",
+      "bytes": 234414,
+      "width": 1556,
+      "height": 1417,
+      "pixelCount": 2204852,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/9/93/Human-pig-merkimer_v2.png/revision/latest?cb=20210519190256",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Pig-Merkimer",
+      "sourceTitle": "Pig-Merkimer",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Pops",
+      "fileName": "Pops.webp",
+      "contentType": "image/webp",
+      "bytes": 63664,
+      "width": 588,
+      "height": 718,
+      "pixelCount": 422184,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/5/56/IMG_20200421_171132_891.JPG/revision/latest?cb=20200421141232",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Pops",
+      "sourceTitle": "Pops",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Porky",
+      "fileName": "Porky.webp",
+      "contentType": "image/webp",
+      "bytes": 17538,
+      "width": 248,
+      "height": 553,
+      "pixelCount": 137144,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/3/3b/Porky.jpg/revision/latest?cb=20180818210317",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Porky",
+      "sourceTitle": "Porky",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Prince Guysbert",
+      "fileName": "Prince Guysbert.webp",
+      "contentType": "image/webp",
+      "bytes": 43162,
+      "width": 518,
+      "height": 921,
+      "pixelCount": 477078,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/8/85/Guysbert.jpg/revision/latest?cb=20180817232631",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Prince_Guysbert",
+      "sourceTitle": "Prince Guysbert",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Prince Merkimer",
+      "fileName": "Prince Merkimer.webp",
+      "contentType": "image/webp",
+      "bytes": 64564,
+      "width": 1000,
+      "height": 1000,
+      "pixelCount": 1000000,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/2/29/Pig_hi_res.png/revision/latest?cb=20191129004906",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Prince_Merkimer",
+      "sourceTitle": "Prince Merkimer",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Queen Dagmar",
+      "fileName": "Queen Dagmar.webp",
+      "contentType": "image/webp",
+      "bytes": 64946,
+      "width": 843,
+      "height": 1080,
+      "pixelCount": 910440,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/6/6d/Dagmar_of_Hell.jpg/revision/latest?cb=20220226143418",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Queen_Dagmar",
+      "sourceTitle": "Queen Dagmar",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Queen of Dankmire",
+      "fileName": "Queen of Dankmire.webp",
+      "contentType": "image/webp",
+      "bytes": 31092,
+      "width": 371,
+      "height": 520,
+      "pixelCount": 192920,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/f/fe/King_and_queen_of_dankmire.jpg/revision/latest?cb=20180905020450",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Queen_of_Dankmire",
+      "sourceTitle": "Queen of Dankmire",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Queen Oona",
+      "fileName": "Queen Oona.webp",
+      "contentType": "image/webp",
+      "bytes": 36238,
+      "width": 474,
+      "height": 721,
+      "pixelCount": 341754,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/e/ef/Pirate_Queen_Oona.jpg/revision/latest?cb=20210216195406",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Queen_Oona",
+      "sourceTitle": "Queen Oona",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Rebecca the Enchantress",
+      "fileName": "Rebecca the Enchantress.webp",
+      "contentType": "image/webp",
+      "bytes": 15138,
+      "width": 297,
+      "height": 555,
+      "pixelCount": 164835,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/b/bb/Enchantress.jpg/revision/latest?cb=20180819032740",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Rebecca_the_Enchantress",
+      "sourceTitle": "Rebecca the Enchantress",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sagatha",
+      "fileName": "Sagatha.webp",
+      "contentType": "image/webp",
+      "bytes": 27056,
+      "width": 462,
+      "height": 419,
+      "pixelCount": 193578,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/e/e7/Hooker_fairy.jpg/revision/latest?cb=20180825171231",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sagatha",
+      "sourceTitle": "Sagatha",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Scruffles",
+      "fileName": "Scruffles.webp",
+      "contentType": "image/webp",
+      "bytes": 44076,
+      "width": 398,
+      "height": 467,
+      "pixelCount": 185866,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/6/6d/Scruffles.png/revision/latest?cb=20210224202732",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Scruffles",
+      "sourceTitle": "Scruffles",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sir Mertz",
+      "fileName": "Sir Mertz.webp",
+      "contentType": "image/webp",
+      "bytes": 24428,
+      "width": 375,
+      "height": 841,
+      "pixelCount": 315375,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/c/cd/Mertz.jpg/revision/latest?cb=20180818174119",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sir_Mertz",
+      "sourceTitle": "Sir Mertz",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sir Pendergast",
+      "fileName": "Sir Pendergast.webp",
+      "contentType": "image/webp",
+      "bytes": 58792,
+      "width": 530,
+      "height": 791,
+      "pixelCount": 419230,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/6/62/Pendergast.jpg/revision/latest?cb=20180817234731",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sir_Pendergast",
+      "sourceTitle": "Sir Pendergast",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sir Turbish",
+      "fileName": "Sir Turbish.webp",
+      "contentType": "image/webp",
+      "bytes": 30972,
+      "width": 524,
+      "height": 622,
+      "pixelCount": 325928,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/e/e7/Turbish.jpg/revision/latest?cb=20180818174337",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sir_Turbish",
+      "sourceTitle": "Sir Turbish",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sorcerio",
+      "fileName": "Sorcerio.webp",
+      "contentType": "image/webp",
+      "bytes": 49408,
+      "width": 447,
+      "height": 801,
+      "pixelCount": 358047,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/0/09/Sercerio.jpg/revision/latest?cb=20180818001819",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sorcerio",
+      "sourceTitle": "Sorcerio",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Stan",
+      "fileName": "Stan.webp",
+      "contentType": "image/webp",
+      "bytes": 57970,
+      "width": 510,
+      "height": 846,
+      "pixelCount": 431460,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/1/17/Stan.jpg/revision/latest?cb=20180818172016",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Stan",
+      "sourceTitle": "Stan",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Superviso",
+      "fileName": "Superviso.webp",
+      "contentType": "image/webp",
+      "bytes": 12390,
+      "width": 174,
+      "height": 252,
+      "pixelCount": 43848,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/6/6c/Superviso.png/revision/latest?cb=20180910021201",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Superviso",
+      "sourceTitle": "Superviso",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tess",
+      "fileName": "Tess.webp",
+      "contentType": "image/webp",
+      "bytes": 45726,
+      "width": 481,
+      "height": 980,
+      "pixelCount": 471380,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/0/0f/Tess.jpg/revision/latest?cb=20180818163845",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Tess",
+      "sourceTitle": "Tess",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Trixy",
+      "fileName": "Trixy.webp",
+      "contentType": "image/webp",
+      "bytes": 60358,
+      "width": 695,
+      "height": 695,
+      "pixelCount": 483025,
+      "imageUrl": "https://static.wikia.nocookie.net/disenchantment/images/b/b6/Trixy.png/revision/latest?cb=20210120013703",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Trixy",
+      "sourceTitle": "Trixy",
+      "sourceType": "fandom-pageimage"
+    }
+  ],
+  "skipped": [
+    {
+      "name": "Alice",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Alice"
+    },
+    {
+      "name": "Alivo",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Alivo"
+    },
+    {
+      "name": "Allison",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Allison"
+    },
+    {
+      "name": "Applecart Annie",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Applecart_Annie"
+    },
+    {
+      "name": "Assassin",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Assassin"
+    },
+    {
+      "name": "Barbershop quartet",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Barbershop_quartet"
+    },
+    {
+      "name": "Bloaty the Squirrel",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Bloaty_the_Squirrel"
+    },
+    {
+      "name": "Bob",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Bob"
+    },
+    {
+      "name": "Bozak Admiral",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Bozak_Admiral"
+    },
+    {
+      "name": "Brad the Butcher",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Brad_the_Butcher"
+    },
+    {
+      "name": "Braveo",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Braveo"
+    },
+    {
+      "name": "Bridge troll",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Bridge_troll"
+    },
+    {
+      "name": "Brother Josiah",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Brother_Josiah"
+    },
+    {
+      "name": "Buffo",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Buffo"
+    },
+    {
+      "name": "Bunty Junior",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Bunty_Junior"
+    },
+    {
+      "name": "Captain Hornhonky",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Captain_Hornhonky"
+    },
+    {
+      "name": "Caresso",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Caresso"
+    },
+    {
+      "name": "Catapult",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Catapult"
+    },
+    {
+      "name": "Chancellor of Dankmire",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Chancellor_of_Dankmire"
+    },
+    {
+      "name": "Combusto",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Combusto"
+    },
+    {
+      "name": "Courier",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Courier"
+    },
+    {
+      "name": "Craig",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Craig"
+    },
+    {
+      "name": "Dankmirian Hillbillies",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Dankmirian_Hillbillies"
+    },
+    {
+      "name": "Darrell",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Darrell"
+    },
+    {
+      "name": "Deado",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Deado"
+    },
+    {
+      "name": "Duke of Twinkletown",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Duke_of_Twinkletown"
+    },
+    {
+      "name": "Elastico",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Elastico"
+    },
+    {
+      "name": "Elfwood Candy Company",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Elfwood_Candy_Company"
+    },
+    {
+      "name": "Examplo",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Examplo"
+    },
+    {
+      "name": "Farmer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Farmer"
+    },
+    {
+      "name": "Farmer Jane",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Farmer_Jane"
+    },
+    {
+      "name": "Fortune teller",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Fortune_teller"
+    },
+    {
+      "name": "Grifto",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Grifto"
+    },
+    {
+      "name": "Grindl",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Grindl"
+    },
+    {
+      "name": "Guci",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Guci"
+    },
+    {
+      "name": "Gunter",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Gunter"
+    },
+    {
+      "name": "Gwen's sister",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Gwen's_sister"
+    },
+    {
+      "name": "Hagatha the Gloomy",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Hagatha_the_Gloomy"
+    },
+    {
+      "name": "Hansel and Gretel",
+      "reason": "A pair of characters rather than an individual",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Hansel_and_Gretel"
+    },
+    {
+      "name": "Herman's wife",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Herman's_wife"
+    },
+    {
+      "name": "Hobo",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Hobo"
+    },
+    {
+      "name": "Inky Winky",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Inky_Winky"
+    },
+    {
+      "name": "Junior",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Junior"
+    },
+    {
+      "name": "Kilt Man",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Kilt_Man"
+    },
+    {
+      "name": "King Doris",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/King_Doris"
+    },
+    {
+      "name": "King Dripo",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/King_Dripo"
+    },
+    {
+      "name": "Knights of the Zøg Table",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Knights_of_the_Z%C3%B8g_Table"
+    },
+    {
+      "name": "Ladies in waiting",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Ladies_in_waiting"
+    },
+    {
+      "name": "Lady Lingonberry",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Lady_Lingonberry"
+    },
+    {
+      "name": "Land Vikings",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Land_Vikings"
+    },
+    {
+      "name": "Laughing Horse",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Laughing_Horse"
+    },
+    {
+      "name": "Leprechaun",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Leprechaun"
+    },
+    {
+      "name": "Little Princeling Scouts",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Little_Princeling_Scouts"
+    },
+    {
+      "name": "Lord Lingonberry",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Lord_Lingonberry"
+    },
+    {
+      "name": "Luci's Lawyer",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Luci's_Lawyer"
+    },
+    {
+      "name": "Madame Snoot",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Madame_Snoot"
+    },
+    {
+      "name": "Magic Jack",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Magic_Jack"
+    },
+    {
+      "name": "Mariabeanie",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Mariabeanie"
+    },
+    {
+      "name": "Maru Royal House",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Maru_Royal_House"
+    },
+    {
+      "name": "Me-Flavored Water Salesman",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Me-Flavored_Water_Salesman"
+    },
+    {
+      "name": "Mephismo",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Mephismo"
+    },
+    {
+      "name": "Mother Superior",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Mother_Superior"
+    },
+    {
+      "name": "Mrs. Mertz",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Mrs._Mertz"
+    },
+    {
+      "name": "Nimble Jack",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Nimble_Jack"
+    },
+    {
+      "name": "Ogler",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Ogler"
+    },
+    {
+      "name": "Old Chef",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Old_Chef"
+    },
+    {
+      "name": "Old Man Touchy",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Old_Man_Touchy"
+    },
+    {
+      "name": "Ole",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Ole"
+    },
+    {
+      "name": "One-Armed Rick",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/One-Armed_Rick"
+    },
+    {
+      "name": "Oona's Pirate Crew",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Oona's_Pirate_Crew"
+    },
+    {
+      "name": "Petey",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Petey"
+    },
+    {
+      "name": "Pied Piper",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Pied_Piper"
+    },
+    {
+      "name": "Plague Doctor",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Plague_Doctor"
+    },
+    {
+      "name": "Plague Patrol",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Plague_Patrol"
+    },
+    {
+      "name": "Policemen",
+      "reason": "A group of unnamed officers rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Policemen"
+    },
+    {
+      "name": "Pops Mulberry",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Pops_Mulberry"
+    },
+    {
+      "name": "Prince Derek",
+      "reason": "Under-16 or teen depiction: Zøg and Oona's young son, presented as a child throughout the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Prince_Derek"
+    },
+    {
+      "name": "Princess Freja of the Land Vikings",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Princess_Freja_of_the_Land_Vikings"
+    },
+    {
+      "name": "Princess Petal of Bentwood",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Princess_Petal_of_Bentwood"
+    },
+    {
+      "name": "Princess Uuuma of Dankmire",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Princess_Uuuma_of_Dankmire"
+    },
+    {
+      "name": "Promo",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Promo"
+    },
+    {
+      "name": "Pyro",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Pyro"
+    },
+    {
+      "name": "Quelfolito",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Quelfolito"
+    },
+    {
+      "name": "Quelfolitos",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Quelfolitos"
+    },
+    {
+      "name": "Quito",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Quito"
+    },
+    {
+      "name": "Racist Antelope",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Racist_Antelope"
+    },
+    {
+      "name": "Reversi the wizard",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Reversi_the_wizard"
+    },
+    {
+      "name": "Roger",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Roger"
+    },
+    {
+      "name": "Royal Council",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Royal_Council"
+    },
+    {
+      "name": "Rufus",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Rufus"
+    },
+    {
+      "name": "Sam Buca",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sam_Buca"
+    },
+    {
+      "name": "Scribe",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Scribe"
+    },
+    {
+      "name": "Seekers",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Seekers"
+    },
+    {
+      "name": "Shelly",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Shelly"
+    },
+    {
+      "name": "Shocko",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Shocko"
+    },
+    {
+      "name": "Shrimpo",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Shrimpo"
+    },
+    {
+      "name": "Sid",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sid"
+    },
+    {
+      "name": "Sigrid",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sigrid"
+    },
+    {
+      "name": "Singo",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Singo"
+    },
+    {
+      "name": "Sir Edgar the Fearless",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sir_Edgar_the_Fearless"
+    },
+    {
+      "name": "Sir Gourmand",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sir_Gourmand"
+    },
+    {
+      "name": "Sir Mortimer the Expendable",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sir_Mortimer_the_Expendable"
+    },
+    {
+      "name": "Sirs Stryker and Bolt",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sirs_Stryker_and_Bolt"
+    },
+    {
+      "name": "Sky Gunderson",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sky_Gunderson"
+    },
+    {
+      "name": "Slapo",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Slapo"
+    },
+    {
+      "name": "Sorcerio's mom",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sorcerio's_mom"
+    },
+    {
+      "name": "Speako",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Speako"
+    },
+    {
+      "name": "Stacianne LeBlatt",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Stacianne_LeBlatt"
+    },
+    {
+      "name": "Stencho",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Stencho"
+    },
+    {
+      "name": "Sven",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sven"
+    },
+    {
+      "name": "Sven (giant)",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Sven_(giant)"
+    },
+    {
+      "name": "Tedrick",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Tedrick"
+    },
+    {
+      "name": "The Filk Brothers",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/The_Filk_Brothers"
+    },
+    {
+      "name": "The Griffin",
+      "reason": "An unnamed creature; the article states the griffin has no name",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/The_Griffin"
+    },
+    {
+      "name": "The League of Gallivanting Scrutinators",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/The_League_of_Gallivanting_Scrutinators"
+    },
+    {
+      "name": "The Other God",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/The_Other_God"
+    },
+    {
+      "name": "Ticket master",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Ticket_master"
+    },
+    {
+      "name": "Troll Circus Troupe",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Troll_Circus_Troupe"
+    },
+    {
+      "name": "Tyler",
+      "reason": "Comic-only character, never appears in the series",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Tyler"
+    },
+    {
+      "name": "Vip and Vap",
+      "reason": "A pair of characters rather than an individual",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Vip_and_Vap"
+    },
+    {
+      "name": "Walrus",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Walrus"
+    },
+    {
+      "name": "Washmaster",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Washmaster"
+    },
+    {
+      "name": "Watcho",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Watcho"
+    },
+    {
+      "name": "Weirdo",
+      "reason": "A one-off running gag rather than a character with a sustained identity",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Weirdo"
+    },
+    {
+      "name": "WhoCareso",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/WhoCareso"
+    },
+    {
+      "name": "Worko",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://disenchantment.fandom.com/wiki/Worko"
+    }
+  ],
+  "notes": [
+    "Below the 50,000 px parallax gate and will render soft: Superviso.",
+    "Images are the full-resolution fandom page originals, never the scale-to-width-down variants. Per the agreed quality policy nothing was AI-upscaled, so most cards sit below the 2,000,000 px target in local-work/AGENTS.md, matching the seven existing tredings packs.",
+    "Item order is the deck order: scripts/lib/import-local-lists-to-db.ts assigns cards.position from the manifest array index, so an import must use the source manifest to keep the intended order."
+  ],
+  "generatedAt": "2026-10-19T22:14:57.477Z"
+}

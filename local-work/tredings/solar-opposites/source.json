@@ -1,0 +1,535 @@
+{
+  "name": "Solar Opposites",
+  "slug": "solar-opposites",
+  "category": "Trending shows",
+  "sourceType": "fandom-category-pageimages",
+  "sourceHost": "solaropposites.fandom.com",
+  "sourceCategories": [
+    "Main Characters",
+    "Recurring Characters"
+  ],
+  "rosterUnionSource": null,
+  "coverageNotes": "Source-backed from solaropposites.fandom.com categories Main Characters and Recurring Characters. This wiki states no infobox ages, so every age call in skipped was made from the article prose: Yumyulack and The Pupa are the two non-adult members of the four-person main cast, Little Buddy hatches from The Pupa's egg as a newborn, and Pezlie is the infant born inside a PEZ dispenser. Jesse states no age and is kept. One-off characters, deletion candidates, species pages, non-character pages, content-free stubs, placeholder-named relationship entries and entries with no page-attached image were also skipped.",
+  "itemCount": 25,
+  "items": [
+    {
+      "name": "Korvo",
+      "fileName": "Korvo.webp",
+      "contentType": "image/webp",
+      "bytes": 24518,
+      "width": 285,
+      "height": 809,
+      "pixelCount": 230565,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/f/f4/Korvostill.png/revision/latest?cb=20200126040908",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Korvo",
+      "sourceTitle": "Korvo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Terry",
+      "fileName": "Terry.webp",
+      "contentType": "image/webp",
+      "bytes": 32434,
+      "width": 238,
+      "height": 826,
+      "pixelCount": 196588,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/a/a5/Terrystill.png/revision/latest?cb=20200126035309",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Terry",
+      "sourceTitle": "Terry",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jesse",
+      "fileName": "Jesse.webp",
+      "contentType": "image/webp",
+      "bytes": 21978,
+      "width": 238,
+      "height": 592,
+      "pixelCount": 140896,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/2/23/Jessestill.png/revision/latest?cb=20200126031301",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Jesse",
+      "sourceTitle": "Jesse",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Aisha",
+      "fileName": "Aisha.webp",
+      "contentType": "image/webp",
+      "bytes": 61726,
+      "width": 1024,
+      "height": 686,
+      "pixelCount": 702464,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/3/37/Solar-Opposites-Aisha.jpg/revision/latest?cb=20210328151228",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Aisha",
+      "sourceTitle": "Aisha",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cherie",
+      "fileName": "Cherie.webp",
+      "contentType": "image/webp",
+      "bytes": 13992,
+      "width": 210,
+      "height": 317,
+      "pixelCount": 66570,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/9/96/S6_Cherie.png/revision/latest?cb=20251125201346",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Cherie",
+      "sourceTitle": "Cherie",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tim",
+      "fileName": "Tim.webp",
+      "contentType": "image/webp",
+      "bytes": 44572,
+      "width": 505,
+      "height": 478,
+      "pixelCount": 241390,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/9/97/Season_3_Tim.png/revision/latest?cb=20240712234831",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Tim",
+      "sourceTitle": "Tim",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "The Duke",
+      "fileName": "The Duke.webp",
+      "contentType": "image/webp",
+      "bytes": 27022,
+      "width": 462,
+      "height": 470,
+      "pixelCount": 217140,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/d/d3/Ringo_S6.png/revision/latest?cb=20251013224916",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/The_Duke",
+      "sourceTitle": "The Duke",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Enrique",
+      "fileName": "Enrique.webp",
+      "contentType": "image/webp",
+      "bytes": 23052,
+      "width": 508,
+      "height": 511,
+      "pixelCount": 259588,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/f/f2/Enrique.png/revision/latest?cb=20231209211700",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Enrique",
+      "sourceTitle": "Enrique",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ethan",
+      "fileName": "Ethan.webp",
+      "contentType": "image/webp",
+      "bytes": 26980,
+      "width": 354,
+      "height": 468,
+      "pixelCount": 165672,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/0/06/Screenshot_2021-04-14_9.42.27_PM.png/revision/latest?cb=20210415014518",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Ethan",
+      "sourceTitle": "Ethan",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gavin",
+      "fileName": "Gavin.webp",
+      "contentType": "image/webp",
+      "bytes": 33240,
+      "width": 323,
+      "height": 553,
+      "pixelCount": 178619,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/7/75/Gavin.png/revision/latest?cb=20241021150036",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Gavin",
+      "sourceTitle": "Gavin",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Glorgax",
+      "fileName": "Glorgax.webp",
+      "contentType": "image/webp",
+      "bytes": 127552,
+      "width": 880,
+      "height": 1004,
+      "pixelCount": 883520,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/1/1f/Glorgax.png/revision/latest?cb=20220914224527",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Glorgax",
+      "sourceTitle": "Glorgax",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Halk",
+      "fileName": "Halk.webp",
+      "contentType": "image/webp",
+      "bytes": 24014,
+      "width": 284,
+      "height": 391,
+      "pixelCount": 111044,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/4/4e/Halk_Hogam.png/revision/latest?cb=20230427210533",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Halk",
+      "sourceTitle": "Halk",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "LoneSun",
+      "fileName": "LoneSun.webp",
+      "contentType": "image/webp",
+      "bytes": 128406,
+      "width": 748,
+      "height": 927,
+      "pixelCount": 693396,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/1/18/LoneSun.png/revision/latest?cb=20220914224339",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/LoneSun",
+      "sourceTitle": "LoneSun",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Molly",
+      "fileName": "Molly.webp",
+      "contentType": "image/webp",
+      "bytes": 10052,
+      "width": 207,
+      "height": 216,
+      "pixelCount": 44712,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/0/04/Molly.png/revision/latest?cb=20200508225428",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Molly",
+      "sourceTitle": "Molly",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Montez",
+      "fileName": "Montez.webp",
+      "contentType": "image/webp",
+      "bytes": 14996,
+      "width": 476,
+      "height": 403,
+      "pixelCount": 191828,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/7/78/S5_Montez.png/revision/latest?cb=20241015032319",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Montez",
+      "sourceTitle": "Montez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ms. Frankie",
+      "fileName": "Ms. Frankie.webp",
+      "contentType": "image/webp",
+      "bytes": 38290,
+      "width": 292,
+      "height": 784,
+      "pixelCount": 228928,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/5/5d/Mrs._Frankie_9069.webp/revision/latest?cb=20240812091559",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Ms._Frankie",
+      "sourceTitle": "Ms. Frankie",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Nova",
+      "fileName": "Nova.webp",
+      "contentType": "image/webp",
+      "bytes": 21394,
+      "width": 226,
+      "height": 379,
+      "pixelCount": 85654,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/c/c0/Nova_S6.png/revision/latest?cb=20251020012419",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Nova",
+      "sourceTitle": "Nova",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Pobo",
+      "fileName": "Pobo.webp",
+      "contentType": "image/webp",
+      "bytes": 50322,
+      "width": 511,
+      "height": 634,
+      "pixelCount": 323974,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/c/cc/Pobo.png/revision/latest?cb=20220914224533",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Pobo",
+      "sourceTitle": "Pobo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Principal Cooke",
+      "fileName": "Principal Cooke.webp",
+      "contentType": "image/webp",
+      "bytes": 18220,
+      "width": 182,
+      "height": 214,
+      "pixelCount": 38948,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/4/4b/Cooke.jpg/revision/latest?cb=20210328090227",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Principal_Cooke",
+      "sourceTitle": "Principal Cooke",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Rin Tin Torvo",
+      "fileName": "Rin Tin Torvo.webp",
+      "contentType": "image/webp",
+      "bytes": 98186,
+      "width": 1536,
+      "height": 1208,
+      "pixelCount": 1855488,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/0/00/Rin_Tin_Torvo.png/revision/latest?cb=20260802201839",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Rin_Tin_Torvo",
+      "sourceTitle": "Rin Tin Torvo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sister Sasha",
+      "fileName": "Sister Sasha.webp",
+      "contentType": "image/webp",
+      "bytes": 8610,
+      "width": 181,
+      "height": 268,
+      "pixelCount": 48508,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/3/3b/Sister_Sasha.png/revision/latest?cb=20230112181018",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Sister_Sasha",
+      "sourceTitle": "Sister Sasha",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sister Sisto",
+      "fileName": "Sister Sisto.webp",
+      "contentType": "image/webp",
+      "bytes": 78866,
+      "width": 844,
+      "height": 474,
+      "pixelCount": 400056,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/7/7b/Sister_SIsto.png/revision/latest?cb=20250310202926",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Sister_Sisto",
+      "sourceTitle": "Sister Sisto",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sofia",
+      "fileName": "Sofia.webp",
+      "contentType": "image/webp",
+      "bytes": 47580,
+      "width": 862,
+      "height": 1176,
+      "pixelCount": 1013712,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/d/d7/56C5FA3C-3205-4F04-A831-BFB9E72EE55B.jpg/revision/latest?cb=20240816210201",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Sofia",
+      "sourceTitle": "Sofia",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Steven",
+      "fileName": "Steven.webp",
+      "contentType": "image/webp",
+      "bytes": 53416,
+      "width": 683,
+      "height": 810,
+      "pixelCount": 553230,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/e/e3/Screenshot_2024-09-18-15-34-14-540.jpg/revision/latest?cb=20240918123533",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Steven",
+      "sourceTitle": "Steven",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ventrez",
+      "fileName": "Ventrez.webp",
+      "contentType": "image/webp",
+      "bytes": 136786,
+      "width": 932,
+      "height": 974,
+      "pixelCount": 907768,
+      "imageUrl": "https://static.wikia.nocookie.net/solaropposites/images/a/a5/Ventrez.png/revision/latest?cb=20220914224525",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Ventrez",
+      "sourceTitle": "Ventrez",
+      "sourceType": "fandom-pageimage"
+    }
+  ],
+  "skipped": [
+    {
+      "name": "Angela",
+      "reason": "Content-free stub; the article states nothing beyond the name, so there is no verifiable identity",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Angela"
+    },
+    {
+      "name": "Bleep Bug",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Bleep_Bug"
+    },
+    {
+      "name": "Boo-Boo Hole",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Boo-Boo_Hole"
+    },
+    {
+      "name": "Buttercup",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Buttercup"
+    },
+    {
+      "name": "Captain Zarg",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Captain_Zarg"
+    },
+    {
+      "name": "Chaz",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Chaz"
+    },
+    {
+      "name": "Cromus",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Cromus"
+    },
+    {
+      "name": "Crypt Keeper",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Crypt_Keeper"
+    },
+    {
+      "name": "Damasculon",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Damasculon"
+    },
+    {
+      "name": "Dodge Charger",
+      "reason": "A car rather than a character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Dodge_Charger"
+    },
+    {
+      "name": "Funbucket",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Funbucket"
+    },
+    {
+      "name": "Funyulack",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Funyulack"
+    },
+    {
+      "name": "Gooblers",
+      "reason": "A species rather than an individual character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Gooblers"
+    },
+    {
+      "name": "Hedgie",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Hedgie"
+    },
+    {
+      "name": "Jeff",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Jeff"
+    },
+    {
+      "name": "Kabronius",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Kabronius"
+    },
+    {
+      "name": "Little Buddy",
+      "reason": "Under-16 or teen depiction: A newborn; he hatches from the egg The Pupa lays in The Fog of Pupa",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Little_Buddy"
+    },
+    {
+      "name": "Little Richard",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Little_Richard"
+    },
+    {
+      "name": "Lorraine",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Lorraine"
+    },
+    {
+      "name": "Lydia",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Lydia"
+    },
+    {
+      "name": "Lynette",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Lynette"
+    },
+    {
+      "name": "Mark",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Mark"
+    },
+    {
+      "name": "Matthew",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Matthew"
+    },
+    {
+      "name": "Mia",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Mia"
+    },
+    {
+      "name": "Ms. Draggle",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Ms._Draggle"
+    },
+    {
+      "name": "Napadoodles",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Napadoodles"
+    },
+    {
+      "name": "P.A.T.R.I.C.I.A.",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/P.A.T.R.I.C.I.A."
+    },
+    {
+      "name": "Peter",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Peter"
+    },
+    {
+      "name": "Pezlie",
+      "reason": "Under-16 or teen depiction: An infant, born inside a PEZ dispenser and the first human born in the Wall",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Pezlie"
+    },
+    {
+      "name": "Red Gooblers",
+      "reason": "A species rather than an individual character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Red_Gooblers"
+    },
+    {
+      "name": "Roland",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Roland"
+    },
+    {
+      "name": "Sophia",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Sophia"
+    },
+    {
+      "name": "Terri",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Terri"
+    },
+    {
+      "name": "The Pupa",
+      "reason": "Under-16 or teen depiction: A slug-like larva the family is still raising, not an adult form",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/The_Pupa"
+    },
+    {
+      "name": "Vanbo",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Vanbo"
+    },
+    {
+      "name": "Yumyulack",
+      "reason": "Under-16 or teen depiction: The child replicant of Korvo and one of the four co-protagonists",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Yumyulack"
+    },
+    {
+      "name": "Yumyulack Jr.",
+      "reason": "Single-appearance one-off rather than a recurring character",
+      "sourcePage": "https://solaropposites.fandom.com/wiki/Yumyulack_Jr."
+    }
+  ],
+  "notes": [
+    "Two of the four co-protagonists are excluded by the under-16 rule - Yumyulack is Korvo's child replicant and The Pupa is the larva the family is raising - so Korvo, Terry and Jesse head the deck.",
+    "Below the 50,000 px parallax gate and will render soft: Molly, Principal Cooke, Sister Sasha.",
+    "Images are the full-resolution fandom page originals, never the scale-to-width-down variants. Per the agreed quality policy nothing was AI-upscaled, so most cards sit below the 2,000,000 px target in local-work/AGENTS.md, matching the seven existing tredings packs.",
+    "Item order is the deck order: scripts/lib/import-local-lists-to-db.ts assigns cards.position from the manifest array index, so an import must use the source manifest to keep the intended order."
+  ],
+  "generatedAt": "2026-10-19T22:14:35.976Z"
+}

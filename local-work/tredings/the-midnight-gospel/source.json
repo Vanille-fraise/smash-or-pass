@@ -1,0 +1,214 @@
+{
+  "name": "The Midnight Gospel",
+  "slug": "the-midnight-gospel",
+  "category": "Trending shows",
+  "sourceType": "fandom-category-pageimages",
+  "sourceHost": "themidnightgospel.fandom.com",
+  "sourceCategories": [
+    "Main Characters",
+    "Characters",
+    "Wiki pages carrying no character category"
+  ],
+  "rosterUnionSource": "https://themidnightgospel.fandom.com/wiki/Special:AllPages",
+  "coverageNotes": "Source-backed from themidnightgospel.fandom.com categories Main Characters and Characters, unioned with a walk of Special:AllPages. The union is required because this is an eight-episode series with a 49-page wiki and most of the fictional cast of the simulated worlds carries no character category at all, so the categories alone reach only 2 pages. The deck is small because the source is small: the entire fictional roster is 15 pages, 4 of which (Bob, Pyro Moth, Sarah and Steve) carry no image anywhere on the page and are skipped, and the Spacecast guests Clancy interviews are real people and are skipped. Nothing was padded to make the deck larger.",
+  "itemCount": 11,
+  "items": [
+    {
+      "name": "Clancy Gilroy",
+      "fileName": "Clancy Gilroy.webp",
+      "contentType": "image/webp",
+      "bytes": 48560,
+      "width": 640,
+      "height": 360,
+      "pixelCount": 230400,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/f/f3/MidnightGospel2.jpeg/revision/latest?cb=20191231161445",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Clancy_Gilroy",
+      "sourceTitle": "Clancy Gilroy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Charlotte",
+      "fileName": "Charlotte.webp",
+      "contentType": "image/webp",
+      "bytes": 27474,
+      "width": 392,
+      "height": 279,
+      "pixelCount": 109368,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/f/f3/Charlotte.png/revision/latest?cb=20200426012838",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Charlotte",
+      "sourceTitle": "Charlotte",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Captain Bryce",
+      "fileName": "Captain Bryce.webp",
+      "contentType": "image/webp",
+      "bytes": 239110,
+      "width": 1729,
+      "height": 1604,
+      "pixelCount": 2773316,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/6/68/Brycer.png/revision/latest?cb=20200804035237",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Captain_Bryce",
+      "sourceTitle": "Captain Bryce",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Daniel Hoops",
+      "fileName": "Daniel Hoops.webp",
+      "contentType": "image/webp",
+      "bytes": 18288,
+      "width": 304,
+      "height": 261,
+      "pixelCount": 79344,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/0/0b/Danny_Hoops.JPG/revision/latest?cb=20200503213954",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Daniel_Hoops",
+      "sourceTitle": "Daniel Hoops",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Darryl the Fish",
+      "fileName": "Darryl the Fish.webp",
+      "contentType": "image/webp",
+      "bytes": 78634,
+      "width": 1280,
+      "height": 720,
+      "pixelCount": 921600,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/e/e5/Maxresdefault.jpg/revision/latest?cb=20200825070735",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Darryl_the_Fish",
+      "sourceTitle": "Darryl the Fish",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Glasses Man",
+      "fileName": "Glasses Man.webp",
+      "contentType": "image/webp",
+      "bytes": 121018,
+      "width": 896,
+      "height": 764,
+      "pixelCount": 684544,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/f/f9/6ff3a0b256fdde8ef970a904dfc006d5_%282%29.png/revision/latest?cb=20210122120308",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Glasses_Man",
+      "sourceTitle": "Glasses Man",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Magistrate Hoops",
+      "fileName": "Magistrate Hoops.webp",
+      "contentType": "image/webp",
+      "bytes": 21930,
+      "width": 416,
+      "height": 427,
+      "pixelCount": 177632,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/9/9e/Magistate.JPG/revision/latest?cb=20200503221151",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Magistrate_Hoops",
+      "sourceTitle": "Magistrate Hoops",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Peggy",
+      "fileName": "Peggy.webp",
+      "contentType": "image/webp",
+      "bytes": 53378,
+      "width": 806,
+      "height": 683,
+      "pixelCount": 550498,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/8/88/Peggy.png/revision/latest?cb=20210527215233",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Peggy",
+      "sourceTitle": "Peggy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Annie",
+      "fileName": "Annie.webp",
+      "contentType": "image/webp",
+      "bytes": 32606,
+      "width": 1080,
+      "height": 605,
+      "pixelCount": 653400,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/d/d8/Anne.jpg/revision/latest?cb=20210208175217",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Annie",
+      "sourceTitle": "Annie",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bubble Man",
+      "fileName": "Bubble Man.webp",
+      "contentType": "image/webp",
+      "bytes": 7088,
+      "width": 233,
+      "height": 225,
+      "pixelCount": 52425,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/c/c4/Snapshot_4.png/revision/latest?cb=20210914232752",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Bubble_Man",
+      "sourceTitle": "Bubble Man",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Prince Jan Roll",
+      "fileName": "Prince Jan Roll.webp",
+      "contentType": "image/webp",
+      "bytes": 11764,
+      "width": 267,
+      "height": 189,
+      "pixelCount": 50463,
+      "imageUrl": "https://static.wikia.nocookie.net/the-midnight-gospel/images/6/65/Download.jpg/revision/latest?cb=20210122154225",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Prince_Jan_Roll",
+      "sourceTitle": "Prince Jan Roll",
+      "sourceType": "fandom-pageimage"
+    }
+  ],
+  "skipped": [
+    {
+      "name": "Bob",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Bob"
+    },
+    {
+      "name": "Clown Babies",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Clown_Babies"
+    },
+    {
+      "name": "David Nichtern",
+      "reason": "Real person appearing as themselves on the Spacecast",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/David_Nichtern"
+    },
+    {
+      "name": "Deneen Fendig",
+      "reason": "Real person appearing as themselves on the Spacecast",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Deneen_Fendig"
+    },
+    {
+      "name": "Jason Louv",
+      "reason": "Real person appearing as themselves on the Spacecast",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Jason_Louv"
+    },
+    {
+      "name": "Pyro Moth",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Pyro_Moth"
+    },
+    {
+      "name": "Sarah",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Sarah"
+    },
+    {
+      "name": "Steve",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Steve"
+    },
+    {
+      "name": "Trudy Goodman",
+      "reason": "Real person appearing as themselves on the Spacecast",
+      "sourcePage": "https://themidnightgospel.fandom.com/wiki/Trudy_Goodman"
+    }
+  ],
+  "notes": [
+    "This is by far the smallest pack in the repo, because an eight-episode series whose wiki has 49 pages in total has only 11 fictional characters that both exist as pages and carry an image. It was deliberately not padded with the real Spacecast guests or with the four imageless pages.",
+    "Every image clears the 50,000 px parallax gate.",
+    "Images are the full-resolution fandom page originals, never the scale-to-width-down variants. Per the agreed quality policy nothing was AI-upscaled, so most cards sit below the 2,000,000 px target in local-work/AGENTS.md, matching the seven existing tredings packs.",
+    "Item order is the deck order: scripts/lib/import-local-lists-to-db.ts assigns cards.position from the manifest array index, so an import must use the source manifest to keep the intended order."
+  ],
+  "generatedAt": "2026-10-19T22:14:15.189Z"
+}

@@ -1,0 +1,779 @@
+{
+  "name": "Arcane",
+  "slug": "arcane",
+  "category": "Trending shows",
+  "sourceType": "fandom-category-pageimages",
+  "sourceHost": "arcane.fandom.com",
+  "sourceCategories": [
+    "Main Characters",
+    "Supporting Characters",
+    "Original Characters"
+  ],
+  "rosterUnionSource": null,
+  "coverageNotes": "Source-backed from arcane.fandom.com categories Main Characters, Supporting Characters and Original Characters. Original Characters is this wiki's bucket for characters created for Arcane rather than adapted from League of Legends, and it carries most of the recurring Piltover and Zaun cast, so dropping it would lose Sevika, Renni, Smeech and the rest. Its Children category could not be used as an exclusion because it is a flashback tag that lists Vi, Jinx, Caitlyn Kiramman and Ekko; ages were judged from article prose and page image instead. Also skipped and recorded: novel-only Medarda characters from Ambessa: Chosen of the Wolf, Kino Medarda who is never seen on screen, alternate-universe variant pages, groups, content-free stubs, under-16 or child-only-depiction characters, and entries with no page-attached image.",
+  "itemCount": 46,
+  "items": [
+    {
+      "name": "Vi",
+      "fileName": "Vi.webp",
+      "contentType": "image/webp",
+      "bytes": 69420,
+      "width": 1149,
+      "height": 1566,
+      "pixelCount": 1799334,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/c/ca/ViFinaleSitting.jpg/revision/latest?cb=20250315071641",
+      "sourcePage": "https://arcane.fandom.com/wiki/Vi",
+      "sourceTitle": "Vi",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jinx",
+      "fileName": "Jinx.webp",
+      "contentType": "image/webp",
+      "bytes": 268892,
+      "width": 1037,
+      "height": 1164,
+      "pixelCount": 1207068,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/7/71/JinxS2End.png/revision/latest?cb=20250420160319",
+      "sourcePage": "https://arcane.fandom.com/wiki/Jinx",
+      "sourceTitle": "Jinx",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Caitlyn Kiramman",
+      "fileName": "Caitlyn Kiramman.webp",
+      "contentType": "image/webp",
+      "bytes": 62248,
+      "width": 1579,
+      "height": 1579,
+      "pixelCount": 2493241,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/4/49/CaitlynFinale.jpg/revision/latest?cb=20250315073154",
+      "sourcePage": "https://arcane.fandom.com/wiki/Caitlyn_Kiramman",
+      "sourceTitle": "Caitlyn Kiramman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jayce Talis",
+      "fileName": "Jayce Talis.webp",
+      "contentType": "image/webp",
+      "bytes": 54174,
+      "width": 668,
+      "height": 766,
+      "pixelCount": 511688,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/f/f6/Astral_Jayce.png/revision/latest?cb=20250203233045",
+      "sourcePage": "https://arcane.fandom.com/wiki/Jayce_Talis",
+      "sourceTitle": "Jayce Talis",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Viktor",
+      "fileName": "Viktor.webp",
+      "contentType": "image/webp",
+      "bytes": 11602,
+      "width": 169,
+      "height": 464,
+      "pixelCount": 78416,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/e/e2/AstralViktor.png/revision/latest?cb=20250323005235",
+      "sourcePage": "https://arcane.fandom.com/wiki/Viktor",
+      "sourceTitle": "Viktor",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ekko",
+      "fileName": "Ekko.webp",
+      "contentType": "image/webp",
+      "bytes": 151264,
+      "width": 885,
+      "height": 1303,
+      "pixelCount": 1153155,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/5/5a/EkkoS2End.png/revision/latest?cb=20250420160534",
+      "sourcePage": "https://arcane.fandom.com/wiki/Ekko",
+      "sourceTitle": "Ekko",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mel Medarda",
+      "fileName": "Mel Medarda.webp",
+      "contentType": "image/webp",
+      "bytes": 192744,
+      "width": 993,
+      "height": 1723,
+      "pixelCount": 1710939,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/a/ab/Mel_Noxus_Arcane_Season_2_Render.png/revision/latest?cb=20250322141047",
+      "sourcePage": "https://arcane.fandom.com/wiki/Mel_Medarda",
+      "sourceTitle": "Mel Medarda",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Silco",
+      "fileName": "Silco.webp",
+      "contentType": "image/webp",
+      "bytes": 90018,
+      "width": 370,
+      "height": 1203,
+      "pixelCount": 445110,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/4/46/Silco2_Arcane_Render.png/revision/latest?cb=20240524011310",
+      "sourcePage": "https://arcane.fandom.com/wiki/Silco",
+      "sourceTitle": "Silco",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Vander",
+      "fileName": "Vander.webp",
+      "contentType": "image/webp",
+      "bytes": 143712,
+      "width": 508,
+      "height": 1015,
+      "pixelCount": 515620,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/b/b7/Warwick_Evolved_Arcane_Season_2_Render.png/revision/latest?cb=20260217131635",
+      "sourcePage": "https://arcane.fandom.com/wiki/Vander",
+      "sourceTitle": "Vander",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sevika",
+      "fileName": "Sevika.webp",
+      "contentType": "image/webp",
+      "bytes": 135194,
+      "width": 530,
+      "height": 1160,
+      "pixelCount": 614800,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/d/d7/Sevika_Arcane_Season_2_Renderpng.png/revision/latest?cb=20260215134459",
+      "sourcePage": "https://arcane.fandom.com/wiki/Sevika",
+      "sourceTitle": "Sevika",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cecil B. Heimerdinger",
+      "fileName": "Cecil B. Heimerdinger.webp",
+      "contentType": "image/webp",
+      "bytes": 33578,
+      "width": 756,
+      "height": 1117,
+      "pixelCount": 844452,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/1/19/Heimer_Full.jpeg/revision/latest?cb=20250131022948",
+      "sourcePage": "https://arcane.fandom.com/wiki/Cecil_B._Heimerdinger",
+      "sourceTitle": "Cecil B. Heimerdinger",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Singed",
+      "fileName": "Singed.webp",
+      "contentType": "image/webp",
+      "bytes": 60862,
+      "width": 309,
+      "height": 923,
+      "pixelCount": 285207,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/1/16/Singed_Arcane_render.png/revision/latest?cb=20240524011212",
+      "sourcePage": "https://arcane.fandom.com/wiki/Singed",
+      "sourceTitle": "Singed",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ambessa Medarda",
+      "fileName": "Ambessa Medarda.webp",
+      "contentType": "image/webp",
+      "bytes": 202372,
+      "width": 1552,
+      "height": 1552,
+      "pixelCount": 2408704,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/1/14/AmbessaS2ACT1-3.jpg/revision/latest?cb=20250315084814",
+      "sourcePage": "https://arcane.fandom.com/wiki/Ambessa_Medarda",
+      "sourceTitle": "Ambessa Medarda",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Amara",
+      "fileName": "Amara.webp",
+      "contentType": "image/webp",
+      "bytes": 23370,
+      "width": 607,
+      "height": 944,
+      "pixelCount": 573008,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/5/59/Amara.jpeg/revision/latest?cb=20250204160405",
+      "sourcePage": "https://arcane.fandom.com/wiki/Amara",
+      "sourceTitle": "Amara",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Babette",
+      "fileName": "Babette.webp",
+      "contentType": "image/webp",
+      "bytes": 34298,
+      "width": 698,
+      "height": 572,
+      "pixelCount": 399256,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/9/98/Babette.png/revision/latest?cb=20241129042203",
+      "sourcePage": "https://arcane.fandom.com/wiki/Babette",
+      "sourceTitle": "Babette",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Madam Margot",
+      "fileName": "Madam Margot.webp",
+      "contentType": "image/webp",
+      "bytes": 30862,
+      "width": 509,
+      "height": 509,
+      "pixelCount": 259081,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/b/b1/Margot_Screenshot.png/revision/latest?cb=20241115160157",
+      "sourcePage": "https://arcane.fandom.com/wiki/Madam_Margot",
+      "sourceTitle": "Madam Margot",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Maddie Nolen",
+      "fileName": "Maddie Nolen.webp",
+      "contentType": "image/webp",
+      "bytes": 163112,
+      "width": 532,
+      "height": 1511,
+      "pixelCount": 803852,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/a/a2/Maddie_Arcane_Season_2_Render.png/revision/latest?cb=20250321155851",
+      "sourcePage": "https://arcane.fandom.com/wiki/Maddie_Nolen",
+      "sourceTitle": "Maddie Nolen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Allira Salo",
+      "fileName": "Allira Salo.webp",
+      "contentType": "image/webp",
+      "bytes": 37998,
+      "width": 297,
+      "height": 739,
+      "pixelCount": 219483,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/c/ce/Healed_Salo.png/revision/latest?cb=20241212140005",
+      "sourcePage": "https://arcane.fandom.com/wiki/Allira_Salo",
+      "sourceTitle": "Allira Salo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Benzo",
+      "fileName": "Benzo.webp",
+      "contentType": "image/webp",
+      "bytes": 54766,
+      "width": 916,
+      "height": 577,
+      "pixelCount": 528532,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/b/bb/Benzo.png/revision/latest?cb=20241129040341",
+      "sourcePage": "https://arcane.fandom.com/wiki/Benzo",
+      "sourceTitle": "Benzo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cassandra Kiramman",
+      "fileName": "Cassandra Kiramman.webp",
+      "contentType": "image/webp",
+      "bytes": 42422,
+      "width": 559,
+      "height": 560,
+      "pixelCount": 313040,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/3/33/Cassandra_kiramman.png/revision/latest?cb=20260128192905",
+      "sourcePage": "https://arcane.fandom.com/wiki/Cassandra_Kiramman",
+      "sourceTitle": "Cassandra Kiramman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Chross",
+      "fileName": "Chross.webp",
+      "contentType": "image/webp",
+      "bytes": 111014,
+      "width": 584,
+      "height": 821,
+      "pixelCount": 479464,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/b/be/Chross_Arcane_Render.png/revision/latest?cb=20240612010343",
+      "sourcePage": "https://arcane.fandom.com/wiki/Chross",
+      "sourceTitle": "Chross",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Deckard",
+      "fileName": "Deckard.webp",
+      "contentType": "image/webp",
+      "bytes": 20002,
+      "width": 640,
+      "height": 640,
+      "pixelCount": 409600,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/5/5a/Shimmer_Deckard.webp/revision/latest?cb=20241201115153",
+      "sourcePage": "https://arcane.fandom.com/wiki/Deckard",
+      "sourceTitle": "Deckard",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Elora",
+      "fileName": "Elora.webp",
+      "contentType": "image/webp",
+      "bytes": 112534,
+      "width": 1368,
+      "height": 580,
+      "pixelCount": 793440,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/b/bb/Elora_108_cropped_01.png/revision/latest?cb=20211128021841",
+      "sourcePage": "https://arcane.fandom.com/wiki/Elora",
+      "sourceTitle": "Elora",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Felicia",
+      "fileName": "Felicia.webp",
+      "contentType": "image/webp",
+      "bytes": 217444,
+      "width": 1714,
+      "height": 1632,
+      "pixelCount": 2797248,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/b/bf/FeliciaS2EP5.png/revision/latest?cb=20250315072357",
+      "sourcePage": "https://arcane.fandom.com/wiki/Felicia",
+      "sourceTitle": "Felicia",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Finn",
+      "fileName": "Finn.webp",
+      "contentType": "image/webp",
+      "bytes": 87310,
+      "width": 437,
+      "height": 958,
+      "pixelCount": 418646,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/f/f1/Finn_Arcane_Render.png/revision/latest?cb=20240524011210",
+      "sourcePage": "https://arcane.fandom.com/wiki/Finn",
+      "sourceTitle": "Finn",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gert",
+      "fileName": "Gert.webp",
+      "contentType": "image/webp",
+      "bytes": 88138,
+      "width": 1431,
+      "height": 1000,
+      "pixelCount": 1431000,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/f/fd/Gert.jpeg/revision/latest?cb=20241128214429",
+      "sourcePage": "https://arcane.fandom.com/wiki/Gert",
+      "sourceTitle": "Gert",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Grayson",
+      "fileName": "Grayson.webp",
+      "contentType": "image/webp",
+      "bytes": 71872,
+      "width": 1126,
+      "height": 793,
+      "pixelCount": 892918,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/7/70/S1_EP1_Grayson_002.png/revision/latest?cb=20220625120341",
+      "sourcePage": "https://arcane.fandom.com/wiki/Grayson",
+      "sourceTitle": "Grayson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gustove Jowler",
+      "fileName": "Gustove Jowler.webp",
+      "contentType": "image/webp",
+      "bytes": 32640,
+      "width": 860,
+      "height": 616,
+      "pixelCount": 529760,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/9/91/The_Jowler.png/revision/latest?cb=20250228183600",
+      "sourcePage": "https://arcane.fandom.com/wiki/Gustove_Jowler",
+      "sourceTitle": "Gustove Jowler",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Huck",
+      "fileName": "Huck.webp",
+      "contentType": "image/webp",
+      "bytes": 72896,
+      "width": 1265,
+      "height": 1137,
+      "pixelCount": 1438305,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/1/18/Healed_Huck.jpeg/revision/latest?cb=20241201121504",
+      "sourcePage": "https://arcane.fandom.com/wiki/Huck",
+      "sourceTitle": "Huck",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Irius Bolbok",
+      "fileName": "Irius Bolbok.webp",
+      "contentType": "image/webp",
+      "bytes": 84924,
+      "width": 356,
+      "height": 1182,
+      "pixelCount": 420792,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/6/63/Bolbok_Arcane_Render.png/revision/latest?cb=20240524023840",
+      "sourcePage": "https://arcane.fandom.com/wiki/Irius_Bolbok",
+      "sourceTitle": "Irius Bolbok",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Lady Mion",
+      "fileName": "Lady Mion.webp",
+      "contentType": "image/webp",
+      "bytes": 60610,
+      "width": 228,
+      "height": 960,
+      "pixelCount": 218880,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/7/71/Captured_Girl_Arcane_Render.png/revision/latest?cb=20240525143903",
+      "sourcePage": "https://arcane.fandom.com/wiki/Lady_Mion",
+      "sourceTitle": "Lady Mion",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Lest",
+      "fileName": "Lest.webp",
+      "contentType": "image/webp",
+      "bytes": 188232,
+      "width": 710,
+      "height": 1909,
+      "pixelCount": 1355390,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/9/9f/Lest_Arcane_Season_2_Render.png/revision/latest?cb=20250325154907",
+      "sourcePage": "https://arcane.fandom.com/wiki/Lest",
+      "sourceTitle": "Lest",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Loris",
+      "fileName": "Loris.webp",
+      "contentType": "image/webp",
+      "bytes": 62980,
+      "width": 561,
+      "height": 805,
+      "pixelCount": 451605,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/0/00/Enforcer_Loris.png/revision/latest?cb=20241212120426",
+      "sourcePage": "https://arcane.fandom.com/wiki/Loris",
+      "sourceTitle": "Loris",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Marcus",
+      "fileName": "Marcus.webp",
+      "contentType": "image/webp",
+      "bytes": 161532,
+      "width": 1920,
+      "height": 814,
+      "pixelCount": 1562880,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/7/7f/Marcus_Season_1_Episode_5_001.png/revision/latest?cb=20211212114331",
+      "sourcePage": "https://arcane.fandom.com/wiki/Marcus",
+      "sourceTitle": "Marcus",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Renni",
+      "fileName": "Renni.webp",
+      "contentType": "image/webp",
+      "bytes": 69744,
+      "width": 1920,
+      "height": 814,
+      "pixelCount": 1562880,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/c/c0/Renni_Season_1_Episode_9_001.png/revision/latest?cb=20211126220115",
+      "sourcePage": "https://arcane.fandom.com/wiki/Renni",
+      "sourceTitle": "Renni",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Rictus",
+      "fileName": "Rictus.webp",
+      "contentType": "image/webp",
+      "bytes": 66630,
+      "width": 335,
+      "height": 895,
+      "pixelCount": 299825,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/8/8f/Noxian_Lieutenant_Arcane.png/revision/latest?cb=20240705035355",
+      "sourcePage": "https://arcane.fandom.com/wiki/Rictus",
+      "sourceTitle": "Rictus",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Rio",
+      "fileName": "Rio.webp",
+      "contentType": "image/webp",
+      "bytes": 88954,
+      "width": 1920,
+      "height": 1080,
+      "pixelCount": 2073600,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/7/76/Simon-goeneutte-lefevre-rio.jpg/revision/latest?cb=20240114054232",
+      "sourcePage": "https://arcane.fandom.com/wiki/Rio",
+      "sourceTitle": "Rio",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Scar",
+      "fileName": "Scar.webp",
+      "contentType": "image/webp",
+      "bytes": 68810,
+      "width": 326,
+      "height": 890,
+      "pixelCount": 290140,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/7/7b/Scar_Arcane_Render.png/revision/latest?cb=20250322140509",
+      "sourcePage": "https://arcane.fandom.com/wiki/Scar",
+      "sourceTitle": "Scar",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Shoola",
+      "fileName": "Shoola.webp",
+      "contentType": "image/webp",
+      "bytes": 19362,
+      "width": 220,
+      "height": 591,
+      "pixelCount": 130020,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/f/fa/End_Shoola.png/revision/latest?cb=20250203233114",
+      "sourcePage": "https://arcane.fandom.com/wiki/Shoola",
+      "sourceTitle": "Shoola",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sky Young",
+      "fileName": "Sky Young.webp",
+      "contentType": "image/webp",
+      "bytes": 27394,
+      "width": 326,
+      "height": 516,
+      "pixelCount": 168216,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/0/00/Astral_Sky.png/revision/latest?cb=20250204124432",
+      "sourcePage": "https://arcane.fandom.com/wiki/Sky_Young",
+      "sourceTitle": "Sky Young",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Smeech",
+      "fileName": "Smeech.webp",
+      "contentType": "image/webp",
+      "bytes": 106496,
+      "width": 450,
+      "height": 1072,
+      "pixelCount": 482400,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/5/5a/Smeech_Arcane_Render.png/revision/latest?cb=20240612010347",
+      "sourcePage": "https://arcane.fandom.com/wiki/Smeech",
+      "sourceTitle": "Smeech",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Steb",
+      "fileName": "Steb.webp",
+      "contentType": "image/webp",
+      "bytes": 43106,
+      "width": 736,
+      "height": 736,
+      "pixelCount": 541696,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/3/35/Steb_face.png/revision/latest?cb=20241124022316",
+      "sourcePage": "https://arcane.fandom.com/wiki/Steb",
+      "sourceTitle": "Steb",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Thieram",
+      "fileName": "Thieram.webp",
+      "contentType": "image/webp",
+      "bytes": 25954,
+      "width": 958,
+      "height": 814,
+      "pixelCount": 779812,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/3/37/FFBiJSQUcAUtdHN.jpg/revision/latest?cb=20240114044343",
+      "sourcePage": "https://arcane.fandom.com/wiki/Thieram",
+      "sourceTitle": "Thieram",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tobias Kiramman",
+      "fileName": "Tobias Kiramman.webp",
+      "contentType": "image/webp",
+      "bytes": 39810,
+      "width": 714,
+      "height": 976,
+      "pixelCount": 696864,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/9/96/Tobias.jpeg/revision/latest?cb=20250204171116",
+      "sourcePage": "https://arcane.fandom.com/wiki/Tobias_Kiramman",
+      "sourceTitle": "Tobias Kiramman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Torman Hoskel",
+      "fileName": "Torman Hoskel.webp",
+      "contentType": "image/webp",
+      "bytes": 154840,
+      "width": 1920,
+      "height": 814,
+      "pixelCount": 1562880,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/4/4e/Hoskel_Season_1_Episode_4_001.png/revision/latest?cb=20211124024623",
+      "sourcePage": "https://arcane.fandom.com/wiki/Torman_Hoskel",
+      "sourceTitle": "Torman Hoskel",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ximena Talis",
+      "fileName": "Ximena Talis.webp",
+      "contentType": "image/webp",
+      "bytes": 61320,
+      "width": 732,
+      "height": 803,
+      "pixelCount": 587796,
+      "imageUrl": "https://static.wikia.nocookie.net/arcane/images/f/ff/Ximena.jpeg/revision/latest?cb=20241130025414",
+      "sourcePage": "https://arcane.fandom.com/wiki/Ximena_Talis",
+      "sourceTitle": "Ximena Talis",
+      "sourceType": "fandom-pageimage"
+    }
+  ],
+  "skipped": [
+    {
+      "name": "Benzo/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Benzo%2FAlternate_Universe"
+    },
+    {
+      "name": "Chemtanks",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://arcane.fandom.com/wiki/Chemtanks"
+    },
+    {
+      "name": "Claggor",
+      "reason": "Under-16 or teen depiction: One of the children Vander took in, depicted as a child throughout Act 1",
+      "sourcePage": "https://arcane.fandom.com/wiki/Claggor"
+    },
+    {
+      "name": "Claggor/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Claggor%2FAlternate_Universe"
+    },
+    {
+      "name": "Deckard's Gang",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://arcane.fandom.com/wiki/Deckard's_Gang"
+    },
+    {
+      "name": "Ekko/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Ekko%2FAlternate_Universe"
+    },
+    {
+      "name": "Firelights",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://arcane.fandom.com/wiki/Firelights"
+    },
+    {
+      "name": "Gert/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Gert%2FAlternate_Universe"
+    },
+    {
+      "name": "Imagine Dragons (characters)",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://arcane.fandom.com/wiki/Imagine_Dragons_(characters)"
+    },
+    {
+      "name": "Isha",
+      "reason": "Under-16 or teen depiction: A non-verbal Zaunite orphan taken in by Jinx, depicted as a small child",
+      "sourcePage": "https://arcane.fandom.com/wiki/Isha"
+    },
+    {
+      "name": "Jinx/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Jinx%2FAlternate_Universe"
+    },
+    {
+      "name": "Jinxers",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://arcane.fandom.com/wiki/Jinxers"
+    },
+    {
+      "name": "Jules",
+      "reason": "Content-free stub; the article states nothing beyond the name, so there is no verifiable identity",
+      "sourcePage": "https://arcane.fandom.com/wiki/Jules"
+    },
+    {
+      "name": "Katye Medarda",
+      "reason": "Novel-only character from Ambessa: Chosen of the Wolf, never appears in Arcane",
+      "sourcePage": "https://arcane.fandom.com/wiki/Katye_Medarda"
+    },
+    {
+      "name": "Kino Medarda",
+      "reason": "An unseen character in Arcane; the article states he never appears on screen",
+      "sourcePage": "https://arcane.fandom.com/wiki/Kino_Medarda"
+    },
+    {
+      "name": "Marcus/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Marcus%2FAlternate_Universe"
+    },
+    {
+      "name": "Menelik Medarda",
+      "reason": "Novel-only character from Ambessa: Chosen of the Wolf, never appears in Arcane",
+      "sourcePage": "https://arcane.fandom.com/wiki/Menelik_Medarda"
+    },
+    {
+      "name": "Mylo",
+      "reason": "Under-16 or teen depiction: One of the children Vander took in, depicted as a child throughout Act 1",
+      "sourcePage": "https://arcane.fandom.com/wiki/Mylo"
+    },
+    {
+      "name": "Mylo/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Mylo%2FAlternate_Universe"
+    },
+    {
+      "name": "Piltover Council",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://arcane.fandom.com/wiki/Piltover_Council"
+    },
+    {
+      "name": "Piltover Police Department",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://arcane.fandom.com/wiki/Piltover_Police_Department"
+    },
+    {
+      "name": "Ren",
+      "reason": "Under-16 or teen depiction: Marcus's young daughter, who appears only as a drawing on his desk",
+      "sourcePage": "https://arcane.fandom.com/wiki/Ren"
+    },
+    {
+      "name": "Renni's Son",
+      "reason": "Unnamed placeholder entry; the title is a relationship description",
+      "sourcePage": "https://arcane.fandom.com/wiki/Renni's_Son"
+    },
+    {
+      "name": "Silco/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Silco%2FAlternate_Universe"
+    },
+    {
+      "name": "Strike Team",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://arcane.fandom.com/wiki/Strike_Team"
+    },
+    {
+      "name": "Ta'Fik Medarda",
+      "reason": "Novel-only character from Ambessa: Chosen of the Wolf, never appears in Arcane",
+      "sourcePage": "https://arcane.fandom.com/wiki/Ta'Fik_Medarda"
+    },
+    {
+      "name": "Vander/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Vander%2FAlternate_Universe"
+    },
+    {
+      "name": "Vern",
+      "reason": "Content-free stub; the article states nothing beyond the name, so there is no verifiable identity",
+      "sourcePage": "https://arcane.fandom.com/wiki/Vern"
+    },
+    {
+      "name": "Vi/Alternate Universe",
+      "reason": "An alternate-universe variant of a character already in the deck",
+      "sourcePage": "https://arcane.fandom.com/wiki/Vi%2FAlternate_Universe"
+    },
+    {
+      "name": "Viktor's Soldiers",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://arcane.fandom.com/wiki/Viktor's_Soldiers"
+    },
+    {
+      "name": "Viktor/Alternate Universe",
+      "reason": "Alternate-universe variant page",
+      "sourcePage": "https://arcane.fandom.com/wiki/Viktor%2FAlternate_Universe"
+    }
+  ],
+  "notes": [
+    "Vi, Jinx, Caitlyn Kiramman and Ekko all appear as children in the Act 1 flashbacks and their infobox ages are those childhood ages, but every one of them has an adult depiction and an adult page image, so the under-16 rule keeps all four. Lady Mion is kept on the same rule because her infobox states 17-18.",
+    "Every image clears the 50,000 px parallax gate.",
+    "Images are the full-resolution fandom page originals, never the scale-to-width-down variants. Per the agreed quality policy nothing was AI-upscaled, so most cards sit below the 2,000,000 px target in local-work/AGENTS.md, matching the seven existing tredings packs.",
+    "Item order is the deck order: scripts/lib/import-local-lists-to-db.ts assigns cards.position from the manifest array index, so an import must use the source manifest to keep the intended order."
+  ],
+  "generatedAt": "2026-10-19T22:15:11.079Z"
+}

@@ -1,0 +1,1163 @@
+{
+  "name": "Regular Show",
+  "slug": "regular-show",
+  "category": "Trending shows",
+  "sourceType": "fandom-category-pageimages",
+  "sourceHost": "regularshow.fandom.com",
+  "sourceCategories": [
+    "Main Characters",
+    "Recurring Characters"
+  ],
+  "rosterUnionSource": null,
+  "coverageNotes": "Source-backed from regularshow.fandom.com categories Main Characters and Recurring Characters. This wiki has no Children or Teenagers category and states no infobox ages, so every age call in skipped was made from the article prose: the two West Anderson High School students and Archie the Archivist's two children are excluded as under-16 or child-only depictions, and no article states an age that contradicts a card that was kept. Groups, pairs, deletion candidates, placeholder-named relationship entries and entries with no page-attached image were also skipped.",
+  "itemCount": 72,
+  "items": [
+    {
+      "name": "Mordecai",
+      "fileName": "Mordecai.webp",
+      "contentType": "image/webp",
+      "bytes": 163458,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/b/b4/Mordecai_2024.PNG/revision/latest?cb=20261011005825",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Mordecai",
+      "sourceTitle": "Mordecai",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Rigby",
+      "fileName": "Rigby.webp",
+      "contentType": "image/webp",
+      "bytes": 163508,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/c/ce/Rigby_2024.PNG/revision/latest?cb=20250927181512",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Rigby",
+      "sourceTitle": "Rigby",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Benson",
+      "fileName": "Benson.webp",
+      "contentType": "image/webp",
+      "bytes": 189684,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/d/dd/Benson_2024.PNG/revision/latest?cb=20261011005855",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Benson",
+      "sourceTitle": "Benson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Skips",
+      "fileName": "Skips.webp",
+      "contentType": "image/webp",
+      "bytes": 169708,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/2/2a/Skips_2024.PNG/revision/latest?cb=20240517015655",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Skips",
+      "sourceTitle": "Skips",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Pops",
+      "fileName": "Pops.webp",
+      "contentType": "image/webp",
+      "bytes": 158430,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/2/25/Pops_2024.PNG/revision/latest?cb=20240517015637",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Pops",
+      "sourceTitle": "Pops",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Muscle Man",
+      "fileName": "Muscle Man.webp",
+      "contentType": "image/webp",
+      "bytes": 160712,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/2/25/Muscle_Man_2024.PNG/revision/latest?cb=20261011004631",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Muscle_Man",
+      "sourceTitle": "Muscle Man",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Hi Five Ghost",
+      "fileName": "Hi Five Ghost.webp",
+      "contentType": "image/webp",
+      "bytes": 154588,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/9/90/Hi_Five_Ghost_2024.PNG/revision/latest?cb=20240517015724",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Hi_Five_Ghost",
+      "sourceTitle": "Hi Five Ghost",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Eileen",
+      "fileName": "Eileen.webp",
+      "contentType": "image/webp",
+      "bytes": 152486,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/0/0e/Eileen_2024.PNG/revision/latest?cb=20250818000340",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Eileen",
+      "sourceTitle": "Eileen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Anti-Pops",
+      "fileName": "Anti-Pops.webp",
+      "contentType": "image/webp",
+      "bytes": 54672,
+      "width": 544,
+      "height": 870,
+      "pixelCount": 473280,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/f/f1/Anti-Pops.png/revision/latest?cb=20240213223346",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Anti-Pops",
+      "sourceTitle": "Anti-Pops",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Apple Sauce",
+      "fileName": "Apple Sauce.webp",
+      "contentType": "image/webp",
+      "bytes": 92228,
+      "width": 1428,
+      "height": 1206,
+      "pixelCount": 1722168,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/b/b2/Apple_Sauce.png/revision/latest?cb=20180802111719",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Apple_Sauce",
+      "sourceTitle": "Apple Sauce",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Archie the Archivist",
+      "fileName": "Archie the Archivist.webp",
+      "contentType": "image/webp",
+      "bytes": 40868,
+      "width": 491,
+      "height": 1033,
+      "pixelCount": 507203,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/c/c7/Archie.png/revision/latest?cb=20180801113646",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Archie_the_Archivist",
+      "sourceTitle": "Archie the Archivist",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Audrey",
+      "fileName": "Audrey.webp",
+      "contentType": "image/webp",
+      "bytes": 331400,
+      "width": 1920,
+      "height": 1080,
+      "pixelCount": 2073600,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/e/ee/S3E12.051_Audrey.png/revision/latest?cb=20241213013352",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Audrey",
+      "sourceTitle": "Audrey",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Barbera",
+      "fileName": "Barbera.webp",
+      "contentType": "image/webp",
+      "bytes": 26862,
+      "width": 224,
+      "height": 535,
+      "pixelCount": 119840,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/7/70/Barbera.png/revision/latest?cb=20260525024150",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Barbera",
+      "sourceTitle": "Barbera",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bobby",
+      "fileName": "Bobby.webp",
+      "contentType": "image/webp",
+      "bytes": 168144,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/0/0a/BObby.png/revision/latest?cb=20250818001049",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Bobby",
+      "sourceTitle": "Bobby",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Buttonwillow McButtonwillow",
+      "fileName": "Buttonwillow McButtonwillow.webp",
+      "contentType": "image/webp",
+      "bytes": 226464,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/a/a2/Buttonwillow_McButtonwillow.png/revision/latest?cb=20241016025307",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Buttonwillow_McButtonwillow",
+      "sourceTitle": "Buttonwillow McButtonwillow",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Celia",
+      "fileName": "Celia.webp",
+      "contentType": "image/webp",
+      "bytes": 90366,
+      "width": 777,
+      "height": 1440,
+      "pixelCount": 1118880,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/b/b1/Celia.png/revision/latest?cb=20180729224131",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Celia",
+      "sourceTitle": "Celia",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Chance Sureshot",
+      "fileName": "Chance Sureshot.webp",
+      "contentType": "image/webp",
+      "bytes": 59472,
+      "width": 502,
+      "height": 1182,
+      "pixelCount": 593364,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/1d/Chance_Sureshot.png/revision/latest?cb=20231015042602",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Chance_Sureshot",
+      "sourceTitle": "Chance Sureshot",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "CJ",
+      "fileName": "CJ.webp",
+      "contentType": "image/webp",
+      "bytes": 166282,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/b/bb/CJ_2024.PNG/revision/latest?cb=20250818000449",
+      "sourcePage": "https://regularshow.fandom.com/wiki/CJ",
+      "sourceTitle": "CJ",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Colonel Rawls",
+      "fileName": "Colonel Rawls.webp",
+      "contentType": "image/webp",
+      "bytes": 27236,
+      "width": 291,
+      "height": 713,
+      "pixelCount": 207483,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/7/78/Colonel_Rawls.png/revision/latest?cb=20231015042634",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Colonel_Rawls",
+      "sourceTitle": "Colonel Rawls",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Costello",
+      "fileName": "Costello.webp",
+      "contentType": "image/webp",
+      "bytes": 40464,
+      "width": 698,
+      "height": 392,
+      "pixelCount": 273616,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/0/01/S4E37Holdit.png/revision/latest?cb=20130818144048",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Costello",
+      "sourceTitle": "Costello",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Death",
+      "fileName": "Death.webp",
+      "contentType": "image/webp",
+      "bytes": 174148,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/4/45/Death_2024.PNG/revision/latest?cb=20240625233149",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Death",
+      "sourceTitle": "Death",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Del Hanlon",
+      "fileName": "Del Hanlon.webp",
+      "contentType": "image/webp",
+      "bytes": 42642,
+      "width": 404,
+      "height": 988,
+      "pixelCount": 399152,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/1d/Del_Hanlon.png/revision/latest?cb=20180731164601",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Del_Hanlon",
+      "sourceTitle": "Del Hanlon",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Denise Smith",
+      "fileName": "Denise Smith.webp",
+      "contentType": "image/webp",
+      "bytes": 37978,
+      "width": 407,
+      "height": 911,
+      "pixelCount": 370777,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/0/0c/Denise_Smith.png/revision/latest?cb=20180725184544",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Denise_Smith",
+      "sourceTitle": "Denise Smith",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Destroyer of Worlds",
+      "fileName": "Destroyer of Worlds.webp",
+      "contentType": "image/webp",
+      "bytes": 72724,
+      "width": 900,
+      "height": 1117,
+      "pixelCount": 1005300,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/f/f9/Destroyer_of_the_worlds.png/revision/latest?cb=20160108021537",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Destroyer_of_Worlds",
+      "sourceTitle": "Destroyer of Worlds",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Don",
+      "fileName": "Don.webp",
+      "contentType": "image/webp",
+      "bytes": 160690,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/2/24/Don.png/revision/latest?cb=20240703104544",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Don_(character)",
+      "sourceTitle": "Don (character)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dr. Henry",
+      "fileName": "Dr. Henry.webp",
+      "contentType": "image/webp",
+      "bytes": 43186,
+      "width": 540,
+      "height": 940,
+      "pixelCount": 507600,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/7/75/Dr_Henry.png/revision/latest?cb=20180724201431",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Dr._Henry",
+      "sourceTitle": "Dr. Henry",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dr. Langer",
+      "fileName": "Dr. Langer.webp",
+      "contentType": "image/webp",
+      "bytes": 66516,
+      "width": 692,
+      "height": 1328,
+      "pixelCount": 918976,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/4/43/Dr._Langer.png/revision/latest?cb=20180803115029",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Dr._Langer",
+      "sourceTitle": "Dr. Langer",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dr. Matthews",
+      "fileName": "Dr. Matthews.webp",
+      "contentType": "image/webp",
+      "bytes": 57946,
+      "width": 549,
+      "height": 1440,
+      "pixelCount": 790560,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/1b/Dr_Matthews.png/revision/latest?cb=20190409133805",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Dr._Matthews",
+      "sourceTitle": "Dr. Matthews",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Eggscellent Knight",
+      "fileName": "Eggscellent Knight.webp",
+      "contentType": "image/webp",
+      "bytes": 70828,
+      "width": 570,
+      "height": 939,
+      "pixelCount": 535230,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/16/Eggscellent_Knight.png/revision/latest?cb=20180730155857",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Eggscellent_Knight",
+      "sourceTitle": "Eggscellent Knight",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Farmer Jimmy",
+      "fileName": "Farmer Jimmy.webp",
+      "contentType": "image/webp",
+      "bytes": 61450,
+      "width": 546,
+      "height": 1001,
+      "pixelCount": 546546,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/c/c6/Farmer_Jimmy.png/revision/latest?cb=20180727173302",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Farmer_Jimmy",
+      "sourceTitle": "Farmer Jimmy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Father Time",
+      "fileName": "Father Time.webp",
+      "contentType": "image/webp",
+      "bytes": 587754,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/a/ae/Father_Time.png/revision/latest?cb=20250818000750",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Father_Time",
+      "sourceTitle": "Father Time",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Francis Jablonski",
+      "fileName": "Francis Jablonski.webp",
+      "contentType": "image/webp",
+      "bytes": 67386,
+      "width": 697,
+      "height": 1135,
+      "pixelCount": 791095,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/f/f8/Francis_Jablonski.png/revision/latest?cb=20180802193022",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Francis_Jablonski",
+      "sourceTitle": "Francis Jablonski",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Frank Smith",
+      "fileName": "Frank Smith.webp",
+      "contentType": "image/webp",
+      "bytes": 64742,
+      "width": 531,
+      "height": 1103,
+      "pixelCount": 585693,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/b/b8/Frank_Smith.png/revision/latest?cb=20180725183648",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Frank_Smith",
+      "sourceTitle": "Frank Smith",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Garrett Bobby Ferguson",
+      "fileName": "Garrett Bobby Ferguson.webp",
+      "contentType": "image/webp",
+      "bytes": 265826,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/e/ea/Garret_Bobby_Ferguson.png/revision/latest?cb=20241016022216",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Garrett_Bobby_Ferguson",
+      "sourceTitle": "Garrett Bobby Ferguson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gary",
+      "fileName": "Gary.webp",
+      "contentType": "image/webp",
+      "bytes": 525468,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/18/Gary_2024.PNG/revision/latest?cb=20240625233209",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Gary",
+      "sourceTitle": "Gary",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gene",
+      "fileName": "Gene.webp",
+      "contentType": "image/webp",
+      "bytes": 159350,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/18/Gene_2024.PNG/revision/latest?cb=20240715195229",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Gene",
+      "sourceTitle": "Gene",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "God of Basketball",
+      "fileName": "God of Basketball.webp",
+      "contentType": "image/webp",
+      "bytes": 104858,
+      "width": 827,
+      "height": 1344,
+      "pixelCount": 1111488,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/b/b4/God_Of_Basketball.png/revision/latest?cb=20180722154659",
+      "sourcePage": "https://regularshow.fandom.com/wiki/God_of_Basketball",
+      "sourceTitle": "God of Basketball",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Hilary",
+      "fileName": "Hilary.webp",
+      "contentType": "image/webp",
+      "bytes": 63242,
+      "width": 560,
+      "height": 1257,
+      "pixelCount": 703920,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/1a/Hilary.png/revision/latest?cb=20180731120452",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Hilary",
+      "sourceTitle": "Hilary",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jackie Carmichael",
+      "fileName": "Jackie Carmichael.webp",
+      "contentType": "image/webp",
+      "bytes": 67804,
+      "width": 599,
+      "height": 1440,
+      "pixelCount": 862560,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/15/Jackie_Carmichael.png/revision/latest?cb=20180731172509",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Jackie_Carmichael",
+      "sourceTitle": "Jackie Carmichael",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "John",
+      "fileName": "John.webp",
+      "contentType": "image/webp",
+      "bytes": 74512,
+      "width": 551,
+      "height": 1147,
+      "pixelCount": 631997,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/d/d3/Margret%27s_Cousin.png/revision/latest?cb=20180723115505",
+      "sourcePage": "https://regularshow.fandom.com/wiki/John",
+      "sourceTitle": "John",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kessler",
+      "fileName": "Kessler.webp",
+      "contentType": "image/webp",
+      "bytes": 27436,
+      "width": 698,
+      "height": 392,
+      "pixelCount": 273616,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/5/59/S4E37Woman.png/revision/latest?cb=20130818144037",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Kessler",
+      "sourceTitle": "Kessler",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Klorgbane the Destroyer",
+      "fileName": "Klorgbane the Destroyer.webp",
+      "contentType": "image/webp",
+      "bytes": 80054,
+      "width": 1006,
+      "height": 1018,
+      "pixelCount": 1024108,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/f/f4/Klorgbane.png/revision/latest?cb=20180723192152",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Klorgbane_the_Destroyer",
+      "sourceTitle": "Klorgbane the Destroyer",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kyle Garrity",
+      "fileName": "Kyle Garrity.webp",
+      "contentType": "image/webp",
+      "bytes": 61540,
+      "width": 635,
+      "height": 1440,
+      "pixelCount": 914400,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/1e/Kyle_Garrity.png/revision/latest?cb=20180730193756",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Kyle_Garrity",
+      "sourceTitle": "Kyle Garrity",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ladonna",
+      "fileName": "Ladonna.webp",
+      "contentType": "image/webp",
+      "bytes": 14050,
+      "width": 210,
+      "height": 240,
+      "pixelCount": 50400,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/f/f5/Ladonna.jpg/revision/latest?cb=20181122171601",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Ladonna",
+      "sourceTitle": "Ladonna",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Lemon Chef",
+      "fileName": "Lemon Chef.webp",
+      "contentType": "image/webp",
+      "bytes": 157064,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/5/5d/Lemon_Chef.png/revision/latest?cb=20240703103410",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Lemon_Chef",
+      "sourceTitle": "Lemon Chef",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Low Five Ghost",
+      "fileName": "Low Five Ghost.webp",
+      "contentType": "image/webp",
+      "bytes": 211366,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/6/65/Low_Five.png/revision/latest?cb=20241016024627",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Low_Five_Ghost",
+      "sourceTitle": "Low Five Ghost",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mama Duck",
+      "fileName": "Mama Duck.webp",
+      "contentType": "image/webp",
+      "bytes": 35868,
+      "width": 596,
+      "height": 647,
+      "pixelCount": 385612,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/d/d9/Mother_Duck.png/revision/latest?cb=20180720115251",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Mama_Duck",
+      "sourceTitle": "Mama Duck",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Margaret",
+      "fileName": "Margaret.webp",
+      "contentType": "image/webp",
+      "bytes": 150336,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/7/77/Margaret_2024.PNG/revision/latest?cb=20240517015741",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Margaret",
+      "sourceTitle": "Margaret",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mr. Maellard",
+      "fileName": "Mr. Maellard.webp",
+      "contentType": "image/webp",
+      "bytes": 129698,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/5/53/Maellard_2024.PNG/revision/latest?cb=20240625233242",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Mr._Maellard",
+      "sourceTitle": "Mr. Maellard",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Muscle Bro",
+      "fileName": "Muscle Bro.webp",
+      "contentType": "image/webp",
+      "bytes": 133646,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/e/ea/John_Sorrenstein.png/revision/latest?cb=20241016021722",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Muscle_Bro",
+      "sourceTitle": "Muscle Bro",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Muscle Dad",
+      "fileName": "Muscle Dad.webp",
+      "contentType": "image/webp",
+      "bytes": 98820,
+      "width": 641,
+      "height": 1132,
+      "pixelCount": 725612,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/2/27/Muscle_Dad.png/revision/latest?cb=20180727113009",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Muscle_Dad",
+      "sourceTitle": "Muscle Dad",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Pam",
+      "fileName": "Pam.webp",
+      "contentType": "image/webp",
+      "bytes": 19724,
+      "width": 198,
+      "height": 664,
+      "pixelCount": 131472,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/d/da/Pam.png/revision/latest?cb=20240504033710",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Pam",
+      "sourceTitle": "Pam",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Party Horse 42699",
+      "fileName": "Party Horse 42699.webp",
+      "contentType": "image/webp",
+      "bytes": 76504,
+      "width": 566,
+      "height": 1177,
+      "pixelCount": 666182,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/e/e2/Party_Horse.png/revision/latest?cb=20180731171354",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Party_Horse_42699",
+      "sourceTitle": "Party Horse 42699",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Party Pete",
+      "fileName": "Party Pete.webp",
+      "contentType": "image/webp",
+      "bytes": 215776,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/a/ac/Party_Petee.png/revision/latest?cb=20241016023754",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Party_Pete_(character)",
+      "sourceTitle": "Party Pete (character)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Peggy",
+      "fileName": "Peggy.webp",
+      "contentType": "image/webp",
+      "bytes": 64406,
+      "width": 662,
+      "height": 1032,
+      "pixelCount": 683184,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/8/88/Peggy.png/revision/latest?cb=20180729162709",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Peggy",
+      "sourceTitle": "Peggy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Principal Dean",
+      "fileName": "Principal Dean.webp",
+      "contentType": "image/webp",
+      "bytes": 64412,
+      "width": 498,
+      "height": 1174,
+      "pixelCount": 584652,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/a/a9/Principall_Dean.png/revision/latest?cb=20180802192448",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Principal_Dean",
+      "sourceTitle": "Principal Dean",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Quips",
+      "fileName": "Quips.webp",
+      "contentType": "image/webp",
+      "bytes": 39968,
+      "width": 486,
+      "height": 1068,
+      "pixelCount": 519048,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/c/c0/Quips.png/revision/latest?cb=20180724121336",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Quips_(character)",
+      "sourceTitle": "Quips (character)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Recap Robot",
+      "fileName": "Recap Robot.webp",
+      "contentType": "image/webp",
+      "bytes": 89226,
+      "width": 842,
+      "height": 473,
+      "pixelCount": 398266,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/3/33/S8E03.005_Recap_Robot.png/revision/latest?cb=20161003224148",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Recap_Robot",
+      "sourceTitle": "Recap Robot",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "RGB2",
+      "fileName": "RGB2.webp",
+      "contentType": "image/webp",
+      "bytes": 43728,
+      "width": 524,
+      "height": 738,
+      "pixelCount": 386712,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/9/9c/RGB2.png/revision/latest?cb=20180724121852",
+      "sourcePage": "https://regularshow.fandom.com/wiki/RGB2",
+      "sourceTitle": "RGB2",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Roger",
+      "fileName": "Roger.webp",
+      "contentType": "image/webp",
+      "bytes": 37958,
+      "width": 315,
+      "height": 699,
+      "pixelCount": 220185,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/c/c7/Roger.png/revision/latest?cb=20180729201659",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Roger",
+      "sourceTitle": "Roger",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sad Sax Guy",
+      "fileName": "Sad Sax Guy.webp",
+      "contentType": "image/webp",
+      "bytes": 74590,
+      "width": 615,
+      "height": 1102,
+      "pixelCount": 677730,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/14/Sad_Sax_Guy.png/revision/latest?cb=20180730112003",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Sad_Sax_Guy",
+      "sourceTitle": "Sad Sax Guy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sensei",
+      "fileName": "Sensei.webp",
+      "contentType": "image/webp",
+      "bytes": 167774,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/e/e1/Sensai.png/revision/latest?cb=20240703104051",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Sensai",
+      "sourceTitle": "Sensai",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sherm",
+      "fileName": "Sherm.webp",
+      "contentType": "image/webp",
+      "bytes": 34592,
+      "width": 295,
+      "height": 581,
+      "pixelCount": 171395,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/8/88/Sherm.png/revision/latest?cb=20260525024124",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Sherm",
+      "sourceTitle": "Sherm",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sir Gabelthorp",
+      "fileName": "Sir Gabelthorp.webp",
+      "contentType": "image/webp",
+      "bytes": 219678,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/6/6b/Knight.png/revision/latest?cb=20250818001454",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Sir_Gabelthorp",
+      "sourceTitle": "Sir Gabelthorp",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Starla",
+      "fileName": "Starla.webp",
+      "contentType": "image/webp",
+      "bytes": 146496,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/1/1a/Starla_2024.png/revision/latest?cb=20240625232903",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Starla",
+      "sourceTitle": "Starla",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Streaming",
+      "fileName": "Streaming.webp",
+      "contentType": "image/webp",
+      "bytes": 55910,
+      "width": 1151,
+      "height": 1330,
+      "pixelCount": 1530830,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/d/d6/The_Internet.png/revision/latest?cb=20180802134011",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Streaming",
+      "sourceTitle": "Streaming",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Techmo",
+      "fileName": "Techmo.webp",
+      "contentType": "image/webp",
+      "bytes": 23326,
+      "width": 290,
+      "height": 415,
+      "pixelCount": 120350,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/6/68/Techmo.png/revision/latest?cb=20180723193105",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Techmo",
+      "sourceTitle": "Techmo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "The Hammer",
+      "fileName": "The Hammer.webp",
+      "contentType": "image/webp",
+      "bytes": 358322,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/3/3a/The_Hammer.png/revision/latest?cb=20241016022955",
+      "sourcePage": "https://regularshow.fandom.com/wiki/The_Hammer",
+      "sourceTitle": "The Hammer",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Thomas (demon)",
+      "fileName": "Thomas (demon).webp",
+      "contentType": "image/webp",
+      "bytes": 21582,
+      "width": 315,
+      "height": 511,
+      "pixelCount": 160965,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/4/42/Thomas.png/revision/latest?cb=20180726222840",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Thomas_(demon)",
+      "sourceTitle": "Thomas (demon)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Thomas (goat)",
+      "fileName": "Thomas (goat).webp",
+      "contentType": "image/webp",
+      "bytes": 137760,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/c/ca/Thomas_2024.PNG/revision/latest?cb=20240517015914",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Thomas_(goat)",
+      "sourceTitle": "Thomas (goat)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Toothpick Sally",
+      "fileName": "Toothpick Sally.webp",
+      "contentType": "image/webp",
+      "bytes": 95258,
+      "width": 842,
+      "height": 473,
+      "pixelCount": 398266,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/5/57/S8E03.004_Toothpick_Sally.png/revision/latest?cb=20161003224149",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Toothpick_Sally",
+      "sourceTitle": "Toothpick Sally",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Video Store Dave",
+      "fileName": "Video Store Dave.webp",
+      "contentType": "image/webp",
+      "bytes": 166158,
+      "width": 2400,
+      "height": 3000,
+      "pixelCount": 7200000,
+      "imageUrl": "https://static.wikia.nocookie.net/theregularshow/images/4/43/Dave_2024.PNG/revision/latest?cb=20241016024819",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Video_Store_Dave",
+      "sourceTitle": "Video Store Dave",
+      "sourceType": "fandom-pageimage"
+    }
+  ],
+  "skipped": [
+    {
+      "name": "Aiden Jablonski",
+      "reason": "Under-16 or teen depiction: A West Anderson High School student; no age is given and he is plausibly under 16",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Aiden_Jablonski"
+    },
+    {
+      "name": "Ancient Order of the VHS",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Ancient_Order_of_the_VHS"
+    },
+    {
+      "name": "Baby Ducks",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Baby_Ducks"
+    },
+    {
+      "name": "Ballroom Ghosts",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Ballroom_Ghosts"
+    },
+    {
+      "name": "Barry & Jones",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Barry_%26_Jones"
+    },
+    {
+      "name": "Blondes",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Blondes"
+    },
+    {
+      "name": "Blu-ray",
+      "reason": "Under-16 or teen depiction: One of Archie the Archivist's two children",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Blu-ray"
+    },
+    {
+      "name": "Capicola Gang",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Capicola_Gang"
+    },
+    {
+      "name": "Carlocks",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Carlocks"
+    },
+    {
+      "name": "Carter and Briggs (characters)",
+      "reason": "A pair of characters rather than an individual",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Carter_and_Briggs_(characters)"
+    },
+    {
+      "name": "Coffee Bean & Translator",
+      "reason": "A pair of characters rather than an individual",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Coffee_Bean_%26_Translator"
+    },
+    {
+      "name": "Country Folk",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Country_Folk"
+    },
+    {
+      "name": "CrewCrew",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/CrewCrew"
+    },
+    {
+      "name": "Death's Wife",
+      "reason": "Unnamed placeholder entry; the title is a relationship description",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Death's_Wife"
+    },
+    {
+      "name": "Dome Scientists",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Dome_Scientists"
+    },
+    {
+      "name": "Dunwoody Family",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Dunwoody_Family"
+    },
+    {
+      "name": "Filbert & Mulligan",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Filbert_%26_Mulligan"
+    },
+    {
+      "name": "Fist Pump",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Fist_Pump"
+    },
+    {
+      "name": "Future Mordecai and Future Rigby",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Future_Mordecai_and_Future_Rigby"
+    },
+    {
+      "name": "Geese",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Geese"
+    },
+    {
+      "name": "Guardians of Eternal Youth",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Guardians_of_Eternal_Youth"
+    },
+    {
+      "name": "Guardians of Obsolete Formats",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Guardians_of_Obsolete_Formats"
+    },
+    {
+      "name": "Hair to the Throne",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Hair_to_the_Throne"
+    },
+    {
+      "name": "HD-DVD",
+      "reason": "Under-16 or teen depiction: One of Archie the Archivist's two children",
+      "sourcePage": "https://regularshow.fandom.com/wiki/HD-DVD"
+    },
+    {
+      "name": "Hi Five Ghost's Father",
+      "reason": "Unnamed placeholder entry; the title is a relationship description",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Hi_Five_Ghost's_Father"
+    },
+    {
+      "name": "Hot Dogs",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Hot_Dogs"
+    },
+    {
+      "name": "Icedrom and Igbir",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Icedrom_and_Igbir"
+    },
+    {
+      "name": "Keepers of the Voicemail",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Keepers_of_the_Voicemail"
+    },
+    {
+      "name": "Lake Monsters",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Lake_Monsters"
+    },
+    {
+      "name": "Mercury Heat",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Mercury_Heat"
+    },
+    {
+      "name": "Milton",
+      "reason": "Under-16 or teen depiction: A West Anderson High School student; no age is given and he is plausibly under 16",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Milton"
+    },
+    {
+      "name": "Mordecai and the Rigbys (band)",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Mordecai_and_the_Rigbys_(band)"
+    },
+    {
+      "name": "Park Strikers",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Park_Strikers"
+    },
+    {
+      "name": "Skull Punch",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Skull_Punch"
+    },
+    {
+      "name": "SP & LP",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/SP_%26_LP"
+    },
+    {
+      "name": "Thanksgiving Reenactors",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Thanksgiving_Reenactors"
+    },
+    {
+      "name": "The Wickets",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/The_Wickets"
+    },
+    {
+      "name": "Truckers",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Truckers"
+    },
+    {
+      "name": "Unicorns",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Unicorns"
+    },
+    {
+      "name": "Zingos",
+      "reason": "A group or faction rather than an individual character",
+      "sourcePage": "https://regularshow.fandom.com/wiki/Zingos"
+    }
+  ],
+  "notes": [
+    "Every image clears the 50,000 px parallax gate.",
+    "Images are the full-resolution fandom page originals, never the scale-to-width-down variants. Per the agreed quality policy nothing was AI-upscaled, so most cards sit below the 2,000,000 px target in local-work/AGENTS.md, matching the seven existing tredings packs.",
+    "\"Thomas (demon)\" and \"Thomas (goat)\" are two distinct characters - Death's son, and the goat intern who spies on the park - so the parenthetical is a required filename-uniqueness disambiguation rather than a role description.",
+    "The card named \"Sensei\" is the wiki page \"Sensai\", a misspelling in the page title that is not reproduced on the card.",
+    "The cards named \"Don\", \"Party Pete\" and \"Quips\" are the wiki pages \"Don (character)\", \"Party Pete (character)\" and \"Quips (character)\", where the parenthetical only separates the page from an episode of the same name and is dropped from the card.",
+    "Item order is the deck order: scripts/lib/import-local-lists-to-db.ts assigns cards.position from the manifest array index, so an import must use the source manifest to keep the intended order."
+  ],
+  "generatedAt": "2026-10-19T22:17:05.193Z"
+}
