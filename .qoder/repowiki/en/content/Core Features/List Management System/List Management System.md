@@ -32,18 +32,21 @@
 - [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
 - [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
 - [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
-- [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Updated List Editor Panel UI improvements including enhanced hover states for thumbnail editing affordances
-- Improved delete button discoverability with better visual feedback and styling
-- Enhanced deck-verified status display with improved moderation status integration
-- Integrated entrance animation system for smoother user experiences with fade-up stagger animations
-- Added comprehensive documentation for the enhanced thumbnail editing interface and hover interactions
+- Enhanced list creation workflow with sophisticated moderation state handling during enhancement process
+- Added real-time polling system for "being_enhanced" status with automatic completion detection
+- Improved user feedback mechanisms during list validation and enhancement phases
+- Integrated background card image processing pipeline with progress tracking
+- Enhanced ModerationStatus component with visual indicators for different verification states
+- Added self-healing mechanism for moderation states to handle edge cases gracefully
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -52,25 +55,27 @@
 4. [Architecture Overview](#architecture-overview)
 5. [Detailed Component Analysis](#detailed-component-analysis)
 6. [Guided List Creation Workflow](#guided-list-creation-workflow)
-7. [Deep Linking and Modal-First Approach](#deep-linking-and-modal-first-approach)
-8. [Enhanced Editor Architecture](#enhanced-editor-architecture)
-9. [Batch Operations and Conflict Resolution](#batch-operations-and-conflict-resolution)
-10. [Mobile Support and Touch Interactions](#mobile-support-and-touch-interactions)
-11. [Infinite Scroll Implementation](#infinite-scroll-implementation)
-12. [Offset-Based Pagination](#offset-based-pagination)
-13. [Stable Ordering System](#stable-ordering-system)
-14. [Dependency Analysis](#dependency-analysis)
-15. [Performance Considerations](#performance-considerations)
-16. [Troubleshooting Guide](#troubleshooting-guide)
-17. [Conclusion](#conclusion)
+7. [Enhanced Moderation State Handling](#enhanced-moderation-state-handling)
+8. [Background Processing Pipeline](#background-processing-pipeline)
+9. [Deep Linking and Modal-First Approach](#deep-linking-and-modal-first-approach)
+10. [Enhanced Editor Architecture](#enhanced-editor-architecture)
+11. [Batch Operations and Conflict Resolution](#batch-operations-and-conflict-resolution)
+12. [Mobile Support and Touch Interactions](#mobile-support-and-touch-interactions)
+13. [Infinite Scroll Implementation](#infinite-scroll-implementation)
+14. [Offset-Based Pagination](#offset-based-pagination)
+15. [Stable Ordering System](#stable-ordering-system)
+16. [Dependency Analysis](#dependency-analysis)
+17. [Performance Considerations](#performance-considerations)
+18. [Troubleshooting Guide](#troubleshooting-guide)
+19. [Conclusion](#conclusion)
 
 ## Introduction
-This document explains the List Management System that powers creation, editing, organization, and consumption of swipeable lists (decks). It covers CRUD operations for lists, thumbnail management, visibility controls, sharing mechanisms, the Deck component architecture for swipe interactions, data models and database relationships, repository pattern usage, API endpoints, permissions and ownership validation, and performance optimization strategies for large lists. The system now includes enhanced infinite scroll capabilities with offset-based pagination and stable ordering through ascending ID tiebreaking, as well as a sophisticated guided list-creation workflow that streamlines the user experience with modal-first approach and deep linking capabilities. Recent enhancements include improved editor architecture with batch operations, better mobile support, advanced touch interactions, and refined UI interactions with enhanced hover states and animation systems.
+This document explains the List Management System that powers creation, editing, organization, and consumption of swipeable lists (decks). It covers CRUD operations for lists, thumbnail management, visibility controls, sharing mechanisms, the Deck component architecture for swipe interactions, data models and database relationships, repository pattern usage, API endpoints, permissions and ownership validation, and performance optimization strategies for large lists. The system now includes enhanced infinite scroll capabilities with offset-based pagination and stable ordering through ascending ID tiebreaking, as well as a sophisticated guided list-creation workflow that streamlines the user experience with modal-first approach and deep linking capabilities. Recent enhancements include improved editor architecture with batch operations, better mobile support, advanced touch interactions, refined UI interactions with enhanced hover states and animation systems, and sophisticated moderation state handling with real-time user feedback during the enhancement process.
 
 ## Project Structure
 The list feature spans several layers:
 - Data layer: Drizzle schema and repositories define entities and persistence logic.
-- API layer: Next.js route handlers expose REST endpoints for list operations.
+- API layer: Next.js route handlers expose REST endpoints for list operations and moderation.
 - UI layer: React components render decks, cards, thumbnails, and modals for editing and visibility.
 - Hooks and utilities: Stateful hooks manage deck behavior; utility modules encapsulate business logic.
 
@@ -80,6 +85,8 @@ subgraph "API Layer"
 A1["/api/smash-lists"]
 A2["/api/smash-lists/[list]"]
 A3["/api/smash-lists/[list]/stats"]
+A4["/api/moderation/check-list"]
+A5["/api/moderation/list-status"]
 end
 subgraph "Data Layer"
 D1["db/schema.ts"]
@@ -108,10 +115,13 @@ H1["hooks/useDeck.ts"]
 L1["lib/smashLists.ts"]
 L2["lib/listPagination.ts"]
 L3["lib/entranceAnimation.ts"]
+L4["lib/cardImagePipeline.ts"]
 end
 A1 --> D2
 A2 --> D2
 A3 --> D2
+A4 --> D2
+A5 --> D2
 D2 --> D1
 D2 --> D3
 U1 --> H1
@@ -128,6 +138,7 @@ U10 --> L2
 U11 --> U4
 U12 --> U13
 U12 --> U14
+U12 --> U15
 U13 --> L3
 U13 --> U15
 ```
@@ -139,6 +150,8 @@ U13 --> U15
 - [route.ts](file://src/app/api/smash-lists/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/stats/route.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [Deck.tsx](file://src/components/Deck.tsx)
 - [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
@@ -158,6 +171,7 @@ U13 --> U15
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
 - [listPagination.ts](file://src/lib/listPagination.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 
 **Section sources**
 - [schema.ts](file://src/db/schema.ts)
@@ -166,6 +180,8 @@ U13 --> U15
 - [route.ts](file://src/app/api/smash-lists/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/stats/route.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [Deck.tsx](file://src/components/Deck.tsx)
 - [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
@@ -185,36 +201,41 @@ U13 --> U15
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
 - [listPagination.ts](file://src/lib/listPagination.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 
 ## Core Components
 - Repository layer: Encapsulates all list-related persistence operations with a consistent interface.
-- API routes: Provide REST endpoints for creating, reading, updating, deleting lists and their metadata.
+- API routes: Provide REST endpoints for creating, reading, updating, deleting lists and their metadata, plus moderation endpoints.
 - Deck and SwipeCard: Render interactive swipeable cards with gestures and state transitions.
 - Thumbnail and visibility modals: Manage list cover images and public/private states.
 - Sharing utilities: Generate and copy shareable links to lists.
 - Infinite scroll components: Handle progressive loading of large datasets.
 - Guided creation workflow: Streamlined multi-step process for list creation with automatic draft management.
+- **Updated** ModerationStatus component: Enhanced with sophisticated state handling including "being_enhanced" status with visual indicators.
 - **Updated** CreateListButton component: Dual-purpose button supporting both inline actions and deep linking navigation.
 - **Updated** Enhanced ListEditorPanel: Advanced editor with batch operations, conflict resolution, mobile touch support, and refined UI interactions.
 - **Updated** DashboardLayout: Mobile-responsive layout with auto-open sidebar functionality.
-- **Updated** ModerationStatus component: Enhanced verification status display with improved visual indicators.
 
 Key responsibilities:
 - Lists repository: CRUD for lists and list items, batch operations, filtering/sorting helpers, and pagination support.
 - API handlers: Input validation, authorization checks, response formatting, and pagination parameter handling.
+- Moderation endpoints: Handle list validation, content checking, and background processing coordination.
 - Deck hook: Manages current card index, swipe direction, animations, and actions like smash/pass.
 - UI components: Present list details, thumbnails, and user interactions.
 - Home page: Implements infinite scroll with IntersectionObserver for progressive content loading.
 - Edit page: Orchestrates the guided list creation workflow with automatic 'Untitled' list management.
+- **Updated** ModerationStatus: Provides enhanced visual feedback for different verification states including background processing indicators.
 - **Updated** CreateListButton: Provides consistent UI across sidebar and navbar with deep linking support.
 - **Updated** ListEditorPanel: Handles complex batch operations, touch interactions, responsive design, enhanced hover states, and smooth animations.
 - **Updated** DashboardLayout: Manages mobile sidebar behavior and responsive layouts.
-- **Updated** ModerationStatus: Displays verification status with improved visual feedback and accessibility.
 
 **Section sources**
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [route.ts](file://src/app/api/smash-lists/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
+- [route.ts](file://src/app/api/smash-lists/[list]/stats/route.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [Deck.tsx](file://src/components/Deck.tsx)
 - [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
@@ -238,6 +259,7 @@ The system follows a layered architecture:
 - Business logic: lib/smashLists provides shared utilities for list operations.
 - Persistence: db/repositories/lists abstracts database access via Drizzle ORM.
 - API: Next.js route handlers validate requests, enforce permissions, and delegate to repositories.
+- **Updated** Background Processing: Card image pipeline runs asynchronously after moderation passes.
 
 ```mermaid
 sequenceDiagram
@@ -245,6 +267,7 @@ participant Client as "Client App"
 participant API as "Next.js API Routes"
 participant Repo as "Lists Repository"
 participant DB as "Database"
+participant Pipeline as "Card Image Pipeline"
 participant UI as "Deck/UI Components"
 Client->>API : Create/Update/Delete List
 API->>Repo : Execute operation
@@ -252,23 +275,29 @@ Repo->>DB : Query/Mutation
 DB-->>Repo : Result
 Repo-->>API : Response payload
 API-->>Client : JSON response
-Client->>UI : Open list page
-UI->>API : Fetch list by UUID
-API->>Repo : Read list + items
-Repo->>DB : SELECT list, items
+Client->>API : Check list moderation
+API->>Repo : Get list + check pending images
+Repo->>DB : SELECT list, cards
 DB-->>Repo : Rows
-Repo-->>API : Enriched list
-API-->>UI : List data
-UI->>UI : Render Deck + Cards
+Repo-->>API : Status with enhancement check
+API-->>Client : Moderation status
+Client->>Pipeline : Process card images (async)
+Pipeline->>DB : Update card image status
+DB-->>Pipeline : Confirmation
+Pipeline->>API : Complete enhancement
+API->>DB : Update list to verified
 ```
 
 **Diagram sources**
 - [route.ts](file://src/app/api/smash-lists/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [index.ts](file://src/db/index.ts)
 - [Deck.tsx](file://src/components/Deck.tsx)
 - [useDeck.ts](file://src/hooks/useDeck.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 
 ## Detailed Component Analysis
 
@@ -277,6 +306,7 @@ UI->>UI : Render Deck + Cards
 - List item entity: Represents individual cards within a list, including content fields, ordering, and optional media references.
 - Ownership and permissions: Each list has an owner identifier; visibility flags control public access. Shared lists may include collaborator roles.
 - **Updated** Creation step tracking: Lists now support a `creationStep` field to track progress through the guided creation workflow.
+- **Updated** Enhanced moderation states: Lists support additional verification states including `being_enhanced` for background processing.
 
 ```mermaid
 erDiagram
@@ -319,6 +349,7 @@ The repository encapsulates all list-related persistence logic:
 - Transactional boundaries where needed to maintain consistency.
 - **Updated** Enhanced pagination support with offset-based queries and stable ordering through ascending ID tiebreaking.
 - **Updated** Creation step management for guided workflow support.
+- **Updated** Card image pipeline integration for background processing.
 
 Best practices:
 - Validate inputs before mutations.
@@ -338,12 +369,14 @@ Endpoints provide RESTful access to list functionality:
 - PATCH /api/smash-lists/[list]: Update list metadata (title, description, thumbnail, visibility).
 - DELETE /api/smash-lists/[list]: Delete a list (owner-only unless shared permissions allow).
 - GET /api/smash-lists/[list]/stats: Aggregate statistics for analytics.
+- **Updated** POST /api/moderation/check-list: Initiate list moderation and background processing.
+- **Updated** GET /api/moderation/list-status: Poll moderation status with self-healing for enhancement completion.
 
-**Updated** Enhanced pagination parameters:
-- `offset`: Number of records to skip (default: 0)
-- `limit`: Maximum number of records to return (optional)
-- `seed`: Session-specific seed for random-public lists to ensure consistent ordering across pages
-- `scope`: Filter by "public", "random-public", or requires "ownerId" for "all"
+**Updated** Enhanced moderation workflow:
+- Automatic transition to `being_enhanced` status when card images need processing
+- Real-time polling capability for enhancement completion
+- Self-healing mechanism that promotes lists back to `verified` when processing completes
+- Safety caps and cancellation tokens to prevent hanging processes
 
 Security and validation:
 - Authentication checks ensure only authorized users can modify lists.
@@ -355,6 +388,8 @@ Security and validation:
 - [route.ts](file://src/app/api/smash-lists/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/stats/route.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 
 ### Deck Component Architecture for Swipe Interactions
 The Deck component renders a stack of SwipeCard instances and manages:
@@ -484,22 +519,34 @@ The delete button has been improved with better visual feedback and styling to e
 - [ListEditorPanel.tsx:1256-1264](file://src/components/editor/ListEditorPanel.tsx#L1256-L1264)
 
 ### Enhanced Moderation Status Display
-The ModerationStatus component provides improved visual feedback for deck verification status:
+The ModerationStatus component provides improved visual feedback for deck verification status with sophisticated state handling:
 
-#### Status States
+#### Enhanced Status States
 - **Under Verification**: Shows animated spinner with blue styling
+- **Being Enhanced**: Displays shimmering indicator with sparkle effects for background processing
 - **Verify Changes**: Interactive button for initiating verification process
 - **Verified**: Green checkmark with success styling
 - **Not Checked**: No visible indicator (hidden state)
 
-#### Visual Design
+#### Visual Design Enhancements
 - **Color Coding**: Blue for processing, green for success, amber for pending actions
 - **Responsive Layout**: Adapts to different screen sizes with hidden text on mobile
 - **Interactive Elements**: Hover effects and proper focus states
 - **Accessibility**: Semantic markup and screen reader support
+- **Enhanced Animations**: Shimmer effects and sparkle animations for "being enhanced" state
+
+#### Implementation Details
+The component now handles the new `being_enhanced` state with specialized visual feedback:
+
+```typescript
+// Priority 1b: moderation passed but the image pipeline is still running.
+if (status === 'being_enhanced') {
+    return <EnhancingIndicator dictionary={dictionary} />;
+}
+```
 
 **Section sources**
-- [ModerationStatus.tsx:1-68](file://src/components/ModerationStatus.tsx#L1-L68)
+- [ModerationStatus.tsx:1-107](file://src/components/ModerationStatus.tsx#L1-L107)
 - [ListEditorPanel.tsx:1244-1254](file://src/components/editor/ListEditorPanel.tsx#L1244-L1254)
 
 ### Visibility Controls and Permissions
@@ -552,6 +599,7 @@ The system now features a sophisticated guided list-creation workflow that signi
 - **Multi-Step Process**: Guides users through list naming, thumbnail selection, and immediate content addition
 - **Guest Protection**: Handles guest users gracefully with appropriate prompts and error messages
 - **Seamless Transition**: Automatically opens the card creation panel after list setup completion
+- **Enhanced Moderation Integration**: Real-time feedback during list validation and enhancement phases
 
 ### Implementation Details
 The guided workflow consists of several coordinated steps:
@@ -579,6 +627,12 @@ K --> L{Save Successful?}
 L --> |Yes| M[Close Modal & Open Card Panel]
 L --> |No| N[Show Error Message]
 M --> O[User Adds Content]
+O --> P[Initiate Moderation]
+P --> Q{Moderation Status}
+Q --> |being_enhanced| R[Show Enhancement Indicator]
+R --> S[Poll Status Until Complete]
+S --> T[Advance to Share Step]
+Q --> |verified| T
 ```
 
 **Diagram sources**
@@ -593,6 +647,7 @@ The workflow maintains several key states:
 - `thumbnailToEdit`: Manages thumbnail state during creation
 - `stepIndex`: Current step in the guided workflow (0-3)
 - `maxStepIndex`: Furthest step unlocked by the user
+- **Updated** `moderationStatus`: Tracks moderation state including `being_enhanced` for background processing
 
 ### Guest User Handling
 The system provides robust guest user protection:
@@ -638,6 +693,116 @@ Recommendations:
 - Implement conflict resolution for concurrent edits.
 
 [No sources needed since this section provides general guidance]
+
+## Enhanced Moderation State Handling
+The system now implements sophisticated moderation state handling with real-time user feedback during the enhancement process.
+
+### Enhanced Moderation States
+- **not_checked**: Initial state before any moderation
+- **under_verification**: Active moderation in progress
+- **being_enhanced**: Moderation passed, background processing running
+- **verified**: Fully processed and ready for public viewing
+
+### Real-Time Enhancement Tracking
+The system provides continuous feedback during the enhancement phase:
+
+```mermaid
+flowchart TD
+A[Moderation Passes] --> B{Has Card Images?}
+B --> |Yes| C[Set Status to 'being_enhanced']
+B --> |No| D[Set Status to 'verified']
+C --> E[Start Background Processing]
+E --> F[Show Enhancement Indicator]
+F --> G[Poll Status Every 4 Seconds]
+G --> H{Status Changed?}
+H --> |Still being_enhanced| G
+H --> |Changed to verified| I[Advance to Share Step]
+H --> |Error/Timeout| J[Handle Gracefully]
+D --> I
+```
+
+**Diagram sources**
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:171-207)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts:36-40)
+
+### Self-Healing Mechanism
+The moderation system includes automatic recovery for edge cases:
+
+```typescript
+// Self-healing: if list is 'being_enhanced' but no card images are pending anymore
+if (status === 'being_enhanced' && !(await listHasPendingCardImages(listId))) {
+    await updateListVerified(listId, 'verified');
+    status = 'verified';
+}
+```
+
+### User Experience Enhancements
+- **Immediate Feedback**: Users see "Deck is being enhanced" message instantly
+- **Visual Indicators**: Animated shimmer effects and sparkle animations
+- **Progress Tracking**: Real-time polling until enhancement completes
+- **Graceful Degradation**: Handles network errors and timeouts gracefully
+- **Safety Caps**: Prevents indefinite polling with maximum timeout limits
+
+**Section sources**
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:171-207)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts:36-40)
+- [ModerationStatus.tsx:19-44](file://src/components/ModerationStatus.tsx#L19-L44)
+
+## Background Processing Pipeline
+The system implements a sophisticated background processing pipeline for card images that runs asynchronously after moderation passes.
+
+### Pipeline Architecture
+The card image processing pipeline operates independently from the moderation workflow:
+
+```mermaid
+sequenceDiagram
+participant Moderation as "Moderation API"
+participant Pipeline as "Card Image Pipeline"
+participant Backend as "Compute Backend"
+participant Storage as "R2 Storage"
+participant DB as "Database"
+Moderation->>Pipeline : Start processing (async)
+Pipeline->>Backend : Send card images for processing
+Backend->>Storage : Store processed images
+Storage-->>Backend : Return storage URLs
+Backend-->>Pipeline : Return processing results
+Pipeline->>DB : Update card image status
+Note over Pipeline,DB : Individual failures don't break entire pipeline
+Pipeline->>Moderation : Signal completion
+Moderation->>DB : Update list to 'verified'
+```
+
+**Diagram sources**
+- [route.ts](file://src/app/api/moderation/check-list/route.ts:170-180)
+- [cardImagePipeline.ts:276-505](file://src/lib/cardImagePipeline.ts#L276-L505)
+
+### Key Features
+- **Asynchronous Processing**: Runs in background without blocking user interaction
+- **Fault Tolerance**: Individual card failures don't break the entire pipeline
+- **Progress Tracking**: Real-time status updates for each card
+- **Storage Integration**: Seamless integration with R2 storage for processed images
+- **Self-Healing**: Automatic cleanup and retry mechanisms
+
+### Implementation Details
+The pipeline supports various compute backends and includes comprehensive error handling:
+
+```typescript
+export async function processCards(
+    inputCards: ProcessCardInput[],
+    opts: ProcessCardsOptions = {}
+): Promise<ProcessCardsResult> {
+    // Supports pluggable transports (Modal L4 web endpoint, local subprocess)
+    const { force = false, onResult, transport = modalHttpTransport } = opts;
+    
+    // Idempotent against already-processed cards
+    // Safe to call repeatedly without side effects
+}
+```
+
+**Section sources**
+- [route.ts](file://src/app/api/moderation/check-list/route.ts:170-180)
+- [cardImagePipeline.ts:276-505](file://src/lib/cardImagePipeline.ts#L276-L505)
+- [smashLists.ts:173-181](file://src/lib/smashLists.ts#L173-L181)
 
 ## Deep Linking and Modal-First Approach
 The system implements a sophisticated deep linking mechanism that allows users to initiate list creation from any page in the application through URL parameters.
@@ -952,6 +1117,8 @@ graph LR
 API1["/api/smash-lists/route.ts"] --> Repo["db/repositories/lists.ts"]
 API2["/api/smash-lists/[list]/route.ts"] --> Repo
 API3["/api/smash-lists/[list]/stats/route.ts"] --> Repo
+API4["/api/moderation/check-list/route.ts"] --> Repo
+API5["/api/moderation/list-status/route.ts"] --> Repo
 Repo --> Schema["db/schema.ts"]
 Repo --> DBIndex["db/index.ts"]
 UI1["components/Deck.tsx"] --> Hook["hooks/useDeck.ts"]
@@ -965,15 +1132,18 @@ UI8["components/CreateListButton.tsx"] --> UI9["components/TopNav.tsx"]
 Home["app/[lang]/home/page.tsx"] --> Pagination["lib/listPagination.ts"]
 EditPage["app/[lang]/edit/page.tsx"] --> EditModal["components/EditListThumbnailModal.tsx"]
 ListCreation["app/[lang]/list-creation/page.tsx"] --> EditorPanel["components/editor/ListEditorPanel.tsx"]
+ListCreation --> ModerationStatus["components/ModerationStatus.tsx"]
 EditorPanel --> Dashboard["components/layout/DashboardLayout.tsx"]
 EditorPanel --> EntranceAnim["lib/entranceAnimation.ts"]
-EditorPanel --> Moderation["components/ModerationStatus.tsx"]
+ModerationStatus --> CardPipeline["lib/cardImagePipeline.ts"]
 ```
 
 **Diagram sources**
 - [route.ts](file://src/app/api/smash-lists/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/stats/route.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [schema.ts](file://src/db/schema.ts)
 - [index.ts](file://src/db/index.ts)
@@ -996,11 +1166,14 @@ EditorPanel --> Moderation["components/ModerationStatus.tsx"]
 - [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [listPagination.ts](file://src/lib/listPagination.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 
 **Section sources**
 - [route.ts](file://src/app/api/smash-lists/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
 - [route.ts](file://src/app/api/smash-lists/[list]/stats/route.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [schema.ts](file://src/db/schema.ts)
 - [index.ts](file://src/db/index.ts)
@@ -1023,6 +1196,7 @@ EditorPanel --> Moderation["components/ModerationStatus.tsx"]
 - [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [listPagination.ts](file://src/lib/listPagination.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 
 ## Performance Considerations
 Optimization strategies for large lists:
@@ -1034,6 +1208,20 @@ Optimization strategies for large lists:
 - **Efficient queries**: Use selective field retrieval and proper indexing.
 - **Intersection Observer**: Use modern APIs for efficient scroll detection instead of scroll event listeners.
 - **Memory management**: Clean up observers and event listeners properly.
+
+**Updated** Enhanced moderation performance optimizations:
+- **Asynchronous Processing**: Background card image processing doesn't block user interaction
+- **Efficient Polling**: 4-second intervals for status polling with safety caps
+- **Self-Healing**: Automatic recovery from edge cases without manual intervention
+- **Resource Cleanup**: Proper cleanup of polling timers and cancellation tokens
+- **Optimized Queries**: Efficient database queries for pending image detection
+
+**Updated** Background processing optimizations:
+- **Parallel Processing**: Concurrent card image processing for optimal performance
+- **Fault Tolerance**: Individual card failures don't break entire pipeline
+- **Memory Efficiency**: Efficient memory management for large batches
+- **Storage Optimization**: Direct R2 integration for processed images
+- **Retry Logic**: Automatic retry mechanisms for transient failures
 
 **Updated** Infinite scroll optimizations:
 - **Progressive Loading**: Load content incrementally as user scrolls
@@ -1076,6 +1264,8 @@ Memory management:
 - Clean up event listeners and timers.
 - Avoid retaining large objects in state unnecessarily.
 - Dispose of IntersectionObserver instances when components unmount.
+- **Updated** Clean up polling timers and cancellation tokens for enhancement tracking.
+- **Updated** Properly manage background processing resources and cleanup.
 - **Updated** Clean up touch event listeners and animation frames properly.
 - **Updated** Properly manage entrance animation state and cleanup.
 
@@ -1084,6 +1274,7 @@ Network efficiency:
 - Use conditional requests (ETag/Last-Modified) for caching.
 - Implement proper error handling and retry logic for failed requests.
 - **Updated** Optimize batch upload requests with proper error handling and progress tracking.
+- **Updated** Implement efficient polling strategies for moderation status updates.
 
 [No sources needed since this section provides general guidance]
 
@@ -1127,6 +1318,16 @@ Common issues and resolutions:
   - Status not updating: Check moderation status state management and API integration
   - Visual indicators not showing: Verify CSS classes and color coding
   - Verification button not appearing: Check conditions for displaying verify changes button
+- **Enhancement polling issues**:
+  - Enhancement indicator not appearing: Verify `being_enhanced` status handling in ModerationStatus component
+  - Polling not stopping: Check cancellation token logic and safety cap implementation
+  - Status not transitioning to verified: Verify self-healing mechanism and listHasPendingCardImages function
+  - Network errors during polling: Check error handling and retry logic in finishVerification function
+- **Background processing problems**:
+  - Card images not processing: Verify processCards function calls and backend connectivity
+  - Pipeline failures not handled: Check fault tolerance and error logging mechanisms
+  - Storage integration issues: Verify R2 configuration and presigning logic
+  - Status not updating after processing: Check database update calls and transaction boundaries
 - **Entrance animation issues**:
   - Animations not playing: Verify `useEntranceOnce` hook usage and key management
   - Stagger timing incorrect: Check `fadeUpStaggerStyle` function and animation delay calculations
@@ -1141,6 +1342,12 @@ Debugging tips:
 - Verify offset calculations and pagination parameters in API calls.
 - Track state changes in guided creation workflow using React DevTools.
 - Monitor draft list creation and reuse patterns in the console.
+- **Enhancement debugging**:
+  - Check moderation status polling intervals and safety caps
+  - Monitor cancellation token lifecycle and cleanup
+  - Verify listHasPendingCardImages function returns correct values
+  - Test self-healing mechanism with simulated edge cases
+  - Check background processing logs for pipeline failures
 - **Deep linking debugging**:
   - Check URL parameters in browser address bar
   - Monitor useEffect execution for deep link handling
@@ -1166,6 +1373,11 @@ Debugging tips:
   - Verify component props and conditional rendering
   - Monitor state changes during verification process
   - Test different status scenarios and edge cases
+- **Background processing debugging**:
+  - Monitor processCards function calls and results
+  - Check R2 storage integration and presigning
+  - Verify database updates for card image status
+  - Review error handling and retry mechanisms
 - **Entrance animation debugging**:
   - Verify animation keys and session tracking
   - Check animation timing and stagger calculations
@@ -1174,6 +1386,8 @@ Debugging tips:
 
 **Section sources**
 - [route.ts](file://src/app/api/smash-lists/[list]/route.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [Deck.tsx](file://src/components/Deck.tsx)
 - [SwipeCard.tsx](file://src/components/SwipeCard.tsx)
@@ -1181,6 +1395,7 @@ Debugging tips:
 - [page.tsx](file://src/app/[lang]/edit/page.tsx:1369-1394)
 - [page.tsx](file://src/app/[lang]/smashed/page.tsx:281-306)
 - [page.tsx](file://src/app/[lang]/home/page.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx:171-207)
 - [page.tsx](file://src/app/[lang]/list-creation/page.tsx:114-147)
 - [page.tsx](file://src/app/[lang]/list-creation/page.tsx:157-206)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
@@ -1189,6 +1404,9 @@ Debugging tips:
 - [DashboardLayout.tsx](file://src/components/layout/DashboardLayout.tsx)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 
 ## Conclusion
-The List Management System provides a robust foundation for creating, editing, and interacting with swipeable lists. Its layered architecture separates concerns effectively, enabling scalability and maintainability. With the recent enhancements including infinite scroll capabilities, offset-based pagination, stable ordering through ascending ID tiebreaking, and the sophisticated guided list-creation workflow with modal-first approach and deep linking capabilities, the system now handles large datasets efficiently while maintaining consistent user experiences. The new guided creation workflow significantly improves user onboarding by automating common tasks and providing clear step-by-step guidance. The deep linking system enables seamless navigation from any part of the application, while the modal-first design ensures focused user interactions. The enhanced editor architecture with batch operations, conflict resolution, mobile touch support, refined UI interactions, and smooth animations provides a professional-grade editing experience. By leveraging the repository pattern, well-defined API endpoints, intuitive UI components, modern web APIs like IntersectionObserver, intelligent draft management, responsive design patterns, advanced touch interactions, comprehensive mobile support, enhanced hover states, improved visual feedback, and the integrated entrance animation system, the system supports both individual and collaborative use cases. With attention to permissions, performance, real-time updates, visual consistency across themes, streamlined user workflows, comprehensive deep linking support, mobile optimization, advanced batch processing capabilities, enhanced thumbnail editing affordances, improved delete button discoverability, and smooth entrance animations, it delivers a seamless experience for managing large collections of content across all devices and platforms.
+The List Management System provides a robust foundation for creating, editing, and interacting with swipeable lists. Its layered architecture separates concerns effectively, enabling scalability and maintainability. With the recent enhancements including infinite scroll capabilities, offset-based pagination, stable ordering through ascending ID tiebreaking, and the sophisticated guided list-creation workflow with modal-first approach and deep linking capabilities, the system now handles large datasets efficiently while maintaining consistent user experiences. The new guided creation workflow significantly improves user onboarding by automating common tasks and providing clear step-by-step guidance. The deep linking system enables seamless navigation from any part of the application, while the modal-first design ensures focused user interactions. The enhanced editor architecture with batch operations, conflict resolution, mobile touch support, refined UI interactions, and smooth animations provides a professional-grade editing experience. 
+
+**Updated** The enhanced moderation state handling system now provides sophisticated real-time feedback during the enhancement process, with background card image processing that runs asynchronously without blocking user interaction. The self-healing mechanism ensures graceful handling of edge cases, while the polling system provides continuous user feedback until processing completes. The background processing pipeline offers fault tolerance, efficient resource management, and seamless integration with storage systems. By leveraging the repository pattern, well-defined API endpoints, intuitive UI components, modern web APIs like IntersectionObserver, intelligent draft management, responsive design patterns, advanced touch interactions, comprehensive mobile support, enhanced hover states, improved visual feedback, the integrated entrance animation system, sophisticated moderation state handling, background processing capabilities, and real-time user feedback mechanisms, the system supports both individual and collaborative use cases. With attention to permissions, performance, real-time updates, visual consistency across themes, streamlined user workflows, comprehensive deep linking support, mobile optimization, advanced batch processing capabilities, enhanced thumbnail editing affordances, improved delete button discoverability, smooth entrance animations, and robust background processing with self-healing mechanisms, it delivers a seamless experience for managing large collections of content across all devices and platforms.

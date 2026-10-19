@@ -14,3 +14,4 @@ export const RECAP_BUTTON_ACTIVE_CLASS =
   "border-zinc-800 bg-zinc-800 text-zinc-100 hover:brightness-110";
 // Pill variant: an optional leading icon sits `gap-2` from the label.
 export const PILL_BUTTON_CLASS_NAME = `${RECAP_BUTTON_BASE_CLASS} rounded-full gap-2 px-6 ${RECAP_BUTTON_INACTIVE_CLASS}`;
+export const PILL_BUTTON_ACTIVE_CLASS_NAME = `${RECAP_BUTTON_BASE_CLASS} rounded-full gap-2 px-6 ${RECAP_BUTTON_ACTIVE_CLASS}`;

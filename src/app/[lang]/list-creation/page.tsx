@@ -33,8 +33,6 @@ const EMPTY_LIST_FALLBACK = "Empty decks must remain private. Add cards first.";
 // Maps the persisted creationStep marker to its step index. Step 0 (Create list)
 // has no list yet, so it is never persisted.
 const STEP_FROM_CREATION_STEP: Record<string, number> = { add_cards: 1, validate: 2, share: 3 };
-// Brief pause so the completion toast is readable before navigating to /edit.
-const FINISH_NAVIGATION_DELAY_MS = 1000;
 // After moderation passes, the card images process in the background. The wizard
 // shows "Deck is being enhanced" and polls the status endpoint on this cadence
 // until the pipeline reports done, bounded by a safety cap so it can never hang.
@@ -413,7 +411,6 @@ function ListCreationPageInner() {
     const currentPrivacy: PrivacyLevel = list?.privacy || "private";
     setShowVisibilityModal(false);
     setModerationStatus("under_verification");
-    showNotification(dictionary.moderation?.review_in_progress || "Deck is being reviewed...");
     try {
       const response = await authFetch("/api/moderation/check-list", {
         method: "POST",
@@ -456,12 +453,8 @@ function ListCreationPageInner() {
     }
   }, [listId, list?.privacy, updateList, reloadList, finishVerification, showNotification, dictionary]);
 
-  const finishFlow = useCallback((id: string) => {
-    router.push(`/${navLang}/edit/${id}`);
-  }, [router, navLang]);
-
-  // Any share action ends the flow: mark creationStep null and open the finished
-  // deck on /edit.
+  // Any share action ends the flow by marking creationStep null. The user stays
+  // on this step; a later visit to /list-creation starts a new deck.
   const handleCopyPlayingLink = useCallback(async () => {
     if (!listId) return;
     const url = `${window.location.origin}/${navLang}/smash-list/${listId}`;
@@ -472,24 +465,29 @@ function ListCreationPageInner() {
     }
     await updateList(listId, { creationStep: null });
     showNotification(dictionary?.sidebar?.link_copied || LINK_COPIED_NOTIFICATION_FALLBACK);
-    setTimeout(() => finishFlow(listId), FINISH_NAVIGATION_DELAY_MS);
-  }, [listId, navLang, updateList, showNotification, dictionary?.sidebar?.link_copied, finishFlow]);
+  }, [listId, navLang, updateList, showNotification, dictionary?.sidebar?.link_copied]);
 
-  const handlePublishPublicly = useCallback(async () => {
+  const handleTogglePublic = useCallback(async () => {
     if (!listId) return;
+    const nextPrivacy: PrivacyLevel = list?.privacy === "public" ? "unlisted" : "public";
     setPublishing(true);
     try {
-      // unlisted -> public needs no moderation (matches /edit's confirmVisibilityChange).
-      await updateList(listId, { privacy: "public", creationStep: null });
-      showNotification(dictionary.creation.published || "Your deck is now public!");
-      setTimeout(() => finishFlow(listId), FINISH_NAVIGATION_DELAY_MS);
+      // unlisted <-> public needs no moderation (matches /edit's confirmVisibilityChange).
+      await updateList(listId, { privacy: nextPrivacy, creationStep: null });
+      const refreshed = await reloadList(listId);
+      if (refreshed) setList(refreshed);
+      showNotification(
+        nextPrivacy === "public"
+          ? dictionary.creation.published || "Your deck is now public!"
+          : dictionary.creation.revert_done || "Your deck is friends-only."
+      );
     } catch (error) {
-      console.error("Failed to publish deck:", error);
+      console.error("Failed to update deck visibility:", error);
       showNotification(dictionary.editor?.visibility_update_failed || "Failed to update visibility", "error");
     } finally {
       setPublishing(false);
     }
-  }, [listId, updateList, showNotification, dictionary, finishFlow]);
+  }, [listId, list?.privacy, updateList, reloadList, showNotification, dictionary]);
 
   // Refresh the summary after panel mutations so privacy/verified/count stay current.
   const handleListChanged = useCallback(async () => {
@@ -645,7 +643,14 @@ function ListCreationPageInner() {
     }
 
     // stepIndex === 3
-    return <ShareStep onCopyLink={handleCopyPlayingLink} onPublish={handlePublishPublicly} publishing={publishing} />;
+    return (
+      <ShareStep
+        onCopyLink={handleCopyPlayingLink}
+        onTogglePublic={handleTogglePublic}
+        publishing={publishing}
+        isPublic={list?.privacy === "public"}
+      />
+    );
   };
 
   return (
@@ -677,6 +682,7 @@ function ListCreationPageInner() {
         pendingVisibility="unlisted"
         currentVisibility={list?.privacy || "private"}
         dictionary={dictionary}
+        entityType="creation"
       />
 
       <ResumeCreationModal isOpen={showResumeModal} onNew={handleResumeNew} onContinue={handleResumeContinue} />

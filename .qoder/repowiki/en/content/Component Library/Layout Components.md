@@ -7,6 +7,7 @@
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [TopNav.module.css](file://src/components/TopNav.module.css)
+- [BurgerMenu.tsx](file://src/components/BurgerMenu.tsx)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
@@ -19,11 +20,12 @@
 
 ## Update Summary
 **Changes Made**
-- Enhanced Sidebar alignment implementation using --list-header-height CSS variable for precise header synchronization
-- Improved TopNav spacing and height calculations with dynamic ResizeObserver-based navbar height tracking
-- Refined typography and sizing across layout components for better visual consistency and responsive behavior
-- Updated styling documentation to reflect enhanced mobile experience and improved profile pill handling
-- Added comprehensive coverage of the sophisticated navigation icons system and CreateListButton integration
+- Added comprehensive documentation for the new BurgerMenu component featuring slide-in panel, glass-morphism styling, and accessibility features
+- Updated TopNav component documentation to reflect integration with BurgerMenu for mobile navigation
+- Enhanced Sidebar component documentation to include mobile responsiveness improvements
+- Added detailed coverage of the shared slide-in panel architecture used by both burger menu and user modal
+- Updated styling documentation to cover glass-morphism effects and backdrop blur implementations
+- Expanded accessibility considerations for the new mobile navigation system
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -37,10 +39,10 @@
 9. [Conclusion](#conclusion)
 
 ## Introduction
-This document describes the layout components that form the structural framework of the application. It focuses on how DashboardLayout acts as the main shell, how Sidebar and SidebarItem provide navigation, and how TopNav renders the header with authentication context, flexible branding support, and enhanced list creation capabilities through CreateListButton integration. The system includes sophisticated branding capabilities through the optional logo prop and dedicated BrandLogo component for consistent visual identity across the application. All interactive elements use simplified transition animations with color and opacity changes, providing visual feedback without transform scaling effects. The TopNav component features an enhanced burger menu navigation system with visual icons and improved responsive layout handling for profile pills, creating a cohesive user experience across all devices. Recent enhancements include precise Sidebar alignment using CSS variables and dynamic navbar height calculations for improved visual consistency.
+This document describes the layout components that form the structural framework of the application. It focuses on how DashboardLayout acts as the main shell, how Sidebar and SidebarItem provide navigation, and how TopNav renders the header with authentication context, flexible branding support, and enhanced list creation capabilities through CreateListButton integration. The system includes sophisticated branding capabilities through the optional logo prop and dedicated BrandLogo component for consistent visual identity across the application. All interactive elements use simplified transition animations with color and opacity changes, providing visual feedback without transform scaling effects. **Updated** The TopNav component now features a comprehensive mobile navigation system powered by the BurgerMenu component, which provides a slide-in panel with glass-morphism styling and full accessibility support. Recent enhancements include precise Sidebar alignment using CSS variables and dynamic navbar height calculations for improved visual consistency.
 
 ## Project Structure
-The layout system is implemented under src/components/layout and integrates with global contexts for sidebar state and user authentication. The root app layout wraps routes with the dashboard shell to ensure consistent structure across authenticated views. The system supports flexible branding through the TopNav component's optional logo prop and the dedicated BrandLogo component, with simplified transition animations applied across all interactive elements. The TopNav component now includes sophisticated CreateListButton integration and enhanced burger menu system with visual navigation icons for improved user experience. Enhanced alignment mechanisms use CSS custom properties for precise visual coordination between components.
+The layout system is implemented under src/components/layout and integrates with global contexts for sidebar state and user authentication. The root app layout wraps routes with the dashboard shell to ensure consistent structure across authenticated views. The system supports flexible branding through the TopNav component's optional logo prop and the dedicated BrandLogo component, with simplified transition animations applied across all interactive elements. The TopNav component now includes sophisticated CreateListButton integration and an integrated BurgerMenu system for enhanced mobile navigation. Enhanced alignment mechanisms use CSS custom properties for precise visual coordination between components.
 
 ```mermaid
 graph TB
@@ -51,16 +53,17 @@ end
 subgraph "Navigation"
 Sidebar["Sidebar<br/>src/components/layout/Sidebar.tsx"]
 SidebarItem["SidebarItem<br/>src/components/layout/SidebarItem.tsx"]
+BurgerMenu["BurgerMenu<br/>src/components/BurgerMenu.tsx"]
 end
 subgraph "Header & Branding"
 TopNav["TopNav<br/>src/components/TopNav.tsx"]
 BrandLogo["BrandLogo<br/>src/components/BrandLogo.tsx"]
 CreateListButton["CreateListButton<br/>src/components/CreateListButton.tsx"]
-NavIcon["NavIcon<br/>Internal Component"]
 end
 subgraph "Shared Styling"
 RecapClasses["recapButtonClasses<br/>src/components/recapButtonClasses.ts"]
 CSSVars["CSS Variables<br/>--navbar-height, --list-header-height"]
+TopNavCSS["TopNav.module.css<br/>Glass-morphism & Animations"]
 end
 subgraph "Contexts"
 SidebarCtx["SidebarContext<br/>src/context/SidebarContext.tsx"]
@@ -71,13 +74,14 @@ DashboardLayout --> Sidebar
 DashboardLayout --> TopNav
 TopNav --> BrandLogo
 TopNav --> CreateListButton
-TopNav --> NavIcon
+TopNav --> BurgerMenu
 CreateListButton --> RecapClasses
 Sidebar --> SidebarItem
 Sidebar --> SidebarCtx
 TopNav --> AuthCtx
 Sidebar --> CSSVars
 TopNav --> CSSVars
+BurgerMenu --> TopNavCSS
 ```
 
 **Diagram sources**
@@ -86,6 +90,7 @@ TopNav --> CSSVars
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BurgerMenu.tsx](file://src/components/BurgerMenu.tsx)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
@@ -99,6 +104,7 @@ TopNav --> CSSVars
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BurgerMenu.tsx](file://src/components/BurgerMenu.tsx)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
@@ -110,10 +116,10 @@ TopNav --> CSSVars
 - DashboardLayout: Provides the main application shell, composes TopNav and Sidebar, manages responsive layout behavior, and renders page content.
 - Sidebar: Renders navigation menu items, handles open/close state (especially on mobile), and integrates with SidebarContext for shared state. **Updated** Now uses dynamic --list-header-height CSS variable for precise alignment with page headers.
 - SidebarItem: Represents a single navigation entry with icon, label, active state, and click handlers; styled via CSS Modules.
-- TopNav: Renders the top header bar with flexible branding support, displays user authentication status from AuthContext, provides quick access to key actions, supports custom logo rendering through optional logo prop, **updated** integrates CreateListButton for enhanced list creation workflow, **updated** features sophisticated burger menu navigation with visual icons, and implements simplified transition animations without hover scaling effects. **Updated** Now includes dynamic navbar height calculation using ResizeObserver for improved spacing coordination.
+- TopNav: Renders the top header bar with flexible branding support, displays user authentication status from AuthContext, provides quick access to key actions, supports custom logo rendering through optional logo prop, **updated** integrates CreateListButton for enhanced list creation workflow, **updated** features comprehensive burger menu navigation system with glass-morphism styling and accessibility features, and implements simplified transition animations without hover scaling effects. **Updated** Now includes dynamic navbar height calculation using ResizeObserver for improved spacing coordination.
+- **New** BurgerMenu: Comprehensive mobile navigation component featuring slide-in panel with glass-morphism styling, shared overlay system, and full accessibility support. Provides reusable navigation elements with icons and labels.
 - CreateListButton: Reusable component for list creation functionality, used both in navbar and editor sidebar, providing consistent styling and behavior across the application.
 - BrandLogo: Dedicated branding component that provides optimized SVG rendering with automatic fallback to image-based logos, supporting dynamic sizing and accessibility features.
-- NavIcon: Internal component within TopNav that renders consistent navigation icons for the burger menu system.
 
 Key responsibilities:
 - Consistent layout across all dashboard pages
@@ -122,7 +128,7 @@ Key responsibilities:
 - Authentication-aware UI via AuthContext
 - Flexible branding through optional logo props and dedicated BrandLogo component
 - **Updated** Enhanced list creation workflow through CreateListButton integration
-- **Updated** Sophisticated navigation experience with visual icons in burger menu
+- **Updated** Comprehensive mobile navigation experience with BurgerMenu component featuring slide-in panels, glass-morphism styling, and accessibility features
 - **Updated** Improved responsive layout handling for profile pills and mobile navigation
 - **Updated** Precise visual alignment using CSS custom properties (--navbar-height, --list-header-height)
 - Simplified transition animations using color and opacity changes instead of transform scaling effects
@@ -132,6 +138,7 @@ Key responsibilities:
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BurgerMenu.tsx](file://src/components/BurgerMenu.tsx)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
@@ -140,7 +147,7 @@ Key responsibilities:
 - [usePublishElementBottomVar.ts](file://src/hooks/usePublishElementBottomVar.ts)
 
 ## Architecture Overview
-The layout architecture follows a composition pattern where DashboardLayout orchestrates the header and sidebar, while each component consumes relevant contexts for state and data. The system supports flexible branding through the TopNav component's optional logo prop and the dedicated BrandLogo component for consistent visual identity, with simplified transition animations applied throughout. The TopNav component now includes sophisticated CreateListButton integration and internal NavIcon system for enhanced navigation visualization, along with improved responsive layout handling for profile pills. **Updated** Enhanced architectural coordination through CSS custom properties enables precise visual alignment between components, with dynamic height calculations ensuring consistent spacing across different screen sizes and content states.
+The layout architecture follows a composition pattern where DashboardLayout orchestrates the header and sidebar, while each component consumes relevant contexts for state and data. The system supports flexible branding through the TopNav component's optional logo prop and the dedicated BrandLogo component for consistent visual identity, with simplified transition animations applied throughout. The TopNav component now includes sophisticated CreateListButton integration and a comprehensive BurgerMenu system for enhanced mobile navigation with glass-morphism styling and accessibility features, along with improved responsive layout handling for profile pills. **Updated** Enhanced architectural coordination through CSS custom properties enables precise visual alignment between components, with dynamic height calculations ensuring consistent spacing across different screen sizes and content states.
 
 ```mermaid
 classDiagram
@@ -167,10 +174,26 @@ class TopNav {
 +renderActions()
 +renderLogo()
 +simpleTransitions
-+navIcons
++burgerMenuIntegration
 +createListIntegration
 +responsiveProfilePills
 +dynamicNavbarHeight
+}
+class BurgerMenu {
++props open, onClose, title, settings, children
++slideInPanel
++glassMorphismStyling
++accessibilityFeatures
++sharedOverlaySystem
+}
+class BurgerElement {
++props icon, label, href, onClick, danger, analyticsId
++navIconRendering
++linkOrButtonMode
+}
+class NavIcon {
++props name
++renderSVG()
 }
 class CreateListButton {
 +props href
@@ -179,10 +202,6 @@ class CreateListButton {
 +props analyticsId
 +props className
 +render()
-}
-class NavIcon {
-+props name
-+renderSVG()
 }
 class BrandLogo {
 +props className?
@@ -206,7 +225,8 @@ DashboardLayout --> Sidebar : "composes"
 DashboardLayout --> TopNav : "composes"
 TopNav --> BrandLogo : "optional usage"
 TopNav --> CreateListButton : "integration"
-TopNav --> NavIcon : "internal usage"
+TopNav --> BurgerMenu : "mobile navigation"
+BurgerMenu --> BurgerElement : "renders"
 CreateListButton --> AuthContext : "consumes"
 Sidebar --> SidebarItem : "renders"
 Sidebar --> SidebarContext : "consumes"
@@ -220,6 +240,7 @@ TopNav --> CSSVariables : "publishes"
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BurgerMenu.tsx](file://src/components/BurgerMenu.tsx)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
@@ -328,11 +349,9 @@ Responsibilities:
 - Provides quick access to key actions (e.g., profile, logout)
 - Supports custom logo rendering through optional logo prop
 - **Updated** Integrates CreateListButton for enhanced list creation workflow with deep-linking support
-- **Updated** Features sophisticated burger menu navigation with visual icons for Home, Edit lists, and Smashed lists
+- **Updated** Features comprehensive burger menu navigation system with glass-morphism styling and accessibility features
 - **Updated** Implements improved responsive layout handling for profile pills and mobile navigation
 - Implements simplified transition animations without hover scaling effects
-
-**Updated** Enhanced with sophisticated CreateListButton integration and improved responsive layout handling for profile pills
 
 Interactive Elements with Simplified Transitions:
 - Logo: Uses standard Link styling with no special hover effects
@@ -343,24 +362,26 @@ Interactive Elements with Simplified Transitions:
 - Setting Buttons: `transition bg-white/10 hover:bg-white/20` (color change only)
 
 CreateListButton Integration:
-- **New** Deep-linking support for guided list creation flow from any page
-- **New** Consistent styling using shared PILL_BUTTON_CLASS_NAME from recapButtonClasses
-- **New** Analytics tracking for list creation actions
-- **New** Language-aware labeling for guest and regular users
+- Deep-linking support for guided list creation flow from any page
+- Consistent styling using shared PILL_BUTTON_CLASS_NAME from recapButtonClasses
+- Analytics tracking for list creation actions
+- Language-aware labeling for guest and regular users
 
-Navigation Icons System:
-- **New** NAV_ICONS object containing SVG paths for home (house), pen (edit), and book (smashed lists) icons
-- **New** NavIcon component that renders consistent 18x18px icons with proper accessibility attributes
-- **New** Visual icons displayed alongside text labels in burger menu navigation
-- **New** Consistent icon styling with stroke-based SVG rendering
+BurgerMenu Integration:
+- **New** Comprehensive mobile navigation system using BurgerMenu component
+- **New** Slide-in panel with glass-morphism styling and backdrop blur effects
+- **New** Full accessibility support with proper ARIA attributes and keyboard navigation
+- **New** Shared overlay system for consistent user experience
+- **New** Settings panel integration for sound and motion controls
+- **New** User profile panel reusing the same BurgerMenu architecture
 
 Responsive Layout Enhancements:
-- **New** Improved profile pill handling with min-w-0 and truncate classes for long usernames
-- **New** Dynamic navbar height calculation using ResizeObserver for better layout coordination
-- **New** Enhanced mobile format detection with PHONE_SWIPE_MAX_WIDTH_PX constant
-- **New** Better flex container handling with authContainer using min-w-0 for proper space distribution
+- Improved profile pill handling with min-w-0 and truncate classes for long usernames
+- Dynamic navbar height calculation using ResizeObserver for better layout coordination
+- Enhanced mobile format detection with PHONE_SWIPE_MAX_WIDTH_PX constant
+- Better flex container handling with authContainer using min-w-0 for proper space distribution
 
-**Updated** Dynamic Height Management:
+Dynamic Height Management:
 - Uses ResizeObserver to calculate exact navbar height dynamically
 - Publishes `--navbar-height` CSS variable for child components to reference
 - Ensures consistent spacing across different screen sizes and content states
@@ -384,24 +405,82 @@ Branding integration:
 Styling:
 - CSS Modules for header layout and interactions
 - Aligns with global design tokens
-- **Updated** Simplified transition animations using color and opacity changes without transform scaling
-- **Updated** Enhanced burger menu styling with backdrop blur and smooth transitions
-- **Updated** Improved responsive layout handling with better mobile support
+- Simplified transition animations using color and opacity changes without transform scaling
+- Enhanced burger menu styling with backdrop blur and smooth transitions
+- Improved responsive layout handling with better mobile support
 
 Accessibility:
 - Proper heading hierarchy
 - Focus management for interactive elements
-- **Updated** Enhanced accessibility for navigation icons with proper ARIA attributes
-- **Updated** Improved keyboard navigation support with Escape key handling
+- Enhanced accessibility for navigation icons with proper ARIA attributes
+- Improved keyboard navigation support with Escape key handling
 
 **Section sources**
 - [TopNav.tsx](file://src/components/TopNav.tsx)
 - [TopNav.module.css](file://src/components/TopNav.module.css)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
-### CreateListButton Component
-**Updated** New component integrated into TopNav for enhanced list creation workflow.
+### BurgerMenu Component
+**New** Comprehensive mobile navigation component that provides a slide-in panel with glass-morphism styling and full accessibility support.
 
+Responsibilities:
+- Provides reusable slide-in panel navigation for mobile devices
+- Implements glass-morphism styling with backdrop blur effects
+- Manages overlay and panel state for consistent user experience
+- Supports both navigation links and action buttons
+- Provides accessible navigation with proper ARIA attributes
+
+Features:
+- Slide-in panel animation with smooth transitions
+- Glass-morphism styling with backdrop-blur-xl and semi-transparent backgrounds
+- Shared overlay system for dismissing menus
+- Configurable title and settings area
+- Support for both Link and button elements
+- Built-in accessibility features including ARIA attributes and keyboard navigation
+
+Glass-Morphism Styling:
+- Backdrop blur effects using backdrop-blur-xl and backdrop-blur-sm
+- Semi-transparent backgrounds with rgba colors
+- Subtle borders with white/10 opacity
+- Smooth shadow effects with shadow-2xl
+
+Slide-In Panel System:
+- Fixed positioning with right-side anchoring
+- Smooth translate-y transitions for open/close states
+- Overlay dismissal on background clicks
+- Z-index layering for proper stacking order
+
+Props:
+- open: Boolean controlling panel visibility
+- onClose: Function to close the panel
+- title: String displayed as panel header
+- settings: Optional React node for additional controls
+- children: Navigation elements to render
+
+BurgerElement Component:
+- Reusable navigation element with icon and label
+- Supports both Link and button modes
+- Danger variant for destructive actions (e.g., logout)
+- Analytics tracking support
+- Consistent styling with hover effects
+
+Navigation Icons:
+- Built-in icon set for common actions (home, pen, book, user, logout)
+- Consistent 20x20px icon sizing
+- Stroke-based SVG rendering for optimal scaling
+- Accessibility attributes including aria-hidden
+
+Usage Patterns:
+- Main navigation menu in TopNav
+- User profile panel
+- Settings panel integration
+- Reusable across different navigation contexts
+
+**Section sources**
+- [BurgerMenu.tsx](file://src/components/BurgerMenu.tsx)
+- [TopNav.module.css](file://src/components/TopNav.module.css)
+
+### CreateListButton Component
 Responsibilities:
 - Provides reusable list creation functionality for both navbar and editor sidebar
 - Handles deep-linking to guided list creation flow
@@ -430,32 +509,6 @@ Usage Patterns:
 **Section sources**
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
-
-### NavIcon Component
-**New** Internal component within TopNav that provides consistent icon rendering for navigation items.
-
-Responsibilities:
-- Renders standardized navigation icons with consistent sizing and styling
-- Provides accessibility attributes for screen readers
-- Supports multiple icon types through the NAV_ICONS configuration
-
-Features:
-- Fixed 18x18px icon size for consistency
-- Stroke-based SVG rendering for optimal scaling
-- Proper accessibility attributes including aria-hidden
-- Consistent styling with Tailwind classes
-
-Icon Types:
-- home: House icon for home navigation
-- pen: Pen/edit icon for edit lists navigation  
-- book: Book icon for smashed lists navigation
-
-Usage:
-- Used internally by TopNav component for burger menu navigation
-- Can be extended with additional icon types as needed
-
-**Section sources**
-- [TopNav.tsx](file://src/components/TopNav.tsx)
 
 ### BrandLogo
 Responsibilities:
@@ -487,14 +540,14 @@ SidebarContext:
 AuthContext:
 - Supplies user session information
 - Consumed by TopNav to render authentication-aware UI
-- **Updated** Enhanced with guest user handling for CreateListButton integration
+- Enhanced with guest user handling for CreateListButton integration
 
 **Section sources**
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
 - [AuthContext.tsx](file://src/context/AuthContext.tsx)
 
 ## Dependency Analysis
-The layout components depend on contexts for state and styling modules for presentation. The root layout ensures the shell is applied consistently across routes with integrated branding support and simplified transition animations. The TopNav component now includes sophisticated dependencies for CreateListButton integration and navigation icons system, along with improved responsive layout handling. **Updated** Enhanced dependency relationships now include CSS custom property coordination between components for precise visual alignment.
+The layout components depend on contexts for state and styling modules for presentation. The root layout ensures the shell is applied consistently across routes with integrated branding support and simplified transition animations. The TopNav component now includes sophisticated dependencies for CreateListButton integration and comprehensive BurgerMenu system for mobile navigation, along with improved responsive layout handling. **Updated** Enhanced dependency relationships now include CSS custom property coordination between components for precise visual alignment.
 
 ```mermaid
 graph LR
@@ -502,7 +555,8 @@ RootLayout["Root Layout<br/>src/app/[lang]/layout.tsx"] --> DashboardLayout["Das
 RootLayout --> TopNav["TopNav<br/>src/components/TopNav.tsx"]
 TopNav --> BrandLogo["BrandLogo<br/>src/components/BrandLogo.tsx"]
 TopNav --> CreateListButton["CreateListButton<br/>src/components/CreateListButton.tsx"]
-TopNav --> NavIcon["NavIcon<br/>Internal Component"]
+TopNav --> BurgerMenu["BurgerMenu<br/>src/components/BurgerMenu.tsx"]
+BurgerMenu --> TopNavCSS["TopNav.module.css<br/>Glass-morphism Styles"]
 CreateListButton --> RecapClasses["recapButtonClasses<br/>src/components/recapButtonClasses.ts"]
 DashboardLayout --> Sidebar["Sidebar<br/>src/components/layout/Sidebar.tsx"]
 Sidebar --> SidebarItem["SidebarItem<br/>src/components/layout/SidebarItem.tsx"]
@@ -520,6 +574,7 @@ CSSVars --> Pages["Edit/Smashed Pages<br/>usePublishElementBottomVar"]
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BurgerMenu.tsx](file://src/components/BurgerMenu.tsx)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
@@ -533,6 +588,7 @@ CSSVars --> Pages["Edit/Smashed Pages<br/>usePublishElementBottomVar"]
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [SidebarItem.tsx](file://src/components/layout/SidebarItem.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BurgerMenu.tsx](file://src/components/BurgerMenu.tsx)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
@@ -548,10 +604,11 @@ CSSVars --> Pages["Edit/Smashed Pages<br/>usePublishElementBottomVar"]
 - Debounce resize handlers for responsive adjustments
 - BrandLogo component optimizes SVG rendering through inline markup for better performance
 - TopNav's optional logo prop allows for flexible branding without impacting performance when not used
-- **Updated** Simplified transition animations eliminate transform scaling overhead for improved performance
-- **Updated** Color and opacity changes are more performant than transform operations, reducing jank and improving perceived performance
-- **Updated** NavIcon component uses efficient SVG rendering with fixed dimensions for optimal performance
-- **Updated** CreateListButton component uses shared styling classes to minimize CSS duplication and improve maintainability
+- Simplified transition animations eliminate transform scaling overhead for improved performance
+- Color and opacity changes are more performant than transform operations, reducing jank and improving perceived performance
+- **Updated** BurgerMenu component uses efficient CSS transitions and backdrop blur effects for smooth mobile navigation
+- **Updated** Glass-morphism styling leverages hardware-accelerated backdrop-filter for optimal performance
+- **Updated** Shared overlay system prevents multiple instances from running simultaneously
 - **Updated** Dynamic navbar height calculation using ResizeObserver provides better layout coordination without performance penalties
 - **Updated** CSS custom properties enable efficient visual coordination without JavaScript reflows
 - **Updated** Sidebar alignment using CSS variables eliminates layout recalculation overhead
@@ -564,12 +621,13 @@ Common issues:
 - Styles not applying: Check CSS Module imports and class names
 - Logo not displaying correctly: Verify BrandLogo component is properly imported and className prop is applied
 - Custom logo not rendering: Ensure logo prop is passed correctly to TopNav component
-- **Updated** Transition animations not working: Verify CSS Modules are properly imported and Tailwind classes are applied correctly
-- **Updated** Inconsistent animation timing: Check that all interactive elements use consistent transition properties
-- **Updated** Navigation icons not displaying: Verify NavIcon component is properly configured and icon names match NAV_ICONS keys
-- **Updated** Burger menu icons missing: Check that NAV_ICONS object contains all required icon definitions
-- **Updated** CreateListButton not appearing: Verify CreateListButton import and proper integration in TopNav component
-- **Updated** Profile pills overflow on mobile: Check responsive layout handling and min-w-0 classes in authContainer
+- Transition animations not working: Verify CSS Modules are properly imported and Tailwind classes are applied correctly
+- Inconsistent animation timing: Check that all interactive elements use consistent transition properties
+- **Updated** BurgerMenu not appearing: Verify BurgerMenu import and proper integration in TopNav component
+- **Updated** Glass-morphism effects not working: Check browser compatibility for backdrop-filter and ensure proper CSS module imports
+- **Updated** Slide-in panel not animating: Verify panelOpen/panelClosed CSS classes are being applied correctly
+- **Updated** Overlay not dismissing: Check onClose handler implementation and z-index layering
+- **Updated** Accessibility issues with burger menu: Verify ARIA attributes and keyboard navigation support
 - **Updated** List creation deep-link not working: Verify createListHref function and query parameter handling
 - **Updated** Sidebar misalignment: Check that --list-header-height CSS variable is properly published by parent pages
 - **Updated** Navbar height calculation issues: Verify ResizeObserver is properly initialized and CSS variable is being set
@@ -580,16 +638,17 @@ Debugging tips:
 - Validate that contexts are provided at the correct level in the component tree
 - Check BrandLogo component's SVG rendering and fallback mechanisms
 - Verify TopNav's logo prop is receiving the expected React node
-- **Updated** Inspect CSS animations using browser developer tools to verify transition properties are applied correctly
-- **Updated** Check NavIcon component rendering and verify SVG paths are properly defined in NAV_ICONS
-- **Updated** Verify CreateListButton integration points and check analytics tracking implementation
-- **Updated** Test responsive behavior across different viewport sizes to ensure profile pill handling works correctly
+- Inspect CSS animations using browser developer tools to verify transition properties are applied correctly
+- **Updated** Check BurgerMenu component rendering and verify glass-morphism CSS classes are applied
+- **Updated** Test mobile navigation across different viewport sizes to ensure slide-in panel works correctly
+- **Updated** Verify backdrop-filter support in target browsers and check for fallback styling
 - **Updated** Monitor CSS custom properties in browser dev tools to verify --navbar-height and --list-header-height values are being set correctly
 - **Updated** Check that usePublishElementBottomVar hook is properly attached to header elements in edit/smashed pages
 
 **Section sources**
 - [Sidebar.tsx](file://src/components/layout/Sidebar.tsx)
 - [TopNav.tsx](file://src/components/TopNav.tsx)
+- [BurgerMenu.tsx](file://src/components/BurgerMenu.tsx)
 - [CreateListButton.tsx](file://src/components/CreateListButton.tsx)
 - [BrandLogo.tsx](file://src/components/BrandLogo.tsx)
 - [SidebarContext.tsx](file://src/context/SidebarContext.tsx)
@@ -597,4 +656,4 @@ Debugging tips:
 - [usePublishElementBottomVar.ts](file://src/hooks/usePublishElementBottomVar.ts)
 
 ## Conclusion
-The layout system centers around DashboardLayout as the application shell, with Sidebar and SidebarItem providing structured navigation and TopNav delivering header functionality with enhanced branding capabilities, simplified transition animations, and sophisticated CreateListButton integration. The addition of the optional logo prop and dedicated BrandLogo component enables flexible branding scenarios while maintaining consistent visual identity. The TopNav component now features an enhanced burger menu navigation system with visual icons for improved user experience, including dedicated NavIcon component for consistent icon rendering, improved responsive layout handling for profile pills, and seamless list creation workflow integration. **Updated** Recent enhancements include precise visual alignment through CSS custom properties, with --list-header-height enabling perfect Sidebar synchronization with page headers and --navbar-height providing dynamic navbar height calculations for consistent spacing. Contexts enable shared state and authentication awareness, while CSS Modules ensure maintainable styling with simplified transition patterns. Together, these components create a cohesive, responsive, and accessible layout suitable for dashboard-driven applications with modern branding requirements, enhanced user workflows, improved visual consistency, and optimized performance through simplified transition animations that use color and opacity changes instead of transform scaling effects.
+The layout system centers around DashboardLayout as the application shell, with Sidebar and SidebarItem providing structured navigation and TopNav delivering header functionality with enhanced branding capabilities, simplified transition animations, and sophisticated CreateListButton integration. The addition of the optional logo prop and dedicated BrandLogo component enables flexible branding scenarios while maintaining consistent visual identity. **Updated** The TopNav component now features a comprehensive mobile navigation system powered by the BurgerMenu component, which provides a slide-in panel with glass-morphism styling, full accessibility support, and shared overlay system for consistent user experience. The BurgerMenu component offers reusable navigation elements with built-in icons, settings panel integration, and smooth animations. Recent enhancements include precise visual alignment through CSS custom properties, with --list-header-height enabling perfect Sidebar synchronization with page headers and --navbar-height providing dynamic navbar height calculations for consistent spacing. Contexts enable shared state and authentication awareness, while CSS Modules ensure maintainable styling with simplified transition patterns. Together, these components create a cohesive, responsive, and accessible layout suitable for dashboard-driven applications with modern branding requirements, enhanced user workflows, improved visual consistency, optimized performance through simplified transition animations that use color and opacity changes instead of transform scaling effects, and comprehensive mobile navigation with glass-morphism styling and accessibility features.

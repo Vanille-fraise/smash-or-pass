@@ -223,13 +223,16 @@ export async function addVote(
     }
 
     // Insert the new vote (no need to check for existing since we either cleared or it's fresh)
+    // A re-vote refreshes createdAt so ordering by last vote keeps working; this
+    // matches accountUpgrades, which already treats createdAt as "last voted at".
+    const votedAt = new Date();
     await db.insert(reviewVotes).values({
         reviewId: review.id,
         cardId,
         smashed,
     }).onConflictDoUpdate({
         target: [reviewVotes.reviewId, reviewVotes.cardId],
-        set: { smashed },
+        set: { smashed, createdAt: votedAt },
     }).catch(async () => {
         // If conflict handling isn't supported, try update
         const existingVote = await db.query.reviewVotes.findFirst({
@@ -240,7 +243,7 @@ export async function addVote(
         });
         if (existingVote) {
             await db.update(reviewVotes)
-                .set({ smashed })
+                .set({ smashed, createdAt: votedAt })
                 .where(eq(reviewVotes.id, existingVote.id));
         } else {
             await db.insert(reviewVotes).values({

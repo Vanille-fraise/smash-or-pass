@@ -10,25 +10,37 @@
 - [ReportBugModal.tsx](file://src/components/ReportBugModal.tsx)
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
+- [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 </cite>
+
+## Update Summary
+**Changes Made**
+- Updated modal components section to document unified button typography system
+- Added new section on shared styling constants and design consistency
+- Enhanced component analysis to show BUTTON_TEXT_CLASS usage patterns
+- Updated dependency analysis to include recapButtonClasses integration
 
 ## Table of Contents
 1. [Introduction](#introduction)
 2. [Project Structure](#project-structure)
 3. [Core Components](#core-components)
 4. [Architecture Overview](#architecture-overview)
-5. [Detailed Component Analysis](#detailed-component-analysis)
-6. [Dependency Analysis](#dependency-analysis)
-7. [Performance Considerations](#performance-considerations)
-8. [Troubleshooting Guide](#troubleshooting-guide)
-9. [Conclusion](#conclusion)
-10. [Appendices](#appendices)
+5. [Shared Styling System](#shared-styling-system)
+6. [Detailed Component Analysis](#detailed-component-analysis)
+7. [Dependency Analysis](#dependency-analysis)
+8. [Performance Considerations](#performance-considerations)
+9. [Troubleshooting Guide](#troubleshooting-guide)
+10. [Conclusion](#conclusion)
+11. [Appendices](#appendices)
 
 ## Introduction
-This document provides comprehensive documentation for the modal component system used throughout the application. It covers the base Modal component’s architecture, including backdrop handling, focus management, keyboard navigation, and accessibility compliance. It also documents specialized modals such as AuthModal, CompleteProfileModal, ConfirmationModal, EditProfileModal, ReportBugModal, VisibilityChangeModal, and EditListThumbnailModal. The guide includes prop interfaces, event callbacks, animation states, customization options, examples of modal composition, form handling within modals, and best practices for user experience.
+This document provides comprehensive documentation for the modal component system used throughout the application. It covers the base Modal component's architecture, including backdrop handling, focus management, keyboard navigation, and accessibility compliance. It also documents specialized modals such as AuthModal, CompleteProfileModal, ConfirmationModal, EditProfileModal, ReportBugModal, VisibilityChangeModal, EditListThumbnailModal, and ResumeCreationModal. The guide includes prop interfaces, event callbacks, animation states, customization options, examples of modal composition, form handling within modals, and best practices for user experience.
+
+**Updated** Enhanced with unified button typography system using shared BUTTON_TEXT_CLASS constant for consistent styling across all modal components.
 
 ## Project Structure
-The modal components are implemented as React components under the src/components directory. Each modal is a dedicated file that composes the base Modal component to provide consistent behavior across the app.
+The modal components are implemented as React components under the src/components directory. Each modal is a dedicated file that composes the base Modal component to provide consistent behavior across the app. All modal components now use the unified BUTTON_TEXT_CLASS constant from recapButtonClasses.ts for consistent button typography.
 
 ```mermaid
 graph TB
@@ -41,14 +53,24 @@ EP["EditProfileModal.tsx"]
 RB["ReportBugModal.tsx"]
 VCM["VisibilityChangeModal.tsx"]
 ELTM["EditListThumbnailModal.tsx"]
+RCM["ResumeCreationModal.tsx"]
+RBC["recapButtonClasses.ts"]
 end
 A --> M
 CP --> M
 CM --> M
 EP --> M
 RB --> M
-VCM --> M
+VCM --> CM
 ELTM --> M
+RCM --> M
+A --> RBC
+CP --> RBC
+CM --> RBC
+EP --> RBC
+RB --> RBC
+ELTM --> RBC
+RCM --> RBC
 ```
 
 **Diagram sources**
@@ -60,6 +82,8 @@ ELTM --> M
 - [ReportBugModal.tsx](file://src/components/ReportBugModal.tsx)
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
+- [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 
 **Section sources**
 - [Modal.tsx](file://src/components/Modal.tsx)
@@ -70,6 +94,8 @@ ELTM --> M
 - [ReportBugModal.tsx](file://src/components/ReportBugModal.tsx)
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
+- [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 
 ## Core Components
 The base Modal component serves as the foundation for all specialized modals. Its responsibilities include:
@@ -91,7 +117,7 @@ Animation states:
 - Closing: modal exits with reverse transition before unmounting.
 
 Customization options:
-- Size variants (small, medium, large)
+- Size variants (default, wide)
 - Padding and alignment
 - Custom backdrop opacity
 - Optional scroll lock for body content
@@ -99,12 +125,11 @@ Customization options:
 Prop interface highlights:
 - isOpen: boolean controlling visibility
 - onClose: function called on close actions
-- title: string for accessible label
+- closable: boolean to control escape key and backdrop closing
+- size: enum for width control ("default" | "wide")
+- panelClassName: string for custom panel styling
+- backdropClassName: string for custom backdrop styling
 - children: ReactNode for modal content
-- size: enum for width control
-- preventCloseOnBackdrop: boolean to disable backdrop close
-- autoFocus: boolean to auto-focus first element
-- role: string for custom ARIA role (default "dialog")
 
 Accessibility compliance:
 - Uses semantic dialog roles and ARIA attributes
@@ -116,57 +141,82 @@ Accessibility compliance:
 - [Modal.tsx](file://src/components/Modal.tsx)
 
 ## Architecture Overview
-The modal system follows a composition pattern where specialized modals extend the base Modal component with domain-specific UI and logic. This ensures consistent UX, accessibility, and behavior across the application.
+The modal system follows a composition pattern where specialized modals extend the base Modal component with domain-specific UI and logic. This ensures consistent UX, accessibility, and behavior across the application. All modal components now integrate with the unified styling system through the BUTTON_TEXT_CLASS constant.
 
 ```mermaid
 classDiagram
 class Modal {
 +boolean isOpen
 +function onClose()
-+string title
-+ReactNode children
++boolean closable
 +string size
-+boolean preventCloseOnBackdrop
-+boolean autoFocus
-+string role
++string panelClassName
++string backdropClassName
++ReactNode children
 +render()
 }
+class RecapButtonClasses {
++string BUTTON_TEXT_CLASS
++string RECAP_BUTTON_BASE_CLASS
++string RECAP_BUTTON_INACTIVE_CLASS
++string RECAP_BUTTON_ACTIVE_CLASS
++string PILL_BUTTON_CLASS_NAME
+}
 class AuthModal {
-+string mode
-+function onSuccess()
-+function onCancel()
++boolean isOpen
++function onClose()
++function onAuthenticated()
 +render()
 }
 class CompleteProfileModal {
-+function onSubmit()
-+function onCancel()
++boolean isOpen
 +render()
 }
 class ConfirmationModal {
-+string message
++boolean isOpen
++function onClose()
 +function onConfirm()
-+function onCancel()
++string title
++ReactNode children
++string confirmText
++string cancelText
++string variant
++boolean loading
++boolean confirmDisabled
 +render()
 }
 class EditProfileModal {
-+object profileData
-+function onSave()
-+function onCancel()
++boolean isOpen
++function onClose()
 +render()
 }
 class ReportBugModal {
-+function onSubmit()
-+function onCancel()
++boolean isOpen
++function onClose()
 +render()
 }
 class VisibilityChangeModal {
-+function onApply()
-+function onCancel()
++boolean isOpen
++function onClose()
++function onConfirm()
++string pendingVisibility
++string currentVisibility
++object dictionary
++string entityType
 +render()
 }
 class EditListThumbnailModal {
++boolean isOpen
++function onClose()
 +function onSave()
-+function onCancel()
++string currentThumbnail
++string currentName
++render()
+}
+class ResumeCreationModal {
++boolean isOpen
++function onNew()
++function onContinue()
 +render()
 }
 AuthModal --> Modal : "composes"
@@ -174,8 +224,16 @@ CompleteProfileModal --> Modal : "composes"
 ConfirmationModal --> Modal : "composes"
 EditProfileModal --> Modal : "composes"
 ReportBugModal --> Modal : "composes"
-VisibilityChangeModal --> Modal : "composes"
+VisibilityChangeModal --> ConfirmationModal : "composes"
 EditListThumbnailModal --> Modal : "composes"
+ResumeCreationModal --> Modal : "composes"
+AuthModal --> RecapButtonClasses : "uses"
+CompleteProfileModal --> RecapButtonClasses : "uses"
+ConfirmationModal --> RecapButtonClasses : "uses"
+EditProfileModal --> RecapButtonClasses : "uses"
+ReportBugModal --> RecapButtonClasses : "uses"
+EditListThumbnailModal --> RecapButtonClasses : "uses"
+ResumeCreationModal --> RecapButtonClasses : "uses"
 ```
 
 **Diagram sources**
@@ -187,6 +245,41 @@ EditListThumbnailModal --> Modal : "composes"
 - [ReportBugModal.tsx](file://src/components/ReportBugModal.tsx)
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
+- [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
+
+## Shared Styling System
+All modal components now utilize a unified button typography system through the BUTTON_TEXT_CLASS constant defined in recapButtonClasses.ts. This ensures consistent visual appearance and maintainability across the entire application.
+
+### Button Typography Constants
+The shared styling system provides several constants for consistent button styling:
+
+- **BUTTON_TEXT_CLASS**: Primary constant defining button label typography (`text-base font-bold`)
+- **RECAP_BUTTON_BASE_CLASS**: Base class for recap page buttons combining cursor, sizing, border, and typography
+- **RECAP_BUTTON_INACTIVE_CLASS**: Styling for inactive button states
+- **RECAP_BUTTON_ACTIVE_CLASS**: Styling for active button states  
+- **PILL_BUTTON_CLASS_NAME**: Specialized pill-shaped button styling with icon support
+
+### Integration Pattern
+Modal components import and apply BUTTON_TEXT_CLASS to their action buttons to ensure consistent typography:
+
+```typescript
+import { BUTTON_TEXT_CLASS } from "./recapButtonClasses";
+
+// Usage in modal buttons
+<button className={`... ${BUTTON_TEXT_CLASS} ...`}>
+  Action Text
+</button>
+```
+
+**Benefits:**
+- Consistent button typography across all modals
+- Centralized styling management
+- Easy maintenance and updates
+- Unified design language throughout the application
+
+**Section sources**
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 
 ## Detailed Component Analysis
 
@@ -198,8 +291,8 @@ Key features:
 - Focus trap within modal content
 - Escape key support for closing
 - ARIA-compliant dialog semantics
-- Smooth animation transitions
-- Responsive sizing options
+- Responsive sizing options (default, wide)
+- Customizable panel and backdrop styling
 
 ```mermaid
 flowchart TD
@@ -222,7 +315,7 @@ RestoreFocus --> End(["Modal Closes"])
 - [Modal.tsx](file://src/components/Modal.tsx)
 
 ### AuthModal
-AuthModal handles user authentication flows including login, registration, and password recovery. It integrates with authentication services and provides appropriate error handling and success feedback.
+AuthModal handles user authentication flows including login, registration, and password recovery. It integrates with authentication services and provides appropriate error handling and success feedback. All buttons use the unified BUTTON_TEXT_CLASS for consistent typography.
 
 Features:
 - Multiple authentication modes (login, register, forgot password)
@@ -230,6 +323,7 @@ Features:
 - Integration with authentication context
 - Success callbacks for state updates
 - Accessible form controls and error messages
+- Unified button typography through BUTTON_TEXT_CLASS
 
 ```mermaid
 sequenceDiagram
@@ -266,7 +360,7 @@ Features:
 - [CompleteProfileModal.tsx](file://src/components/CompleteProfileModal.tsx)
 
 ### ConfirmationModal
-ConfirmationModal provides a standardized way to confirm destructive actions like deletion or irreversible operations.
+ConfirmationModal provides a standardized way to confirm destructive actions like deletion or irreversible operations. All action buttons use the unified BUTTON_TEXT_CLASS for consistent typography.
 
 Features:
 - Clear confirmation messaging
@@ -274,12 +368,13 @@ Features:
 - Keyboard accessibility
 - Cancel and confirm actions
 - Optional loading state during processing
+- Unified button typography through BUTTON_TEXT_CLASS
 
 **Section sources**
 - [ConfirmationModal.tsx](file://src/components/ConfirmationModal.tsx)
 
 ### EditProfileModal
-EditProfileModal allows users to edit their profile information with real-time validation and preview capabilities.
+EditProfileModal allows users to edit their profile information with real-time validation and preview capabilities. All action buttons use the unified BUTTON_TEXT_CLASS for consistent typography.
 
 Features:
 - Profile data editing interface
@@ -287,12 +382,13 @@ Features:
 - Real-time validation
 - Auto-save functionality
 - Cancel and save actions
+- Unified button typography through BUTTON_TEXT_CLASS
 
 **Section sources**
 - [EditProfileModal.tsx](file://src/components/EditProfileModal.tsx)
 
 ### ReportBugModal
-ReportBugModal collects user feedback and bug reports with structured form inputs and attachment support.
+ReportBugModal collects user feedback and bug reports with structured form inputs and attachment support. All action buttons use the unified BUTTON_TEXT_CLASS for consistent typography.
 
 Features:
 - Structured bug report form
@@ -300,12 +396,13 @@ Features:
 - Priority classification
 - Category selection
 - Anonymous reporting option
+- Unified button typography through BUTTON_TEXT_CLASS
 
 **Section sources**
 - [ReportBugModal.tsx](file://src/components/ReportBugModal.tsx)
 
 ### VisibilityChangeModal
-VisibilityChangeModal manages privacy settings and content visibility controls for user-generated content.
+VisibilityChangeModal manages privacy settings and content visibility controls for user-generated content. It composes ConfirmationModal for consistent user experience.
 
 Features:
 - Privacy level selection
@@ -313,12 +410,13 @@ Features:
 - Bulk visibility changes
 - Default preference setting
 - Immediate effect application
+- Countdown timer for moderation rules
 
 **Section sources**
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 
 ### EditListThumbnailModal
-EditListThumbnailModal enables users to edit thumbnails for their lists with cropping and optimization tools.
+EditListThumbnailModal enables users to edit thumbnails for their lists with cropping and optimization tools. All action buttons use the unified BUTTON_TEXT_CLASS for consistent typography.
 
 Features:
 - Image cropping interface
@@ -326,17 +424,31 @@ Features:
 - Preview functionality
 - Aspect ratio constraints
 - Batch thumbnail updates
+- Unified button typography through BUTTON_TEXT_CLASS
 
 **Section sources**
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
 
+### ResumeCreationModal
+ResumeCreationModal appears when users have an in-progress list creation and need to choose between continuing existing work or starting fresh. All action buttons use the unified BUTTON_TEXT_CLASS for consistent typography.
+
+Features:
+- Resume existing creation workflow
+- Start new creation process
+- Clear decision points for users
+- Unified button typography through BUTTON_TEXT_CLASS
+
+**Section sources**
+- [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
+
 ## Dependency Analysis
-The modal system has clear dependency relationships with the base Modal component serving as the foundation. Specialized modals depend on the base component for consistent behavior while adding domain-specific functionality.
+The modal system has clear dependency relationships with the base Modal component serving as the foundation. Specialized modals depend on the base component for consistent behavior while adding domain-specific functionality. All modals now integrate with the shared styling system through recapButtonClasses.ts.
 
 ```mermaid
 graph TB
 subgraph "Base Layer"
 Modal["Modal.tsx"]
+RecapStyles["recapButtonClasses.ts"]
 end
 subgraph "Specialized Modals"
 Auth["AuthModal.tsx"]
@@ -346,6 +458,7 @@ EditProfile["EditProfileModal.tsx"]
 Report["ReportBugModal.tsx"]
 Visibility["VisibilityChangeModal.tsx"]
 Thumbnail["EditListThumbnailModal.tsx"]
+Resume["ResumeCreationModal.tsx"]
 end
 subgraph "External Dependencies"
 AuthContext["AuthContext.tsx"]
@@ -358,8 +471,16 @@ Profile --> Modal
 Confirm --> Modal
 EditProfile --> Modal
 Report --> Modal
-Visibility --> Modal
+Visibility --> Confirm
 Thumbnail --> Modal
+Resume --> Modal
+Auth --> RecapStyles
+Profile --> RecapStyles
+Confirm --> RecapStyles
+EditProfile --> RecapStyles
+Report --> RecapStyles
+Thumbnail --> RecapStyles
+Resume --> RecapStyles
 Auth --> AuthContext
 EditProfile --> Storage
 Report --> Notification
@@ -377,6 +498,8 @@ Thumbnail --> Storage
 - [ReportBugModal.tsx](file://src/components/ReportBugModal.tsx)
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
+- [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 
 **Section sources**
 - [Modal.tsx](file://src/components/Modal.tsx)
@@ -387,6 +510,8 @@ Thumbnail --> Storage
 - [ReportBugModal.tsx](file://src/components/ReportBugModal.tsx)
 - [VisibilityChangeModal.tsx](file://src/components/VisibilityChangeModal.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
+- [ResumeCreationModal.tsx](file://src/components/list-creation/ResumeCreationModal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 
 ## Performance Considerations
 - Lazy loading: Load modal components only when needed to reduce initial bundle size
@@ -396,6 +521,7 @@ Thumbnail --> Storage
 - Memory management: Clean up event listeners and timers when modals unmount
 - Virtual scrolling: Implement for modals with large content lists
 - Debouncing: Apply to search and validation inputs within modals
+- Style optimization: Leverage shared BUTTON_TEXT_CLASS to minimize CSS duplication
 
 ## Troubleshooting Guide
 Common issues and solutions:
@@ -405,12 +531,13 @@ Common issues and solutions:
 - Animation glitches: Ensure proper CSS transitions and avoid forced reflows
 - Memory leaks: Verify cleanup of event listeners and subscriptions
 - Performance issues: Monitor render cycles and optimize heavy computations
+- Inconsistent button styling: Ensure BUTTON_TEXT_CLASS is properly imported and applied to all modal buttons
 
 **Section sources**
 - [Modal.tsx](file://src/components/Modal.tsx)
 
 ## Conclusion
-The modal component system provides a robust, accessible, and consistent foundation for overlay interfaces throughout the application. The base Modal component handles core functionality while specialized modals add domain-specific features. This architecture ensures maintainability, consistency, and excellent user experience across all modal interactions.
+The modal component system provides a robust, accessible, and consistent foundation for overlay interfaces throughout the application. The base Modal component handles core functionality while specialized modals add domain-specific features. The unified styling system through BUTTON_TEXT_CLASS ensures consistent button typography across all modals. This architecture ensures maintainability, consistency, and excellent user experience across all modal interactions.
 
 ## Appendices
 
@@ -422,6 +549,7 @@ The modal component system provides a robust, accessible, and consistent foundat
 - Test with screen readers
 - Optimize for mobile devices
 - Provide meaningful feedback for actions
+- Use unified button typography through BUTTON_TEXT_CLASS
 
 ### Form Handling Within Modals
 - Use controlled components for form state
@@ -430,6 +558,7 @@ The modal component system provides a robust, accessible, and consistent foundat
 - Support form submission via Enter key
 - Handle async operations gracefully
 - Reset forms on close when appropriate
+- Apply consistent button styling with BUTTON_TEXT_CLASS
 
 ### Animation States Reference
 - Opening: Fade in with scale transform
@@ -437,3 +566,10 @@ The modal component system provides a robust, accessible, and consistent foundat
 - Backdrop: Opacity transition
 - Focus: Subtle highlight effects
 - Loading: Spinner indicators within modal content
+
+### Shared Styling Guidelines
+- Always import BUTTON_TEXT_CLASS from recapButtonClasses.ts
+- Apply BUTTON_TEXT_CLASS to all modal action buttons
+- Combine with other Tailwind classes for complete styling
+- Maintain consistency across all modal components
+- Update central styling in recapButtonClasses.ts for global changes

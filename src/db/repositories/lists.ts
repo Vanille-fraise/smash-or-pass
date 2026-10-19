@@ -259,16 +259,26 @@ export async function getRandomPublicListPreviews(options: {
 }
 
 export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedListSummary[]> {
-    // Per-list card count so the edit screen can render the item total instantly
-    // from the summary response instead of waiting on the per-list detail fetch.
-    const cardCounts = db
+    // Per-list card aggregates so the edit screen can render the item total and
+    // order by last activity instantly from the summary response instead of
+    // waiting on the per-list detail fetch.
+    const cardAggregates = db
         .select({
             listId: cards.listId,
             itemCount: sql<number>`count(*)::int`.as('item_count'),
+            lastCardCreatedAt: sql<Date>`max(${cards.createdAt})`.as('last_card_created_at'),
         })
         .from(cards)
         .groupBy(cards.listId)
-        .as('card_counts');
+        .as('card_aggregates');
+
+    // "Last activity" is the newer of the list's own updates and its newest card,
+    // so adding a card surfaces the list without a separate write to it.
+    // greatest() ignores NULLs, so a card-less list falls back to lists.updatedAt.
+    // mapWith reuses the column decoder: a raw SQL timestamp otherwise arrives as
+    // a string over the HTTP driver and would break toISOString() downstream.
+    const lastActivityAt = sql<Date>`greatest(${lists.updatedAt}, ${cardAggregates.lastCardCreatedAt})`
+        .mapWith(lists.updatedAt);
 
     return await db
         .select({
@@ -281,13 +291,18 @@ export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedLis
             privacy: lists.privacy,
             verified: lists.verified,
             creationStep: lists.creationStep,
-            updatedAt: lists.updatedAt,
-            itemCount: sql<number>`coalesce(${cardCounts.itemCount}, 0)::int`,
+            updatedAt: lastActivityAt,
+            itemCount: sql<number>`coalesce(${cardAggregates.itemCount}, 0)::int`,
         })
         .from(lists)
-        .leftJoin(cardCounts, eq(cardCounts.listId, lists.id))
+        .leftJoin(cardAggregates, eq(cardAggregates.listId, lists.id))
         .where(eq(lists.creatorId, ownerId))
-        .orderBy(desc(lists.createdAt));
+        .orderBy(
+            desc(lastActivityAt),
+            // Final unique tiebreaker: makes the order total so equal timestamps
+            // can never reshuffle the sidebar between refetches.
+            asc(lists.id)
+        );
 }
 
 // Name + thumbnail for a known set of lists, with no privacy filter: labels
@@ -471,6 +486,13 @@ export async function updateList(id: string, data: Partial<typeof lists.$inferIn
 
 export async function deleteList(id: string): Promise<void> {
     await db.delete(lists).where(eq(lists.id, id));
+}
+
+// Stamp lists.updatedAt with no field change, for mutations that only touch
+// child rows (card reorder/delete, private-list card edits) but must still mark
+// the list as recently worked on in activity-ordered sidebars.
+export async function touchList(listId: string): Promise<void> {
+    await db.update(lists).set({ updatedAt: new Date() }).where(eq(lists.id, listId));
 }
 
 // Card operations

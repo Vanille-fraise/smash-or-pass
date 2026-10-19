@@ -19,19 +19,21 @@
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
 - [entranceAnimation.ts](file://src/lib/entranceAnimation.ts)
 - [globals.css](file://src/app/globals.css)
-- [ImageRepositionEditor.tsx](file://src/components/ImageRepositionEditor.tsx)
+- [ImageRepositionOverlay.tsx](file://src/components/ImageRepositionOverlay.tsx)
 - [RepositionButton.tsx](file://src/components/RepositionButton.tsx)
 - [RemoveCrossButton.tsx](file://src/components/RemoveCrossButton.tsx)
+- [GoatMedal.tsx](file://src/components/GoatMedal.tsx)
+- [YouVsEveryoneOverlay.tsx](file://src/components/preview/YouVsEveryoneOverlay.tsx)
+- [Modal.tsx](file://src/components/Modal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 </cite>
 
 ## Update Summary
 **Changes Made**
-- Added comprehensive documentation for the new ImageRepositionEditor component with advanced cropping functionality
-- Enhanced ImageDropPreview documentation to include crop functionality integration
-- Updated ImageUpload component documentation with reposition editor support
-- Added RepositionButton component documentation for consistent UI interactions
-- Updated RemoveCrossButton documentation to include alwaysVisible prop support
-- Expanded upload interface styling section to cover the new repositioning workflow
+- Replaced modal-based ImageRepositionEditor with new overlay-based ImageRepositionOverlay component featuring gesture controls, zoom functionality, and improved UX
+- Updated documentation to reflect the unified modal button typography system using recapButtonClasses
+- Enhanced image repositioning system documentation with new overlay architecture
+- Added comprehensive coverage of gesture-based interactions and portal rendering
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -50,16 +52,19 @@ This document provides comprehensive documentation for utility components that d
 - Tooltip for contextual help and information display
 - ModerationStatus for content review indicators and workflow states
 - PlayListLink for embedded playlist functionality and external link handling
-- **Enhanced ImageDropPreview with comprehensive image repositioning editor system, crop functionality, and advanced editing capabilities**
+- ImageDropPreview for comprehensive image upload and editing capabilities
+- **New ImageRepositionOverlay component providing gesture-based image repositioning with zoom controls and improved UX**
+- GoatMedal component for unpopular opinions display
+- YouVsEveryoneOverlay component for crowd consensus statistics visualization
 - CSS Modules for styling patterns, component-specific styles, and responsive design
 - Emoji overlay functionality, swipe card animations, deck styling systems, and upload interface styling
-- **New ImageRepositionEditor system providing professional-grade image cropping and positioning tools**
+- Unified modal button typography system for consistent UI elements
 - Examples of custom styling, theme integration, and performance optimization techniques for media-heavy components
 
 The goal is to make these utilities approachable for both technical and non-technical readers while providing actionable guidance for customization and optimization.
 
 ## Project Structure
-Utility components are organized under src/components with associated CSS Modules colocated alongside their implementations. Context providers (e.g., emoji context) live nearby to encapsulate shared state and behavior. The enhanced ImageDropPreview component now serves as a comprehensive image upload interface with integrated repositioning editor functionality. The new ImageRepositionEditor component provides professional-grade cropping tools using react-easy-crop library.
+Utility components are organized under src/components with associated CSS Modules colocated alongside their implementations. Context providers (e.g., emoji context) live nearby to encapsulate shared state and behavior. The enhanced ImageDropPreview component now serves as a comprehensive image upload interface with integrated overlay-based repositioning editor functionality. New components like GoatMedal and YouVsEveryoneOverlay provide specialized functionality for opinion display and crowd statistics visualization.
 
 ```mermaid
 graph TB
@@ -80,24 +85,31 @@ TNM["TopNav.module.css"]
 EC["EmojiContext.tsx"]
 EA["entranceAnimation.ts"]
 GC["globals.css"]
-IRE["ImageRepositionEditor.tsx"]
+IRO["ImageRepositionOverlay.tsx"]
 RB["RepositionButton.tsx"]
 RCB["RemoveCrossButton.tsx"]
+GM["GoatMedal.tsx"]
+YVEO["YouVsEveryoneOverlay.tsx"]
+MOD["Modal.tsx"]
+RBC["recapButtonClasses.ts"]
 end
 T --> |"uses"| EC
-IDP --> |"uses"| ELM
+IDP --> |"uses"| IRO
 IDP --> |"provides"| SC
 IDP --> |"provides"| D
-IDP --> |"integrates"| IRE
-IDP --> |"uses"| RB
+IDP --> |"integrates"| RB
 IDP --> |"uses"| RCB
 PL --> |"external links"| T
 PL --> |"animation system"| EA
 MS --> |"workflow states"| T
 EA --> GC
-IRE --> |"react-easy-crop"| RC
+IRO --> |"gesture controls"| IDP
+IRO --> |"portal rendering"| MOD
 RB --> |"UI interaction"| IDP
 RCB --> |"alwaysVisible prop"| IDP
+GM --> |"unpopular opinions"| YVEO
+YVEO --> |"crowd stats"| GM
+MOD --> |"modal system"| RBC
 ```
 
 **Diagram sources**
@@ -106,9 +118,13 @@ RCB --> |"alwaysVisible prop"| IDP
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
 - [ImageDropPreview.tsx](file://src/components/ImageDropPreview.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
-- [ImageRepositionEditor.tsx](file://src/components/ImageRepositionEditor.tsx)
+- [ImageRepositionOverlay.tsx](file://src/components/ImageRepositionOverlay.tsx)
 - [RepositionButton.tsx](file://src/components/RepositionButton.tsx)
 - [RemoveCrossButton.tsx](file://src/components/RemoveCrossButton.tsx)
+- [GoatMedal.tsx](file://src/components/GoatMedal.tsx)
+- [YouVsEveryoneOverlay.tsx](file://src/components/preview/YouVsEveryoneOverlay.tsx)
+- [Modal.tsx](file://src/components/Modal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [EmojiOverlay.module.css](file://src/components/EmojiOverlay.module.css)
 - [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
 - [Deck.module.css](file://src/components/Deck.module.css)
@@ -127,9 +143,13 @@ RCB --> |"alwaysVisible prop"| IDP
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
 - [ImageDropPreview.tsx](file://src/components/ImageDropPreview.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
-- [ImageRepositionEditor.tsx](file://src/components/ImageRepositionEditor.tsx)
+- [ImageRepositionOverlay.tsx](file://src/components/ImageRepositionOverlay.tsx)
 - [RepositionButton.tsx](file://src/components/RepositionButton.tsx)
 - [RemoveCrossButton.tsx](file://src/components/RemoveCrossButton.tsx)
+- [GoatMedal.tsx](file://src/components/GoatMedal.tsx)
+- [YouVsEveryoneOverlay.tsx](file://src/components/preview/YouVsEveryoneOverlay.tsx)
+- [Modal.tsx](file://src/components/Modal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [EmojiOverlay.module.css](file://src/components/EmojiOverlay.module.css)
 - [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
 - [Deck.module.css](file://src/components/Deck.module.css)
@@ -146,7 +166,10 @@ RCB --> |"alwaysVisible prop"| IDP
 - Tooltip: A lightweight, accessible tooltip for contextual help and information display. It supports positioning, triggers (hover/focus), and customizable content.
 - ModerationStatus: Displays content review status and workflow states with clear visual indicators suitable for moderation dashboards and list views.
 - PlayListLink: Renders a link or embedded player for playlists, handling external URLs safely and providing fallbacks when embeds are unavailable. Supports the shared entrance animation system through style prop forwarding for smooth, cascading list item animations.
-- **Enhanced ImageDropPreview**: Provides consistent drag-and-drop, file picker, and clipboard paste functionality with integrated image repositioning editor, crop functionality, and advanced editing capabilities. Supports both portrait (3:4) and square (1:1) aspect ratios with professional-grade cropping tools.
+- ImageDropPreview: Provides consistent drag-and-drop, file picker, and clipboard paste functionality with integrated overlay-based image repositioning editor, crop functionality, and advanced editing capabilities. Supports both portrait (3:4) and square (1:1) aspect ratios with professional-grade cropping tools.
+- **ImageRepositionOverlay**: New overlay-based image repositioning system featuring gesture controls, pinch-to-zoom, wheel zoom, keyboard navigation, and portal rendering for seamless user experience.
+- GoatMedal: Displays an animated medal marker for unpopular opinions, providing visual feedback when user opinions differ from crowd consensus. Features interactive spin animation and accessibility support.
+- YouVsEveryoneOverlay: Shows crowd consensus statistics with a clean panel design, displaying vote percentages, counts, and minority opinion indicators. Integrates seamlessly with recap interfaces.
 
 These components are designed to be reusable, composable, and theme-friendly. They integrate with global contexts where appropriate (e.g., emoji overlays) and leverage the shared animation system for consistent user experience.
 
@@ -155,16 +178,21 @@ These components are designed to be reusable, composable, and theme-friendly. Th
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
 - [ImageDropPreview.tsx](file://src/components/ImageDropPreview.tsx)
+- [ImageRepositionOverlay.tsx](file://src/components/ImageRepositionOverlay.tsx)
+- [GoatMedal.tsx](file://src/components/GoatMedal.tsx)
+- [YouVsEveryoneOverlay.tsx](file://src/components/preview/YouVsEveryoneOverlay.tsx)
 
 ## Architecture Overview
 The utility components follow a modular architecture:
-- UI primitives (Tooltip, ModerationStatus, PlayListLink, ImageDropPreview) encapsulate behavior and presentation
+- UI primitives (Tooltip, ModerationStatus, PlayListLink, ImageDropPreview, ImageRepositionOverlay, GoatMedal, YouVsEveryoneOverlay) encapsulate behavior and presentation
 - CSS Modules provide scoped styles per component
 - Contexts (e.g., emoji context) supply shared state and actions
 - Media-heavy components (SwipeCard, Deck, ImageUpload) leverage optimized rendering and lazy loading strategies
-- **Enhanced shared upload utilities (ImageDropPreview) provide consistent user experience with integrated repositioning editor**
-- **Professional image repositioning system (ImageRepositionEditor) built on react-easy-crop library**
+- Shared upload utilities (ImageDropPreview) provide consistent user experience with integrated overlay-based repositioning system
+- **New overlay-based image repositioning system (ImageRepositionOverlay) built on gesture controls and portal rendering**
+- Opinion display system (GoatMedal + YouVsEveryoneOverlay) for crowd consensus visualization
 - Shared animation system (entranceAnimation.ts) provides consistent staggered animations for lists and grids
+- **Unified modal button typography system (recapButtonClasses.ts) for consistent UI elements**
 
 ```mermaid
 graph TB
@@ -180,9 +208,13 @@ EC["EmojiContext"]
 Styles["CSS Modules"]
 EA["entranceAnimation.ts"]
 GC["globals.css"]
-IRE["ImageRepositionEditor"]
+IRO["ImageRepositionOverlay"]
 RB["RepositionButton"]
 RCB["RemoveCrossButton"]
+GM["GoatMedal"]
+YVEO["YouVsEveryoneOverlay"]
+MOD["Modal"]
+RBC["recapButtonClasses.ts"]
 App --> T
 App --> MS
 App --> PL
@@ -190,17 +222,22 @@ App --> IDP
 App --> SC
 App --> D
 App --> IU
+App --> GM
+App --> YVEO
 T --> EC
 PL --> EA
 EA --> GC
 IDP --> Styles
-IDP --> IRE
+IDP --> IRO
 IDP --> RB
 IDP --> RCB
 SC --> Styles
 D --> Styles
 IU --> Styles
-IRE --> |"react-easy-crop"| RC
+GM --> |"unpopular opinions"| YVEO
+YVEO --> |"crowd stats"| GM
+MOD --> |"modal system"| RBC
+IRO --> |"gesture controls"| IDP
 ```
 
 [No sources needed since this diagram shows conceptual workflow, not actual code structure]
@@ -325,9 +362,7 @@ Usage patterns:
 - [globals.css](file://src/app/globals.css)
 
 ### Enhanced ImageDropPreview Component
-**Updated** - Now includes comprehensive image repositioning editor system with crop functionality
-
-Purpose: Provide a unified interface for image uploads with drag-and-drop, file picker, clipboard paste capabilities, and professional-grade image repositioning editor. Supports both portrait (3:4) and square (1:1) aspect ratios for different use cases.
+Purpose: Provide a unified interface for image uploads with drag-and-drop, file picker, clipboard paste capabilities, and overlay-based image repositioning editor. Supports both portrait (3:4) and square (1:1) aspect ratios for different use cases.
 
 Key responsibilities:
 - Drag-and-drop file handling with visual feedback
@@ -336,38 +371,38 @@ Key responsibilities:
 - Upload progress indication and error handling
 - Preview rendering with customizable display options
 - Aspect ratio variants (portrait for cards, square for thumbnails)
-- **Integrated image repositioning editor with crop functionality**
-- **Professional cropping tools using react-easy-crop library**
+- Integrated overlay-based image repositioning editor with gesture controls
+- Professional cropping tools with zoom and precision controls
 
 Props interface:
 - `value`: Current image URL or undefined for empty state
 - `onChange`: Callback for value changes
-- `variant`: "portrait" (3:4) or "square" (1:1) aspect ratio
+- `variant`: "portrait" (3:4), "square" (1:1), or "circle" aspect ratio
 - `disabled`: Controls interaction state
 - `uploadFilename`: Optional filename base for processing
 - `renderPreview`: Custom preview renderer function
 - `className`: Additional CSS classes
 
 Features:
-- **Drag-and-drop zone** with visual highlighting
-- **File picker** with accessibility features (keyboard navigation, screen reader support)
-- **Clipboard paste** button for pasting images from clipboard
-- **Upload progress** indicator during file processing
-- **Remove functionality** with cross button overlay
-- **Responsive design** adapting to different screen sizes
-- **Theme integration** using Tailwind CSS classes
-- **Image repositioning editor** with professional cropping tools
-- **Crop functionality** with aspect ratio preservation
-- **Zoom controls** for precise image positioning
-- **Keyboard navigation** support (arrow keys, Enter, Escape)
+- Drag-and-drop zone with visual highlighting
+- File picker with accessibility features (keyboard navigation, screen reader support)
+- Clipboard paste button for pasting images from clipboard
+- Upload progress indicator during file processing
+- Remove functionality with cross button overlay
+- Responsive design adapting to different screen sizes
+- Theme integration using Tailwind CSS classes
+- Overlay-based image repositioning editor with gesture controls
+- Crop functionality with aspect ratio preservation
+- Pinch-to-zoom and wheel zoom controls
+- Keyboard navigation support (arrow keys, Enter, Escape)
 
 Implementation details:
 - Uses `useClipboardImage` hook for clipboard functionality
 - Integrates with `processAndUploadImage` for server-side processing
 - Leverages React hooks for state management and side effects
-- **Integrates ImageRepositionEditor for advanced cropping capabilities**
-- **Uses RepositionButton for consistent UI interactions**
-- **Leverages RemoveCrossButton with alwaysVisible prop support**
+- Integrates ImageRepositionOverlay for advanced cropping capabilities
+- Uses RepositionButton for consistent UI interactions
+- Leverages RemoveCrossButton with alwaysVisible prop support
 - Provides consistent UX across card creation and list thumbnail editing
 
 Usage patterns:
@@ -380,83 +415,96 @@ Accessibility:
 - Screen reader announcements
 - Focus management
 - ARIA attributes for better assistive technology support
-- **Focus management for repositioning editor**
-- **Keyboard shortcuts for cropping operations**
+- Focus management for repositioning editor
+- Keyboard shortcuts for cropping operations
 
 Performance:
 - Efficient file type validation
 - Optimized upload processing
 - Memory management for large files
 - Debounced event handlers
-- **Optimized cropping operations with react-easy-crop**
-- **Efficient state management for editor sessions**
+- Optimized overlay rendering with react-dom portals
+- Efficient state management for editor sessions
 
 **Section sources**
 - [ImageDropPreview.tsx](file://src/components/ImageDropPreview.tsx)
 
-### ImageRepositionEditor Component
-**New** - Professional-grade image repositioning and cropping editor
+### ImageRepositionOverlay Component
+**Updated** - New overlay-based image repositioning system replacing the previous modal-based approach
 
-Purpose: Provide a comprehensive image repositioning editor built on react-easy-crop library, offering professional-grade cropping and positioning tools for images.
+Purpose: Provide an immersive, gesture-driven image repositioning experience rendered as a portal overlay. Features include pinch-to-zoom, wheel zoom, arrow key panning, rule-of-thirds grid, and shape-aware cropping for both circular and rounded rectangle frames.
 
 Key responsibilities:
-- **Professional image cropping** with react-easy-crop library
-- **Aspect ratio preservation** for different output formats
-- **Zoom controls** for precise image positioning
-- **Rule-of-thirds grid** for composition guidance
-- **Touch and mouse interaction** support
-- **Keyboard navigation** for accessibility
-- **Focus management** for editor usability
+- **Gesture-based image manipulation** with pointer events, touch gestures, and mouse interactions
+- **Portal rendering** to ensure proper z-index layering over parent modals and panels
+- **Shape-aware cropping** supporting both circular (profile avatars) and rounded rectangle (cards/thumbnails) frames
+- **Rule-of-thirds composition grid** for professional image positioning
+- **Keyboard accessibility** with arrow key panning, Enter confirmation, and Escape cancellation
+- **Zoom controls** with wheel zoom, pinch-to-zoom, and range constraints (1x to 4x)
 
 Props interface:
-- `src`: The full uncropped source (object URL or data URL)
-- `aspect`: Target frame aspect (1 for square, 3/4 for cards)
+- `src`: Full uncropped source image (object URL or data URL)
+- `frameRect`: On-screen viewport rectangle for the crop window
+- `shape`: "circle" for profile avatars or "rounded" for cards/thumbnails
 - `initialRect`: Previously confirmed crop area to resume from
-- `onRectChange`: Callback reporting current crop window in natural-source pixels
+- `onConfirm`: Callback reporting current crop area in natural-source pixels
+- `onCancel`: Handler for canceling the repositioning operation
+- `confirmTitle`: Button label for confirmation action
+- `cancelTitle`: Button label for cancel action
+- `busy`: Loading state to disable confirm button
 
 Features:
-- **react-easy-crop integration** for professional cropping capabilities
-- **Zoom slider** with range control (1x to 3x zoom)
-- **Rule-of-thirds grid** overlay for composition guidance
-- **Touch gesture support** including pinch-to-zoom
-- **Mouse wheel zoom** and trackpad gestures
+- **Pinch-to-zoom** with multi-touch gesture support
+- **Wheel zoom** centered on cursor position
 - **Arrow key panning** for precise positioning
-- **Dark theme** with zinc color palette
-- **Responsive design** adapting to different screen sizes
+- **Touch and mouse drag** for image panning
+- **Shape-aware dimming** with box-shadow hole effect outside the frame
+- **Rule-of-thirds grid overlay** for composition guidance
+- **Portal rendering** using react-dom createPortal for proper stacking context
+- **Responsive frame tracking** that follows the preview container during resize/scroll
+- **Professional cropping pipeline** returning accurate CropRect coordinates
 
 Implementation details:
-- Built on react-easy-crop library for robust cropping functionality
-- Maintains editor state for crop position and zoom level
-- Handles focus management for keyboard accessibility
-- Provides Area coordinates in natural source pixels for accurate cropping
-- Integrates seamlessly with parent components for crop validation
+- Built on native pointer events for consistent cross-device interaction
+- Uses requestAnimationFrame-compatible rendering with tick-based state updates
+- Implements geometric calculations for cover scaling and offset clamping
+- Maintains view state (zoom, offsetX, offsetY) for smooth interactions
+- Handles complex multi-pointer scenarios for pinch gestures
+- Integrates with parent components for crop validation and upload processing
+
+Styling:
+- **Fixed positioning** with high z-index for overlay behavior
+- **Shape-aware dimming** using box-shadow technique for perfect frame masking
+- **Grid overlay** with subtle white lines for composition guidance
+- **Button positioning** pinned to frame corners with proper pointer event handling
+- **Smooth transformations** using CSS transforms for optimal performance
 
 Integration patterns:
-- **Inline editor mode** within ImageDropPreview for quick adjustments
-- **Modal editor mode** within ImageUpload for full-screen editing
+- **Inline overlay mode** within ImageDropPreview for seamless editing experience
+- **Full-screen modal mode** within ImageUpload for dedicated editing sessions
 - **State synchronization** with parent components for crop validation
 - **Initial rect restoration** for editing previously cropped images
+- **Busy state handling** for upload progress indication
 
 Performance considerations:
 - **Efficient canvas rendering** for smooth zoom and pan operations
 - **Memory management** for large image handling
 - **Debounced state updates** for optimal performance
 - **Optimized touch events** for mobile devices
+- **Portal rendering** avoids DOM reflow issues with parent containers
 
 **Section sources**
-- [ImageRepositionEditor.tsx](file://src/components/ImageRepositionEditor.tsx)
+- [ImageRepositionOverlay.tsx](file://src/components/ImageRepositionOverlay.tsx)
 
 ### RepositionButton Component
-**New** - Consistent UI button for repositioning editor access and confirmation
-
 Purpose: Provide a consistent UI button that serves dual purpose - opening the repositioning editor (pen icon) and confirming crop changes (check icon).
 
 Key responsibilities:
-- **Dual-state button** with pen/check icons
-- **Hover-revealed behavior** when idle
-- **Always visible behavior** when editing
-- **Consistent positioning** within image containers
-- **Accessibility support** with proper ARIA attributes
+- Dual-state button with pen/check icons
+- Hover-revealed behavior when idle
+- Always visible behavior when editing
+- Consistent positioning within image containers
+- Accessibility support with proper ARIA attributes
 
 Props interface:
 - `editing`: false = pen (open editor), true = check (confirm crop)
@@ -466,40 +514,38 @@ Props interface:
 - `positionClass`: Custom positioning class for flexible layout
 
 Features:
-- **Pen icon** for opening repositioning editor
-- **Check icon** for confirming crop changes
-- **Hover-revealed** behavior when not in editing mode
-- **Always visible** behavior when in editing mode
-- **Flexible positioning** with customizable CSS classes
-- **Disabled state** support with visual feedback
+- Pen icon for opening repositioning editor
+- Check icon for confirming crop changes
+- Hover-revealed behavior when not in editing mode
+- Always visible behavior when in editing mode
+- Flexible positioning with customizable CSS classes
+- Disabled state support with visual feedback
 
 Styling:
-- **Consistent pill-shaped design** matching RemoveCrossButton
-- **Background transparency** with hover effects
-- **Smooth transitions** between states
-- **Responsive sizing** for different screen sizes
-- **Z-index management** for proper layering
+- Consistent pill-shaped design matching RemoveCrossButton
+- Background transparency with hover effects
+- Smooth transitions between states
+- Responsive sizing for different screen sizes
+- Z-index management for proper layering
 
 Integration patterns:
-- **Companion to RemoveCrossButton** for consistent UI
-- **Positioned within image containers** using absolute positioning
-- **State-driven icon switching** based on editing mode
-- **Accessible button semantics** with proper roles and labels
+- Companion to RemoveCrossButton for consistent UI
+- Positioned within image containers using absolute positioning
+- State-driven icon switching based on editing mode
+- Accessible button semantics with proper roles and labels
 
 **Section sources**
 - [RepositionButton.tsx](file://src/components/RepositionButton.tsx)
 
 ### Enhanced RemoveCrossButton Component
-**Updated** - Now supports alwaysVisible prop for improved editor UX
-
 Purpose: Provide a grey-transparent, hover-revealed cross button for removing images, now with enhanced visibility control for editor modes.
 
 Key responsibilities:
-- **Hover-revealed removal button** for clean UI
-- **Always visible mode** for editor contexts
-- **Analytics tracking** support
-- **Pointer event handling** for touch devices
-- **Consistent styling** across application
+- Hover-revealed removal button for clean UI
+- Always visible mode for editor contexts
+- Analytics tracking support
+- Pointer event handling for touch devices
+- Consistent styling across application
 
 Props interface:
 - `title`: Button title for accessibility and tooltips
@@ -510,25 +556,174 @@ Props interface:
 - `alwaysVisible`: Force button visibility (for editor modes)
 
 Features:
-- **Hover-revealed behavior** by default
-- **Always visible mode** when alwaysVisible prop is true
-- **Analytics integration** for usage tracking
-- **Touch device support** with pointer events
-- **Consistent styling** with other UI elements
+- Hover-revealed behavior by default
+- Always visible mode when alwaysVisible prop is true
+- Analytics integration for usage tracking
+- Touch device support with pointer events
+- Consistent styling with other UI elements
 
 Implementation details:
-- **Conditional opacity** based on alwaysVisible prop
-- **Group-hover integration** for hover-revealed behavior
-- **Z-index management** for proper layering
-- **Accessibility compliance** with proper ARIA attributes
+- Conditional opacity based on alwaysVisible prop
+- Group-hover integration for hover-revealed behavior
+- Z-index management for proper layering
+- Accessibility compliance with proper ARIA attributes
 
 Use cases:
-- **Standard image removal** with hover-revealed behavior
-- **Editor cancellation** with always visible cross button
-- **Consistent UI** across different image interfaces
+- Standard image removal with hover-revealed behavior
+- Editor cancellation with always visible cross button
+- Consistent UI across different image interfaces
 
 **Section sources**
 - [RemoveCrossButton.tsx](file://src/components/RemoveCrossButton.tsx)
+
+### GoatMedal Component
+**New** - Animated medal marker for unpopular opinions display
+
+Purpose: Display an interactive medal marker that indicates when a user's opinion differs from the crowd consensus. Provides engaging visual feedback with a jump-and-spin animation when clicked.
+
+Key responsibilities:
+- **Unpopular opinion indicator** with animated medal display
+- **Interactive feedback** through click-triggered animations
+- **Accessibility compliance** with proper ARIA attributes and keyboard support
+- **Event propagation control** to prevent interference with parent card interactions
+- **Animation restart mechanism** for repeated engagement
+
+Props interface:
+- `label`: String label for accessibility and tooltip display
+
+Features:
+- **Animated medal display** with drop-shadow effects
+- **Jump-and-spin animation** triggered by user clicks
+- **Event propagation prevention** to avoid interfering with card pin functionality
+- **Remount-based animation restart** for consistent animation playback
+- **Responsive positioning** at top-right corner of parent containers
+- **Accessibility support** with proper ARIA labels and keyboard navigation
+
+Implementation details:
+- Built with React state management for animation key tracking
+- Uses CSS Modules for scoped styling and animations
+- Implements event.stopPropagation() to prevent click events from reaching parent elements
+- Leverages CSS keyframe animations for smooth 3D rotation effects
+- Includes reduced motion support for accessibility compliance
+
+Styling:
+- **Professional medal appearance** with drop-shadow effects
+- **Smooth 3D rotation animation** with cubic-bezier easing
+- **Responsive sizing** with fixed height and auto width
+- **Z-index management** for proper layering over parent elements
+- **Reduced motion support** for accessibility compliance
+
+Integration patterns:
+- **Recap card integration** for displaying unpopular opinions
+- **Overlay positioning** within card containers
+- **Animation coordination** with other card interactions
+- **Theme compatibility** with existing design system
+
+**Section sources**
+- [GoatMedal.tsx](file://src/components/GoatMedal.tsx)
+- [GoatMedal.module.css](file://src/components/GoatMedal.module.css)
+
+### YouVsEveryoneOverlay Component
+**New** - Crowd consensus statistics visualization overlay
+
+Purpose: Display crowd consensus statistics in a clean, informative panel that shows how the majority voted compared to individual user opinions. Provides visual indicators for minority opinions and vote distribution.
+
+Key responsibilities:
+- **Crowd statistics display** with percentage breakdowns
+- **Minority opinion detection** and visual indicators
+- **Vote count visualization** with progress bars
+- **Accessible design** with proper semantic markup
+- **Responsive layout** adapting to different screen sizes
+
+Props interface:
+- `verdict`: User's verdict ("smash" or "pass")
+- `smashes`: Number of smash votes from crowd
+- `passes`: Number of pass votes from crowd
+- `total`: Total number of votes
+
+Features:
+- **Percentage calculation** for crowd voting distribution
+- **Minority opinion flagging** with amber alien indicator
+- **Progress bar visualization** showing vote split
+- **Vote count display** with heart and X symbols
+- **Empty state handling** for no-vote scenarios
+- **Consistent styling** with app design tokens
+
+Implementation details:
+- Calculates crowd percentages based on total votes
+- Determines minority status by comparing user verdict with crowd majority
+- Uses neutral threshold (50%) for popularity determination
+- Implements flat color scheme following design guidelines
+- Provides semantic HTML structure for accessibility
+
+Styling:
+- **Dark-themed panel** with semi-transparent background
+- **Progress bar visualization** with green (smash) and red (pass) colors
+- **Typography hierarchy** with size and weight variations
+- **Spacing and alignment** for optimal readability
+- **Ring borders** for visual separation from background
+
+Integration patterns:
+- **Recap interface integration** as overlay component
+- **Stat computation sharing** with other recap components
+- **Design system compliance** with established color tokens
+- **Responsive behavior** for various container sizes
+
+**Section sources**
+- [YouVsEveryoneOverlay.tsx](file://src/components/preview/YouVsEveryoneOverlay.tsx)
+
+### Unified Modal Button Typography System
+**New** - Centralized button styling system for consistent UI elements across modals and applications
+
+Purpose: Provide a single source of truth for button typography and styling used throughout the application's modal system and other UI components. Ensures visual consistency and maintainability.
+
+Key responsibilities:
+- **Centralized typography definitions** for all button text elements
+- **Consistent styling patterns** across modals, pills, and action buttons
+- **Theme compatibility** with existing design system
+- **Maintainable styling architecture** reducing code duplication
+
+Core constants:
+- `BUTTON_TEXT_CLASS`: Base typography class (text-base font-bold)
+- `RECAP_BUTTON_BASE_CLASS`: Foundation for all recap-style buttons
+- `RECAP_BUTTON_INACTIVE_CLASS`: Default button state styling
+- `RECAP_BUTTON_ACTIVE_CLASS`: Active/selected button state styling
+- `PILL_BUTTON_CLASS_NAME`: Rounded pill button variant with icon support
+
+Implementation details:
+- Single source of truth for button typography (line 8)
+- Comprehensive styling constants for different button variants
+- Integration with Tailwind CSS utility classes
+- Support for disabled states and hover effects
+- Consistent spacing and sizing across all button types
+
+Usage patterns:
+- Modal action buttons (ConfirmationModal, AuthModal, etc.)
+- Recap page buttons and pills
+- TextButton component styling
+- Share/export buttons throughout the application
+- Create list buttons in editor sidebar and navbar
+
+Styling characteristics:
+- **Bold typography** for clear readability
+- **Consistent sizing** with h-11 height for standard buttons
+- **Border styling** with zinc color palette
+- **Hover effects** with brightness and color transitions
+- **Disabled states** with opacity reduction
+- **Drop shadow effects** for depth and emphasis
+
+Integration points:
+- All modal components import and use BUTTON_TEXT_CLASS
+- TextButton component uses unified styling
+- ConfirmationModal, AuthModal, EditProfileModal, and other modals
+- Recap page buttons and interactive elements
+- Share/export functionality buttons
+
+**Section sources**
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
+- [Modal.tsx](file://src/components/Modal.tsx)
+- [TextButton.tsx](file://src/components/TextButton.tsx)
+- [ConfirmationModal.tsx](file://src/components/ConfirmationModal.tsx)
 
 ### Entrance Animation System
 Purpose: Provide a centralized animation system for creating smooth, cascading entrance effects across lists and grids throughout the application.
@@ -649,9 +844,7 @@ Performance:
 - [Deck.tsx](file://src/components/Deck.tsx)
 
 ### Enhanced Upload Interface Styling
-**Updated** - Now includes comprehensive repositioning editor integration
-
-Purpose: Create intuitive and accessible file upload experiences with consistent drag-and-drop, file picker, clipboard paste capabilities, and professional-grade image repositioning tools.
+Purpose: Create intuitive and accessible file upload experiences with consistent drag-and-drop, file picker, clipboard paste capabilities, and overlay-based image repositioning tools.
 
 Key responsibilities:
 - Shared drag-and-drop functionality via ImageDropPreview component
@@ -659,51 +852,51 @@ Key responsibilities:
 - Clipboard paste support for enhanced user experience
 - Progress indication and error feedback
 - Preview generation for supported formats
-- **Integrated image repositioning editor with crop functionality**
-- **Professional cropping tools with zoom and precision controls**
+- Integrated overlay-based image repositioning editor with gesture controls
+- Professional cropping tools with zoom and precision controls
 
 Interface design:
 - Unified upload interface through ImageDropPreview
 - Clear visual hierarchy with drop zone highlighting
 - Accessible form controls with keyboard navigation
 - Mobile-friendly touch targets
-- **Repositioning editor modal for full-screen editing**
-- **Consistent button styling with RepositionButton and RemoveCrossButton**
+- Overlay-based repositioning editor for immersive editing
+- Consistent button styling with RepositionButton and RemoveCrossButton
 
 Styling patterns:
-- Aspect ratio variants (portrait 3:4, square 1:1)
+- Aspect ratio variants (portrait 3:4, square 1:1, circle for avatars)
 - Drop zone highlighting with visual feedback
 - File type indicators and progress bars
 - Responsive design for different screen sizes
-- **Editor overlay styling with dark theme**
-- **Consistent button positioning and hover effects**
+- Overlay editor styling with dark theme
+- Consistent button positioning and hover effects
 
 Integration points:
 - Card visual editor uses portrait variant with custom preview
 - List thumbnail editor uses square variant with standard preview
 - Custom render functions allow for specialized preview displays
-- **ImageRepositionEditor integration for advanced cropping**
-- **RepositionButton for consistent UI interactions**
-- **RemoveCrossButton with alwaysVisible prop support**
+- ImageRepositionOverlay integration for advanced cropping
+- RepositionButton for consistent UI interactions
+- RemoveCrossButton with alwaysVisible prop support
 
 Performance:
 - Client-side file validation
 - Thumbnail generation optimization
 - Memory management for large files
 - Efficient upload processing pipeline
-- **Optimized cropping operations with react-easy-crop**
-- **Efficient state management for editor sessions**
+- Optimized overlay rendering with react-dom portals
+- Efficient state management for editor sessions
 
 **Section sources**
 - [ImageDropPreview.tsx](file://src/components/ImageDropPreview.tsx)
 - [ImageUpload.module.css](file://src/components/ImageUpload.module.css)
 - [ImageUpload.tsx](file://src/components/ImageUpload.tsx)
-- [ImageRepositionEditor.tsx](file://src/components/ImageRepositionEditor.tsx)
+- [ImageRepositionOverlay.tsx](file://src/components/ImageRepositionOverlay.tsx)
 - [RepositionButton.tsx](file://src/components/RepositionButton.tsx)
 - [RemoveCrossButton.tsx](file://src/components/RemoveCrossButton.tsx)
 
 ## Dependency Analysis
-The utility components have minimal external dependencies but rely on internal contexts and CSS Modules for functionality. The enhanced PlayListLink component integrates with the entrance animation system, and the ImageDropPreview component now includes comprehensive integration with the new repositioning editor system, clipboard functionality, and enhanced upload infrastructure.
+The utility components have minimal external dependencies but rely on internal contexts and CSS Modules for functionality. The enhanced PlayListLink component integrates with the entrance animation system, and the ImageDropPreview component includes comprehensive integration with the overlay-based repositioning system, clipboard functionality, and enhanced upload infrastructure. New components like GoatMedal and YouVsEveryoneOverlay provide specialized functionality for opinion display and crowd statistics visualization. The unified modal button typography system provides consistent styling across all modal components.
 
 ```mermaid
 graph TB
@@ -714,7 +907,7 @@ PL --> EA["entranceAnimation.ts"]
 EA --> GC["globals.css"]
 IDP["ImageDropPreview"] --> UCI["useClipboardImage"]
 IDP --> IU["ImageUpload"]
-IDP --> IRE["ImageRepositionEditor"]
+IDP --> IRO["ImageRepositionOverlay"]
 IDP --> RB["RepositionButton"]
 IDP --> RCB["RemoveCrossButton"]
 ELM["EditListThumbnailModal"] --> IDP
@@ -722,7 +915,11 @@ SC["SwipeCard"] --> SCM["SwipeCard.module.css"]
 D["Deck"] --> DM["Deck.module.css"]
 IU["ImageUpload"] --> IUM["ImageUpload.module.css"]
 EO["EmojiOverlay.module.css"] --> EC
-IRE --> |"react-easy-crop"| RC
+GM["GoatMedal"] --> GMC["GoatMedal.module.css"]
+YVEO["YouVsEveryoneOverlay"] --> GM
+MOD["Modal"] --> RBC["recapButtonClasses.ts"]
+RBC --> |"button typography"| MOD
+IRO --> |"portal rendering"| MOD
 ```
 
 **Diagram sources**
@@ -731,9 +928,13 @@ IRE --> |"react-easy-crop"| RC
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
 - [ImageDropPreview.tsx](file://src/components/ImageDropPreview.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
-- [ImageRepositionEditor.tsx](file://src/components/ImageRepositionEditor.tsx)
+- [ImageRepositionOverlay.tsx](file://src/components/ImageRepositionOverlay.tsx)
 - [RepositionButton.tsx](file://src/components/RepositionButton.tsx)
 - [RemoveCrossButton.tsx](file://src/components/RemoveCrossButton.tsx)
+- [GoatMedal.tsx](file://src/components/GoatMedal.tsx)
+- [YouVsEveryoneOverlay.tsx](file://src/components/preview/YouVsEveryoneOverlay.tsx)
+- [Modal.tsx](file://src/components/Modal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [useClipboardImage.ts](file://src/hooks/useClipboardImage.ts)
 - [EmojiOverlay.module.css](file://src/components/EmojiOverlay.module.css)
 - [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
@@ -752,9 +953,13 @@ IRE --> |"react-easy-crop"| RC
 - [PlayListLink.tsx](file://src/components/PlayListLink.tsx)
 - [ImageDropPreview.tsx](file://src/components/ImageDropPreview.tsx)
 - [EditListThumbnailModal.tsx](file://src/components/EditListThumbnailModal.tsx)
-- [ImageRepositionEditor.tsx](file://src/components/ImageRepositionEditor.tsx)
+- [ImageRepositionOverlay.tsx](file://src/components/ImageRepositionOverlay.tsx)
 - [RepositionButton.tsx](file://src/components/RepositionButton.tsx)
 - [RemoveCrossButton.tsx](file://src/components/RemoveCrossButton.tsx)
+- [GoatMedal.tsx](file://src/components/GoatMedal.tsx)
+- [YouVsEveryoneOverlay.tsx](file://src/components/preview/YouVsEveryoneOverlay.tsx)
+- [Modal.tsx](file://src/components/Modal.tsx)
+- [recapButtonClasses.ts](file://src/components/recapButtonClasses.ts)
 - [useClipboardImage.ts](file://src/hooks/useClipboardImage.ts)
 - [EmojiOverlay.module.css](file://src/components/EmojiOverlay.module.css)
 - [SwipeCard.module.css](file://src/components/SwipeCard.module.css)
@@ -784,16 +989,24 @@ Enhanced considerations for animated components:
 - Reduced motion support: Respects user preferences for accessibility
 - Memory efficient: Mathematical delay calculations minimize memory overhead
 
-New considerations for ImageDropPreview and repositioning system:
+New considerations for ImageDropPreview and overlay-based repositioning system:
 - Efficient file type validation before processing
 - Optimized upload pipeline integration
 - Memory management for large image files
 - Debounced drag-and-drop event handlers
 - Efficient clipboard image processing
-- **Optimized react-easy-crop operations with efficient canvas rendering**
+- **Optimized overlay rendering with react-dom portals**
+- **Efficient gesture event handling for pinch-to-zoom and wheel zoom**
+- **Portal rendering performance optimization**
 - **Efficient state management for editor sessions**
-- **Memory management for large image handling in repositioning editor**
-- **Debounced state updates for optimal performance**
+
+New considerations for GoatMedal and YouVsEveryoneOverlay:
+- **Minimal DOM manipulation** for smooth animations
+- **Efficient state updates** for animation triggers
+- **CSS-only animations** for better performance
+- **Memory-efficient event handling** for click interactions
+- **Optimized rendering** for overlay components
+- **Reduced motion support** for accessibility compliance
 
 ## Troubleshooting Guide
 Common issues and solutions:
@@ -814,16 +1027,31 @@ Common issues and solutions:
   - Clipboard paste failing: Verify browser support for clipboard API
   - Upload failures: Check network connectivity and server response
   - Preview not displaying: Verify image URL validity and CORS settings
-- **Repositioning editor issues**:
-  - Editor not opening: Verify fullSource state is properly set
-  - Crop not saving: Check processAndUploadImage call with cropRect parameter
-  - Zoom controls not working: Verify react-easy-crop integration
-  - Keyboard navigation issues: Check focus management and event listeners
-  - AlwaysVisible prop not working: Verify RemoveCrossButton prop passing
-  - RepositionButton positioning: Check positionClass prop and container positioning
+- **ImageRepositionOverlay issues**:
+  - Overlay not appearing: Verify portal rendering and z-index conflicts
+  - Gesture controls not working: Check pointer event listeners and touch support
+  - Zoom not functioning: Verify wheel event handling and pinch gesture detection
+  - Frame tracking issues: Ensure frameRect is properly calculated and updated
+  - Shape-aware dimming not working: Check box-shadow technique and border-radius
+  - Keyboard navigation issues: Verify event listener registration and key handling
+  - Portal rendering conflicts: Check parent container overflow and stacking context
+- **Unified modal button typography issues**:
+  - Inconsistent button styling: Verify BUTTON_TEXT_CLASS import and usage
+  - Missing button styles: Check recapButtonClasses.ts imports in modal components
+  - Theme conflicts: Ensure consistent Tailwind CSS configuration
+- **GoatMedal issues**:
+  - Animation not triggering: Verify click event propagation is stopped
+  - Medal not visible: Check z-index and positioning within parent container
+  - Animation not restarting: Verify key state management for remounting
+  - Accessibility issues: Ensure proper ARIA labels are provided
+- **YouVsEveryoneOverlay issues**:
+  - Statistics not calculating: Verify vote data is properly passed
+  - Minority indicator not showing: Check verdict comparison logic
+  - Layout issues: Verify container positioning and z-index
+  - Empty state handling: Ensure proper no-votes scenario display
 
 ## Conclusion
-The utility components provide essential functionality for contextual help, content moderation, playlist embedding, and media interactions. The enhanced ImageDropPreview component now includes a comprehensive image repositioning editor system built on react-easy-crop, providing professional-grade cropping and positioning tools. The new ImageRepositionEditor component offers advanced cropping capabilities with zoom controls, rule-of-thirds grid, and keyboard navigation. The RepositionButton and enhanced RemoveCrossButton components provide consistent UI interactions throughout the application. By following the documented patterns for styling, performance optimization, and accessibility, developers can create consistent, high-quality user experiences with advanced image editing capabilities across the application.
+The utility components provide essential functionality for contextual help, content moderation, playlist embedding, and media interactions. The enhanced ImageDropPreview component now includes a comprehensive overlay-based image repositioning system built on gesture controls and portal rendering, providing professional-grade cropping and positioning tools with improved user experience. The new ImageRepositionOverlay component replaces the previous modal-based approach with a more immersive, gesture-driven editing experience. The unified modal button typography system ensures consistent styling across all modal components. The new GoatMedal component offers animated feedback for unpopular opinions, while YouVsEveryoneOverlay provides clear visualization of crowd consensus statistics. By following the documented patterns for styling, performance optimization, and accessibility, developers can create consistent, high-quality user experiences with advanced image editing capabilities and opinion display features across the application.
 
 ## Appendices
 
@@ -832,17 +1060,23 @@ The utility components provide essential functionality for contextual help, cont
 - Use CSS modules for component-specific overrides
 - Implement dark mode with media queries and CSS variables
 - Customize ImageDropPreview: Use className prop for additional styling, implement custom renderPreview for specialized displays
-- **Customize ImageRepositionEditor**: Modify zoom slider styling, adjust grid overlay appearance
-- **Customize RepositionButton**: Override button styling, customize icon colors
-- **Customize RemoveCrossButton**: Modify alwaysVisible behavior, adjust hover effects
+- **Customize ImageRepositionOverlay**: Modify gesture sensitivity, adjust zoom ranges, customize grid overlay appearance
+- Customize RepositionButton: Override button styling, customize icon colors
+- Customize RemoveCrossButton: Modify alwaysVisible behavior, adjust hover effects
+- **Customize unified modal button typography**: Modify BUTTON_TEXT_CLASS, adjust button variants, customize color schemes
+- **Customize GoatMedal**: Modify animation timing, adjust medal sizing, change animation effects
+- **Customize YouVsEveryoneOverlay**: Adjust panel styling, modify progress bar appearance, customize minority indicator
 
 ### Theme Integration Patterns
 - Centralize color tokens in CSS custom properties
 - Use semantic class names for maintainability
 - Test contrast ratios for accessibility compliance
 - ImageDropPreview theme support: Leverages Tailwind CSS classes for consistent theming
-- **Repositioning editor theme support**: Dark theme with zinc color palette
-- **Consistent button styling** across all editing interfaces
+- **Overlay-based repositioning editor theme support**: Dark theme with zinc color palette
+- **Unified modal button typography theme support**: Consistent styling across all modal components
+- Consistent button styling across all editing interfaces
+- **GoatMedal theme support**: Uses existing design tokens for consistent appearance
+- **YouVsEveryoneOverlay theme support**: Follows app color scheme with green/red verdict tokens
 
 ### Performance Optimization Techniques
 - Implement intersection observers for lazy loading
@@ -850,35 +1084,68 @@ The utility components provide essential functionality for contextual help, cont
 - Profile component rendering with React DevTools
 - Optimize bundle size with code splitting and tree shaking
 - ImageDropPreview optimizations: Efficient file processing, memory management, and debounced event handling
-- **React-easy-crop optimizations**: Efficient canvas rendering, memory management for large images
-- **Editor session optimizations**: Debounced state updates, efficient focus management
+- **Overlay-based repositioning optimizations**: Efficient portal rendering, optimized gesture event handling, and memory management
+- **Unified button typography optimizations**: Reduced CSS duplication and improved maintainability
+- Editor session optimizations: Debounced state updates, efficient focus management
+- **GoatMedal optimizations**: CSS-only animations, minimal DOM manipulation, efficient event handling
+- **YouVsEveryoneOverlay optimizations**: Efficient calculations, minimal re-renders, optimized rendering
 
 ### Enhanced ImageDropPreview Usage Examples
 - Basic implementation with default preview
 - Custom preview rendering for card interfaces
 - Square variant for list thumbnails
+- Circle variant for profile avatars
 - Integration with form submission workflows
 - Handling upload errors and loading states
-- **Repositioning editor integration**: Opening editor, handling crop validation
-- **Advanced cropping workflows**: Zoom controls, keyboard navigation, touch gestures
+- **Overlay-based repositioning editor integration**: Opening overlay, handling gesture interactions, managing crop validation
+- Advanced cropping workflows: Pinch-to-zoom, wheel zoom, keyboard navigation, touch gestures
 
-### Repositioning Editor Implementation Examples
-- Basic ImageRepositionEditor integration
-- Custom aspect ratio configurations
+### ImageRepositionOverlay Implementation Examples
+- Basic overlay integration within ImageDropPreview
+- Custom shape configurations (circle vs rounded)
 - Initial crop restoration for editing existing images
-- **Modal vs inline editor modes**
-- **State synchronization with parent components**
+- Gesture customization and sensitivity adjustment
+- State synchronization with parent components
+- Portal rendering optimization
+
+### Unified Modal Button Typography Usage
+- Import BUTTON_TEXT_CLASS from recapButtonClasses
+- Apply consistent styling across modal components
+- Customize button variants and colors
+- Maintain theme consistency across application
 
 ### RepositionButton and RemoveCrossButton Usage
 - Consistent button styling across interfaces
 - Hover-revealed vs always-visible behaviors
-- **Positioning within image containers**
-- **Accessibility considerations**
+- Positioning within image containers
+- Accessibility considerations
 
-### Advanced Cropping Workflows
-- Professional-grade image editing with react-easy-crop
+### GoatMedal Implementation Examples
+- Basic usage with label prop
+- Integration with recap cards
+- Custom styling overrides
+- Animation customization
+- Accessibility implementation
+
+### YouVsEveryoneOverlay Implementation Examples
+- Basic usage with vote data
+- Integration with recap interfaces
+- Custom styling modifications
+- Statistical calculation understanding
+- Minority opinion handling
+
+### Advanced Gesture-Based Cropping Workflows
+- Professional-grade image editing with gesture controls
 - Rule-of-thirds grid for composition guidance
 - Touch gesture support for mobile devices
 - Keyboard navigation for accessibility
-- **Zoom controls and precision positioning**
-- **Crop validation and server-side processing**
+- Pinch-to-zoom and wheel zoom controls
+- Precision positioning with arrow key panning
+- Crop validation and server-side processing
+
+### Opinion Display Integration Examples
+- Combining GoatMedal with YouVsEveryoneOverlay
+- Creating comprehensive opinion feedback interfaces
+- Implementing crowd consensus visualization
+- Building interactive opinion indicators
+- Designing accessible opinion display systems

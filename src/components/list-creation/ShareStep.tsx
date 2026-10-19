@@ -1,16 +1,18 @@
 "use client";
 
 import React from "react";
-import { PILL_BUTTON_CLASS_NAME } from "../recapButtonClasses";
+import { PILL_BUTTON_CLASS_NAME, PILL_BUTTON_ACTIVE_CLASS_NAME } from "../recapButtonClasses";
 import { useLanguage } from "../../context/LanguageContext";
 
 type ShareStepProps = {
   onCopyLink: () => void;
-  onPublish: () => void;
+  onTogglePublic: () => void;
   publishing: boolean;
+  isPublic: boolean;
 };
 
 const ICON_SIZE = 16;
+const BULLET = "•";
 
 function CardsIcon() {
   return (
@@ -49,25 +51,34 @@ function GlobeIcon() {
 }
 
 // Final step of the guided flow: a clean centered screen that makes sharing
-// obvious. "Copy playing link" copies the /[lang]/smash-list/{id} URL; "Publish
-// publicly" flips privacy to public. Either action ends the flow (the page marks
-// creationStep null and returns to /edit).
-export default function ShareStep({ onCopyLink, onPublish, publishing }: ShareStepProps) {
+// obvious. "Copy playing link" copies the /[lang]/smash-list/{id} URL; the globe
+// pill flips privacy between public and unlisted. Either action ends the flow
+// (the page marks creationStep null) while leaving the user on this step.
+export default function ShareStep({ onCopyLink, onTogglePublic, publishing, isPublic }: ShareStepProps) {
   const { dictionary } = useLanguage();
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 text-center">
       <div className="m-auto w-full max-w-md py-10">
         <h2 className="text-2xl font-bold text-white">{dictionary.creation.share_title}</h2>
-        <p className="mt-3 text-sm text-zinc-400">{dictionary.creation.share_hint}</p>
+        <p className="mt-3 text-sm text-zinc-400">{dictionary.creation.choose_visibility}</p>
+        <ul className="mt-2 space-y-1.5 text-left text-sm text-zinc-400">
+          <li>{BULLET} {dictionary.creation.visibility_option_link}</li>
+          <li>{BULLET} {dictionary.creation.visibility_option_public}</li>
+        </ul>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <button type="button" onClick={onCopyLink} className={PILL_BUTTON_CLASS_NAME}>
             <CardsIcon />
             {dictionary.deck.copy_playing_link}
           </button>
-          <button type="button" onClick={onPublish} disabled={publishing} className={PILL_BUTTON_CLASS_NAME}>
+          <button
+            type="button"
+            onClick={onTogglePublic}
+            disabled={publishing}
+            className={isPublic ? PILL_BUTTON_ACTIVE_CLASS_NAME : PILL_BUTTON_CLASS_NAME}
+          >
             <GlobeIcon />
-            {dictionary.creation.publish_publicly}
+            {isPublic ? dictionary.creation.revert_publishing : dictionary.creation.publish_publicly}
           </button>
         </div>
       </div>

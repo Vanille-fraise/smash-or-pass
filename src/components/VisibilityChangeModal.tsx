@@ -30,6 +30,9 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
     const showModerationRules = currentVisibility === 'private' &&
         (pendingVisibility === 'public' || pendingVisibility === 'unlisted');
 
+    // The creation wizard opens this modal with the target already decided: state the policy, don't ask.
+    const isCreationFlow = entityType === 'creation';
+
     // Initialize countdown when modal opens - these setState calls are intentional
     useEffect(() => {
         if (isOpen && showModerationRules) {
@@ -92,10 +95,13 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
             {showModerationRules ? (
                 <>
                     <p className="mb-4 text-sm text-zinc-400">
-                        {dictionary?.moderation?.visibility_change_warning ||
-                            "Before making this deck public, all content will be reviewed against our policy:"}
+                        {isCreationFlow
+                            ? (dictionary?.moderation?.creation_visibility_warning ||
+                                "In order to keep the platform safe, please ensure that the deck follows our content policy:")
+                            : (dictionary?.moderation?.visibility_change_warning ||
+                                "Before making this deck public, all content will be reviewed against our policy:")}
                     </p>
-                    <div className="mb-4 rounded-lg bg-zinc-800 p-4">
+                    <div className="rounded-lg bg-zinc-800 p-4">
                         <h4 className="text-sm font-semibold text-white mb-2">
                             {dictionary?.moderation?.rules_title || "Content Policy"}
                         </h4>
@@ -108,9 +114,11 @@ const VisibilityChangeModal: React.FC<VisibilityChangeModalProps> = ({
                             ))}
                         </ul>
                     </div>
-                    <p className="text-sm font-medium text-white">
-                        Change to <strong>{pendingVisibility ? visibilityLabels[pendingVisibility] : ""}</strong>?
-                    </p>
+                    {!isCreationFlow && (
+                        <p className="mt-4 text-sm font-medium text-white">
+                            Change to <strong>{pendingVisibility ? visibilityLabels[pendingVisibility] : ""}</strong>?
+                        </p>
+                    )}
                 </>
             ) : (
                 <>

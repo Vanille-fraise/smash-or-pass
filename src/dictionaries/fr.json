@@ -182,12 +182,16 @@
         "resume_new": "Créer un nouveau deck",
         "resume_new_hint": "Création du deck précédent enregistrée et accessible depuis la page **Modifier mes decks**.",
         "resume_continue": "Continuer la création précédente",
-        "validate_intro": "Validez votre deck pour examiner son contenu selon nos règles. Une fois vérifié, il devient non répertorié et prêt à partager.",
+        "validate_intro": "Validez votre deck pour examiner son contenu selon nos règles. Une fois vérifié, il est prêt à être partagé et joué. La vérification peut prendre quelques minutes.",
         "validate_done": "Votre deck est validé et prêt à partager.",
         "share_title": "Partagez votre deck",
-        "share_hint": "Copiez le lien de jeu pour le partager avec vos amis, ou publiez-le publiquement pour que chacun puisse le trouver.",
+        "choose_visibility": "Choisissez votre visibilité :",
+        "visibility_option_link": "Copiez le lien de jeu pour le partager avec vos amis",
+        "visibility_option_public": "Publiez-le publiquement pour qu'il apparaisse sur les pages d'accueil et dans les recherches",
         "publish_publicly": "Publier publiquement",
-        "published": "Votre deck est maintenant public !"
+        "published": "Votre deck est maintenant public !",
+        "revert_publishing": "Annuler la publication",
+        "revert_done": "Votre deck est réservé à vos amis."
     },
     "sidebar": {
         "copy_link": "Copier le lien",
@@ -206,6 +210,7 @@
         "api_error": "Échec de la vérification. Veuillez réessayer.",
         "cards_removed": "Certains éléments ont été supprimés pour violation de la politique",
         "metadata_inappropriate": "Le nom ou la miniature du deck viole la politique de contenu. Veuillez les modifier avant de publier.",
-        "visibility_change_warning": "Avant de rendre ce deck public, tout le contenu sera vérifié selon notre politique :"
+        "visibility_change_warning": "Avant de rendre ce deck public, tout le contenu sera vérifié selon notre politique :",
+        "creation_visibility_warning": "Afin de garder la plateforme sûre, veuillez vous assurer que le deck respecte notre politique de contenu :"
     }
 }

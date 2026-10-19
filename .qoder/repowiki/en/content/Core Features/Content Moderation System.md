@@ -6,12 +6,17 @@
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [glm.ts](file://src/lib/glm.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [ModerationStatus.module.css](file://src/components/ModerationStatus.module.css)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
 - [schema.ts](file://src/db/schema.ts)
+- [0015_being_enhanced.sql](file://drizzle/0015_being_enhanced.sql)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [users.ts](file://src/db/repositories/users.ts)
@@ -20,11 +25,12 @@
 
 ## Update Summary
 **Changes Made**
-- Migrated content moderation system from Google Gemini to GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint
-- Updated AI integration layer with new GLM implementation supporting additional image formats (HEIC/HEIF)
-- Enhanced error handling and content filtering with improved fail-open/fail-closed strategies
-- Maintained identical API behavior while improving performance and cost efficiency
-- Updated environment configuration to use ZAI_API_KEY instead of Gemini credentials
+- Added new 'being_enhanced' moderation status for lists undergoing image enhancement processing
+- Implemented self-healing mechanism in list-status endpoint to automatically promote stuck 'being_enhanced' lists to 'verified'
+- Enhanced UI feedback with animated 'Deck is being enhanced' indicator featuring shimmer effects and sparkle animations
+- Improved list creation workflow with real-time polling during enhancement process
+- Updated database schema to support the new moderation status enum value
+- Enhanced editor panel with automatic status polling and improved user experience during enhancement
 
 ## Table of Contents
 1. [Introduction](#introduction)
@@ -35,17 +41,20 @@
 6. [Enhanced Manual Verification System](#enhanced-manual-verification-system)
 7. [Debounced Batch Processing](#debounced-batch-processing)
 8. [Deferred Card Creation](#deferred-card-creation)
-9. [Dashboard Integration](#dashboard-integration)
-10. [Dependency Analysis](#dependency-analysis)
-11. [Performance Considerations](#performance-considerations)
-12. [Troubleshooting Guide](#troubleshooting-guide)
-13. [Conclusion](#conclusion)
+9. [List Enhancement Workflow](#list-enhancement-workflow)
+10. [Self-Healing Mechanisms](#self-healing-mechanisms)
+11. [Enhanced UI Feedback](#enhanced-ui-feedback)
+12. [Dashboard Integration](#dashboard-integration)
+13. [Dependency Analysis](#dependency-analysis)
+14. [Performance Considerations](#performance-considerations)
+15. [Troubleshooting Guide](#troubleshooting-guide)
+16. [Conclusion](#conclusion)
 
 ## Introduction
-This document describes the Content Moderation System that uses GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint for AI-powered content analysis, automated moderation workflows, manual review processes, and safety measures. It explains image processing pipelines, content classification algorithms, moderation status tracking, and integration with external AI services. The system now includes a comprehensive manual verification workflow with debounced batch processing, atomic database operations, and deferred card creation capabilities for censored cards.
+This document describes the Content Moderation System that uses GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint for AI-powered content analysis, automated moderation workflows, manual review processes, and safety measures. It explains image processing pipelines, content classification algorithms, moderation status tracking, and integration with external AI services. The system now includes a comprehensive manual verification workflow with debounced batch processing, atomic database operations, deferred card creation capabilities for censored cards, and an enhanced list enhancement workflow with self-healing mechanisms and improved UI feedback.
 
 ## Project Structure
-The moderation system is implemented as a set of Next.js API routes under src/app/api/moderation and src/app/api/dashboard, backed by libraries for AI integration (GLM), image processing, manual verification, and database repositories. The frontend includes components to display moderation status and an enhanced dashboard interface for manual verification.
+The moderation system is implemented as a set of Next.js API routes under src/app/api/moderation and src/app/api/dashboard, backed by libraries for AI integration (GLM), image processing, manual verification, and database repositories. The frontend includes components to display moderation status with enhanced visual feedback and an improved dashboard interface for manual verification.
 
 ```mermaid
 graph TB
@@ -54,37 +63,43 @@ A["/api/moderation/check-card"]
 B["/api/moderation/check-list"]
 C["/api/dashboard/moderation-verify"]
 D["/api/dashboard/drilldown"]
+E["/api/moderation/list-status"]
 end
 subgraph "Libraries"
-E["glm.ts"]
-F["imageProcessing.ts"]
-G["manualVerification.ts"]
-H["cardImagePipeline.ts"]
+F["glm.ts"]
+G["imageProcessing.ts"]
+H["manualVerification.ts"]
+I["cardImagePipeline.ts"]
 end
 subgraph "Database"
-I["schema.ts"]
-J["reviews.ts"]
-K["lists.ts"]
-L["users.ts"]
+J["schema.ts"]
+K["reviews.ts"]
+L["lists.ts"]
+M["users.ts"]
 end
 subgraph "Frontend"
-M["ModerationStatus.tsx"]
-N["Dashboard Page"]
+N["ModerationStatus.tsx"]
+O["ListCreation Page"]
+P["ListEditorPanel.tsx"]
+Q["Dashboard Page"]
 end
-A --> E
 A --> F
-A --> J
-B --> E
+A --> G
+A --> K
 B --> F
-B --> K
-C --> G
+B --> G
+B --> L
+C --> H
+C --> M
 C --> L
-C --> K
-D --> I
-N --> C
-N --> D
-M --> J
-M --> K
+D --> J
+E --> L
+O --> E
+P --> E
+N --> K
+N --> L
+Q --> C
+Q --> D
 ```
 
 **Diagram sources**
@@ -92,6 +107,7 @@ M --> K
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [glm.ts](file://src/lib/glm.ts)
@@ -101,6 +117,8 @@ M --> K
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [users.ts](file://src/db/repositories/users.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
 - [page.tsx](file://src/app/[lang]/dashboard/page.tsx)
 
 **Section sources**
@@ -108,11 +126,14 @@ M --> K
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [glm.ts](file://src/lib/glm.ts)
 - [imageProcessing.ts](file://src/lib/imageProcessing.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
 - [schema.ts](file://src/db/schema.ts)
 - [reviews.ts](file://src/db/repositories/reviews.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
@@ -122,7 +143,8 @@ M --> K
 ## Core Components
 - **Moderation API endpoints**:
   - /api/moderation/check-card: Analyzes a single card's content using GLM-5.3-flash and updates moderation state.
-  - /api/moderation/check-list: Analyzes all items in a list using GLM-5.3-flash and updates moderation state.
+  - /api/moderation/check-list: Analyzes all items in a list using GLM-5.3-flash and updates moderation state, supporting the new 'being_enhanced' status.
+  - /api/moderation/list-status: Lightweight status poll endpoint with self-healing mechanism for 'being_enhanced' lists.
 - **Enhanced Manual Verification System**:
   - /api/dashboard/moderation-verify: Admin-only endpoint with debounced batch processing for verifying censored cards.
   - /api/dashboard/drilldown: Provides detailed moderation log data with computed manuallyVerified status.
@@ -135,11 +157,13 @@ M --> K
 - **Image processing**:
   - imageProcessing.ts: Handles client-side image optimization and compression.
 - **Database schema and repositories**:
-  - schema.ts: Defines moderation-related fields including dual-state verification mechanism.
+  - schema.ts: Defines moderation-related fields including the new 'being_enhanced' status enum.
   - reviews.ts and lists.ts: Persist moderation decisions and fetch content for analysis.
   - users.ts: Manages user inappropriate attempts counter with increment/decrement functionality.
 - **Frontend components**:
-  - ModerationStatus.tsx: Shows current moderation status and actions for manual review.
+  - ModerationStatus.tsx: Shows current moderation status with enhanced visual feedback including the new 'being_enhanced' state.
+  - ListCreation page: Enhanced interface with real-time polling during enhancement process.
+  - ListEditorPanel: Automatic status polling and improved user experience during enhancement.
   - Dashboard page: Enhanced interface with expandable moderation logs and verification actions.
 
 **Section sources**
@@ -147,6 +171,7 @@ M --> K
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [glm.ts](file://src/lib/glm.ts)
@@ -156,181 +181,122 @@ M --> K
 - [lists.ts](file://src/db/repositories/lists.ts)
 - [users.ts](file://src/db/repositories/users.ts)
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
 - [page.tsx](file://src/app/[lang]/dashboard/page.tsx)
 
 ## Architecture Overview
-The moderation workflow integrates API routes, GLM-5.3-flash AI services via Z.ai, image processing, persistent storage, and an enhanced manual verification system with debounced batch processing and deferred card creation.
-
-```mermaid
-sequenceDiagram
-participant Client as "Client"
-participant API as "check-card route"
-participant ImgProc as "imageProcessing.ts"
-participant AI as "glm.ts (GLM-5.3-flash)"
-participant DB as "reviews.ts"
-participant VerifyAPI as "moderation-verify route"
-participant VerifyEngine as "manualVerification.ts"
-participant Pipeline as "cardImagePipeline.ts"
-participant UserRepo as "users.ts"
-Client->>API : POST {cardId, imageData}
-API->>ImgProc : preprocess(imageData)
-ImgProc-->>API : processedImage
-API->>AI : analyze(image, policyRules)
-AI-->>API : moderationResult
-API->>DB : updateModeration(cardId, result)
-API-->>Client : {status, details}
-Note over Client,UserRepo : Enhanced Manual Verification Flow
-Admin->>VerifyAPI : POST {entryId}
-VerifyAPI->>DB : Atomic claim entry (manuallyVerified=true, verifiedAt=now)
-VerifyAPI->>UserRepo : decrementInappropriateAttempts()
-VerifyAPI->>VerifyEngine : scheduleManualVerificationBatch()
-VerifyEngine->>Pipeline : runManualVerificationBatch()
-Pipeline->>DB : Deferred card creation when assets ready
-Pipeline-->>VerifyEngine : Process complete
-VerifyEngine->>DB : Clear verifiedAt (terminal state)
-VerifyEngine-->>Admin : {ok : true}
-```
-
-**Diagram sources**
-- [route.ts](file://src/app/api/moderation/check-card/route.ts)
-- [manualVerification.ts](file://src/lib/manualVerification.ts)
-- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
-- [imageProcessing.ts](file://src/lib/imageProcessing.ts)
-- [glm.ts](file://src/lib/glm.ts)
-- [reviews.ts](file://src/db/repositories/reviews.ts)
-- [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
-- [users.ts](file://src/db/repositories/users.ts)
-
-## Detailed Component Analysis
-
-### Moderation API: check-card
-- Purpose: Accepts a card identifier and its media payload, runs preprocessing, invokes GLM-5.3-flash for classification, and persists moderation outcomes.
-- Key responsibilities:
-  - Input validation and sanitization.
-  - Image preprocessing (resize, normalize).
-  - AI call with policy prompts via Z.ai endpoint.
-  - Update moderation status in the database.
-  - Return structured response including decision and confidence.
-
-```mermaid
-flowchart TD
-Start(["Request Received"]) --> Validate["Validate input and permissions"]
-Validate --> Preprocess["Preprocess image"]
-Preprocess --> CallAI["Call GLM-5.3-flash for analysis"]
-CallAI --> Decision{"Decision"}
-Decision --> |Safe| MarkSafe["Mark as Safe"]
-Decision --> |Unsafe| MarkUnsafe["Mark as Unsafe"]
-Decision --> |Ambiguous| FlagReview["Flag for Manual Review"]
-MarkSafe --> Persist["Persist moderation result"]
-MarkUnsafe --> Persist
-FlagReview --> Persist
-Persist --> Respond["Return moderation status"]
-```
-
-**Diagram sources**
-- [route.ts](file://src/app/api/moderation/check-card/route.ts)
-- [imageProcessing.ts](file://src/lib/imageProcessing.ts)
-- [glm.ts](file://src/lib/glm.ts)
-- [reviews.ts](file://src/db/repositories/reviews.ts)
-
-**Section sources**
-- [route.ts](file://src/app/api/moderation/check-card/route.ts)
-- [imageProcessing.ts](file://src/lib/imageProcessing.ts)
-- [glm.ts](file://src/lib/glm.ts)
-- [reviews.ts](file://src/db/repositories/reviews.ts)
-
-### Moderation API: check-list
-- Purpose: Batch-analyze all items in a list, applying consistent policy rules and updating moderation states per item.
-- Key responsibilities:
-  - Fetch list contents from repository.
-  - Iterate over items with concurrency control.
-  - Reuse preprocessing and AI logic.
-  - Aggregate results and persist per-item moderation states.
-  - Provide summary statistics and error reporting.
+The moderation workflow integrates API routes, GLM-5.3-flash AI services via Z.ai, image processing, persistent storage, and an enhanced manual verification system with debounced batch processing and deferred card creation. The new list enhancement workflow adds a transient 'being_enhanced' status with self-healing mechanisms to ensure robust operation.
 
 ```mermaid
 sequenceDiagram
 participant Client as "Client"
 participant API as "check-list route"
-participant Repo as "lists.ts"
-participant AI as "glm.ts"
+participant ImgProc as "imageProcessing.ts"
+participant AI as "glm.ts (GLM-5.3-flash)"
 participant DB as "lists.ts"
+participant StatusAPI as "list-status route"
+participant VerifyAPI as "moderation-verify route"
+participant VerifyEngine as "manualVerification.ts"
+participant Pipeline as "cardImagePipeline.ts"
+participant UserRepo as "users.ts"
 Client->>API : POST {listId}
-API->>Repo : fetchListItems(listId)
-Repo-->>API : [items]
-loop For each item
-API->>AI : analyze(item.media, policyRules)
+API->>AI : analyze(list metadata + cards)
 AI-->>API : moderationResult
-API->>DB : updateItemModeration(itemId, result)
-end
-API-->>Client : {summary, errors}
+API->>DB : updateListVerified('being_enhanced')
+API->>Pipeline : after() async processCards()
+Pipeline->>DB : updateListVerified('verified')
+Note over Client,StatusAPI : Self-Healing Status Polling
+Client->>StatusAPI : GET ?listId={id}
+StatusAPI->>DB : getListById()
+StatusAPI->>DB : listHasPendingCardImages()
+StatusAPI->>DB : updateListVerified('verified') if no pending images
+StatusAPI-->>Client : {status : 'verified'}
 ```
 
 **Diagram sources**
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
+- [manualVerification.ts](file://src/lib/manualVerification.ts)
+- [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
+- [imageProcessing.ts](file://src/lib/imageProcessing.ts)
+- [glm.ts](file://src/lib/glm.ts)
 - [lists.ts](file://src/db/repositories/lists.ts)
-- [glm.ts](file://src/lib/glm.ts)
+- [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
+- [users.ts](file://src/db/repositories/users.ts)
 
-**Section sources**
-- [route.ts](file://src/app/api/moderation/check-list/route.ts)
-- [lists.ts](file://src/db/repositories/lists.ts)
-- [glm.ts](file://src/lib/glm.ts)
+## Detailed Component Analysis
 
-### AI Integration: glm.ts
-- Responsibilities:
-  - Construct prompts aligned with content policy rules.
-  - Send images/text to GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint.
-  - Parse responses into standardized moderation decisions.
-  - Handle rate limits, retries, and content filtering.
-  - Support additional image formats (JPEG, PNG, WebP, HEIC, HEIF).
-  - Log anonymized metrics for monitoring.
-
-**Updated** The AI integration layer has been completely migrated from Google Gemini to GLM-5.3-flash via Z.ai's OpenAI-compatible endpoint. The new implementation maintains identical behavior while providing improved error handling and support for additional image formats.
-
-```mermaid
-classDiagram
-class GLMService {
-+checkCardContent(imageUrl) ModerationResult
-+checkListMetadata(name, thumbnailUrl) ModerationResult
-+toDataUrl(imageUrl) Promise~{url : string}|null
-+moderate(contentParts) ModerationResult
-+extractErrorCode(bodyText) string|undefined
-}
-```
-
-**Diagram sources**
-- [glm.ts](file://src/lib/glm.ts)
-
-**Section sources**
-- [glm.ts](file://src/lib/glm.ts)
-
-### Image Processing: imageProcessing.ts
-- Responsibilities:
-  - Client-side image optimization, cropping, and compression.
-  - Format detection for animated and transparent images.
-  - Size reduction and quality optimization for better upload performance.
-  - Support for multiple output formats (WebP, PNG).
+### Moderation API: check-list with Enhancement Support
+- Purpose: Batch-analyze all items in a list, applying consistent policy rules and updating moderation states per item, with support for the new 'being_enhanced' status.
+- Key responsibilities:
+  - Fetch list contents from repository.
+  - Iterate over items with concurrency control.
+  - Reuse preprocessing and AI logic.
+  - Aggregate results and persist per-item moderation states.
+  - Set 'being_enhanced' status when verified lists have images to process.
+  - Trigger background image enhancement pipeline.
+  - Provide summary statistics and error reporting.
 
 ```mermaid
 flowchart TD
-In["Raw Image"] --> Analyze["Analyze image properties"]
-Analyze --> Detect["Detect animation/transparency"]
-Detect --> Optimize["Optimize based on properties"]
-Optimize --> Compress["Compress and resize"]
-Compress --> Out["Processed Image"]
+Start(["Request Received"]) --> Validate["Validate input and permissions"]
+Validate --> CheckMetadata["Check list metadata"]
+CheckMetadata --> CheckCards["Check card content"]
+CheckCards --> DetermineStatus{"Determine final status"}
+DetermineStatus --> |Empty or no images| SetVerified["Set status = 'verified'"]
+DetermineStatus --> |Has verified images| SetEnhanced["Set status = 'being_enhanced'"]
+SetEnhanced --> StartPipeline["Start background pipeline"]
+SetVerified --> Respond["Return response"]
+StartPipeline --> Respond
 ```
 
 **Diagram sources**
-- [imageProcessing.ts](file://src/lib/imageProcessing.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [lists.ts](file://src/db/repositories/lists.ts)
+- [glm.ts](file://src/lib/glm.ts)
 
 **Section sources**
-- [imageProcessing.ts](file://src/lib/imageProcessing.ts)
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [lists.ts](file://src/db/repositories/lists.ts)
+- [glm.ts](file://src/lib/glm.ts)
 
-### Moderation Status Tracking: ModerationStatus.tsx
-- Responsibilities:
-  - Display current moderation status for cards or lists.
-  - Provide UI actions for manual review and appeals.
-  - Reflect real-time updates from backend moderation results.
+### Self-Healing Status Endpoint: list-status
+- Purpose: Lightweight status poll endpoint that provides the current moderation status and implements self-healing for stuck 'being_enhanced' lists.
+- Key responsibilities:
+  - Return current list moderation status.
+  - Detect when 'being_enhanced' lists have no pending card images.
+  - Automatically promote stuck lists to 'verified' status.
+  - Handle authentication and authorization.
+  - Provide reliable status information for UI polling.
+
+```mermaid
+flowchart TD
+GetRequest["GET /api/moderation/list-status"] --> AuthCheck["Verify authentication"]
+AuthCheck --> GetList["Get list by ID"]
+GetList --> CheckStatus{"Status == 'being_enhanced'?"}
+CheckStatus --> |Yes| CheckImages["Check if any pending card images"]
+CheckImages --> |No| Promote["Update status to 'verified'"]
+CheckImages --> |Yes| ReturnEnhanced["Return 'being_enhanced'"]
+CheckStatus --> |No| ReturnCurrent["Return current status"]
+Promote --> ReturnVerified["Return 'verified'"]
+```
+
+**Diagram sources**
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
+- [lists.ts](file://src/db/repositories/lists.ts)
+
+**Section sources**
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
+- [lists.ts](file://src/db/repositories/lists.ts)
+
+### Enhanced UI Feedback: ModerationStatus Component
+- Purpose: Display current moderation status with enhanced visual feedback, including the new 'being_enhanced' state with animated indicators.
+- Key responsibilities:
+  - Show different UI states for each moderation status.
+  - Display animated 'Deck is being enhanced' indicator with shimmer effects and sparkles.
+  - Provide appropriate user feedback for each state transition.
+  - Support internationalization for all status messages.
 
 ```mermaid
 classDiagram
@@ -338,6 +304,12 @@ class ModerationStatus {
 +render() JSX
 +handleManualReview() void
 +handleAppeal() void
++showEnhancingIndicator() boolean
+}
+class EnhancingIndicator {
++render() JSX
++showShimmerAnimation() boolean
++showSparkleEffects() boolean
 }
 ```
 
@@ -346,52 +318,16 @@ class ModerationStatus {
 
 **Section sources**
 - [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [ModerationStatus.module.css](file://src/components/ModerationStatus.module.css)
 
-### Data Model: schema.ts
-- Responsibilities:
-  - Define moderation fields such as status, reason codes, confidence scores, timestamps, and dual-state verification mechanism.
-  - Enforce constraints and indexes for efficient queries.
-  - Support pending vs terminal state verification through `manuallyVerified` and `verifiedAt` fields.
-
-```mermaid
-erDiagram
-REVIEW {
-uuid id PK
-enum moderation_status
-string moderation_reason
-float moderation_confidence
-timestamp moderated_at
-}
-LIST_ITEM {
-uuid id PK
-enum moderation_status
-string moderation_reason
-float moderation_confidence
-timestamp moderated_at
-}
-MODERATION_LOG {
-uuid id PK
-text card_id
-text card_name
-text card_description
-text image_url
-text list_id
-text list_name
-text creator_id
-text creator_username
-text reason
-text moderation_type
-boolean manually_verified
-timestamp verified_at
-timestamp created_at
-}
-```
-
-**Diagram sources**
-- [schema.ts](file://src/db/schema.ts)
+### Database Schema Updates
+- Added 'being_enhanced' value to the verified enum type.
+- Migration applied via Drizzle ORM to support the new moderation status.
+- Maintains backward compatibility with existing moderation states.
 
 **Section sources**
 - [schema.ts](file://src/db/schema.ts)
+- [0015_being_enhanced.sql](file://drizzle/0015_being_enhanced.sql)
 
 ## Enhanced Manual Verification System
 
@@ -527,6 +463,118 @@ Pipeline-->>VerifyEngine : Process complete
 **Section sources**
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 
+## List Enhancement Workflow
+
+**New** The list enhancement workflow manages the transition from moderation approval to full visual enhancement with real-time status updates and self-healing capabilities.
+
+The list enhancement workflow handles the complex process of transforming approved lists into visually enhanced experiences with parallax effects and depth mapping.
+
+### Enhancement Process Flow
+- **Initial State**: List passes moderation and enters 'being_enhanced' status
+- **Background Processing**: Image enhancement pipeline runs asynchronously
+- **Real-time Updates**: Frontend polls status endpoint for progress updates
+- **Completion**: List transitions to 'verified' status once enhancement completes
+- **Self-Healing**: Stuck lists are automatically promoted to 'verified' if no pending images remain
+
+```mermaid
+stateDiagram-v2
+[*] --> not_checked
+not_checked --> under_verification
+under_verification --> verified
+under_verification --> not_checked
+verified --> being_enhanced : Has images to enhance
+being_enhanced --> verified : Enhancement complete
+being_enhanced --> verified : Self-healing (no pending images)
+verified --> under_verification : Metadata changes
+not_checked --> under_verification : New moderation request
+```
+
+**Diagram sources**
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
+
+### Enhancement Status Management
+- **Transient State**: 'being_enhanced' indicates active enhancement processing
+- **Polling Strategy**: Frontend polls every 2 seconds with maximum timeout
+- **Graceful Degradation**: Lists remain playable with flat images during enhancement
+- **Automatic Recovery**: Self-healing prevents permanent stuck states
+
+**Section sources**
+- [route.ts](file://src/app/api/moderation/check-list/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
+
+## Self-Healing Mechanisms
+
+**New** Self-healing mechanisms ensure system reliability by automatically recovering from failed enhancement processes and preventing permanent stuck states.
+
+The self-healing system provides robust recovery mechanisms for various failure scenarios in the moderation and enhancement workflows.
+
+### List Status Self-Healing
+- **Detection Logic**: Checks if 'being_enhanced' lists have no pending card images
+- **Automatic Promotion**: Transitions stuck lists to 'verified' status
+- **Prevention**: Avoids permanent stuck states that would block list visibility
+- **Transparency**: Maintains accurate status reporting to clients
+
+```mermaid
+flowchart TD
+CheckStatus["Check list status"] --> IsEnhanced{"Status == 'being_enhanced'?"}
+IsEnhanced --> |No| ReturnStatus["Return current status"]
+IsEnhanced --> |Yes| CheckImages["Check for pending card images"]
+CheckImages --> HasImages{"Any pending images?"}
+HasImages --> |Yes| ReturnEnhanced["Return 'being_enhanced'"]
+HasImages --> |No| Promote["Update to 'verified'"]
+Promote --> ReturnVerified["Return 'verified'"]
+```
+
+**Diagram sources**
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
+
+### Background Process Recovery
+- **Hook Failure Recovery**: If background enhancement hooks fail, self-healing promotes lists
+- **Timeout Handling**: Frontend polling has safety caps to prevent infinite loops
+- **Error Resilience**: Network failures don't break the enhancement workflow
+- **State Consistency**: Database state always reflects actual processing status
+
+**Section sources**
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
+
+## Enhanced UI Feedback
+
+**New** Enhanced UI feedback provides rich visual indicators for the enhancement process, making it clear to users when their lists are being enhanced.
+
+The enhanced UI system provides intuitive visual feedback throughout the list enhancement workflow, ensuring users understand the current state and expected completion time.
+
+### Animated Enhancement Indicator
+- **Visual Design**: Blue spinner with shimmer effects and floating sparkles
+- **Accessibility**: Respects reduced motion preferences
+- **Internationalization**: Supports multiple languages for status messages
+- **Responsive Design**: Adapts to different screen sizes and contexts
+
+```mermaid
+flowchart TD
+ShowEnhancing["Display 'Deck is being enhanced'"] --> AnimateShimmer["Apply shimmer animation"]
+AnimateShimmer --> AddSparkles["Add floating sparkle effects"]
+AddSparkles --> RespectMotion{"prefers-reduced-motion?"}
+RespectMotion --> |Yes| DisableAnimations["Disable animations"]
+RespectMotion --> |No| ContinueAnimating["Continue animations"]
+```
+
+**Diagram sources**
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [ModerationStatus.module.css](file://src/components/ModerationStatus.module.css)
+
+### Real-time Status Updates
+- **Automatic Polling**: Frontend automatically polls for status updates
+- **Smooth Transitions**: UI transitions smoothly between enhancement and completion states
+- **User Feedback**: Clear messaging about what's happening and when to expect completion
+- **Error Handling**: Graceful handling of network errors and timeouts
+
+**Section sources**
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [ModerationStatus.module.css](file://src/components/ModerationStatus.module.css)
+- [page.tsx](file://src/app/[lang]/list-creation/page.tsx)
+- [ListEditorPanel.tsx](file://src/components/editor/ListEditorPanel.tsx)
+
 ## Dashboard Integration
 
 **Updated** Enhanced dashboard interface with expandable moderation logs and interactive verification actions.
@@ -579,7 +627,7 @@ Success --> |No| Retry["Keep Entry Expandable"]
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
 
 ## Dependency Analysis
-The moderation system has clear layering: API routes depend on libraries for AI and image processing, which in turn interact with database repositories. The enhanced manual verification system adds additional dependencies between dashboard APIs, manual verification engine, and user management functions.
+The moderation system has clear layering: API routes depend on libraries for AI and image processing, which in turn interact with database repositories. The enhanced list enhancement workflow adds additional dependencies between status endpoints, enhancement pipeline, and UI components.
 
 ```mermaid
 graph LR
@@ -589,6 +637,8 @@ CheckCard --> ReviewsRepo["reviews.ts"]
 CheckList["check-list route"] --> GLM
 CheckList --> ImgProc
 CheckList --> ListsRepo["lists.ts"]
+CheckList --> StatusAPI["list-status route"]
+StatusAPI --> ListsRepo
 VerifyAPI["moderation-verify route"] --> VerifyEngine["manualVerification.ts"]
 VerifyAPI --> UsersRepo["users.ts"]
 VerifyAPI --> ListsRepo
@@ -598,6 +648,8 @@ ReviewsRepo --> Schema
 ListsRepo --> Schema
 UsersRepo --> Schema
 Pipeline --> Schema
+UIComponents["UI Components"] --> StatusAPI
+UIComponents --> CheckList
 ```
 
 **Diagram sources**
@@ -605,6 +657,7 @@ Pipeline --> Schema
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [glm.ts](file://src/lib/glm.ts)
@@ -619,6 +672,7 @@ Pipeline --> Schema
 - [route.ts](file://src/app/api/moderation/check-list/route.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
 - [route.ts](file://src/app/api/dashboard/drilldown/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
 - [manualVerification.ts](file://src/lib/manualVerification.ts)
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [glm.ts](file://src/lib/glm.ts)
@@ -639,6 +693,9 @@ Pipeline --> Schema
 - **Atomic Operations**: Conditional database updates prevent race conditions and ensure data integrity.
 - **Dashboard Performance**: Limited moderation log retrieval (50 entries) prevents excessive data transfer and rendering overhead.
 - **Cost Optimization**: GLM-5.3-flash provides lower token costs compared to previous Gemini implementation while maintaining accuracy.
+- **Enhancement Polling**: Efficient polling strategy with reasonable intervals and timeouts prevents excessive API calls.
+- **Self-Healing Efficiency**: Minimal overhead for self-healing checks, only triggered when needed.
+- **UI Responsiveness**: Optimized CSS animations and reduced motion support for better user experience.
 
 ## Troubleshooting Guide
 - **Common issues**:
@@ -650,6 +707,8 @@ Pipeline --> Schema
   - Deferred card creation issues: Check R2 storage connectivity and Modal pipeline configuration.
   - Z.ai API authentication: Ensure ZAI_API_KEY environment variable is properly configured.
   - Content filtering: GLM-5.3-flash may block extremely explicit content at the API level (error code 1301).
+  - Enhancement stuck states: Check if self-healing mechanism is working correctly.
+  - UI polling issues: Verify polling intervals and timeout configurations.
 - **Debugging steps**:
   - Enable detailed logging for AI requests/responses (sanitized).
   - Validate input schemas and constraints.
@@ -658,6 +717,8 @@ Pipeline --> Schema
   - Monitor batch processing queue and pending verification entries.
   - Check card image pipeline status and asset processing logs.
   - Test Z.ai API connectivity and response parsing.
+  - Monitor enhancement status polling and self-healing triggers.
+  - Check CSS animation performance and accessibility settings.
 - **False positives**:
   - Adjust policy prompts and thresholds in AI configuration.
   - Allow manual override and track appeal outcomes to refine rules.
@@ -675,6 +736,12 @@ Pipeline --> Schema
   - Monitor response format parsing for JSON extraction
   - Handle content filter blocks (error code 1301) appropriately
   - Validate image format support (JPEG, PNG, WebP, HEIC, HEIF)
+- **Enhancement workflow troubleshooting**:
+  - Check if lists are getting stuck in 'being_enhanced' state
+  - Verify background enhancement hooks are executing properly
+  - Monitor self-healing mechanism effectiveness
+  - Check UI polling behavior and timeout handling
+  - Verify animation performance and accessibility compliance
 
 **Section sources**
 - [glm.ts](file://src/lib/glm.ts)
@@ -683,6 +750,13 @@ Pipeline --> Schema
 - [cardImagePipeline.ts](file://src/lib/cardImagePipeline.ts)
 - [schema.ts](file://src/db/schema.ts)
 - [route.ts](file://src/app/api/dashboard/moderation-verify/route.ts)
+- [route.ts](file://src/app/api/moderation/list-status/route.ts)
+- [ModerationStatus.tsx](file://src/components/ModerationStatus.tsx)
+- [ModerationStatus.module.css](file://src/components/ModerationStatus.module.css)
 
 ## Conclusion
-The Content Moderation System combines robust API endpoints, AI-driven analysis via GLM-5.3-flash through Z.ai's OpenAI-compatible endpoint, efficient image processing, and persistent moderation tracking. The system now includes an enhanced manual verification workflow with debounced batch processing, atomic database operations, and deferred card creation capabilities for censored cards. The migration from Google Gemini to GLM-5.3-flash provides improved cost efficiency, enhanced error handling, and support for additional image formats while maintaining identical API behavior. It supports automated workflows, manual review, and appeal processes while emphasizing performance, scalability, and compliance with content policies. The addition of admin-only verification capabilities with improved efficiency, inappropriate attempts counter management, and reliable asset processing provides better control over content moderation outcomes and user behavior tracking. Continuous refinement of prompts, thresholds, caching strategies, and manual verification workflows will improve accuracy and efficiency over time.
+The Content Moderation System combines robust API endpoints, AI-driven analysis via GLM-5.3-flash through Z.ai's OpenAI-compatible endpoint, efficient image processing, and persistent moderation tracking. The system now includes an enhanced manual verification workflow with debounced batch processing, atomic database operations, and deferred card creation capabilities for censored cards. The migration from Google Gemini to GLM-5.3-flash provides improved cost efficiency, enhanced error handling, and support for additional image formats while maintaining identical API behavior. 
+
+The new list enhancement workflow introduces a sophisticated 'being_enhanced' status that allows lists to be immediately usable while background image enhancement processes run asynchronously. The self-healing mechanisms ensure system reliability by automatically recovering from failed enhancement processes and preventing permanent stuck states. Enhanced UI feedback provides rich visual indicators and smooth transitions that keep users informed about the enhancement progress.
+
+The addition of admin-only verification capabilities with improved efficiency, inappropriate attempts counter management, and reliable asset processing provides better control over content moderation outcomes and user behavior tracking. The self-healing mechanisms and enhanced UI feedback significantly improve the user experience and system reliability. Continuous refinement of prompts, thresholds, caching strategies, manual verification workflows, and enhancement processes will improve accuracy and efficiency over time.

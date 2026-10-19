@@ -487,6 +487,9 @@ export async function updateListMetadata(id: string, updates: Partial<Pick<Smash
   // Update other metadata fields
   if (Object.keys(fieldsToUpdate).length > 0) {
     await listRepo.updateList(id, fieldsToUpdate);
+  } else if (updates.cards) {
+    // Pure reorder: card positions changed even though no list column did.
+    await listRepo.touchList(id);
   }
 
   // To return the full SmashList, we should fetch it again to get cards
@@ -537,6 +540,8 @@ export async function deleteCard(id: string): Promise<void> {
   }
 
   await listRepo.deleteCard(id);
+  // The card row is gone, so nothing else can record that this list changed.
+  await listRepo.touchList(card.listId);
 }
 
 export async function getCard(id: string): Promise<SmashCard | null> {
@@ -585,10 +590,13 @@ export async function updateCard(
   const updatedCard = await listRepo.updateCard(id, updateData);
   if (!updatedCard) return null;
 
-  // Invalidate list verification if list is public/unlisted
+  // Invalidate list verification if list is public/unlisted. A private list has
+  // no verification state to change, but the edit must still stamp list activity.
   const list = await listRepo.getListById(updatedCard.listId);
   if (list && list.privacy !== 'private') {
     await listRepo.updateListVerified(updatedCard.listId, 'not_checked');
+  } else {
+    await listRepo.touchList(updatedCard.listId);
   }
 
   return {

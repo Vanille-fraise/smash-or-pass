@@ -22,10 +22,13 @@
 
 ## Update Summary
 **Changes Made**
-- **Critical Security Fix for ColorThief CORS Handling**: Implemented proper CORS handling in color extraction to prevent canvas tainting and SecurityError issues when crossOrigin=anonymous fails
-- **Enhanced Error Handling**: Failed CORS loads now properly reject and return empty arrays while logging warnings for better debugging
-- **Improved WebGL Texture Loading**: Fixed CORS headers for RGBA foreground images to ensure consistent WebGL texture loading across all card types
-- **Security Error Prevention**: Added comprehensive error handling to prevent "The operation is insecure" SecurityError from texSubImage2D operations
+- **Enhanced Local Development Runner**: Complete standalone execution engine supporting classification, background removal, depth estimation, and various image operations
+- **Dual Backend Architecture**: Production Modal serverless GPU processing with local macOS execution using Metal Performance Shaders (MPS)
+- **Advanced Artifact Prediction**: Sophisticated silhouette depth discontinuity calculation for improved visual quality assessment
+- **CORS-Optimized WebGL Loading**: Enhanced RGBA foreground image uploads with proper CORS headers for consistent texture loading
+- **Secure Color Extraction**: Critical security fixes for ColorThief library to prevent canvas tainting and SecurityError issues
+- **Enhanced Network Resilience**: Bounded retries with exponential backoff for transient network errors
+- **GPU Optimization**: CPU orchestrator function eliminates expensive cold starts through depth-1 pipelining
 
 ## Table of Contents
 1. [Introduction](#introduction)

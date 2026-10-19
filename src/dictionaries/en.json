@@ -182,12 +182,16 @@
     "resume_new": "Create a new deck",
     "resume_new_hint": "Previous deck creation saved and accessible through **Edit my decks** page.",
     "resume_continue": "Continue previous deck creation",
-    "validate_intro": "Validate your deck to review its content against our policy. Once verified it becomes unlisted and is ready to share.",
+    "validate_intro": "Validate your deck to review its content against our policy. Once verified it becomes ready to share and play. Verification can take up to few minutes.",
     "validate_done": "Your deck is validated and ready to share.",
     "share_title": "Share your deck",
-    "share_hint": "Copy the playing link to share it with your friends, or publish it publicly so anyone can find it.",
+    "choose_visibility": "Choose your visibility:",
+    "visibility_option_link": "Copy the playing link to share it with your friends",
+    "visibility_option_public": "Publish publicly to make it appear in homepages and searches",
     "publish_publicly": "Publish publicly",
-    "published": "Your deck is now public!"
+    "published": "Your deck is now public!",
+    "revert_publishing": "Revert publishing",
+    "revert_done": "Your deck is friends-only."
   },
   "sidebar": {
     "copy_link": "Copy Link",
@@ -206,6 +210,7 @@
     "api_error": "Verification failed. Please try again.",
     "cards_removed": "Some items were removed for policy violations",
     "metadata_inappropriate": "Deck name or thumbnail violates content policy. Please update before publishing.",
-    "visibility_change_warning": "Before making this deck public, all content will be reviewed against our policy:"
+    "visibility_change_warning": "Before making this deck public, all content will be reviewed against our policy:",
+    "creation_visibility_warning": "In order to keep the platform safe, please ensure that the deck follows our content policy:"
   }
 }

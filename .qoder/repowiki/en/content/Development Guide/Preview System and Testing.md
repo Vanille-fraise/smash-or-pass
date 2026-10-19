@@ -4,13 +4,18 @@
 **Referenced Files in This Document**
 - [package.json](file://package.json)
 - [src/app/[lang]/preview/swipe/page.tsx](file://src/app/[lang]/preview/swipe/page.tsx)
+- [src/app/[lang]/preview/recap-stats/page.tsx](file://src/app/[lang]/preview/recap-stats/page.tsx)
 - [src/components/preview/PreviewDeck.tsx](file://src/components/preview/PreviewDeck.tsx)
 - [src/components/preview/PreviewDeck.module.css](file://src/components/preview/PreviewDeck.module.css)
 - [src/components/preview/TuningPanel.tsx](file://src/components/preview/TuningPanel.tsx)
 - [src/components/preview/TuningPanel.module.css](file://src/components/preview/TuningPanel.module.css)
+- [src/components/preview/recapStatStyles.tsx](file://src/components/preview/recapStatStyles.tsx)
+- [src/components/preview/YouVsEveryoneOverlay.tsx](file://src/components/preview/YouVsEveryoneOverlay.tsx)
 - [src/components/SwipeCard.tsx](file://src/components/SwipeCard.tsx)
 - [src/components/SwipeCard.module.css](file://src/components/SwipeCard.module.css)
 - [src/components/DynamicBackground.tsx](file://src/components/DynamicBackground.tsx)
+- [src/components/DeckRecap.tsx](file://src/components/DeckRecap.tsx)
+- [src/components/recapCardStats.tsx](file://src/components/recapCardStats.tsx)
 - [src/lib/parallaxPreview.ts](file://src/lib/parallaxPreview.ts)
 - [src/lib/tuning/types.ts](file://src/lib/tuning/types.ts)
 - [src/lib/tuning/groups.ts](file://src/lib/tuning/groups.ts)
@@ -28,7 +33,9 @@
 - Enhanced TuningPanel component with advanced interactive slider featuring realistic physics simulation
 - Integrated logo size control into the parallax tuning group with CSS variable-driven live preview
 - Updated type system to support new "throw" field type for physics-based sliders
-- Enhanced user experience with intuitive drag-and-flick interactions for precise logo sizing
+- **New** Added comprehensive preview page for recap stats visualization testing with mock data generation and multiple stat style comparisons
+- **New** Six candidate per-card stat styles for list-review recap redesign with side-by-side comparison interface
+- **New** Mock data generation system supporting six different voting scenarios for comprehensive testing
 
 ## Table of Contents
 1. Introduction
@@ -42,7 +49,7 @@
 9. Conclusion
 
 ## Introduction
-This document explains the preview system used to locally visualize parallax cards without touching production data or databases. The system has been streamlined to provide a simple dropdown interface for foil selection while maintaining advanced parallax parameter tuning capabilities. Local assets are generated, served through development-only API routes, and rendered with interactive 3D effects using the same code path as production. **Updated** The system now includes an enhanced throwable slider control for logo size tuning with physics-based interactions including flick momentum, edge bounce, and real-time CSS variable updates.
+This document explains the preview system used to locally visualize parallax cards without touching production data or databases. The system has been streamlined to provide a simple dropdown interface for foil selection while maintaining advanced parallax parameter tuning capabilities. Local assets are generated, served through development-only API routes, and rendered with interactive 3D effects using the same code path as production. **Updated** The system now includes an enhanced throwable slider control for logo size tuning with physics-based interactions including flick momentum, edge bounce, and real-time CSS variable updates. **New** Additionally, a dedicated preview page for recap stats visualization testing provides comprehensive evaluation of six candidate per-card stat styles with mock data generation and scenario-based testing capabilities.
 
 ## Project Structure
 The preview system is a streamlined development feature that leverages the shared SwipeCard component:
@@ -53,6 +60,7 @@ The preview system is a streamlined development feature that leverages the share
 - **Enhanced** Schema-driven tuning panel provides real-time parallax parameter adjustment with TypeScript compiler-based persistence and physics-based throwable sliders.
 - Preview now uses the exact same SwipeCard component as production, ensuring visual and behavioral consistency.
 - **New** Logo size tuning through CSS variables with live preview updates.
+- **New** Dedicated recap stats preview page for evaluating per-card stat visualization designs with mock data and scenario testing.
 
 ```mermaid
 graph TB
@@ -81,12 +89,22 @@ DB["DynamicBackground"] --> DS["Deck Styling System"]
 FS --> FOIL["Foil Options"]
 TS --> CSS["CSS Variables"]
 CSS --> LOGO["Logo Size Control"]
+RS["RecapStatsPreviewPage"] --> RSS["Recap Stat Styles"]
+RSS --> S1["Style 1: Bottom Bar"]
+RSS --> S2["Style 2: Corner Badges"]
+RSS --> S3["Style 3: Ratio Pill"]
+RSS --> S4["Style 4: Donut Gauge"]
+RSS --> S5["Style 5: Edge Rails"]
+RSS --> S6["Style 6: You vs Everyone"]
+RSS --> MOCK["Mock Data Generation"]
+MOCK --> SCENARIOS["Six Voting Scenarios"]
 end
 V --> |fetch| R1
 C --> |preload images| F
 SC --> |render| PC
 TP --> |persist| R3
 TS --> |physics| UI["Interactive UI"]
+RS --> |test| SC
 ```
 
 **Diagram sources**
@@ -95,14 +113,17 @@ TS --> |physics| UI["Interactive UI"]
 - [src/app/api/preview/parallax/file/[...path]/route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
 - [src/app/api/preview/tuning/persist/route.ts:12-83](file://src/app/api/preview/tuning/persist/route.ts#L12-L83)
 - [src/app/[lang]/preview/swipe/page.tsx:1-14](file://src/app/[lang]/preview/swipe/page.tsx#L1-L14)
+- [src/app/[lang]/preview/recap-stats/page.tsx:1-235](file://src/app/[lang]/preview/recap-stats/page.tsx#L1-L235)
 - [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/preview/TuningPanel.tsx:57-241](file://src/components/preview/TuningPanel.tsx#L57-L241)
+- [src/components/preview/recapStatStyles.tsx:215-252](file://src/components/preview/recapStatStyles.tsx#L215-L252)
 - [src/components/SwipeCard.tsx:734-746](file://src/components/SwipeCard.tsx#L734-L746)
 
 **Section sources**
 - [package.json:5-18](file://package.json#L5-L18)
 - [src/app/[lang]/preview/swipe/page.tsx:1-14](file://src/app/[lang]/preview/swipe/page.tsx#L1-L14)
+- [src/app/[lang]/preview/recap-stats/page.tsx:1-235](file://src/app/[lang]/preview/recap-stats/page.tsx#L1-L235)
 - [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/SwipeCard.tsx:734-746](file://src/components/SwipeCard.tsx#L734-L746)
@@ -119,18 +140,22 @@ TS --> |physics| UI["Interactive UI"]
 - DynamicBackground: Animated background system with gradient mesh effects and velocity-responsive playback rates.
 - **Enhanced** TuningPanel: Schema-driven interface for real-time parallax parameter adjustment with type-safe controls, persistence capabilities, and physics-based throwable sliders for intuitive value manipulation.
 - **New** ThrowableSlider: Advanced slider component with physics simulation including flick momentum, edge bounce, and exponential decay for natural interaction feel.
+- **New** RecapStatsPreviewPage: Comprehensive test harness for evaluating per-card stat visualization designs with mock data generation and scenario-based testing.
+- **New** RecapStatStyles: Six candidate per-card stat styles for list-review recap redesign with side-by-side comparison interface.
 - parallaxPreview helpers: Types, default motion parameters, foil options, and utilities to fetch the local manifest and map file paths.
 - Dev-only API routes: Serve the manifest and image files from local-work/parallax, guarded by environment checks and path validation.
 - Image pipeline: Generates per-image foregrounds and depth maps and writes a manifest consumed by the frontend.
 
 **Section sources**
 - [src/app/[lang]/preview/swipe/page.tsx:1-14](file://src/app/[lang]/preview/swipe/page.tsx#L1-L14)
+- [src/app/[lang]/preview/recap-stats/page.tsx:1-235](file://src/app/[lang]/preview/recap-stats/page.tsx#L1-L235)
 - [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/SwipeCard.tsx:101-799](file://src/components/SwipeCard.tsx#L101-L799)
 - [src/components/DynamicBackground.tsx:28-122](file://src/components/DynamicBackground.tsx#L28-L122)
 - [src/components/preview/TuningPanel.tsx:57-241](file://src/components/preview/TuningPanel.tsx#L57-L241)
 - [src/components/preview/TuningPanel.tsx:106-186](file://src/components/preview/TuningPanel.tsx#L106-L186)
+- [src/components/preview/recapStatStyles.tsx:1-253](file://src/components/preview/recapStatStyles.tsx#L1-L253)
 - [src/lib/parallaxPreview.ts:5-89](file://src/lib/parallaxPreview.ts#L5-L89)
 - [src/lib/parallaxPreview.ts:195-218](file://src/lib/parallaxPreview.ts#L195-L218)
 - [src/app/api/preview/parallax/manifest/route.ts:9-22](file://src/app/api/preview/parallax/manifest/route.ts#L9-L22)
@@ -146,49 +171,56 @@ The streamlined preview system ensures production-preview parity by using the sh
 - **Enhanced** Schema-driven tuning panel provides real-time parallax parameter adjustment with type-safe controls, automatic code generation, and physics-based throwable sliders for intuitive value manipulation.
 - Both preview and production now use identical card rendering logic, eliminating visual discrepancies.
 - **New** Logo size control integrates with CSS variables for real-time navigation bar logo sizing.
+- **New** Dedicated recap stats preview page provides comprehensive evaluation of per-card stat visualization designs with mock data generation and scenario-based testing capabilities.
 
 ```mermaid
 sequenceDiagram
 participant User as "User"
 participant Page as "PreviewSwipePage"
 participant Deck as "PreviewDeck"
-participant Panel as "TuningPanel"
-participant Slider as "ThrowableSlider"
-participant Card as "Shared SwipeCard"
-participant API as "Manifest Route"
-participant FileAPI as "File Route"
-participant PersistAPI as "Tuning Persist API"
+panel as "TuningPanel"
+slider as "ThrowableSlider"
+card as "Shared SwipeCard"
+api as "Manifest Route"
+fileapi as "File Route"
+persistapi as "Tuning Persist API"
+recappage as "RecapStatsPreviewPage"
+styles as "RecapStatStyles"
 User->>Page : Open /[lang]/preview/swipe
 Page->>Deck : Mount PreviewDeck
-Deck->>API : GET /api/preview/parallax/manifest
-API-->>Deck : JSON manifest
+Deck->>api : GET /api/preview/parallax/manifest
+api-->>Deck : JSON manifest
 Deck->>Deck : Preload next N images
-Deck->>Card : Render with shared SwipeCard
-Card->>Card : Use production parallax logic
+Deck->>card : Render with shared SwipeCard
+card->>card : Use production parallax logic
 User->>Deck : Select foil from dropdown
-Deck->>Card : Apply selected foil effect
-User->>Panel : Adjust parallax parameters
-Panel->>Deck : Update live parameters
-User->>Slider : Flick/logo size slider
-Slider->>Slider : Physics simulation (momentum, bounce)
-Slider->>Deck : Real-time value updates
+Deck->>card : Apply selected foil effect
+User->>panel : Adjust parallax parameters
+panel->>Deck : Update live parameters
+User->>slider : Flick/logo size slider
+slider->>slider : Physics simulation (momentum, bounce)
+slider->>Deck : Real-time value updates
 Deck->>Deck : Update CSS variables
-User->>Panel : Click "Set as default"
-Panel->>PersistAPI : POST tuned values
-PersistAPI->>PersistAPI : TypeScript compiler write
-PersistAPI-->>Panel : Success response
-User->>Card : Pointer drag / release
-Card->>Card : Compute tilt, velocity, swipe animation
-Card-->>Deck : onSwipe(direction), onDrag(intensity), onSwipeProgress(progress)
-Deck-->>User : Update stats, background, progress
+User->>panel : Click "Set as default"
+panel->>persistapi : POST tuned values
+persistapi->>persistapi : TypeScript compiler write
+persistapi-->>panel : Success response
+User->>recappage : Open recap stats preview
+recappage->>styles : Load all six stat styles
+styles-->>recappage : Style definitions
+recappage->>recappage : Generate mock scenarios
+recappage->>card : Render cards with each style
+card->>card : Display stat overlays
 ```
 
 **Diagram sources**
 - [src/app/[lang]/preview/swipe/page.tsx:1-14](file://src/app/[lang]/preview/swipe/page.tsx#L1-L14)
+- [src/app/[lang]/preview/recap-stats/page.tsx:1-235](file://src/app/[lang]/preview/recap-stats/page.tsx#L1-L235)
 - [src/components/preview/PreviewDeck.tsx:245-259](file://src/components/preview/PreviewDeck.tsx#L245-L259)
 - [src/components/preview/PreviewDeck.tsx:276-296](file://src/components/preview/PreviewDeck.tsx#L276-L296)
 - [src/components/preview/TuningPanel.tsx:124-148](file://src/components/preview/TuningPanel.tsx#L124-L148)
 - [src/components/preview/TuningPanel.tsx:57-241](file://src/components/preview/TuningPanel.tsx#L57-L241)
+- [src/components/preview/recapStatStyles.tsx:215-252](file://src/components/preview/recapStatStyles.tsx#L215-L252)
 - [src/lib/parallaxPreview.ts:37-54](file://src/lib/parallaxPreview.ts#L37-L54)
 - [src/app/api/preview/parallax/manifest/route.ts:9-22](file://src/app/api/preview/parallax/manifest/route.ts#L9-L22)
 - [src/app/api/preview/parallax/file/[...path]/route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
@@ -205,6 +237,34 @@ Deck-->>User : Update stats, background, progress
 
 **Section sources**
 - [src/app/[lang]/preview/swipe/page.tsx:1-14](file://src/app/[lang]/preview/swipe/page.tsx#L1-L14)
+
+### RecapStatsPreviewPage
+- Purpose: Development-only test harness for evaluating per-card stat visualization designs with comprehensive mock data generation and scenario-based testing.
+- Features: Renders all six candidate per-card stat styles in side-by-side comparison format, generates mock scenarios covering different voting patterns, and provides fallback functionality when local parallax manifest is unavailable.
+- Mock Data System: Creates six distinct voting scenarios including crowd agreement, unpopular opinions, split decisions, and no-vote states to comprehensively test each stat style.
+- Integration: Uses the same Card component as production but with review variant and custom stat overlays for testing purposes.
+- Fallback Handling: Automatically switches to placeholder tiles when local parallax manifest is unavailable, ensuring the page always renders for testing.
+
+```mermaid
+flowchart TD
+Start(["Mount RecapStatsPreviewPage"]) --> Load["Fetch local manifest"]
+Load --> Loaded{"Load success?"}
+Loaded -- No --> Fallback["Use mock cards"]
+Loaded -- Yes --> Ready["Use real cards"]
+Fallback --> Render["Render all six stat styles"]
+Ready --> Render
+Render --> Scenarios["Generate six voting scenarios"]
+Scenarios --> Cards["Render cards with each style"]
+Cards --> Compare["Side-by-side comparison view"]
+Compare --> Test["Interactive testing"]
+```
+
+**Diagram sources**
+- [src/app/[lang]/preview/recap-stats/page.tsx:48-73](file://src/app/[lang]/preview/recap-stats/page.tsx#L48-L73)
+- [src/app/[lang]/preview/recap-stats/page.tsx:121-158](file://src/app/[lang]/preview/recap-stats/page.tsx#L121-L158)
+
+**Section sources**
+- [src/app/[lang]/preview/recap-stats/page.tsx:1-235](file://src/app/[lang]/preview/recap-stats/page.tsx#L1-L235)
 
 ### PreviewDeck
 - Data loading: Fetches the local manifest via the dev-only API and converts it into PreviewCard objects.
@@ -407,6 +467,47 @@ ThrowableSlider --> PhysicsConstants : "uses"
 - [src/components/preview/TuningPanel.tsx:57-241](file://src/components/preview/TuningPanel.tsx#L57-L241)
 - [src/components/preview/TuningPanel.module.css:51-71](file://src/components/preview/TuningPanel.module.css#L51-L71)
 
+### **New** RecapStatStyles System
+- Purpose: Comprehensive collection of six candidate per-card stat styles for list-review recap redesign, enabling side-by-side comparison and evaluation.
+- Features: Each style is a self-contained overlay component driven by the same crowd stats, sharing computeStat function and UnpopularTag marker, with flat colors only (no gradients).
+- Style Variants: Includes bottom vote bar, corner count badges, two-tone ratio pill, radial donut gauge, edge rails, and "You vs. Everyone" panel design.
+- Mock Data Integration: Works seamlessly with the recap stats preview page to generate comprehensive test scenarios.
+- Production Parity: Reuses existing production components like RecapStatFill and RecapStatPill for consistent visual output.
+
+```mermaid
+classDiagram
+class RecapStatStyles {
++RECAP_STAT_STYLES : RecapStatStyle[]
++computeStat(props) : RecapStat
++UnpopularTag(compact) : ReactElement
+}
+class RecapStatStyle {
++id : number
++label : string
++blurb : string
++Overlay : Function
+}
+class StyleVariants {
++StyleBottomBar
++StyleCornerBadges
++StyleRatioPill
++StyleDonut
++StyleEdgeRails
++YouVsEveryoneOverlay
+}
+RecapStatStyles --> StyleVariants : "contains"
+StyleVariants --> RecapStatProps : "uses"
+```
+
+**Diagram sources**
+- [src/components/preview/recapStatStyles.tsx:215-252](file://src/components/preview/recapStatStyles.tsx#L215-L252)
+- [src/components/preview/recapStatStyles.tsx:53-204](file://src/components/preview/recapStatStyles.tsx#L53-L204)
+- [src/components/preview/YouVsEveryoneOverlay.tsx:22-75](file://src/components/preview/YouVsEveryoneOverlay.tsx#L22-L75)
+
+**Section sources**
+- [src/components/preview/recapStatStyles.tsx:1-253](file://src/components/preview/recapStatStyles.tsx#L1-L253)
+- [src/components/preview/YouVsEveryoneOverlay.tsx:1-76](file://src/components/preview/YouVsEveryoneOverlay.tsx#L1-L76)
+
 ### Enhanced Tuning Groups and Schema System
 - Purpose: Registry of tunable groups focused on parallax parameters with schema definitions and default value management for type-safe parameter tuning.
 - Features: Defines field types (number, enum, bool, throw), labels, options, and target locations in source code for persistence.
@@ -501,6 +602,7 @@ OutPNG --> Manifest["Aggregate manifest.json"]
   - Three.js for rendering (via SwipeCard)
   - **Enhanced** TuningPanel and schema system for parallax parameter management with physics-based sliders
   - **New** ThrowableSlider component for advanced interaction patterns
+  - **New** RecapStatStyles system for comprehensive stat visualization testing
 - API routes depend on:
   - filesystem access to local-work/parallax
   - environment check to restrict to development
@@ -532,6 +634,10 @@ API --> TS["TypeScript Compiler"]
 TS --> Source["Source Code Files"]
 Slider --> CSS["CSS Variables"]
 CSS --> Logo["Logo Size Control"]
+Recap["RecapStatsPreviewPage"] --> Styles["RecapStatStyles"]
+Styles --> Mock["Mock Data Generation"]
+Mock --> Scenarios["Six Voting Scenarios"]
+Styles --> Card
 ```
 
 **Diagram sources**
@@ -548,6 +654,8 @@ CSS --> Logo["Logo Size Control"]
 - [src/app/api/preview/parallax/file/[...path]/route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
 - [src/app/api/preview/tuning/persist/route.ts:12-83](file://src/app/api/preview/tuning/persist/route.ts#L12-L83)
 - [scripts/image-pipeline/pipeline.py:404-437](file://scripts/image-pipeline/pipeline.py#L404-L437)
+- [src/app/[lang]/preview/recap-stats/page.tsx:1-235](file://src/app/[lang]/preview/recap-stats/page.tsx#L1-L235)
+- [src/components/preview/recapStatStyles.tsx:215-252](file://src/components/preview/recapStatStyles.tsx#L215-L252)
 
 **Section sources**
 - [src/components/preview/PreviewDeck.tsx:14-25](file://src/components/preview/PreviewDeck.tsx#L14-L25)
@@ -562,6 +670,8 @@ CSS --> Logo["Logo Size Control"]
 - [src/app/api/preview/parallax/file/[...path]/route.ts:9-43](file://src/app/api/preview/parallax/file/[...path]/route.ts#L9-L43)
 - [src/app/api/preview/tuning/persist/route.ts:12-83](file://src/app/api/preview/tuning/persist/route.ts#L12-L83)
 - [scripts/image-pipeline/pipeline.py:404-437](file://scripts/image-pipeline/pipeline.py#L404-L437)
+- [src/app/[lang]/preview/recap-stats/page.tsx:1-235](file://src/app/[lang]/preview/recap-stats/page.tsx#L1-L235)
+- [src/components/preview/recapStatStyles.tsx:215-252](file://src/components/preview/recapStatStyles.tsx#L215-L252)
 
 ## Performance Considerations
 - Preloading: The deck preloads upcoming images to minimize latency during swipes.
@@ -576,6 +686,8 @@ CSS --> Logo["Logo Size Control"]
 - Code sharing benefits: Using shared SwipeCard eliminates duplicate rendering logic and ensures consistent performance characteristics.
 - **New** Physics-based slider efficiency: ThrowableSlider uses requestAnimationFrame for smooth, frame-rate independent animations with optimized physics calculations.
 - **New** CSS variable updates: Logo size changes are applied through CSS variables for optimal performance without DOM reflows.
+- **New** Mock data efficiency: Recap stats preview uses lightweight mock data generation instead of database queries for faster testing.
+- **New** Style comparison optimization: Side-by-side rendering of stat styles minimizes re-renders through efficient component composition.
 
 [No sources needed since this section provides general guidance]
 
@@ -595,6 +707,9 @@ CSS --> Logo["Logo Size Control"]
 - **New** Throwable slider issues: If physics-based slider doesn't work, verify that the field type is set to "throw" in the schema and that min/max bounds are properly configured.
 - **New** Logo size control issues: If logo size changes don't apply, check that CSS variable --logo-size is being set correctly and that the navigation bar is using the variable for sizing.
 - **New** Physics simulation issues: If slider feels unresponsive, verify that requestAnimationFrame is supported and that physics constants are appropriate for the use case.
+- **New** Recap stats preview issues: If the recap stats preview page doesn't load, ensure NODE_ENV is set to development and check that the local parallax manifest is accessible.
+- **New** Mock data fallback: If the recap stats preview falls back to mock data, verify that the local parallax manifest is properly generated and accessible.
+- **New** Stat style rendering: If stat styles don't display correctly, verify that the Card component is receiving proper review variant props and that stat overlay components are properly imported.
 
 **Section sources**
 - [src/components/preview/PreviewDeck.tsx:213-223](file://src/components/preview/PreviewDeck.tsx#L213-L223)
@@ -606,6 +721,8 @@ CSS --> Logo["Logo Size Control"]
 - [src/lib/tuning/writeDefaults.ts:62-68](file://src/lib/tuning/writeDefaults.ts#L62-L68)
 - [src/components/preview/TuningPanel.tsx:57-241](file://src/components/preview/TuningPanel.tsx#L57-L241)
 - [src/lib/tuning/groups.ts:95-103](file://src/lib/tuning/groups.ts#L95-L103)
+- [src/app/[lang]/preview/recap-stats/page.tsx:75-77](file://src/app/[lang]/preview/recap-stats/page.tsx#L75-L77)
+- [src/app/[lang]/preview/recap-stats/page.tsx:52-73](file://src/app/[lang]/preview/recap-stats/page.tsx#L52-L73)
 
 ## Conclusion
-The streamlined preview system enables rapid, safe iteration on card visuals and interactions without affecting production data. By implementing a simplified dropdown interface for foil selection while maintaining advanced parallax parameter tuning capabilities, the system now provides the best of both worlds: quick visual testing through intuitive foil selection and deep customization through schema-driven parallax tuning. **Enhanced** The addition of physics-based throwable sliders for logo size tuning provides an even more intuitive and responsive user experience, allowing developers to precisely adjust navigation bar branding with natural drag-and-flick interactions. The combination of a robust asset pipeline, guarded API routes, optimized Three.js rendering through the shared component, and a focused development-time tuning panel with advanced physics simulation allows developers to quickly test different holographic finishes while fine-tuning motion parameters, color algorithms, visual effects, and navigation elements with immediate feedback and persistent changes back to source code. The unified approach eliminates code duplication, ensures consistent behavior across environments, and simplifies maintenance while preserving the powerful tuning interface that makes development efficient and productive.
+The streamlined preview system enables rapid, safe iteration on card visuals and interactions without affecting production data. By implementing a simplified dropdown interface for foil selection while maintaining advanced parallax parameter tuning capabilities, the system now provides the best of both worlds: quick visual testing through intuitive foil selection and deep customization through schema-driven parallax tuning. **Enhanced** The addition of physics-based throwable sliders for logo size tuning provides an even more intuitive and responsive user experience, allowing developers to precisely adjust navigation bar branding with natural drag-and-flick interactions. **New** The comprehensive recap stats preview system adds powerful evaluation capabilities for per-card stat visualization designs, enabling side-by-side comparison of six candidate styles with mock data generation and scenario-based testing. The combination of a robust asset pipeline, guarded API routes, optimized Three.js rendering through the shared component, a focused development-time tuning panel with advanced physics simulation, and a dedicated recap stats evaluation interface allows developers to quickly test different holographic finishes while fine-tuning motion parameters, color algorithms, visual effects, navigation elements, and stat visualization designs with immediate feedback and persistent changes back to source code. The unified approach eliminates code duplication, ensures consistent behavior across environments, and simplifies maintenance while preserving the powerful tuning interface that makes development efficient and productive.
