@@ -4,7 +4,7 @@ import type { Locale } from './i18n-config';
 // We enumerate all dictionaries here for better tree-shaking
 const dictionaries = {
     en: () => import('./dictionaries/en.json').then((module) => module.default),
-    sp: () => import('./dictionaries/sp.json').then((module) => module.default),
+    es: () => import('./dictionaries/es.json').then((module) => module.default),
     fr: () => import('./dictionaries/fr.json').then((module) => module.default),
     pt: () => import('./dictionaries/pt.json').then((module) => module.default),
 };

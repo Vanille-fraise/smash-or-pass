@@ -26,9 +26,7 @@ export default function EditProfileModal({ isOpen, onClose, mode = "edit" }: Edi
     const router = useRouter();
 
     const isComplete = mode === "complete";
-    // Google reports "es" where this app uses "sp"; anything else must match exactly.
-    const googleLang = detectedGoogleLang === "es" ? "sp" : detectedGoogleLang;
-    const detectedLang = googleLang && isLocale(googleLang) ? googleLang : null;
+    const detectedLang = detectedGoogleLang && isLocale(detectedGoogleLang) ? detectedGoogleLang : null;
 
     const [username, setUsername] = useState("");
     const [image, setImage] = useState<string | null>(null);

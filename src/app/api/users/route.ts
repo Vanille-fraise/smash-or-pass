@@ -3,6 +3,7 @@ import { createUser, checkUsernameUnique, updateUser } from "@/lib/users";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 import { isValidUsername, USERNAME_RULES_MESSAGE } from "@/lib/validators";
 import { GUEST_USERNAME_PREFIX } from "@/lib/userIdentity";
+import { normalizeLocale } from "@/i18n-config";
 
 // The guest- prefix drives isGuestUsername/requiresProfileCompletion, so letting a
 // registered account claim it would both mislabel them publicly and loop them back
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Use authenticated user's ID (not from request body)
-        const user = await createUser(authResult.userId, email, username, imageURL, language, isGuest);
+        const user = await createUser(authResult.userId, email, username, imageURL, normalizeLocale(language) ?? undefined, isGuest);
         return NextResponse.json(user);
     } catch (error) {
         console.error("Error creating user:", error);
@@ -83,7 +84,10 @@ export async function PUT(request: NextRequest) {
         }
 
         if (imageURL !== undefined) updates.imageURL = imageURL;
-        if (language !== undefined) updates.language = language;
+        // An unrecognized tag is dropped rather than stored: persisting it would
+        // leave the row failing isLocale() and silently fall the user back to en.
+        const normalizedLanguage = normalizeLocale(language);
+        if (normalizedLanguage) updates.language = normalizedLanguage;
         if (isGuest !== undefined) updates.isGuest = isGuest;
         if (soundsEnabled !== undefined) updates.soundsEnabled = soundsEnabled;
         if (motionEnabled !== undefined) updates.motionEnabled = motionEnabled;

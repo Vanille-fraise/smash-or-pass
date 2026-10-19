@@ -247,6 +247,18 @@ export async function getRandomPublicListPreviews(limit?: number, offset?: numbe
   return dbLists.map(mapDbPublicListPreview);
 }
 
+export type IndexableListEntry = {
+  id: string;
+  updatedAt: Date;
+};
+
+// Sitemap source: public, moderation-verified and non-empty lists with their real
+// updatedAt. Not getPublicListPreviews, which neither filters `verified` nor
+// selects `updatedAt`.
+export async function getIndexableListEntries(): Promise<IndexableListEntry[]> {
+  return await listRepo.getIndexableListEntries();
+}
+
 export async function getOwnedListSummaries(ownerId: string): Promise<OwnedSmashListSummary[]> {
   const dbLists = await listRepo.getOwnedListSummaries(ownerId);
   return dbLists.map(mapDbOwnedListSummary);

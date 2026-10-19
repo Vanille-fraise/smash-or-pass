@@ -3,6 +3,8 @@
 > Living document. Every SEO-related change updates this file. See [Section 6](#6-the-always-improving-framework) for the maintenance cadence and [Appendix C](#appendix-c--checklist) for the tracking checklist.
 >
 > Last reviewed: 2026-09-18 against Google Search Central's AI-optimization guide, structured-data & spam-policy docs, Next.js 16 metadata docs, schema.org v30.0, and the 2024→2026 core/spam-update enforcement record (Section 2.4, Appendix B).
+>
+> **Status 2026-10-19: Phase 0 and Phase 1 are implemented.** Section 1.1 below describes the pre-implementation baseline and is kept for history; the live state is tracked in [Section 3](#3-gap-analysis) and [Appendix C](#appendix-c--checklist). Canonical origin is `https://smashmaker.cards` (every `smashmaker.com` in earlier revisions of this doc was wrong). Phase 2 is deferred; recap pages are excluded from referencing by decision.
 
 ---
 
@@ -238,6 +240,19 @@ Current state vs. target state, mapped to the phase that closes each gap.
 | 16 | Search Console | Not verified | Domain verified, sitemap submitted, Generative AI performance report enabled, Index Coverage + CWV + Discover monitored | P3 |
 | 17 | Core Web Vitals monitoring | None | `web-vitals` reporting into the existing `/api/events` pipeline; INP per-route priority | P3 |
 | 18 | Indexation tracking | None | Log indexed vs. published public lists; alert on coverage drops | P3 |
+| 19 | Recap pages `/[lang]/list-reviews/[id]` | Not in gap analysis at all | **Excluded from referencing by decision (2026-10-19).** Blocked in `robots.txt` (`Disallow: /*/list-reviews/`) with no `noindex` tag, because a robots block would hide the tag from Google and converting the `"use client"` recap page to a server component was out of scope | — |
+| 20 | Locale-less duplicate routes `src/app/home/page.tsx`, `src/app/smash-list/[uuid]/page.tsx` | Not in gap analysis at all | **Unreachable, left in place.** [`src/proxy.ts`](../src/proxy.ts) 307-redirects every locale-less path, so neither page can ever be served or indexed, and being `"use client"` they cannot carry a `metadata` export. No duplicate-content risk exists. Deleting them is the correct cleanup but was out of scope for the additive-only 2026-10-19 round | — |
+| 21 | AI-crawler posture | Not in gap analysis at all | **Allow all, including training agents** (GPTBot, CCBot, Google-Extended, Applebot-Extended…). `robots.ts` carries an explicit allow block listing every agent from `AI_CRAWLER_AGENTS` so a future `*` disallow can never silently cut them off. Non-rendering crawlers get list name/creator/card count through a `<noscript>` shell on the list page and a `<noscript>` link directory on home | P0/P1 |
+
+**Implementation status (2026-10-19).** Rows 1–12 shipped (Phase 0 + Phase 1), with these deliberate deviations from the snippets below:
+
+- Row 1: no `viewport` export was added — Next already emits the viewport meta the app relies on, and changing `maximum-scale` would alter pinch-zoom behaviour, which the zero-UI-change constraint forbids.
+- Row 2: `alternates` lives on the **content pages** (`[lang]/home`, `[lang]/smash-list/[uuid]`), not the `[lang]` layout. Layout metadata is inherited by every child route, so a layout-level canonical would have been claimed by `/dashboard`, `/edit` etc. — and `/[lang]` itself 307-redirects to `/[lang]/home`, making it an invalid canonical target.
+- Row 3: the sitemap uses the new `getIndexableListEntries()` (public **and** verified, ≥1 card) rather than `getPublicListPreviews()`, and revalidates hourly instead of freezing at build time.
+- Row 9: the list page ships a `<noscript>` shell (name, creator, card count) rather than a fully server-rendered grid, because the `Deck` is a WebGL client component whose markup cannot be duplicated server-side without changing what users see.
+- Row 10: home keeps its client-fetched, personalized feed (it waits for Firebase so the server can sink decks the viewer already finished). The server half adds metadata plus a `<noscript>` link directory of the 40 most-played lists; the interactive grid moved verbatim into `HomeClient.tsx`.
+- Row 11: `SearchAction` was **not** added (sitelinks search box removed 2024-11-21) and `FAQPage` was skipped (deprecated 2026-05-07), despite the snippets below still showing them. `aggregateRating` is deferred to Phase 3 pending review-snippet compliance.
+- Rows 13, 14 (slugs, related-lists rail, visible breadcrumbs, creator pages): **deferred** — each is a DB migration, a visible UI change, or both. Breadcrumbs ship as JSON-LD only.
 
 ---
 
@@ -262,7 +277,7 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -367,7 +382,7 @@ import { Locale, i18n } from "../../i18n-config";
 import { getDictionary } from "../../get-dictionary";
 // ... existing imports unchanged ...
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 // Map app locale codes to BCP-47 / OpenGraph locale tags.
 // 'sp' is legacy and will be migrated to 'es' (see 0.6).
@@ -427,7 +442,7 @@ export async function generateMetadata({
 ```ts
 import type { MetadataRoute } from "next";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -465,7 +480,7 @@ import type { MetadataRoute } from "next";
 import { i18n } from "../i18n-config";
 import { getPublicListPreviews } from "../lib/smashLists";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 1. Static routes — home for every locale.
@@ -562,16 +577,18 @@ export type Locale = (typeof i18n)['locales'][number];
 **Migration steps (must be done together):**
 
 1. Rename the dictionary file `src/dictionaries/sp.json` → `es.json` (and update [`get-dictionary.ts`](../src/get-dictionary.ts) if it hardcodes locale filenames).
-2. Add a redirect in [`src/app/[lang]/layout.tsx`](../src/app/[lang]/layout.tsx) or a new `src/middleware.ts`: if `lang === 'sp'`, `redirect('/es' + restOfPath, 301)`.
-3. Update any hardcoded `'sp'` references across the codebase (grep for `'sp'` and `"sp"`).
+2. 301 `/sp/:path*` → `/es/:path*` in [`src/proxy.ts`](../src/proxy.ts), placed **before** locale negotiation. Next 16 replaced `middleware.ts` with the `proxy` export, so the old "add a middleware" instruction is wrong; see Appendix A.2.
+3. Update any hardcoded `'sp'` references across the codebase (grep for `'sp'` and `"sp"`). Note [`src/app/api/users/route.ts`](../src/app/api/users/route.ts) wrote `users.language` unvalidated, so a stale client bundle could re-introduce `'sp'` rows; it now normalizes through `normalizeLocale()` in [`src/i18n-config.ts`](../src/i18n-config.ts), and `drizzle/0016_backfill_language_sp_to_es.sql` backfills existing rows.
 4. Update the `LOCALE_TO_OG` map (0.2) to use `es: "es_ES"`.
 
-**Decision needed:** `pt` vs `pt-BR`. If the Portuguese audience is Brazilian, use `pt-BR` (more precise for hreflang and OG locale). If it's generic/international Portuguese, keep `pt`. This is a product decision — flag it, don't guess.
+**Status (2026-10-19): shipped.** All four steps plus the DB backfill landed together. Both dev and prod held zero `language='sp'` rows at migration time, so 0016 is an idempotent no-op kept as a guard against the build→deploy race.
+
+**Decision needed:** `pt` vs `pt-BR`. If the Portuguese audience is Brazilian, use `pt-BR` (more precise for hreflang and OG locale). If it's generic/international Portuguese, keep `pt`. This is a product decision — flag it, don't guess. **Still open as of 2026-10-19**; the code ships `pt` URLs with `og:locale pt_BR`.
 
 #### Phase 0 verification
 
-- `curl -s https://smashmaker.com/robots.txt` returns the rules.
-- `curl -s https://smashmaker.com/sitemap.xml` lists home (×4 locales) + public lists.
+- `curl -s https://smashmaker.cards/robots.txt` returns the rules.
+- `curl -s https://smashmaker.cards/sitemap.xml` lists home (×4 locales) + public lists.
 - View Source on `/en/home` shows `<link rel="alternate" hreflang="...">` for all 4 locales + x-default.
 - Facebook Sharing Debugger / Twitter Card Validator show the default OG image.
 - Favicon visible in browser tab.
@@ -595,7 +612,7 @@ import { getList } from "../../../../lib/smashLists";
 import { i18n } from "../../../../i18n-config";
 import Deck from "../../../../components/Deck";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 // Memoize so generateMetadata and the page component share one DB round-trip.
 const getListForPage = cache(async (uuid: string) => getList(uuid));
@@ -767,7 +784,7 @@ export default async function ListOGImage({
             by {creator} · {cardCount} cards
           </div>
           <div style={{ fontSize: 22, marginTop: 48, color: "#71717a" }}>
-            smashmaker.com
+            smashmaker.cards
           </div>
         </div>
       </div>
@@ -799,7 +816,7 @@ import { getRandomPublicListPreviews } from "../../../lib/smashLists";
 import { i18n } from "../../../i18n-config";
 import HomeClient from "./HomeClient";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 export const metadata: Metadata = {
   title: "Play Smash or Pass Lists",
@@ -858,7 +875,7 @@ export function JsonLd({ data }: { data: Record<string, unknown> }) {
 // src/components/seo/WebSiteSchema.tsx — root/home only
 import { JsonLd } from "./JsonLd";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 export function WebSiteSchema() {
   return (
@@ -892,7 +909,7 @@ export function WebSiteSchema() {
 // src/components/seo/OrganizationSchema.tsx — root layout
 import { JsonLd } from "./JsonLd";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 export function OrganizationSchema() {
   return (
@@ -916,7 +933,7 @@ export function OrganizationSchema() {
 import { JsonLd } from "./JsonLd";
 import type { PublicSmashList } from "../../lib/smashLists";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 export function ListJsonLd({
   list,
@@ -1010,10 +1027,10 @@ export function ListJsonLd({
 
 #### Phase 1 verification
 
-- `curl -s https://smashmaker.com/en/smash-list/[uuid] | grep -o '<title>[^<]*</title>'` shows the list name, not "Smashmaker".
+- `curl -s https://smashmaker.cards/en/smash-list/[uuid] | grep -o '<title>[^<]*</title>'` shows the list name, not "Smashmaker".
 - View Source on a list page shows `<meta property="og:title">`, `og:image`, `og:description` with list-specific values.
 - Facebook Sharing Debugger shows the dynamic OG image with list name + creator + thumbnail.
-- `curl -s https://smashmaker.com/en/home` (no JS) shows a grid of `<a href="/en/smash-list/...">` links with list names.
+- `curl -s https://smashmaker.cards/en/home` (no JS) shows a grid of `<a href="/en/smash-list/...">` links with list names.
 - Rich Results Test passes for `VideoGame`, `ItemList`, `BreadcrumbList` on a public list URL.
 - A private list URL returns `X-Robots-Tag: noindex` or `<meta name="robots" content="noindex">`.
 - A missing UUID returns HTTP 404.
@@ -1137,7 +1154,7 @@ export async function RelatedLists({
 #### Phase 2 verification
 
 - `/en/smash-list/[uuid]` 301-redirects to `/en/list/[slug]`; the slug URL returns 200 with the same content and a self-referencing canonical.
-- `curl -s https://smashmaker.com/en/list/[slug]` shows a "More lists like this" section with ≥1 real `<a href>` link.
+- `curl -s https://smashmaker.cards/en/list/[slug]` shows a "More lists like this" section with ≥1 real `<a href>` link.
 - [Rich Results Test](https://search.google.com/test/rich-results) shows the breadcrumb trail.
 - Search Console URL Inspection confirms the slug URL is indexable and the UUID URL resolves as a redirect.
 - Crawl depth: every public list is reachable from home within ≤3 clicks.
@@ -1267,7 +1284,7 @@ The hreflang `languages` map is built identically in `[lang]/layout.tsx` (0.2) a
 // src/lib/seo.ts
 import { i18n } from "../i18n-config";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.com";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://smashmaker.cards";
 
 /** Absolute, canonical site URL for a path. */
 export function siteUrl(path = "/"): string {
@@ -1301,29 +1318,21 @@ alternates: {
 }
 ```
 
-#### A.2 Legacy-locale 301 redirect (`src/middleware.ts`)
+#### A.2 Legacy-locale 301 redirect (`src/proxy.ts`)
 
-Supports the `sp` → `es` fix (0.6) without touching every route:
+Supports the `sp` → `es` fix (0.6) without touching every route. **Next 16 has no
+`middleware.ts`** — the request hook is the `proxy` export in
+[`src/proxy.ts`](../src/proxy.ts), whose matcher already excludes `/api` and any
+path containing a dot. The redirect must run before locale negotiation, or `/sp`
+negotiates to `/en/sp/...`:
 
 ```ts
-// src/middleware.ts
-import { NextRequest, NextResponse } from "next/server";
-
-// Legacy locale code -> valid ISO 639-1. 'sp' was never valid; Spanish is 'es'.
-const LOCALE_REDIRECTS: Record<string, string> = { sp: "es" };
-
-export function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
-  const [, first, ...rest] = pathname.split("/");
-  const target = first ? LOCALE_REDIRECTS[first] : undefined;
-  if (!target) return NextResponse.next();
-
-  const url = req.nextUrl.clone();
-  url.pathname = `/${target}${rest.length ? `/${rest.join("/")}` : ""}`;
-  return NextResponse.redirect(url, 301); // permanent — preserves link equity
+// src/proxy.ts — inside export function proxy(request), before negotiation
+if (pathname === '/sp' || pathname.startsWith('/sp/')) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/es${pathname.slice('/sp'.length)}`;
+    return NextResponse.redirect(url, 301); // permanent — preserves link equity
 }
-
-export const config = { matcher: "/sp/:path*" };
 ```
 
 #### A.3 Sitemap sharding (when the catalog grows past ~45k URLs)
@@ -1359,7 +1368,9 @@ export default async function sitemap({
 }
 ```
 
-> `countPublicLists()` and the `{ offset, limit }` option on `getPublicListPreviews()` do not exist yet — add them to [`src/lib/smashLists.ts`](../src/lib/smashLists.ts) / [`src/db/repositories/lists.ts`](../src/db/repositories/lists.ts) only when sharding becomes necessary. Not needed at launch.
+> The `{ offset, limit }` option on `getPublicListPreviews()` **does exist** (added before this doc was last reviewed) at [`src/lib/smashLists.ts`](../src/lib/smashLists.ts) / [`src/db/repositories/lists.ts`](../src/db/repositories/lists.ts), so sharding only needs `countPublicLists()`. Not needed at current catalog size (~90 indexable lists as of 2026-10-19).
+>
+> Sharding must also filter `verified`: `getPublicListPreviews()` filters `privacy='public'` only, which would index unmoderated lists. The shipped [`src/app/sitemap.ts`](../src/app/sitemap.ts) uses `getIndexableListEntries()` (`privacy='public' AND verified='verified'` with ≥1 card) and real `lists.updatedAt` for `lastmod`.
 
 ### Appendix B — Sources
 
@@ -1435,27 +1446,28 @@ All URLs verified reachable on **2026-09-18**. Google-official sources are liste
 
 Tick-box version of the gap analysis (Section 3) for PR tracking. Copy into the PR description for any SEO-related change.
 
-**Phase 0 — Foundations**
-- [ ] Root `metadata`: title template, description, `robots`, `metadataBase`, OG/Twitter defaults
-- [ ] `viewport` export (not the deprecated `metadata.viewport`)
-- [ ] `[lang]/layout.tsx` `generateMetadata` with symmetric hreflang + `x-default`
-- [ ] `sitemap.ts` (home per locale + public verified lists, real `lastModified`)
-- [ ] `robots.ts` (allow `/`; disallow `/api/`, `/edit`, `/dashboard`, `/preview/`, `/sound-test/`, `/smashed`; sitemap + host)
-- [ ] `favicon.ico`, `icon.svg`, `apple-icon.png`
-- [ ] Global `opengraph-image.tsx` default
-- [ ] `sp` → `es` migration + 301 redirect; `pt` vs `pt-BR` decision recorded
+**Phase 0 — Foundations** (shipped 2026-10-19)
+- [x] Root `metadata`: title template, description, `robots`, `metadataBase`, OG/Twitter defaults
+- [ ] `viewport` export (not the deprecated `metadata.viewport`) — **deliberately skipped**: Next already emits the viewport meta the app depends on, and adding `maximum-scale` would change pinch-zoom, which the zero-UI-change constraint forbids
+- [x] `[lang]` hreflang cluster, symmetric + `x-default` — emitted from the **content pages** (`[lang]/home`, `[lang]/smash-list/[uuid]`), not the layout, because layout metadata is inherited by every child route
+- [x] `sitemap.ts` (home per locale + public verified lists, real `lastModified`), hourly `revalidate`
+- [x] `robots.ts` (allow `/`; disallow `/api/`, `/*/edit`, `/*/dashboard`, `/*/preview/`, `/*/sound-test`, `/*/smashed`, `/*/list-creation`, `/*/list-reviews/`; sitemap + host; explicit AI-agent allow block)
+- [x] `favicon.ico`, `icon.svg`, `apple-icon.png` (the first two pre-existed as App Router conventions; `apple-icon.png` generated from `public/logo.svg`)
+- [x] Global `opengraph-image.tsx` default — lives at `[lang]/home/opengraph-image.tsx`: file conventions do not inherit from a parent segment, and a root-level one was 307-redirected by the locale proxy into a 404
+- [x] `sp` → `es` migration + 301 redirect (in `src/proxy.ts`, before negotiation) + `drizzle/0016` backfill + `normalizeLocale()` at the users API write sites
+- [ ] `pt` vs `pt-BR` decision recorded — **still open**; ships as `pt` URLs with `og:locale pt_BR`
 
-**Phase 1 — Per-page metadata + server-rendered content**
-- [ ] `smash-list/[uuid]` `generateMetadata` (title/description/OG/canonical/hreflang from `getList`, deduped via `cache()`)
-- [ ] `noindex` for private/unlisted/unverified; `notFound()` for missing
-- [ ] Per-list `opengraph-image.tsx` via `ImageResponse` (no gradients; reuse palette)
-- [ ] Server-rendered HTML shell (list name, creator, card count) before `Deck` hydrates
-- [ ] Home grid split into server component + client child (crawlable `<a href>` links)
-- [ ] JSON-LD: `WebSite` + `Organization` (root); `["VideoGame","WebApplication"]` + `ItemList` + `BreadcrumbList` + `Person` (list)
-- [ ] Branded `not-found.tsx`
-- [ ] Rich Results Test passes; Facebook/Twitter debuggers show the per-list card
+**Phase 1 — Per-page metadata + server-rendered content** (shipped 2026-10-19)
+- [x] `smash-list/[uuid]` `generateMetadata` (title/description/OG/canonical/hreflang from `getList`, deduped via `cache()`)
+- [x] `noindex` for private/unlisted/unverified; `notFound()` for missing (a bogus UUID now returns HTTP 404 instead of 200-with-empty-Deck)
+- [x] Per-list `opengraph-image.tsx` via `ImageResponse` (no gradients; palette from `OG_COLORS`); thumbnails transcoded through sharp because R2 serves WebP and satori has no WebP decoder
+- [x] Server-rendered HTML shell (list name, creator, card count) — as a `<noscript>` block, since the `Deck` is a WebGL client component and duplicating its markup server-side would change what users see
+- [x] Home split into server component + client child (`HomeClient.tsx`); crawlable `<a href>` links ship in a `<noscript>` directory of the 40 most-played lists, while the personalized feed stays client-fetched
+- [x] JSON-LD: `WebSite` + `Organization` (layout); `["VideoGame","WebApplication"]` + `offers` + `ItemList` + `BreadcrumbList` + `Person` (list). `SearchAction` intentionally omitted (sitelinks search box removed 2024-11-21)
+- [x] `not-found.tsx` — existing loader-then-redirect page retained unchanged (zero-UI constraint)
+- [ ] Rich Results Test passes; Facebook/Twitter debuggers show the per-list card — pending a production deploy
 
-**Phase 2 — Programmatic SEO & internal linking**
+**Phase 2 — Programmatic SEO & internal linking** (deferred 2026-10-19 — every item is a DB migration, a visible UI change, or both; breadcrumbs ship as JSON-LD only)
 - [ ] `slug` column + Drizzle migration + backfill (reviewed SQL)
 - [ ] `/list/[slug]` route + 301 from `/smash-list/[uuid]`
 - [ ] Related-lists rail (server-rendered, real anchor text, `ugc nofollow` on user links)
@@ -1478,4 +1490,5 @@ Tick-box version of the gap analysis (Section 3) for PR tracking. Copy into the 
 |------|--------|----------------|
 | 2026-09-18 | Initial report authored. Researched against Google's AI-optimization guide, structured-data docs, spam policies, sitemap/URL/link docs, web.dev CWV, Next.js 16 metadata, and 2026 programmatic-SEO/Discover research (Appendix B). | Baseline. Documented current bare SEO posture; produced 4-phase blueprint + gap analysis + checklists. |
 | 2026-09-18 | Accuracy pass on rich-result claims. Corrected: `WebSite`+`SearchAction` sitelinks search box (removed Nov 21 2024), `VideoGame` (no rich result unless co-typed + `offers` + rating), `ItemList` (carousel = Recipe/Course/Movie/Restaurant only). Corrected the scaled-content-abuse timeline (policy from Mar 2024; enforced via Aug 2025 / Dec 2025 / Mar 2026 / Aug 2026 updates — not a single "Mar 2026 core update"). Noted Google ignores sitemap `priority`/`changefreq`. | Prevents wasted effort on dead SERP features; keeps the programmatic-SEO story defensible. |
+| 2026-10-19 | **Phase 0 + Phase 1 implemented** (crawling, indexing, per-list referencing). New: `src/lib/seo.ts`, `robots.ts`, `sitemap.ts`, per-locale + per-list `generateMetadata`, per-list and home `opengraph-image.tsx`, `apple-icon.png`, `src/components/seo/*` JSON-LD, `<noscript>` crawler shells on home and the list page. `sp`→`es` fully migrated incl. `drizzle/0016` backfill and a `proxy.ts` 301. Canonical origin fixed to `smashmaker.cards` throughout this doc (the blueprint's `smashmaker.com` never existed). Appendix A.2 rewritten for Next 16's `proxy` export; A.3 corrected (`offset`/`limit` exist; sitemap must filter `verified`). Gap rows added for recap pages (excluded, robots-blocked), locale-less duplicate routes (unreachable behind the proxy, left in place) and the AI-crawler posture (allow all incl. training). Phase 2 deferred. | Verified: sitemap lists only public+verified non-empty lists with real `lastmod`; private/unlisted/unverified lists emit `noindex` and still render; bogus UUID → 404; `/sp/home` → 301 `/es/home`; both OG images render 1200×630 flat-color PNGs; before/after headless screenshots show identical layout boxes (additions are zero-size) and list-page pixel diff within the same-server noise floor. |
 | _next_ | _(append a row per SEO change: what, when, observed impact)_ | |

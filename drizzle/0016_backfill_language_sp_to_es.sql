@@ -1,0 +1,11 @@
+-- Custom SQL migration file, put your code below! --
+-- 'sp' was never a valid ISO 639-1 code and has been replaced by 'es' in
+-- src/i18n-config.ts. Rows still carrying 'sp' would fail isLocale() and fall
+-- back to English, so reconcile them here.
+--
+-- Verified 2026-10-19 against both the dev and production databases: zero rows
+-- currently store 'sp' (dev: en 1958 / pt 4 / fr 3; prod: en 2320 / fr 6). The
+-- statement is therefore a no-op today and is kept because it is idempotent and
+-- covers any row written between this build and the moment the new client
+-- bundle replaces the cached one that still posts 'sp'.
+UPDATE "users" SET "language" = 'es' WHERE "language" = 'sp';

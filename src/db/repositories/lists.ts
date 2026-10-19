@@ -201,6 +201,33 @@ export async function getPublicListPreviews(options: {
     return await queryBuilder.limit(options.limit);
 }
 
+export type DbIndexableListEntry = {
+    id: string;
+    updatedAt: Date;
+};
+
+// Sitemap source. Kept separate from getPublicListPreviews on purpose: that one
+// filters on privacy alone and selects neither `verified` nor `updatedAt`, while
+// the sitemap must not advertise unmoderated lists and needs a real timestamp
+// (Google discounts a <lastmod> that moves on every deploy). Ordered by id so
+// the emitted sitemap is stable across builds.
+export async function getIndexableListEntries(): Promise<DbIndexableListEntry[]> {
+    return await db
+        .select({
+            id: lists.id,
+            updatedAt: lists.updatedAt,
+        })
+        .from(lists)
+        .where(
+            and(
+                eq(lists.privacy, 'public'),
+                eq(lists.verified, 'verified'),
+                sql`exists (select 1 from ${cards} where ${cards.listId} = ${lists.id})`
+            )
+        )
+        .orderBy(asc(lists.id));
+}
+
 export async function getRandomPublicListPreviews(options: {
     limit?: number;
     offset?: number;

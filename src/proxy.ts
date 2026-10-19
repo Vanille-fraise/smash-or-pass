@@ -33,6 +33,15 @@ export function proxy(request: NextRequest) {
         return new NextResponse(null, { status: 404 });
     }
 
+    // Legacy 'sp' URLs. 'sp' is no longer a configured locale, so without this
+    // they fall through to negotiation below and become /en/sp/home. Permanent
+    // 301 so links already shared onto the old prefix pass their equity on.
+    if (pathname === '/sp' || pathname.startsWith('/sp/')) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/es${pathname.slice('/sp'.length)}`;
+        return NextResponse.redirect(url, 301);
+    }
+
     // API routes never carry a locale prefix. Required now that the matcher
     // admits /api/preview/*: without this, dev would 307 every preview API call
     // to /en/api/preview/... and break it.
