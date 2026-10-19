@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { AuthModalContent } from "../../../../components/AuthModal";
-import CompleteProfileModal from "../../../../components/CompleteProfileModal";
 import EditProfileModal from "../../../../components/EditProfileModal";
 import ReportBugModal from "../../../../components/ReportBugModal";
 import VisibilityChangeModal from "../../../../components/VisibilityChangeModal";
@@ -205,7 +204,7 @@ export default function PreviewDoodlePage() {
                 </button>
             )}
 
-            <CompleteProfileModal isOpen={modalId === "complete"} />
+            <EditProfileModal isOpen={modalId === "complete"} mode="complete" />
             <EditProfileModal isOpen={modalId === "edit"} onClose={close} />
             <ReportBugModal isOpen={modalId === "bug"} onClose={close} />
             <VisibilityChangeModal

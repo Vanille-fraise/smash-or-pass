@@ -7,7 +7,7 @@ import RepositionButton from "./RepositionButton";
 import ImageRepositionOverlay from "./ImageRepositionOverlay";
 import { useLanguage } from "../context/LanguageContext";
 import { useReframeSession } from "../hooks/useReframeSession";
-import { fileFromImageUrl, normalizedImageFile, type CropRect, type ImageVariant } from "../lib/imageProcessing";
+import { fileFromImageUrl, type CropRect, type ImageVariant } from "../lib/imageProcessing";
 import { processAndUploadImage } from "../lib/imageUpload";
 
 export type ImageUploadProps = {
@@ -41,15 +41,12 @@ export default function ImageUpload({ value, onChange, onPasteClick, hideLabel, 
       // Basic client-side check, robust check is in the utility
       if (!file.type.startsWith("image/")) return;
 
+      beginSession(URL.createObjectURL(file), file);
       setEditing(false);
       setIsUploading(true);
       setProcessingStatus("Optimizing image...");
       try {
-        // A vector is stamped with an explicit pixel size first, so the reframe
-        // editor measures the same source the upload pipeline goes on to rasterize.
-        const source = await normalizedImageFile(file);
-        beginSession(URL.createObjectURL(source), source);
-        const { url, filename: finalName } = await processAndUploadImage(source, {
+        const { url, filename: finalName } = await processAndUploadImage(file, {
           variant,
           filename,
           onProgress: setProcessingStatus

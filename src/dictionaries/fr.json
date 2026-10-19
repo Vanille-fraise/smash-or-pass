@@ -55,12 +55,14 @@
     },
     "profile": {
         "edit": "Modifier le profil",
+        "complete": "Compléter votre profil",
         "username": "Nom d'utilisateur",
         "username_hint": "Le nom d'utilisateur sera affiché lors d'une partie ou du partage d'un deck.",
         "language": "Langue",
         "save": "Enregistrer",
         "cancel": "Annuler",
         "saving": "Enregistrement...",
+        "get_started": "Commencer",
         "report_bug": {
             "open": "Signaler un bug",
             "title": "Nous contacter ou signaler un bug",

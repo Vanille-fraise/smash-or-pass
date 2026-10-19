@@ -12,7 +12,6 @@ import { PHONE_SWIPE_MAX_WIDTH_PX } from "../lib/constants";
 import { EVENT } from "@/lib/analytics/events";
 import AuthModal from "./AuthModal";
 import BurgerMenu, { BurgerElement } from "./BurgerMenu";
-import CompleteProfileModal from "./CompleteProfileModal";
 import CreateListButton, { createListHref } from "./CreateListButton";
 import EditProfileModal from "./EditProfileModal";
 import ReportBugModal from "./ReportBugModal";
@@ -349,7 +348,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
       />
-      <CompleteProfileModal isOpen={isNewUser && !isGuest} />
+      <EditProfileModal isOpen={isNewUser && !isGuest} mode="complete" />
       <EditProfileModal
         isOpen={editProfileOpen}
         onClose={() => setEditProfileOpen(false)}

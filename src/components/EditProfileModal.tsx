@@ -11,17 +11,24 @@ import { isValidUsername, USERNAME_RULES_MESSAGE } from "../lib/validators";
 
 type EditProfileModalProps = {
     isOpen: boolean;
-    onClose: () => void;
+    // Absent in "complete" mode: the new-user gate has no way out but saving.
+    onClose?: () => void;
+    mode?: "edit" | "complete";
 };
 
 import { useRouter } from "next/navigation";
 import { useLanguage } from "../context/LanguageContext";
-import { i18n, withLocale } from "../i18n-config";
+import { i18n, isLocale, withLocale } from "../i18n-config";
 
-export default function EditProfileModal({ isOpen, onClose }: EditProfileModalProps) {
-    const { user, username: currentUsername, photoURL: currentPhotoURL, language: currentLanguage, updateProfile } = useAuth();
+export default function EditProfileModal({ isOpen, onClose, mode = "edit" }: EditProfileModalProps) {
+    const { user, username: currentUsername, photoURL: currentPhotoURL, language: currentLanguage, updateProfile, completeProfile, detectedGoogleLang } = useAuth();
     const { dictionary, lang } = useLanguage();
     const router = useRouter();
+
+    const isComplete = mode === "complete";
+    // Google reports "es" where this app uses "sp"; anything else must match exactly.
+    const googleLang = detectedGoogleLang === "es" ? "sp" : detectedGoogleLang;
+    const detectedLang = googleLang && isLocale(googleLang) ? googleLang : null;
 
     const [username, setUsername] = useState("");
     const [image, setImage] = useState<string | null>(null);
@@ -33,11 +40,10 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
         if (isOpen) {
             setUsername(currentUsername || "");
             setImage(currentPhotoURL || user?.photoURL || null);
-            // Default to current lang context, or user preference if available
-            setSelectedLang(currentLanguage || lang);
+            setSelectedLang(currentLanguage || detectedLang || lang);
             setError(null);
         }
-    }, [isOpen, currentUsername, currentPhotoURL, currentLanguage, user, lang]);
+    }, [isOpen, currentUsername, currentPhotoURL, currentLanguage, detectedLang, user, lang]);
 
     if (!isOpen || !user) return null;
 
@@ -53,14 +59,20 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                 throw new Error(USERNAME_RULES_MESSAGE);
             }
 
-            await updateProfile(finalUsername, image, selectedLang);
+            if (isComplete) {
+                // No redirect here: LanguageRedirectGuard picks up the language
+                // completeProfile stores and replaces the route with a toast.
+                await completeProfile(finalUsername, image, selectedLang);
+            } else {
+                await updateProfile(finalUsername, image, selectedLang);
 
-            // If language changed, redirect
-            if (selectedLang !== lang) {
-                router.push(withLocale(window.location.pathname, selectedLang));
+                // If language changed, redirect
+                if (selectedLang !== lang) {
+                    router.push(withLocale(window.location.pathname, selectedLang));
+                }
+
+                onClose?.();
             }
-
-            onClose();
         } catch (err: unknown) {
             console.error(err);
             if (err instanceof Error) {
@@ -74,9 +86,9 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose}>
+        <Modal isOpen={isOpen} onClose={onClose} closable={!isComplete}>
                 <Text variant="h2" className="mb-6 text-center">
-                    {dictionary.profile.edit}
+                    {isComplete ? dictionary.profile.complete : dictionary.profile.edit}
                 </Text>
 
                 {error && (
@@ -121,22 +133,32 @@ export default function EditProfileModal({ isOpen, onClose }: EditProfileModalPr
                         </select>
                     </div>
 
-                    <div className="flex gap-3">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className={`flex-1 rounded-md border py-2 ${BUTTON_TEXT_CLASS} border-zinc-700 text-zinc-300 hover:bg-zinc-800`}
-                        >
-                            {dictionary.profile.cancel}
-                        </button>
+                    {isComplete ? (
                         <button
                             type="submit"
-                            disabled={loading}
-                            className={`flex-1 rounded-md py-2 ${BUTTON_TEXT_CLASS} disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200`}
+                            disabled={loading || !username.trim()}
+                            className={`w-full rounded-md py-2 ${BUTTON_TEXT_CLASS} disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200`}
                         >
-                            {loading ? dictionary.profile.saving : dictionary.profile.save}
+                            {loading ? dictionary.profile.saving : dictionary.profile.get_started}
                         </button>
-                    </div>
+                    ) : (
+                        <div className="flex gap-3">
+                            <button
+                                type="button"
+                                onClick={onClose}
+                                className={`flex-1 rounded-md border py-2 ${BUTTON_TEXT_CLASS} border-zinc-700 text-zinc-300 hover:bg-zinc-800`}
+                            >
+                                {dictionary.profile.cancel}
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className={`flex-1 rounded-md py-2 ${BUTTON_TEXT_CLASS} disabled:opacity-50 bg-white text-zinc-900 hover:bg-zinc-200`}
+                            >
+                                {loading ? dictionary.profile.saving : dictionary.profile.save}
+                            </button>
+                        </div>
+                    )}
                 </form>
         </Modal>
     );
