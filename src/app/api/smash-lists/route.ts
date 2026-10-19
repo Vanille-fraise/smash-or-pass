@@ -52,7 +52,12 @@ export async function GET(request: NextRequest) {
   }
 
   if (scope === RANDOM_PUBLIC_LISTS_SCOPE) {
-    const lists = await getRandomPublicListPreviews(PUBLIC_LIST_PREVIEW_LIMIT, offset, seed);
+    // Optional: a known viewer lets the query sink the decks they already finished.
+    // Without a token (signed-out visitor or crawler) the feed keeps its plain
+    // shuffled order.
+    const authResult = await verifyAuth(request);
+    const viewerId = authResult.authenticated ? authResult.userId : undefined;
+    const lists = await getRandomPublicListPreviews(PUBLIC_LIST_PREVIEW_LIMIT, offset, seed, viewerId);
     return NextResponse.json(lists);
   }
 

@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql } from 'drizzle-orm';
 import { db } from '../index';
-import { lists, cards, users, reviews, cardImages } from '../schema';
+import { lists, cards, users, reviews, reviewVotes, cardImages } from '../schema';
 import { PUBLIC_LISTS_PAGE_SIZE } from '../../lib/listPagination';
 
 export type DbCard = typeof cards.$inferSelect & {
@@ -113,6 +113,37 @@ function buildPublicListPreviewQueryParts() {
     return { cardCounts, playCounts };
 }
 
+// Per-viewer aggregates that decide whether a deck is finished, i.e. whether the
+// viewer already swiped every card they are allowed to see. Only built when a viewer
+// is known: both are joined into the browse feed to sink finished decks to the end.
+function buildViewerDeckProgress(viewerId: string) {
+    // Distinct cards, because a handful of replay races left the same card voted twice
+    // on one review.
+    const viewerVotes = db
+        .select({
+            listId: reviews.listId,
+            swipedCount: sql<number>`count(distinct ${reviewVotes.cardId})::int`.as('swiped_count'),
+        })
+        .from(reviews)
+        .innerJoin(reviewVotes, eq(reviewVotes.reviewId, reviews.id))
+        .where(eq(reviews.userId, viewerId))
+        .groupBy(reviews.listId)
+        .as('viewer_votes');
+
+    const playableCounts = db
+        .select({
+            listId: cards.listId,
+            // Same denominator as countPlayableCards: a deck's creator can swipe every
+            // card, anyone else only its verified ones.
+            playableCount: sql<number>`count(*) filter (where ${cards.verified} = 'verified' or ${cards.creatorId} = ${viewerId})::int`.as('playable_count'),
+        })
+        .from(cards)
+        .groupBy(cards.listId)
+        .as('playable_counts');
+
+    return { viewerVotes, playableCounts };
+}
+
 function buildPublicListPreviewSelect({
     cardCounts,
     playCounts,
@@ -174,6 +205,7 @@ export async function getRandomPublicListPreviews(options: {
     limit?: number;
     offset?: number;
     seed?: string;
+    viewerId?: string;
 } = {}): Promise<DbPublicListPreview[]> {
     const queryParts = buildPublicListPreviewQueryParts();
     const limit = options.limit ?? PUBLIC_LIST_PREVIEW_LIMIT;
@@ -183,13 +215,22 @@ export async function getRandomPublicListPreviews(options: {
     const orderKey = options.seed
         ? sql`md5(${lists.id} || ${options.seed})`
         : RANDOM_PUBLIC_LIST_ORDER;
-    // The first NEW_LIST_PROMOTION_LIMIT new decks in shuffle order jump to the
-    // front; every other deck keeps its plain shuffle position. Both keys are
-    // pure functions of (id, seed), so the permutation stays total and offset
-    // paging still never repeats a deck. Skipped without a seed, where the
-    // order is already unstable across requests.
-    const newListRank = sql`row_number() over (partition by ${IS_NEW_LIST} order by ${orderKey})`;
-    const promotion = sql`(case when ${IS_NEW_LIST} and ${newListRank} <= ${NEW_LIST_PROMOTION_LIMIT} then 0 else 1 end)`;
+    const progress = options.viewerId ? buildViewerDeckProgress(options.viewerId) : undefined;
+    // Without a viewer the predicate is a constant false, so signed-out visitors and
+    // crawlers keep the exact unpersonalized order.
+    const isFinished = progress
+        ? sql<boolean>`(coalesce(${progress.viewerVotes.swipedCount}, 0) >= ${progress.playableCounts.playableCount} and coalesce(${progress.playableCounts.playableCount}, 0) > 0)`
+        : sql<boolean>`false`;
+    const finishedLast = sql`(case when ${isFinished} then 1 else 0 end)`;
+    // The first NEW_LIST_PROMOTION_LIMIT promotable decks in shuffle order jump to the
+    // front; every other deck keeps its plain shuffle position. A finished deck is on
+    // its way to the bottom anyway, so it is excluded here rather than spending one of
+    // the slots. All keys are pure functions of (id, seed) plus the viewer's own votes,
+    // so the permutation stays total and offset paging still never repeats a deck.
+    // Skipped without a seed, where the order is already unstable across requests.
+    const promotable = sql`(${IS_NEW_LIST} and not ${isFinished})`;
+    const newListRank = sql`row_number() over (partition by ${promotable} order by ${orderKey})`;
+    const promotion = sql`(case when ${promotable} and ${newListRank} <= ${NEW_LIST_PROMOTION_LIMIT} then 0 else 1 end)`;
 
     const queryBuilder = db
         .select(buildPublicListPreviewSelect(queryParts))
@@ -197,8 +238,17 @@ export async function getRandomPublicListPreviews(options: {
         .innerJoin(users, eq(lists.creatorId, users.id))
         .leftJoin(queryParts.cardCounts, eq(queryParts.cardCounts.listId, lists.id))
         .leftJoin(queryParts.playCounts, eq(queryParts.playCounts.listId, lists.id))
+        .$dynamic();
+
+    if (progress) {
+        queryBuilder
+            .leftJoin(progress.viewerVotes, eq(progress.viewerVotes.listId, lists.id))
+            .leftJoin(progress.playableCounts, eq(progress.playableCounts.listId, lists.id));
+    }
+
+    queryBuilder
         .where(and(eq(lists.privacy, 'public'), eq(lists.verified, 'verified')))
-        .orderBy(...(options.seed ? [promotion, orderKey] : [orderKey]))
+        .orderBy(...(options.seed ? [finishedLast, promotion, orderKey] : [orderKey]))
         .limit(limit);
 
     if (options.offset !== undefined) {

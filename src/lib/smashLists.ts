@@ -242,8 +242,8 @@ export async function getPublicListPreviews(query?: string, limit?: number, offs
   return dbLists.map(mapDbPublicListPreview);
 }
 
-export async function getRandomPublicListPreviews(limit?: number, offset?: number, seed?: string): Promise<PublicSmashListPreview[]> {
-  const dbLists = await listRepo.getRandomPublicListPreviews({ limit, offset, seed });
+export async function getRandomPublicListPreviews(limit?: number, offset?: number, seed?: string, viewerId?: string): Promise<PublicSmashListPreview[]> {
+  const dbLists = await listRepo.getRandomPublicListPreviews({ limit, offset, seed, viewerId });
   return dbLists.map(mapDbPublicListPreview);
 }
 
