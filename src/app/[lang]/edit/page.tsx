@@ -99,7 +99,6 @@ export default function EditSmashListsPage() {
     <Sidebar title={dictionary.editor.my_lists} footer={
       <CreateListButton
         href={createListHref(navLang)}
-        showGuestLabel
         analyticsId={EVENT.editCreateList}
         className="w-full"
       />
