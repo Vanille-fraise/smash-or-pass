@@ -1,0 +1,2233 @@
+{
+  "name": "BoJack Horseman",
+  "slug": "bojack-horseman",
+  "category": "Trending shows",
+  "sourceType": "fandom-category-pageimages",
+  "sourceHost": "bojackhorseman.fandom.com",
+  "sourceCategories": [
+    "Main characters",
+    "Prominent Characters",
+    "Recurring characters",
+    "Wikipedia: List of BoJack Horseman characters"
+  ],
+  "rosterUnionSource": "https://en.wikipedia.org/wiki/List_of_BoJack_Horseman_characters",
+  "coverageNotes": "Source-backed from bojackhorseman.fandom.com categories Main characters, Prominent Characters, Recurring characters, unioned with the Wikipedia character list. The union is required because Crackerjack Sugarman, Honey Sugarman, Joseph Sugarman, Hank Hippopopalous, Paige Sinclair and Sebastian St. Clair carry only the \"Minor characters\" category and are missing from \"Recurring characters\". Real-person cameos, unseen characters, groups, unnamed background entries, deletion candidates, under-16 or teen-depiction characters, and entries with no page-attached image were skipped; every card must have an image.",
+  "itemCount": 124,
+  "items": [
+    {
+      "name": "BoJack Horseman",
+      "fileName": "BoJack Horseman.webp",
+      "contentType": "image/webp",
+      "bytes": 26634,
+      "width": 299,
+      "height": 168,
+      "pixelCount": 50232,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/f/fa/S1E02_Infamous_picture_of_Bojack_sneezing_on_Marisa_Tomei_picture_.jpg/revision/latest?cb=20220418141725",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/The_Sneezing_Picture",
+      "sourceTitle": "The Sneezing Picture",
+      "sourceType": "fandom-page-image"
+    },
+    {
+      "name": "Diane Nguyen",
+      "fileName": "Diane Nguyen.webp",
+      "contentType": "image/webp",
+      "bytes": 70810,
+      "width": 428,
+      "height": 1161,
+      "pixelCount": 496908,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/a1/Diane_Season_Six_Pt2.png/revision/latest?cb=20200426050201",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Diane_Nguyen",
+      "sourceTitle": "Diane Nguyen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mr. Peanutbutter",
+      "fileName": "Mr. Peanutbutter.webp",
+      "contentType": "image/webp",
+      "bytes": 25768,
+      "width": 177,
+      "height": 566,
+      "pixelCount": 100182,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/4/4b/Mr._Peanutbutter_casual.png/revision/latest?cb=20190314203721",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Mr._Peanutbutter",
+      "sourceTitle": "Mr. Peanutbutter",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Princess Carolyn",
+      "fileName": "Princess Carolyn.webp",
+      "contentType": "image/webp",
+      "bytes": 77690,
+      "width": 534,
+      "height": 1299,
+      "pixelCount": 693666,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/de/Princess_Carolyn.png/revision/latest?cb=20171017002131",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Princess_Carolyn",
+      "sourceTitle": "Princess Carolyn",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Todd Chavez",
+      "fileName": "Todd Chavez.webp",
+      "contentType": "image/webp",
+      "bytes": 71864,
+      "width": 504,
+      "height": 1350,
+      "pixelCount": 680400,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/53/Todd_Chavez.png/revision/latest?cb=20171017000218",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Todd_Chavez",
+      "sourceTitle": "Todd Chavez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ana Spanakopita",
+      "fileName": "Ana Spanakopita.webp",
+      "contentType": "image/webp",
+      "bytes": 88294,
+      "width": 1028,
+      "height": 1380,
+      "pixelCount": 1418640,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/9/98/Ana_Spanikopita_pic.jpg/revision/latest?cb=20160808032553",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Ana_Spanakopita",
+      "sourceTitle": "Ana Spanakopita",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Beatrice Horseman",
+      "fileName": "Beatrice Horseman.webp",
+      "contentType": "image/webp",
+      "bytes": 102896,
+      "width": 610,
+      "height": 803,
+      "pixelCount": 489830,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/51/Old_Beatrice_Horseman_Season_4.png/revision/latest?cb=20171127015940",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Beatrice_Horseman",
+      "sourceTitle": "Beatrice Horseman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Butterscotch Horseman",
+      "fileName": "Butterscotch Horseman.webp",
+      "contentType": "image/webp",
+      "bytes": 23300,
+      "width": 199,
+      "height": 523,
+      "pixelCount": 104077,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/b/b9/Butterscotch_Old.png/revision/latest?cb=20171127044233",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Butterscotch_Horseman",
+      "sourceTitle": "Butterscotch Horseman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Charlotte Carson",
+      "fileName": "Charlotte Carson.webp",
+      "contentType": "image/webp",
+      "bytes": 30960,
+      "width": 177,
+      "height": 543,
+      "pixelCount": 96111,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/11/Charlotte_Moore-Carson.png/revision/latest?cb=20190104015750",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Charlotte_Carson",
+      "sourceTitle": "Charlotte Carson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Doctor Champ",
+      "fileName": "Doctor Champ.webp",
+      "contentType": "image/webp",
+      "bytes": 44928,
+      "width": 270,
+      "height": 663,
+      "pixelCount": 179010,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/17/Doctor_Champ.png/revision/latest?cb=20200102185707",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Doctor_Champ",
+      "sourceTitle": "Doctor Champ",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Flip McVicker",
+      "fileName": "Flip McVicker.webp",
+      "contentType": "image/webp",
+      "bytes": 43432,
+      "width": 292,
+      "height": 712,
+      "pixelCount": 207904,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/2/2c/Season_5_Flip_McVicker.png/revision/latest?cb=20190202173220",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Flip_McVicker",
+      "sourceTitle": "Flip McVicker",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gina Cazador",
+      "fileName": "Gina Cazador.webp",
+      "contentType": "image/webp",
+      "bytes": 44530,
+      "width": 341,
+      "height": 858,
+      "pixelCount": 292578,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/2/23/Gina_Cazador_casual_outfit.png/revision/latest?cb=20200707062911",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Gina_Cazador",
+      "sourceTitle": "Gina Cazador",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Herb Kazzaz",
+      "fileName": "Herb Kazzaz.webp",
+      "contentType": "image/webp",
+      "bytes": 167048,
+      "width": 765,
+      "height": 1511,
+      "pixelCount": 1155915,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/c/c2/Herb_Kazazz_The_Telescope_2014.png/revision/latest?cb=20181229094200",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Herb_Kazzaz",
+      "sourceTitle": "Herb Kazzaz",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Hollyhock",
+      "fileName": "Hollyhock.webp",
+      "contentType": "image/webp",
+      "bytes": 105552,
+      "width": 793,
+      "height": 1536,
+      "pixelCount": 1218048,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/3/30/Hollyhock_1.png/revision/latest?cb=20180630205417",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Hollyhock_Manheim-Mannheim-Guerrero-Robinson-Zilberschlag-Hsung-Fonzerelli-McQuack",
+      "sourceTitle": "Hollyhock Manheim-Mannheim-Guerrero-Robinson-Zilberschlag-Hsung-Fonzerelli-McQuack",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kelsey Jannings",
+      "fileName": "Kelsey Jannings.webp",
+      "contentType": "image/webp",
+      "bytes": 51304,
+      "width": 249,
+      "height": 824,
+      "pixelCount": 205176,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/8/8f/Kelsey_Jannings.png/revision/latest?cb=20180329230706",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Kelsey_Jannings",
+      "sourceTitle": "Kelsey Jannings",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Lenny Turteltaub",
+      "fileName": "Lenny Turteltaub.webp",
+      "contentType": "image/webp",
+      "bytes": 26560,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/0/08/Lennycropped-0.png/revision/latest?cb=20200406230916",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Lenny_Turteltaub",
+      "sourceTitle": "Lenny Turteltaub",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Pinky Penguin",
+      "fileName": "Pinky Penguin.webp",
+      "contentType": "image/webp",
+      "bytes": 29164,
+      "width": 172,
+      "height": 419,
+      "pixelCount": 72068,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/b/b3/Pinky_Penguin.png/revision/latest?cb=20171127004636",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Pinky_Penguin",
+      "sourceTitle": "Pinky Penguin",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sarah Lynn",
+      "fileName": "Sarah Lynn.webp",
+      "contentType": "image/webp",
+      "bytes": 176358,
+      "width": 643,
+      "height": 2441,
+      "pixelCount": 1569563,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/f/f0/Sarah_Lynn.png/revision/latest?cb=20200926013334",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sarah_Lynn",
+      "sourceTitle": "Sarah Lynn",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Wanda Pierce",
+      "fileName": "Wanda Pierce.webp",
+      "contentType": "image/webp",
+      "bytes": 22108,
+      "width": 143,
+      "height": 397,
+      "pixelCount": 56771,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/8/86/Wanda_Pierce.png/revision/latest?cb=20181016012828",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Wanda_Pierce",
+      "sourceTitle": "Wanda Pierce",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Abe D'Catfish",
+      "fileName": "Abe D'Catfish.webp",
+      "contentType": "image/webp",
+      "bytes": 90262,
+      "width": 705,
+      "height": 1063,
+      "pixelCount": 749415,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/1f/Abecatfishcropped.png/revision/latest?cb=20190129025441",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Abe_D'Catfish",
+      "sourceTitle": "Abe D'Catfish",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Alexi Brosefino",
+      "fileName": "Alexi Brosefino.webp",
+      "contentType": "image/webp",
+      "bytes": 28006,
+      "width": 294,
+      "height": 435,
+      "pixelCount": 127890,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/d7/AlexiBrosefino.png/revision/latest?cb=20190127201040",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Alexi_Brosefino",
+      "sourceTitle": "Alexi Brosefino",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "An Actress or Something",
+      "fileName": "An Actress or Something.webp",
+      "contentType": "image/webp",
+      "bytes": 86440,
+      "width": 514,
+      "height": 591,
+      "pixelCount": 303774,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/9/97/BoJack-206-Actress-1-.png/revision/latest?cb=20170922193403",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/An_Actress_or_Something",
+      "sourceTitle": "An Actress or Something",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Angela",
+      "fileName": "Angela.webp",
+      "contentType": "image/webp",
+      "bytes": 42088,
+      "width": 471,
+      "height": 839,
+      "pixelCount": 395169,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/6/69/Angelajellycropped.png/revision/latest?cb=20181224193424",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Angela",
+      "sourceTitle": "Angela",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Angela Diaz",
+      "fileName": "Angela Diaz.webp",
+      "contentType": "image/webp",
+      "bytes": 35216,
+      "width": 340,
+      "height": 443,
+      "pixelCount": 150620,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/1f/Angela_Season_6.png/revision/latest?cb=20200203035809",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Angela_Diaz",
+      "sourceTitle": "Angela Diaz",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Artie Nguyen",
+      "fileName": "Artie Nguyen.webp",
+      "contentType": "image/webp",
+      "bytes": 114172,
+      "width": 899,
+      "height": 1070,
+      "pixelCount": 961930,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/4/47/Artie_Nguyen.png/revision/latest?cb=20180406204853",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Artie_Nguyen",
+      "sourceTitle": "Artie Nguyen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ice Man",
+      "fileName": "Ice Man.webp",
+      "contentType": "image/webp",
+      "bytes": 43702,
+      "width": 237,
+      "height": 757,
+      "pixelCount": 179409,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/b/b5/Arturocropped.png/revision/latest?cb=20190306172911",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Arturo_%22Ice_Man%22_Fonzerelli",
+      "sourceTitle": "Arturo \"Ice Man\" Fonzerelli",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ayako",
+      "fileName": "Ayako.webp",
+      "contentType": "image/webp",
+      "bytes": 33408,
+      "width": 471,
+      "height": 839,
+      "pixelCount": 395169,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/3/38/Ayakocropped.png/revision/latest?cb=20181022031259",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Ayako",
+      "sourceTitle": "Ayako",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Bird Man",
+      "fileName": "Bird Man.webp",
+      "contentType": "image/webp",
+      "bytes": 66712,
+      "width": 516,
+      "height": 1018,
+      "pixelCount": 525288,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/a6/Bird_Man_Season_6-0.png/revision/latest?cb=20200411185247",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Bird_Man",
+      "sourceTitle": "Bird Man",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Biscuits Braxby",
+      "fileName": "Biscuits Braxby.webp",
+      "contentType": "image/webp",
+      "bytes": 57386,
+      "width": 403,
+      "height": 541,
+      "pixelCount": 218023,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/13/Buiscuits.png/revision/latest?cb=20181005175241",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Biscuits_Braxby",
+      "sourceTitle": "Biscuits Braxby",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Brian",
+      "fileName": "Brian.webp",
+      "contentType": "image/webp",
+      "bytes": 24594,
+      "width": 298,
+      "height": 530,
+      "pixelCount": 157940,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/e/e0/Brian.png/revision/latest?cb=20200518042527",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Brian",
+      "sourceTitle": "Brian",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Captain Peanutbutter",
+      "fileName": "Captain Peanutbutter.webp",
+      "contentType": "image/webp",
+      "bytes": 62336,
+      "width": 431,
+      "height": 1011,
+      "pixelCount": 435741,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/d2/Old_Acquaintances_Captain_Peanutbutter.png/revision/latest?cb=20190115001301",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Captain_Peanutbutter",
+      "sourceTitle": "Captain Peanutbutter",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cardigan Burke",
+      "fileName": "Cardigan Burke.webp",
+      "contentType": "image/webp",
+      "bytes": 588714,
+      "width": 404,
+      "height": 450,
+      "pixelCount": 181800,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/ac/Cardigan.jpg/revision/latest?cb=20190531045858",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cardigan_Burke",
+      "sourceTitle": "Cardigan Burke",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Carlos",
+      "fileName": "Carlos.webp",
+      "contentType": "image/webp",
+      "bytes": 120612,
+      "width": 1920,
+      "height": 1080,
+      "pixelCount": 2073600,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/0/07/Love_andor_Marraige_Snatch_Batch_14.png/revision/latest?cb=20190629195852",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Carlos",
+      "sourceTitle": "Carlos",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Carol Himmelfarb-Richardson",
+      "fileName": "Carol Himmelfarb-Richardson.webp",
+      "contentType": "image/webp",
+      "bytes": 29714,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/f/f5/Carol.png/revision/latest?cb=20200207055656",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Carol_Himmelfarb-Richardson",
+      "sourceTitle": "Carol Himmelfarb-Richardson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Casey McGarry",
+      "fileName": "Casey McGarry.webp",
+      "contentType": "image/webp",
+      "bytes": 53750,
+      "width": 611,
+      "height": 823,
+      "pixelCount": 502853,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/1e/Casey.png/revision/latest?cb=20191029170217",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Casey_McGarry",
+      "sourceTitle": "Casey McGarry",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cecil",
+      "fileName": "Cecil.webp",
+      "contentType": "image/webp",
+      "bytes": 43272,
+      "width": 300,
+      "height": 443,
+      "pixelCount": 132900,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/5f/Cecil.png/revision/latest?cb=20190817024906",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cecil",
+      "sourceTitle": "Cecil",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Charley Witherspoon",
+      "fileName": "Charley Witherspoon.webp",
+      "contentType": "image/webp",
+      "bytes": 101776,
+      "width": 764,
+      "height": 1264,
+      "pixelCount": 965696,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/df/Screen_Shot_2020-05-26_at_12.19.15_PM.png/revision/latest?cb=20200526092004",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Charley_Witherspoon",
+      "sourceTitle": "Charley Witherspoon",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Chaz",
+      "fileName": "Chaz.webp",
+      "contentType": "image/webp",
+      "bytes": 73518,
+      "width": 1056,
+      "height": 792,
+      "pixelCount": 836352,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/5a/Chaz.jpeg/revision/latest?cb=20220811091923",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Chaz",
+      "sourceTitle": "Chaz",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Copernicus",
+      "fileName": "Copernicus.webp",
+      "contentType": "image/webp",
+      "bytes": 25750,
+      "width": 249,
+      "height": 378,
+      "pixelCount": 94122,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/db/Copernicus2.png/revision/latest?cb=20181226070225",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Copernicus",
+      "sourceTitle": "Copernicus",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Corduroy Jackson Jackson",
+      "fileName": "Corduroy Jackson Jackson.webp",
+      "contentType": "image/webp",
+      "bytes": 112282,
+      "width": 1044,
+      "height": 1330,
+      "pixelCount": 1388520,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/6/60/Screen_Shot_2020-05-25_at_11.29.30_AM.png/revision/latest?cb=20200525083016",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Corduroy_Jackson_Jackson",
+      "sourceTitle": "Corduroy Jackson Jackson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Courtney Portnoy",
+      "fileName": "Courtney Portnoy.webp",
+      "contentType": "image/webp",
+      "bytes": 20052,
+      "width": 298,
+      "height": 530,
+      "pixelCount": 157940,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/14/CourtneyPortnoycropped.png/revision/latest?cb=20200516231425",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Courtney_Portnoy",
+      "sourceTitle": "Courtney Portnoy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cuddlywhiskers",
+      "fileName": "Cuddlywhiskers.webp",
+      "contentType": "image/webp",
+      "bytes": 93956,
+      "width": 662,
+      "height": 844,
+      "pixelCount": 558728,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/8/82/CW2017.png/revision/latest?cb=20200712104320",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cuddlywhiskers",
+      "sourceTitle": "Cuddlywhiskers",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Cupe Robinson III",
+      "fileName": "Cupe Robinson III.webp",
+      "contentType": "image/webp",
+      "bytes": 60096,
+      "width": 337,
+      "height": 745,
+      "pixelCount": 251065,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/2/2e/Cupe4.png/revision/latest?cb=20190302045123",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cupe_Robinson_III",
+      "sourceTitle": "Cupe Robinson III",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dashawn Manheim",
+      "fileName": "Dashawn Manheim.webp",
+      "contentType": "image/webp",
+      "bytes": 8592,
+      "width": 145,
+      "height": 238,
+      "pixelCount": 34510,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/2/2c/Dashawncropped.png/revision/latest?cb=20190306172448",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Dashawn_Manheim",
+      "sourceTitle": "Dashawn Manheim",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "David",
+      "fileName": "David.webp",
+      "contentType": "image/webp",
+      "bytes": 20224,
+      "width": 177,
+      "height": 459,
+      "pixelCount": 81243,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/53/David-0.png/revision/latest?cb=20200816054808",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/David",
+      "sourceTitle": "David",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dean Squooshyface",
+      "fileName": "Dean Squooshyface.webp",
+      "contentType": "image/webp",
+      "bytes": 349452,
+      "width": 2274,
+      "height": 1538,
+      "pixelCount": 3497412,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/de/Screen_Shot_2020-05-18_at_8.55.41_AM.png/revision/latest?cb=20200518055831",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Dean_Squooshyface",
+      "sourceTitle": "Dean Squooshyface",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Debra",
+      "fileName": "Debra.webp",
+      "contentType": "image/webp",
+      "bytes": 20606,
+      "width": 149,
+      "height": 470,
+      "pixelCount": 70030,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/da/Debracropped1.png/revision/latest?cb=20190917145800",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Debra",
+      "sourceTitle": "Debra",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Denise",
+      "fileName": "Denise.webp",
+      "contentType": "image/webp",
+      "bytes": 24672,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/b/b3/Denise.png/revision/latest?cb=20200222050705",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Denise",
+      "sourceTitle": "Denise",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dr. Allen Hu",
+      "fileName": "Dr. Allen Hu.webp",
+      "contentType": "image/webp",
+      "bytes": 35302,
+      "width": 294,
+      "height": 638,
+      "pixelCount": 187572,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/c/cf/Dr._Allen_Hu_full_portrait_no_BG.png/revision/latest?cb=20190315013559",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Dr._Allen_Hu",
+      "sourceTitle": "Dr. Allen Hu",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dr. Indira Dadyshue",
+      "fileName": "Dr. Indira Dadyshue.webp",
+      "contentType": "image/webp",
+      "bytes": 51204,
+      "width": 394,
+      "height": 519,
+      "pixelCount": 204486,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/7/77/Dr._Indira.png/revision/latest?cb=20180929222101",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Dr._Indira_Dadyshue",
+      "sourceTitle": "Dr. Indira Dadyshue",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dr. Janet",
+      "fileName": "Dr. Janet.webp",
+      "contentType": "image/webp",
+      "bytes": 45804,
+      "width": 856,
+      "height": 480,
+      "pixelCount": 410880,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/6/6e/Dr.Janet.jpg/revision/latest?cb=20190111151455",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Dr._Janet",
+      "sourceTitle": "Dr. Janet",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Dr. Jennifer Picarello",
+      "fileName": "Dr. Jennifer Picarello.webp",
+      "contentType": "image/webp",
+      "bytes": 30700,
+      "width": 311,
+      "height": 351,
+      "pixelCount": 109161,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/af/Doctorpicarello.png/revision/latest?cb=20200327215902",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Dr._Jennifer_Picarello",
+      "sourceTitle": "Dr. Jennifer Picarello",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Emily",
+      "fileName": "Emily.webp",
+      "contentType": "image/webp",
+      "bytes": 68330,
+      "width": 548,
+      "height": 689,
+      "pixelCount": 377572,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/7/70/Emily_profile.png/revision/latest?cb=20190617175259",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Emily",
+      "sourceTitle": "Emily",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gary Nguyen",
+      "fileName": "Gary Nguyen.webp",
+      "contentType": "image/webp",
+      "bytes": 24712,
+      "width": 135,
+      "height": 385,
+      "pixelCount": 51975,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/ae/Gary_Nguyen.png/revision/latest?cb=20180330190848",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Gary_Nguyen",
+      "sourceTitle": "Gary Nguyen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gaz",
+      "fileName": "Gaz.webp",
+      "contentType": "image/webp",
+      "bytes": 86714,
+      "width": 740,
+      "height": 1100,
+      "pixelCount": 814000,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/3/3a/Gazz.png/revision/latest?cb=20200702131628",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Gaz",
+      "sourceTitle": "Gaz",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Gregory Hsung",
+      "fileName": "Gregory Hsung.webp",
+      "contentType": "image/webp",
+      "bytes": 66042,
+      "width": 439,
+      "height": 593,
+      "pixelCount": 260327,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/f/ff/GregoryHusungcropped.png/revision/latest?cb=20190919025221",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Gregory_Hsung",
+      "sourceTitle": "Gregory Hsung",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Guy",
+      "fileName": "Guy.webp",
+      "contentType": "image/webp",
+      "bytes": 142938,
+      "width": 754,
+      "height": 1871,
+      "pixelCount": 1410734,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/4/49/S6_Guy.png/revision/latest?cb=20191216020144",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Guy",
+      "sourceTitle": "Guy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Helen Chavez",
+      "fileName": "Helen Chavez.webp",
+      "contentType": "image/webp",
+      "bytes": 102768,
+      "width": 1058,
+      "height": 1313,
+      "pixelCount": 1389154,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/a1/Screenshot_%2840%29.png/revision/latest?cb=20200202063456",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Helen_Chavez",
+      "sourceTitle": "Helen Chavez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Helena",
+      "fileName": "Helena.webp",
+      "contentType": "image/webp",
+      "bytes": 24298,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/a3/Helenacropped.png/revision/latest?cb=20200224202523",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Helena",
+      "sourceTitle": "Helena",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Henry Fondle",
+      "fileName": "Henry Fondle.webp",
+      "contentType": "image/webp",
+      "bytes": 63370,
+      "width": 366,
+      "height": 507,
+      "pixelCount": 185562,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/3/3c/Henry_Fondle.png/revision/latest?cb=20181017214016",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Henry_Fondle",
+      "sourceTitle": "Henry Fondle",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jagger Waggoner",
+      "fileName": "Jagger Waggoner.webp",
+      "contentType": "image/webp",
+      "bytes": 76314,
+      "width": 722,
+      "height": 978,
+      "pixelCount": 706116,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/6/6f/JaggerWPresent.png/revision/latest?cb=20200711142022",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jagger_Waggoner",
+      "sourceTitle": "Jagger Waggoner",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jill Pill",
+      "fileName": "Jill Pill.webp",
+      "contentType": "image/webp",
+      "bytes": 137688,
+      "width": 1281,
+      "height": 720,
+      "pixelCount": 922320,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/52/CharacterJillPill.png/revision/latest?cb=20161031182945",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jill_Pill",
+      "sourceTitle": "Jill Pill",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Joelle Clarke",
+      "fileName": "Joelle Clarke.webp",
+      "contentType": "image/webp",
+      "bytes": 24846,
+      "width": 229,
+      "height": 480,
+      "pixelCount": 109920,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/2/2b/Joellecropped2.png/revision/latest?cb=20190115084355",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Joelle_Clarke",
+      "sourceTitle": "Joelle Clarke",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Joey Pogo",
+      "fileName": "Joey Pogo.webp",
+      "contentType": "image/webp",
+      "bytes": 28400,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/e/e5/Joeypogo2.png/revision/latest?cb=20200224050606",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Joey_Pogo",
+      "sourceTitle": "Joey Pogo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jorge Chavez",
+      "fileName": "Jorge Chavez.webp",
+      "contentType": "image/webp",
+      "bytes": 36938,
+      "width": 285,
+      "height": 675,
+      "pixelCount": 192375,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/c/cc/Jorge_Chavez.png/revision/latest?cb=20191027224756",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jorge_Chavez",
+      "sourceTitle": "Jorge Chavez",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Jose Guerrero",
+      "fileName": "Jose Guerrero.webp",
+      "contentType": "image/webp",
+      "bytes": 37272,
+      "width": 366,
+      "height": 415,
+      "pixelCount": 151890,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/57/Jose_Guerrero.jpeg/revision/latest?cb=20180118022252",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jose_Guerrero",
+      "sourceTitle": "Jose Guerrero",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Judah Mannowdog",
+      "fileName": "Judah Mannowdog.webp",
+      "contentType": "image/webp",
+      "bytes": 125932,
+      "width": 930,
+      "height": 2048,
+      "pixelCount": 1904640,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/c/c0/Judah_Mannowdog.png/revision/latest?cb=20210102043951",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Judah_Mannowdog",
+      "sourceTitle": "Judah Mannowdog",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Karen Kitada",
+      "fileName": "Karen Kitada.webp",
+      "contentType": "image/webp",
+      "bytes": 25572,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/7/70/Karenkitada.png/revision/latest?cb=20200222042149",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Karen_Kitada",
+      "sourceTitle": "Karen Kitada",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Katrina",
+      "fileName": "Katrina.webp",
+      "contentType": "image/webp",
+      "bytes": 70110,
+      "width": 770,
+      "height": 972,
+      "pixelCount": 748440,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/d3/Katrina.jpeg/revision/latest?cb=20170911010658",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Katrina",
+      "sourceTitle": "Katrina",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kevin",
+      "fileName": "Kevin.webp",
+      "contentType": "image/webp",
+      "bytes": 29954,
+      "width": 249,
+      "height": 425,
+      "pixelCount": 105825,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/7/77/Kevincropped.png/revision/latest?cb=20190903213719",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Kevin",
+      "sourceTitle": "Kevin",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Kyle Carson",
+      "fileName": "Kyle Carson.webp",
+      "contentType": "image/webp",
+      "bytes": 39982,
+      "width": 300,
+      "height": 257,
+      "pixelCount": 77100,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/6/6d/Kyle.jpg/revision/latest?cb=20150825194312",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Kyle_Carson",
+      "sourceTitle": "Kyle Carson",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Laura",
+      "fileName": "Laura.webp",
+      "contentType": "image/webp",
+      "bytes": 18390,
+      "width": 281,
+      "height": 500,
+      "pixelCount": 140500,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/ae/Lauracropped.png/revision/latest?cb=20181030042330",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Laura",
+      "sourceTitle": "Laura",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Lindsay",
+      "fileName": "Lindsay.webp",
+      "contentType": "image/webp",
+      "bytes": 44054,
+      "width": 358,
+      "height": 830,
+      "pixelCount": 297140,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/8/88/Screen_Shot_2020-06-17_at_9.07.04_PM.png/revision/latest?cb=20200617180830",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Lindsay",
+      "sourceTitle": "Lindsay",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ma Nguyen",
+      "fileName": "Ma Nguyen.webp",
+      "contentType": "image/webp",
+      "bytes": 86064,
+      "width": 1081,
+      "height": 1055,
+      "pixelCount": 1140455,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/d5/Diane%27s_mom.jpeg/revision/latest?cb=20171015193304",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Ma_Nguyen",
+      "sourceTitle": "Ma Nguyen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Marty Nguyen",
+      "fileName": "Marty Nguyen.webp",
+      "contentType": "image/webp",
+      "bytes": 34092,
+      "width": 225,
+      "height": 599,
+      "pixelCount": 134775,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/f/f3/Marty_Nguyen.png/revision/latest?cb=20180330185857",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Marty_Nguyen",
+      "sourceTitle": "Marty Nguyen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Marv Sbarbori",
+      "fileName": "Marv Sbarbori.webp",
+      "contentType": "image/webp",
+      "bytes": 49956,
+      "width": 475,
+      "height": 698,
+      "pixelCount": 331550,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/c/cc/BoJack_agent_Marv_no_BG.png/revision/latest?cb=20190124011728",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Marv_Sbarbori",
+      "sourceTitle": "Marv Sbarbori",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Maude",
+      "fileName": "Maude.webp",
+      "contentType": "image/webp",
+      "bytes": 30454,
+      "width": 175,
+      "height": 513,
+      "pixelCount": 89775,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/b/b1/Maude.png/revision/latest?cb=20191129035309",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Maude",
+      "sourceTitle": "Maude",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Meow Meow Fuzzyface",
+      "fileName": "Meow Meow Fuzzyface.webp",
+      "contentType": "image/webp",
+      "bytes": 25664,
+      "width": 196,
+      "height": 525,
+      "pixelCount": 102900,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/c/c9/Officer_MeowMeow_Fuzzyface_portrait.png/revision/latest?cb=20190226195234",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Meow_Meow_Fuzzyface",
+      "sourceTitle": "Meow Meow Fuzzyface",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mia McKibben",
+      "fileName": "Mia McKibben.webp",
+      "contentType": "image/webp",
+      "bytes": 17326,
+      "width": 127,
+      "height": 367,
+      "pixelCount": 46609,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/17/Mia_Mckibben.png/revision/latest?cb=20181016014216",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Mia_McKibben",
+      "sourceTitle": "Mia McKibben",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Mr. Witherspoon",
+      "fileName": "Mr. Witherspoon.webp",
+      "contentType": "image/webp",
+      "bytes": 71848,
+      "width": 547,
+      "height": 804,
+      "pixelCount": 439788,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/8/84/Mr_Witherspoon.png/revision/latest?cb=20180423001715",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Mr._Witherspoon",
+      "sourceTitle": "Mr. Witherspoon",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Neal McBeal",
+      "fileName": "Neal McBeal.webp",
+      "contentType": "image/webp",
+      "bytes": 29620,
+      "width": 267,
+      "height": 300,
+      "pixelCount": 80100,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/c/c9/Neal_McBeal.jpg/revision/latest?cb=20150828201452",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Neal_McBeal",
+      "sourceTitle": "Neal McBeal",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Otto Zilberschlag",
+      "fileName": "Otto Zilberschlag.webp",
+      "contentType": "image/webp",
+      "bytes": 24740,
+      "width": 253,
+      "height": 534,
+      "pixelCount": 135102,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/2/2f/Ottocropped.png/revision/latest?cb=20190305135137",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Otto_Zilberschlag",
+      "sourceTitle": "Otto Zilberschlag",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Oxnard",
+      "fileName": "Oxnard.webp",
+      "contentType": "image/webp",
+      "bytes": 33382,
+      "width": 471,
+      "height": 839,
+      "pixelCount": 395169,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/1b/Oxnardcropped.png/revision/latest?cb=20181224175004",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Oxnard",
+      "sourceTitle": "Oxnard",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Pa Nguyen",
+      "fileName": "Pa Nguyen.webp",
+      "contentType": "image/webp",
+      "bytes": 35478,
+      "width": 201,
+      "height": 578,
+      "pixelCount": 116178,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/14/Dead_Pa_Nguyen.png/revision/latest?cb=20180330191807",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Pa_Nguyen",
+      "sourceTitle": "Pa Nguyen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Pam",
+      "fileName": "Pam.webp",
+      "contentType": "image/webp",
+      "bytes": 30298,
+      "width": 219,
+      "height": 641,
+      "pixelCount": 140379,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/f/fa/Pamcropped4.png/revision/latest?cb=20190928152033",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Pam",
+      "sourceTitle": "Pam",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Peter Pocket",
+      "fileName": "Peter Pocket.webp",
+      "contentType": "image/webp",
+      "bytes": 24776,
+      "width": 301,
+      "height": 436,
+      "pixelCount": 131236,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/7/76/Peterpocket.png/revision/latest?cb=20191115175149",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Peter_Pocket",
+      "sourceTitle": "Peter Pocket",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Pickles Aplenty",
+      "fileName": "Pickles Aplenty.webp",
+      "contentType": "image/webp",
+      "bytes": 35736,
+      "width": 238,
+      "height": 608,
+      "pixelCount": 144704,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/7/70/Season_5_Pickles_Aplenty.png/revision/latest?cb=20190129021516",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Pickles_Aplenty",
+      "sourceTitle": "Pickles Aplenty",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Professor Thistlethorpe",
+      "fileName": "Professor Thistlethorpe.webp",
+      "contentType": "image/webp",
+      "bytes": 64688,
+      "width": 517,
+      "height": 833,
+      "pixelCount": 430661,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/e/ed/Thistlethorpe.png/revision/latest?cb=20190311151759",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Professor_Thistlethorpe",
+      "sourceTitle": "Professor Thistlethorpe",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Quackers McQuack",
+      "fileName": "Quackers McQuack.webp",
+      "contentType": "image/webp",
+      "bytes": 51318,
+      "width": 339,
+      "height": 643,
+      "pixelCount": 217977,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/b/bd/Quackerscropped2.png/revision/latest?cb=20190302044043",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Quackers_McQuack",
+      "sourceTitle": "Quackers McQuack",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Ralph Stilton",
+      "fileName": "Ralph Stilton.webp",
+      "contentType": "image/webp",
+      "bytes": 31070,
+      "width": 599,
+      "height": 563,
+      "pixelCount": 337237,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/2/2c/Tumblr_oaq9zfEicO1qm3jeqo1_1280.jpg/revision/latest?cb=20170217233945",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Ralph_Stilton",
+      "sourceTitle": "Ralph Stilton",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Roxy",
+      "fileName": "Roxy.webp",
+      "contentType": "image/webp",
+      "bytes": 26916,
+      "width": 137,
+      "height": 425,
+      "pixelCount": 58225,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/52/Roxy.png/revision/latest?cb=20171204213830",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Roxy",
+      "sourceTitle": "Roxy",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Rutabaga Rabitowitz",
+      "fileName": "Rutabaga Rabitowitz.webp",
+      "contentType": "image/webp",
+      "bytes": 39332,
+      "width": 327,
+      "height": 514,
+      "pixelCount": 168078,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/da/Rutabaga.png/revision/latest?cb=20150719034208",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Rutabaga_Rabitowitz",
+      "sourceTitle": "Rutabaga Rabitowitz",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sadie",
+      "fileName": "Sadie.webp",
+      "contentType": "image/webp",
+      "bytes": 86088,
+      "width": 584,
+      "height": 1080,
+      "pixelCount": 630720,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/4/47/Sadie_5x05.png/revision/latest?cb=20190312000934",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sadie",
+      "sourceTitle": "Sadie",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sal",
+      "fileName": "Sal.webp",
+      "contentType": "image/webp",
+      "bytes": 68850,
+      "width": 596,
+      "height": 916,
+      "pixelCount": 545936,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/d4/Screen_Shot_2020-04-26_at_9.14.48_PM.png/revision/latest?cb=20200426181519",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sal",
+      "sourceTitle": "Sal",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sandro",
+      "fileName": "Sandro.webp",
+      "contentType": "image/webp",
+      "bytes": 44400,
+      "width": 459,
+      "height": 925,
+      "pixelCount": 424575,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/53/Sandro_Waiter_no_BG.png/revision/latest?cb=20190122192125",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sandro",
+      "sourceTitle": "Sandro",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sextina Aquafina",
+      "fileName": "Sextina Aquafina.webp",
+      "contentType": "image/webp",
+      "bytes": 23610,
+      "width": 298,
+      "height": 530,
+      "pixelCount": 157940,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/de/Sextinaredress.png/revision/latest?cb=20200816073657",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sextina_Aquafina",
+      "sourceTitle": "Sextina Aquafina",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sharona",
+      "fileName": "Sharona.webp",
+      "contentType": "image/webp",
+      "bytes": 24372,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/7/7b/Sharonaolder.png/revision/latest?cb=20200207061813",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sharona",
+      "sourceTitle": "Sharona",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Shitshow",
+      "fileName": "Shitshow.webp",
+      "contentType": "image/webp",
+      "bytes": 22452,
+      "width": 234,
+      "height": 483,
+      "pixelCount": 113022,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/2/2c/Shitshow.png/revision/latest?cb=20191201133039",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Shitshow",
+      "sourceTitle": "Shitshow",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sissy Stilton",
+      "fileName": "Sissy Stilton.webp",
+      "contentType": "image/webp",
+      "bytes": 107092,
+      "width": 584,
+      "height": 1522,
+      "pixelCount": 888848,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/6/68/Screen_Shot_2020-05-26_at_2.06.54_PM.png/revision/latest?cb=20200526110712",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sissy_Stilton",
+      "sourceTitle": "Sissy Stilton",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sister Marguerite",
+      "fileName": "Sister Marguerite.webp",
+      "contentType": "image/webp",
+      "bytes": 20056,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/4/41/Marguritecropped.png/revision/latest?cb=20200411033305",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sister_Marguerite",
+      "sourceTitle": "Sister Marguerite",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sonny",
+      "fileName": "Sonny.webp",
+      "contentType": "image/webp",
+      "bytes": 60016,
+      "width": 563,
+      "height": 851,
+      "pixelCount": 479113,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/6/6f/Sonny.png/revision/latest?cb=20200213173117",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sonny",
+      "sourceTitle": "Sonny",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Stan",
+      "fileName": "Stan.webp",
+      "contentType": "image/webp",
+      "bytes": 101038,
+      "width": 620,
+      "height": 1130,
+      "pixelCount": 700600,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/0/04/Screen_Shot_2020-05-17_at_7.45.06_PM.png/revision/latest?cb=20200517164523",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Stan",
+      "sourceTitle": "Stan",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Stefani Stilton",
+      "fileName": "Stefani Stilton.webp",
+      "contentType": "image/webp",
+      "bytes": 44190,
+      "width": 287,
+      "height": 842,
+      "pixelCount": 241654,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/6/63/Stephanicropped4.png/revision/latest?cb=20181101021723",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Stefani_Stilton",
+      "sourceTitle": "Stefani Stilton",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Steve Mannheim",
+      "fileName": "Steve Mannheim.webp",
+      "contentType": "image/webp",
+      "bytes": 30682,
+      "width": 243,
+      "height": 604,
+      "pixelCount": 146772,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/2/25/Stevecropped.png/revision/latest?cb=20190302045411",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Steve_Mannheim",
+      "sourceTitle": "Steve Mannheim",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Stuart",
+      "fileName": "Stuart.webp",
+      "contentType": "image/webp",
+      "bytes": 29734,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/6/6c/Stuartcroppedremake.png/revision/latest?cb=20200415005117",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Stuart",
+      "sourceTitle": "Stuart",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Terry",
+      "fileName": "Terry.webp",
+      "contentType": "image/webp",
+      "bytes": 51272,
+      "width": 918,
+      "height": 1346,
+      "pixelCount": 1235628,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/1a/Terry.png/revision/latest?cb=20200701210229",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Terry",
+      "sourceTitle": "Terry",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tina Bear",
+      "fileName": "Tina Bear.webp",
+      "contentType": "image/webp",
+      "bytes": 46738,
+      "width": 488,
+      "height": 869,
+      "pixelCount": 424072,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/3/38/TinaBearCropped.png/revision/latest?cb=20190201071025",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Tina_Bear",
+      "sourceTitle": "Tina Bear",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tom Jumbo-Grumbo",
+      "fileName": "Tom Jumbo-Grumbo.webp",
+      "contentType": "image/webp",
+      "bytes": 27942,
+      "width": 371,
+      "height": 479,
+      "pixelCount": 177709,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/4/4c/Tom_Jumbo-Grumbo.png/revision/latest?cb=20150724053101",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Tom_Jumbo-Grumbo",
+      "sourceTitle": "Tom Jumbo-Grumbo",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tommy Nguyen",
+      "fileName": "Tommy Nguyen.webp",
+      "contentType": "image/webp",
+      "bytes": 114824,
+      "width": 962,
+      "height": 1113,
+      "pixelCount": 1070706,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/e/ee/Tommy_Nguyen.png/revision/latest?cb=20180406205034",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Tommy_Nguyen",
+      "sourceTitle": "Tommy Nguyen",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tracy (Adoption Caseworker)",
+      "fileName": "Tracy (Adoption Caseworker).webp",
+      "contentType": "image/webp",
+      "bytes": 39472,
+      "width": 488,
+      "height": 869,
+      "pixelCount": 424072,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/8/8b/Tracycropped.png/revision/latest?cb=20190129193046",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Tracy_(Adoption_Caseworker)",
+      "sourceTitle": "Tracy (Adoption Caseworker)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Tracy (Horsin' Around Character)",
+      "fileName": "Tracy (Horsin' Around Character).webp",
+      "contentType": "image/webp",
+      "bytes": 36748,
+      "width": 471,
+      "height": 839,
+      "pixelCount": 395169,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/d4/Tracycropped2.png/revision/latest?cb=20190428161501",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Tracy_(Horsin'_Around_Character)",
+      "sourceTitle": "Tracy (Horsin' Around Character)",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Vance Waggoner",
+      "fileName": "Vance Waggoner.webp",
+      "contentType": "image/webp",
+      "bytes": 19594,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/d/df/VanceOlder.png/revision/latest?cb=20200407214423",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Vance_Waggoner",
+      "sourceTitle": "Vance Waggoner",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Vanessa Gekko",
+      "fileName": "Vanessa Gekko.webp",
+      "contentType": "image/webp",
+      "bytes": 38980,
+      "width": 488,
+      "height": 869,
+      "pixelCount": 424072,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/56/Gekko.png/revision/latest?cb=20190130213513",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Vanessa_Gekko",
+      "sourceTitle": "Vanessa Gekko",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Veronica",
+      "fileName": "Veronica.webp",
+      "contentType": "image/webp",
+      "bytes": 86556,
+      "width": 847,
+      "height": 1847,
+      "pixelCount": 1564409,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/f/f1/Veronica_the_bird.png/revision/latest?cb=20181008170545",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Veronica",
+      "sourceTitle": "Veronica",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Vincent Adultman",
+      "fileName": "Vincent Adultman.webp",
+      "contentType": "image/webp",
+      "bytes": 28404,
+      "width": 194,
+      "height": 475,
+      "pixelCount": 92150,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/1f/Vincentadultmancropped.png/revision/latest?cb=20190117013957",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Vincent_Adultman",
+      "sourceTitle": "Vincent Adultman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Virgil Van Cleef",
+      "fileName": "Virgil Van Cleef.webp",
+      "contentType": "image/webp",
+      "bytes": 107942,
+      "width": 866,
+      "height": 1038,
+      "pixelCount": 898908,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/5/57/VVC.png/revision/latest?cb=20200701194440",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Virgil_Van_Cleef",
+      "sourceTitle": "Virgil Van Cleef",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Wayne",
+      "fileName": "Wayne.webp",
+      "contentType": "image/webp",
+      "bytes": 29010,
+      "width": 282,
+      "height": 365,
+      "pixelCount": 102930,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/8/8b/Wayne.png/revision/latest?cb=20170922195634",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Wayne",
+      "sourceTitle": "Wayne",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Woodchuck Coodchuck-Berkowitz",
+      "fileName": "Woodchuck Coodchuck-Berkowitz.webp",
+      "contentType": "image/webp",
+      "bytes": 79506,
+      "width": 667,
+      "height": 849,
+      "pixelCount": 566283,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/1/19/Woodchuck2.png/revision/latest?cb=20190913013938",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Woodchuck_Coodchuck-Berkowitz",
+      "sourceTitle": "Woodchuck Coodchuck-Berkowitz",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Crackerjack Sugarman",
+      "fileName": "Crackerjack Sugarman.webp",
+      "contentType": "image/webp",
+      "bytes": 38414,
+      "width": 501,
+      "height": 891,
+      "pixelCount": 446391,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/9/9c/Crackerjackcropped.png/revision/latest?cb=20190209195822",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Crackerjack_Sugarman",
+      "sourceTitle": "Crackerjack Sugarman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Hank Hippopopalous",
+      "fileName": "Hank Hippopopalous.webp",
+      "contentType": "image/webp",
+      "bytes": 52514,
+      "width": 553,
+      "height": 671,
+      "pixelCount": 371063,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/f/f8/UncleHank.png/revision/latest?cb=20150719204155",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Hank_Hippopopalous",
+      "sourceTitle": "Hank Hippopopalous",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Honey Sugarman",
+      "fileName": "Honey Sugarman.webp",
+      "contentType": "image/webp",
+      "bytes": 41966,
+      "width": 247,
+      "height": 793,
+      "pixelCount": 195871,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/ab/HoneySugarman.png/revision/latest?cb=20211227061748",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Honey_Sugarman",
+      "sourceTitle": "Honey Sugarman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Joseph Sugarman",
+      "fileName": "Joseph Sugarman.webp",
+      "contentType": "image/webp",
+      "bytes": 38828,
+      "width": 417,
+      "height": 815,
+      "pixelCount": 339855,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/3/3a/1960_Joseph.png/revision/latest?cb=20171014173857",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Joseph_Sugarman",
+      "sourceTitle": "Joseph Sugarman",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Paige Sinclair",
+      "fileName": "Paige Sinclair.webp",
+      "contentType": "image/webp",
+      "bytes": 26506,
+      "width": 337,
+      "height": 600,
+      "pixelCount": 202200,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/3/37/Paigesinclaircropped.png/revision/latest?cb=20200413052050",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Paige_Sinclair",
+      "sourceTitle": "Paige Sinclair",
+      "sourceType": "fandom-pageimage"
+    },
+    {
+      "name": "Sebastian St. Clair",
+      "fileName": "Sebastian St. Clair.webp",
+      "contentType": "image/webp",
+      "bytes": 56386,
+      "width": 300,
+      "height": 735,
+      "pixelCount": 220500,
+      "imageUrl": "https://static.wikia.nocookie.net/bojackhorseman/images/a/ae/Sebastian_St_Clair.png/revision/latest?cb=20180423003040",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sebastian_St._Clair",
+      "sourceTitle": "Sebastian St. Clair",
+      "sourceType": "fandom-pageimage"
+    }
+  ],
+  "skipped": [
+    {
+      "name": "A Ryan Seacrest Type",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/A_Ryan_Seacrest_Type"
+    },
+    {
+      "name": "AA Meeting Group Leader",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/AA_Meeting_Group_Leader"
+    },
+    {
+      "name": "Amelia Earhart",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Amelia_Earhart"
+    },
+    {
+      "name": "American Tourist",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/American_Tourist"
+    },
+    {
+      "name": "American Tourist's Daughter",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/American_Tourist's_Daughter"
+    },
+    {
+      "name": "American Tourist's Wife",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/American_Tourist's_Wife"
+    },
+    {
+      "name": "Amy Winfrey (Fictional Character)",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Amy_Winfrey_(Fictional_Character)"
+    },
+    {
+      "name": "Andrew Garfield",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Andrew_Garfield"
+    },
+    {
+      "name": "Armadillo Lady",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Armadillo_Lady"
+    },
+    {
+      "name": "Arnold Schwarzenegger",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Arnold_Schwarzenegger"
+    },
+    {
+      "name": "Baby Seahorse",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Baby_Seahorse"
+    },
+    {
+      "name": "Baxter Bellamy",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Baxter_Bellamy"
+    },
+    {
+      "name": "Beverly",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Beverly"
+    },
+    {
+      "name": "Beyoncé",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Beyonc%C3%A9"
+    },
+    {
+      "name": "BoJack's Scene Study Class",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/BoJack's_Scene_Study_Class"
+    },
+    {
+      "name": "Bradley Hitler-Smith",
+      "reason": "Under-16 or teen depiction: Available source images are the child/teen Horsin' Around depiction",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Bradley_Hitler-Smith"
+    },
+    {
+      "name": "Butterscotch's Secretary",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Butterscotch's_Secretary"
+    },
+    {
+      "name": "Cameron Crowe",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cameron_Crowe"
+    },
+    {
+      "name": "Cammie",
+      "reason": "Under-16 or teen depiction: Masked teenager, age not confirmed adult by any reliable source",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cammie"
+    },
+    {
+      "name": "Cardinal",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cardinal"
+    },
+    {
+      "name": "Carla Hall",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Carla_Hall"
+    },
+    {
+      "name": "Celebrity Stealing Club",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Celebrity_Stealing_Club"
+    },
+    {
+      "name": "Character Actress Margo Martindale",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Character_Actress_Margo_Martindale"
+    },
+    {
+      "name": "Charlie Rose",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Charlie_Rose"
+    },
+    {
+      "name": "Checkers",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Checkers"
+    },
+    {
+      "name": "Chemist",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Chemist"
+    },
+    {
+      "name": "Chicago Baby Humans",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Chicago_Baby_Humans"
+    },
+    {
+      "name": "Chloë Grace Moretz",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Chlo%C3%AB_Grace_Moretz"
+    },
+    {
+      "name": "Cindy Crawfish",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cindy_Crawfish"
+    },
+    {
+      "name": "Clown Dentists",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Clown_Dentists"
+    },
+    {
+      "name": "Cockatiel Waiter",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cockatiel_Waiter"
+    },
+    {
+      "name": "Cow Waitresses",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Cow_Waitresses"
+    },
+    {
+      "name": "Daniel Radcliffe",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Daniel_Radcliffe"
+    },
+    {
+      "name": "Derek Jeter",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Derek_Jeter"
+    },
+    {
+      "name": "Dick Cavett",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Dick_Cavett"
+    },
+    {
+      "name": "Donkey Mom",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Donkey_Mom"
+    },
+    {
+      "name": "Editor-in-Chief",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Editor-in-Chief"
+    },
+    {
+      "name": "Erica",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Erica"
+    },
+    {
+      "name": "Ethan",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Ethan"
+    },
+    {
+      "name": "Ethan Hawke",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Ethan_Hawke"
+    },
+    {
+      "name": "Felicity Huffman",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Felicity_Huffman"
+    },
+    {
+      "name": "Flea Daniels",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Flea_Daniels"
+    },
+    {
+      "name": "Frank Merriam",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Frank_Merriam"
+    },
+    {
+      "name": "Gina's Co-star",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Gina's_Co-star"
+    },
+    {
+      "name": "Glamorous Mother",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Glamorous_Mother"
+    },
+    {
+      "name": "Gloria Steinem",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Gloria_Steinem"
+    },
+    {
+      "name": "Greg Kinglear",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Greg_Kinglear"
+    },
+    {
+      "name": "Groundhog Counselor",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Groundhog_Counselor"
+    },
+    {
+      "name": "Henry Winkler",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Henry_Winkler"
+    },
+    {
+      "name": "Hercules Garcia",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Hercules_Garcia"
+    },
+    {
+      "name": "Hollyhock's Fathers",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Hollyhock's_Fathers"
+    },
+    {
+      "name": "J.D. Salinger",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/J.D._Salinger"
+    },
+    {
+      "name": "Jake Gyllenhaal",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jake_Gyllenhaal"
+    },
+    {
+      "name": "Jameson H.'s Father",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jameson_H.'s_Father"
+    },
+    {
+      "name": "Jameson H.'s Son",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jameson_H.'s_Son"
+    },
+    {
+      "name": "Jay Hernandez",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jay_Hernandez"
+    },
+    {
+      "name": "Jeanne Tripplehorn",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jeanne_Tripplehorn"
+    },
+    {
+      "name": "Jeffretariat",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jeffretariat"
+    },
+    {
+      "name": "Jessica Biel",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jessica_Biel"
+    },
+    {
+      "name": "Jogging Baboon",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jogging_Baboon"
+    },
+    {
+      "name": "Judge",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Judge"
+    },
+    {
+      "name": "Jurj Clooners",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Jurj_Clooners"
+    },
+    {
+      "name": "Kenzie",
+      "reason": "Under-16 or teen depiction: Masked teenager, age not confirmed adult by any reliable source",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Kenzie"
+    },
+    {
+      "name": "Lab Coat Woman",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Lab_Coat_Woman"
+    },
+    {
+      "name": "Lady",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Lady"
+    },
+    {
+      "name": "Lady in Green",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Lady_in_Green"
+    },
+    {
+      "name": "Lance Bass",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Lance_Bass"
+    },
+    {
+      "name": "Laughy Gassy",
+      "reason": "No page-attached image; every card must have an image",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Laughy_Gassy"
+    },
+    {
+      "name": "Laura Linney",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Laura_Linney"
+    },
+    {
+      "name": "Maggot Gyllenhaal",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Maggot_Gyllenhaal"
+    },
+    {
+      "name": "Malala Yousafzai",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Malala_Yousafzai"
+    },
+    {
+      "name": "Marisa Tomei",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Marisa_Tomei"
+    },
+    {
+      "name": "Mark Feuerstein",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Mark_Feuerstein"
+    },
+    {
+      "name": "Marla",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Marla"
+    },
+    {
+      "name": "Matthew Fox",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Matthew_Fox"
+    },
+    {
+      "name": "Mila Kunis",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Mila_Kunis"
+    },
+    {
+      "name": "Mort Creamerman",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Mort_Creamerman"
+    },
+    {
+      "name": "Naomi Watts",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Naomi_Watts"
+    },
+    {
+      "name": "Nicole Holofcener",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Nicole_Holofcener"
+    },
+    {
+      "name": "Nixon Library Security Guard",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Nixon_Library_Security_Guard"
+    },
+    {
+      "name": "Nora Hitler-Smith",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Nora_Hitler-Smith"
+    },
+    {
+      "name": "Obertones",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Obertones"
+    },
+    {
+      "name": "Olivia",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Olivia"
+    },
+    {
+      "name": "Parrot Lady",
+      "reason": "Unnamed background entry; the title is a placeholder description",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Parrot_Lady"
+    },
+    {
+      "name": "Paul Giamatti",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Paul_Giamatti"
+    },
+    {
+      "name": "Paul McCartney",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Paul_McCartney"
+    },
+    {
+      "name": "Pelican Waiter",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Pelican_Waiter"
+    },
+    {
+      "name": "Penny Carson",
+      "reason": "Under-16 or teen depiction: Presented as a high-school teenager throughout her appearances",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Penny_Carson"
+    },
+    {
+      "name": "Peter Merryman",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Peter_Merryman"
+    },
+    {
+      "name": "Pink Poodle",
+      "reason": "Unnamed background entry; the title is a placeholder description",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Pink_Poodle"
+    },
+    {
+      "name": "Police Chief",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Police_Chief"
+    },
+    {
+      "name": "Queefburglar69",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Queefburglar69"
+    },
+    {
+      "name": "Quentin Tarantulino",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Quentin_Tarantulino"
+    },
+    {
+      "name": "Randy",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Randy"
+    },
+    {
+      "name": "Real World Cameos",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Real_World_Cameos"
+    },
+    {
+      "name": "Richard Nixon",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Richard_Nixon"
+    },
+    {
+      "name": "Ruthie (Real Character)",
+      "reason": "Under-16 or teen depiction: Infant, age 2 as of the finale",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Ruthie_(Real_Character)"
+    },
+    {
+      "name": "Sabrina",
+      "reason": "Wiki page is a candidate for deletion",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sabrina"
+    },
+    {
+      "name": "Samantha Bee",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Samantha_Bee"
+    },
+    {
+      "name": "Sandra Von Crinkle",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sandra_Von_Crinkle"
+    },
+    {
+      "name": "Sarah Lynn's Stepfather",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sarah_Lynn's_Stepfather"
+    },
+    {
+      "name": "Scott Wolf",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Scott_Wolf"
+    },
+    {
+      "name": "Secretariat",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Secretariat"
+    },
+    {
+      "name": "Shannon",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Shannon"
+    },
+    {
+      "name": "Sharc Jacobs (Character)",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sharc_Jacobs_(Character)"
+    },
+    {
+      "name": "Sir Mix-a-Lot",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Sir_Mix-a-Lot"
+    },
+    {
+      "name": "Some Lady",
+      "reason": "Unnamed background entry; the title is a placeholder description",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Some_Lady"
+    },
+    {
+      "name": "Spectrum of Enchantment",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Spectrum_of_Enchantment"
+    },
+    {
+      "name": "Team Chavez",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Team_Chavez"
+    },
+    {
+      "name": "The Closer",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/The_Closer"
+    },
+    {
+      "name": "The Grip",
+      "reason": "Unnamed background or one-off entry",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/The_Grip"
+    },
+    {
+      "name": "The Paparazzi Birds",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/The_Paparazzi_Birds"
+    },
+    {
+      "name": "The Snatch Batch",
+      "reason": "A group rather than an individual character",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/The_Snatch_Batch"
+    },
+    {
+      "name": "Ubu",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Ubu"
+    },
+    {
+      "name": "Vincent D'Onofrio",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Vincent_D'Onofrio"
+    },
+    {
+      "name": "Wallace Shawn",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Wallace_Shawn"
+    },
+    {
+      "name": "Wesley D. Morgo",
+      "reason": "Never seen on screen, so has no visual identity",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Wesley_D._Morgo"
+    },
+    {
+      "name": "Zach Braff",
+      "reason": "Real person or a version of a real person appearing as themselves",
+      "sourcePage": "https://bojackhorseman.fandom.com/wiki/Zach_Braff"
+    }
+  ],
+  "notes": [
+    "Card 0 \"BoJack Horseman\" intentionally uses the show's canonical Sneezing Picture gag (https://bojackhorseman.fandom.com/wiki/The_Sneezing_Picture) instead of his infobox portrait.",
+    "The Sneezing Picture exists only at 299x168 on the wiki; the whole file namespace and BoJack's 500-file gallery were searched for a larger copy and none exists. It was deliberately not upscaled, so it is the softest card in the deck and crops awkwardly from 16:9 into the app's 3:4 portrait frame.",
+    "Below the 50,000 px parallax gate and will render soft: Dashawn Manheim, Mia McKibben.",
+    "Images are the full-resolution fandom page originals, never the scale-to-width-down variants. Per the agreed quality policy nothing was AI-upscaled, so most cards sit below the 2,000,000 px target in local-work/AGENTS.md, matching the seven existing tredings packs.",
+    "\"Tracy (Adoption Caseworker)\" and \"Tracy (Horsin' Around Character)\" are two distinct characters; the parenthetical is a required filename-uniqueness disambiguation.",
+    "The card named \"Ice Man\" is the wiki page Arturo \"Ice Man\" Fonzerelli, one of Hollyhock's adoptive fathers. The infobox alias is used as the card name because the double quotes in the page title are illegal in a filename and the image must be named exactly like the card.",
+    "\"Hollyhock\" is the card name for the wiki page Hollyhock Manheim-Mannheim-Guerrero-Robinson-Zilberschlag-Hsung-Fonzerelli-McQuack; the full title is preserved in sourceTitle.",
+    "Item order is the deck order: scripts/lib/import-local-lists-to-db.ts assigns cards.position from the manifest array index, so an import must use the source manifest to keep BoJack first."
+  ],
+  "generatedAt": "2026-10-19T20:50:41.700Z"
+}
