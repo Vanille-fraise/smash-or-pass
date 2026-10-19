@@ -16,7 +16,6 @@ export const EVENT = {
     // Nav / chrome buttons
     navSoundToggle: "nav.sound_toggle",
     navProfileOpen: "nav.profile_open",
-    navSignIn: "nav.sign_in",
     navMenuOpen: "nav.menu_open",
     navLanguage: "nav.language",
     navHome: "nav.home",

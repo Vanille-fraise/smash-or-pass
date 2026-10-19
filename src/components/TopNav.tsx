@@ -121,46 +121,32 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
             analyticsId={EVENT.navCreateList}
             className="shrink-0 whitespace-nowrap max-md:px-4"
           />
-          {!loading && (
-            <>
-              {user ? (
-                <div className="relative min-w-0">
-                  <button
-                    onClick={() => {
-                      if (isGuest) {
-                        setAuthModalOpen(true);
-                        return;
-                      }
-                      setProfileOpen((v) => !v);
-                      setOpen(false);
-                    }}
-                    className={`${styles.profile} cursor-pointer`}
-                    data-analytics-id={EVENT.navProfileOpen}
-                  >
-                    <UserAvatar
-                      user={{
-                        uid: user.uid,
-                        username: displayName,
-                        photoURL: isGuest ? null : photoURL,
-                        email: user.email,
-                      }}
-                      className={styles.avatar}
-                    />
-                    <span className={styles.username}>{displayName}</span>
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <button
-                    onClick={() => setAuthModalOpen(true)}
-                    className={styles.signupButton}
-                    data-analytics-id={EVENT.navSignIn}
-                  >
-                    {dictionary.nav.login}
-                  </button>
-                </>
-              )}
-            </>
+          {!loading && user && (
+            <div className="relative min-w-0">
+              <button
+                onClick={() => {
+                  if (isGuest) {
+                    setAuthModalOpen(true);
+                    return;
+                  }
+                  setProfileOpen((v) => !v);
+                  setOpen(false);
+                }}
+                className={`${styles.profile} cursor-pointer`}
+                data-analytics-id={EVENT.navProfileOpen}
+              >
+                <UserAvatar
+                  user={{
+                    uid: user.uid,
+                    username: displayName,
+                    photoURL: isGuest ? null : photoURL,
+                    email: user.email,
+                  }}
+                  className={styles.avatar}
+                />
+                <span className={styles.username}>{displayName}</span>
+              </button>
+            </div>
           )}
 
           <button

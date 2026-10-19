@@ -66,12 +66,6 @@
     @apply pointer-events-auto flex min-w-0 items-center gap-3;
 }
 
-
-
-.signupButton {
-    @apply rounded-full bg-foreground px-4 py-2 text-base font-medium text-background shadow-lg transition hover:opacity-90;
-}
-
 .profile {
     /* w-full ties the pill to its wrapper's flex-resolved width so a long
        username truncates (see .username) instead of overflowing the navbar. */
