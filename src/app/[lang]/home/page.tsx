@@ -266,11 +266,12 @@ export default function HomePage() {
                                         />
                                     </div>
 
-                                    {/* Same pill as the item count below, mirrored
-                                        into the top-right corner so the two share a
-                                        right edge. */}
+                                    {/* Right-edge banner: rounded left cap kept at
+                                        the pill's former left edge (pr-6 offsets the
+                                        removed right-4), flat right flush to the tile
+                                        border, bold text. */}
                                     {list.isNew && (
-                                        <Badge className="absolute right-4 top-4">
+                                        <Badge className="absolute right-0 top-4 rounded-l-full rounded-r-none pr-6 font-bold">
                                             {dictionary.home.new}
                                         </Badge>
                                     )}
