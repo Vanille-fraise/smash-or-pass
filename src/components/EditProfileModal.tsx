@@ -38,12 +38,13 @@ export default function EditProfileModal({ isOpen, onClose, mode = "edit" }: Edi
 
     useEffect(() => {
         if (isOpen) {
-            setUsername(currentUsername || "");
+            // Empty, not currentUsername: a freshly linked guest would otherwise start from "guest<uid>".
+            setUsername("");
             setImage(currentPhotoURL || user?.photoURL || null);
             setSelectedLang(currentLanguage || detectedLang || lang);
             setError(null);
         }
-    }, [isOpen, currentUsername, currentPhotoURL, currentLanguage, detectedLang, user, lang]);
+    }, [isOpen, currentPhotoURL, currentLanguage, detectedLang, user, lang]);
 
     if (!isOpen || !user) return null;
 
@@ -103,6 +104,7 @@ export default function EditProfileModal({ isOpen, onClose, mode = "edit" }: Edi
                             value={image || undefined}
                             onChange={(val) => setImage(val ?? null)}
                             variant="circle"
+                            label={dictionary.profile.picture}
                         />
                     </div>
 
@@ -113,7 +115,9 @@ export default function EditProfileModal({ isOpen, onClose, mode = "edit" }: Edi
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
                             className="w-full rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 text-white"
-                            placeholder={currentUsername || dictionary.profile.username}
+                            // Complete mode is reached precisely when the stored name is a generated
+                            // "guest-"/"user_" placeholder, so it never gets echoed back here.
+                            placeholder={isComplete ? dictionary.profile.username : currentUsername || dictionary.profile.username}
                             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                         />
                     </div>

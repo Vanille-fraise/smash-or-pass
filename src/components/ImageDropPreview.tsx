@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import RemoveCrossButton from "./RemoveCrossButton";
 import RepositionButton from "./RepositionButton";
+import Text from "./Text";
 import ImageRepositionOverlay from "./ImageRepositionOverlay";
 import { useClipboardImage } from "../hooks/useClipboardImage";
 import { useReframeSession } from "../hooks/useReframeSession";
@@ -24,6 +25,8 @@ type ImageDropPreviewProps = {
   // passes the live SwipeCard preview instead.
   renderPreview?: (value: string) => React.ReactNode;
   className?: string;
+  // Caption rendered under the frame in the app's standard field-label style.
+  label?: string;
 };
 
 // The shared click / drag-drop / paste image uploader used by the card creation
@@ -40,6 +43,7 @@ export default function ImageDropPreview({
   uploadFilename,
   renderPreview,
   className = "",
+  label,
 }: ImageDropPreviewProps) {
   const { dictionary } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -188,106 +192,111 @@ export default function ImageDropPreview({
   );
 
   return (
-    <div
-      ref={frameRef}
-      className={`group relative w-full ${aspectClass} ${className}`}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-    >
-      {value ? (
-        <>
-          {renderPreview ? (
-            renderPreview(value)
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={value} alt="" className={`absolute inset-0 h-full w-full ${roundedClass} object-cover`} />
-          )}
-          {editing && session && frameRect ? (
-            <ImageRepositionOverlay
-              src={session.source}
-              frameRect={frameRect}
-              shape={shape}
-              initialRect={session.rect}
-              onConfirm={handleConfirm}
-              onCancel={() => setEditing(false)}
-              confirmTitle={dictionary.editor.confirm}
-              cancelTitle={dictionary.editor.cancel}
-              busy={isUploading}
-            />
-          ) : (
-            <>
-              {canEdit && (
-                <RepositionButton
-                  editing={false}
-                  title={dictionary.editor.reposition_image}
-                  onClick={() => setEditing(true)}
-                  disabled={isDisabled}
-                />
-              )}
-              <RemoveCrossButton
-                title={dictionary.editor.remove_image}
-                onClick={() => onChange(undefined)}
+    <>
+      <div
+        ref={frameRef}
+        className={`group relative w-full ${aspectClass} ${className}`}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      >
+        {value ? (
+          <>
+            {renderPreview ? (
+              renderPreview(value)
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={value} alt="" className={`absolute inset-0 h-full w-full ${roundedClass} object-cover`} />
+            )}
+            {editing && session && frameRect ? (
+              <ImageRepositionOverlay
+                src={session.source}
+                frameRect={frameRect}
+                shape={shape}
+                initialRect={session.rect}
+                onConfirm={handleConfirm}
+                onCancel={() => setEditing(false)}
+                confirmTitle={dictionary.editor.confirm}
+                cancelTitle={dictionary.editor.cancel}
+                busy={isUploading}
               />
-            </>
-          )}
-          {isUploading && (
-            <div className={`absolute inset-0 z-20 flex items-center justify-center ${roundedClass} bg-zinc-950/60`}>
-              {spinner}
-            </div>
-          )}
-        </>
-      ) : (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={openPicker}
-          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(); } }}
-          className={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center ${isCircle ? "gap-2 p-2" : "gap-3 p-6"} ${roundedClass} border-2 border-dashed border-zinc-700 bg-zinc-900/50 text-center ${isDisabled ? "pointer-events-none opacity-50" : "hover:border-zinc-600 hover:bg-zinc-800/50"}`}
-        >
-          {isUploading ? (
-            <>
-              {spinner}
-              <span className="text-sm text-zinc-500">Uploading...</span>
-            </>
-          ) : (
-            <>
-              <svg className={`${isCircle ? "h-6 w-6" : "h-8 w-8"} text-zinc-600`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              {!isCircle && (
-                <div className="text-sm text-zinc-400">
-                  <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
-                </div>
-              )}
-              <button
-                type="button"
-                title={dictionary.editor.paste_clipboard}
-                onClick={(e) => { e.stopPropagation(); handlePaste(); }}
-                disabled={isDisabled}
-                className={`inline-flex items-center gap-2 rounded-md border border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 ${isCircle ? "p-1.5" : "px-3 py-2 text-sm"}`}
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            ) : (
+              <>
+                {canEdit && (
+                  <RepositionButton
+                    editing={false}
+                    title={dictionary.editor.reposition_image}
+                    onClick={() => setEditing(true)}
+                    disabled={isDisabled}
+                  />
+                )}
+                <RemoveCrossButton
+                  title={dictionary.editor.remove_image}
+                  onClick={() => onChange(undefined)}
+                />
+              </>
+            )}
+            {isUploading && (
+              <div className={`absolute inset-0 z-20 flex items-center justify-center ${roundedClass} bg-zinc-950/60`}>
+                {spinner}
+              </div>
+            )}
+          </>
+        ) : (
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={openPicker}
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(); } }}
+            className={`absolute inset-0 flex cursor-pointer flex-col items-center justify-center ${isCircle ? "gap-2 p-2" : "gap-3 p-6"} ${roundedClass} border-2 border-dashed border-zinc-700 bg-zinc-900/50 text-center ${isDisabled ? "pointer-events-none opacity-50" : "hover:border-zinc-600 hover:bg-zinc-800/50"}`}
+          >
+            {isUploading ? (
+              <>
+                {spinner}
+                <span className="text-sm text-zinc-500">Uploading...</span>
+              </>
+            ) : (
+              <>
+                <svg className={`${isCircle ? "h-6 w-6" : "h-8 w-8"} text-zinc-600`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                {!isCircle && dictionary.editor.paste_clipboard}
-              </button>
-            </>
-          )}
-        </div>
+                {!isCircle && (
+                  <div className="text-sm text-zinc-400">
+                    <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  title={dictionary.editor.paste_clipboard}
+                  onClick={(e) => { e.stopPropagation(); handlePaste(); }}
+                  disabled={isDisabled}
+                  className={`inline-flex items-center gap-2 rounded-md border border-zinc-700 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 ${isCircle ? "p-1.5" : "px-3 py-2 text-sm"}`}
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  {!isCircle && dictionary.editor.paste_clipboard}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        {isDragOver && (
+          <div className={`pointer-events-none absolute inset-0 z-20 ${roundedClass} border-2 border-blue-500 bg-blue-950/40`} />
+        )}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handlePick}
+          className="hidden"
+          disabled={isDisabled}
+        />
+      </div>
+      {label && (
+        <Text variant="label" as="label" className="mt-1.5 block text-center">{label}</Text>
       )}
-      {isDragOver && (
-        <div className={`pointer-events-none absolute inset-0 z-20 ${roundedClass} border-2 border-blue-500 bg-blue-950/40`} />
-      )}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        onChange={handlePick}
-        className="hidden"
-        disabled={isDisabled}
-      />
-    </div>
+    </>
   );
 }

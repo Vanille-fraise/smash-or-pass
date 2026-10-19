@@ -56,8 +56,9 @@
     "profile": {
         "edit": "Editar Perfil",
         "complete": "Complete seu perfil",
+        "picture": "Foto de perfil",
         "username": "Nome de usuário",
-        "username_hint": "O nome de usuário será exibido ao jogar ou compartilhar um deck.",
+        "username_hint": "O nome de usuário é público e pode ser visto se você compartilhar um deck que você criou ou um deck em que você jogou.",
         "language": "Idioma",
         "save": "Salvar alterações",
         "cancel": "Cancelar",
