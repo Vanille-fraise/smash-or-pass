@@ -148,14 +148,19 @@ function ListCreationPageInner() {
     resetVerificationTracking();
   }, [resetVerificationTracking]);
 
-  // One-time bootstrap once auth settles: gate guests, honour a ?listId= deep
+  // Bootstrap once per signed-in identity: gate guests, honour a ?listId= deep
   // link, otherwise continue the latest in-progress creation — prompting only
   // when a "Create deck" press from another page arrives at a deck left
   // untouched for 24h (unless ?new=1).
-  const bootstrapFired = useRef(false);
+  const bootstrappedAuthKey = useRef<string | null>(null);
   useEffect(() => {
-    if (loading || bootstrapFired.current) return;
-    bootstrapFired.current = true;
+    if (loading) return;
+    // Keyed on uid + guest flag: a login, a guest->account link (same uid, only
+    // isAnonymous flips) or a logout re-runs this, while a token refresh (new
+    // User object, same uid) does not adopt a deck over the user's edits.
+    const authKey = `${user?.uid ?? ""}:${isGuest}`;
+    if (bootstrappedAuthKey.current === authKey) return;
+    bootstrappedAuthKey.current = authKey;
     // Read synchronously so the press can never be left stale for a later arrival.
     const pressedCreateDeck = consumeCreateDeckPress();
 
@@ -163,8 +168,6 @@ function ListCreationPageInner() {
       if (canShowGuestAuthPrompt()) {
         markGuestAuthPromptShown();
         setShowGuestAuth(true);
-      } else {
-        showNotification(dictionary.auth.guest_cannot_create_list || GUEST_FALLBACK, "error");
       }
       setBootstrapped(true);
       return;
@@ -201,8 +204,7 @@ function ListCreationPageInner() {
     init();
   }, [
     loading, user, isGuest, canShowGuestAuthPrompt, markGuestAuthPromptShown,
-    showNotification, dictionary.auth.guest_cannot_create_list, listLists,
-    deepLinkListId, wantsNew, adoptList,
+    listLists, deepLinkListId, wantsNew, adoptList,
   ]);
 
   const reloadList = useCallback(async (id: string): Promise<ListSummary | null> => {
@@ -303,7 +305,7 @@ function ListCreationPageInner() {
       const created = await createList(trimmed, "add_cards");
       const newId: string | undefined = created?.id;
       if (!newId) {
-        showNotification(dictionary.auth?.guest_cannot_create_list || CREATE_FAILED_FALLBACK, "error");
+        showNotification(CREATE_FAILED_FALLBACK, "error");
         return;
       }
 
@@ -322,11 +324,11 @@ function ListCreationPageInner() {
       advanceMax(1);
     } catch (error) {
       console.error("Failed to create list:", error);
-      showNotification(dictionary.auth?.guest_cannot_create_list || CREATE_FAILED_FALLBACK, "error");
+      showNotification(CREATE_FAILED_FALLBACK, "error");
     } finally {
       setIsCreating(false);
     }
-  }, [name, image, createList, updateList, reloadList, advanceMax, showNotification, resolveThumbnail, dictionary.auth?.guest_cannot_create_list]);
+  }, [name, image, createList, updateList, reloadList, advanceMax, showNotification, resolveThumbnail]);
 
   // Create-list step validated while a list already exists (a revisit): persist
   // any name/thumbnail change, then advance. A metadata change resets `verified`
@@ -679,16 +681,7 @@ function ListCreationPageInner() {
 
       <ResumeCreationModal isOpen={showResumeModal} onNew={handleResumeNew} onContinue={handleResumeContinue} />
 
-      <AuthModal
-        isOpen={showGuestAuth}
-        onClose={() => setShowGuestAuth(false)}
-        onAuthenticated={() => {
-          setShowGuestAuth(false);
-          // Re-run the bootstrap now that the user is authenticated.
-          bootstrapFired.current = false;
-          setBootstrapped(false);
-        }}
-      />
+      <AuthModal isOpen={showGuestAuth} onClose={() => setShowGuestAuth(false)} />
     </DashboardLayout>
   );
 }
