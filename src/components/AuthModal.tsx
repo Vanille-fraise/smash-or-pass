@@ -8,6 +8,7 @@ import { i18n, withLocale } from "../i18n-config";
 import { getFirebaseAuthErrorMessage } from "../lib/firebaseAuthErrorMessage";
 import { useRouter } from "next/navigation";
 import Modal from "./Modal";
+import Text from "./Text";
 import { BUTTON_TEXT_CLASS } from "./recapButtonClasses";
 
 type AuthModalProps = {
@@ -94,25 +95,25 @@ export function AuthModalContent({ onClose, onAuthenticated }: Omit<AuthModalPro
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-zinc-300">{dictionary.auth.email}</label>
+                    <Text variant="label" as="label" className="mb-1.5 block">{dictionary.auth.email}</Text>
                     <input
                         type="email"
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800"
+                        className="w-full rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 text-white"
                         placeholder="you@example.com"
                         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     />
                 </div>
                 <div>
-                    <label className="mb-1 block text-sm font-medium text-zinc-300">{dictionary.auth.password}</label>
+                    <Text variant="label" as="label" className="mb-1.5 block">{dictionary.auth.password}</Text>
                     <input
                         type="password"
                         required
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800"
+                        className="w-full rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 text-white"
                         placeholder="••••••••"
                         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                     />
@@ -188,13 +189,11 @@ export function AuthModalContent({ onClose, onAuthenticated }: Omit<AuthModalPro
             {/* Language selector for guests */}
             {isGuest && (
                 <div className="mt-4">
-                    <label className="mb-1 block text-sm font-medium text-zinc-300">
-                        {dictionary.profile?.language || "Language"}
-                    </label>
+                    <Text variant="label" as="label" className="mb-1.5 block">{dictionary.profile.language}</Text>
                     <select
                         value={lang}
                         onChange={(e) => handleLanguageChange(e.target.value)}
-                        className="w-full rounded-md border px-3 py-2 border-zinc-700 bg-zinc-800"
+                        className="w-full rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 text-white"
                     >
                         {i18n.locales.map((l) => (
                             <option key={l} value={l}>
