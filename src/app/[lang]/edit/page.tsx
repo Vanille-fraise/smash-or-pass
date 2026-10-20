@@ -128,7 +128,9 @@ export default function EditSmashListsPage() {
     <DashboardLayout
       sidebar={sidebarContent}
       notification={notification}
-      autoOpenSidebarOnMobile
+      // A lone deck is auto-selected on arrival, so the sidebar would only open
+      // over its own editor; wait for the load so the count is known first.
+      autoOpenSidebarOnMobile={listsLoaded && lists.length !== 1}
     >
       {selectedId && selectedList ? (
         <ListEditorPanel
