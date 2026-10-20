@@ -265,8 +265,11 @@ export default function ImageDropPreview({
                 </svg>
                 <div className={`${isCircle ? "text-xs" : "text-sm"} text-zinc-400`}>
                   <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span>
-                  {/* Drag-and-drop is pointer-only and does not fit the small circle frame. */}
-                  {!isCircle && ` ${dictionary.editor.drag_drop}`}
+                  {/* Drag-and-drop is pointer-only: it does not fit the small
+                      circle frame and does not exist on touch screens. */}
+                  {!isCircle && (
+                    <span className="hidden md:inline">{` ${dictionary.editor.drag_drop}`}</span>
+                  )}
                 </div>
                 <button
                   type="button"
