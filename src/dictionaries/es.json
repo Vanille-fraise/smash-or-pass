@@ -146,6 +146,7 @@
         "select_list": "Selecciona un deck",
         "select_list_desc": "Elige un deck de la barra lateral para empezar a editar o crea uno nuevo.",
         "paste_clipboard": "Pegar desde el portapapeles",
+        "paste": "Pegar",
         "click_upload": "Haga clic para subir",
         "drag_drop": "o arrastre y suelte",
         "image_requirements": "PNG, JPG, GIF hasta 10MB",
@@ -168,7 +169,8 @@
         "visibility_update_failed": "Error al actualizar la visibilidad",
         "empty_list_must_be_private": "Los decks vacíos deben permanecer privados. Agrega tarjetas primero.",
         "empty_list_now_private": "El deck está vacío y se ha cambiado a privado",
-        "update_card": "Actualizar"
+        "update_card": "Actualizar",
+        "card_updated": "Carta actualizada"
     },
     "creation": {
         "steps_title": "Crear un mazo",
@@ -207,6 +209,7 @@
         "review_passed": "Deck verificado",
         "being_enhanced": "La baraja se está mejorando",
         "verify_changes": "Verificar cambios",
+        "publish": "Publicar",
         "api_error": "Error en la verificación. Por favor, inténtelo de nuevo.",
         "cards_removed": "Algunos elementos fueron eliminados por violaciones de la política",
         "metadata_inappropriate": "El nombre o la miniatura del deck viola la política de contenido. Por favor, actualícelos antes de publicar.",

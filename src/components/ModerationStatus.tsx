@@ -87,7 +87,13 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
-                <span className="group-hover:underline">{dictionary?.moderation?.verify_changes || 'Verify changes'}</span>
+                {/* This label is the one status that stays visible on phones, so
+                    it gets the single-word form there; the header row is too tight
+                    for "Publish changes" and wraps it onto two lines. */}
+                <span className="group-hover:underline">
+                    <span className="md:hidden">{dictionary?.moderation?.publish || 'Publish'}</span>
+                    <span className="hidden md:inline">{dictionary?.moderation?.verify_changes || 'Verify changes'}</span>
+                </span>
             </button>
         );
     }

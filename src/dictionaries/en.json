@@ -146,6 +146,7 @@
     "select_list": "Select a deck",
     "select_list_desc": "Choose a deck from the sidebar to start editing or create a new one.",
     "paste_clipboard": "Paste from clipboard",
+    "paste": "Paste",
     "click_upload": "Click to upload",
     "drag_drop": "or drag and drop",
     "image_requirements": "PNG, JPG, GIF up to 10MB",
@@ -168,7 +169,8 @@
     "visibility_update_failed": "Failed to update visibility",
     "empty_list_must_be_private": "Empty decks must remain private. Add cards first.",
     "empty_list_now_private": "Deck is now empty and has been set to private",
-    "update_card": "Update Card"
+    "update_card": "Update Card",
+    "card_updated": "Card updated"
   },
   "creation": {
     "steps_title": "Create a deck",
@@ -207,6 +209,7 @@
     "review_passed": "Deck verified",
     "being_enhanced": "Deck is being enhanced",
     "verify_changes": "Publish changes",
+    "publish": "Publish",
     "api_error": "Verification failed. Please try again.",
     "cards_removed": "Some items were removed for policy violations",
     "metadata_inappropriate": "Deck name or thumbnail violates content policy. Please update before publishing.",

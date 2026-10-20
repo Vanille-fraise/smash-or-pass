@@ -61,6 +61,31 @@ const AUTO_OPEN_ADD_FORM_DELAY_MS = 800;
 const ENHANCE_POLL_INTERVAL_MS = 4000;
 const ENHANCE_POLL_MAX_MS = 180000;
 
+// Phone-only fill for the edit flow. The dashboard content column reserves 4.5rem
+// (pt-18) for the fixed navbar and the list header collapses to zero while the
+// panel is open, so filling 100dvh minus that reserve and the panel's own 1px
+// divider puts the divider on the viewport's bottom edge at scrollTop 0. framer
+// writes an inline height on the motion.div, so the fill has to live on its padded
+// child, which then becomes the flex column the preview grows inside.
+const PHONE_PANEL_FILL_CLASS_NAME =
+  "max-md:flex max-md:min-h-[calc(100dvh_-_4.5rem_-_1px)] max-md:flex-col";
+// The description textarea absorbs the slack a 3:4 preview cannot use, and the
+// column never gives space back, so a short screen shrinks the preview instead of
+// squeezing the name, description and submit button.
+const PHONE_FIELDS_COLUMN_CLASS_NAME = "max-md:grow max-md:shrink-0";
+// The preview column drops its compact cap so the frame can reach the width the
+// other fields use.
+const PHONE_PREVIEW_COLUMN_CLASS_NAME = "max-md:max-w-none";
+// Preview width on phones: the whole column, except where the screen is too short
+// for a 3:4 frame that wide. 23.5rem is the vertical space the rest of the panel
+// needs - 4.5rem navbar reserve + 1px divider + 2rem panel padding + 1rem column
+// gap + 1.4rem preview label + 14.1rem name/description/submit, measured at 369px
+// and rounded up for font-rendering slack - so whatever height is left sets the
+// width through the card ratio. Width-driven on purpose: capping the height of an
+// aspect-ratio box instead would squash the ratio.
+const PHONE_PREVIEW_FRAME_CLASS_NAME =
+  "max-md:w-[min(100%,calc((100dvh_-_23.5rem)*3/4))] max-md:self-center";
+
 // Maps a list privacy to its analytics meta code so the visibility button press
 // records which level was chosen without a magic number at the call site.
 const VISIBILITY_ANALYTICS_META: Record<PrivacyLevel, number> = {
@@ -527,7 +552,7 @@ export default function ListEditorPanel({
         setShowAddForm(false);
         await refreshItems(list.id);
         onListChanged?.();
-        showNotification(dictionary.editor?.update_card || "Card updated");
+        showNotification(dictionary.editor?.card_updated || "Card updated");
       } catch (error) {
         console.error("Failed to update card:", error);
         alert("Failed to update card. Please try again.");
@@ -554,7 +579,7 @@ export default function ListEditorPanel({
       console.error("Failed to add item:", error);
       alert("Failed to add item. Please try again.");
     }
-  }, [existingNamesLower, newDesc, newImage, newName, newItemId, processAndAddCard, refreshItems, list.id, showNotification, onListChanged, editingCard, originalValues, updateItem, dictionary.editor?.update_card]);
+  }, [existingNamesLower, newDesc, newImage, newName, newItemId, processAndAddCard, refreshItems, list.id, showNotification, onListChanged, editingCard, originalValues, updateItem, dictionary.editor?.card_updated]);
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
@@ -1198,6 +1223,9 @@ export default function ListEditorPanel({
   const nameUnverified = !isCreationFlow && list.name !== list.verifiedName;
   const thumbnailUnverified =
     !isCreationFlow && !!list.thumbnail && list.thumbnail !== list.verifiedThumbnail;
+  // The creation wizard floats its Validate pill over the bottom of this column,
+  // so only the edit flow fills the viewport with it.
+  const fillsColumnOnPhone = !isCreationFlow;
 
   return (
     <>
@@ -1211,7 +1239,7 @@ export default function ListEditorPanel({
           never clipped. */}
       <div className={`grid grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-in-out ${showAddForm ? "max-md:grid-rows-[0fr]" : ""}`}>
         <div className="max-md:overflow-hidden">
-          <div ref={setHeaderRef} className={`relative z-10 flex items-center justify-between border-b px-4 md:px-8 py-4 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80 max-md:transition-transform max-md:duration-500 max-md:ease-in-out ${showAddForm ? "max-md:-translate-y-full" : ""}`}>
+          <div ref={setHeaderRef} className={`relative z-10 flex items-center justify-between border-b px-4 md:px-8 py-2 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80 max-md:transition-transform max-md:duration-500 max-md:ease-in-out ${showAddForm ? "max-md:-translate-y-full" : ""}`}>
             <div className="flex items-center gap-4">
               {/* Desktop: styled like Review button */}
               <PlayListLink
@@ -1396,7 +1424,7 @@ export default function ListEditorPanel({
               transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
               className="group/panel relative overflow-hidden"
             >
-              <div className="p-6 max-md:p-4">
+              <div className={`p-6 max-md:p-4 ${fillsColumnOnPhone ? PHONE_PANEL_FILL_CLASS_NAME : ""}`}>
                 <button
                   onClick={handleCloseForm}
                   className={`cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-zinc-300 opacity-0 transition-opacity group-hover/panel:opacity-100 ${PHONE_REVEAL_CLASS_NAME}`}
@@ -1410,12 +1438,14 @@ export default function ListEditorPanel({
                 {/* items-stretch (md) makes both columns share the row height set by
                     the taller preview column, so the description textarea absorbs the
                     slack and the fields column bottom aligns with the preview. On
-                    phones the columns stack instead, and the preview and textarea
-                    shrink so the whole form clears the wizard's floating pill. */}
-                <div className="flex flex-col gap-6 max-md:gap-4 md:flex-row md:items-stretch md:justify-center">
+                    phones the columns stack instead: the creation flow keeps the
+                    compact preview and textarea so the form clears the wizard's
+                    floating pill, while the edit flow fills the padded panel
+                    (flex-1) and lets the same textarea take the slack. */}
+                <div className="flex flex-col gap-6 max-md:gap-4 max-md:min-h-0 max-md:flex-1 md:flex-row md:items-stretch md:justify-center">
                   {/* Left: "Card preview" - shared 3:4 image drop/preview.
                       Fixed 240px column at md, centered/capped on mobile. */}
-                  <div className="mx-auto flex w-full max-w-[240px] max-md:max-w-[160px] flex-col md:mx-0 md:w-[240px] md:max-w-none md:shrink-0">
+                  <div className={`mx-auto flex w-full max-w-[240px] max-md:max-w-[160px] flex-col md:mx-0 md:w-[240px] md:max-w-none md:shrink-0 ${fillsColumnOnPhone ? PHONE_PREVIEW_COLUMN_CLASS_NAME : ""}`}>
                     <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.card_visual}</Text>
                     <ImageDropPreview
                       value={newImage}
@@ -1423,6 +1453,7 @@ export default function ListEditorPanel({
                       variant="portrait"
                       disabled={isBatchProcessing}
                       uploadFilename={editingCard?.id || newItemId}
+                      className={fillsColumnOnPhone ? PHONE_PREVIEW_FRAME_CLASS_NAME : undefined}
                       renderPreview={(src) => (
                         <div className="pointer-events-none absolute inset-0">
                           <Card
@@ -1440,7 +1471,7 @@ export default function ListEditorPanel({
                   </div>
 
                   {/* Right: name, description and submit - matches the 240px preview width */}
-                  <div className="flex w-full flex-col gap-4 max-md:gap-3 md:w-[240px] md:shrink-0">
+                  <div className={`flex w-full flex-col gap-4 max-md:gap-3 md:w-[240px] md:shrink-0 ${fillsColumnOnPhone ? PHONE_FIELDS_COLUMN_CLASS_NAME : ""}`}>
                     <div>
                       <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.card_name}</Text>
                       <input

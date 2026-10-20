@@ -146,6 +146,7 @@
         "select_list": "Sélectionner un deck",
         "select_list_desc": "Choisissez un deck pour le modifier.",
         "paste_clipboard": "Coller depuis le presse-papiers",
+        "paste": "Coller",
         "click_upload": "Cliquez pour télécharger",
         "drag_drop": "ou glissez-déposez",
         "image_requirements": "PNG, JPG, GIF jusqu'à 10Mo",
@@ -168,7 +169,8 @@
         "visibility_update_failed": "Échec de la mise à jour de la visibilité",
         "empty_list_must_be_private": "Les decks vides doivent rester privés. Ajoutez d'abord des cartes.",
         "empty_list_now_private": "Le deck est vide et a été mis en privé",
-        "update_card": "Mettre à jour"
+        "update_card": "Mettre à jour",
+        "card_updated": "Carte mise à jour"
     },
     "creation": {
         "steps_title": "Créer un deck",
@@ -207,6 +209,7 @@
         "review_passed": "Deck vérifié",
         "being_enhanced": "Le deck est en cours d'amélioration",
         "verify_changes": "Publier les changements",
+        "publish": "Publier",
         "api_error": "Échec de la vérification. Veuillez réessayer.",
         "cards_removed": "Certains éléments ont été supprimés pour violation de la politique",
         "metadata_inappropriate": "Le nom ou la miniature du deck viole la politique de contenu. Veuillez les modifier avant de publier.",
