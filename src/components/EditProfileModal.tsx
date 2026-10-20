@@ -36,13 +36,13 @@ export default function EditProfileModal({ isOpen, onClose, mode = "edit" }: Edi
 
     useEffect(() => {
         if (isOpen) {
-            // Empty, not currentUsername: a freshly linked guest would otherwise start from "guest<uid>".
-            setUsername("");
+            // Empty in complete mode: a freshly linked guest would otherwise start from "guest<uid>".
+            setUsername(isComplete ? "" : currentUsername || "");
             setImage(currentPhotoURL || user?.photoURL || null);
             setSelectedLang(currentLanguage || detectedLang || lang);
             setError(null);
         }
-    }, [isOpen, currentPhotoURL, currentLanguage, detectedLang, user, lang]);
+    }, [isOpen, isComplete, currentUsername, currentPhotoURL, currentLanguage, detectedLang, user, lang]);
 
     if (!isOpen || !user) return null;
 
@@ -113,9 +113,7 @@ export default function EditProfileModal({ isOpen, onClose, mode = "edit" }: Edi
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
                             className="w-full rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 text-white"
-                            // Complete mode is reached precisely when the stored name is a generated
-                            // "guest-"/"user_" placeholder, so it never gets echoed back here.
-                            placeholder={isComplete ? dictionary.profile.username : currentUsername || dictionary.profile.username}
+                            placeholder={dictionary.profile.username}
                             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                         />
                     </div>
