@@ -58,7 +58,8 @@ export default function ShareStep({ onCopyLink, onTogglePublic, publishing, isPu
   const { dictionary } = useLanguage();
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 text-center">
+    // px-8 keeps the bullets as far from the phone screen edges as the edit page's card grid.
+    <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-8 text-center">
       <div className="m-auto w-full max-w-md py-10">
         <h2 className="text-2xl font-bold text-white">{dictionary.creation.share_title}</h2>
         <p className="mt-3 text-sm text-zinc-400">{dictionary.creation.choose_visibility}</p>
