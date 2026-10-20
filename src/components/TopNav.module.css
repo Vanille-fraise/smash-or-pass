@@ -72,6 +72,13 @@
     @apply pointer-events-auto flex w-full min-w-0 items-center gap-2 rounded-full pl-1 pr-3 py-1 shadow-lg backdrop-blur-md transition bg-black/30 hover:bg-black/40;
 }
 
+/* Phones drop the username and show the avatar alone, so the pill tightens to a
+   disc matching the burger button beside it (h-9 avatar + p-1 = h-11). Declared
+   after .profile so its padding shorthand wins. */
+.profileIconOnly {
+    @apply w-auto p-1;
+}
+
 .avatar {
     /* Solid bg + initials colors now come from UserAvatar (only for the initials
        fallback), so a transparent avatar image is not covered by a solid disc.

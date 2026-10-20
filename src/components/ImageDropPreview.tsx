@@ -5,6 +5,7 @@ import RemoveCrossButton from "./RemoveCrossButton";
 import RepositionButton from "./RepositionButton";
 import Text from "./Text";
 import ImageRepositionOverlay from "./ImageRepositionOverlay";
+import { PHONE_REVEAL_CLASS_NAME } from "./hoverRevealClasses";
 import { useClipboardImage } from "../hooks/useClipboardImage";
 import { useReframeSession } from "../hooks/useReframeSession";
 import { useLanguage } from "../context/LanguageContext";
@@ -228,11 +229,13 @@ export default function ImageDropPreview({
                     title={dictionary.editor.reposition_image}
                     onClick={() => setEditing(true)}
                     disabled={isDisabled}
+                    className={PHONE_REVEAL_CLASS_NAME}
                   />
                 )}
                 <RemoveCrossButton
                   title={dictionary.editor.remove_image}
                   onClick={() => onChange(undefined)}
+                  className={PHONE_REVEAL_CLASS_NAME}
                 />
               </>
             )}
@@ -260,11 +263,11 @@ export default function ImageDropPreview({
                 <svg className={`${isCircle ? "h-6 w-6" : "h-8 w-8"} text-zinc-600`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                {!isCircle && (
-                  <div className="text-sm text-zinc-400">
-                    <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span> {dictionary.editor.drag_drop}
-                  </div>
-                )}
+                <div className={`${isCircle ? "text-xs" : "text-sm"} text-zinc-400`}>
+                  <span className="font-medium text-blue-400">{dictionary.editor.click_upload}</span>
+                  {/* Drag-and-drop is pointer-only and does not fit the small circle frame. */}
+                  {!isCircle && ` ${dictionary.editor.drag_drop}`}
+                </div>
                 <button
                   type="button"
                   title={dictionary.editor.paste_clipboard}

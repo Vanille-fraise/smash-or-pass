@@ -132,7 +132,8 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                   setProfileOpen((v) => !v);
                   setOpen(false);
                 }}
-                className={`${styles.profile} cursor-pointer`}
+                className={`${styles.profile} ${isMobileFormat ? styles.profileIconOnly : ""} cursor-pointer`}
+                aria-label={displayName}
                 data-analytics-id={EVENT.navProfileOpen}
               >
                 <UserAvatar
@@ -144,7 +145,9 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
                   }}
                   className={styles.avatar}
                 />
-                <span className={styles.username}>{displayName}</span>
+                {!isMobileFormat && (
+                  <span className={styles.username}>{displayName}</span>
+                )}
               </button>
             </div>
           )}

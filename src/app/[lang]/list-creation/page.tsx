@@ -657,7 +657,6 @@ function ListCreationPageInner() {
     <DashboardLayout
       sidebar={<StepsSidebar stepIndex={stepIndex} maxStepIndex={maxStepIndex} onSelectStep={handleSelectStep} />}
       notification={notification}
-      autoOpenSidebarOnMobile
     >
       {renderStep()}
 

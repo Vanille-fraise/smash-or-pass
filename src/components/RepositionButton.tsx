@@ -10,6 +10,9 @@ type RepositionButtonProps = {
     // left of the RemoveCrossButton (right-2); pass right-2 top-2 when there is
     // no cross beside it (e.g. the small PP preview).
     positionClass?: string;
+    // Appended last, so a caller can override the hover gating (see
+    // PHONE_REVEAL_CLASS_NAME).
+    className?: string;
 };
 
 // The pen / check companion to RemoveCrossButton. Same grey-transparent pill
@@ -21,6 +24,7 @@ export default function RepositionButton({
     onClick,
     disabled = false,
     positionClass = "right-10 top-2",
+    className = "",
 }: RepositionButtonProps) {
     return (
         <button
@@ -30,7 +34,7 @@ export default function RepositionButton({
             disabled={disabled}
             className={`cursor-pointer absolute ${positionClass} z-10 rounded-full bg-black/50 p-1.5 text-white transition-all hover:bg-black/70 disabled:cursor-default disabled:opacity-0 ${
                 editing ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-            }`}
+            } ${className}`}
         >
             {editing ? (
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

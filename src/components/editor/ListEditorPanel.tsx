@@ -7,6 +7,7 @@ import VisibilityChangeModal from "../VisibilityChangeModal";
 import EditListThumbnailModal from "../EditListThumbnailModal";
 import ImageDropPreview from "../ImageDropPreview";
 import RemoveCrossButton from "../RemoveCrossButton";
+import { PHONE_REVEAL_CLASS_NAME } from "../hoverRevealClasses";
 import ModerationStatus from "../ModerationStatus";
 import ListThumbnail from "../ListThumbnail";
 import PlayListLink from "../PlayListLink";
@@ -1200,142 +1201,160 @@ export default function ListEditorPanel({
 
   return (
     <>
-      {/* Header */}
-      <div ref={setHeaderRef} className="relative z-10 flex items-center justify-between border-b px-4 md:px-8 py-4 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80">
-        <div className="flex items-center gap-4">
-          {/* Desktop: styled like Review button */}
-          <PlayListLink
-            href={`/${navLang}/smash-list/${list.id}`}
-            className="hidden md:flex group relative h-11 w-32 items-center justify-center rounded-full border-2 text-base font-bold transition-all border-white bg-white text-zinc-900 hover:bg-black hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
-          >
-            <span>{dictionary.editor.play}</span>
-          </PlayListLink>
-          {/* Mobile: circular icon button */}
-          <PlayListLink
-            href={`/${navLang}/smash-list/${list.id}`}
-            className="flex md:hidden flex-shrink-0 items-center justify-center h-11 w-11 min-w-11 min-h-11 rounded-full border-2 border-white bg-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="text-zinc-900">
-              <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
-            </svg>
-          </PlayListLink>
-
-          <div className="flex items-center gap-4">
-            <div
-              className={`relative h-11 w-11 md:h-18 md:w-18 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-900 ${thumbnailUnverified
-                ? 'border-amber-500'
-                : 'border-zinc-800'
-                }`}
-              onClick={handleOpenThumbnailModal}
-              onMouseEnter={() => setIsEditHover(true)}
-              onMouseLeave={() => setIsEditHover(false)}
-              data-analytics-id={EVENT.editOpenThumbnail}
-            >
-              <ListThumbnail
-                list={list}
-                className="h-full w-full object-cover"
-                fallbackClassName="text-xl md:text-3xl font-bold bg-zinc-800 text-zinc-500"
-                useVerified={false}
-              />
-              <div className={`absolute inset-0 flex items-center justify-center bg-black/50 transition-opacity ${isEditHover ? "opacity-100" : "opacity-0"}`}>
-                <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 20h9"></path>
-                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-                </svg>
-              </div>
-            </div>
-
-            <div>
-              {/* Title - clickable, triggers modal, shows red when unverified */}
-              <div
-                className="flex items-center gap-2"
-                onMouseEnter={() => setIsEditHover(true)}
-                onMouseLeave={() => setIsEditHover(false)}
+      {/* Header. On phones it collapses away while the add/edit panel is open so
+          the form gets the whole column: the grid row goes 1fr -> 0fr and the
+          overflow-hidden item clips the header out, while the header itself
+          translates up through that clip so it slides rather than wipes. That is
+          the same height-collapse the panel uses, over the same duration-500
+          ease-in-out (framer's ANIMATION_DURATION / easeInOut). Both wrappers are
+          phone-only so the desktop visibility dropdown (md:absolute top-full) is
+          never clipped. */}
+      <div className={`grid grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-in-out ${showAddForm ? "max-md:grid-rows-[0fr]" : ""}`}>
+        <div className="max-md:overflow-hidden">
+          <div ref={setHeaderRef} className={`relative z-10 flex items-center justify-between border-b px-4 md:px-8 py-4 md:py-6 backdrop-blur-md border-zinc-800/50 bg-zinc-950/80 max-md:transition-transform max-md:duration-500 max-md:ease-in-out ${showAddForm ? "max-md:-translate-y-full" : ""}`}>
+            <div className="flex items-center gap-4">
+              {/* Desktop: styled like Review button */}
+              <PlayListLink
+                href={`/${navLang}/smash-list/${list.id}`}
+                className="hidden md:flex group relative h-11 w-32 items-center justify-center rounded-full border-2 text-base font-bold transition-all border-white bg-white text-zinc-900 hover:bg-black hover:text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
               >
-                {nameUnverified && (
-                  <div className="h-2 w-2 rounded-full bg-amber-500" />
-                )}
-                <Text
-                  variant="h2"
-                  className={`cursor-pointer text-3xl ${nameUnverified ? '!text-zinc-400' : ''}`}
+                <span>{dictionary.editor.play}</span>
+              </PlayListLink>
+              {/* Mobile: circular icon button */}
+              <PlayListLink
+                href={`/${navLang}/smash-list/${list.id}`}
+                className="flex md:hidden flex-shrink-0 items-center justify-center h-11 w-11 min-w-11 min-h-11 rounded-full border-2 border-white bg-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="text-zinc-900">
+                  <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+                </svg>
+              </PlayListLink>
+
+              <div className="flex items-center gap-4">
+                <div
+                  className={`relative h-11 w-11 md:h-18 md:w-18 flex-shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-zinc-900 ${thumbnailUnverified
+                    ? 'border-amber-500'
+                    : 'border-zinc-800'
+                    }`}
                   onClick={handleOpenThumbnailModal}
+                  onMouseEnter={() => setIsEditHover(true)}
+                  onMouseLeave={() => setIsEditHover(false)}
+                  data-analytics-id={EVENT.editOpenThumbnail}
                 >
-                  {list.name}
-                </Text>
-              </div>
-              <div className="flex items-center gap-3">
-                <Text variant="small" className="text-base">{list.itemCount} {dictionary.home.items}</Text>
+                  <ListThumbnail
+                    list={list}
+                    className="h-full w-full object-cover"
+                    fallbackClassName="text-xl md:text-3xl font-bold bg-zinc-800 text-zinc-500"
+                    useVerified={false}
+                  />
+                  <div className={`absolute inset-0 flex items-center justify-center bg-black/50 transition-opacity ${isEditHover ? "opacity-100" : "opacity-0"}`}>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 20h9"></path>
+                      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                  </div>
+                </div>
 
-                {!isCreationFlow && (
-                  <>
-                    {/* Visibility Badge */}
-                    <div ref={visibilityMenuRef} className="relative">
-                      <button
-                        onClick={() => setShowVisMenu(!showVisMenu)}
-                        data-analytics-id={EVENT.editVisibilityMenu}
-                        className={`flex items-center justify-center gap-1.5 rounded-full ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-sm font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700`}
-                      >
-                        {getVisibilityIcon(list.privacy || 'public')}
-
-                        <span className="hidden md:inline">{dictionary.editor[getVisibilityLabelKey(list.privacy || 'public')]}</span>
-                      </button>
-
-                      {showVisMenu && (
-                        <div className="fixed inset-x-4 top-24 md:absolute md:inset-auto md:left-0 md:top-full md:mt-2 w-auto md:w-72 origin-top rounded-lg border p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none border-zinc-700 bg-zinc-900 z-50">
-                          {(["public", "unlisted", "private"] as const).map((v) => (
-                            <button
-                              key={v}
-                              onClick={() => handleVisibilityClick(v)}
-                              data-analytics-id={EVENT.editVisibilitySet}
-                              data-analytics-meta={VISIBILITY_ANALYTICS_META[v]}
-                              className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${list.privacy === v ? "bg-zinc-800" : "hover:bg-zinc-800"}`}
-                            >
-                              <span className={`mt-0.5 ${list.privacy === v ? "text-white" : "text-zinc-400"}`}>
-                                {getVisibilityIcon(v)}
-                              </span>
-                              <div>
-                                <span className={`block font-medium ${list.privacy === v ? "text-white" : "text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
-                                <span className="block text-xs text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
-                              </div>
-                              {list.privacy === v && (
-                                <div className="ml-auto self-center text-white">
-                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                </div>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      )}
+                <div>
+                  {/* Title - clickable, triggers modal, shows red when unverified */}
+                  <div
+                    className="flex items-center gap-2"
+                    onMouseEnter={() => setIsEditHover(true)}
+                    onMouseLeave={() => setIsEditHover(false)}
+                  >
+                    {nameUnverified && (
+                      <div className="h-2 w-2 rounded-full bg-amber-500" />
+                    )}
+                    <Text
+                      variant="h2"
+                      className={`cursor-pointer text-3xl ${nameUnverified ? '!text-zinc-400' : ''}`}
+                      onClick={handleOpenThumbnailModal}
+                    >
+                      {list.name}
+                    </Text>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5 text-zinc-400">
+                      {/* Phone: the count reads as a card outline (h-4 w-3 is the 3:4
+                          card ratio) plus the number; the word only fits at md. */}
+                      <span aria-hidden="true" className="h-4 w-3 shrink-0 rounded-[3px] border-2 border-current md:hidden" />
+                      <Text variant="small" className="text-base">
+                        {list.itemCount} <span className="hidden md:inline">{dictionary.home.items}</span>
+                      </Text>
                     </div>
 
-                    {list.privacy !== "private" && (
-                      <CopyLinkButton
-                        onClick={() => copyListLink(list.id)}
-                        label={dictionary?.sidebar?.copy_link || "Copy Link"}
-                        variant="header"
-                      />
+                    {!isCreationFlow && (
+                      <>
+                        {/* Visibility Badge */}
+                        <div ref={visibilityMenuRef} className="relative">
+                          <button
+                            onClick={() => setShowVisMenu(!showVisMenu)}
+                            data-analytics-id={EVENT.editVisibilityMenu}
+                            className={`flex items-center justify-center gap-1.5 rounded-full ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-sm font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700`}
+                          >
+                            {getVisibilityIcon(list.privacy || 'public')}
+
+                            <span className="hidden md:inline">{dictionary.editor[getVisibilityLabelKey(list.privacy || 'public')]}</span>
+                          </button>
+
+                          {showVisMenu && (
+                            <div className="fixed inset-x-4 top-24 md:absolute md:inset-auto md:left-0 md:top-full md:mt-2 w-auto md:w-72 origin-top rounded-lg border p-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none border-zinc-700 bg-zinc-900 z-50">
+                              {(["public", "unlisted", "private"] as const).map((v) => (
+                                <button
+                                  key={v}
+                                  onClick={() => handleVisibilityClick(v)}
+                                  data-analytics-id={EVENT.editVisibilitySet}
+                                  data-analytics-meta={VISIBILITY_ANALYTICS_META[v]}
+                                  className={`flex w-full items-start gap-3 rounded-md px-3 py-3 md:py-2 text-left text-sm ${list.privacy === v ? "bg-zinc-800" : "hover:bg-zinc-800"}`}
+                                >
+                                  <span className={`mt-0.5 ${list.privacy === v ? "text-white" : "text-zinc-400"}`}>
+                                    {getVisibilityIcon(v)}
+                                  </span>
+                                  <div>
+                                    <span className={`block font-medium ${list.privacy === v ? "text-white" : "text-zinc-200"}`}>{dictionary.editor[getVisibilityLabelKey(v)]}</span>
+                                    <span className="block text-xs text-zinc-400 leading-tight mt-0.5">{dictionary.editor[getVisibilityDescKey(v)]}</span>
+                                  </div>
+                                  {list.privacy === v && (
+                                    <div className="ml-auto self-center text-white">
+                                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                    </div>
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        {list.privacy !== "private" && (
+                          <CopyLinkButton
+                            onClick={() => copyListLink(list.id)}
+                            label={dictionary?.sidebar?.copy_link || "Copy Link"}
+                            variant="header"
+                          />
+                        )}
+
+                        {/* Moderation Status */}
+                        <ModerationStatus
+                          status={moderationStatus}
+                          dictionary={dictionary}
+                          isPublicOrUnlisted={list.privacy !== 'private'}
+                          hasUnverifiedMetadata={nameUnverified || thumbnailUnverified}
+                          onVerify={handleVerifyChanges}
+                        />
+
+                        {/* Delete Button */}
+                        <button
+                          onClick={handleDeleteList}
+                          data-analytics-id={EVENT.editDeleteList}
+                          className="ml-2 rounded-full p-2 text-zinc-400 hover:text-red-500 hover:bg-red-900/20"
+                          title="Delete deck"
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                      </>
                     )}
-
-                    {/* Moderation Status */}
-                    <ModerationStatus
-                      status={moderationStatus}
-                      dictionary={dictionary}
-                      isPublicOrUnlisted={list.privacy !== 'private'}
-                      hasUnverifiedMetadata={nameUnverified || thumbnailUnverified}
-                      onVerify={handleVerifyChanges}
-                    />
-
-                    {/* Delete Button */}
-                    <button
-                      onClick={handleDeleteList}
-                      data-analytics-id={EVENT.editDeleteList}
-                      className="ml-2 rounded-full p-2 text-zinc-400 hover:text-red-500 hover:bg-red-900/20"
-                      title="Delete deck"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-                    </button>
-                  </>
-                )}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -1377,10 +1396,10 @@ export default function ListEditorPanel({
               transition={{ duration: ANIMATION_DURATION, ease: "easeInOut" }}
               className="group/panel relative overflow-hidden"
             >
-              <div className="p-6">
+              <div className="p-6 max-md:p-4">
                 <button
                   onClick={handleCloseForm}
-                  className="cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-zinc-300 opacity-0 transition-opacity group-hover/panel:opacity-100"
+                  className={`cursor-pointer absolute top-2 right-2 p-2 rounded-full text-zinc-400 hover:bg-zinc-800 hover:text-zinc-300 opacity-0 transition-opacity group-hover/panel:opacity-100 ${PHONE_REVEAL_CLASS_NAME}`}
                   title={dictionary.editor.close_panel}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1390,11 +1409,13 @@ export default function ListEditorPanel({
                 </button>
                 {/* items-stretch (md) makes both columns share the row height set by
                     the taller preview column, so the description textarea absorbs the
-                    slack and the fields column bottom aligns with the preview. */}
-                <div className="flex flex-col gap-6 md:flex-row md:items-stretch md:justify-center">
+                    slack and the fields column bottom aligns with the preview. On
+                    phones the columns stack instead, and the preview and textarea
+                    shrink so the whole form clears the wizard's floating pill. */}
+                <div className="flex flex-col gap-6 max-md:gap-4 md:flex-row md:items-stretch md:justify-center">
                   {/* Left: "Card preview" - shared 3:4 image drop/preview.
                       Fixed 240px column at md, centered/capped on mobile. */}
-                  <div className="mx-auto flex w-full max-w-[240px] flex-col md:mx-0 md:w-[240px] md:max-w-none md:shrink-0">
+                  <div className="mx-auto flex w-full max-w-[240px] max-md:max-w-[160px] flex-col md:mx-0 md:w-[240px] md:max-w-none md:shrink-0">
                     <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.card_visual}</Text>
                     <ImageDropPreview
                       value={newImage}
@@ -1419,7 +1440,7 @@ export default function ListEditorPanel({
                   </div>
 
                   {/* Right: name, description and submit - matches the 240px preview width */}
-                  <div className="flex w-full flex-col gap-4 md:w-[240px] md:shrink-0">
+                  <div className="flex w-full flex-col gap-4 max-md:gap-3 md:w-[240px] md:shrink-0">
                     <div>
                       <Text variant="label" as="label" className="mb-1.5 block">{dictionary.editor.card_name}</Text>
                       <input
@@ -1437,7 +1458,7 @@ export default function ListEditorPanel({
                       <textarea
                         value={newDesc}
                         onChange={(e) => setNewDesc(e.target.value)}
-                        className="flex-1 w-full resize-none rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 min-h-[160px]"
+                        className="flex-1 w-full resize-none rounded-md border px-3 py-2 text-sm focus:border-zinc-500 focus:outline-none border-zinc-700 bg-zinc-900 min-h-[160px] max-md:min-h-[72px]"
                         placeholder={dictionary.editor.description_placeholder}
                         disabled={isBatchProcessing}
                       />

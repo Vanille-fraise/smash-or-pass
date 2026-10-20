@@ -227,8 +227,10 @@ export default function HomeClient() {
 
     return (
         <div className="relative min-h-screen overflow-hidden font-sans">
-            {/* Hero Section */}
-            <div className="relative px-6 py-24 text-center sm:px-16">
+            {/* Hero Section. On phones the bottom padding drops to pb-8 so the gap
+                down to "Check this out" (main's max-md:pt-0) equals the mt-8 gap
+                between the subtitle and the search bar. */}
+            <div className="relative px-6 py-24 max-md:pb-8 text-center sm:px-16">
                 <div className="relative z-10 mx-auto max-w-2xl">
                     <Text variant="h1">
                         {dictionary.home.title_start} <span className={`text-transparent bg-clip-text ${styles.titleGradient}`}>{dictionary.home.title_end}</span>
@@ -265,7 +267,7 @@ export default function HomeClient() {
             </div>
 
             {/* Main Content */}
-            <main className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
+            <main className="mx-auto max-w-7xl px-6 py-12 max-md:pt-0 lg:px-8">
                 <Text variant="h2" className="mb-8">
                     {debouncedSearch ? `${dictionary.home.results_for} "${debouncedSearch}"` : dictionary.home.check_this_out}
                 </Text>
