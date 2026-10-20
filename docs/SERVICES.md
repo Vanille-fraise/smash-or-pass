@@ -1,79 +1,28 @@
-# External services & setup report
+# External services — production punch list
 
-Records every set-up task, subscription, credential or resource **outside the raw codebase** that the
-team must provide for a dev or production build, as required by `AGENTS.md` → "External services".
+Production is at `e54a91f` (2026-07-25); local HEAD is `f802d65`. Everything below is still pending.
+One line per task, chronological by the commit that created it, prefixed with that commit's hash.
 
-**Coverage:** production `e54a91f` (2026-07-25) → local `f802d65` (2026-10-20) — 277 commits.
-Production has not been deployed in that window, so *everything below is still pending*.
+## Required to push to production
 
-**Format:** `{git-hash} - {change-title}: {work needed}`. Entries are chronological. When a later
-commit changes the information in an earlier entry, the update is nested directly beneath it under
-its own hash.
+- `d256f15`: deploy auto-applies migrations `drizzle/0006`–`0016`; confirm the irreversible `DROP COLUMN users.emojis_enabled` (0012) is intended.
+- `00b6178`: paid Modal account, then `modal secret create card-image-pipeline PROCESS_ENDPOINT_SECRET=<random>` and `modal deploy scripts/image-pipeline/modal/modal_app.py`.
+- `00b6178`: Vercel env `CARD_IMAGE_MODAL_URL` (printed by the deploy) + `CARD_IMAGE_MODAL_SECRET` (same value as that secret); never add `MODAL_TOKEN_ID`/`MODAL_TOKEN_SECRET`.
+- `00b6178`: confirm the `CLOUDFLARE_R2_*` token has Object Read & Write, or every pipeline upload 403s.
+- `418d981`: force-add the gitignored `scripts/backfill-card-images.ts` + `scripts/foreground-backfill.ts`, then run both against prod — existing cards render flat without them.
+- `a3ac62a`: enable Web Analytics for the project in the Vercel dashboard (`<Analytics />` is already mounted).
+- `f5ad96b`: set a Modal spend cap — approving a card in the dashboard now queues an L4 GPU job.
+- `fd2466c`: Z.ai account with billing + Vercel env `ZAI_API_KEY`; delete the now-dead `GEMINI_API_KEY`.
+- `3c4f1bd`: Vercel env `NEXT_PUBLIC_SITE_URL=https://smashmaker.cards` (no trailing slash; build-time inlined).
+- `08a866a`: verify the `smashmaker.cards` domain in Google Search Console and submit `sitemap.xml`.
+- `39d0322`: import the 600 committed trending cards to prod — reinstall `@vercel/blob` and flip `IMAGE_NAME_SOURCE_MANIFEST_ENABLED` to `true` first.
 
----
+## Verify after deploying
 
-- `329ed5f` - Add parallax image-processing pipeline (Lucida matting + depth maps) with TS wrapper stub: dev-machine only. Install `uv` (`brew install uv`) and Homebrew `python@3.12`, then run `bash scripts/image-pipeline/setup.sh`, which creates `scripts/image-pipeline/.venv` and installs torch / torchvision / transformers / safetensors / pillow / numpy / einops / kornia / timm / omegaconf / pyyaml / imageio / trimesh / e3nn / addict / plyfile / matplotlib, and downloads the HuggingFace weights `egeorcun/lucida` (requirements at `scripts/image-pipeline/setup.sh:3`, venv `:16`, deps `:22-23`). Depth Anything 3 is *not* pip-installable on macOS because its declared `xformers` dependency cannot build there, so `pipeline.py` clones `github.com/ByteDance-Seed/Depth-Anything-3` into `scripts/image-pipeline/.cache/` on first run and shims xformers (`setup.sh:26-29`). Superseded for production by the Modal entry below; kept because it is the free local path.
-  - `9944aa9` - Use Depth Anything 3 (cloned sources + xformers shims) for depth maps: adds a second weight download, `depth-anything/DA3-SMALL`, on top of the GitHub clone above. Both models are public — no HuggingFace token required.
-  - `c5d9fc9` - Card-image pipeline: local MPS runner + injectable transport seam: adds `scripts/image-pipeline/local_runner.py`, the local alternative to Modal used by `npm run data:backfill-card-images -- --local`. Same `uv` venv prerequisite; Apple-silicon MPS only.
+- `f795c7a`: `curl $CARD_IMAGE_MODAL_URL/health` must report `modal-1.1.0` — Modal deploys are manual and silently lag the repo.
+- `3c4f1bd`: run the Rich Results Test and the Facebook/Twitter OG debuggers on one public list URL.
 
-- `d256f15` - Dashboard: own Y-axes for reviews/new users, period-scoped funnel, manual verify for censored cards: first of **11 new migrations** (`drizzle/0006` … `drizzle/0016`). No manual migration step exists — `npm run build` runs `scripts/db-setup.ts`, whose Drizzle `migrate()` applies `./drizzle` against `DATABASE_URL` (`package.json:8`, `scripts/db-setup.ts:26`). The one deploy that ships this range therefore applies all 11 at once, so **verify the production `__drizzle_migrations` journal first**: `db-setup.ts:28-32` only swallows "already exists" errors, so any migration applied out-of-band (e.g. by `db:push` against prod) surfaces as a failed build. Individual migrations that need attention:
-  - `0249b08` - Remove analytics retention layer (cron rollup + prune): `drizzle/0011` is `DROP TABLE "analytics_daily" CASCADE`.
-  - `071e31d` - Remove emoji animation feature: overlay, nav toggle, preference, and DB column: `drizzle/0012` is `ALTER TABLE "users" DROP COLUMN "emojis_enabled"` — irreversible, no rollback path. Confirm the column is really unwanted before deploying.
-  - `f5ad96b` - Process manually verified cards through image pipeline with 3min debounce: `drizzle/0013` adds `moderation_log.verified_at`.
-  - `86c6146` - redability: `drizzle/0014` adds `lists.creation_step` (guided-creation resume state).
-  - `f795c7a` - Add persisted being_enhanced list status + low-res color-only parallax pipeline: `drizzle/0015` is `ALTER TYPE "public"."verified" ADD VALUE 'being_enhanced'`. Postgres forbids using a newly added enum value inside the same transaction, so watch the build log for this statement specifically.
-  - `3c4f1bd` - Implement SEO phases 0-1: crawling, indexing and per-list referencing: `drizzle/0016` is a hand-written, idempotent `UPDATE "users" SET "language" = 'es' WHERE "language" = 'sp'`, already verified a no-op against prod on 2026-10-19 (see the comment in the file).
+## Dev machines only
 
-- `00b6178` - checkpoint or start modal implezmezntation: **the main new production dependency.** The card-image pipeline runs on Modal serverless GPU, which needs a **paid Modal account** (L4 GPU worker, `scripts/image-pipeline/modal/modal_app.py:700`) and a **manual deploy** — nothing ships until someone runs it, so production silently lags the repo. Steps from the module docstring (`modal_app.py:53-63`):
-  ```
-  pip install modal                     # client >= 0.64
-  modal token set --token-id $MODAL_TOKEN_ID --token-secret $MODAL_TOKEN_SECRET
-  modal secret create card-image-pipeline PROCESS_ENDPOINT_SECRET=<random>   # once
-  modal deploy scripts/image-pipeline/modal/modal_app.py
-  ```
-  Modal app name is `card-image-pipeline` (`modal_app.py:145`); the deploy also creates Volume `card-image-models` (`:174`), which caches the models so cold starts read from disk. Then add two Vercel env vars, both marked Sensitive: `CARD_IMAGE_MODAL_URL` = the web endpoint URL that `modal deploy` prints (`modal_app.py:62`), and `CARD_IMAGE_MODAL_SECRET` = the same random value as `PROCESS_ENDPOINT_SECRET`. The Next.js server refuses to run the pipeline without both (`src/lib/cardImagePipeline.ts:178-182`) and the endpoint answers 500 without its secret (`modal_app.py:850-852`). `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` are **local-only** credentials for `modal deploy` and must not be added to Vercel. The image build pulls the pip stack above plus `opencv-python-headless`, clones depth-anything-3 and downloads `egeorcun/lucida` + `depth-anything/DA3-SMALL` into the volume — expect a slow first build. One **pre-existing** credential must be re-checked: the `CLOUDFLARE_R2_*` token used by the caller MUST have Object Read & Write on the bucket, or every presigned upload PUT fails 403 AccessDenied (`modal_app.py:50`). No new bucket and no CORS change are needed — uploads are server-side presigned PUTs, not browser XHR.
-  - `f6b68a3` - Modal card-image pipeline: async job+poll transport, DA3/cv2 fix, cost-safety tuning: redeploy after pulling. Real `opencv-python-headless` is mandatory and cv2 is no longer shimmed (`modal_app.py:46-47`).
-  - `5627411` - Modal: load models once per list via server-side run_list orchestrator: redeploy required; keep-warm is deliberately near zero, so routing depends on server-side feeding rather than a warm container.
-  - `9d21283` - Card-image pipeline: retry transient network errors; fix Modal from_id deprecation: raises the minimum local `modal` client to **>= 0.64** — upgrade the client before deploying or the deploy itself fails.
-  - `f795c7a` - Add persisted being_enhanced list status + low-res color-only parallax pipeline: bumps `PIPELINE_VERSION` to `modal-1.1.0` (`modal_app.py:106`). Redeploy and confirm the running build matches the repo with `curl $CARD_IMAGE_MODAL_URL/health`, which returns the version (`modal_app.py:860`), before relying on the new low-res path.
-
-- `418d981` - Parallax: fix scene/transparent cards, cover-fit canvas, CORS crash-proofing: adds the `data:backfill-foreground` npm script (`data:backfill-card-images` came from `00b6178`; both at `package.json:13-14`). Both backfills are **required for existing production cards** to render the new parallax, and both are operator-run one-offs against prod (DB writes + R2 uploads, resumable and idempotent). They need a `.env.local` with `DATABASE_URL` pointed at prod Neon, `CARD_IMAGE_MODAL_URL` / `CARD_IMAGE_MODAL_SECRET`, and the `CLOUDFLARE_R2_*` credentials:
-  - `npm run data:backfill-card-images` — pushes every verified card lacking a `ready` `card_images` row through Modal. Incurs L4 GPU cost; size the run before starting.
-  - `npm run data:backfill-foreground` — CPU-only pass filling a NULL `foregroundUrl` on rows that are already `ready`. Without it those cards fall back to the external `imageURL`, the `crossOrigin` WebGL texture load fails, and they render **flat with no parallax**.
-
-  **Blocker:** `scripts/backfill-card-images.ts` and `scripts/foreground-backfill.ts` exist only on the original author's machine. `.gitignore:47` ignores `scripts/*` with only `!scripts/image-pipeline/` exempted (`:48`), so neither file is tracked at `f802d65` even though `package.json` declares both npm scripts — from a clean clone they fail immediately. Force-add and commit them, or copy them to whoever runs the backfill, before this entry is actionable.
-
-- `2124383` - Add npm run dev:tunnel to run dev + Cloudflare tunnel in one command: dev-only. `scripts/dev-tunnel.ts:153` spawns `npx --yes cloudflared tunnel --url http://localhost:<port>`, so the first run needs network access for npx to fetch the `cloudflared` binary. No Cloudflare account.
-  - `24cd63d` - dev:tunnel: use named Cloudflare tunnel on fixed port 3005: would have required a Cloudflare account and a pre-created named tunnel.
-  - `2bd1285` - dev:tunnel: revert to quick tunnel + add fixed-port LAN redirect server: supersedes `24cd63d`, so **no Cloudflare account is needed**. The tunnel URL is a random `*.trycloudflare.com` on every run; a small fixed-port redirect server absorbs that churn so the phone bookmark never changes (`dev-tunnel.ts:11-13`, `:29`). Only requirement is a phone on the same LAN.
-
-- `a3ac62a` - Add first-party analytics event tracking system: enable **Web Analytics** for the project in the Vercel dashboard. `src/app/[lang]/layout.tsx:14` imports `{ Analytics }` from `@vercel/analytics/next` and renders it at `:61`; the component collects nothing until that toggle is on. No env var and no code change are needed for it. The first-party half writes to our own database through `/api/events` and needs no external enablement; its production gate reads `VERCEL_ENV` (`src/lib/analytics/tracker.ts:60-63`), which Vercel injects automatically — set it by hand only when self-hosting.
-  - `0249b08` - Remove analytics retention layer (cron rollup + prune): deletes the `vercel.json` that `a3ac62a` had added (daily cron + `CRON_SECRET`) and drops `analytics_daily`. `vercel.json` exists at neither `e54a91f` nor `f802d65`, so there is nothing to configure — but if any interim deploy ever shipped that cron, delete it from the Vercel project. `CRON_SECRET` is unreferenced at HEAD and can be removed from Vercel.
-
-- `08a866a` - docs(seo): add SEO report & implementation blueprint: records external work that is **still not done** — Google Search Console is unverified (`docs/SEO.md:240`, gap row 16; checklist `docs/SEO.md:1482`). Requires DNS control over `smashmaker.cards`, then (`docs/SEO.md:1171-1178`): verify the **domain** property (DNS verification covers every locale and subpath at once), submit `sitemap.xml`, enable the Generative AI performance report, and monitor Index Coverage / Core Web Vitals / International Targeting hreflang. After deploy, three validations are still pending (`docs/SEO.md:1471`): Google's Rich Results Test must pass for `VideoGame`, `ItemList` and `BreadcrumbList` on a public list URL (`docs/SEO.md:1035`), and both the default and the per-list OG cards must render correctly in the Facebook Sharing Debugger and the Twitter Card Validator (`docs/SEO.md:1233`). No accounts are needed for these — only the live production URL.
-
-- `f5ad96b` - Process manually verified cards through image pipeline with 3min debounce: no new credential, but a new **ongoing cost**. Approving a censored card in the admin dashboard now enqueues a Modal L4 GPU job after a 3-minute debounce, so moderation activity directly drives GPU spend. Set a Modal budget alert / spend cap before the dashboard is handed to non-developers. Also the source of migration `0013` (see the `d256f15` entry).
-
-- `fd2466c` - before card internal refactor, checkpoint: despite the title, this is the commit that **swaps the moderation provider** — it deletes `src/lib/gemini.ts`, drops `@google/genai` from `package.json` and adds `src/lib/glm.ts`. Requires a **Z.ai account with API billing** and `ZAI_API_KEY` in Vercel (Sensitive). Endpoint `https://api.z.ai/api/paas/v4/chat/completions`, model `glm-5.3-flash` (`src/lib/glm.ts:10-11`, key read at `:143`), called by `/api/moderation/check-card` and `/api/moderation/check-list`. Card and list images are downscaled by the new `sharp` dependency and sent to Z.ai (`glm.ts:1`, `:113`), so Z.ai becomes a third-party processor of user-uploaded content — accept its terms / DPA before enabling moderation in production. `GEMINI_API_KEY` is no longer read by the app and can be removed from Vercel. Leftovers: `scripts/upscale-lol-icons-with-gemini.mjs:26` still imports `@google/genai` and reads `GEMINI_API_KEY`, and `scripts/download_quiz_exaustive.py:76` still reads `GEMINI_API_KEY`. Both are one-off data-prep tools and both are broken from a clean install unless the key and the package are kept locally — otherwise delete them.
-
-- `3c4f1bd` - Implement SEO phases 0-1: crawling, indexing and per-list referencing: set **`NEXT_PUBLIC_SITE_URL`** in the Vercel production environment *and* in `.env.local` for development. Exact expected format (`src/lib/seo.ts:9-12`): full origin including scheme and **no trailing slash**, default `https://smashmaker.cards`. A trailing slash is trimmed, but the value must be the canonical production origin because it backs `metadataBase`, every canonical/hreflang URL, the `robots.txt` host and every sitemap URL (`docs/SEO.md:370-372`). As a `NEXT_PUBLIC_*` variable it is inlined at build time, so changing it requires a redeploy.
-
-- `39d0322` - Add the BoJack Horseman trending list pack: 124 cards committed under `local-work/tredings/` (manifest plus one full-resolution image per card) that currently live in **no database**. Publishing them is manual external work — `npx tsx scripts/import-local-lists-to-db.ts local-work/tredings prod`, `--dry-run` supported (usage at `scripts/import-local-lists-to-db.ts:7-8`) — and it reads **`PROD_DATABASE_URL`** and **`PROD_BLOB_READ_WRITE_TOKEN`** from the environment (`:22-25`). Three blockers must be cleared first:
-  - `scripts/lib/import-local-lists-to-db.ts:9` imports `@vercel/blob`, which is in neither `package.json` nor `node_modules` at HEAD. Either temporarily reinstall it *and* hold a live Vercel Blob store token, or port the uploader to the R2 path the app actually serves card images from.
-  - `IMAGE_NAME_SOURCE_MANIFEST_ENABLED = false` (`scripts/import-local-lists-to-db.ts:26`) must be flipped to `true`: `local-work/tredings/bojack-horseman/source.json` requires the manifest order to become `cards.position` (BoJack stays card 0).
-  - Cards are attributed to `CREATOR_EMAIL = "edffarrando@gmail.com"` (`scripts/lib/import-local-lists-to-db.ts:53`; `:114-116` throws when the user is missing). That email maps to **two** production user rows — the official `smashmaker` account and the `doud` test account — so select the creator by id, not by email.
-
-  After import, run the two backfills from the `418d981` entry so the new decks get parallax assets. The cards below the 50,000px parallax gate (listed in each manifest's `notes`) render flat by design.
-  - `5e45cb8` - Add eight trending-show character packs (476 cards) and the config-driven builder that produced them: rick-and-morty 62, f-is-for-family 62, futurama 156, regular-show 72, the-midnight-gospel 11, solar-opposites 25, disenchantment 42, arcane 46. Same import obligation and same three blockers. All images are already committed, so no re-scraping is needed; only a regeneration would hit `static.wikia.nocookie.net`, which now requires the full `Sec-CH-UA` client-hint set to clear its Cloudflare challenge.
-
----
-
-## Checked, no external action needed
-
-- `next.config.ts` — untouched across the whole range: no new `images.remotePatterns` domain and no `serverExternalPackages` entry required.
-- `src/lib/r2.ts` — zero commits in the range: no new bucket, no new key, no CORS rule change. Existing `CLOUDFLARE_R2_*` / `PROD_CLOUDFLARE_R2_PUBLIC_URL` vars are unchanged (only their permission scope must be re-verified, see the Modal entry).
-- Firebase — zero commits touching `src/lib/firebase*.ts`: no Firebase console work.
-- SMTP / `nodemailer` — pre-existing at `e54a91f`; `SMTP_USER` / `SMTP_PASS` unchanged.
-- `sharp` — new dependency, but needs no configuration on Vercel; the native binary is provided by the platform.
-- `ae04ae4` (gate every `/preview` route out of production) — code-only, keyed on `process.env.NODE_ENV !== "development"` in `src/app/[lang]/preview/layout.tsx:10`; no Vercel setting involved.
-- `.preview-shots/` headless harnesses and their env knobs (`CURVES`, `DRAG_MAX`, `HOLD_MS`, `PRE_RELEASE_MS`, `RATIOS`, `SETTLE_WATCH_MS`, `TRACE_FRAMES`) — gitignored dev scratch (`.gitignore:53`), not app configuration.
+- `329ed5f`: `brew install uv` + python@3.12, then `bash scripts/image-pipeline/setup.sh` for the local parallax pipeline.
+- `2124383`: `npm run dev:tunnel` fetches `cloudflared` via npx on first run; no Cloudflare account needed.
