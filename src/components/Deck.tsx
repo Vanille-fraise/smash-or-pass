@@ -13,6 +13,7 @@ import AuthModal from "./AuthModal";
 import { useAmbientBackground } from "../hooks/useAmbientBackground";
 import { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import { DEFAULT_COLOR_ALGORITHM, DEFAULT_MOTION_PARAMS } from "../lib/parallaxPreview";
+import { loadImageCors } from "../lib/imageCors";
 import { trackEvent } from "@/lib/analytics/tracker";
 import {
   EVENT,
@@ -122,11 +123,11 @@ export default function Deck({ initialListId }: DeckProps) {
 
   // Warm the upcoming cards' foreground AND depth images so a card's frozen
   // parallax scene never waits on the network when it is promoted into the
-  // stacked slot. crossOrigin must match parallaxCore.loadImage ("anonymous")
-  // so the cached entry is CORS-clean and the later WebGL texture upload is not
-  // tainted or re-fetched. Without the depth warm the build lost the fast-swipe
-  // race, so the promoted card flashed the flat underlay (wrong colors, no
-  // parallax) before jumping to the graded pose.
+  // stacked slot. loadImageCors keeps the cached entry CORS-clean so the later
+  // WebGL texture upload is neither tainted nor re-fetched, and warms the retry
+  // key as well when the original URL is poisoned. Without the depth warm the
+  // build lost the fast-swipe race, so the promoted card flashed the flat
+  // underlay (wrong colors, no parallax) before jumping to the graded pose.
   const warmedUrlsRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     warmedUrlsRef.current.clear();
@@ -136,9 +137,7 @@ export default function Deck({ initialListId }: DeckProps) {
       for (const url of [card.imageSrc, card.depthSrc]) {
         if (url && !warmedUrlsRef.current.has(url)) {
           warmedUrlsRef.current.add(url);
-          const img = new window.Image();
-          img.crossOrigin = "anonymous";
-          img.src = url;
+          loadImageCors(url).catch(() => {});
         }
       }
     }

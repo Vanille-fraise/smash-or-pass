@@ -1,22 +1,13 @@
 import ColorThief from "colorthief";
-
-const loadImage = (url: string): Promise<HTMLImageElement> => {
-    return new Promise((resolve, reject) => {
-        const img = new Image();
-        // Pixel readback (ColorThief) requires a CORS-clean canvas; without
-        // crossOrigin the canvas is tainted and getImageData throws SecurityError.
-        img.crossOrigin = "Anonymous";
-        img.onload = () => resolve(img);
-        img.onerror = (e) => reject(e);
-        img.src = url;
-    });
-};
+// ColorThief reads pixels back, so the load has to be CORS-clean or getImageData
+// throws SecurityError.
+import { loadImageCors } from "./imageCors";
 
 export const extractColors = async (imageUrl: string, count: number = 3): Promise<string[]> => {
     if (!imageUrl) return [];
 
     try {
-        const img = await loadImage(imageUrl);
+        const img = await loadImageCors(imageUrl);
 
         const colorThief = new ColorThief();
         const palette = colorThief.getPalette(img, count) as [number, number, number][];

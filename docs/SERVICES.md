@@ -1,25 +1,38 @@
 # External services — production punch list
 
-Production is at `e54a91f` (2026-07-25); local HEAD is `f802d65`. Everything below is still pending.
-One line per task, chronological by the commit that created it, prefixed with that commit's hash.
+Production serves `22126ef`: migrations `drizzle/0006`–`0016` are applied (including the
+irreversible `DROP COLUMN users.emojis_enabled`), and every Vercel environment variable below
+`0378d24` is set. Local HEAD is `0378d24`, which added `vercel.json` with
+`git.deploymentEnabled: false`, so pushes no longer deploy.
+One line per task, prefixed with the hash of the commit that created the obligation.
 
-## Required to push to production
+## Required before the next deploy
 
-- `d256f15`: deploy auto-applies migrations `drizzle/0006`–`0016`; confirm the irreversible `DROP COLUMN users.emojis_enabled` (0012) is intended.
-- `00b6178`: paid Modal account, then `modal secret create card-image-pipeline PROCESS_ENDPOINT_SECRET=<random>` and `modal deploy scripts/image-pipeline/modal/modal_app.py`.
-- `00b6178`: Vercel env `CARD_IMAGE_MODAL_URL` (printed by the deploy) + `CARD_IMAGE_MODAL_SECRET` (same value as that secret); never add `MODAL_TOKEN_ID`/`MODAL_TOKEN_SECRET`.
+- `0378d24`: set `git.deploymentEnabled` back to `true` in `vercel.json`, or the commit carrying the R2 CORS image fix never reaches production.
+
+## Required for the card-image backfill
+
+- `f5ad96b`: raise the Modal spend cap to ~$40 before the 12,745-image prod backfill and lower it to ~$10/month afterwards — approving a card in the dashboard already queues an L4 job, and a cap that is too low kills the run part-way.
 - `00b6178`: confirm the `CLOUDFLARE_R2_*` token has Object Read & Write, or every pipeline upload 403s.
-- `418d981`: force-add the gitignored `scripts/backfill-card-images.ts` + `scripts/foreground-backfill.ts`, then run both against prod — existing cards render flat without them.
-- `a3ac62a`: enable Web Analytics for the project in the Vercel dashboard (`<Analytics />` is already mounted).
-- `f5ad96b`: set a Modal spend cap — approving a card in the dashboard now queues an L4 GPU job.
-- `fd2466c`: Z.ai account with billing + Vercel env `ZAI_API_KEY`; delete the now-dead `GEMINI_API_KEY`.
-- `3c4f1bd`: Vercel env `NEXT_PUBLIC_SITE_URL=https://smashmaker.cards` (no trailing slash; build-time inlined).
-- `08a866a`: verify the `smashmaker.cards` domain in Google Search Console and submit `sitemap.xml`.
-- `39d0322`: import the 600 committed trending cards to prod — reinstall `@vercel/blob` and flip `IMAGE_NAME_SOURCE_MANIFEST_ENABLED` to `true` first.
+- `418d981`: force-add the gitignored `scripts/backfill-card-images.ts` (`.gitignore:47` hides all of `scripts/*`), then run it against prod — all 11,716 verified cards render flat without it.
+
+## Required for the trending import
+
+- `39d0322`: import the 1,029 committed trending cards (16 packs) with `npm run data:import-local-lists -- local-work/tredings prod`. The importer now uploads to R2 instead of Vercel Blob, so `.env.local` needs `PROD_CLOUDFLARE_R2_ACCESS_KEY_ID`, `PROD_CLOUDFLARE_R2_SECRET_ACCESS_KEY`, `PROD_CLOUDFLARE_R2_BUCKET_NAME` and `PROD_CLOUDFLARE_R2_PUBLIC_URL`, and no Blob token; card names and deck order come from each pack's `source.json`.
+
+## Vercel dashboard
+
+- `a3ac62a`: enable Web Analytics for the project (`<Analytics />` is already mounted).
+
+## Google Search Console
+
+- `08a866a`: verify the `smashmaker.cards` domain and submit `sitemap.xml`.
+- `3c4f1bd`: note the permanent `/sp/* → /es/*` 301 so the old prefix passes its equity on.
+- `ae04ae4`: note that `/preview/*` and `/api/preview/*` return 404 in production, and request removal of any preview URL already indexed.
 
 ## Verify after deploying
 
-- `f795c7a`: `curl $CARD_IMAGE_MODAL_URL/health` must report `modal-1.1.0` — Modal deploys are manual and silently lag the repo.
+- `f795c7a`: `curl $CARD_IMAGE_MODAL_URL/health` must report `modal-1.1.0` — Modal deploys are manual and silently lag the repo; redeploy with `scripts/image-pipeline/.venv/bin/modal deploy scripts/image-pipeline/modal/modal_app.py`.
 - `3c4f1bd`: run the Rich Results Test and the Facebook/Twitter OG debuggers on one public list URL.
 
 ## Dev machines only

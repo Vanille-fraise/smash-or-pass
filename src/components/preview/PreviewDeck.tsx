@@ -14,6 +14,7 @@ import Card, { type CardHandle, type SwipeDirection } from "../Card";
 import { useAmbientBackground } from "../../hooks/useAmbientBackground";
 import { useLoaderGate } from "../../context/LoaderContext";
 import { useLanguage } from "../../context/LanguageContext";
+import { loadImageCors } from "../../lib/imageCors";
 import {
     DEFAULT_CIRCLE_HOLO_PARAMS,
     DEFAULT_COLOR_ALGORITHM,
@@ -142,12 +143,8 @@ export default function PreviewDeck() {
         if (cards.length === 0) return;
         for (let offset = 1; offset <= PRELOAD_COUNT; offset++) {
             const card = cards[(index + offset) % cards.length];
-            const preloadFg = new window.Image();
-            preloadFg.src = card.imageSrc;
-            if (card.depthSrc) {
-                const preloadDepth = new window.Image();
-                preloadDepth.src = card.depthSrc;
-            }
+            loadImageCors(card.imageSrc).catch(() => {});
+            if (card.depthSrc) loadImageCors(card.depthSrc).catch(() => {});
         }
     }, [cards, index]);
 

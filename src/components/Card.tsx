@@ -65,6 +65,7 @@ import { useSoundEffects } from "../hooks/useSoundEffects";
 import { useCardHoverTracking } from "../hooks/useCardHoverTracking";
 import { useDeviceTiltTracking } from "../hooks/useDeviceTiltTracking";
 import { useMotionPermission } from "../hooks/useMotionPermission";
+import { useCorsRetryImage } from "../hooks/useCorsRetryImage";
 import { useAuth } from "../context/AuthContext";
 
 export type CardProps = {
@@ -189,6 +190,7 @@ const Card = React.forwardRef<CardHandle, CardProps>(
     const { playLikeSound, playNopeSound, playStampSound } = useSoundEffects();
     const { motionEnabled } = useAuth();
     const motionPermitted = useMotionPermission();
+    const { retry: flatImageRetry, onError: onFlatImageError } = useCorsRetryImage(imageSrc);
 
     // Only the interactive swipe card tilts, drags, and reacts to the pointer.
     // The static preview/review displays are always inert, so they fold into the
@@ -851,7 +853,7 @@ const Card = React.forwardRef<CardHandle, CardProps>(
               />
             ) : imageSrc ? (
               <Image
-                src={imageSrc}
+                src={flatImageRetry ?? imageSrc}
                 alt={name}
                 className={styles.image}
                 draggable="false"
@@ -859,6 +861,7 @@ const Card = React.forwardRef<CardHandle, CardProps>(
                 sizes="(max-width: 768px) 100vw, 384px"
                 priority={priority}
                 crossOrigin="anonymous"
+                onError={onFlatImageError}
               />
             ) : (
               <div className={styles.placeholder} >

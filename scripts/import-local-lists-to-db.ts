@@ -13,17 +13,23 @@ import { runLocalListImport } from "./lib/import-local-lists-to-db";
 
 type ImportEnvironment = "dev" | "prod";
 
-const DEFAULT_BLOB_PATH_PREFIX = "local-lists";
+const DEFAULT_KEY_PREFIX = "local-lists";
 const DEFAULT_LOG_PREFIX = "local-lists:import";
 const DRY_RUN_ARGUMENT = "--dry-run";
 const EXPECTED_POSITIONAL_ARGUMENT_COUNT = 2;
 const SUPPORTED_ENVIRONMENTS = ["dev", "prod"] as const satisfies readonly ImportEnvironment[];
 const PRODUCTION_ENVIRONMENT: ImportEnvironment = "prod";
-const PRODUCTION_DATABASE_URL_ENVIRONMENT_VARIABLE = "PROD_DATABASE_URL";
-const PRODUCTION_BLOB_TOKEN_ENVIRONMENT_VARIABLE = "PROD_BLOB_READ_WRITE_TOKEN";
-const DATABASE_URL_ENVIRONMENT_VARIABLE = "DATABASE_URL";
-const BLOB_TOKEN_ENVIRONMENT_VARIABLE = "BLOB_READ_WRITE_TOKEN";
-const IMAGE_NAME_SOURCE_MANIFEST_ENABLED = false;
+// Each entry maps the variable the app reads to the prod-only variable that
+// overrides it, so `prod` targets production for storage as well as for the
+// database. CLOUDFLARE_R2_ACCOUNT_ID is deliberately absent: the dev and prod
+// buckets live in the same Cloudflare account.
+const PRODUCTION_ENVIRONMENT_REMAPS = [
+  ["DATABASE_URL", "PROD_DATABASE_URL"],
+  ["CLOUDFLARE_R2_ACCESS_KEY_ID", "PROD_CLOUDFLARE_R2_ACCESS_KEY_ID"],
+  ["CLOUDFLARE_R2_SECRET_ACCESS_KEY", "PROD_CLOUDFLARE_R2_SECRET_ACCESS_KEY"],
+  ["CLOUDFLARE_R2_BUCKET_NAME", "PROD_CLOUDFLARE_R2_BUCKET_NAME"],
+  ["CLOUDFLARE_R2_PUBLIC_URL", "PROD_CLOUDFLARE_R2_PUBLIC_URL"],
+] as const;
 
 async function main(): Promise<void> {
   const parsedArguments = parseArguments(process.argv.slice(2));
@@ -35,20 +41,19 @@ async function main(): Promise<void> {
     .sort((left, right) => left.localeCompare(right));
 
   await runLocalListImport({
-    blobPathPrefix: parsedArguments.blobPathPrefix,
     dryRun: parsedArguments.dryRun,
     folderNames,
+    keyPrefix: parsedArguments.keyPrefix,
     logPrefix: DEFAULT_LOG_PREFIX,
     publicFolderNames: folderNames,
     sourceDir: parsedArguments.parentFolder,
-    useSourceManifest: IMAGE_NAME_SOURCE_MANIFEST_ENABLED,
   });
 }
 
 function parseArguments(rawArguments: string[]): {
-  blobPathPrefix: string;
   dryRun: boolean;
   environment: ImportEnvironment;
+  keyPrefix: string;
   parentFolder: string;
 } {
   const dryRun = rawArguments.includes(DRY_RUN_ARGUMENT);
@@ -60,12 +65,12 @@ function parseArguments(rawArguments: string[]): {
   const [parentFolderArgument, environmentArgument] = positionalArguments;
   const parentFolder = path.resolve(parentFolderArgument);
   const environment = parseEnvironment(environmentArgument);
-  const blobPathPrefix = sanitizePathSegment(path.basename(parentFolder)) || DEFAULT_BLOB_PATH_PREFIX;
+  const keyPrefix = sanitizePathSegment(path.basename(parentFolder)) || DEFAULT_KEY_PREFIX;
 
   return {
-    blobPathPrefix,
     dryRun,
     environment,
+    keyPrefix,
     parentFolder,
   };
 }
@@ -97,14 +102,9 @@ function configureEnvironment(environment: ImportEnvironment): void {
     return;
   }
 
-  const productionDatabaseUrl = process.env[PRODUCTION_DATABASE_URL_ENVIRONMENT_VARIABLE];
-  const productionBlobToken = process.env[PRODUCTION_BLOB_TOKEN_ENVIRONMENT_VARIABLE];
-  const missingEnvironmentVariables = [
-    [PRODUCTION_DATABASE_URL_ENVIRONMENT_VARIABLE, productionDatabaseUrl],
-    [PRODUCTION_BLOB_TOKEN_ENVIRONMENT_VARIABLE, productionBlobToken],
-  ]
-    .filter(([, value]) => !value)
-    .map(([name]) => name);
+  const missingEnvironmentVariables = PRODUCTION_ENVIRONMENT_REMAPS
+    .filter(([, productionVariable]) => !process.env[productionVariable])
+    .map(([, productionVariable]) => productionVariable);
 
   if (missingEnvironmentVariables.length > 0) {
     throw new Error(
@@ -112,8 +112,9 @@ function configureEnvironment(environment: ImportEnvironment): void {
     );
   }
 
-  process.env[DATABASE_URL_ENVIRONMENT_VARIABLE] = productionDatabaseUrl;
-  process.env[BLOB_TOKEN_ENVIRONMENT_VARIABLE] = productionBlobToken;
+  for (const [variable, productionVariable] of PRODUCTION_ENVIRONMENT_REMAPS) {
+    process.env[variable] = process.env[productionVariable];
+  }
 }
 
 function sanitizePathSegment(value: string): string {

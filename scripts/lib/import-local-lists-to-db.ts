@@ -6,8 +6,6 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { put } from "@vercel/blob";
-
 type ManifestItem = {
   fileName?: string;
   name?: string;
@@ -31,26 +29,21 @@ type UploadedCard = {
   name: string;
 };
 
-type UploadImportItemsResult = {
-  blobBaseUrl: string | null;
-  cards: UploadedCard[];
-  reusedExistingBlobCount: number;
-  uploadedBlobCount: number;
-};
-
 type RunLocalListImportOptions = {
   folderNames: string[];
   sourceDir?: string;
-  blobPathPrefix?: string;
+  keyPrefix?: string;
   dryRun?: boolean;
   logPrefix?: string;
   publicFolderNames?: string[];
-  useSourceManifest?: boolean;
 };
 
 type ListPrivacy = "public" | "private";
 
-const CREATOR_EMAIL = "edffarrando@gmail.com";
+// Pinned by id, not by email: the official account's email matches two user rows
+// and getUserByEmail is an unordered .limit(1), so an email lookup can resolve to
+// the wrong one and break the (creator, name) list idempotency key.
+const CREATOR_ID = "yGx4H7beMWTTyXTmmDz8y0Fw1Ep2";
 const DEFAULT_LIST_DESCRIPTION = "";
 const DEFAULT_HAND_SUBJECTS_DIR = path.join(
   process.cwd(),
@@ -58,10 +51,25 @@ const DEFAULT_HAND_SUBJECTS_DIR = path.join(
   "data-prep",
   "hand-subjects",
 );
-const DEFAULT_BLOB_PATH_PREFIX = "hand-subjects";
+const DEFAULT_KEY_PREFIX = "hand-subjects";
 const DEFAULT_LOG_PREFIX = "local-lists:import";
-const DEFAULT_USE_SOURCE_MANIFEST = true;
 const IMAGE_FILE_PATTERN = /\.(avif|gif|jpe?g|png|svg|webp)$/i;
+const CONTENT_TYPE_BY_EXTENSION: Record<string, string> = {
+  avif: "image/avif",
+  gif: "image/gif",
+  jpeg: "image/jpeg",
+  jpg: "image/jpeg",
+  png: "image/png",
+  svg: "image/svg+xml",
+  webp: "image/webp",
+};
+const REQUIRED_STORAGE_ENVIRONMENT_VARIABLES = [
+  "CLOUDFLARE_R2_ACCOUNT_ID",
+  "CLOUDFLARE_R2_ACCESS_KEY_ID",
+  "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
+  "CLOUDFLARE_R2_BUCKET_NAME",
+  "CLOUDFLARE_R2_PUBLIC_URL",
+];
 const STOP_WORDS = new Set([
   "a",
   "an",
@@ -92,7 +100,12 @@ let createCards: typeof import("../../src/db/repositories/lists").createCards;
 let getListByCreatorAndName: typeof import("../../src/db/repositories/lists").getListByCreatorAndName;
 let updateCardPositions: typeof import("../../src/db/repositories/lists").updateCardPositions;
 let updateList: typeof import("../../src/db/repositories/lists").updateList;
-let getUserByEmail: typeof import("../../src/db/repositories/users").getUserByEmail;
+let getUserById: typeof import("../../src/db/repositories/users").getUserById;
+// Loaded here rather than at the top of the file because src/lib/r2 reads its
+// bucket and credentials into module-level constants on first evaluation, so the
+// import has to wait until the entry script has pointed those variables at the
+// target environment.
+let uploadBufferToR2: typeof import("../../src/lib/r2").uploadBufferToR2;
 let dependenciesLoaded = false;
 
 export async function runLocalListImport(
@@ -101,36 +114,27 @@ export async function runLocalListImport(
   await loadDependencies();
 
   const sourceDir = options.sourceDir ?? DEFAULT_HAND_SUBJECTS_DIR;
-  const blobPathPrefix = options.blobPathPrefix ?? DEFAULT_BLOB_PATH_PREFIX;
+  const keyPrefix = options.keyPrefix ?? DEFAULT_KEY_PREFIX;
   const logPrefix = options.logPrefix ?? DEFAULT_LOG_PREFIX;
   const folderNames = uniqueSortedValues(options.folderNames);
-  const useSourceManifest = options.useSourceManifest ?? DEFAULT_USE_SOURCE_MANIFEST;
   const publicFolderNames = new Set(
     uniqueSortedValues(options.publicFolderNames ?? folderNames),
   );
 
   await assertFoldersExist(sourceDir, folderNames, logPrefix);
 
-  const creator = await getUserByEmail(CREATOR_EMAIL);
+  const creator = await getUserById(CREATOR_ID);
   if (!creator) {
-    throw new Error(`No user found for email "${CREATOR_EMAIL}".`);
+    throw new Error(`No user found for id "${CREATOR_ID}".`);
   }
 
   let createdListCount = 0;
   let reusedListCount = 0;
   let createdCardCount = 0;
   let reusedCardCount = 0;
-  let actualBlobWriteCount = 0;
-  let expectedBlobWriteCount = 0;
-  let reusedExistingBlobCount = 0;
-  let blobBaseUrl: string | null = null;
 
   for (const folderName of folderNames) {
-    const importItems = await collectImportItems({
-      folderName,
-      sourceDir,
-      useSourceManifest,
-    });
+    const importItems = await collectImportItems({ folderName, sourceDir });
     if (importItems.length === 0) {
       console.log(
         `[${logPrefix}] Skipping ${folderName}: no image files found.`,
@@ -162,15 +166,10 @@ export async function runLocalListImport(
     const existingCardsByName = new Map(
       (listRecord?.cards ?? []).map((card) => [normalizeLookupKey(card.name), card]),
     );
-    blobBaseUrl ??= findBlobBaseUrl(
-      listRecord?.cards.map((card) => card.imageURL) ?? [],
-      blobPathPrefix,
-    );
 
     const itemsToCreate = importItems.filter(
       (item) => !existingCardsByName.has(normalizeLookupKey(item.name)),
     );
-    expectedBlobWriteCount += itemsToCreate.length;
 
     if (options.dryRun) {
       createdCardCount += itemsToCreate.length;
@@ -181,22 +180,17 @@ export async function runLocalListImport(
       continue;
     }
 
-    assertBlobEnvironment(itemsToCreate.length);
+    assertStorageEnvironment(itemsToCreate.length);
 
     if (!listRecord) {
       throw new Error(`List "${listName}" could not be prepared for import.`);
     }
 
-    const uploadResult = await uploadImportItems({
-      blobPathPrefix,
-      existingBlobBaseUrl: blobBaseUrl,
+    const uploadedCards = await uploadImportItems({
       folderName,
       items: itemsToCreate,
+      keyPrefix,
     });
-    const uploadedCards = uploadResult.cards;
-    actualBlobWriteCount += uploadResult.uploadedBlobCount;
-    reusedExistingBlobCount += uploadResult.reusedExistingBlobCount;
-    blobBaseUrl = uploadResult.blobBaseUrl ?? blobBaseUrl;
 
     if (uploadedCards.length > 0) {
       await createCards(
@@ -229,12 +223,12 @@ export async function runLocalListImport(
     });
 
     console.log(
-      `[${logPrefix}] ${listName}: ${uploadedCards.length} new card(s), ${importItems.length - uploadedCards.length} existing card(s), ${uploadResult.uploadedBlobCount} Blob upload(s), ${uploadResult.reusedExistingBlobCount} existing Blob URL(s), privacy=${listPrivacy}.`,
+      `[${logPrefix}] ${listName}: ${uploadedCards.length} new card(s) uploaded, ${importItems.length - uploadedCards.length} existing card(s), privacy=${listPrivacy}.`,
     );
   }
 
   console.log(
-    `[${logPrefix}] Done. ${options.dryRun ? "Would create" : "Created"} ${createdListCount} list(s), reused ${reusedListCount} list(s), ${options.dryRun ? "would create" : "created"} ${createdCardCount} card(s), reused ${reusedCardCount} card(s), expected Blob write(s): ${expectedBlobWriteCount}, actual Blob write(s): ${actualBlobWriteCount}, existing Blob URL(s) reused: ${reusedExistingBlobCount}.`,
+    `[${logPrefix}] Done. ${options.dryRun ? "Would create" : "Created"} ${createdListCount} list(s), reused ${reusedListCount} list(s), ${options.dryRun ? "would create" : "created"} ${createdCardCount} card(s), reused ${reusedCardCount} card(s).`,
   );
 }
 
@@ -245,23 +239,24 @@ async function loadDependencies(): Promise<void> {
 
   const listRepository = await import("../../src/db/repositories/lists");
   const userRepository = await import("../../src/db/repositories/users");
+  const r2 = await import("../../src/lib/r2");
 
   createList = listRepository.createList;
   createCards = listRepository.createCards;
   getListByCreatorAndName = listRepository.getListByCreatorAndName;
   updateCardPositions = listRepository.updateCardPositions;
   updateList = listRepository.updateList;
-  getUserByEmail = userRepository.getUserByEmail;
+  getUserById = userRepository.getUserById;
+  uploadBufferToR2 = r2.uploadBufferToR2;
   dependenciesLoaded = true;
 }
 
-function assertBlobEnvironment(itemsToCreateCount: number): void {
+function assertStorageEnvironment(itemsToCreateCount: number): void {
   if (itemsToCreateCount === 0) {
     return;
   }
 
-  const requiredEnvironmentVariables = ["BLOB_READ_WRITE_TOKEN"];
-  const missingEnvironmentVariables = requiredEnvironmentVariables.filter(
+  const missingEnvironmentVariables = REQUIRED_STORAGE_ENVIRONMENT_VARIABLES.filter(
     (environmentVariable) => !process.env[environmentVariable],
   );
 
@@ -330,11 +325,12 @@ async function dbInsertList(input: {
 async function collectImportItems(input: {
   sourceDir: string;
   folderName: string;
-  useSourceManifest: boolean;
 }): Promise<ImportItem[]> {
-  const { folderName, sourceDir, useSourceManifest } = input;
+  const { folderName, sourceDir } = input;
   const folderPath = path.join(sourceDir, folderName);
-  const manifest = useSourceManifest ? await readSourceManifest(folderPath) : null;
+  // The manifest carries the curated card names and the intended deck order;
+  // folders without one fall back to the image file names.
+  const manifest = await readSourceManifest(folderPath);
   const filesInFolder = await fs.readdir(folderPath, { withFileTypes: true });
   const imageFiles = filesInFolder
     .filter((entry) => entry.isFile() && IMAGE_FILE_PATTERN.test(entry.name))
@@ -423,42 +419,28 @@ async function resolveManifestItem(
   return null;
 }
 
+// The R2 key is deterministic, so re-running an import overwrites the same
+// object with the same bytes; idempotency comes from only uploading the cards
+// that are missing from the database.
 async function uploadImportItems(input: {
-  blobPathPrefix: string;
-  existingBlobBaseUrl: string | null;
   folderName: string;
   items: ImportItem[];
-}): Promise<UploadImportItemsResult> {
+  keyPrefix: string;
+}): Promise<UploadedCard[]> {
   const uploadedCards: UploadedCard[] = [];
-  let blobBaseUrl = input.existingBlobBaseUrl;
-  let reusedExistingBlobCount = 0;
-  let uploadedBlobCount = 0;
 
   for (const item of input.items) {
     const fileBuffer = await fs.readFile(item.filePath);
-    const blobPath = buildBlobPath(input.blobPathPrefix, input.folderName, item.fileName);
-    let blob: Awaited<ReturnType<typeof put>>;
-    let imageURL: string;
+    const key = buildStorageKey(input.keyPrefix, input.folderName, item.fileName);
 
+    let imageURL: string;
     try {
-      blob = await put(blobPath, fileBuffer, {
-        access: "public",
-        addRandomSuffix: false,
-        allowOverwrite: false,
-      });
-      imageURL = blob.url;
-      blobBaseUrl ??= findBlobBaseUrl([blob.url], input.blobPathPrefix);
-      uploadedBlobCount += 1;
+      imageURL = await uploadBufferToR2(key, fileBuffer, contentTypeForFile(item.fileName));
     } catch (error) {
-      if (isBlobAlreadyExistsError(error) && blobBaseUrl) {
-        imageURL = buildBlobUrl(blobBaseUrl, blobPath);
-        reusedExistingBlobCount += 1;
-      } else {
-        throw new Error(
-          `Failed to upload DB-missing card "${item.name}" from "${item.filePath}" to "${blobPath}". No Blob overwrite was attempted.`,
-          { cause: error },
-        );
-      }
+      throw new Error(
+        `Failed to upload DB-missing card "${item.name}" from "${item.filePath}" to "${key}".`,
+        { cause: error },
+      );
     }
 
     uploadedCards.push({
@@ -468,12 +450,7 @@ async function uploadImportItems(input: {
     });
   }
 
-  return {
-    blobBaseUrl,
-    cards: uploadedCards,
-    reusedExistingBlobCount,
-    uploadedBlobCount,
-  };
+  return uploadedCards;
 }
 
 async function finalizeImportedList(input: {
@@ -532,8 +509,8 @@ async function finalizeImportedList(input: {
   });
 }
 
-function buildBlobPath(
-  blobPathPrefix: string,
+function buildStorageKey(
+  keyPrefix: string,
   folderName: string,
   fileName: string,
 ): string {
@@ -541,41 +518,17 @@ function buildBlobPath(
   const fileBaseName = path.basename(fileName, fileExtension);
 
   return [
-    sanitizePathSegment(blobPathPrefix),
+    sanitizePathSegment(keyPrefix),
     sanitizePathSegment(folderName),
     `${sanitizePathSegment(fileBaseName)}${fileExtension}`,
   ].join("/");
 }
 
-function buildBlobUrl(blobBaseUrl: string, blobPath: string): string {
-  return `${blobBaseUrl}/${blobPath}`;
-}
+// Covers exactly the extensions IMAGE_FILE_PATTERN admits.
+function contentTypeForFile(fileName: string): string {
+  const fileExtension = path.extname(fileName).toLowerCase().slice(1);
 
-function findBlobBaseUrl(
-  imageUrls: Array<string | null | undefined>,
-  blobPathPrefix: string,
-): string | null {
-  const blobPathMarker = `/${sanitizePathSegment(blobPathPrefix)}/`;
-
-  for (const imageUrl of imageUrls) {
-    if (!imageUrl) {
-      continue;
-    }
-
-    const markerIndex = imageUrl.indexOf(blobPathMarker);
-    if (markerIndex > 0) {
-      return imageUrl.slice(0, markerIndex);
-    }
-  }
-
-  return null;
-}
-
-function isBlobAlreadyExistsError(error: unknown): boolean {
-  const errorMessage = error instanceof Error ? error.message : String(error);
-
-  return errorMessage.includes("blob already exists") ||
-    errorMessage.includes("This blob already exists");
+  return CONTENT_TYPE_BY_EXTENSION[fileExtension] ?? "application/octet-stream";
 }
 
 function sanitizePathSegment(value: string): string {

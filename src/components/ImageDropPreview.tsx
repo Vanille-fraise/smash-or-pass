@@ -8,6 +8,7 @@ import ImageRepositionOverlay from "./ImageRepositionOverlay";
 import { PHONE_REVEAL_CLASS_NAME } from "./hoverRevealClasses";
 import { useClipboardImage } from "../hooks/useClipboardImage";
 import { useReframeSession } from "../hooks/useReframeSession";
+import { useCorsRetryImage } from "../hooks/useCorsRetryImage";
 import { useLanguage } from "../context/LanguageContext";
 import { processAndUploadImage } from "../lib/imageUpload";
 import { fileFromImageUrl, normalizedImageFile, type CropRect, type ImageVariant } from "../lib/imageProcessing";
@@ -47,6 +48,7 @@ export default function ImageDropPreview({
   label,
 }: ImageDropPreviewProps) {
   const { dictionary } = useLanguage();
+  const { retry: valueRetry, onError: onValueError } = useCorsRetryImage(value);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -206,8 +208,12 @@ export default function ImageDropPreview({
             {renderPreview ? (
               renderPreview(value)
             ) : (
+              // crossOrigin is load-bearing, not cosmetic: this frame renders the
+              // list thumbnail, which for most lists is the first card's own
+              // image_url. Fetched no-cors it poisons that URL for every later
+              // CORS reader, the deck's WebGL upload included (see lib/imageCors).
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={value} alt="" className={`absolute inset-0 h-full w-full ${roundedClass} object-cover`} />
+              <img src={valueRetry ?? value} alt="" className={`absolute inset-0 h-full w-full ${roundedClass} object-cover`} crossOrigin="anonymous" onError={onValueError} />
             )}
             {editing && session && frameRect ? (
               <ImageRepositionOverlay

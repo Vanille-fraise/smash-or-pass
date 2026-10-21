@@ -50,6 +50,8 @@ import {
 } from "../../lib/parallaxPreview";
 import { easeInOutCubic, easeOutCubic } from "../../lib/easing";
 import type { CardColorStats } from "../../types";
+import { loadImageCors } from "../../lib/imageCors";
+import { useCorsRetryImage } from "../../hooks/useCorsRetryImage";
 import {
     computeDepthStats,
     computeEdgeJump,
@@ -59,7 +61,6 @@ import {
     edgeSmoothLod,
     imageStatsFromWire,
     initParallaxScene,
-    loadImage,
     type GradingUniforms,
     type ThreeObjects,
 } from "./parallaxCore";
@@ -219,6 +220,7 @@ export default function ParallaxCanvas({
     // derived and a rebuild for a new card re-reveals the underlay on its own -
     // no setState inside the scene effect.
     const [readySrc, setReadySrc] = useState<string | null>(null);
+    const { retry: underlayRetry, onError: onUnderlayError } = useCorsRetryImage(imageSrc);
     const readySrcRef = useRef<string | null>(null);
     // Frozen surfaces draw one rest frame and never animate; held in a ref so
     // the async scene build and the effects below always read the latest value.
@@ -487,8 +489,8 @@ export default function ParallaxCanvas({
             (async () => {
                 try {
                     const [fgImg, depthImg] = await Promise.all([
-                        loadImage(imageSrc),
-                        depthSrc ? loadImage(depthSrc) : Promise.resolve(null),
+                        loadImageCors(imageSrc),
+                        depthSrc ? loadImageCors(depthSrc) : Promise.resolve(null),
                     ]);
                     if (cancelled) return;
 
@@ -674,7 +676,7 @@ export default function ParallaxCanvas({
                     source rebuild instead of wedging the reused instance. */}
                 {!sceneReady && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageSrc} alt="" className={`${styles.underlayImage}${fitClass}`} draggable={false} crossOrigin="anonymous" />
+                    <img src={underlayRetry ?? imageSrc} alt="" className={`${styles.underlayImage}${fitClass}`} draggable={false} crossOrigin="anonymous" onError={onUnderlayError} />
                 )}
                 {/* Canvas host: the canvas node itself is effect-owned (built or
                     adopted on promotion), so React never reconciles it. Positioned,
