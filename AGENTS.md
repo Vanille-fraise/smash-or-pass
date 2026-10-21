@@ -31,3 +31,11 @@ IMPORTANT - Code edit policy:
 - If a bug or feature can be addressed by removing code, it is the priority behavior. If code is removed, check even more thouroufully for potential regression, with creenshots and unit test before and after the change to ensure good service quality.
 - A smaller codebase means more idiomatic code and an easier to maintain project.
 - For this, generalize as musch as possible, with idiomatic function to reuse code, global variable. No magic numbers.
+
+External services:
+
+- When the code modification requieres the use of an external service, write the information in docs/SERVICES.md.
+- When the code modification requieres the change or creation of an environement variable, write the information in docs/SERVICES.md.\n
+
+The general rule is: if the developer team needs to do an additional task of set-up/subscription/modification or any resources or information outside the raw codebase, either for dev or production build, then it needs to be reported under docs/SERVICES.md.
+The format is "{git-hash} - {change-title}: {description of the work needed}".
