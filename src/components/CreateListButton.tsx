@@ -17,8 +17,7 @@ export const CREATE_DECK_REQUEST_EVENT = "smashmaker:create-deck";
 // Set when a "Create deck" pill is pressed and read once by /list-creation.
 // In-memory, not sessionStorage or a URL param, so it survives Next's
 // client-side navigation but not a hard load: arriving by URL, bookmark or
-// reload must continue the deck in progress silently instead of prompting
-// (same reasoning as the registry in src/lib/entranceAnimation.ts).
+// reload must continue the deck in progress silently instead of prompting.
 let createDeckPressed = false;
 
 export function markCreateDeckPress(): void {

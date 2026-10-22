@@ -26,9 +26,9 @@ interface SidebarItemProps {
     disabled?: boolean;
     // Override the analytics id recorded on the row (defaults to editSelectList).
     analyticsId?: string;
-    // When set, the row plays the shared fade-up entrance animation, staggered by
-    // this index so a sidebar list cascades top-to-bottom. Unset = no animation.
-    entranceIndex?: number;
+    // Stagger index for the shared fade-up entrance animation, so a sidebar list
+    // cascades top-to-bottom.
+    entranceIndex: number;
 }
 
 export default function SidebarItem({
@@ -81,8 +81,8 @@ export default function SidebarItem({
             data-analytics-id={analyticsId}
             data-analytics-ref={id}
             aria-disabled={disabled || undefined}
-            style={entranceIndex !== undefined ? fadeUpStaggerStyle(entranceIndex) : undefined}
-            className={`group flex items-center justify-between rounded-md px-3 py-2.5 text-lg transition-colors ${entranceIndex !== undefined ? "animate-fade-up " : ""}${disabled
+            style={fadeUpStaggerStyle(entranceIndex)}
+            className={`group flex items-center justify-between rounded-md px-3 py-2.5 text-lg transition-colors animate-fade-up ${disabled
                 ? "cursor-not-allowed text-zinc-600"
                 : isActive
                     ? "cursor-pointer font-medium bg-zinc-800 text-white"

@@ -39,7 +39,7 @@ import { authFetch } from "@/lib/authFetch";
 import { processAndUploadImage } from "@/lib/imageUpload";
 import { generateUuid } from "@/lib/uuid";
 import { easeInOutCubic } from "@/lib/easing";
-import { fadeUpStaggerStyle, useEntranceOnce } from "@/lib/entranceAnimation";
+import { fadeUpStaggerStyle } from "@/lib/entranceAnimation";
 import { usePublishElementBottomVar } from "@/hooks/usePublishElementBottomVar";
 import { useIsPhoneViewport } from "@/hooks/useIsPhoneViewport";
 import {
@@ -297,9 +297,6 @@ export default function ListEditorPanel({
   // Publish this header's extent so the shared Sidebar title block starts exactly
   // at the divider line continued across the screen (same as /edit and /smashed).
   const setHeaderRef = usePublishElementBottomVar("--list-header-height");
-  // Entrance cascade plays once per individual list this session (the panel is
-  // keyed by list.id upstream, so this re-evaluates for each list).
-  const animateEntrance = useEntranceOnce("list-editor:" + list.id);
 
   const [items, setItems] = useState<Item[]>([]);
   // False until the first fetch settles; gates the onItemsChange report so the
@@ -1550,7 +1547,7 @@ export default function ListEditorPanel({
             onDragCancel={handleDragCancel}
           >
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-              <div className={`flex w-full flex-col items-center ${animateEntrance ? "animate-fade-up" : ""}`} style={animateEntrance ? fadeUpStaggerStyle(0) : undefined}>
+              <div className="flex w-full flex-col items-center animate-fade-up" style={fadeUpStaggerStyle(0)}>
                 <button
                   onClick={() => {
                     // If in add mode (form open, no editing card), close
@@ -1583,7 +1580,7 @@ export default function ListEditorPanel({
               >
                 {items.map((it, i) => (
                   <SortableItem key={it.id} id={it.id}>
-                    <div className={`flex flex-col items-center ${animateEntrance ? "animate-fade-up" : ""}`} style={animateEntrance ? fadeUpStaggerStyle(i + 1) : undefined}>
+                    <div className="flex flex-col items-center animate-fade-up" style={fadeUpStaggerStyle(i + 1)}>
                       <div
                         className="group relative w-full max-w-[180px] transition-transform duration-200 hover:scale-105 cursor-pointer"
                         onPointerDown={() => { dragActivatedRef.current = false; }}

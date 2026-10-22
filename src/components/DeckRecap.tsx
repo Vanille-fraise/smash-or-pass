@@ -3,7 +3,7 @@
 import React from "react";
 import { type Dictionary } from "../get-dictionary";
 import { optionalAuthFetch } from "../lib/authFetch";
-import { fadeUpStaggerStyle, useEntranceOnce } from "../lib/entranceAnimation";
+import { fadeUpStaggerStyle } from "../lib/entranceAnimation";
 import { useAuth } from "../context/AuthContext";
 import { SortIcon, type SortMode } from "./SortIcon";
 import { useLoaderGate } from "../context/LoaderContext";
@@ -58,8 +58,6 @@ export default function DeckRecap({
     const { loading: authLoading } = useAuth();
     const { lang } = useLanguage();
     const { playFinishSound } = useSoundEffects();
-    // Entrance cascade plays once per individual review this session.
-    const animateEntrance = useEntranceOnce("recap:" + reviewId);
     const [liked, setLiked] = React.useState<Card[]>([]);
     const [disliked, setDisliked] = React.useState<Card[]>([]);
     const [allCards, setAllCards] = React.useState<Card[]>([]);
@@ -332,7 +330,7 @@ export default function DeckRecap({
 
             <div className="grid w-full grid-cols-2 gap-4 px-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {visibleCards.map((card, index) => (
-                    <div key={card.id} className={animateEntrance ? "animate-fade-up" : undefined} style={animateEntrance ? fadeUpStaggerStyle(index) : undefined}>
+                    <div key={card.id} className="animate-fade-up" style={fadeUpStaggerStyle(index)}>
                         <Card
                             variant="review"
                             verdict={card.status}
