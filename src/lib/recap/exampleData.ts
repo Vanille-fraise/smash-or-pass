@@ -1,6 +1,7 @@
 import { and, asc, eq } from "drizzle-orm";
 import { cards, lists } from "@/db/schema";
-import { mapLimit, solidTileDataUrl, toImageDataUrl } from "./imageUtils";
+import { mapLimit } from "../concurrency";
+import { solidTileDataUrl, toImageDataUrl } from "./imageUtils";
 import type { RecapCard, RecapData } from "./types";
 
 // Example decks for the dev preview gallery. Real public, verified card art is

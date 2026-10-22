@@ -4,8 +4,8 @@ import { getCardsByIds, getListById } from "@/db/repositories/lists";
 import { getUserById } from "@/db/repositories/users";
 import { verifyAuth } from "@/lib/auth";
 import { renderRecapImage } from "@/lib/recap/renderRecapImage";
+import { mapLimit } from "@/lib/concurrency";
 import {
-  mapLimit,
   solidTileDataUrl,
   toImageDataUrl,
 } from "@/lib/recap/imageUtils";

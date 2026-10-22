@@ -31,9 +31,9 @@ import {
   posterContentHeight,
   posterContentWidth,
 } from "../src/lib/recap/designs/grid";
+import { mapLimit } from "../src/lib/concurrency";
 import {
   logoDataUrl,
-  mapLimit,
   solidTileDataUrl,
   toImageDataUrl,
 } from "../src/lib/recap/imageUtils";

@@ -267,27 +267,3 @@ export function logoDataUrl(): Promise<string | null> {
     return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
   });
 }
-
-// Map with a small concurrency cap so 120-image decks don't open 120 sockets at
-// once.
-export async function mapLimit<T, R>(
-  items: T[],
-  limit: number,
-  fn: (item: T, index: number) => Promise<R>,
-): Promise<R[]> {
-  if (!Number.isInteger(limit) || limit < 1) {
-    throw new RangeError("Concurrency limit must be a positive integer");
-  }
-  const results: R[] = new Array(items.length);
-  let cursor = 0;
-  const workers = new Array(Math.min(limit, items.length))
-    .fill(0)
-    .map(async () => {
-      while (cursor < items.length) {
-        const index = cursor++;
-        results[index] = await fn(items[index], index);
-      }
-    });
-  await Promise.all(workers);
-  return results;
-}

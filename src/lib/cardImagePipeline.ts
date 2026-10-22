@@ -34,6 +34,7 @@ import { eq, inArray } from 'drizzle-orm';
 
 import { db } from '../db/index';
 import { cardImages, cards } from '../db/schema';
+import { mapLimit } from './concurrency';
 import { getPresignedUploadUrl } from './r2';
 import { generateUuid } from './uuid';
 
@@ -72,6 +73,16 @@ const MODAL_POLL_INTERVAL_MS = 5_000;
 
 /** Placeholder kind used while a row is claimed but Modal has not reported yet. */
 const CLAIM_PLACEHOLDER_KIND = 'scene';
+
+/**
+ * Cap on concurrent DB statements. The driver is neon-http, so every statement
+ * is its own HTTP request and an uncapped chunk-sized `Promise.all` (500 cards =
+ * 500 sockets at once) exhausts the pool: measured on a 500-query fan-out, 63
+ * rejected with `Error connecting to database: TypeError: fetch failed`, versus
+ * 0 at a cap of 8 -- which is also ~7x faster than one statement at a time.
+ * Same cap the recap image fetcher uses for the same dropped-connection reason.
+ */
+const DB_WRITE_CONCURRENCY = 8;
 
 export type CardImageKind = 'transparent' | 'cutout' | 'scene';
 
@@ -362,12 +373,11 @@ export async function processCards(
                 updatedAt: now,
             }))
         );
-        // Link each card to its freshly created row.
-        await Promise.all(
-            newRows.map(({ card, imageId }) =>
-                db.update(cards).set({ cardImageId: imageId }).where(eq(cards.id, card.id))
-            )
-        );
+        // Link each card to its freshly created row, capped rather than fired as
+        // one Promise.all for the whole chunk (see DB_WRITE_CONCURRENCY).
+        await mapLimit(newRows, DB_WRITE_CONCURRENCY, async ({ card, imageId }) => {
+            await db.update(cards).set({ cardImageId: imageId }).where(eq(cards.id, card.id));
+        });
     }
 
     if (existingImageIds.length > 0) {
@@ -440,68 +450,67 @@ export async function processCards(
     }
 
     if (!transportFailed) {
-        // Persist each result (ready / failed) for the whole list.
-        await Promise.all(
-            modalResults.map(async (result) => {
-                const imageId = imageIdByCardId.get(result.id);
-                if (!imageId) return; // Modal echoed an id we did not send; ignore.
+        // Persist each result (ready / failed) for the whole list, capped for the
+        // same reason as the link step above.
+        await mapLimit(modalResults, DB_WRITE_CONCURRENCY, async (result) => {
+            const imageId = imageIdByCardId.get(result.id);
+            if (!imageId) return; // Modal echoed an id we did not send; ignore.
 
-                if (result.ok) {
+            if (result.ok) {
+                await db
+                    .update(cardImages)
+                    .set({
+                        foregroundUrl: result.foregroundUrl ?? null,
+                        depthUrl: result.depthUrl ?? null,
+                        kind: (result.kind ?? CLAIM_PLACEHOLDER_KIND) as CardImageKind,
+                        width: result.width ?? null,
+                        height: result.height ?? null,
+                        colorStats: (result.colorStats ?? null) as CardImageColorStats | null,
+                        depthMin: result.depthMin ?? 0,
+                        depthRange: result.depthRange ?? 1,
+                        edgeJump: result.edgeJump ?? null,
+                        status: 'ready',
+                        error: null,
+                        pipelineVersion: CARD_IMAGE_PIPELINE_VERSION,
+                        updatedAt: new Date(),
+                    })
+                    .where(eq(cardImages.id, imageId));
+                // Deferred insert (manual-verification restore): the card row
+                // is created only now that its assets are ready, so a card
+                // never appears in a list before it is fully processed.
+                // Idempotent against a card recreated meanwhile (re-publish).
+                const deferred = inputByCardId.get(result.id)?.card;
+                if (deferred) {
                     await db
-                        .update(cardImages)
-                        .set({
-                            foregroundUrl: result.foregroundUrl ?? null,
-                            depthUrl: result.depthUrl ?? null,
-                            kind: (result.kind ?? CLAIM_PLACEHOLDER_KIND) as CardImageKind,
-                            width: result.width ?? null,
-                            height: result.height ?? null,
-                            colorStats: (result.colorStats ?? null) as CardImageColorStats | null,
-                            depthMin: result.depthMin ?? 0,
-                            depthRange: result.depthRange ?? 1,
-                            edgeJump: result.edgeJump ?? null,
-                            status: 'ready',
-                            error: null,
-                            pipelineVersion: CARD_IMAGE_PIPELINE_VERSION,
-                            updatedAt: new Date(),
+                        .insert(cards)
+                        .values({
+                            id: result.id,
+                            listId: deferred.listId,
+                            creatorId: deferred.creatorId,
+                            name: deferred.name,
+                            description: deferred.description,
+                            imageURL: inputByCardId.get(result.id)?.imageURL ?? '',
+                            cardImageId: imageId,
+                            position: deferred.position,
+                            verified: 'verified',
                         })
-                        .where(eq(cardImages.id, imageId));
-                    // Deferred insert (manual-verification restore): the card row
-                    // is created only now that its assets are ready, so a card
-                    // never appears in a list before it is fully processed.
-                    // Idempotent against a card recreated meanwhile (re-publish).
-                    const deferred = inputByCardId.get(result.id)?.card;
-                    if (deferred) {
-                        await db
-                            .insert(cards)
-                            .values({
-                                id: result.id,
-                                listId: deferred.listId,
-                                creatorId: deferred.creatorId,
-                                name: deferred.name,
-                                description: deferred.description,
-                                imageURL: inputByCardId.get(result.id)?.imageURL ?? '',
-                                cardImageId: imageId,
-                                position: deferred.position,
-                                verified: 'verified',
-                            })
-                            .onConflictDoNothing();
-                    }
-                    ready += 1;
-                    outcomes.push({ id: result.id, ok: true, kind: result.kind });
-                } else {
-                    await db
-                        .update(cardImages)
-                        .set({
-                            status: 'failed',
-                            error: result.error ?? 'unknown error',
-                            updatedAt: new Date(),
-                        })
-                        .where(eq(cardImages.id, imageId));
-                    failed += 1;
-                    outcomes.push({ id: result.id, ok: false, error: result.error });
+                        .onConflictDoNothing();
                 }
-            })
-        );
+                ready += 1;
+                outcomes.push({ id: result.id, ok: true, kind: result.kind });
+            } else {
+                await db
+                    .update(cardImages)
+                    .set({
+                        status: 'failed',
+                        error: result.error ?? 'unknown error',
+                        updatedAt: new Date(),
+                    })
+                    .where(eq(cardImages.id, imageId));
+                failed += 1;
+                outcomes.push({ id: result.id, ok: false, error: result.error });
+            }
+        });
     }
 
     if (onResult) outcomes.forEach(onResult);
