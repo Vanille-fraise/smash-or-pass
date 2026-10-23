@@ -2,7 +2,7 @@
 // source of truth for button label typography (reused by the recap pills,
 // TextButton and the modal action buttons). The pill constants below cover the
 // recap page's "Show Stats", sort and export share/copy buttons, the floating
-// "Share your opinion" button and the "Create list" buttons (editor sidebar +
+// "Share" button and the "Create list" buttons (editor sidebar +
 // navbar). Every one of them reuses the exact same look instead of duplicating
 // class strings.
 export const BUTTON_TEXT_CLASS = "text-base font-bold";

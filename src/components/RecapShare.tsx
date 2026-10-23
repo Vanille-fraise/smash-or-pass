@@ -7,7 +7,7 @@ import { optionalAuthFetch } from "../lib/authFetch";
 import { useGlobalNotification } from "../context/NotificationContext";
 import { PILL_BUTTON_CLASS_NAME } from "./recapButtonClasses";
 
-// Floating "Share your opinion" export button + modal, shown only for reviews
+// Floating "Share" export button + modal, shown only for reviews
 // whose recap has at least one verified card (probed from
 // /api/reviews/{id}). Clicking the button swaps its icon for the home-screen
 // ring spinner while the review renders as the design-7 recap PNG through
@@ -27,9 +27,11 @@ const COPIED_RESET_MS = 1500;
 const FALLBACK_FILENAME = "smashmaker-recap.png";
 // Shared look of the two text links flanking the action row; each picks its
 // own side. The underline is a bottom border so it spans icon and label alike
-// (text-decoration would stop at the svg), and it only shows on hover.
+// (text-decoration would stop at the svg), and it only shows on hover. They
+// only float over the row from sm up — below that they stay in flow so the row
+// can stack them above the pill instead of overlapping it.
 const ACTION_LINK_CLASS_NAME =
-  "absolute top-1/2 -translate-y-1/2 cursor-pointer text-sm font-semibold text-zinc-200 hover:text-white border-b border-transparent hover:border-current";
+  "cursor-pointer text-sm font-semibold text-zinc-200 hover:text-white border-b border-transparent hover:border-current sm:absolute sm:top-1/2 sm:-translate-y-1/2";
 
 function ShareIcon() {
   return (
@@ -151,12 +153,16 @@ function parseFilename(disposition: string | null): string {
 }
 
 // The Modal box caps at 85vh with p-8 padding; the image square plus the
-// action row (h-10) and its mt-6 gap must fit inside it without scrolling, so
-// the column width is capped at 85vh minus those 8rem.
+// action row and its mt-6 gap must fit inside it without scrolling, so the
+// column width is capped at 85vh minus those 8rem. That budget is sized for
+// the sm+ single row (h-10); the stacked phone row is taller, but only ever
+// appears where the column is far narrower than this cap.
 const EXPORT_COLUMN_CLASS_NAME =
   "mx-auto w-full max-w-[max(16rem,calc(85vh-8rem))]";
 
-function RecapShareModal({
+// Exported for the dev-only /[lang]/preview/recap-share bench, which mounts the
+// modal over a sample recap PNG; production reaches it through RecapShareButton.
+export function RecapShareModal({
   listId,
   lang,
   dictionary,
@@ -226,7 +232,7 @@ function RecapShareModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={dictionary.deck.share_opinion}
+        aria-label={dictionary.deck.recap}
       >
         <div className={EXPORT_COLUMN_CLASS_NAME}>
           <div className="relative aspect-square w-full">
@@ -235,24 +241,38 @@ function RecapShareModal({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={objectUrl}
-              alt={dictionary.deck.share_opinion}
+              alt={dictionary.deck.recap}
               width={1080}
               height={1080}
               className="absolute inset-0 h-full w-full rounded-lg object-contain"
             />
           </div>
 
-          <div className="relative mt-6 flex h-10 items-center justify-center">
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              className={`${ACTION_LINK_CLASS_NAME} left-0 flex items-center gap-1.5`}
-            >
-              {copied === "link" ? <CheckIcon /> : <CardsIcon />}
-              {copied === "link"
-                ? dictionary.deck.copied
-                : dictionary.deck.copy_playing_link}
-            </button>
+          {/* Below sm the two links share a wrapped row above the pill. From sm
+              up the wrapper drops out of the box tree (sm:contents) and the
+              links pin to the row's edges around the centred pill. */}
+          <div className="relative mt-6 flex flex-col items-center gap-4 sm:h-10 sm:flex-row sm:justify-center">
+            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3 sm:contents">
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className={`${ACTION_LINK_CLASS_NAME} flex items-center gap-1.5 sm:left-0`}
+              >
+                {copied === "link" ? <CheckIcon /> : <CardsIcon />}
+                {copied === "link"
+                  ? dictionary.deck.copied
+                  : dictionary.deck.copy_playing_link}
+              </button>
+              <a
+                ref={downloadRef}
+                href={objectUrl}
+                download={fileName}
+                className={`${ACTION_LINK_CLASS_NAME} flex items-center gap-1.5 sm:right-0`}
+              >
+                <DownloadIcon />
+                {dictionary.deck.download_image}
+              </a>
+            </div>
             <button
               type="button"
               onClick={handleCopy}
@@ -263,15 +283,6 @@ function RecapShareModal({
                 ? dictionary.deck.copied
                 : dictionary.deck.copy_image}
             </button>
-            <a
-              ref={downloadRef}
-              href={objectUrl}
-              download={fileName}
-              className={`${ACTION_LINK_CLASS_NAME} right-0 flex items-center gap-1.5`}
-            >
-              <DownloadIcon />
-              {dictionary.deck.download_image}
-            </a>
           </div>
         </div>
       </div>

@@ -109,11 +109,11 @@
         "loading": "Cargando",
         "list_not_found": "Deck no encontrado",
         "could_not_load": "No se pudo cargar este deck.",
-        "share_opinion": "Comparte tu opinión",
+        "share_opinion": "Comparte",
         "copy_image": "Copiar imagen",
-        "copy_playing_link": "Copiar enlace de reproducción",
+        "copy_playing_link": "Copiar enlace",
         "copied": "¡Copiado!",
-        "download_image": "Descargar imagen",
+        "download_image": "Descargar",
         "recap_load_failed": "No se pudo generar la imagen. Inténtalo de nuevo."
     },
     "editor": {
