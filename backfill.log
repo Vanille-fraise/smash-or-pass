@@ -1,0 +1,14 @@
+[dotenv@17.2.3] injecting env (57) from .env.local -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+[backfill-card-images] 521 card(s) to process
+[card-image-pipeline] Modal job accepted: fc-01M5JWM4TTQTNEPEGAHXQ0HG12 (n=500); polling /result
+[backfill-card-images] [500/521] 96% eta=45s ready=500 failed=0
+[card-image-pipeline] Modal job accepted: fc-01M5JXMNXJ2Z2PAKXXXDGCH85G (n=21); polling /result
+[backfill-card-images] [521/521] 100% eta=0s ready=520 failed=1
+[backfill-card-images] Done. ready=520 failed=1 skipped=0 elapsed=18m57s
+[backfill-card-images] Exiting.
+[dotenv@17.2.3] injecting env (57) from .env.local -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit
+[backfill-card-images] 1 card(s) to process
+[card-image-pipeline] Modal job accepted: fc-01M5JYTP9C6XR59MH0SCRTSJTY (n=1); polling /result
+[backfill-card-images] [1/1] 100% eta=0s ready=1 failed=0
+[backfill-card-images] Done. ready=1 failed=0 skipped=0 elapsed=44s
+[backfill-card-images] Exiting.

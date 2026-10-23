@@ -8,6 +8,7 @@
     "build": "npx tsx scripts/db-setup.ts && npx tsx scripts/migrate.ts && next build",
     "start": "next start",
     "lint": "eslint",
+    "bench:card-images": "npx tsx scripts/bench-card-image-pipeline.ts",
     "data:add-hand-subject-lists": "npx tsx scripts/add-hand-subject-lists.ts",
     "data:apr-lists": "npx tsx scripts/build-apr-lists.ts",
     "data:backfill-card-images": "npx tsx scripts/backfill-card-images.ts",

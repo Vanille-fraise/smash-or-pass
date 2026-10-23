@@ -1,0 +1,6 @@
+[dotenv@17.2.3] injecting env (57) from .env.local -- tip: ⚙️  suppress all logs with { quiet: true }
+[backfill-card-images] 500 card(s) to process
+[card-image-pipeline] Modal job accepted: fc-01M5HP5AVVKX7DR9KHV5F1Z9N2 (n=500); polling /result
+[backfill-card-images] [500/500] 100% eta=0s ready=500 failed=0
+[backfill-card-images] Done. ready=500 failed=0 skipped=0 elapsed=39m52s
+[backfill-card-images] Exiting.
