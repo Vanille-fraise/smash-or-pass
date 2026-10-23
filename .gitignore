@@ -49,5 +49,6 @@ scripts/*
 scripts/image-pipeline/.venv/
 scripts/image-pipeline/.cache/
 scripts/image-pipeline/__pycache__/
+scripts/image-pipeline/modal/__pycache__/
 .env*.local
 .preview-shots/

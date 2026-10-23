@@ -674,9 +674,10 @@ def _diff_pixels(base_run: dict, other_run: dict) -> dict:
 
 
 def _run_session(items: list, sizes: list[int], variants: list[str], reps: int,
-                 upload: bool, verify: bool, remote: bool) -> dict:
+                 upload: bool, verify: bool, remote: bool, checkpoint=None) -> dict:
     session_start = time.time()
     runs: list[dict] = []
+    warmups: list[dict] = []
     processed = 0
     capped = False
 
@@ -697,7 +698,18 @@ def _run_session(items: list, sizes: list[int], variants: list[str], reps: int,
             # rep 0 -- which inflates the control arm and flatters every lever.
             warm = subset[:WARMUP_IMAGES]
             print(f"[bench] warming up on {len(warm)} image(s) (discarded) ...", flush=True)
-            run_batch.remote("baseline", warm, upload, False)
+            t_warm = pc()
+            warm_raw = run_batch.remote("baseline", warm, upload, False)
+            # The warm-up is the only cold call of the group, so it is the only place
+            # the unremovable overhead -- scheduling queue + container + model load --
+            # is observable.
+            warmups.append({
+                "n": n,
+                "wasCold": warm_raw["wasCold"],
+                "startupS": warm_raw["startupS"],
+                "batchS": warm_raw["batchS"],
+                "localWallS": round(pc() - t_warm, 3),
+            })
             processed += len(warm)
 
         for rep in range(reps):
@@ -737,17 +749,23 @@ def _run_session(items: list, sizes: list[int], variants: list[str], reps: int,
                     print(f"[bench] {label} ERROR: {raw['error']}", flush=True)
                 if agg["errors"]:
                     print(f"[bench] {label} item errors: {agg['errors']}", flush=True)
+                # `modal run` keeps the app alive with a heartbeat from this laptop,
+                # so a local network blip cancels every remaining call. Without a
+                # checkpoint that also throws away the numbers already paid for.
+                if checkpoint is not None:
+                    checkpoint(runs, warmups, session_start, capped)
             if capped:
                 break
         if capped:
             print(f"[bench] TOTAL_IMAGE_CAP={TOTAL_IMAGE_CAP} reached; stopping", flush=True)
             break
 
-    return _summarize(runs, items, sizes, variants, reps, upload, session_start, capped)
+    return _summarize(runs, items, sizes, variants, reps, upload, session_start, capped, warmups)
 
 
 def _summarize(runs: list, items: list, sizes: list, variants: list, reps: int,
-               upload: bool, session_start: float, capped: bool) -> dict:
+               upload: bool, session_start: float, capped: bool,
+               warmups: list | None = None) -> dict:
     by_key: dict[tuple[int, str], list] = defaultdict(list)
     for r in runs:
         by_key[(r["n"], r["variant"])].append(r)
@@ -847,6 +865,7 @@ def _summarize(runs: list, items: list, sizes: list, variants: list, reps: int,
         "table": table,
         "projections": projections,
         "runs": runs,
+        "warmups": warmups or [],
     }
 
 
@@ -954,14 +973,32 @@ def main(items: str = "", sizes: str = "", variants: str = "", reps: int = 0,
     # Fail before billing any GPU second if the container cannot import modal_app.
     print(f"[bench] container import probe: {ping.remote()}", flush=True)
 
+    def _dump(payload: dict) -> None:
+        Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+        with open(out_path, "w") as fh:
+            json.dump(payload, fh, indent=2, default=str)
+
+    def _checkpoint(done_runs: list, done_warmups: list, session_start: float,
+                    capped_so_far: bool) -> None:
+        if not out_path:
+            return
+        try:
+            partial = _summarize(done_runs, all_items, size_list, variant_list,
+                                 rep_count, do_upload, session_start, capped_so_far,
+                                 done_warmups)
+            partial["itemsPath"] = items_path
+            partial["partial"] = True
+            _dump(partial)
+        except Exception as exc:  # a checkpoint must never kill a session already paid for
+            print(f"[bench] checkpoint failed (ignored): {exc}", flush=True)
+
     report = _run_session(all_items, size_list, variant_list, rep_count,
-                          upload=do_upload, verify=do_verify, remote=True)
+                          upload=do_upload, verify=do_verify, remote=True,
+                          checkpoint=_checkpoint)
     report["itemsPath"] = items_path
 
     if out_path:
-        Path(out_path).parent.mkdir(parents=True, exist_ok=True)
-        with open(out_path, "w") as fh:
-            json.dump(report, fh, indent=2, default=str)
+        _dump(report)
         print(f"[bench] report written to {out_path}", flush=True)
     _print_summary(report)
 
@@ -1023,6 +1060,7 @@ def _local_main(argv: list[str]) -> int:
     report = _run_session(items, size_list, variant_list, 1,
                           upload=True, verify=True, remote=False)
     out_path = _env("BENCH_OUT", "") or str(out_dir / "report.json")
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w") as fh:
         json.dump(report, fh, indent=2, default=str)
 

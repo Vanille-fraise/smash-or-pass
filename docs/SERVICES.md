@@ -13,3 +13,4 @@
 
 - `329ed5f`: `brew install uv` + python@3.12, then `bash scripts/image-pipeline/setup.sh` for the local parallax pipeline.
 - `2124383`: `npm run dev:tunnel` fetches `cloudflared` via npx on first run; no Cloudflare account needed.
+- `5ae69f7`: budget real Modal GPU credit before running `npm run bench:card-images` (~$0.75 for the full 3/20/100 matrix); it writes then deletes scratch R2 objects under `bench/<runId>/` and needs no new env vars or subscriptions.
