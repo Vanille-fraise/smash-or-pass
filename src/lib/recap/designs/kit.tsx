@@ -213,7 +213,8 @@ export function PosterHeader({
               height: logoChipSize,
               flexShrink: 0,
               borderRadius: 16,
-              backgroundColor: BRAND.white,
+              // Dark tile: the mark is a white card, so a white chip would swallow it.
+              backgroundColor: BRAND.black,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
