@@ -77,3 +77,16 @@ export const AMBIENT_COLOR_TRANSITION_MS = 600;
 // over. Long enough for the arriving screen to claim (or reserve) the background
 // first, so navigation never passes through the default on its way somewhere else.
 export const AMBIENT_RELEASE_GRACE_MS = 120;
+// Enhancement progress estimate for the card-image pipeline. Measured ~2.13 s/img
+// on the Modal L4 plus a ~13.5 s warm container start (scripts/image-pipeline/
+// modal/modal_app.py:125-130); the startup term carries the headroom. The card
+// count over-counts a re-verify, because the pipeline skips cards whose images are
+// already `ready` (src/lib/cardImagePipeline.ts), so that bar can finish low and
+// snap away - acceptable for an estimate, and a first creation run is exact.
+export const ENHANCE_ESTIMATE_STARTUP_MS = 25_000;
+export const ENHANCE_ESTIMATE_PER_CARD_MS = 2_130;
+// Only a real `verified` status means done, so the fill parks just short of full
+// and leaves with the indicator instead of sitting at 100% while cards process.
+export const ENHANCE_PROGRESS_CAP = 0.95;
+// Must match the .barFill/.ringArc transition duration in ModerationStatus.module.css.
+export const ENHANCE_PROGRESS_TICK_MS = 200;

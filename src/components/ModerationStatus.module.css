@@ -80,6 +80,17 @@
     }
 }
 
+/* The pipeline estimate is re-sampled every ENHANCE_PROGRESS_TICK_MS, so each
+   step eases into the next instead of jumping. Both properties are plain numbers
+   on the element, which CSS can interpolate. */
+.barFill {
+    transition: width 200ms linear;
+}
+
+.ringArc {
+    transition: stroke-dashoffset 200ms linear;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .labelWrap,
     .sparkle {
@@ -88,5 +99,11 @@
 
     .sparkle {
         opacity: 0;
+    }
+
+    /* The fill keeps reporting progress; only the easing goes. */
+    .barFill,
+    .ringArc {
+        transition: none;
     }
 }

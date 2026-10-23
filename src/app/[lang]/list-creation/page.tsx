@@ -18,6 +18,7 @@ import { useListsApi, type Item, type ListSummary, type PrivacyLevel, type Verif
 import { useAuth } from "../../../context/AuthContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { useAuthPrompt } from "../../../hooks/useAuthPrompt";
+import { useEnhanceProgress } from "../../../hooks/useEnhanceProgress";
 import { GUEST_AUTH_MODAL_PROMPT } from "../../../lib/authPrompts";
 import { isStaleForResume } from "../../../lib/resumePrompt";
 import { authFetch } from "../../../lib/authFetch";
@@ -90,6 +91,16 @@ function ListCreationPageInner() {
   const [showResumeModal, setShowResumeModal] = useState(false);
   const [resumeTarget, setResumeTarget] = useState<ListSummary | null>(null);
   const [showGuestAuth, setShowGuestAuth] = useState(false);
+
+  // Estimated fill for the Verification step's progress bar. `items` is cleared
+  // when a creation is resumed and a freshly created list reports itemCount 0, so
+  // take whichever source currently knows the deck; the server timestamp is only a
+  // valid start once the list itself reports `being_enhanced` (the flip stamps it).
+  const enhanceProgress = useEnhanceProgress({
+    active: moderationStatus === "being_enhanced",
+    total: Math.max(list?.itemCount ?? 0, items.length),
+    startedAtMs: list?.verified === "being_enhanced" ? Date.parse(list.updatedAt ?? "") : undefined,
+  });
 
   // A completed verification goes stale as soon as the deck's content changes on
   // an earlier step; these refs track that without writing anything to the DB.
@@ -635,7 +646,13 @@ function ListCreationPageInner() {
               {moderationStatus === "verified" ? dictionary.creation.validate_done : dictionary.creation.validate_intro}
             </p>
             <div className="mt-8 flex justify-center">
-              <ModerationStatus status={moderationStatus} dictionary={dictionary} alwaysShowLabel />
+              <ModerationStatus
+                status={moderationStatus}
+                dictionary={dictionary}
+                alwaysShowLabel
+                enhanceProgress={enhanceProgress}
+                progressBar="below"
+              />
             </div>
           </div>
         </div>

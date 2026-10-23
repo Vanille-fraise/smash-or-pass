@@ -43,6 +43,7 @@ import { easeInOutCubic } from "@/lib/easing";
 import { fadeUpStaggerStyle } from "@/lib/entranceAnimation";
 import { usePublishElementBottomVar } from "@/hooks/usePublishElementBottomVar";
 import { useIsPhoneViewport } from "@/hooks/useIsPhoneViewport";
+import { useEnhanceProgress } from "@/hooks/useEnhanceProgress";
 import {
   GRAB_BUBBLE_SCALE,
   HOLD_DURATION_MS,
@@ -1023,6 +1024,16 @@ export default function ListEditorPanel({
     }
   }, [list.verified, list.id]);
 
+  // Estimated fill for the header's enhancement bar. The server timestamp is only
+  // a valid start once the list itself reports `being_enhanced` (the status flip
+  // stamps it), which is the reload-mid-run case; on a fresh verify the local
+  // status flips first and the hook starts its own clock instead.
+  const enhanceProgress = useEnhanceProgress({
+    active: moderationStatus === 'being_enhanced',
+    total: list.itemCount,
+    startedAtMs: list.verified === 'being_enhanced' ? Date.parse(list.updatedAt ?? '') : undefined,
+  });
+
   // While a deck is `being_enhanced`, poll the status endpoint until the pipeline
   // promotes it to `verified` (or the safety cap), so the header flips from
   // "Deck is being enhanced" to "Deck verified" on its own.
@@ -1342,6 +1353,7 @@ export default function ListEditorPanel({
                           isPublicOrUnlisted={list.privacy !== 'private'}
                           hasUnverifiedMetadata={nameUnverified || thumbnailUnverified}
                           onVerify={handleVerifyChanges}
+                          enhanceProgress={enhanceProgress}
                         />
 
                         {/* Delete Button */}
