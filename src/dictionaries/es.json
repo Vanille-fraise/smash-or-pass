@@ -142,7 +142,6 @@
         "list_thumbnail_optional": "Miniatura del deck (opcional)",
         "list_thumbnail_hint": "La miniatura predeterminada es la primera carta del deck.",
         "or": "O",
-        "upload_folder": "Subir Carpeta",
         "select_list": "Selecciona un deck",
         "select_list_desc": "Elige un deck de la barra lateral para empezar a editar o crea uno nuevo.",
         "paste_clipboard": "Pegar desde el portapapeles",

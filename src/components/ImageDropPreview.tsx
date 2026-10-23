@@ -21,6 +21,12 @@ type ImageDropPreviewProps = {
   // The variant also drives the upload crop.
   variant?: "portrait" | "square" | "circle";
   disabled?: boolean;
+  // Opt-in multi-image picking (the card creation panel only). With it on, the
+  // input accepts several files and a selection of two or more is handed to the
+  // caller as raw files so it can create one card per image. A single file
+  // always keeps the usual preview-and-upload path.
+  multiple?: boolean;
+  onFiles?: (files: File[]) => void;
   // Optional filename base forwarded to processAndUploadImage for pick/drop.
   uploadFilename?: string;
   // Filled-state render. Defaults to a plain cover-fit image; the card panel
@@ -42,6 +48,8 @@ export default function ImageDropPreview({
   onChange,
   variant = "portrait",
   disabled = false,
+  multiple = false,
+  onFiles,
   uploadFilename,
   renderPreview,
   className = "",
@@ -99,13 +107,29 @@ export default function ImageDropPreview({
     [uploadVariant, uploadFilename, onChange, beginSession, bindSession]
   );
 
+  // Both entry points funnel through here. Two or more files go to the caller's
+  // batch path; anything else keeps the single preview-and-upload flow, so a lone
+  // pick still lands in the editable form instead of becoming an instant card.
+  const handleFiles = useCallback(
+    (files: File[]) => {
+      if (multiple && onFiles && files.length > 1) {
+        void onFiles(files);
+        return;
+      }
+      const file = files[0];
+      if (file) handleFile(file);
+    },
+    [multiple, onFiles, handleFile]
+  );
+
   const handlePick = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (file) handleFile(file);
+      // FileList is live: snapshot it before the reset below empties it.
+      const files = Array.from(e.target.files ?? []);
+      handleFiles(files);
       e.target.value = "";
     },
-    [handleFile]
+    [handleFiles]
   );
 
   const openPicker = useCallback(() => {
@@ -132,10 +156,9 @@ export default function ImageDropPreview({
       e.preventDefault();
       setIsDragOver(false);
       if (isDisabled) return;
-      const file = e.dataTransfer.files?.[0];
-      if (file) handleFile(file);
+      handleFiles(Array.from(e.dataTransfer.files ?? []));
     },
-    [handleFile, isDisabled]
+    [handleFiles, isDisabled]
   );
 
   const canEdit = Boolean(session);
@@ -308,6 +331,7 @@ export default function ImageDropPreview({
           ref={fileInputRef}
           type="file"
           accept="image/*"
+          multiple={multiple}
           onChange={handlePick}
           className="hidden"
           disabled={isDisabled}

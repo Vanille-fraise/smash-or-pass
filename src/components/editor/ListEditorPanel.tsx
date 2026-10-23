@@ -36,6 +36,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import { authFetch } from "@/lib/authFetch";
+import { mapLimit } from "@/lib/concurrency";
 import { processAndUploadImage } from "@/lib/imageUpload";
 import { generateUuid } from "@/lib/uuid";
 import { easeInOutCubic } from "@/lib/easing";
@@ -61,6 +62,12 @@ const AUTO_OPEN_ADD_FORM_DELAY_MS = 800;
 // until done, bounded by a safety cap so it never polls forever.
 const ENHANCE_POLL_INTERVAL_MS = 4000;
 const ENHANCE_POLL_MAX_MS = 180000;
+
+// Cap on concurrent per-card uploads within one batch. Each upload decodes and
+// re-encodes the image on a canvas before its presigned PUT, so an uncapped
+// Promise.all over a large selection can hang the tab. Same fan-out rationale as
+// lib/concurrency documents for the server side.
+const BATCH_UPLOAD_CONCURRENCY = 4;
 
 // Preview width on phones: the whole column, except where the webview is too
 // short for a 3:4 frame that wide. 23.5rem is the vertical space the rest of the
@@ -580,9 +587,7 @@ export default function ListEditorPanel({
     }
   }, [existingNamesLower, newDesc, newImage, newName, newItemId, processAndAddCard, refreshItems, list.id, showNotification, onListChanged, editingCard, originalValues, updateItem, dictionary.editor?.card_updated, isPhoneViewport, handleCloseForm]);
 
-  const fileInputRef = React.useRef<HTMLInputElement>(null);
-
-  // processFiles now uses parallel uploads and batched addition
+  // Uploads run at bounded concurrency and land in one batched addItems call.
   const processFiles = useCallback(
     async (files: File[]) => {
       if (!files.length) return;
@@ -602,6 +607,14 @@ export default function ListEditorPanel({
         results.push({ name, file: f });
       }
 
+      // The extension filter is stricter than the picker's image/* accept, so a
+      // selection made only of unsupported files (HEIC, AVIF, TIFF) would
+      // otherwise end here having uploaded nothing and reported nothing.
+      if (results.length === 0) {
+        showNotification("No supported images in the selection", "error");
+        return;
+      }
+
       const resultsWithIds = results.map(r => ({ ...r, id: generateUuid() }));
 
       const conflictCount = resultsWithIds.filter((r) => existingNamesLower.has(r.name.toLowerCase())).length;
@@ -609,7 +622,7 @@ export default function ListEditorPanel({
       setConflicts(conflictCount);
       setShowConflictChoice(conflictCount > 0);
 
-      if (conflictCount === 0 && results.length > 0) {
+      if (conflictCount === 0) {
         setIsBatchProcessing(true);
         try {
           showNotification(`Processing ${resultsWithIds.length} items...`);
@@ -617,9 +630,10 @@ export default function ListEditorPanel({
           let processedCount = 0;
           const total = resultsWithIds.length;
 
-          // Parallel uploads
-          const processedItems = await Promise.all(
-            resultsWithIds.map(async (item) => {
+          const processedItems = await mapLimit(
+            resultsWithIds,
+            BATCH_UPLOAD_CONCURRENCY,
+            async (item) => {
               try {
                 const { url } = await processAndUploadImage(item.file, {
                   variant: 'portrait',
@@ -641,7 +655,7 @@ export default function ListEditorPanel({
                 console.error(`Failed to process ${item.name}`, err);
                 return null;
               }
-            })
+            }
           );
 
           const successItems = processedItems.filter((i): i is NonNullable<typeof i> => i !== null);
@@ -666,56 +680,9 @@ export default function ListEditorPanel({
     [existingNamesLower, addItems, refreshItems, list.id, showNotification, onListChanged]
   );
 
-  // Retained for the temporarily hidden "Upload Folder" button (UI removed,
-  // functionality preserved); re-wire it when the button is restored.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleFolderSelect = useCallback(async () => {
-    if ("showDirectoryPicker" in window) {
-      try {
-        // @ts-expect-error - showDirectoryPicker is not yet in all TS definitions
-        const dirHandle = await window.showDirectoryPicker();
-        const files: File[] = [];
-
-        for await (const entry of dirHandle.values()) {
-          if (entry.kind === "file") {
-            const file = await entry.getFile();
-            if (file.type.startsWith("image/") || /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file.name)) {
-              files.push(file);
-            }
-          }
-        }
-
-        await processFiles(files);
-      } catch (err) {
-        if ((err as Error).name !== "AbortError") {
-          console.error("Error picking directory:", err);
-        }
-      }
-    } else {
-      fileInputRef.current?.click();
-    }
-  }, [processFiles]);
-
-  const onFallbackFolderChange = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const input = e.target;
-      const allFiles = Array.from(input.files ?? []);
-      const files = allFiles.filter((f) => {
-        const relPath = (f as File & { webkitRelativePath?: string }).webkitRelativePath;
-        if (!relPath) return true;
-        const segments = relPath.split("/");
-        return segments.length === 2;
-      });
-
-      await processFiles(files);
-      input.value = "";
-    },
-    [processFiles]
-  );
-
   const resolveConflicts = useCallback(
     async (action: "keep" | "replace" | "ignore") => {
-      if (pendingBatch.length === 0) return;
+      if (pendingBatch.length === 0 || isBatchProcessing) return;
       let toSend = pendingBatch;
 
       try {
@@ -755,8 +722,10 @@ export default function ListEditorPanel({
             let processedCount = 0;
             const total = toSend.length;
 
-            const processedItems = await Promise.all(
-              toSend.map(async (item) => {
+            const processedItems = await mapLimit(
+              toSend,
+              BATCH_UPLOAD_CONCURRENCY,
+              async (item) => {
                 try {
                   let finalUrl = "";
                   if (item.file) {
@@ -795,7 +764,7 @@ export default function ListEditorPanel({
                   console.error(`Failed to process ${item.name}`, err);
                   return null;
                 }
-              })
+              }
             );
 
             const successItems = processedItems.filter((i): i is NonNullable<typeof i> => i !== null);
@@ -816,18 +785,22 @@ export default function ListEditorPanel({
             setIsBatchProcessing(false);
           }
         }
-
+      } catch (error) {
+        console.error("Failed to resolve conflicts:", error);
+        alert("Failed to add items. Please try again.");
+      } finally {
+        // "replace" deletes the colliding cards before uploading, so a failure
+        // mid-way still leaves the list mutated: always clear the bar and
+        // refresh. Clearing pendingBatch here is also what makes the guard above
+        // stick, since the bar's buttons carry no disabled state of their own.
+        setIsBatchProcessing(false);
         setShowConflictChoice(false);
         setPendingBatch([]);
         await refreshItems(list.id);
         onListChanged?.();
-      } catch (error) {
-        console.error("Failed to resolve conflicts:", error);
-        alert("Failed to add items. Please try again.");
-        setIsBatchProcessing(false);
       }
     },
-    [existingNamesLower, items, pendingBatch, refreshItems, onListChanged, list.id, showNotification, deleteItem, addItems]
+    [existingNamesLower, items, pendingBatch, refreshItems, onListChanged, list.id, showNotification, deleteItem, addItems, isBatchProcessing]
   );
 
   const handleDeleteItem = useCallback(async (itemId: string, itemName: string) => {
@@ -1454,6 +1427,8 @@ export default function ListEditorPanel({
                       onChange={handleImageChange}
                       variant="portrait"
                       disabled={isBatchProcessing}
+                      multiple={!editingCard}
+                      onFiles={processFiles}
                       uploadFilename={editingCard?.id || newItemId}
                       className={isCreationFlow ? PHONE_CREATION_PREVIEW_FRAME_CLASS_NAME : PHONE_PREVIEW_FRAME_CLASS_NAME}
                       renderPreview={(src) => (
@@ -1514,19 +1489,6 @@ export default function ListEditorPanel({
                     })()}
                   </div>
                 </div>
-                {/* The Upload Folder button is temporarily hidden, but its
-                    functionality is preserved: this directory input still
-                    feeds onFallbackFolderChange -> processFiles, and
-                    handleFolderSelect stays available to re-wire later. */}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  /* @ts-expect-error webkitdirectory */
-                  webkitdirectory=""
-                  onChange={onFallbackFolderChange}
-                  className="hidden"
-                />
               </div>
               {/* Divider replacing the former panel box: a full-width line
                   in the old border color, separating the creation/editing

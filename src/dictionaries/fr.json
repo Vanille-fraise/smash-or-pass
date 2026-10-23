@@ -142,7 +142,6 @@
         "list_thumbnail_optional": "Miniature du deck (facultatif)",
         "list_thumbnail_hint": "La miniature par défaut est la première carte du deck.",
         "or": "OU",
-        "upload_folder": "Importer un dossier",
         "select_list": "Sélectionner un deck",
         "select_list_desc": "Choisissez un deck pour le modifier.",
         "paste_clipboard": "Coller depuis le presse-papiers",

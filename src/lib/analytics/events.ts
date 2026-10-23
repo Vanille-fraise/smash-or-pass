@@ -46,7 +46,6 @@ export const EVENT = {
     editVisibilitySet: "edit.visibility_set",
     editCopyLink: "edit.copy_link",
     editDeleteList: "edit.delete_list",
-    editFolderSelect: "edit.folder_select",
     editAddCardSubmit: "edit.add_card_submit",
     editConflictKeep: "edit.conflict_keep",
     editConflictReplace: "edit.conflict_replace",
@@ -61,7 +60,6 @@ export const EVENT = {
     listCreate: "list_create",
     listEdit: "list_edit",
     listDelete: "list_delete",
-    folderUpload: "folder_upload",
 } as const;
 
 export type EventName = (typeof EVENT)[keyof typeof EVENT];
@@ -83,7 +81,6 @@ export function isTrackableName(name: unknown): name is EventName {
 export const SwipeMethod = { Drag: 1, Button: 2, Keyboard: 3 } as const;
 export const Direction = { Pass: 0, Smash: 1 } as const;
 export const CardCreateMode = { Single: 1, Batch: 2 } as const;
-export const FolderMethod = { Picker: 1, Fallback: 2 } as const;
 export const LoaderCard = { Black: 1, White: 2 } as const;
 export const VisibilityLevel = { Public: 1, Unlisted: 2, Private: 3 } as const;
 // Bitmasks: an edit can change several fields at once; store which, never the values.

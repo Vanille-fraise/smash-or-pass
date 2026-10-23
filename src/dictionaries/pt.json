@@ -142,7 +142,6 @@
         "list_thumbnail_optional": "Miniatura do deck (opcional)",
         "list_thumbnail_hint": "A miniatura padrão é o primeiro cartão do deck.",
         "or": "OU",
-        "upload_folder": "Carregar Pasta",
         "select_list": "Selecione um deck",
         "select_list_desc": "Escolha um deck da barra lateral para começar a editar ou crie um novo.",
         "paste_clipboard": "Colar da área de transferência",
