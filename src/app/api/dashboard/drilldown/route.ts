@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
           ml.creator_username AS "creatorUsername",
           ml.reason,
           ml.moderation_type AS "moderationType",
-          (ml.manually_verified AND ml.verified_at IS NULL) AS "manuallyVerified",
+          ml.manually_verified AS "manuallyVerified",
           to_char(ml.created_at, 'YYYY-MM-DD HH24:MI') AS "createdAt"
         FROM moderation_log ml
         ORDER BY ml.created_at DESC
