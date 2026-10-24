@@ -6,7 +6,8 @@
 
 ## Verify after deploying
 
-- `f795c7a`: `curl $CARD_IMAGE_MODAL_URL/health` must report `modal-1.1.0` — Modal deploys are manual and silently lag the repo; redeploy with `scripts/image-pipeline/.venv/bin/modal deploy scripts/image-pipeline/modal/modal_app.py`.
+- `f795c7a`: `curl $CARD_IMAGE_MODAL_URL/health` must report `modal-1.2.0` — Modal deploys are manual and silently lag the repo; redeploy with `scripts/image-pipeline/.venv/bin/modal deploy scripts/image-pipeline/modal/modal_app.py`.
+- `3215bab`: deploy Modal and confirm `/health` reports `modal-1.2.0` **before** pushing `main` — Vercel ships the shorter progress-bar estimate on push, so a bar expecting ~30s against a still-slow ~330s pipeline sits at 95% for minutes.
 - `3c4f1bd`: run the Rich Results Test and the Facebook/Twitter OG debuggers on one public list URL.
 
 ## Dev machines only
@@ -14,4 +15,4 @@
 - `329ed5f`: `brew install uv` + python@3.12, then `bash scripts/image-pipeline/setup.sh` for the local parallax pipeline.
 - `2124383`: `npm run dev:tunnel` fetches `cloudflared` via npx on first run; no Cloudflare account needed.
 - `5ae69f7`: budget real Modal GPU credit before running `npm run bench:card-images` (~$0.75 for the full 3/20/100 matrix); it writes then deletes scratch R2 objects under `bench/<runId>/` and needs no new env vars or subscriptions.
-- `e0837b5`: `npm run data:import-local-lists` now spends real Modal GPU credit — every imported card is pushed through the card-image pipeline (~25s of startup per list plus ~2.13s per card). No new env vars: it reuses the existing `CARD_IMAGE_MODAL_URL` / `CARD_IMAGE_MODAL_SECRET`, which one Modal app serves for both dev and prod. It is resumable, so re-running the same command skips cards whose assets are already `ready` and submits no job for a finished list.
+- `e0837b5`: `npm run data:import-local-lists` now spends real Modal GPU credit — every imported card is pushed through the card-image pipeline (~24s of startup per list plus ~0.42s per card). No new env vars: it reuses the existing `CARD_IMAGE_MODAL_URL` / `CARD_IMAGE_MODAL_SECRET`, which one Modal app serves for both dev and prod. It is resumable, so re-running the same command skips cards whose assets are already `ready` and submits no job for a finished list.
