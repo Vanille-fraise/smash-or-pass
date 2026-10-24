@@ -6,7 +6,7 @@
 
 ## Verify after deploying
 
-- `f795c7a`: `curl $CARD_IMAGE_MODAL_URL/health` must report `modal-1.2.0` — Modal deploys are manual and silently lag the repo; redeploy with `scripts/image-pipeline/.venv/bin/modal deploy scripts/image-pipeline/modal/modal_app.py`.
+- `f795c7a`: `curl https://vanille-fraise--card-image-pipeline-web.modal.run/health` must report `modal-1.2.0` — Modal deploys are manual and silently lag the repo; redeploy with `scripts/image-pipeline/.venv/bin/modal deploy scripts/image-pipeline/modal/modal_app.py`. Use the literal URL: `CARD_IMAGE_MODAL_URL` lives in `.env.local`, which a plain shell does not load, so `curl $CARD_IMAGE_MODAL_URL/health` fails with "No host part in the URL". The Modal dashboard URL (`modal.com/apps/...`) is not the endpoint and 404s.
 - `3215bab`: deploy Modal and confirm `/health` reports `modal-1.2.0` **before** pushing `main` — Vercel ships the shorter progress-bar estimate on push, so a bar expecting ~30s against a still-slow ~330s pipeline sits at 95% for minutes.
 - `3c4f1bd`: run the Rich Results Test and the Facebook/Twitter OG debuggers on one public list URL.
 
