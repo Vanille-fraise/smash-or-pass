@@ -51,7 +51,10 @@
       "role": "Presenter",
       "fruit": "Kiwi",
       "participationStatus": "Host",
-      "episodeIntroduced": 1
+      "episodeIntroduced": 1,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Watermelina",
@@ -67,7 +70,10 @@
       "role": "Original islander",
       "fruit": "Watermelon",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 1
+      "episodeIntroduced": 1,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Pinapina",
@@ -83,7 +89,10 @@
       "role": "Original islander / returning Casa Amor bombshell",
       "fruit": "Pineapple",
       "participationStatus": "Dumped in Episode 4, later returned",
-      "episodeIntroduced": 1
+      "episodeIntroduced": 1,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Cherrita",
@@ -99,7 +108,10 @@
       "role": "Original islander",
       "fruit": "Cherry",
       "participationStatus": "Quit in Episode 12",
-      "episodeIntroduced": 1
+      "episodeIntroduced": 1,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Mangella",
@@ -115,7 +127,10 @@
       "role": "Original islander",
       "fruit": "Mango",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 1
+      "episodeIntroduced": 1,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Bananito",
@@ -131,7 +146,10 @@
       "role": "Original islander",
       "fruit": "Banana",
       "participationStatus": "Eliminated in Episode 9",
-      "episodeIntroduced": 1
+      "episodeIntroduced": 1,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Grapenzo",
@@ -147,7 +165,10 @@
       "role": "Original islander",
       "fruit": "Grape",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 1
+      "episodeIntroduced": 1,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Kiwilo",
@@ -163,7 +184,10 @@
       "role": "Original islander",
       "fruit": "Kiwi",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 1
+      "episodeIntroduced": 1,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Orangelo",
@@ -179,7 +203,10 @@
       "role": "Original islander",
       "fruit": "Orange",
       "participationStatus": "Eliminated in Episode 19",
-      "episodeIntroduced": 1
+      "episodeIntroduced": 1,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Strawberina",
@@ -195,7 +222,10 @@
       "role": "Bombshell",
       "fruit": "Strawberry",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 3
+      "episodeIntroduced": 3,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Coconick",
@@ -211,7 +241,10 @@
       "role": "Bombshell",
       "fruit": "Coconut",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 6
+      "episodeIntroduced": 6,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Drako",
@@ -227,7 +260,10 @@
       "role": "Bombshell",
       "fruit": "Dragon fruit",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 12
+      "episodeIntroduced": 12,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Bluebella",
@@ -243,7 +279,10 @@
       "role": "Bombshell",
       "fruit": "Blueberry",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 12
+      "episodeIntroduced": 12,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Passiona",
@@ -259,7 +298,10 @@
       "role": "Casa Amor bombshell",
       "fruit": "Passion fruit",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 20
+      "episodeIntroduced": 20,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Limeyra",
@@ -275,7 +317,10 @@
       "role": "Casa Amor bombshell",
       "fruit": "Lime",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 20
+      "episodeIntroduced": 20,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Razzeelena",
@@ -291,7 +336,10 @@
       "role": "Casa Amor bombshell",
       "fruit": "Raspberry",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 20
+      "episodeIntroduced": 20,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Plumero",
@@ -307,7 +355,10 @@
       "role": "Casa Amor guest",
       "fruit": "Plum",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 21
+      "episodeIntroduced": 21,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Guavon",
@@ -323,7 +374,10 @@
       "role": "Casa Amor guest",
       "fruit": "Guava",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 21
+      "episodeIntroduced": 21,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Cranzo",
@@ -339,7 +393,10 @@
       "role": "Casa Amor guest",
       "fruit": "Cranberry",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 21
+      "episodeIntroduced": 21,
+      "width": 750,
+      "height": 500,
+      "pixelCount": 375000
     },
     {
       "name": "Pearin",
@@ -355,7 +412,10 @@
       "role": "Casa Amor guest",
       "fruit": "Pear",
       "participationStatus": "Currently on FLV",
-      "episodeIntroduced": 21
+      "episodeIntroduced": 21,
+      "width": 746,
+      "height": 500,
+      "pixelCount": 373000
     }
   ]
 }

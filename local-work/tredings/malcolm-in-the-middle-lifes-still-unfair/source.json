@@ -19,7 +19,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/0/07/Images_%2868%29.jpg/revision/latest?cb=20160823154847",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Caroline_Miller",
       "sourceTitle": "Caroline Miller",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 202,
+      "height": 250,
+      "pixelCount": 50500
     },
     {
       "name": "Dewey",
@@ -29,7 +32,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/3/3c/Dewey_S7_.webp/revision/latest/scale-to-width-down/707?cb=20251217014209",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Dewey",
       "sourceTitle": "Dewey",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 707,
+      "height": 1000,
+      "pixelCount": 707000
     },
     {
       "name": "Francis",
@@ -39,7 +45,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/e/e8/Francis-A.A..png/revision/latest/scale-to-width-down/1000?cb=20251215223110",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Francis",
       "sourceTitle": "Francis",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 785,
+      "pixelCount": 785000
     },
     {
       "name": "Hal",
@@ -49,7 +58,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/2/21/Hal_S7.webp/revision/latest?cb=20240914143902",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Hal",
       "sourceTitle": "Hal",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 750,
+      "height": 1000,
+      "pixelCount": 750000
     },
     {
       "name": "Kelly",
@@ -59,7 +71,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/e/e1/Kelly_Episode_Three.png/revision/latest/scale-to-width-down/1000?cb=20260411221707",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Kelly",
       "sourceTitle": "Kelly",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 794,
+      "pixelCount": 794000
     },
     {
       "name": "Leah",
@@ -69,7 +84,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/0/01/Leah_Episode_Two.png/revision/latest/scale-to-width-down/1000?cb=20260419023204",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Leah",
       "sourceTitle": "Leah",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 733,
+      "pixelCount": 733000
     },
     {
       "name": "Lois",
@@ -79,7 +97,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/8/8e/LoisWilkerson.jpg/revision/latest?cb=20190728113820",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Lois",
       "sourceTitle": "Lois",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 450,
+      "height": 616,
+      "pixelCount": 277200
     },
     {
       "name": "Malcolm",
@@ -89,7 +110,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/d/db/Malcolm_S7_.webp/revision/latest?cb=20251217013948",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Malcolm",
       "sourceTitle": "Malcolm",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 771,
+      "height": 1000,
+      "pixelCount": 771000
     },
     {
       "name": "Reese",
@@ -99,7 +123,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/7/70/Reese_S7_.webp/revision/latest?cb=20251217141528",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Reese",
       "sourceTitle": "Reese",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 768,
+      "height": 1000,
+      "pixelCount": 768000
     },
     {
       "name": "Tristan",
@@ -109,7 +136,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/2/21/Tristan-_Life_Still_Unfair_Trailer_2.png/revision/latest/scale-to-width-down/1000?cb=20260313015036",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Tristan",
       "sourceTitle": "Tristan",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 869,
+      "pixelCount": 869000
     },
     {
       "name": "Abe Kenarban",
@@ -119,7 +149,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/c/c7/Abe_Kenarban-_Season_7.png/revision/latest?cb=20251216002014",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Abe_Kenarban",
       "sourceTitle": "Abe Kenarban",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 761,
+      "height": 848,
+      "pixelCount": 645328
     },
     {
       "name": "Alison",
@@ -129,7 +162,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/a/ac/Alison.png/revision/latest?cb=20161229184043",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Alison",
       "sourceTitle": "Alison",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 346,
+      "height": 478,
+      "pixelCount": 165388
     },
     {
       "name": "BeeBee",
@@ -139,7 +175,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/9/91/BeeBee.png/revision/latest?cb=20150829162913",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/BeeBee",
       "sourceTitle": "BeeBee",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 880,
+      "pixelCount": 616000
     },
     {
       "name": "Bernard",
@@ -149,7 +188,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/b/b4/Bernard.png/revision/latest/scale-to-width-down/1000?cb=20220530084633",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Bernard",
       "sourceTitle": "Bernard",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 563,
+      "pixelCount": 563000
     },
     {
       "name": "Boyd",
@@ -159,7 +201,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/8/83/Boyd.png/revision/latest?cb=20161229182617",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Boyd",
       "sourceTitle": "Boyd",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 412,
+      "height": 474,
+      "pixelCount": 195288
     },
     {
       "name": "Chad",
@@ -169,7 +214,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/c/cf/Chad.jpg/revision/latest?cb=20160903040740",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Chad",
       "sourceTitle": "Chad",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 361,
+      "height": 558,
+      "pixelCount": 201438
     },
     {
       "name": "Coach Oleski",
@@ -179,7 +227,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/a/a8/Coach_Oleski.png/revision/latest/scale-to-width-down/1000?cb=20220530145920",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Coach_Oleski",
       "sourceTitle": "Coach Oleski",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 563,
+      "pixelCount": 563000
     },
     {
       "name": "Craig Feldspar",
@@ -189,7 +240,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/a/a0/Craig_Feldspar.jpeg/revision/latest?cb=20150910210014",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Craig_Feldspar",
       "sourceTitle": "Craig Feldspar",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 330,
+      "height": 330,
+      "pixelCount": 108900
     },
     {
       "name": "Cynthia Sanders",
@@ -199,7 +253,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/f/f5/Cynthia.jpg/revision/latest?cb=20200216192802",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Cynthia_Sanders",
       "sourceTitle": "Cynthia Sanders",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 500,
+      "height": 500,
+      "pixelCount": 250000
     },
     {
       "name": "Dabney Hooper",
@@ -209,7 +266,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/5/5a/Tumblr_n93na8Lcwg1rrtv31o1_1280.png/revision/latest?cb=20141013081050",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Dabney_Hooper",
       "sourceTitle": "Dabney Hooper",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 397,
+      "height": 523,
+      "pixelCount": 207631
     },
     {
       "name": "David Hanson",
@@ -219,7 +279,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/9/9b/Hanson-Malcolm-aujourdhui.jpg/revision/latest?cb=20190407070914",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/David_Hanson",
       "sourceTitle": "David Hanson",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 800,
+      "height": 742,
+      "pixelCount": 593600
     },
     {
       "name": "Drew Horton",
@@ -229,7 +292,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/4/47/Drew_Horton.png/revision/latest?cb=20251215224147",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Drew_Horton",
       "sourceTitle": "Drew Horton",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 824,
+      "height": 851,
+      "pixelCount": 701224
     },
     {
       "name": "Ed",
@@ -239,7 +305,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/8/82/Ed.png/revision/latest?cb=20160801183721",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Ed",
       "sourceTitle": "Ed",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 688,
+      "height": 946,
+      "pixelCount": 650848
     },
     {
       "name": "Edwin Spangler",
@@ -249,7 +318,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/7/72/CommandantEdwinSpangler.jpg/revision/latest?cb=20130710200530",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Edwin_Spangler",
       "sourceTitle": "Edwin Spangler",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 200,
+      "height": 250,
+      "pixelCount": 50000
     },
     {
       "name": "Eraserhead",
@@ -259,7 +331,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/f/fb/D3C65E53-76E0-422B-A3B2-1A626EBEACEB.jpg/revision/latest/scale-to-width-down/1000?cb=20210722001959",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Eraserhead",
       "sourceTitle": "Eraserhead",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 545,
+      "pixelCount": 545000
     },
     {
       "name": "Eric Hanson",
@@ -269,7 +344,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/a/a8/Eric_Hanson-_Season_3.png/revision/latest?cb=20251215222314",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Eric_Hanson",
       "sourceTitle": "Eric Hanson",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 821,
+      "height": 884,
+      "pixelCount": 725764
     },
     {
       "name": "Gretchen Mannkusser",
@@ -279,7 +357,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/0/07/Gretchenmannkusserottowifefromthedu.jpg/revision/latest?cb=20130909054354",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Gretchen_Mannkusser",
       "sourceTitle": "Gretchen Mannkusser",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 200,
+      "height": 250,
+      "pixelCount": 50000
     },
     {
       "name": "Ida Welker",
@@ -289,17 +370,23 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/7/7b/Ida_season_7.png/revision/latest/scale-to-width-down/1000?cb=20251214195804",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Ida_Welker",
       "sourceTitle": "Ida Welker",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 991,
+      "pixelCount": 991000
     },
     {
-      "name": "Ira (bully)",
-      "fileName": "Ira (bully).webp",
+      "name": "Ira",
+      "fileName": "Ira.webp",
       "contentType": "image/webp",
       "bytes": 67358,
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/6/63/Ira_Prescott.png/revision/latest/scale-to-width-down/1000?cb=20220529082032",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Ira_(bully)",
       "sourceTitle": "Ira (bully)",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 563,
+      "pixelCount": 563000
     },
     {
       "name": "Jamie",
@@ -309,7 +396,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/0/09/Jamie_Season_7.webp/revision/latest?cb=20260322025312",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Jamie",
       "sourceTitle": "Jamie",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 569,
+      "height": 1000,
+      "pixelCount": 569000
     },
     {
       "name": "Jessica",
@@ -319,7 +409,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/7/76/Malcolm-in-the-Middle-7x05-Jessica-Stays-Over-MITMVC-1.jpg/revision/latest?cb=20130715201533",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Jessica",
       "sourceTitle": "Jessica",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 458,
+      "height": 700,
+      "pixelCount": 320600
     },
     {
       "name": "Joe",
@@ -329,7 +422,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/7/77/Joe.png/revision/latest?cb=20160903032436",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Joe",
       "sourceTitle": "Joe",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 676,
+      "height": 892,
+      "pixelCount": 602992
     },
     {
       "name": "Julie Houlerman",
@@ -339,7 +435,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/c/c3/Julie.png/revision/latest?cb=20170201163812",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Julie_Houlerman",
       "sourceTitle": "Julie Houlerman",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 618,
+      "height": 686,
+      "pixelCount": 423948
     },
     {
       "name": "Karen",
@@ -349,7 +448,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/7/71/Karen.png/revision/latest/scale-to-width-down/1000?cb=20220530162536",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Karen",
       "sourceTitle": "Karen",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 563,
+      "pixelCount": 563000
     },
     {
       "name": "Ken Finley",
@@ -359,7 +461,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/2/20/Ken_Finley.png/revision/latest?cb=20251215221547",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Ken_Finley",
       "sourceTitle": "Ken Finley",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 892,
+      "height": 912,
+      "pixelCount": 813504
     },
     {
       "name": "Kevin",
@@ -369,7 +474,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/e/e4/Image.jpeg/revision/latest?cb=20160414043043",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Kevin",
       "sourceTitle": "Kevin",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 250,
+      "height": 299,
+      "pixelCount": 74750
     },
     {
       "name": "Kitty Kenarban",
@@ -379,7 +487,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/5/5f/Kitty_Kenarban-_Season_6.png/revision/latest?cb=20251215222019",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Kitty_Kenarban",
       "sourceTitle": "Kitty Kenarban",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 672,
+      "height": 840,
+      "pixelCount": 564480
     },
     {
       "name": "Lavernia",
@@ -389,7 +500,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/5/5c/Lavernia_malcolm_in_the_middle.jpg/revision/latest?cb=20131007034501",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Lavernia",
       "sourceTitle": "Lavernia",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 266,
+      "height": 299,
+      "pixelCount": 79534
     },
     {
       "name": "Lionel Herkabe",
@@ -399,7 +513,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/9/96/52173_1202962425785_full.jpg/revision/latest?cb=20130530174141",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Lionel_Herkabe",
       "sourceTitle": "Lionel Herkabe",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 200,
+      "height": 250,
+      "pixelCount": 50000
     },
     {
       "name": "Lloyd Jensen",
@@ -409,7 +526,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/6/65/Download.jpg/revision/latest?cb=20131006204629",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Lloyd_Jensen",
       "sourceTitle": "Lloyd Jensen",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 196,
+      "height": 239,
+      "pixelCount": 46844
     },
     {
       "name": "Nicki",
@@ -419,7 +539,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/a/a5/Nicki.png/revision/latest?cb=20161229183510",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Nicki",
       "sourceTitle": "Nicki",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 490,
+      "height": 494,
+      "pixelCount": 242060
     },
     {
       "name": "Otto Mannkusser",
@@ -429,7 +552,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/4/42/Otto_IMG_6588.jpg/revision/latest?cb=20251204033859",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Otto_Mannkusser",
       "sourceTitle": "Otto Mannkusser",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 842,
+      "height": 996,
+      "pixelCount": 838632
     },
     {
       "name": "Pete",
@@ -439,7 +565,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/d/d5/Pete.jpg/revision/latest?cb=20251216154038",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Pete",
       "sourceTitle": "Pete",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 220,
+      "height": 280,
+      "pixelCount": 61600
     },
     {
       "name": "Piama",
@@ -449,7 +578,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/b/bf/Piama-_A.A..png/revision/latest?cb=20251215222838",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Piama",
       "sourceTitle": "Piama",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 714,
+      "height": 852,
+      "pixelCount": 608328
     },
     {
       "name": "Polly",
@@ -459,7 +591,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/b/b7/Polly.jpg/revision/latest?cb=20160804164417",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Polly",
       "sourceTitle": "Polly",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 260,
+      "height": 439,
+      "pixelCount": 114140
     },
     {
       "name": "Raduca",
@@ -469,7 +604,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/7/7d/Raduca.jpg/revision/latest?cb=20200419085911",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Raduca",
       "sourceTitle": "Raduca",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 500,
+      "height": 500,
+      "pixelCount": 250000
     },
     {
       "name": "Stanley Winn",
@@ -479,7 +617,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/1/10/Stanley_Winn.png/revision/latest?cb=20160823230705",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Stanley_Winn",
       "sourceTitle": "Stanley Winn",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 818,
+      "height": 932,
+      "pixelCount": 762376
     },
     {
       "name": "Stevie Kenarban",
@@ -489,7 +630,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/3/39/Stevie_Kenarban-_Graduation.png/revision/latest?cb=20251215222152",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Stevie_Kenarban",
       "sourceTitle": "Stevie Kenarban",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 858,
+      "pixelCount": 600600
     },
     {
       "name": "Trey",
@@ -499,7 +643,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/6/69/Trey%2C_in_Hals_dentist.png/revision/latest?cb=20200606014026",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Trey",
       "sourceTitle": "Trey",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 580,
+      "height": 605,
+      "pixelCount": 350900
     },
     {
       "name": "Zoe",
@@ -509,7 +656,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/malcolminthemiddle/images/1/1f/Ss%2B%282016-10-18%2Bat%2B08.42.59%29.jpg/revision/latest?cb=20161019034417",
       "sourcePage": "https://malcolminthemiddle.fandom.com/wiki/Zoe",
       "sourceTitle": "Zoe",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 543,
+      "height": 680,
+      "pixelCount": 369240
     }
   ]
 }

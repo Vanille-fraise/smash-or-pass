@@ -19,7 +19,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/4/4c/A-Train_S5.png/revision/latest?cb=20260408015315",
       "sourcePage": "https://the-boys.fandom.com/wiki/A-Train",
       "sourceTitle": "A-Train",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Andre Anderson",
@@ -29,7 +32,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/0b/Godolkin_Andre_Anderson.jpeg/revision/latest/scale-to-width-down/800?cb=20231015052736",
       "sourcePage": "https://the-boys.fandom.com/wiki/Andre_Anderson",
       "sourceTitle": "Andre Anderson",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 800,
+      "height": 1000,
+      "pixelCount": 800000
     },
     {
       "name": "Ashley Barrett",
@@ -39,7 +45,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/fc/Ashley_Barret_S5.png/revision/latest?cb=20260408015257",
       "sourcePage": "https://the-boys.fandom.com/wiki/Ashley_Barrett",
       "sourceTitle": "Ashley Barrett",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Billy Butcher",
@@ -49,7 +58,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/4/4d/Billy_Butcher_S5.png/revision/latest?cb=20260408015616",
       "sourcePage": "https://the-boys.fandom.com/wiki/Billy_Butcher",
       "sourceTitle": "Billy Butcher",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Black Noir",
@@ -59,7 +71,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/8/8b/Black-Noire-S3.png/revision/latest/scale-to-width-down/1000?cb=20240827035226",
       "sourcePage": "https://the-boys.fandom.com/wiki/Black_Noir",
       "sourceTitle": "Black Noir",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 1000,
+      "pixelCount": 1000000
     },
     {
       "name": "Black Noir II",
@@ -69,7 +84,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/06/Black_Noir_II_S5.png/revision/latest?cb=20260408014920",
       "sourcePage": "https://the-boys.fandom.com/wiki/Black_Noir_II",
       "sourceTitle": "Black Noir II",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Bombsight",
@@ -79,7 +97,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/d/db/Bombsight.jpg/revision/latest/scale-to-width-down/800?cb=20250814180949",
       "sourcePage": "https://the-boys.fandom.com/wiki/Bombsight",
       "sourceTitle": "Bombsight",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 800,
+      "height": 1000,
+      "pixelCount": 800000
     },
     {
       "name": "Cate Dunlap",
@@ -89,7 +110,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/26/Cate_Dunlap_S2_Infobox.png/revision/latest?cb=20250918222914",
       "sourcePage": "https://the-boys.fandom.com/wiki/Cate_Dunlap",
       "sourceTitle": "Cate Dunlap",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Cipher",
@@ -99,7 +123,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/01/Cipher_S2_Infobox.png/revision/latest?cb=20250918223326",
       "sourcePage": "https://the-boys.fandom.com/wiki/Cipher",
       "sourceTitle": "Cipher",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Emma Meyer",
@@ -109,7 +136,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/21/Emma_Meyer_S2_Infobox.png/revision/latest?cb=20250918222801",
       "sourcePage": "https://the-boys.fandom.com/wiki/Emma_Meyer",
       "sourceTitle": "Emma Meyer",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Firecracker",
@@ -119,7 +149,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/a/ac/Firecracker_S5.png/revision/latest?cb=20260408015157",
       "sourcePage": "https://the-boys.fandom.com/wiki/Firecracker",
       "sourceTitle": "Firecracker",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Frenchie",
@@ -129,7 +162,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/25/Frenchie_S5.png/revision/latest?cb=20260408015333",
       "sourcePage": "https://the-boys.fandom.com/wiki/Frenchie",
       "sourceTitle": "Frenchie",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Homelander",
@@ -139,7 +175,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/d/d4/The_Homelander_S5.png/revision/latest?cb=20260408014531",
       "sourcePage": "https://the-boys.fandom.com/wiki/Homelander",
       "sourceTitle": "Homelander",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Hughie Campbell",
@@ -149,7 +188,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/23/Hughie_Campbell_S5.png/revision/latest?cb=20260408015506",
       "sourcePage": "https://the-boys.fandom.com/wiki/Hughie_Campbell",
       "sourceTitle": "Hughie Campbell",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Indira Shetty",
@@ -159,7 +201,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/04/Indira_Shetty_GV.png/revision/latest?cb=20250413223718",
       "sourcePage": "https://the-boys.fandom.com/wiki/Indira_Shetty",
       "sourceTitle": "Indira Shetty",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 740,
+      "height": 726,
+      "pixelCount": 537240
     },
     {
       "name": "Joe Kessler",
@@ -169,7 +214,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/c/c1/Joe_Kessler_S4_Infobox.png/revision/latest?cb=20260314143437",
       "sourcePage": "https://the-boys.fandom.com/wiki/Joe_Kessler",
       "sourceTitle": "Joe Kessler",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Jordan Li",
@@ -179,7 +227,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/c/ce/Jordan_Li_S2_Infobox.png/revision/latest?cb=20250918222946",
       "sourcePage": "https://the-boys.fandom.com/wiki/Jordan_Li",
       "sourceTitle": "Jordan Li",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Kimiko Miyashiro",
@@ -189,7 +240,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/f3/Kimiko_S5.png/revision/latest?cb=20260408015350",
       "sourcePage": "https://the-boys.fandom.com/wiki/Kimiko_Miyashiro",
       "sourceTitle": "Kimiko Miyashiro",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Madelyn Stillwell",
@@ -199,7 +253,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/a/ae/MadelynStillwell.png/revision/latest?cb=20200908061902",
       "sourcePage": "https://the-boys.fandom.com/wiki/Madelyn_Stillwell",
       "sourceTitle": "Madelyn Stillwell",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 657,
+      "height": 764,
+      "pixelCount": 501948
     },
     {
       "name": "Marie Moreau",
@@ -209,7 +266,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/6f/Marie_Moreau_S2_Infobox.png/revision/latest?cb=20250918222435",
       "sourcePage": "https://the-boys.fandom.com/wiki/Marie_Moreau",
       "sourceTitle": "Marie Moreau",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Mother's Milk",
@@ -219,7 +279,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/0d/Mother%27s_Milk_S5.png/revision/latest?cb=20260408015412",
       "sourcePage": "https://the-boys.fandom.com/wiki/Mother%27s_Milk",
       "sourceTitle": "Mother's Milk",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Oh Father",
@@ -229,7 +292,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/e/e4/Oh-Father_S5.png/revision/latest?cb=20260408015534",
       "sourcePage": "https://the-boys.fandom.com/wiki/Oh_Father",
       "sourceTitle": "Oh Father",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Polarity",
@@ -239,7 +305,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/07/Polarity_S2_Infobox.png/revision/latest?cb=20250918223211",
       "sourcePage": "https://the-boys.fandom.com/wiki/Polarity",
       "sourceTitle": "Polarity",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Private Angel",
@@ -249,7 +318,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/e/e3/Private_Angel.jpg/revision/latest/scale-to-width-down/800?cb=20250814181128",
       "sourcePage": "https://the-boys.fandom.com/wiki/Private_Angel",
       "sourceTitle": "Private Angel",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 800,
+      "height": 1000,
+      "pixelCount": 800000
     },
     {
       "name": "Queen Maeve",
@@ -259,7 +331,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/27/Queen-Maeve-S3.png/revision/latest/scale-to-width-down/1000?cb=20220604010748",
       "sourcePage": "https://the-boys.fandom.com/wiki/Queen_Maeve",
       "sourceTitle": "Queen Maeve",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 1000,
+      "pixelCount": 1000000
     },
     {
       "name": "Ryan Butcher",
@@ -269,7 +344,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/0a/Ryan_Butcher_S5.png/revision/latest?cb=20260408015231",
       "sourcePage": "https://the-boys.fandom.com/wiki/Ryan_Butcher",
       "sourceTitle": "Ryan Butcher",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Sam Riordan",
@@ -279,7 +357,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/d/de/Sam_Riordan_S2_Infobox.png/revision/latest?cb=20250918222840",
       "sourcePage": "https://the-boys.fandom.com/wiki/Sam_Riordan",
       "sourceTitle": "Sam Riordan",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Sister Sage",
@@ -289,7 +370,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/4/4a/Sister_Sage_S5.png/revision/latest?cb=20260408014942",
       "sourcePage": "https://the-boys.fandom.com/wiki/Sister_Sage",
       "sourceTitle": "Sister Sage",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Soldier Boy",
@@ -299,7 +383,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/22/Soldier_Boy_S5.png/revision/latest?cb=20260408015637",
       "sourcePage": "https://the-boys.fandom.com/wiki/Soldier_Boy",
       "sourceTitle": "Soldier Boy",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Starlight",
@@ -309,7 +396,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/65/Starlight_S5.png/revision/latest?cb=20260408015433",
       "sourcePage": "https://the-boys.fandom.com/wiki/Starlight",
       "sourceTitle": "Starlight",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Stormfront",
@@ -319,7 +409,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/b/bd/Stormfront_S2.jpg/revision/latest?cb=20200808194916",
       "sourcePage": "https://the-boys.fandom.com/wiki/Stormfront",
       "sourceTitle": "Stormfront",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 600,
+      "height": 800,
+      "pixelCount": 480000
     },
     {
       "name": "The Deep",
@@ -329,7 +422,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/c/c2/The_Deep_S5.png/revision/latest?cb=20260408014242",
       "sourcePage": "https://the-boys.fandom.com/wiki/The_Deep",
       "sourceTitle": "The Deep",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Torpedo",
@@ -339,7 +435,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/8/81/Torpedo.jpg/revision/latest/scale-to-width-down/800?cb=20250814181135",
       "sourcePage": "https://the-boys.fandom.com/wiki/Torpedo",
       "sourceTitle": "Torpedo",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 800,
+      "height": 1000,
+      "pixelCount": 800000
     },
     {
       "name": "Victoria Neuman",
@@ -349,7 +448,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/c/cd/Victoria_Neuman_S4_Poster.png/revision/latest?cb=20240624123542",
       "sourcePage": "https://the-boys.fandom.com/wiki/Victoria_Neuman",
       "sourceTitle": "Victoria Neuman",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Adam Bourke",
@@ -359,7 +461,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/c/c9/Adam_Bourke.png/revision/latest?cb=20220608215035",
       "sourcePage": "https://the-boys.fandom.com/wiki/Adam_Bourke",
       "sourceTitle": "Adam Bourke",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 779,
+      "height": 680,
+      "pixelCount": 529720
     },
     {
       "name": "Ally",
@@ -369,7 +474,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/1/1f/Ally_GVS2.png/revision/latest?cb=20250917153504",
       "sourcePage": "https://the-boys.fandom.com/wiki/Ally",
       "sourceTitle": "Ally",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 488,
+      "height": 644,
+      "pixelCount": 314272
     },
     {
       "name": "Ambrosius",
@@ -379,7 +487,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/9/92/Ambrosius.webp/revision/latest/scale-to-width-down/1000?cb=20240613235049",
       "sourcePage": "https://the-boys.fandom.com/wiki/Ambrosius",
       "sourceTitle": "Ambrosius",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 667,
+      "pixelCount": 667000
     },
     {
       "name": "Anika",
@@ -389,7 +500,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/2d/AnikaS4.png/revision/latest?cb=20240707035648",
       "sourcePage": "https://the-boys.fandom.com/wiki/Anika",
       "sourceTitle": "Anika",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 516,
+      "height": 613,
+      "pixelCount": 316308
     },
     {
       "name": "Annabeth Moreau",
@@ -399,7 +513,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/7/7b/Annabeth_Moreau_GVS2.png/revision/latest?cb=20251008141421",
       "sourcePage": "https://the-boys.fandom.com/wiki/Annabeth_Moreau",
       "sourceTitle": "Annabeth Moreau",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 594,
+      "height": 782,
+      "pixelCount": 464508
     },
     {
       "name": "Black Hole",
@@ -409,7 +526,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/04/Black_Hole_GVS2.png/revision/latest?cb=20251015190911",
       "sourcePage": "https://the-boys.fandom.com/wiki/Black_Hole",
       "sourceTitle": "Black Hole",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 718,
+      "height": 770,
+      "pixelCount": 552860
     },
     {
       "name": "Blue Hawk",
@@ -419,7 +539,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/c/cd/BlueHawk.JPG/revision/latest/scale-to-width-down/664?cb=20211208194335",
       "sourcePage": "https://the-boys.fandom.com/wiki/Blue_Hawk",
       "sourceTitle": "Blue Hawk",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 664,
+      "height": 999,
+      "pixelCount": 663336
     },
     {
       "name": "Cameron Coleman",
@@ -429,7 +552,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/20/Cameron_Coleman_S3.png/revision/latest?cb=20240506134038",
       "sourcePage": "https://the-boys.fandom.com/wiki/Cameron_Coleman",
       "sourceTitle": "Cameron Coleman",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 528,
+      "height": 678,
+      "pixelCount": 357984
     },
     {
       "name": "Carol Mannheim",
@@ -439,7 +565,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/f5/Carol.png/revision/latest?cb=20200908194532",
       "sourcePage": "https://the-boys.fandom.com/wiki/Carol_Mannheim",
       "sourceTitle": "Carol Mannheim",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 728,
+      "height": 781,
+      "pixelCount": 568568
     },
     {
       "name": "Cherie",
@@ -449,7 +578,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/6a/Cherie.png/revision/latest?cb=20200901222415",
       "sourcePage": "https://the-boys.fandom.com/wiki/Cherie",
       "sourceTitle": "Cherie",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 394,
+      "height": 454,
+      "pixelCount": 178876
     },
     {
       "name": "Cindy",
@@ -459,7 +591,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/2c/Cindy_TBS5.png/revision/latest?cb=20260414125614",
       "sourcePage": "https://the-boys.fandom.com/wiki/Cindy",
       "sourceTitle": "Cindy",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 548,
+      "height": 694,
+      "pixelCount": 380312
     },
     {
       "name": "Colin Hauser",
@@ -469,7 +604,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/5/5d/Colin2.png.webp/revision/latest?cb=20240623044820",
       "sourcePage": "https://the-boys.fandom.com/wiki/Colin_Hauser",
       "sourceTitle": "Colin Hauser",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 800,
+      "height": 450,
+      "pixelCount": 360000
     },
     {
       "name": "Courtenay Fortney",
@@ -479,7 +617,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/06/Courtenay_Fortney.png/revision/latest/scale-to-width-down/1000?cb=20250615032807",
       "sourcePage": "https://the-boys.fandom.com/wiki/Courtenay_Fortney",
       "sourceTitle": "Courtenay Fortney",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 624,
+      "pixelCount": 624000
     },
     {
       "name": "Crimson Countess",
@@ -489,7 +630,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/8/8a/Crimson-Countess-pfp.png/revision/latest?cb=20220605025832",
       "sourcePage": "https://the-boys.fandom.com/wiki/Crimson_Countess",
       "sourceTitle": "Crimson Countess",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 740,
+      "height": 904,
+      "pixelCount": 668960
     },
     {
       "name": "Daphne Campbell",
@@ -499,7 +643,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/6d/Daphne_Campbell_-_S4_Alt.jpg/revision/latest?cb=20250805082105",
       "sourcePage": "https://the-boys.fandom.com/wiki/Daphne_Campbell",
       "sourceTitle": "Daphne Campbell",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 595,
+      "height": 800,
+      "pixelCount": 476000
     },
     {
       "name": "Deanna",
@@ -509,7 +656,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/7/77/Deanna.webp/revision/latest?cb=20260413041443",
       "sourcePage": "https://the-boys.fandom.com/wiki/Deanna",
       "sourceTitle": "Deanna",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 431,
+      "height": 431,
+      "pixelCount": 185761
     },
     {
       "name": "Donna January",
@@ -519,7 +669,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/a/a0/Donna_January.png/revision/latest?cb=20250420133147",
       "sourcePage": "https://the-boys.fandom.com/wiki/Donna_January",
       "sourceTitle": "Donna January",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 772,
+      "height": 760,
+      "pixelCount": 586720
     },
     {
       "name": "Doppelganger",
@@ -529,7 +682,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/6f/Doppelganger_S1.png/revision/latest?cb=20250324151147",
       "sourcePage": "https://the-boys.fandom.com/wiki/Doppelganger",
       "sourceTitle": "Doppelganger",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 468,
+      "height": 616,
+      "pixelCount": 288288
     },
     {
       "name": "Doug Friedman",
@@ -539,7 +695,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/61/Doug_Friedman.jpg/revision/latest?cb=20200927043828",
       "sourcePage": "https://the-boys.fandom.com/wiki/Doug_Friedman",
       "sourceTitle": "Doug Friedman",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 210,
+      "height": 295,
+      "pixelCount": 61950
     },
     {
       "name": "Edison Cardosa",
@@ -549,7 +708,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/f4/Edison_Cardosa_Gen_V.PNG/revision/latest?cb=20230906224008",
       "sourcePage": "https://the-boys.fandom.com/wiki/Edison_Cardosa",
       "sourceTitle": "Edison Cardosa",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 650,
+      "height": 775,
+      "pixelCount": 503750
     },
     {
       "name": "Elena",
@@ -559,7 +721,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/a/a8/Elena%2C_Maeve%27s_Girlfriend.jpg/revision/latest?cb=20240509143647",
       "sourcePage": "https://the-boys.fandom.com/wiki/Elena",
       "sourceTitle": "Elena",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 210,
+      "height": 295,
+      "pixelCount": 61950
     },
     {
       "name": "Evan Lambert",
@@ -569,7 +734,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/d/d9/Evan_Lambert.png/revision/latest?cb=20201219173759",
       "sourcePage": "https://the-boys.fandom.com/wiki/Evan_Lambert",
       "sourceTitle": "Evan Lambert",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 353,
+      "height": 425,
+      "pixelCount": 150025
     },
     {
       "name": "Ezekiel",
@@ -579,7 +747,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/7/73/Ezekiel.png/revision/latest?cb=20240504035653",
       "sourcePage": "https://the-boys.fandom.com/wiki/Ezekiel",
       "sourceTitle": "Ezekiel",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 594,
+      "height": 738,
+      "pixelCount": 438372
     },
     {
       "name": "Gecko",
@@ -589,7 +760,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/1/1d/Gecko.PNG/revision/latest?cb=20200907212627",
       "sourcePage": "https://the-boys.fandom.com/wiki/Gecko",
       "sourceTitle": "Gecko",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 618,
+      "height": 746,
+      "pixelCount": 461028
     },
     {
       "name": "Golden Boy",
@@ -599,7 +773,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/8/87/Luke_Riordan.png/revision/latest/scale-to-width-down/800?cb=20231124212253",
       "sourcePage": "https://the-boys.fandom.com/wiki/Golden_Boy",
       "sourceTitle": "Golden Boy",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 800,
+      "height": 1000,
+      "pixelCount": 800000
     },
     {
       "name": "Grace Mallory",
@@ -609,7 +786,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/2e/Grace_Mallory_Infobox.png/revision/latest?cb=20240504160313",
       "sourcePage": "https://the-boys.fandom.com/wiki/Grace_Mallory",
       "sourceTitle": "Grace Mallory",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 647,
+      "height": 647,
+      "pixelCount": 418609
     },
     {
       "name": "Greg",
@@ -619,7 +799,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/4/4f/Greg_GVS2.png/revision/latest?cb=20250917150415",
       "sourcePage": "https://the-boys.fandom.com/wiki/Greg",
       "sourceTitle": "Greg",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 496,
+      "height": 654,
+      "pixelCount": 324384
     },
     {
       "name": "Gunpowder",
@@ -629,7 +812,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/a/ae/Gunpowder.png/revision/latest/scale-to-width-down/1000?cb=20220609114721",
       "sourcePage": "https://the-boys.fandom.com/wiki/Gunpowder",
       "sourceTitle": "Gunpowder",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 639,
+      "pixelCount": 639000
     },
     {
       "name": "Hailey Miller",
@@ -639,7 +825,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/e/ed/Hailey_Miller_GV.png/revision/latest?cb=20250701191817",
       "sourcePage": "https://the-boys.fandom.com/wiki/Hailey_Miller",
       "sourceTitle": "Hailey Miller",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 724,
+      "height": 776,
+      "pixelCount": 561824
     },
     {
       "name": "Harper",
@@ -649,7 +838,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/d/d5/Harper_GVS2.png/revision/latest?cb=20250917153652",
       "sourcePage": "https://the-boys.fandom.com/wiki/Harper",
       "sourceTitle": "Harper",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 740,
+      "height": 786,
+      "pixelCount": 581640
     },
     {
       "name": "Hugh Campbell Sr.",
@@ -659,7 +851,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/1/1a/Hughie_Campbell_Sr_S2.png/revision/latest?cb=20240518132242",
       "sourcePage": "https://the-boys.fandom.com/wiki/Hugh_Campbell_Sr.",
       "sourceTitle": "Hugh Campbell Sr.",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 714,
+      "height": 714,
+      "pixelCount": 509796
     },
     {
       "name": "Janine Milk",
@@ -669,7 +864,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/2a/Janine_Milk.png/revision/latest?cb=20220618003520",
       "sourcePage": "https://the-boys.fandom.com/wiki/Janine_Milk",
       "sourceTitle": "Janine Milk",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 689,
+      "height": 673,
+      "pixelCount": 463697
     },
     {
       "name": "Jeff",
@@ -679,7 +877,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/ff/Jeff.jpg/revision/latest?cb=20260413032832",
       "sourcePage": "https://the-boys.fandom.com/wiki/Jeff",
       "sourceTitle": "Jeff",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 210,
+      "height": 295,
+      "pixelCount": 61950
     },
     {
       "name": "Jeff Pitikarski",
@@ -689,7 +890,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/b/b8/Jeff_Pitikarski.png/revision/latest?cb=20240404145801",
       "sourcePage": "https://the-boys.fandom.com/wiki/Jeff_Pitikarski",
       "sourceTitle": "Jeff Pitikarski",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 594,
+      "height": 666,
+      "pixelCount": 395604
     },
     {
       "name": "Jonah Vogelbaum",
@@ -699,7 +903,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/3/3d/JonahVogelbaum.png/revision/latest?cb=20200913230900",
       "sourcePage": "https://the-boys.fandom.com/wiki/Jonah_Vogelbaum",
       "sourceTitle": "Jonah Vogelbaum",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 625,
+      "height": 813,
+      "pixelCount": 508125
     },
     {
       "name": "Kenji Miyashiro",
@@ -709,7 +916,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/a/a2/Kenji.PNG/revision/latest?cb=20240323140257",
       "sourcePage": "https://the-boys.fandom.com/wiki/Kenji_Miyashiro",
       "sourceTitle": "Kenji Miyashiro",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 800,
+      "height": 800,
+      "pixelCount": 640000
     },
     {
       "name": "Lamar Bishop",
@@ -719,7 +929,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/e/ec/Lamar_Bishop.png/revision/latest?cb=20240723233834",
       "sourcePage": "https://the-boys.fandom.com/wiki/Lamar_Bishop",
       "sourceTitle": "Lamar Bishop",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 338,
+      "height": 425,
+      "pixelCount": 143650
     },
     {
       "name": "Lamplighter",
@@ -729,7 +942,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/7/76/Lamplighter.png/revision/latest?cb=20200925062857",
       "sourcePage": "https://the-boys.fandom.com/wiki/Lamplighter",
       "sourceTitle": "Lamplighter",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 814,
+      "height": 796,
+      "pixelCount": 647944
     },
     {
       "name": "Little Nina",
@@ -739,7 +955,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/0/0e/LittleNina.png/revision/latest?cb=20220609111422",
       "sourcePage": "https://the-boys.fandom.com/wiki/Little_Nina",
       "sourceTitle": "Little Nina",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 712,
+      "height": 714,
+      "pixelCount": 508368
     },
     {
       "name": "Love Sausage",
@@ -749,7 +968,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/c/c2/LoveSausage-S3.png/revision/latest?cb=20220624153726",
       "sourcePage": "https://the-boys.fandom.com/wiki/Love_Sausage",
       "sourceTitle": "Love Sausage",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 720,
+      "height": 801,
+      "pixelCount": 576720
     },
     {
       "name": "Maverick",
@@ -759,7 +981,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/fe/Maverick_Gen_V.png/revision/latest?cb=20231118195152",
       "sourcePage": "https://the-boys.fandom.com/wiki/Maverick",
       "sourceTitle": "Maverick",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 542,
+      "height": 650,
+      "pixelCount": 352300
     },
     {
       "name": "Mesmer",
@@ -769,7 +994,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/fe/Mesmer_Infobox.png/revision/latest?cb=20240901145453",
       "sourcePage": "https://the-boys.fandom.com/wiki/Mesmer",
       "sourceTitle": "Mesmer",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 668,
+      "height": 732,
+      "pixelCount": 488976
     },
     {
       "name": "Mindstorm",
@@ -779,7 +1007,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/f5/Mindstorm_HD.jpeg/revision/latest?cb=20240623120523",
       "sourcePage": "https://the-boys.fandom.com/wiki/Mindstorm",
       "sourceTitle": "Mindstorm",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 731,
+      "height": 737,
+      "pixelCount": 538747
     },
     {
       "name": "Monique Milk",
@@ -789,7 +1020,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/5/59/Mm.jpg/revision/latest/scale-to-width-down/1000?cb=20221011220759",
       "sourcePage": "https://the-boys.fandom.com/wiki/Monique_Milk",
       "sourceTitle": "Monique Milk",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 670,
+      "pixelCount": 670000
     },
     {
       "name": "Naqib",
@@ -799,7 +1033,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/2/2f/Naqib.png/revision/latest?cb=20200908202857",
       "sourcePage": "https://the-boys.fandom.com/wiki/Naqib",
       "sourceTitle": "Naqib",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 670,
+      "height": 781,
+      "pixelCount": 523270
     },
     {
       "name": "Nathan Franklin",
@@ -809,7 +1046,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/7/77/Nate_Franklin_S5.png/revision/latest/scale-to-width-down/1000?cb=20260408185025",
       "sourcePage": "https://the-boys.fandom.com/wiki/Nathan_Franklin",
       "sourceTitle": "Nathan Franklin",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 577,
+      "pixelCount": 577000
     },
     {
       "name": "Popclaw",
@@ -819,7 +1059,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/fe/Popclaw.png/revision/latest?cb=20201124005136",
       "sourcePage": "https://the-boys.fandom.com/wiki/Popclaw",
       "sourceTitle": "Popclaw",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 632,
+      "height": 779,
+      "pixelCount": 492328
     },
     {
       "name": "Rufus McCurdy",
@@ -829,7 +1072,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/66/Rufus_McCurdy_GVS2.png/revision/latest?cb=20251215190445",
       "sourcePage": "https://the-boys.fandom.com/wiki/Rufus_McCurdy",
       "sourceTitle": "Rufus McCurdy",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 710,
+      "height": 754,
+      "pixelCount": 535340
     },
     {
       "name": "Sameer Shah",
@@ -839,7 +1085,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/f/fd/Sameer_Shaw_TB_S5.png/revision/latest?cb=20260305173853",
       "sourcePage": "https://the-boys.fandom.com/wiki/Sameer_Shah",
       "sourceTitle": "Sameer Shah",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 526,
+      "height": 672,
+      "pixelCount": 353472
     },
     {
       "name": "Seth Reed",
@@ -849,7 +1098,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/8/8e/Seth.png/revision/latest?cb=20201218081754",
       "sourcePage": "https://the-boys.fandom.com/wiki/Seth_Reed",
       "sourceTitle": "Seth Reed",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 255,
+      "height": 389,
+      "pixelCount": 99195
     },
     {
       "name": "Seth Rogen",
@@ -859,7 +1111,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/c/cd/SethRogen-S2.png/revision/latest?cb=20240827055354",
       "sourcePage": "https://the-boys.fandom.com/wiki/Seth_Rogen",
       "sourceTitle": "Seth Rogen",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 621,
+      "height": 658,
+      "pixelCount": 408618
     },
     {
       "name": "Shockwave",
@@ -869,7 +1124,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/65/Shockwave.png/revision/latest?cb=20200908065223",
       "sourcePage": "https://the-boys.fandom.com/wiki/Shockwave",
       "sourceTitle": "Shockwave",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 657,
+      "height": 728,
+      "pixelCount": 478296
     },
     {
       "name": "Stacey Ferrara",
@@ -879,7 +1137,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/7/7f/Stacey_Ferrera_S2_Infobox.png/revision/latest?cb=20250918223300",
       "sourcePage": "https://the-boys.fandom.com/wiki/Stacey_Ferrara",
       "sourceTitle": "Stacey Ferrara",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 700,
+      "height": 700,
+      "pixelCount": 490000
     },
     {
       "name": "Stan Edgar",
@@ -889,7 +1150,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/63/Stan-Edgar-S3.png/revision/latest/scale-to-width-down/1000?cb=20220604011836",
       "sourcePage": "https://the-boys.fandom.com/wiki/Stan_Edgar",
       "sourceTitle": "Stan Edgar",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 1000,
+      "pixelCount": 1000000
     },
     {
       "name": "Steven Calhoun",
@@ -899,7 +1163,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/b/b7/Steven_Calhoun_S4.png/revision/latest?cb=20250418201408",
       "sourcePage": "https://the-boys.fandom.com/wiki/Steven_Calhoun",
       "sourceTitle": "Steven Calhoun",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 634,
+      "height": 732,
+      "pixelCount": 464088
     },
     {
       "name": "Supersonic",
@@ -909,7 +1176,10 @@
       "imageUrl": "https://static.wikia.nocookie.net/amazons-the-boys/images/6/6d/Supersonic.png/revision/latest/scale-to-width-down/1000?cb=20231213124943",
       "sourcePage": "https://the-boys.fandom.com/wiki/Supersonic",
       "sourceTitle": "Supersonic",
-      "sourceType": "fandom-pageimage"
+      "sourceType": "fandom-pageimage",
+      "width": 1000,
+      "height": 855,
+      "pixelCount": 855000
     }
   ]
 }
