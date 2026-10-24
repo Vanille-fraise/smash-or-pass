@@ -89,6 +89,11 @@ VARIANTS: dict[str, dict[str, Any]] = {
     "all":        {"compress_level": 1, "da3_direct": True, "overlap": True},
 }
 
+# Production now encodes at modal_app.PNG_COMPRESS_LEVEL=1, so `baseline` has to
+# name Pillow's default explicitly or it would silently become "whatever
+# production does" and stop being a control.
+PILLOW_DEFAULT_COMPRESS_LEVEL = 6
+
 # Stages that run on the compute thread and therefore belong inside item_total.
 # `put` is added back only for the non-overlap variants (there it runs on a
 # worker); `verify` is always excluded as harness overhead.
@@ -102,7 +107,7 @@ _MAIN_THREAD_STAGES = (
 
 @dataclass
 class Options:
-    compress_level: int | None = None    # None == Pillow default (production behaviour)
+    compress_level: int | None = None    # None == Pillow's default 6 (the pre-lever control)
     da3_direct: bool = False
     overlap: bool = False
     upload: bool = True
@@ -201,16 +206,15 @@ def _timed(rec: Recorder, stage: str, fn: Callable) -> Callable:
     return wrapper
 
 
-def _make_encode_wrapper(orig: Callable, rec: Recorder, opts: Options) -> Callable:
+def _make_encode_wrapper(rec: Recorder, opts: Options) -> Callable:
     def pil_to_png_bytes(img: Image.Image) -> bytes:
         slot = rec.next_slot()          # 0 == foreground, 1 == depth (production order)
         t = pc()
-        if opts.compress_level is None:
-            data = orig(img)
-        else:
-            buf = io.BytesIO()
-            img.save(buf, format="PNG", compress_level=opts.compress_level)
-            data = buf.getvalue()
+        level = (PILLOW_DEFAULT_COMPRESS_LEVEL if opts.compress_level is None
+                 else opts.compress_level)
+        buf = io.BytesIO()
+        img.save(buf, format="PNG", compress_level=level)
+        data = buf.getvalue()
         rec.rec("encode", pc() - t, slot=slot, bytes=len(data),
                 w=img.width, h=img.height, mode=img.mode)
         if opts.verify:
@@ -315,7 +319,7 @@ def _install(rec: Recorder, opts: Options, remover: Any, depth_model: Any,
     P.compute_image_stats = _timed(rec, "stats_color", orig["compute_image_stats"])
     P.compute_depth_stats = _timed(rec, "stats_depth", orig["compute_depth_stats"])
     P.compute_edge_jump = _timed(rec, "stats_edge", orig["compute_edge_jump"])
-    P.pil_to_png_bytes = _make_encode_wrapper(orig["pil_to_png_bytes"], rec, opts)
+    P.pil_to_png_bytes = _make_encode_wrapper(rec, opts)
     P.put_bytes = _make_put_wrapper(orig["put_bytes"], rec, opts, pool)
     remover.alpha_mask = _timed(rec, "lucida", orig_alpha)
     depth_model.predict = (

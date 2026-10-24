@@ -39,14 +39,14 @@ import { getPresignedUploadUrl } from './r2';
 import { generateUuid } from './uuid';
 
 /** Keep in sync with PIPELINE_VERSION in scripts/image-pipeline/modal/modal_app.py. */
-export const CARD_IMAGE_PIPELINE_VERSION = 'modal-1.1.0';
+export const CARD_IMAGE_PIPELINE_VERSION = 'modal-1.2.0';
 
 /**
  * Presigned PUT lifetime. Must outlast the WHOLE list: every URL is presigned up
  * front (one transport call now), then the L4 cold start (~165s GPU scheduling +
  * model load) plus processing every image, because Modal uploads each PNG to R2
  * as it processes that item. 6h covers a multi-hour list at the measured
- * ~2.13s/img with generous headroom (R2 allows up to 7 days).
+ * ~0.42s/img with generous headroom (R2 allows up to 7 days).
  */
 const PRESIGNED_UPLOAD_EXPIRES_SECONDS = 21600;
 

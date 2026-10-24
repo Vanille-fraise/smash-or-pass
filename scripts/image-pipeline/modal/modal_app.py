@@ -68,9 +68,11 @@ from __future__ import annotations
 import base64
 import io
 import os
+import queue
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
 
@@ -103,7 +105,14 @@ SRGB_TO_LINEAR_EXPONENT = 2.2
 # The card still renders fully tilted/graded on display, minus depth displacement.
 MIN_PARALLAX_PIXELS = 50_000
 
-PIPELINE_VERSION = "modal-1.1.0"
+# PNG compression is lossless at every level, so the pixels the browser reads are
+# identical to Pillow's default (6) -- only the byte count moves. Level 1 measured
+# 0.362s -> 0.123s of encode per image on the L4 for ~13% more stored bytes
+# (local-work/bench/20261023-182008/report.json), which is the right trade while
+# encoding sits on the batch's critical path.
+PNG_COMPRESS_LEVEL = 1
+
+PIPELINE_VERSION = "modal-1.2.0"
 DA3_REPO = "https://github.com/bytedance-seed/depth-anything-3"
 DA3_SRC = "/opt/depth-anything-3/src"   # cloned at image build time
 LUCIDA_MODEL = "egeorcun/lucida"
@@ -122,12 +131,17 @@ DA3_MODEL = "depth-anything/DA3-SMALL"
 # measured on the L4 and baked in with headroom so the watchdog never false-trips
 # a legit batch yet still caps a runaway. `max_containers=1` and the function
 # `timeout` are the outer guards; `modal app stop` while idle is the ultimate one.
-# Measured on a watched n=20 ok=20 run: startup=13.5s (13.5-16.7s across runs),
-# avg=2.13s/img (incl. real R2 uploads). Values below are ~2x that for slower cold
-# starts, heavier images, and solid-bg cards needing a 2nd (Lucida fg) upload.
+# Measured on a real L4 (local-work/bench/20261023-182008/report.json): 11.6s to
+# load the models once the container is up, and ~0.42s/img for a whole 100-image
+# batch with the R2 uploads overlapped. The values below sit far above that ON
+# PURPOSE. This watchdog is a cost backstop against a hung container, not a
+# performance target -- `timeout=600` and `max_containers=1` are the outer guards,
+# and R2 PUT latency varies enough (one degraded upload retries for minutes) that a
+# budget sized to the measured mean would false-truncate healthy batches.
 # Resulting budget: cold n=100 -> 515s, warm n=100 -> 485s (both < the 600s timeout).
-STARTUP_S = 30.0            # budgeted cold start (boot + model load); 13.5-16.7s measured, ~2x headroom
-AVG_PER_IMAGE_S = 4.0       # budgeted per-image processing; 2.13s/img measured, ~1.9x headroom
+STARTUP_S = 30.0            # budgeted model load; 11.6s measured. Modal's ~12s scheduling
+                            # queue + container boot lands BEFORE call_start, so it is not budgeted here
+AVG_PER_IMAGE_S = 4.0       # budgeted per-image processing; ~0.42s/img measured, deliberately loose
 BUDGET_BUFFER = 1.2         # +20% per-image slack for slower images
 BUDGET_GRACE_S = 5.0        # flat grace before the hard kill
 _CONTAINER_START = time.time()   # captured at import == container process start
@@ -297,19 +311,12 @@ class DA3Depth:
         self.model.to(device)
 
     def predict(self, img: Image.Image) -> np.ndarray:
-        import tempfile
-
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp_path = tmp.name
-        try:
-            img.convert("RGB").save(tmp_path)
-            prediction = self.model.inference([tmp_path])
-            return np.asarray(prediction.depth[0], dtype=np.float32)
-        finally:
-            try:
-                os.unlink(tmp_path)
-            except OSError:
-                pass
+        # DA3's inference takes list[np.ndarray | Image.Image | str] and its
+        # InputProcessor._load_image calls .convert("RGB") on a PIL image, exactly
+        # what the old temp-PNG round trip produced -- so passing the image
+        # directly is pixel-identical and drops a PNG encode plus its read back.
+        prediction = self.model.inference([img.convert("RGB")])
+        return np.asarray(prediction.depth[0], dtype=np.float32)
 
 
 # ---------------------------------------------------------------------------
@@ -468,6 +475,17 @@ _RETRY_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
 _FETCH_ATTEMPTS = 3
 _PUT_ATTEMPTS = 3
 
+# Network I/O was 76% of per-image cost (R2 PUT 1.801s, source fetch 0.510s at
+# n=100) while true GPU work was ~2.3%. `requests` releases the GIL, so moving the
+# socket ops off the compute thread hides them behind the GPU almost entirely
+# (measured 2.11x, wall == max(A,B)). Pillow's PNG encoder does NOT release it
+# (0.98x), so encoding stays on the compute thread and only the PUT travels.
+# Two of each: enough to keep one PUT and one fetch in flight while the GPU runs,
+# few enough to stay inside cpu=4 and to not outrun R2.
+UPLOAD_WORKERS = 2
+PREFETCH_DEPTH = 2
+_IO_POLL_S = 1.0   # queue/future poll granularity, so neither end parks past a truncation
+
 
 def _retry_backoff(attempt: int) -> float:
     """Exponential backoff (0.5s, 1s, 2s, ... capped at 4s) before retry `attempt`."""
@@ -501,7 +519,7 @@ def fetch_source(url: str) -> Image.Image:
 
 def pil_to_png_bytes(img: Image.Image) -> bytes:
     buf = io.BytesIO()
-    img.save(buf, format="PNG")
+    img.save(buf, format="PNG", compress_level=PNG_COMPRESS_LEVEL)
     return buf.getvalue()
 
 
@@ -529,7 +547,21 @@ def put_bytes(url: str, data: bytes, content_type: str = "image/png") -> None:
 # ---------------------------------------------------------------------------
 # Per-item processing
 # ---------------------------------------------------------------------------
-def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> dict:
+# The last three params are optional so this stays callable with three positional
+# args, which is how the bench harness drives it. With them, the caller has already
+# downloaded and decoded the source off-thread and wants each R2 PUT submitted to
+# its own executor instead of blocking the GPU: the futures land in `puts`, which
+# the caller owns and settles. Keeping them out of the return dict matters -- a
+# Future is not serializable and would kill the Modal call. `durationS` then
+# measures compute only, not the upload still running in the background.
+def process_item(
+    item: dict,
+    remover: LucidaRemover,
+    depth_model: DA3Depth,
+    img: Image.Image | None = None,
+    pool: ThreadPoolExecutor | None = None,
+    puts: list | None = None,
+) -> dict:
     card_id = item.get("id")
     source_url = item.get("sourceUrl")
     fg_put = item.get("foregroundPutUrl")
@@ -538,7 +570,14 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
     depth_public = item.get("depthPublicUrl")
     t0 = time.time()
 
-    img = ImageOps.exif_transpose(fetch_source(source_url))
+    def _put(url: str, data: bytes) -> None:
+        if puts is None:
+            put_bytes(url, data)
+        else:
+            puts.append(pool.submit(put_bytes, url, data))
+
+    if img is None:
+        img = ImageOps.exif_transpose(fetch_source(source_url))
 
     # Resolution gate: a too-small used image skips the parallax stage entirely
     # (no Lucida matte, no Depth-Anything-3, no depth PNG). We still upload the
@@ -548,7 +587,7 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
     if gw * gh < MIN_PARALLAX_PIXELS:
         rgba = img.convert("RGBA")
         if fg_put:
-            put_bytes(fg_put, pil_to_png_bytes(rgba))
+            _put(fg_put, pil_to_png_bytes(rgba))
             foreground_url = fg_public
         else:
             foreground_url = None
@@ -591,7 +630,7 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
         # to the external imageURL, which has no CORS header -> load fails -> flat
         # fallback -> no parallax ("only the no-background ones have it").
         if fg_put:
-            put_bytes(fg_put, pil_to_png_bytes(rgba))
+            _put(fg_put, pil_to_png_bytes(rgba))
             foreground_url = fg_public
         else:
             foreground_url = None
@@ -608,7 +647,7 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
         full_alpha = np.asarray(rgba.resize(img.size).convert("RGBA"))[:, :, 3] / 255.0
         depth_img = depth_to_png(depth, full_alpha, fg_size)
         if fg_put:
-            put_bytes(fg_put, pil_to_png_bytes(rgba))
+            _put(fg_put, pil_to_png_bytes(rgba))
             foreground_url = fg_public
         else:
             foreground_url = None
@@ -624,14 +663,16 @@ def process_item(item: dict, remover: LucidaRemover, depth_model: DA3Depth) -> d
         # Upload the foreground (the artwork itself, uncut) to R2 for the same
         # CORS/WebGL reason as the transparent branch above.
         if fg_put:
-            put_bytes(fg_put, pil_to_png_bytes(rgba))
+            _put(fg_put, pil_to_png_bytes(rgba))
             foreground_url = fg_public
         else:
             foreground_url = None
 
     depth_url = None
     if depth_put:
-        put_bytes(depth_put, pil_to_png_bytes(depth_img))
+        # Submitting rather than blocking also frees the scalar stats below to run
+        # while R2 takes the depth PNG.
+        _put(depth_put, pil_to_png_bytes(depth_img))
         depth_url = depth_public
 
     depth_rgba = np.asarray(depth_img.convert("RGBA"))
@@ -742,11 +783,43 @@ def process_batch(items: list) -> dict:
     watchdog.daemon = True
     watchdog.start()
 
-    # Sequential on purpose: one warm GPU processes the whole batch, so a list
-    # costs a single cold start and the GPU is never contended.
+    # One warm GPU processes the whole batch, so a list costs a single cold start
+    # and the GPU is never contended: every model call stays on THIS thread. Only
+    # network I/O moves off it -- a producer that downloads and decodes the next
+    # sources ahead of the GPU, and a pool that carries the R2 PUTs. Both are
+    # per-CALL and never module-level, because run_list feeds back-to-back chunks
+    # to the same warm container and a leaked producer would serve chunk k+1 from
+    # chunk k's queue.
     results = []
     truncated = False
+    inflight: list[tuple[dict, list]] = []   # (result dict, its PUT futures)
+    prefetch_q: queue.Queue = queue.Queue(maxsize=PREFETCH_DEPTH)
+    stop = threading.Event()
+
+    def _produce() -> None:
+        for pending_item in items:
+            if stop.is_set():
+                return
+            try:
+                prepared = ImageOps.exif_transpose(fetch_source((pending_item or {}).get("sourceUrl")))
+                prepared.load()   # fetch_source returns a lazy Image.open; decode here, not on the GPU thread
+                entry = (prepared, None)
+            except Exception as exc:  # noqa: BLE001 - travel as data so the consumer fails just this item
+                entry = (None, exc)
+            while not stop.is_set():
+                try:
+                    prefetch_q.put(entry, timeout=_IO_POLL_S)
+                    break
+                except queue.Full:
+                    continue   # a truncation that stopped the consumer must not park this thread
+
+    producer = threading.Thread(target=_produce, name="prefetch", daemon=True)
+    pool = ThreadPoolExecutor(max_workers=UPLOAD_WORKERS, thread_name_prefix="put")
+    # The watchdog hard-kills at deadline + BUDGET_GRACE_S, so settling the PUTs
+    # may spend the grace but has to leave enough of it to actually return.
+    settle_by = deadline + BUDGET_GRACE_S - _IO_POLL_S
     batch_t0 = time.time()
+    producer.start()
     try:
         for idx, item in enumerate(items):
             if time.time() > deadline:
@@ -759,15 +832,45 @@ def process_batch(items: list) -> dict:
                     })
                 break
             try:
-                results.append(process_item(item, remover, depth_model))
+                # Bounded so a producer that died without queueing an entry cannot
+                # hang this loop past the watchdog. One producer + one consumer + a
+                # FIFO queue keeps entries aligned with `items`.
+                img, fetch_exc = prefetch_q.get(timeout=max(_IO_POLL_S, deadline - time.time()))
+                if fetch_exc is not None:
+                    raise fetch_exc
+                puts: list = []
+                result = process_item(item, remover, depth_model, img=img, pool=pool, puts=puts)
+                results.append(result)
+                inflight.append((result, puts))
             except Exception as exc:  # noqa: BLE001 - keep the rest of the batch alive
                 results.append({
                     "id": (item or {}).get("id"),
                     "ok": False,
                     "error": f"{exc.__class__.__name__}: {exc}",
                 })
+
+        # Every PUT must land before returning: the caller persists these public
+        # URLs and the browser then fetches them, so reporting ok for an object R2
+        # never received is silent data loss. Each wait is bounded by the watchdog,
+        # which turns a hung upload into that ONE item failing instead of letting
+        # _hard_kill os._exit(1) the container and lose the whole batch.
+        for result, puts in inflight:
+            for put_future in puts:
+                try:
+                    put_future.result(timeout=max(0.0, settle_by - time.time()))
+                except Exception as exc:  # noqa: BLE001 - includes the deadline timeout
+                    card_id = result.get("id")
+                    result.clear()
+                    result.update({
+                        "id": card_id,
+                        "ok": False,
+                        "error": f"R2 PUT {exc.__class__.__name__}: {exc}",
+                    })
     finally:
         watchdog.cancel()
+        stop.set()
+        pool.shutdown(wait=False, cancel_futures=True)
+        producer.join(timeout=_IO_POLL_S * 2)   # daemon, so a slow fetch cannot hold the container up
 
     total_s = time.time() - batch_t0
     done = sum(1 for r in results if r.get("ok"))
@@ -805,7 +908,7 @@ SERVER_CHUNK = 100   # images per GPU call; keeps one chunk under timeout=600 (c
     memory=4096,             # same heavy module import as the web front (torch/torchvision/DA3 at load); default memory would OOM at import
     max_containers=1,        # one orchestrator at a time (matches the single GPU worker it feeds)
     scaledown_window=3,      # exits as soon as the last chunk returns; no idle billing
-    timeout=21600,           # 6h ceiling for a very long list (SERVER_CHUNK chunks * ~2.13s/img + one cold start)
+    timeout=21600,           # 6h ceiling for a very long list (SERVER_CHUNK chunks * ~0.42s/img + one cold start)
 )
 def run_list(items: list) -> dict:
     total = len(items)

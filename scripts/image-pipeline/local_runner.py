@@ -17,6 +17,9 @@ The ONLY differences from modal_app.py are local plumbing:
   - source fetch + R2 PUT use the stdlib `urllib` (the local venv has no
     `requests`); the HTTP library never touches pixel or scalar results, so
     outputs stay identical.
+  - it stays sequential. modal_app.py overlaps the source fetches and the R2 PUTs
+    with the GPU on threads; that only changes timing, so there is nothing to
+    mirror here.
 
 Transport (driven by scripts/backfill-card-images.ts --local):
   stdin  : a JSON array of items, each shaped exactly like a Modal /accept item:
@@ -37,7 +40,6 @@ from __future__ import annotations
 import base64
 import io
 import json
-import os
 import sys
 import time
 import urllib.error
@@ -67,9 +69,14 @@ SRGB_TO_LINEAR_EXPONENT = 2.2
 # run the COLOR stage only (foreground + colorStats, no depth map).
 MIN_PARALLAX_PIXELS = 50_000
 
+# Mirrors modal_app.py. PNG compression is lossless at every level, so the pixels
+# are identical to Pillow's default (6) -- only the byte count moves (~13% more),
+# which is what keeps locally-backfilled rows byte-comparable with Modal's.
+PNG_COMPRESS_LEVEL = 1
+
 # Keep identical to modal_app.py's PIPELINE_VERSION / CARD_IMAGE_PIPELINE_VERSION
 # so locally-processed rows are indistinguishable from Modal-processed ones.
-PIPELINE_VERSION = "modal-1.1.0"
+PIPELINE_VERSION = "modal-1.2.0"
 DA3_REPO = "https://github.com/bytedance-seed/depth-anything-3"
 LUCIDA_MODEL = "egeorcun/lucida"
 DA3_MODEL = "depth-anything/DA3-SMALL"
@@ -234,19 +241,12 @@ class DA3Depth:
         self.model.to(device)
 
     def predict(self, img: Image.Image) -> np.ndarray:
-        import tempfile
-
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            tmp_path = tmp.name
-        try:
-            img.convert("RGB").save(tmp_path)
-            prediction = self.model.inference([tmp_path])
-            return np.asarray(prediction.depth[0], dtype=np.float32)
-        finally:
-            try:
-                os.unlink(tmp_path)
-            except OSError:
-                pass
+        # DA3's inference takes list[np.ndarray | Image.Image | str] and its
+        # InputProcessor._load_image calls .convert("RGB") on a PIL image, exactly
+        # what the old temp-PNG round trip produced -- so passing the image
+        # directly is pixel-identical and drops a PNG encode plus its read back.
+        prediction = self.model.inference([img.convert("RGB")])
+        return np.asarray(prediction.depth[0], dtype=np.float32)
 
 
 # ---------------------------------------------------------------------------
@@ -439,7 +439,7 @@ def fetch_source(url: str) -> Image.Image:
 
 def pil_to_png_bytes(img: Image.Image) -> bytes:
     buf = io.BytesIO()
-    img.save(buf, format="PNG")
+    img.save(buf, format="PNG", compress_level=PNG_COMPRESS_LEVEL)
     return buf.getvalue()
 
 

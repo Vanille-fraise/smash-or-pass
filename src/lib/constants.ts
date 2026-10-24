@@ -77,14 +77,20 @@ export const AMBIENT_COLOR_TRANSITION_MS = 600;
 // over. Long enough for the arriving screen to claim (or reserve) the background
 // first, so navigation never passes through the default on its way somewhere else.
 export const AMBIENT_RELEASE_GRACE_MS = 120;
-// Enhancement progress estimate for the card-image pipeline. Measured ~2.13 s/img
-// on the Modal L4 plus a ~13.5 s warm container start (scripts/image-pipeline/
-// modal/modal_app.py:125-130); the startup term carries the headroom. The card
-// count over-counts a re-verify, because the pipeline skips cards whose images are
-// already `ready` (src/lib/cardImagePipeline.ts), so that bar can finish low and
-// snap away - acceptable for an estimate, and a first creation run is exact.
-export const ENHANCE_ESTIMATE_STARTUP_MS = 25_000;
-export const ENHANCE_ESTIMATE_PER_CARD_MS = 2_130;
+// Enhancement progress estimate for the card-image pipeline. Measured on a real
+// Modal L4 (local-work/bench/20261023-182008/report.json): a fixed ~23.5 s cold
+// cost that every list pays identically (~12 s of scheduling queue + container
+// boot, ~11.6 s of model load), plus a marginal ~0.38 s per card now that the
+// source fetches and R2 uploads overlap with the GPU. STARTUP adds ~6.5 s of slack
+// for the presign, the /accept call, per-row persistence and the 4-5 s of poll
+// quantization that this clock covers but the pipeline measurement does not;
+// PER_CARD carries the remaining headroom. Together they land within ~1 s of the
+// observed wall clock at 3, 20 and 100 cards. The card count over-counts a
+// re-verify, because the pipeline skips cards whose images are already `ready`
+// (src/lib/cardImagePipeline.ts), so that bar can finish low and snap away -
+// acceptable for an estimate, and a first creation run is exact.
+export const ENHANCE_ESTIMATE_STARTUP_MS = 30_000;
+export const ENHANCE_ESTIMATE_PER_CARD_MS = 450;
 // Only a real `verified` status means done, so the fill parks just short of full
 // and leaves with the indicator instead of sitting at 100% while cards process.
 export const ENHANCE_PROGRESS_CAP = 0.95;
