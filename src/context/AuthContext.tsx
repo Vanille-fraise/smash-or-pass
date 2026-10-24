@@ -29,7 +29,12 @@ import { getLocaleFromPath } from "../i18n-config";
 
 type AuthContextType = {
     user: User | null;
+    // `loading` covers the profile fetch too, so it stays true while a signed-out
+    // visitor's guest session and profile row are created. `sessionResolved` flips
+    // on Firebase's first callback instead, which only reads the persisted session
+    // and needs no network: use it when all that matters is whether there is one.
     loading: boolean;
+    sessionResolved: boolean;
     username: string | null;
     photoURL: string | null;
     language: string | null;
@@ -66,6 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const [soundsEnabled, setSoundsEnabled] = useState(true);
     const [motionEnabled, setMotionEnabled] = useState(true);
     const [loading, setLoading] = useState(true);
+    const [sessionResolved, setSessionResolved] = useState(false);
     const [isNewUser, setIsNewUser] = useState(false);
     const [isGuest, setIsGuest] = useState(false);
     const [detectedGoogleLang, setDetectedGoogleLang] = useState<string | null>(null);
@@ -181,6 +187,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (u) => {
             setUser(u);
+            // Before any await, because the signed-out branch below returns early.
+            setSessionResolved(true);
             const isFirebaseGuest = u?.isAnonymous ?? false;
             setIsGuest(isFirebaseGuest);
 
@@ -458,6 +466,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             value={{
                 user,
                 loading,
+                sessionResolved,
                 username,
                 photoURL,
                 language,

@@ -23,7 +23,7 @@ type PlayListLinkProps = {
 
 export default function PlayListLink({ children, className, style, href, onSelect }: PlayListLinkProps) {
   const router = useRouter();
-  const { isGuest, loading } = useAuth();
+  const { isGuest, sessionResolved } = useAuth();
   const { beginNavigation } = useLoader();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const { canShowPrompt: canShowGuestAuthPrompt, markPromptShown: markGuestAuthPromptShown } = useAuthPrompt(
@@ -39,7 +39,9 @@ export default function PlayListLink({ children, className, style, href, onSelec
 
   const handleClick = useCallback((event: React.MouseEvent<HTMLAnchorElement>) => {
     onSelect?.();
-    if (loading) {
+    // `isGuest` comes off the Firebase user itself, so waiting on the profile fetch
+    // too would swallow clicks on tiles the visitor can already see.
+    if (!sessionResolved) {
       event.preventDefault();
       return;
     }
@@ -66,7 +68,7 @@ export default function PlayListLink({ children, className, style, href, onSelec
 
     markGuestAuthPromptShown();
     setIsAuthModalOpen(true);
-  }, [beginNavigation, canShowGuestAuthPrompt, isGuest, loading, markGuestAuthPromptShown, navigateToList, onSelect]);
+  }, [beginNavigation, canShowGuestAuthPrompt, isGuest, markGuestAuthPromptShown, navigateToList, onSelect, sessionResolved]);
 
   return (
     <>

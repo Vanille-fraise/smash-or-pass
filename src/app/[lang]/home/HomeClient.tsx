@@ -19,37 +19,21 @@ import styles from "./HomeHero.module.css";
 // We need a partial type for what the API returns if it differs, but SmashList should match.
 
 const SEARCH_DEBOUNCE_DELAY_MS = 500;
-// Upper bound on waiting for Firebase to settle before the first feed request. A
-// crawler or a visitor whose anonymous session cannot be created never settles, and
-// they still have to get a feed.
-const AUTH_WAIT_TIMEOUT_MS = 5000;
 const PUBLIC_LISTS_SCOPE = "public";
 const RANDOM_PUBLIC_LISTS_SCOPE = "random-public";
 
 // Interactive half of /[lang]/home. The server half (page.tsx) owns metadata and
-// the no-JS crawler shell; the feed below stays client-fetched because it waits
-// for Firebase to settle so the server can sink decks the viewer already played.
+// the no-JS crawler shell; the feed below stays client-fetched because the server
+// sinks the decks the viewer already played, which only the request's token tells it.
 export default function HomeClient() {
     const { dictionary, lang } = useLanguage();
-    const { language: preferredLang, loading: authLoading } = useAuth();
+    const { language: preferredLang, sessionResolved } = useAuth();
     // Use user's preferred language for navigation if available, otherwise fall back to URL lang
     const navLang = preferredLang || lang;
     const [lists, setLists] = useState<PublicSmashListPreview[]>([]);
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [loading, setLoading] = useState(true);
-
-    // The feed sinks decks the viewer already finished, which the server can only do
-    // from the request's token, so the first fetch waits until the viewer is known.
-    // Capped by AUTH_WAIT_TIMEOUT_MS: a crawler, or a visitor whose guest session
-    // cannot be created, never settles and still has to get a feed.
-    const [authWaitTimedOut, setAuthWaitTimedOut] = useState(false);
-    useEffect(() => {
-        if (!authLoading) return;
-        const timer = setTimeout(() => setAuthWaitTimedOut(true), AUTH_WAIT_TIMEOUT_MS);
-        return () => clearTimeout(timer);
-    }, [authLoading]);
-    const viewerReady = !authLoading || authWaitTimedOut;
 
     // Infinite scroll: `loadingMore` drives the bottom spinner, `hasMore`
     // unmounts the sentinel once a short/empty page comes back, `seedRef`
@@ -202,13 +186,17 @@ export default function HomeClient() {
         }
     }, [debouncedSearch]);
 
+    // Waits only for Firebase to report the persisted session, a local read with no
+    // network in it: a signed-out visitor reaches it immediately and fetches without a
+    // token, keeping the plain shuffle and its new-deck promotion, while a signed-in
+    // one - account or guest - has a token to attach so finished decks sink.
     useEffect(() => {
-        if (!viewerReady) return;
+        if (!sessionResolved) return;
         // Fresh shuffle seed per search session so random-public page 1
         // restarts cleanly and later pages stay consistent with it.
         seedRef.current = Math.random().toString(36).slice(2);
         fetchLists(0);
-    }, [fetchLists, viewerReady]);
+    }, [fetchLists, sessionResolved]);
 
     // Bottom sentinel: when it scrolls into view and no load is running,
     // fetch the next page. Re-created on each state change so it re-checks
