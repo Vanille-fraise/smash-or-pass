@@ -11,6 +11,8 @@ import {
 import { PERIODS, type Period } from "../../../lib/dashboard/periods";
 import DeckResearch from "../../../components/dashboard/DeckResearch";
 
+const DASHBOARD_NAVBAR_CLEARANCE = "calc(var(--navbar-height, 68px) + 1.5rem)";
+
 interface DashboardData {
   period: string;
   kpis: {
@@ -437,10 +439,10 @@ export default function DashboardPage() {
     : 0;
 
   return (
-    <div className="min-h-dvh bg-zinc-950 px-4 py-6 text-zinc-100 sm:px-6 lg:px-8">
+    <div className="min-h-dvh bg-zinc-950 px-4 py-6 text-zinc-100 sm:px-6 lg:px-8" style={{ paddingTop: `calc(${DASHBOARD_NAVBAR_CLEARANCE} + 1.5rem)` }}>
       <div className="mx-auto max-w-7xl">
         {/* Header + Period Selector */}
-        <div className="sticky top-0 z-20 -mx-4 mb-6 bg-zinc-950/95 px-4 pb-4 pt-1 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="sticky z-20 -mx-4 mb-6 bg-zinc-950/95 px-4 pb-4 pt-1 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8" style={{ top: DASHBOARD_NAVBAR_CLEARANCE }}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-2xl font-bold tracking-tight text-zinc-100">Admin Dashboard</h1>
             <div className="flex flex-wrap items-center gap-1.5">
