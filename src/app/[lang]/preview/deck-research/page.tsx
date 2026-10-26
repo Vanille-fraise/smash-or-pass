@@ -16,9 +16,25 @@ export default function ResearchPreview() {
         {
             ...base,
             query: 'smash or pass pokemon',
+            source: 'google-ads',
+            language: 'en',
+            startDate: '2025-10-01',
+            endDate: '2026-09-30',
+            closeVariants: ['pokemon smash or pass'],
+            volume: {
+                min: 1200,
+                max: 1200,
+                monthly: { '2026-08': 1100, '2026-09': 1300 },
+            },
+        },
+        {
+            ...base,
+            query: 'smash or pass pokemon',
             source: 'keyword-planner',
             language: 'en',
             volume: { min: 1000, max: 10000, monthly: {} },
+            startDate: '2025-10-01',
+            endDate: '2026-09-30',
         },
         {
             ...base,

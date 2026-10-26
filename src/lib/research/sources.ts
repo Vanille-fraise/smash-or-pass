@@ -1,4 +1,3 @@
-import { JWT } from 'google-auth-library';
 import {
     DEFAULT_SEARCH_PROPERTY,
     RESEARCH_LIMITS,
@@ -6,6 +5,7 @@ import {
 } from './config';
 import type { ResearchEvidence } from './types';
 import type { Locale } from '@/i18n-config';
+import { fetchResearchJson, googleServiceHeaders, isRecord } from './transport';
 
 export function searchConsoleConfigured(): boolean {
     return !!(
@@ -13,34 +13,6 @@ export function searchConsoleConfigured(): boolean {
         process.env.SEARCH_CONSOLE_PRIVATE_KEY
     );
 }
-let googleClient: JWT | undefined;
-function searchClient(): JWT {
-    googleClient ??= new JWT({
-        email: process.env.SEARCH_CONSOLE_CLIENT_EMAIL,
-        key: process.env.SEARCH_CONSOLE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-        scopes: [SEARCH_CONSOLE_SCOPE],
-        transporterOptions: {
-            timeout: RESEARCH_LIMITS.requestMs,
-            retry: false,
-        },
-    });
-    return googleClient;
-}
-async function fetchJson(
-    url: string | URL,
-    options?: RequestInit,
-): Promise<unknown> {
-    const response = await fetch(url, {
-        ...options,
-        cache: 'no-store',
-        signal: AbortSignal.timeout(RESEARCH_LIMITS.requestMs),
-    });
-    if (!response.ok)
-        throw new Error(`Source returned HTTP ${response.status}.`);
-    return response.json();
-}
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    !!value && typeof value === 'object';
 
 export async function collectAutocomplete(
     language: Locale,
@@ -53,7 +25,7 @@ export async function collectAutocomplete(
         hl: language,
         q: seed,
     }).toString();
-    const payload = await fetchJson(url);
+    const payload = await fetchResearchJson(url);
     if (
         !Array.isArray(payload) ||
         !Array.isArray(payload[1]) ||
@@ -121,8 +93,8 @@ export async function collectSearchConsole(
 ): Promise<ResearchEvidence[]> {
     const property =
         process.env.SEARCH_CONSOLE_PROPERTY ?? DEFAULT_SEARCH_PROPERTY;
-    const headers = await searchClient().getRequestHeaders();
-    const response = await fetchJson(
+    const headers = await googleServiceHeaders(SEARCH_CONSOLE_SCOPE);
+    const response = await fetchResearchJson(
         `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(property)}/searchAnalytics/query`,
         {
             method: 'POST',

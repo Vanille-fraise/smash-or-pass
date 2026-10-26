@@ -1,6 +1,7 @@
 import type { Locale } from '@/i18n-config';
 
 export const RESEARCH_SOURCES = [
+    'google-ads',
     'search-console',
     'autocomplete',
     'keyword-planner',
@@ -30,6 +31,7 @@ export interface ResearchEvidence {
     position?: number;
     volume?: Volume | null;
     monthlyHistory?: Record<string, number | null>;
+    closeVariants?: string[];
 }
 
 export interface ResearchDeck {
@@ -55,6 +57,10 @@ export interface DeckOpportunity {
     matchAmbiguous: boolean;
     volume: Volume | null;
     volumeGeography: string | null;
+    volumeSource?: ResearchSource;
+    volumeStartDate?: string;
+    volumeEndDate?: string;
+    volumeCollectedAt?: string;
     clicks: number | null;
     impressions: number | null;
     ctr: number | null;
@@ -78,6 +84,7 @@ export interface ResearchReport {
     running: boolean;
 }
 export interface ResearchCheckpoint {
+    googleAds?: GoogleAdsCheckpoint;
     gsc: {
         day: string;
         endDay: string;
@@ -87,4 +94,12 @@ export interface ResearchCheckpoint {
         truncated?: boolean;
     } | null;
     autocomplete: number;
+}
+
+export interface GoogleAdsCheckpoint {
+    cycle: string;
+    nextLocale: number;
+    ideas: Partial<Record<Locale, { pageToken: string; done: boolean }>>;
+    checked: Record<string, string>;
+    nextRequestAt: number;
 }

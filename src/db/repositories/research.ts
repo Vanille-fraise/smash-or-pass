@@ -1,4 +1,4 @@
-import { and, eq, gt, gte, isNull, lt, or } from 'drizzle-orm';
+import { and, eq, gt, gte, isNull, lt, ne, or } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { db } from '@/db';
 import {
@@ -10,6 +10,7 @@ import {
 import {
     DAY_MS,
     initialSourceStatuses,
+    normalizeSourceStatuses,
     RESEARCH_LIMITS,
     RESEARCH_STATE_ID,
 } from '@/lib/research/config';
@@ -58,7 +59,15 @@ export async function acquireResearchLease() {
         )
         .returning();
     if (!state) throw new ResearchBusyError();
-    return { token, checkpoint: state.checkpoint, sources: state.sources };
+    return {
+        token,
+        checkpoint: {
+            ...state.checkpoint,
+            gsc: state.checkpoint.gsc ?? null,
+            autocomplete: state.checkpoint.autocomplete ?? 0,
+        },
+        sources: normalizeSourceStatuses(state.sources),
+    };
 }
 
 export async function saveResearchState(
@@ -119,19 +128,37 @@ export async function bucketFreshAt(id: string): Promise<Date | null> {
         .where(eq(deckResearchEvidence.id, id));
     return row?.collectedAt ?? null;
 }
+export async function loadEvidenceBucket(
+    id: string,
+): Promise<ResearchEvidence[]> {
+    const [bucket] = await db
+        .select({ rows: deckResearchEvidence.rows })
+        .from(deckResearchEvidence)
+        .where(eq(deckResearchEvidence.id, id));
+    return bucket?.rows ?? [];
+}
+export async function loadResearchEvidence(): Promise<ResearchEvidence[]> {
+    const cutoff = new Date(Date.now() - RESEARCH_LIMITS.historyDays * DAY_MS);
+    const buckets = await db
+        .select({ rows: deckResearchEvidence.rows })
+        .from(deckResearchEvidence)
+        .where(
+            or(
+                eq(deckResearchEvidence.source, 'google-ads'),
+                gte(deckResearchEvidence.collectedAt, cutoff),
+            ),
+        );
+    return buckets.flatMap((bucket) => bucket.rows);
+}
 export async function publishResearchReports(sources: SourceStatuses) {
     const cutoff = new Date(Date.now() - RESEARCH_LIMITS.historyDays * DAY_MS);
-    const [buckets, decks] = await Promise.all([
-        db
-            .select({ rows: deckResearchEvidence.rows })
-            .from(deckResearchEvidence)
-            .where(gte(deckResearchEvidence.collectedAt, cutoff)),
+    const [evidence, decks] = await Promise.all([
+        loadResearchEvidence(),
         db
             .select({ id: lists.id, name: lists.name })
             .from(lists)
             .where(eq(lists.privacy, 'public')),
     ]);
-    const evidence = buckets.flatMap((bucket) => bucket.rows);
     for (const window of RESEARCH_WINDOWS) {
         const report = buildResearchReport(evidence, decks, window, sources);
         await db
@@ -144,7 +171,12 @@ export async function publishResearchReports(sources: SourceStatuses) {
     }
     await db
         .delete(deckResearchEvidence)
-        .where(lt(deckResearchEvidence.collectedAt, cutoff));
+        .where(
+            and(
+                ne(deckResearchEvidence.source, 'google-ads'),
+                lt(deckResearchEvidence.collectedAt, cutoff),
+            ),
+        );
 }
 export async function getResearchReport(
     window: ResearchWindow,
@@ -165,7 +197,9 @@ export async function getResearchReport(
             window,
             opportunities: [],
         }),
-        sources: state?.sources ?? initialSourceStatuses(),
+        sources: normalizeSourceStatuses(
+            state?.sources ?? snapshot?.report.sources,
+        ),
         running: !!state?.leaseUntil && state.leaseUntil.getTime() > Date.now(),
     };
 }

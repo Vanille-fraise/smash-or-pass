@@ -107,14 +107,25 @@ export function buildResearchReport(
             rows: ResearchEvidence[];
         }
     >();
+    const canonicalTopics = new Map<string, ReturnType<typeof queryTopic>>();
+    for (const row of [...evidence]
+        .filter((row) => row.source === 'google-ads')
+        .sort((a, b) => a.collectedAt.localeCompare(b.collectedAt))) {
+        for (const query of [row.query, ...(row.closeVariants ?? [])])
+            canonicalTopics.set(normalizeQuery(query), queryTopic(row.query));
+    }
     for (const row of evidence) {
         // A newly collected historical import is fresh evidence even when its measurement period is older.
         const observationDate =
             row.source === 'search-console'
                 ? row.endDate
                 : row.collectedAt.slice(0, 10);
-        if (observationDate < cutoff) continue;
-        const { topic, intent } = queryTopic(row.query);
+        // Monthly Ads estimates have their own period and remain useful beyond a site-observation window.
+        if (row.source !== 'google-ads' && observationDate < cutoff) continue;
+        const original = queryTopic(row.query);
+        const canonical = canonicalTopics.get(normalizeQuery(row.query));
+        const { topic, intent } =
+            canonical?.intent === original.intent ? canonical : original;
         const key = `${intent}:${normalizeQuery(topic)}`;
         const group = groups.get(key) ?? { topic, intent, rows: [] };
         group.rows.push(row);
@@ -148,7 +159,12 @@ export function buildResearchReport(
             .filter((row) => row.volume != null)
             .sort(
                 (a, b) =>
+                    Number(b.geography.toLowerCase() === 'worldwide') -
+                        Number(a.geography.toLowerCase() === 'worldwide') ||
                     b.endDate.localeCompare(a.endDate) ||
+                    b.startDate.localeCompare(a.startDate) ||
+                    Number(b.source === 'google-ads') -
+                        Number(a.source === 'google-ads') ||
                     b.collectedAt.localeCompare(a.collectedAt) ||
                     b.volume!.min - a.volume!.min ||
                     a.query.localeCompare(b.query),
@@ -194,7 +210,14 @@ export function buildResearchReport(
             id,
             topic,
             primaryKeyword,
-            keywords: [...new Set(unique.map((row) => row.query))].sort(),
+            keywords: [
+                ...new Set(
+                    unique.flatMap((row) => [
+                        row.query,
+                        ...(row.closeVariants ?? []),
+                    ]),
+                ),
+            ].sort(),
             languages,
             group: volumes.length
                 ? 'volume'
@@ -206,6 +229,14 @@ export function buildResearchReport(
             matchAmbiguous: matches.length > 1,
             volume: volumes[0]?.volume ?? null,
             volumeGeography: volumes[0]?.geography ?? null,
+            ...(volumes[0]
+                ? {
+                      volumeSource: volumes[0].source,
+                      volumeStartDate: volumes[0].startDate,
+                      volumeEndDate: volumes[0].endDate,
+                      volumeCollectedAt: volumes[0].collectedAt,
+                  }
+                : {}),
             impressions,
             clicks,
             ctr: impressions ? clicks! / impressions : null,

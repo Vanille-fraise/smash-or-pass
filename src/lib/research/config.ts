@@ -4,6 +4,12 @@ import type { SourceStatuses } from './types';
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const RESEARCH_LIMITS = {
     batchMs: 45_000,
+    adsBatchMs: 20_000,
+    adsIntervalMs: 1_000,
+    adsPageSize: 250,
+    adsKeywordsPerRequest: 1_000,
+    adsKeywordLength: 80,
+    adsKeywordWords: 10,
     gscBatchMs: 18_000,
     requestMs: 5_000,
     lockMs: 120_000,
@@ -22,8 +28,17 @@ export const RESEARCH_LIMITS = {
 export const RESEARCH_STATE_ID = 'daily';
 export const SEARCH_CONSOLE_SCOPE =
     'https://www.googleapis.com/auth/webmasters.readonly';
+export const GOOGLE_ADS_SCOPE = 'https://www.googleapis.com/auth/adwords';
+export const GOOGLE_ADS_VERSION = 'v26';
+export const GOOGLE_ADS_LANGUAGES: Record<Locale, string> = {
+    en: 'languageConstants/1000',
+    fr: 'languageConstants/1002',
+    es: 'languageConstants/1003',
+    pt: 'languageConstants/1014',
+};
 export const DEFAULT_SEARCH_PROPERTY = 'sc-domain:smashmaker.cards';
 export const SOURCE_LABELS = {
+    'google-ads': 'Google Ads',
     'search-console': 'Search Console',
     autocomplete: 'Autocomplete',
     'keyword-planner': 'Keyword Planner',
@@ -48,6 +63,9 @@ const NATIVE_SEEDS: Record<Locale, string[]> = {
     pt: ['smash ou passa', 'pego ou passo'],
 };
 const EXPANSIONS = ['', ...'abcdefghijklmnopqrstuvwxyz'];
+export function researchSeeds(locale: Locale): string[] {
+    return [...COMMON_SEEDS, ...NATIVE_SEEDS[locale]];
+}
 // Interleave languages and seeds so a bounded daily batch never starves a locale.
 export const AUTOCOMPLETE_TASKS = EXPANSIONS.flatMap((letter) =>
     Array.from(
@@ -61,9 +79,7 @@ export const AUTOCOMPLETE_TASKS = EXPANSIONS.flatMap((letter) =>
         },
         (_, seedIndex) =>
             i18n.locales.flatMap((language) => {
-                const seed = [...COMMON_SEEDS, ...NATIVE_SEEDS[language]][
-                    seedIndex
-                ];
+                const seed = researchSeeds(language)[seedIndex];
                 return seed
                     ? [
                           {
@@ -78,6 +94,12 @@ export const AUTOCOMPLETE_TASKS = EXPANSIONS.flatMap((letter) =>
 
 export function initialSourceStatuses(): SourceStatuses {
     return {
+        'google-ads': {
+            state: 'unconfigured',
+            lastSuccess: null,
+            message:
+                'Configure a Google Ads customer ID and grant the service account access. Keyword planning requires Basic API access or higher.',
+        },
         'search-console': {
             state: 'unconfigured',
             lastSuccess: null,
@@ -96,6 +118,16 @@ export function initialSourceStatuses(): SourceStatuses {
                 'Optional: import a Google Keyword Planner export with its targeting settings.',
         },
     };
+}
+
+export function normalizeSourceStatuses(
+    sources?: Partial<SourceStatuses>,
+): SourceStatuses {
+    const defaults = initialSourceStatuses();
+    for (const source of Object.keys(defaults) as (keyof SourceStatuses)[]) {
+        defaults[source] = { ...defaults[source], ...sources?.[source] };
+    }
+    return defaults;
 }
 
 export function isoDay(date = new Date()): string {

@@ -7,6 +7,8 @@ import {
     releaseResearchLease,
     saveEvidenceBucket,
     saveResearchState,
+    loadEvidenceBucket,
+    loadResearchEvidence,
 } from '@/db/repositories/research';
 import { collectResearchBatch } from './collector';
 import {
@@ -15,15 +17,33 @@ import {
     searchConsoleConfigured,
 } from './sources';
 import type { ResearchEvidence } from './types';
+import { RESEARCH_SOURCES } from './types';
+import { GoogleAdsClient, googleAdsConfiguration } from './googleAds';
 
 export async function refreshResearch() {
     const lease = await acquireResearchLease();
     try {
-        const before = [
-            lease.sources.autocomplete.lastSuccess,
-            lease.sources['search-console'].lastSuccess,
-        ];
+        const before = Object.fromEntries(
+            RESEARCH_SOURCES.map((source) => [
+                source,
+                lease.sources[source].lastSuccess,
+            ]),
+        );
+        const configuration = googleAdsConfiguration();
+        const client = configuration.config
+            ? new GoogleAdsClient(configuration.config)
+            : null;
         await collectResearchBatch(lease, {
+            ads: {
+                setupError: configuration.error,
+                evidence: client ? await loadResearchEvidence() : [],
+                ideas: (language, token) => client!.ideas(language, token),
+                historical: (language, queries) =>
+                    client!.historical(language, queries),
+                loadRows: (language) => loadEvidenceBucket(`ads:${language}`),
+                saveRows: (language, rows) =>
+                    saveEvidenceBucket(`ads:${language}`, 'google-ads', rows),
+            },
             configured: searchConsoleConfigured(),
             clock: Date.now,
             sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
@@ -36,8 +56,10 @@ export async function refreshResearch() {
                 saveResearchState(lease.token, state.checkpoint, state.sources),
         });
         if (
-            before[0] !== lease.sources.autocomplete.lastSuccess ||
-            before[1] !== lease.sources['search-console'].lastSuccess
+            RESEARCH_SOURCES.some(
+                (source) =>
+                    before[source] !== lease.sources[source].lastSuccess,
+            )
         )
             await publishResearchReports(lease.sources);
     } finally {

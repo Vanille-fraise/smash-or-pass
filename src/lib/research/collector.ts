@@ -12,12 +12,17 @@ import type {
     ResearchSource,
     SourceStatuses,
 } from './types';
+import {
+    collectGoogleAdsBatch,
+    type GoogleAdsDependencies,
+} from './adsCollector';
 
 export interface CollectionState {
     checkpoint: ResearchCheckpoint;
     sources: SourceStatuses;
 }
 export interface CollectionDependencies {
+    ads?: GoogleAdsDependencies;
     configured: boolean;
     clock: () => number;
     sleep: (ms: number) => Promise<void>;
@@ -57,6 +62,7 @@ export async function collectResearchBatch(
         googleDay(new Date(started)),
         -RESEARCH_LIMITS.gscDelayDays,
     );
+    if (deps.ads) await collectGoogleAdsBatch(state, deps.ads, deps, deadline);
     const source = state.sources['search-console'];
     if (!deps.configured) {
         source.state = 'unconfigured';
@@ -87,7 +93,7 @@ export async function collectResearchBatch(
         }
         const gscDeadline = Math.min(
             deadline,
-            started + RESEARCH_LIMITS.gscBatchMs,
+            deps.clock() + RESEARCH_LIMITS.gscBatchMs,
         );
         source.state = 'partial';
         source.message = `Resumable ${cursor.backfilled ? 'refresh' : '90-day backfill'}: ${cursor.day}.`;

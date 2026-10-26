@@ -26,6 +26,7 @@ const GROUP_LABELS = {
 const POLL_MS = 5_000;
 const NUMBER = new Intl.NumberFormat('en');
 const STALE_DAYS = {
+    'google-ads': 40,
     'search-console': 2,
     autocomplete: 7,
     'keyword-planner': 40,
@@ -54,6 +55,11 @@ function OpportunityDetail({ row }: { row: DeckOpportunity }) {
         <div className="max-w-[calc(100vw-2rem-2px)] space-y-6 px-4 py-5 sm:max-w-none sm:px-6">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-400">
                 <span>Collected {date(row.freshAt)}</span>
+                {row.volumeCollectedAt && (
+                    <span>
+                        Estimate collected {date(row.volumeCollectedAt)}
+                    </span>
+                )}
                 <span>
                     CTR{' '}
                     {row.ctr === null
@@ -157,6 +163,13 @@ function OpportunityDetail({ row }: { row: DeckOpportunity }) {
                                                 Seed: {item.seed}
                                             </span>
                                         )}
+                                        {!!item.closeVariants?.length && (
+                                            <span className="mt-1 block text-zinc-500">
+                                                Grouped close variants:{' '}
+                                                {item.closeVariants.join(', ')}.
+                                                The estimate covers the group.
+                                            </span>
+                                        )}
                                     </td>
                                     <td className="px-3 py-3 text-zinc-400">
                                         {LANGUAGE_LABELS[item.language]}
@@ -165,18 +178,19 @@ function OpportunityDetail({ row }: { row: DeckOpportunity }) {
                                         </span>
                                     </td>
                                     <td className="whitespace-nowrap px-3 py-3 text-zinc-400">
-                                        {item.startDate}
+                                        {item.startDate || UNKNOWN}
                                         <br />
-                                        {item.endDate}
+                                        {item.endDate || UNKNOWN}
                                     </td>
                                     <td className="px-3 py-3 text-zinc-400">
-                                        {item.source === 'keyword-planner' ? (
+                                        {item.source === 'keyword-planner' ||
+                                        item.source === 'google-ads' ? (
                                             <>
                                                 <span>
                                                     {volume(
                                                         item.volume ?? null,
                                                     )}{' '}
-                                                    est. monthly
+                                                    Google estimate / month
                                                 </span>
                                                 {Object.entries(
                                                     item.monthlyHistory ??
@@ -316,9 +330,9 @@ export default function DeckResearch({
                         Deck research
                     </h2>
                     <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400">
-                        Find decks worth building from observed searches.
-                        Worldwide Search Console data, language-targeted
-                        suggestions and optional Google volume estimates.
+                        Discover decks from worldwide Google Ads volume
+                        estimates, supported by search suggestions and your
+                        site’s visibility.
                     </p>
                     <p className="mt-2 text-xs text-zinc-500">
                         {visibleReport?.generatedAt
@@ -447,7 +461,7 @@ export default function DeckResearch({
                 </form>
             )}
             {report && (
-                <div className="grid gap-3 md:grid-cols-3">
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                     {RESEARCH_SOURCES.map((key) => {
                         const status = report.sources[key];
                         const stale =
@@ -608,7 +622,7 @@ export default function DeckResearch({
                                             ? 'Sorted by the lower bound of the displayed estimate. Targeting and dates remain attached to each keyword.'
                                             : group === 'observed'
                                               ? 'Sorted by property-level impressions. These measure Smashmaker visibility, not total searches.'
-                                              : 'Alphabetical candidates from suggestions or exports without estimates. Demand has not been quantified.'}
+                                              : 'Alphabetical candidates with no available search-volume estimate. Demand has not been quantified.'}
                                     </p>
                                 </div>
                                 <div className="overflow-x-auto">
@@ -618,7 +632,7 @@ export default function DeckResearch({
                                                 {[
                                                     'Deck / keyword',
                                                     'Language context',
-                                                    'Est. monthly searches',
+                                                    'Est. monthly Google searches',
                                                     'Site impressions',
                                                     'Deck match',
                                                 ].map((label, index) => (
@@ -688,11 +702,26 @@ export default function DeckResearch({
                                                             {volume(row.volume)}
                                                             {row.volumeGeography && (
                                                                 <span className="mt-1 block text-xs text-zinc-500">
+                                                                    {row.volumeSource
+                                                                        ? `${SOURCE_LABELS[row.volumeSource]} · `
+                                                                        : ''}
                                                                     {
                                                                         row.volumeGeography
                                                                     }
                                                                 </span>
                                                             )}
+                                                            {row.volumeStartDate &&
+                                                                row.volumeEndDate && (
+                                                                    <span className="mt-1 block text-xs text-zinc-500">
+                                                                        {
+                                                                            row.volumeStartDate
+                                                                        }{' '}
+                                                                        –{' '}
+                                                                        {
+                                                                            row.volumeEndDate
+                                                                        }
+                                                                    </span>
+                                                                )}
                                                         </td>
                                                         <td className="hidden px-4 py-4 text-zinc-300 sm:table-cell">
                                                             {row.impressions ===
@@ -743,11 +772,14 @@ export default function DeckResearch({
                 )
             )}
             <p className="text-xs leading-5 text-zinc-500">
-                Language contexts describe collection settings, not a verified
-                language for every query. Missing metrics stay unknown. Keyword
-                variants are not added together, and advertising competition is
-                not treated as SEO difficulty. SEO briefs are suggestions for
-                review.
+                Google Ads numbers are rounded estimates, including close
+                variants. The 28/90-day window filters site observations,
+                suggestions and CSV collection dates; cached Ads estimates keep
+                their own measurement period. Language contexts describe
+                collection settings, not a verified language for every query.
+                Missing metrics stay unknown. Keyword variants are not added
+                together, and advertising competition is not treated as SEO
+                difficulty. SEO briefs are suggestions for review.
             </p>
         </section>
     );
