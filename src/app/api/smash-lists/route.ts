@@ -3,6 +3,7 @@ import { createList, deleteList, getOwnedListSummaries, getPublicListPreviews, g
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 import { logEventServer } from "@/db/repositories/analytics";
 import { EVENT } from "@/lib/analytics/events";
+import { withNoIndex } from "@/lib/apiResponses";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +16,7 @@ const ALL_LISTS_SCOPE: SmashListsScope = "all";
 const PUBLIC_LISTS_SCOPE: SmashListsScope = "public";
 const RANDOM_PUBLIC_LISTS_SCOPE: SmashListsScope = "random-public";
 
-export async function GET(request: NextRequest) {
+async function getListsResponse(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const scope = (searchParams.get("scope") as SmashListsScope) || undefined;
   const query = searchParams.get("query")?.trim() || undefined;
@@ -69,6 +70,8 @@ export async function GET(request: NextRequest) {
   );
   return NextResponse.json(lists);
 }
+
+export const GET = withNoIndex(getListsResponse);
 
 export async function POST(request: NextRequest) {
   try {

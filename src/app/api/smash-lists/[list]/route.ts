@@ -3,6 +3,7 @@ import { getListWithCards, getListWithFilteredCards, getList, updateListMetadata
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 import { logEventServer } from "@/db/repositories/analytics";
 import { EVENT, FieldsChanged, ListFieldsChanged, CardCreateMode } from "@/lib/analytics/events";
+import { withNoIndex } from "@/lib/apiResponses";
 
 // NOTE: [list] param is the list ID.
 
@@ -23,7 +24,7 @@ function logMutation(userId: string, event: Parameters<typeof logEventServer>[1]
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest, { params }: RouteParams) {
+async function getListResponse(request: NextRequest, { params }: RouteParams) {
   try {
     const { list: listId } = await params;
 
@@ -70,6 +71,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+
+export const GET = withNoIndex(getListResponse);
 
 export async function PUT(request: NextRequest, { params }: RouteParams) {
   try {

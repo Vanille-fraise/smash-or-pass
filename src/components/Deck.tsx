@@ -45,7 +45,7 @@ export default function Deck({ initialListId }: DeckProps) {
   // a list predates the colors column. Dragging speeds the mesh up.
   const setAmbientVelocity = useAmbientBackground({ colors: listColors, thumbnail: listThumbnail });
   const { dictionary, lang } = useLanguage();
-  const { user, loading: authLoading, language: preferredLang } = useAuth();
+  const { user, sessionResolved, language: preferredLang } = useAuth();
   const router = useRouter();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
@@ -114,12 +114,13 @@ export default function Deck({ initialListId }: DeckProps) {
     };
   }, []);
 
-  // Load initial list if provided - wait for auth to be ready first
+  // Profile creation is unrelated to reading public cards. A persisted session
+  // is enough to load the correct viewer's remaining cards.
   useEffect(() => {
-    if (initialListId && !authLoading) {
+    if (initialListId && sessionResolved) {
       loadFromList(initialListId);
     }
-  }, [initialListId, loadFromList, authLoading]);
+  }, [initialListId, loadFromList, sessionResolved]);
 
   // Warm the upcoming cards' foreground AND depth images so a card's frozen
   // parallax scene never waits on the network when it is promoted into the
@@ -266,7 +267,7 @@ export default function Deck({ initialListId }: DeckProps) {
   // The deck reports its loading to the persistent on-top overlay and keeps its
   // content hidden until that overlay completes a rest cycle, so the card is
   // revealed at the natural flat pose instead of popping in.
-  const deckLoading = authLoading || isLoading || (!!initialListId && !hasAttemptedLoad);
+  const deckLoading = !sessionResolved || isLoading || (!!initialListId && !hasAttemptedLoad);
   const contentReady = !!topCard || !deckLoading;
   const { showContent } = useLoaderGate(!contentReady, "deck");
   // Holds the overlay across the deck-complete redirect so the review page can
@@ -274,7 +275,7 @@ export default function Deck({ initialListId }: DeckProps) {
   useLoaderGate(!!isFinished, "deck-finish");
   const { beginNavigation } = useLoader();
   // Buttons stay disabled while the overlay is still covering the deck.
-  const disabled = !topCard || !showContent;
+  const disabled = !user || !topCard || !showContent;
 
   // Reset the decision-time base each time a new card becomes interactive.
   useEffect(() => {
@@ -381,6 +382,7 @@ export default function Deck({ initialListId }: DeckProps) {
                     description={topCard.description}
                     imageSrc={topCard.imageSrc}
                     onSwipe={onSwipe}
+                    disabled={disabled}
                     priority={true}
                     onDrag={handleDrag}
                     onAbandon={handleAbandon}
