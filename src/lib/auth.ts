@@ -11,18 +11,18 @@ export type AuthResult =
     }
     | { authenticated: false; error: string };
 
-/**
- * Verifies Firebase ID token from Authorization header.
- * Returns userId if authenticated, error message otherwise.
- */
-export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
+export function getBearerToken(request: NextRequest): string | undefined {
     const authHeader = request.headers.get('authorization');
+    return authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : undefined;
+}
 
-    if (!authHeader?.startsWith('Bearer ')) {
+/** Verify a bearer token; session creation also checks account revocation. */
+export async function verifyAuth(request: NextRequest, checkRevoked = false): Promise<AuthResult> {
+    const token = getBearerToken(request);
+    if (!token) {
         return { authenticated: false, error: 'Missing or invalid Authorization header' };
     }
 
-    const token = authHeader.substring(7);
     const { auth } = getFirebaseAdmin();
 
     if (!auth) {
@@ -30,7 +30,7 @@ export async function verifyAuth(request: NextRequest): Promise<AuthResult> {
     }
 
     try {
-        const decodedToken = await auth.verifyIdToken(token);
+        const decodedToken = await auth.verifyIdToken(token, checkRevoked);
         const signInProvider = decodedToken.firebase?.sign_in_provider ?? null;
         return {
             authenticated: true,

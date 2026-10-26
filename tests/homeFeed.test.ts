@@ -4,7 +4,7 @@ import { after, afterEach, test } from 'node:test';
 import React, { act } from 'react';
 import type { Root } from 'react-dom/client';
 import dictionary from '../src/dictionaries/en.json';
-import { PUBLIC_LISTS_PAGE_SIZE } from '../src/lib/listPagination';
+import { FEED_VIEWER_CHANGED_STATUS, FEED_VIEWER_PARAM, PUBLIC_LISTS_PAGE_SIZE } from '../src/lib/listPagination';
 import { listPreview } from './fixtures/deck';
 import { withModuleStubs } from './helpers/moduleStubs';
 
@@ -42,13 +42,13 @@ const HomeClient = withModuleStubs(request => {
 }, () => (loadModule('../src/app/[lang]/home/HomeClient') as typeof import('../src/app/[lang]/home/HomeClient')).default);
 
 let root: Root | undefined;
-async function render() {
+async function render(initialViewerId: string | null = null) {
     if (!root) {
         const container = document.createElement('div');
         document.body.append(container);
         root = createRoot(container);
     }
-    await act(async () => root!.render(React.createElement(HomeClient, { initialLists, initialSeed: INITIAL_SEED })));
+    await act(async () => root!.render(React.createElement(HomeClient, { initialLists, initialSeed: INITIAL_SEED, initialViewerId })));
 }
 
 async function search(value: string) {
@@ -68,27 +68,52 @@ afterEach(async () => {
 });
 after(() => { dom.window.close(); delete (globalThis as { window?: Window }).window; delete (globalThis as { document?: Document }).document; });
 
-test('server batch is immediately readable and personalization preserves its shuffle seed', async () => {
+test('public server batch never reloads when a guest session or profile appears', async () => {
     await render();
     assert.equal(document.querySelectorAll('a[href*="/smash-list/"]').length, PUBLIC_LISTS_PAGE_SIZE);
     assert.equal(pending.length, 0);
     viewer = { uid: 'returning-player' };
     await render();
-    const request = new URL(pending[0].url, 'http://localhost');
-    assert.equal(request.searchParams.get('seed'), INITIAL_SEED);
-    assert.equal(request.searchParams.get('offset'), '0');
+    assert.equal(pending.length, 0);
     assert.equal(document.querySelectorAll('a[href*="/smash-list/"]').length, PUBLIC_LISTS_PAGE_SIZE);
-    await act(async () => pending[0].resolve(Response.json(initialLists)));
     // Replacing a profile object for the same identity must not restart the feed.
     viewer = { uid: 'returning-player' };
     await render();
-    assert.equal(pending.length, 1);
+    assert.equal(pending.length, 0);
     await act(async () => intersect!());
-    const next = new URL(pending[1].url, 'http://localhost');
+    const next = new URL(pending[0].url, 'http://localhost');
     assert.equal(next.searchParams.get('seed'), INITIAL_SEED);
     assert.equal(next.searchParams.get('offset'), String(PUBLIC_LISTS_PAGE_SIZE));
-    await act(async () => pending[1].resolve(Response.json([initialLists[0], listPreview(PUBLIC_LISTS_PAGE_SIZE)])));
+    assert.equal(next.searchParams.get(FEED_VIEWER_PARAM), '');
+    await act(async () => pending[0].resolve(Response.json([initialLists[0], listPreview(PUBLIC_LISTS_PAGE_SIZE)])));
     assert.equal(document.querySelectorAll('a[href*="/smash-list/"]').length, PUBLIC_LISTS_PAGE_SIZE + 1);
+});
+
+test('personalized server batch is adopted without a fetch and pins pagination to its viewer', async () => {
+    const viewerId = 'returning-player';
+    await render(viewerId);
+    viewer = { uid: viewerId };
+    await render(viewerId);
+    assert.equal(pending.length, 0);
+    assert.equal(document.querySelectorAll('a[href*="/smash-list/"]').length, PUBLIC_LISTS_PAGE_SIZE);
+    await act(async () => intersect!());
+    const next = new URL(pending[0].url, 'http://localhost');
+    assert.equal(next.searchParams.get(FEED_VIEWER_PARAM), viewerId);
+    assert.equal(next.searchParams.get('seed'), INITIAL_SEED);
+    assert.equal(next.searchParams.get('offset'), String(PUBLIC_LISTS_PAGE_SIZE));
+    await act(async () => pending[0].resolve(Response.json([listPreview(99)])));
+    assert.equal(document.querySelectorAll('a[href*="/smash-list/"]').length, PUBLIC_LISTS_PAGE_SIZE + 1);
+});
+
+test('an account switch cannot append a different viewer ordering or retry indefinitely', async () => {
+    await render('original-player');
+    viewer = { uid: 'another-player' };
+    await render('original-player');
+    assert.equal(pending.length, 0);
+    await act(async () => intersect!());
+    await act(async () => pending[0].resolve(Response.json({ error: 'feed_viewer_changed' }, { status: FEED_VIEWER_CHANGED_STATUS })));
+    assert.equal(intersect, undefined);
+    assert.equal(document.querySelectorAll('a[href*="/smash-list/"]').length, PUBLIC_LISTS_PAGE_SIZE);
 });
 
 test('a new search supersedes an in-flight append and ignores its late response', async () => {

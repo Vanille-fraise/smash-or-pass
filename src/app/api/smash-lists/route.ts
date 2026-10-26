@@ -4,6 +4,7 @@ import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 import { logEventServer } from "@/db/repositories/analytics";
 import { EVENT } from "@/lib/analytics/events";
 import { withNoIndex } from "@/lib/apiResponses";
+import { FEED_VIEWER_CHANGED_STATUS, FEED_VIEWER_PARAM } from "@/lib/listPagination";
 
 export const dynamic = "force-dynamic";
 
@@ -53,11 +54,13 @@ async function getListsResponse(request: NextRequest) {
   }
 
   if (scope === RANDOM_PUBLIC_LISTS_SCOPE) {
-    // Optional: a known viewer lets the query sink the decks they already finished.
-    // Without a token (signed-out visitor or crawler) the feed keeps its plain
-    // shuffled order.
-    const authResult = await verifyAuth(request);
-    const viewerId = authResult.authenticated ? authResult.userId : undefined;
+    // An explicit empty viewer pins a public server batch even after guest login.
+    const expectedViewer = searchParams.get(FEED_VIEWER_PARAM);
+    const authResult = expectedViewer === '' ? null : await verifyAuth(request);
+    const viewerId = authResult?.authenticated ? authResult.userId : undefined;
+    if (expectedViewer && expectedViewer !== viewerId) {
+      return NextResponse.json({ error: 'feed_viewer_changed' }, { status: FEED_VIEWER_CHANGED_STATUS });
+    }
     const lists = await getRandomPublicListPreviews(PUBLIC_LIST_PREVIEW_LIMIT, offset, seed, viewerId);
     return NextResponse.json(lists);
   }

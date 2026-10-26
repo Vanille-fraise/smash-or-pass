@@ -11,7 +11,7 @@ import { useAuth } from "../../../context/AuthContext";
 import Text from "../../../components/Text";
 import { trackEvent } from "@/lib/analytics/tracker";
 import { EVENT, pathnameToRoute } from "@/lib/analytics/events";
-import { PUBLIC_LISTS_PAGE_SIZE } from "@/lib/listPagination";
+import { FEED_VIEWER_CHANGED_STATUS, FEED_VIEWER_PARAM, PUBLIC_LISTS_PAGE_SIZE } from "@/lib/listPagination";
 import { optionalAuthFetch } from "@/lib/authFetch";
 import { listApiPath } from "@/lib/listRoutes";
 import { LatestRequest } from "@/lib/latestRequest";
@@ -25,11 +25,12 @@ const RANDOM_PUBLIC_LISTS_SCOPE = "random-public";
 type HomeClientProps = {
     initialLists: PublicSmashListPreview[];
     initialSeed: string;
+    initialViewerId: string | null;
 };
 
-export default function HomeClient({ initialLists, initialSeed }: HomeClientProps) {
+export default function HomeClient({ initialLists, initialSeed, initialViewerId }: HomeClientProps) {
     const { dictionary, lang } = useLanguage();
-    const { user, language: preferredLang, sessionResolved } = useAuth();
+    const { language: preferredLang, sessionResolved } = useAuth();
     // Use user's preferred language for navigation if available, otherwise fall back to URL lang
     const navLang = preferredLang || lang;
     const [lists, setLists] = useState(initialLists);
@@ -38,7 +39,6 @@ export default function HomeClient({ initialLists, initialSeed }: HomeClientProp
     const [loading, setLoading] = useState(false);
     const [requests] = useState(() => new LatestRequest());
     const previousQueryRef = useRef("");
-    const previousViewerRef = useRef<string | null>(null);
 
     // Infinite scroll: `loadingMore` drives the bottom spinner, `hasMore`
     // unmounts the sentinel once a short/empty page comes back, `seedRef`
@@ -144,13 +144,13 @@ export default function HomeClient({ initialLists, initialSeed }: HomeClientProp
         return () => clearTimeout(timer);
     }, [search]);
 
-    const fetchLists = useCallback(async (offset: number, showLoading = true) => {
+    const fetchLists = useCallback(async (offset: number) => {
         const isInitialPage = offset === 0;
         if (inFlightRef.current && !isInitialPage) return;
         const request = requests.start();
         inFlightRef.current = true;
         if (isInitialPage) {
-            if (showLoading) setLoading(true);
+            setLoading(true);
             setLoadingMore(false);
         }
         else setLoadingMore(true);
@@ -158,13 +158,20 @@ export default function HomeClient({ initialLists, initialSeed }: HomeClientProp
             const params = new URLSearchParams();
             params.set("scope", debouncedSearch ? PUBLIC_LISTS_SCOPE : RANDOM_PUBLIC_LISTS_SCOPE);
             if (debouncedSearch) params.set("query", debouncedSearch);
-            else params.set("seed", seedRef.current);
+            else {
+                params.set("seed", seedRef.current);
+                params.set(FEED_VIEWER_PARAM, initialViewerId ?? '');
+            }
             params.set("offset", String(offset));
 
             // Carries the viewer's token when there is one, so the server can sink
             // the decks they already finished.
             const res = await optionalAuthFetch(`${listApiPath()}?${params.toString()}`, { signal: request.signal, cache: "no-store" });
             if (!requests.isCurrent(request)) return;
+            if (res.status === FEED_VIEWER_CHANGED_STATUS) {
+                setHasMore(false);
+                return;
+            }
             if (!res.ok) throw new Error("Failed to fetch");
             const data: PublicSmashListPreview[] = await res.json();
             if (!requests.isCurrent(request)) return;
@@ -199,21 +206,18 @@ export default function HomeClient({ initialLists, initialSeed }: HomeClientProp
                 else setLoadingMore(false);
             }
         }
-    }, [debouncedSearch, requests]);
+    }, [debouncedSearch, initialViewerId, requests]);
 
-    // Keep the public server batch until a search or viewer change needs a new
-    // first page. Personalization reuses its seed and never blanks the visible grid.
+    // The server already chose the viewer's ordering. Auth/profile updates must
+    // never replace a grid someone can already be browsing.
     useEffect(() => {
         if (!sessionResolved) return;
-        const viewerId = user?.uid ?? null;
         const searchChanged = previousQueryRef.current !== debouncedSearch;
-        const viewerChanged = previousViewerRef.current !== viewerId;
-        if (!searchChanged && !viewerChanged) return;
+        if (!searchChanged) return;
         previousQueryRef.current = debouncedSearch;
-        previousViewerRef.current = viewerId;
-        if (searchChanged) seedRef.current = crypto.randomUUID();
-        fetchLists(0, searchChanged);
-    }, [debouncedSearch, fetchLists, sessionResolved, user?.uid]);
+        seedRef.current = crypto.randomUUID();
+        fetchLists(0);
+    }, [debouncedSearch, fetchLists, sessionResolved]);
 
     // Bottom sentinel: when it scrolls into view and no load is running,
     // fetch the next page. Re-created on each state change so it re-checks

@@ -17,6 +17,7 @@ const loadModule = createRequire(__filename);
 
 const modules = withModuleStubs(request => {
     if (request === 'server-only') return {};
+    if (request.endsWith('/lib/serverSession')) return { getServerViewerId: async () => null };
     if (request.endsWith('.module.css')) return { __esModule: true, default: new Proxy({}, { get: (_target, key) => String(key) }) };
     if (request.endsWith('/context/AuthContext')) return { useAuth: () => ({ user: null, sessionResolved: false, loading: true }) };
     if (request.endsWith('/context/LanguageContext')) return { useLanguage: () => ({ dictionary, lang: 'en' }) };

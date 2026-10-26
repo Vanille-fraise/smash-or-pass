@@ -5,6 +5,7 @@ import {
     UserCredential,
     User,
     onAuthStateChanged,
+    onIdTokenChanged,
     signInWithPopup,
     signInWithCredential,
     GoogleAuthProvider,
@@ -21,6 +22,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../lib/firebase";
 import { authFetch } from "../lib/authFetch";
+import { syncServerSession, withServerSession } from "../lib/serverSessionClient";
 import {
     buildGuestUsername,
     requiresProfileCompletion,
@@ -181,8 +183,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return;
         }
 
-        await signInAnonymously(auth);
+        await withServerSession(signInAnonymously(auth));
     };
+
+    useEffect(() => onIdTokenChanged(auth, (currentUser) => {
+        void syncServerSession(currentUser);
+    }), []);
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, async (u) => {
@@ -266,7 +272,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         const provider = new GoogleAuthProvider();
-        const result = await signInWithPopup(auth, provider);
+        const result = await withServerSession(signInWithPopup(auth, provider));
         const additionalUserInfo = getAdditionalUserInfo(result);
         if (additionalUserInfo?.profile?.locale) {
             setDetectedGoogleLang(additionalUserInfo.profile.locale as string);
@@ -284,7 +290,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             throw new Error("Cannot continue as guest while already logged in");
         }
 
-        await signInAnonymously(auth);
+        await withServerSession(signInAnonymously(auth));
     };
 
     const linkWithGoogle = async () => {
@@ -293,7 +299,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const provider = new GoogleAuthProvider();
         const guestUserId = currentUser.uid;
         try {
-            const result = await linkWithPopup(currentUser, provider);
+            const result = await withServerSession(linkWithPopup(currentUser, provider));
 
             const additionalUserInfo = getAdditionalUserInfo(result);
             if (additionalUserInfo?.profile?.locale) {
@@ -310,7 +316,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 // Credential is already linked to another account - sign in directly to that account
                 const credential = OAuthProvider.credentialFromError(error as AuthError);
                 if (credential) {
-                    const result = await signInWithCredential(auth, credential);
+                    const result = await withServerSession(signInWithCredential(auth, credential));
                     await mergeGuestIntoCurrentAccount(guestUserId, result.user);
                     return;
                 }
@@ -325,7 +331,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const credential = EmailAuthProvider.credential(email, password);
         const guestUserId = currentUser.uid;
         try {
-            await linkWithCredential(currentUser, credential);
+            await withServerSession(linkWithCredential(currentUser, credential));
 
             // Update DB to mark user as no longer a guest
             await updateGuestFlag(false);
@@ -335,7 +341,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const firebaseError = error as { code?: string };
             if (firebaseError.code === 'auth/credential-already-in-use') {
                 // If credential already in use, just sign in with it (effectively switching accounts)
-                const result = await signInWithEmailAndPassword(auth, email, password);
+                const result = await withServerSession(signInWithEmailAndPassword(auth, email, password));
                 await mergeGuestIntoCurrentAccount(guestUserId, result.user);
                 return;
             }
@@ -348,12 +354,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         if (currentUser?.isAnonymous) {
             const guestUserId = currentUser.uid;
-            const result = await signInWithEmailAndPassword(auth, email, pass);
+            const result = await withServerSession(signInWithEmailAndPassword(auth, email, pass));
             await mergeGuestIntoCurrentAccount(guestUserId, result.user);
             return;
         }
 
-        await signInWithEmailAndPassword(auth, email, pass);
+        await withServerSession(signInWithEmailAndPassword(auth, email, pass));
     };
 
     const signupWithEmail = async (email: string, pass: string) => {
@@ -364,11 +370,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             return;
         }
 
-        await createUserWithEmailAndPassword(auth, email, pass);
+        await withServerSession(createUserWithEmailAndPassword(auth, email, pass));
     };
 
     const logout = async () => {
         await signOut(auth);
+        await syncServerSession(auth.currentUser);
     };
 
     const toggleSound = async () => {

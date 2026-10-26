@@ -5,10 +5,11 @@ import type { Locale } from "../../../i18n-config";
 import { getRandomPublicListPreviews } from "../../../lib/smashLists";
 import { PUBLIC_LISTS_PAGE_SIZE } from "../../../lib/listPagination";
 import { SITE_NAME, hreflangLanguages, siteUrl } from "../../../lib/seo";
+import { getServerViewerId } from "../../../lib/serverSession";
 import HomeClient from "./HomeClient";
 
-// Only public content is cached; viewer-specific ordering is applied in the client.
-export const revalidate = 3600;
+// A viewer's ordering must never enter the shared route cache.
+export const dynamic = 'force-dynamic';
 
 type Params = Promise<{ lang: string }>;
 
@@ -44,6 +45,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function HomePage() {
     const initialSeed = randomUUID();
-    const initialLists = await getRandomPublicListPreviews(PUBLIC_LISTS_PAGE_SIZE, 0, initialSeed);
-    return <HomeClient initialLists={initialLists} initialSeed={initialSeed} />;
+    const initialViewerId = await getServerViewerId();
+    const initialLists = await getRandomPublicListPreviews(PUBLIC_LISTS_PAGE_SIZE, 0, initialSeed, initialViewerId ?? undefined);
+    return <HomeClient initialLists={initialLists} initialSeed={initialSeed} initialViewerId={initialViewerId} />;
 }
