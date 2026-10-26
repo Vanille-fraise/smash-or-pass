@@ -120,6 +120,13 @@
       "when": 1792429766683,
       "tag": "0016_backfill_language_sp_to_es",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1793049278900,
+      "tag": "0017_deck_research",
+      "breakpoints": true
     }
   ]
 }

@@ -9,6 +9,7 @@ import {
   BarChart, Bar, Cell, PieChart, Pie, Legend,
 } from "recharts";
 import { PERIODS, type Period } from "../../../lib/dashboard/periods";
+import DeckResearch from "../../../components/dashboard/DeckResearch";
 
 interface DashboardData {
   period: string;
@@ -331,7 +332,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [authorized, setAuthorized] = useState<boolean | null>(null);
   const [period, setPeriod] = useState<Period>("7d");
-  const [view, setView] = useState<"overview" | "analytics">("overview");
+  const [view, setView] = useState<"overview" | "analytics" | "research">("overview");
   const [data, setData] = useState<DashboardData | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -443,7 +444,7 @@ export default function DashboardPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-2xl font-bold tracking-tight text-zinc-100">Admin Dashboard</h1>
             <div className="flex flex-wrap items-center gap-1.5">
-              {(["overview", "analytics"] as const).map((v) => (
+              {(["overview", "analytics", "research"] as const).map((v) => (
                 <button
                   key={v}
                   onClick={() => setView(v)}
@@ -453,12 +454,12 @@ export default function DashboardPage() {
                       : "bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200"
                   }`}
                 >
-                  {v}
+                  {v === "research" ? "Deck research" : v}
                 </button>
               ))}
               {/* Delimiting space between the view tabs and the time buttons */}
-              <div className="mx-2 hidden h-6 w-px bg-zinc-700 sm:block" />
-              {PERIODS.map((p) => (
+              {view !== "research" && <div className="mx-2 hidden h-6 w-px bg-zinc-700 sm:block" />}
+              {view !== "research" && PERIODS.map((p) => (
                 <button
                   key={p}
                   onClick={() => setPeriod(p)}
@@ -475,7 +476,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {error && (
+        {view === "research" && <DeckResearch />}
+
+        {error && view !== "research" && (
           <div className="mb-6 rounded-lg border border-red-800 bg-red-950/50 px-4 py-3 text-sm text-red-300">
             {error}
           </div>

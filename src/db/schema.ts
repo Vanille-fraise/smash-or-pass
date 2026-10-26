@@ -1,5 +1,6 @@
 import { pgTable, text, timestamp, boolean, integer, pgEnum, unique, jsonb, real, smallint, bigint, uuid, smallserial, bigserial, index } from 'drizzle-orm/pg-core';
 import { sql, relations } from 'drizzle-orm';
+import type { ResearchCheckpoint, ResearchEvidence, ResearchReport, SourceStatuses } from '../lib/research/types';
 
 // Enums
 export const privacyEnum = pgEnum('privacy', ['public', 'private', 'unlisted']);
@@ -172,6 +173,29 @@ export const analyticsEvents = pgTable('analytics_events', {
     index('analytics_events_ts_brin').using('brin', table.ts),
     index('analytics_events_type_ts').on(table.eventTypeId, table.ts),
 ]);
+
+// Research buckets retain source provenance; snapshots keep failed refreshes from clearing the report.
+export const deckResearchState = pgTable('deck_research_state', {
+    id: text('id').primaryKey(),
+    checkpoint: jsonb('checkpoint').$type<ResearchCheckpoint>().notNull(),
+    sources: jsonb('sources').$type<SourceStatuses>().notNull(),
+    leaseToken: text('lease_token'),
+    leaseUntil: timestamp('lease_until', { withTimezone: true }),
+});
+
+export const deckResearchEvidence = pgTable('deck_research_evidence', {
+    id: text('id').primaryKey(),
+    source: text('source').notNull(),
+    scope: text('scope').notNull(),
+    page: integer('page').default(0).notNull(),
+    collectedAt: timestamp('collected_at', { withTimezone: true }).defaultNow().notNull(),
+    rows: jsonb('rows').$type<ResearchEvidence[]>().notNull(),
+}, table => [index('deck_research_evidence_scope').on(table.scope)]);
+
+export const deckResearchReports = pgTable('deck_research_reports', {
+    window: integer('window').primaryKey(),
+    report: jsonb('report').$type<ResearchReport>().notNull(),
+});
 
 // --- RELATIONS ---
 
