@@ -1,39 +1,36 @@
 "use client";
 
-import { useCallback, useState, useMemo, useRef } from "react";
-import type { CardColorStats, CardItem } from "../types";
-import type { ParallaxCardKind } from "../lib/parallaxPreview";
+import { useCallback, useEffect, useState, useMemo, useRef } from "react";
+import type { CardItem } from "../types";
 import { optionalAuthFetch } from "../lib/authFetch";
 import { auth } from "../lib/firebase";
-import { getThumbnail } from "../utils/listUtils";
+import { normalizeDeckData, type DeckPayload } from "../lib/deckData";
+import { listApiPath } from "../lib/listRoutes";
+import { LatestRequest } from "../lib/latestRequest";
 // Deck persistence is intentionally disabled to avoid cross-list data bleed.
 
-// The pipeline emits three kinds; the parallax layer only distinguishes floating
-// subjects ("cutout", which also covers already-transparent art) from full
-// scenes ("scene").
-function toParallaxKind(kind?: string): ParallaxCardKind | undefined {
-  if (kind === "scene") return "scene";
-  if (kind === "cutout" || kind === "transparent") return "cutout";
-  return undefined;
-}
-
-export function useDeck() {
-  const [deck, setDeck] = useState<CardItem[]>([]);
+export function useDeck(initialDeck?: DeckPayload) {
+  const [initial] = useState(() => normalizeDeckData(initialDeck));
+  const [requests] = useState(() => new LatestRequest());
+  const [deck, setDeck] = useState<CardItem[]>(initial.cards);
   const [liked, setLiked] = useState<CardItem[]>([]);
   const [disliked, setDisliked] = useState<CardItem[]>([]);
-  const [activeList, setActiveList] = useState<string | null>(null);
-  const [listColors, setListColors] = useState<string[]>([]);
+  const [activeList, setActiveList] = useState<string | null>(initial.listId);
+  const [listColors, setListColors] = useState<string[]>(initial.colors);
   // Fallback palette source for a list saved before `colors` existed. Set and
   // cleared alongside listColors so the two can never disagree.
-  const [listThumbnail, setListThumbnail] = useState<string | null>(null);
-  const [listVersion, setListVersion] = useState<number>(1);
+  const [listThumbnail, setListThumbnail] = useState<string | null>(initial.thumbnail);
+  const [listVersion, setListVersion] = useState(initial.version);
   const [isLoading, setIsLoading] = useState(false);
   const [hasAttemptedLoad, setHasAttemptedLoad] = useState(false);
+  const [isReconciled, setIsReconciled] = useState(false);
   // Track total cards and already seen for progress display
-  const [totalCards, setTotalCards] = useState<number>(0);
-  const [alreadySeen, setAlreadySeen] = useState<number>(0);
+  const [totalCards, setTotalCards] = useState(initial.totalCards);
+  const [alreadySeen, setAlreadySeen] = useState(initial.alreadySeen);
   // Track pending vote API calls
   const pendingVotes = useRef<Promise<void>[]>([]);
+
+  useEffect(() => () => requests.cancel(), [requests]);
 
   // No global persistence: each load should come from a selected list
 
@@ -68,18 +65,18 @@ export function useDeck() {
   }, []);
 
   const swipeLeft = useCallback(() => {
-    if (!topCard || !activeList) return;
+    if (!topCard || !activeList || !isReconciled || isLoading || !auth.currentUser) return;
     setDeck((prev) => prev.slice(1));
     setDisliked((prev) => [topCard, ...prev]);
     saveVote(activeList, topCard.id, false);
-  }, [topCard, activeList, saveVote]);
+  }, [topCard, activeList, isReconciled, isLoading, saveVote]);
 
   const swipeRight = useCallback(() => {
-    if (!topCard || !activeList) return;
+    if (!topCard || !activeList || !isReconciled || isLoading || !auth.currentUser) return;
     setDeck((prev) => prev.slice(1));
     setLiked((prev) => [topCard, ...prev]);
     saveVote(activeList, topCard.id, true);
-  }, [topCard, activeList, saveVote]);
+  }, [topCard, activeList, isReconciled, isLoading, saveVote]);
 
   const swipe = useCallback(
     (direction: "left" | "right") => {
@@ -121,89 +118,54 @@ export function useDeck() {
     [deck.length, liked.length, disliked.length, totalCards, alreadySeen]
   );
 
+  const applyData = useCallback((data?: DeckPayload) => {
+    const normalized = normalizeDeckData(data);
+    setActiveList(normalized.listId);
+    setListColors(normalized.colors);
+    setListThumbnail(normalized.thumbnail);
+    setListVersion(normalized.version);
+    setTotalCards(normalized.totalCards);
+    setAlreadySeen(normalized.alreadySeen);
+    resetWith(normalized.cards);
+  }, [resetWith]);
+
   const loadFromList = useCallback(async (listId: string) => {
+    const request = requests.start();
+    setIsReconciled(false);
     if (!listId) {
-      setActiveList(null);
-      setListColors([]);
-      setListThumbnail(null);
-      setListVersion(1);
-      resetWith([]);
+      applyData();
+      setIsLoading(false);
+      setHasAttemptedLoad(true);
       return;
     }
     setIsLoading(true);
     try {
-      const res = await optionalAuthFetch(`/api/smash-lists/${listId}`, { cache: "no-store" });
+      const res = await optionalAuthFetch(listApiPath(listId), { cache: "no-store", signal: request.signal });
+      if (!requests.isCurrent(request)) return;
       if (!res.ok) {
         if (res.status === 404) {
           console.warn("List not found:", listId); // Warn instead of Error for expected 404s
         } else {
           console.error("Failed to load list:", listId, res.status);
         }
-        setActiveList(null);
-        setListColors([]);
-        setListThumbnail(null);
-        setListVersion(1);
-        resetWith([]);
+        if (res.status === 401 || res.status === 403 || res.status === 404) applyData();
         return;
       }
-      const data = await res.json();
-      const items: Array<{
-        id: string;
-        name: string;
-        description?: string;
-        imageURL?: string;
-        foregroundUrl?: string;
-        depthUrl?: string;
-        kind?: string;
-        colorStats?: CardColorStats;
-        depthMin?: number;
-        depthRange?: number;
-        edgeJump?: number;
-      }> = data.items ?? [];
-      const mapped: CardItem[] = items.map((it) => {
-        // Prefer the processed parallax foreground; fall back to the flat image
-        // (API route, external URL, or data URL) when it has not been generated.
-        const imageSrc = it.foregroundUrl || it.imageURL || undefined;
-        return {
-          id: it.id,
-          name: it.name,
-          description: it.description,
-          imageSrc,
-          depthSrc: it.depthUrl || undefined,
-          kind: toParallaxKind(it.kind),
-          colorStats: it.colorStats,
-          depthMin: it.depthMin,
-          depthRange: it.depthRange,
-          edgeJump: it.edgeJump,
-        };
-      });
-      setActiveList(listId);
-      setListColors(data.colors || []);
-      setListThumbnail(getThumbnail(data, false));
-      setListVersion(data.version || 1);
-      // Track total and already seen for progress display
-      const total = data.totalCards || mapped.length;
-      const seen = data.alreadySeen || 0;
-      setTotalCards(total);
-      // In replay mode (all cards played), reset alreadySeen to 0
-      // Replay mode is when alreadySeen >= totalCards and we got all cards back
-      const isReplayMode = seen >= total && mapped.length === total;
-      setAlreadySeen(isReplayMode ? 0 : seen);
-      resetWith(mapped);
+      const data: DeckPayload = await res.json();
+      if (!requests.isCurrent(request)) return;
+      applyData(data);
+      setIsReconciled(true);
     } catch (err) {
-      console.error("Error loading list:", err);
-      setActiveList(null);
-      setListColors([]);
-      setListThumbnail(null);
-      setListVersion(1);
-      resetWith([]);
+      if (requests.isCurrent(request)) console.error("Error loading list:", err);
     } finally {
-      setIsLoading(false);
-      setHasAttemptedLoad(true);
+      if (requests.isCurrent(request)) {
+        setIsLoading(false);
+        setHasAttemptedLoad(true);
+      }
     }
-  }, [resetWith]);
+  }, [applyData, requests]);
 
-  return { deck, topCard, nextCard, preloadCards, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listColors, listThumbnail, listVersion, loadFromList, isLoading, hasAttemptedLoad, totalCards, alreadySeen, waitForPendingVotes };
+  return { deck, topCard, nextCard, preloadCards, remainingCount, liked, disliked, stats, swipe, swipeLeft, swipeRight, addCard, resetWith, activeList, listColors, listThumbnail, listVersion, loadFromList, isLoading, hasAttemptedLoad, isReconciled, totalCards, alreadySeen, waitForPendingVotes };
 }
 
 

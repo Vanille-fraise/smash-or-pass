@@ -1,6 +1,6 @@
 import { JsonLd } from './JsonLd';
 import type { PublicSmashList } from '../../lib/smashLists';
-import { siteOrigin, siteUrl } from '../../lib/seo';
+import { deckCanonicalUrl, siteOrigin, siteUrl } from '../../lib/seo';
 
 const MAX_INDEXED_CARDS = 50;
 
@@ -14,7 +14,7 @@ export function ListJsonLd({
     uuid: string;
 }) {
     const title = list.verifiedName ?? list.name;
-    const url = siteUrl(`/${lang}/smash-list/${uuid}`);
+    const url = deckCanonicalUrl(uuid);
     const creatorName = list.creator?.username ?? 'Anonymous';
     const cardCount = list.cards?.length ?? 0;
     const description =
@@ -43,7 +43,6 @@ export function ListJsonLd({
                     offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
                     author: { '@type': 'Person', name: creatorName },
                     publisher: { '@id': `${siteOrigin()}/#organization` },
-                    inLanguage: lang,
                 }}
             />
             {cardCount > 0 && (

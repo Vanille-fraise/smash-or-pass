@@ -13,6 +13,18 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://smashmaker.cards'
 
 export const SITE_NAME = 'Smashmaker';
 
+// Significant public rendering update; deliberately fixed, never the build clock.
+const PUBLIC_CONTENT_UPDATED_AT = Date.parse('2026-10-26T17:02:48Z');
+
+export function contentLastModified(updatedAt?: Date): Date {
+    return new Date(Math.max(updatedAt?.getTime() ?? PUBLIC_CONTENT_UPDATED_AT, PUBLIC_CONTENT_UPDATED_AT));
+}
+
+/** Deck content is untranslated; locale variants share the sitemap's preferred URL. */
+export function deckCanonicalUrl(id: string): string {
+    return siteUrl(`/${i18n.defaultLocale}/smash-list/${encodeURIComponent(id)}`);
+}
+
 /** Absolute canonical URL for an app path. `siteUrl()` returns the bare origin. */
 export function siteUrl(path = '/'): string {
     return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;

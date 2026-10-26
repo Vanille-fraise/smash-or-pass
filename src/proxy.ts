@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { i18n } from './i18n-config';
+import { i18n, isLocale } from './i18n-config';
 import { isDevOnlyPath } from './lib/devOnlyRoutes';
 import { match as matchLocale } from '@formatjs/intl-localematcher';
 import Negotiator from 'negotiator';
@@ -47,6 +47,13 @@ export function proxy(request: NextRequest) {
     // to /en/api/preview/... and break it.
     if (pathname.startsWith('/api/')) return;
 
+    const localeSegment = pathname.slice(1);
+    if (isLocale(localeSegment)) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/${localeSegment}/home`;
+        return NextResponse.redirect(url, 308);
+    }
+
     // Check if there is any supported locale in the pathname
     const pathnameIsMissingLocale = i18n.locales.every(
         (locale) => !pathname.startsWith(`/${locale}/`) && pathname !== `/${locale}`
@@ -56,14 +63,9 @@ export function proxy(request: NextRequest) {
     if (pathnameIsMissingLocale) {
         const locale = getLocale(request);
 
-        // e.g. incoming request is /products
-        // The new URL is now /en-US/products
-        return NextResponse.redirect(
-            new URL(
-                `/${locale}${pathname.startsWith('/') ? '' : '/'}${pathname}`,
-                request.url
-            )
-        );
+        const url = request.nextUrl.clone();
+        url.pathname = pathname === '/' ? `/${locale}/home` : `/${locale}${pathname}`;
+        return NextResponse.redirect(url);
     }
 }
 

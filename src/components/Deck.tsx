@@ -14,6 +14,7 @@ import { useAmbientBackground } from "../hooks/useAmbientBackground";
 import { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import { DEFAULT_COLOR_ALGORITHM, DEFAULT_MOTION_PARAMS } from "../lib/parallaxPreview";
 import { loadImageCors } from "../lib/imageCors";
+import type { DeckPayload } from "../lib/deckData";
 import { trackEvent } from "@/lib/analytics/tracker";
 import {
   EVENT,
@@ -32,6 +33,7 @@ import {
 
 interface DeckProps {
   initialListId?: string;
+  initialDeck?: DeckPayload;
 }
 
 type SwipeProgressState = {
@@ -39,13 +41,14 @@ type SwipeProgressState = {
   progress: number;
 };
 
-export default function Deck({ initialListId }: DeckProps) {
-  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listThumbnail, liked, disliked, isLoading, hasAttemptedLoad, waitForPendingVotes } = useDeck();
+export default function Deck({ initialListId, initialDeck }: DeckProps) {
+  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listThumbnail, liked, disliked, isLoading, hasAttemptedLoad, isReconciled, waitForPendingVotes } = useDeck(initialDeck?.id === initialListId ? initialDeck : undefined);
   // The deck's own palette: the list's persisted colors, or its thumbnail when
   // a list predates the colors column. Dragging speeds the mesh up.
   const setAmbientVelocity = useAmbientBackground({ colors: listColors, thumbnail: listThumbnail });
   const { dictionary, lang } = useLanguage();
-  const { user, sessionResolved, language: preferredLang } = useAuth();
+  const { user, sessionResolved, loading: profileLoading, language: preferredLang } = useAuth();
+  const canVote = !!user && !profileLoading && isReconciled && !isLoading;
   const router = useRouter();
   // Use user's preferred language for navigation if available, otherwise fall back to URL lang
   const navLang = preferredLang || lang;
@@ -227,18 +230,20 @@ export default function Deck({ initialListId }: DeckProps) {
   );
 
   const handleSwipeLeft = useCallback(() => {
+    if (!canVote) return;
     swipeMethodRef.current = SwipeMethod.Button;
     cardRef.current?.triggerSwipe("left");
-  }, []);
+  }, [canVote]);
 
   const handleSwipeRight = useCallback(() => {
+    if (!canVote) return;
     swipeMethodRef.current = SwipeMethod.Button;
     cardRef.current?.triggerSwipe("right");
-  }, []);
+  }, [canVote]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!topCard) return;
+      if (!topCard || !canVote) return;
       // Ignore if typing in an input
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
 
@@ -253,7 +258,7 @@ export default function Deck({ initialListId }: DeckProps) {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [topCard, handleSwipeLeft, handleSwipeRight]);
+  }, [topCard, canVote, handleSwipeLeft, handleSwipeRight]);
 
   const isFinished = activeList && !topCard && (liked.length > 0 || disliked.length > 0);
   const activeCardSwipeProgress =
@@ -268,14 +273,14 @@ export default function Deck({ initialListId }: DeckProps) {
   // content hidden until that overlay completes a rest cycle, so the card is
   // revealed at the natural flat pose instead of popping in.
   const deckLoading = !sessionResolved || isLoading || (!!initialListId && !hasAttemptedLoad);
-  const contentReady = !!topCard || !deckLoading;
+  const contentReady = !deckLoading;
   const { showContent } = useLoaderGate(!contentReady, "deck");
   // Holds the overlay across the deck-complete redirect so the review page can
   // take over without the loader dipping out in between.
   useLoaderGate(!!isFinished, "deck-finish");
   const { beginNavigation } = useLoader();
   // Buttons stay disabled while the overlay is still covering the deck.
-  const disabled = !user || !topCard || !showContent;
+  const disabled = !canVote || !topCard || !showContent;
 
   // Reset the decision-time base each time a new card becomes interactive.
   useEffect(() => {
@@ -347,11 +352,12 @@ export default function Deck({ initialListId }: DeckProps) {
           )}
           <div className={`${styles.cardStack} max-h-full`}>
             {/* Next card (visible behind top card) */}
-            {showContent && nextCard && (
+            {nextCard && (
               <div
                 className={styles.stackedCard}
                 style={{
                   "--stacked-card-scale": stackedCardScale,
+                  visibility: showContent ? "visible" : "hidden",
                 } as React.CSSProperties}
               >
                 <Card
@@ -371,9 +377,8 @@ export default function Deck({ initialListId }: DeckProps) {
               </div>
             )}
 
-            <div className={styles.activeCardContainer}>
+            <div className={styles.activeCardContainer} style={topCard && !showContent ? { visibility: "hidden" } : undefined}>
               {topCard ? (
-                showContent ? (
                   <Card
                     key={topCard.id}
                     ref={cardRef}
@@ -393,10 +398,6 @@ export default function Deck({ initialListId }: DeckProps) {
                     colorAlgorithm={DEFAULT_COLOR_ALGORITHM}
                     precomputed={topCardPrecomputed}
                   />
-                ) : (
-                  // Placeholder keeps the slot sized while the overlay covers it.
-                  <div className="aspect-[3/4] w-full" />
-                )
               ) : contentReady ? (
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateContent}>

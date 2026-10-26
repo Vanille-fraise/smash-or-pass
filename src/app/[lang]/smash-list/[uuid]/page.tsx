@@ -1,18 +1,13 @@
-import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Deck from "../../../../components/Deck";
-import { getList } from "../../../../lib/smashLists";
-import { SITE_NAME, hreflangLanguages, isListIndexable, ogLocale, siteUrl } from "../../../../lib/seo";
+import { loadDeckPage } from "../../../../lib/publicDeck";
+import { SITE_NAME, deckCanonicalUrl, hreflangLanguages, isListIndexable, ogLocale } from "../../../../lib/seo";
 import { ListJsonLd } from "../../../../components/seo/ListJsonLd";
 
 type Params = Promise<{ lang: string; uuid: string }>;
 
-// generateMetadata and the page both need the list; cache() collapses the two
-// calls into a single DB round-trip per request.
-const loadList = cache((uuid: string) => getList(uuid));
-
-function describe(list: NonNullable<Awaited<ReturnType<typeof getList>>>) {
+function describe(list: NonNullable<Awaited<ReturnType<typeof loadDeckPage>>['list']>) {
     const title = list.verifiedName ?? list.name;
     const creatorName = list.creator?.username ?? 'Anonymous';
     const cardCount = list.cards.length;
@@ -26,11 +21,11 @@ function describe(list: NonNullable<Awaited<ReturnType<typeof getList>>>) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
     const { lang, uuid } = await params;
-    const list = await loadList(uuid);
+    const { list } = await loadDeckPage(uuid);
     if (!list) return {};
 
     const { title, description } = describe(list);
-    const canonical = siteUrl(`/${lang}/smash-list/${uuid}`);
+    const canonical = deckCanonicalUrl(uuid);
 
     return {
         title,
@@ -56,7 +51,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function SmashListPage({ params }: { params: Params }) {
     const { lang, uuid } = await params;
-    const list = await loadList(uuid);
+    const { list, initialDeck } = await loadDeckPage(uuid);
     if (!list) notFound();
 
     const { title, summary, description } = describe(list);
@@ -64,7 +59,7 @@ export default async function SmashListPage({ params }: { params: Params }) {
     return (
         <div className="flex h-[100dvh] flex-col overflow-hidden overscroll-none touch-none items-center justify-center font-sans" style={{ paddingTop: 'var(--navbar-height, 68px)' }}>
             <main className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6 py-2">
-                <Deck initialListId={uuid} />
+                <Deck key={uuid} initialListId={uuid} initialDeck={initialDeck} />
             </main>
             <ListJsonLd list={list} lang={lang} uuid={uuid} />
             {/* Machine-readable only: crawlers that do not execute JavaScript

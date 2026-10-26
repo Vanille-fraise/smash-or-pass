@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
 export default async function LangPage({
   params,
@@ -6,5 +6,5 @@ export default async function LangPage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  redirect(`/${lang}/home`);
+  permanentRedirect(`/${lang}/home`);
 }

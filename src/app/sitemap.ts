@@ -1,11 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { i18n } from '../i18n-config';
 import { getIndexableListEntries } from '../lib/smashLists';
-import { siteUrl } from '../lib/seo';
+import { contentLastModified, deckCanonicalUrl, siteUrl } from '../lib/seo';
 
 // Only `lastmod` is emitted: Google ignores `priority` and `changefreq` outright
 // and only trusts a `lastmod` that is verifiably accurate, so every timestamp
-// here comes from a real row rather than the build clock.
+// here reflects content or the fixed significant template revision, never the build clock.
 //
 // Google caps a single sitemap at 50,000 URLs / 50MB. Shard with
 // generateSitemaps() if the catalog approaches ~45k (docs/SEO.md Appendix A.3).
@@ -21,8 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // a single locale URL per list is correct; the page's own hreflang lets Google
     // discover the other three.
     const listRoutes: MetadataRoute.Sitemap = lists.map((list) => ({
-        url: siteUrl(`/${i18n.defaultLocale}/smash-list/${list.id}`),
-        lastModified: list.updatedAt,
+        url: deckCanonicalUrl(list.id),
+        lastModified: contentLastModified(list.updatedAt),
     }));
 
     // The home feed changes whenever the catalog does, so it borrows the newest
@@ -33,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     );
     const homeRoutes: MetadataRoute.Sitemap = i18n.locales.map((locale) => ({
         url: siteUrl(`/${locale}/home`),
-        lastModified: newestListUpdate ?? new Date(),
+        lastModified: contentLastModified(newestListUpdate),
     }));
 
     return [...homeRoutes, ...listRoutes];

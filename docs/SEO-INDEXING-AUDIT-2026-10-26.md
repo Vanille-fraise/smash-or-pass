@@ -8,6 +8,8 @@ This is a credible explanation for current rendering and indexing problems. It d
 
 This investigation changes documentation only. No application code, UI, database, robots rules or production deployment was changed.
 
+**Implementation follow-up (2026-10-26):** the subsequent rendering repair is documented in [SEO.md](SEO.md). This report preserves the original production observations; it is not a claim that the repair is already deployed or that Google has indexed the affected pages.
+
 ## Inputs and scope
 
 - Summary export: `smashmaker/Chart.csv`, `Critical issues.csv`, `Metadata.csv`, `Non-critical issues.csv` supplied by the owner. Latest chart observation: **2026-10-23**, with **6 indexed and 116 not indexed** URLs. The filter is **All known pages**, not just sitemap URLs.

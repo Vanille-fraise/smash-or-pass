@@ -13,37 +13,44 @@ import { trackEvent } from "@/lib/analytics/tracker";
 import { EVENT, pathnameToRoute } from "@/lib/analytics/events";
 import { PUBLIC_LISTS_PAGE_SIZE } from "@/lib/listPagination";
 import { optionalAuthFetch } from "@/lib/authFetch";
+import { listApiPath } from "@/lib/listRoutes";
+import { LatestRequest } from "@/lib/latestRequest";
 import { fadeUpStaggerStyle } from "@/lib/entranceAnimation";
 import styles from "./HomeHero.module.css";
-
-// We need a partial type for what the API returns if it differs, but SmashList should match.
 
 const SEARCH_DEBOUNCE_DELAY_MS = 500;
 const PUBLIC_LISTS_SCOPE = "public";
 const RANDOM_PUBLIC_LISTS_SCOPE = "random-public";
 
-// Interactive half of /[lang]/home. The server half (page.tsx) owns metadata and
-// the no-JS crawler shell; the feed below stays client-fetched because the server
-// sinks the decks the viewer already played, which only the request's token tells it.
-export default function HomeClient() {
+type HomeClientProps = {
+    initialLists: PublicSmashListPreview[];
+    initialSeed: string;
+};
+
+export default function HomeClient({ initialLists, initialSeed }: HomeClientProps) {
     const { dictionary, lang } = useLanguage();
-    const { language: preferredLang, sessionResolved } = useAuth();
+    const { user, language: preferredLang, sessionResolved } = useAuth();
     // Use user's preferred language for navigation if available, otherwise fall back to URL lang
     const navLang = preferredLang || lang;
-    const [lists, setLists] = useState<PublicSmashListPreview[]>([]);
+    const [lists, setLists] = useState(initialLists);
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
+    const [requests] = useState(() => new LatestRequest());
+    const previousQueryRef = useRef("");
+    const previousViewerRef = useRef<string | null>(null);
 
     // Infinite scroll: `loadingMore` drives the bottom spinner, `hasMore`
     // unmounts the sentinel once a short/empty page comes back, `seedRef`
     // pins the random-public shuffle for the session so pages never repeat a
     // list, and `inFlightRef` guards against concurrent loads.
     const [loadingMore, setLoadingMore] = useState(false);
-    const [hasMore, setHasMore] = useState(true);
-    const seedRef = useRef("");
+    const [hasMore, setHasMore] = useState(initialLists.length === PUBLIC_LISTS_PAGE_SIZE);
+    const seedRef = useRef(initialSeed);
     const inFlightRef = useRef(false);
     const sentinelRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => () => requests.cancel(), [requests]);
 
     // Scroll-depth tracking: the max fraction of the page seen, a rAF guard so
     // the passive scroll listener never thrashes, a once-guard so exactly one
@@ -137,11 +144,15 @@ export default function HomeClient() {
         return () => clearTimeout(timer);
     }, [search]);
 
-    const fetchLists = useCallback(async (offset: number) => {
-        if (inFlightRef.current) return;
-        inFlightRef.current = true;
+    const fetchLists = useCallback(async (offset: number, showLoading = true) => {
         const isInitialPage = offset === 0;
-        if (isInitialPage) setLoading(true);
+        if (inFlightRef.current && !isInitialPage) return;
+        const request = requests.start();
+        inFlightRef.current = true;
+        if (isInitialPage) {
+            if (showLoading) setLoading(true);
+            setLoadingMore(false);
+        }
         else setLoadingMore(true);
         try {
             const params = new URLSearchParams();
@@ -152,9 +163,11 @@ export default function HomeClient() {
 
             // Carries the viewer's token when there is one, so the server can sink
             // the decks they already finished.
-            const res = await optionalAuthFetch(`/api/smash-lists?${params.toString()}`);
+            const res = await optionalAuthFetch(`${listApiPath()}?${params.toString()}`, { signal: request.signal, cache: "no-store" });
+            if (!requests.isCurrent(request)) return;
             if (!res.ok) throw new Error("Failed to fetch");
             const data: PublicSmashListPreview[] = await res.json();
+            if (!requests.isCurrent(request)) return;
             setHasMore(data.length === PUBLIC_LISTS_PAGE_SIZE);
             if (isInitialPage) {
                 setLists(data);
@@ -178,32 +191,36 @@ export default function HomeClient() {
                 });
             }
         } catch (err) {
-            console.error(err);
+            if (requests.isCurrent(request)) console.error(err);
         } finally {
-            inFlightRef.current = false;
-            if (isInitialPage) setLoading(false);
-            else setLoadingMore(false);
+            if (requests.isCurrent(request)) {
+                inFlightRef.current = false;
+                if (isInitialPage) setLoading(false);
+                else setLoadingMore(false);
+            }
         }
-    }, [debouncedSearch]);
+    }, [debouncedSearch, requests]);
 
-    // Waits only for Firebase to report the persisted session, a local read with no
-    // network in it: a signed-out visitor reaches it immediately and fetches without a
-    // token, keeping the plain shuffle and its new-deck promotion, while a signed-in
-    // one - account or guest - has a token to attach so finished decks sink.
+    // Keep the public server batch until a search or viewer change needs a new
+    // first page. Personalization reuses its seed and never blanks the visible grid.
     useEffect(() => {
         if (!sessionResolved) return;
-        // Fresh shuffle seed per search session so random-public page 1
-        // restarts cleanly and later pages stay consistent with it.
-        seedRef.current = Math.random().toString(36).slice(2);
-        fetchLists(0);
-    }, [fetchLists, sessionResolved]);
+        const viewerId = user?.uid ?? null;
+        const searchChanged = previousQueryRef.current !== debouncedSearch;
+        const viewerChanged = previousViewerRef.current !== viewerId;
+        if (!searchChanged && !viewerChanged) return;
+        previousQueryRef.current = debouncedSearch;
+        previousViewerRef.current = viewerId;
+        if (searchChanged) seedRef.current = crypto.randomUUID();
+        fetchLists(0, searchChanged);
+    }, [debouncedSearch, fetchLists, sessionResolved, user?.uid]);
 
     // Bottom sentinel: when it scrolls into view and no load is running,
     // fetch the next page. Re-created on each state change so it re-checks
     // visibility while the sentinel stays on screen.
     useEffect(() => {
         const sentinel = sentinelRef.current;
-        if (!sentinel || loading || loadingMore || !hasMore) return;
+        if (!sentinel || !sessionResolved || loading || loadingMore || !hasMore) return;
         const observer = new IntersectionObserver((entries) => {
             if (entries.some((entry) => entry.isIntersecting) && !inFlightRef.current) {
                 fetchLists(lists.length);
@@ -211,7 +228,7 @@ export default function HomeClient() {
         });
         observer.observe(sentinel);
         return () => observer.disconnect();
-    }, [loading, loadingMore, hasMore, lists.length, fetchLists]);
+    }, [sessionResolved, loading, loadingMore, hasMore, lists.length, fetchLists]);
 
     return (
         <div className="relative min-h-screen overflow-hidden font-sans">
