@@ -17,6 +17,7 @@ import { listApiPath } from "@/lib/listRoutes";
 import { LatestRequest } from "@/lib/latestRequest";
 import { fadeUpStaggerStyle } from "@/lib/entranceAnimation";
 import styles from "./HomeHero.module.css";
+import LegalLinks from "@/components/legal/LegalLinks";
 
 const SEARCH_DEBOUNCE_DELAY_MS = 500;
 const PUBLIC_LISTS_SCOPE = "public";
@@ -352,6 +353,7 @@ export default function HomeClient({ initialLists, initialSeed, initialViewerId 
                     </div>
                 )}
             </main>
+            <LegalLinks locale={navLang} />
         </div>
     );
 }

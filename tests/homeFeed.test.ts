@@ -37,7 +37,7 @@ const HomeClient = withModuleStubs(request => {
     if (request.endsWith('/lib/authFetch')) return {
         optionalAuthFetch: (url: string, options: RequestInit) => new Promise<Response>(resolve => pending.push({ url, signal: options.signal ?? undefined, resolve })),
     };
-    if (request.endsWith('/components/PlayListLink')) return { __esModule: true, default: ({ href, children }: { href: string; children: React.ReactNode }) => React.createElement('a', { href }, children) };
+    if (request === 'next/link' || request.endsWith('/components/PlayListLink')) return { __esModule: true, default: ({ href, children }: { href: string; children: React.ReactNode }) => React.createElement('a', { href }, children) };
     if (request.endsWith('/components/UserAvatar') || request.endsWith('/components/ListThumbnail')) return { __esModule: true, default: () => null };
 }, () => (loadModule('../src/app/[lang]/home/HomeClient') as typeof import('../src/app/[lang]/home/HomeClient')).default);
 

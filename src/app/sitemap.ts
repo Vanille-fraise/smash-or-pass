@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { i18n } from '../i18n-config';
 import { getIndexableListEntries } from '../lib/smashLists';
 import { contentLastModified, deckCanonicalUrl, siteUrl } from '../lib/seo';
+import { LEGAL_DOCUMENT_IDS, LEGAL_UPDATED_AT, legalPath } from '../lib/legal';
 
 // Only `lastmod` is emitted: Google ignores `priority` and `changefreq` outright
 // and only trusts a `lastmod` that is verifiably accurate, so every timestamp
@@ -36,5 +37,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: contentLastModified(newestListUpdate),
     }));
 
-    return [...homeRoutes, ...listRoutes];
+    const legalRoutes: MetadataRoute.Sitemap = LEGAL_DOCUMENT_IDS.map((document) => ({
+        url: siteUrl(legalPath(document)),
+        lastModified: new Date(LEGAL_UPDATED_AT),
+    }));
+
+    return [...homeRoutes, ...legalRoutes, ...listRoutes];
 }

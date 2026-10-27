@@ -20,7 +20,7 @@ In Cloud Console, open **Google Ads API → Overview** and inspect the current A
 
 1. Enabling the API starts with **Test** access.
 2. Expand **Upgrade access level** and apply for **Explorer** access.
-3. Complete **brand verification** for this Cloud project. Google’s [brand-verification guide](https://developers.google.com/google-ads/api/docs/api-policy/brand-verification) starts at **APIs & Services → OAuth consent screen**. Supply the requested app identity, domain and policy information accurately and complete the review.
+3. Complete **brand verification** for this Cloud project. Google’s [brand-verification guide](https://developers.google.com/google-ads/api/docs/api-policy/brand-verification) starts at **APIs & Services → OAuth consent screen**. Supply the requested app identity, domain and policy information accurately and complete the review. The [public policy setup guide](LEGAL-PAGES.md) lists the application’s Privacy Policy and Terms of Service URLs and the email-routing/review steps required before submitting them.
 4. Return to the Google Ads API overview and apply to upgrade to **Basic** access.
 
 **Explorer is insufficient for this feature:** Google lists `KeywordPlanIdeaService` among its restricted services. Basic or appropriately permitted Standard access is needed for `GenerateKeywordIdeas` and `GenerateKeywordHistoricalMetrics`. API access level is separate from the advertiser account’s user permissions.

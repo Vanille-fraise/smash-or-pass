@@ -9,6 +9,7 @@ import { deckCanonicalUrl } from '../src/lib/seo';
 import { PUBLIC_LISTS_PAGE_SIZE } from '../src/lib/listPagination';
 import { deckList, deckPayload, listPreview, TEST_CARD, TEST_DECK_ID } from './fixtures/deck';
 import { withModuleStubs } from './helpers/moduleStubs';
+import { LEGAL_DOCUMENT_IDS, legalPath } from '../src/lib/legal';
 
 const noop = () => {};
 const previews = Array.from({ length: PUBLIC_LISTS_PAGE_SIZE }, (_, index) => listPreview(index));
@@ -38,6 +39,7 @@ test('homepage renders its real first grid batch outside noscript before hydrati
     $('script,noscript').remove();
     assert.equal($('a[href*="/smash-list/"]').length, PUBLIC_LISTS_PAGE_SIZE);
     for (const preview of previews) assert.ok($('body').text().includes(preview.name));
+    for (const document of LEGAL_DOCUMENT_IDS) assert.equal($(`a[href="${legalPath(document)}"]`).length, 1);
 });
 
 test('deck renders real card markup and images while retaining the loading reveal', async () => {
