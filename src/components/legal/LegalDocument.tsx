@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import {
-    LEGAL_CONTACT_EMAIL,
     LEGAL_DOCUMENTS,
     LEGAL_UPDATED_AT,
     type LegalDocumentId,
@@ -15,7 +14,7 @@ export default function LegalDocument({
 }: {
     document: LegalDocumentId;
 }) {
-    const { title } = LEGAL_DOCUMENTS[document];
+    const { title, contactEmail } = LEGAL_DOCUMENTS[document];
     const { introduction, sections } = LEGAL_CONTENT[document];
     return (
         <main
@@ -39,10 +38,10 @@ export default function LegalDocument({
                 </p>
                 <p className="mt-6 text-base leading-7">{introduction}</p>
                 <a
-                    href={`mailto:${LEGAL_CONTACT_EMAIL}`}
+                    href={`mailto:${contactEmail}`}
                     className="mt-4 inline-block break-all text-sm text-zinc-100 underline underline-offset-4"
                 >
-                    {LEGAL_CONTACT_EMAIL}
+                    {contactEmail}
                 </a>
             </header>
             <article className="space-y-9 py-9 text-sm leading-7 sm:text-base">

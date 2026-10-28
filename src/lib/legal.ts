@@ -2,15 +2,19 @@ import type { Metadata } from 'next';
 import { i18n, type Locale } from '@/i18n-config';
 import { SITE_NAME, siteUrl } from './seo';
 
-export const LEGAL_CONTACT_EMAIL = 'privacy@smashmaker.cards';
-export const LEGAL_UPDATED_AT = '2026-10-27';
+const CONTACT_EMAIL_DOMAIN = 'smashmaker.cards';
+export const LEGAL_CONTACT_EMAIL = `privacy@${CONTACT_EMAIL_DOMAIN}`;
+export const SUPPORT_CONTACT_EMAIL = `contact@${CONTACT_EMAIL_DOMAIN}`;
+export const LEGAL_UPDATED_AT = '2026-10-28';
 export const LEGAL_DOCUMENTS = {
     'privacy-policy': {
         title: 'Privacy Policy',
+        contactEmail: LEGAL_CONTACT_EMAIL,
         description: `How ${SITE_NAME} handles account information, game activity, uploaded content and Google data.`,
     },
     'terms-of-service': {
         title: 'Terms of Service',
+        contactEmail: SUPPORT_CONTACT_EMAIL,
         description: `The rules for using ${SITE_NAME}, creating decks, sharing content and playing games.`,
     },
 } as const;

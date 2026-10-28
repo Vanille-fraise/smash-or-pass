@@ -1,5 +1,5 @@
 import { SITE_NAME } from './seo';
-import { LEGAL_CONTACT_EMAIL } from './legal';
+import { LEGAL_CONTACT_EMAIL, SUPPORT_CONTACT_EMAIL } from './legal';
 
 export const LEGAL_CONTENT = {
     'privacy-policy': {
@@ -46,7 +46,7 @@ export const LEGAL_CONTENT = {
             {
                 title: 'Providers and sharing',
                 paragraphs: [
-                    'The service uses Google Firebase for authentication; Vercel for hosting and Web Analytics; Neon for application database storage; Cloudflare R2 for uploaded and processed images; Modal for image processing; Z.ai for automated content moderation; and the configured email provider for support correspondence. These providers process information needed for their respective tasks.',
+                    'The service uses Google Firebase for authentication; Vercel for hosting and Web Analytics; Neon for application database storage; Cloudflare R2 for uploaded and processed images; Modal for image processing; Z.ai for automated content moderation; ImprovMX for forwarding messages sent to our public email addresses; and the configured email provider for support correspondence. These providers process information needed for their respective tasks.',
                     'Submitted card or deck text and images may be sent to Z.ai for moderation. Images may be processed through Modal to generate display assets. These tasks concern the content you submit, rather than your Google account credentials. Authorized administrators may review flagged content and support requests.',
                     'We may also disclose information when required by law or necessary to address fraud, security incidents or legal claims. Public content is shared according to its visibility setting. External images and links may cause your browser to contact other websites, whose own policies apply.',
                     'Providers may process information outside your country, including outside the European Economic Area. Contact us for information about the providers, processing locations and transfer safeguards relevant to your information.',
@@ -85,7 +85,7 @@ export const LEGAL_CONTENT = {
             {
                 title: 'Updates and contact',
                 paragraphs: [
-                    `We update this page when the described practices change and revise its date. Material changes will be brought to users’ attention where required. Questions and privacy requests can be sent to ${LEGAL_CONTACT_EMAIL}.`,
+                    `We update this page when the described practices change and revise its date. Material changes will be brought to users’ attention where required. Privacy requests can be sent to ${LEGAL_CONTACT_EMAIL}; general service questions can be sent to ${SUPPORT_CONTACT_EMAIL}.`,
                 ],
             },
         ],
@@ -127,7 +127,7 @@ export const LEGAL_CONTENT = {
                 paragraphs: [
                     'We use automated tools and administrative review to enforce content rules. Submitted text and images may be processed by service providers for moderation and image preparation. Automated decisions can be mistaken; you may contact us to contest a restriction or request review.',
                     'We may remove or restrict content or access where reasonably necessary to enforce these terms, address legal obligations, prevent abuse or protect the service and its users. Where required by law, we provide reasons and an opportunity to challenge the decision.',
-                    `Report unlawful or infringing content to ${LEGAL_CONTACT_EMAIL}. Include the relevant URL, the reason for the report, your relationship to any affected rights and a way to contact you. Share only information needed to assess the report.`,
+                    `Report unlawful or infringing content to ${SUPPORT_CONTACT_EMAIL}. Include the relevant URL, the reason for the report, your relationship to any affected rights and a way to contact you. Share only information needed to assess the report.`,
                 ],
             },
             {
@@ -154,7 +154,7 @@ export const LEGAL_CONTENT = {
             {
                 title: 'Contact and applicable rights',
                 paragraphs: [
-                    `For service questions, disputes or legal notices, contact ${SITE_NAME} at ${LEGAL_CONTACT_EMAIL}. Please describe the issue and include relevant links so we can investigate.`,
+                    `For service questions, disputes or legal notices, contact ${SITE_NAME} at ${SUPPORT_CONTACT_EMAIL}. Send privacy and account-deletion requests to ${LEGAL_CONTACT_EMAIL}. Please describe the issue and include relevant links so we can investigate.`,
                     'These terms do not remove protections provided by mandatory law in your jurisdiction or restrict your right to contact a competent authority or court. Where a provision cannot be enforced, the remaining terms continue to apply to the extent permitted by law.',
                 ],
             },

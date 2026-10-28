@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { load } from 'cheerio';
 import { i18n } from '../src/i18n-config';
 import {
-    LEGAL_CONTACT_EMAIL,
+    LEGAL_DOCUMENTS,
     LEGAL_DOCUMENT_IDS,
     LEGAL_UPDATED_AT,
     legalPath,
@@ -90,7 +90,10 @@ for (const [page, document] of [
         assert.equal($('main[lang="en"]').length, 1);
         assert.equal($('h1').length, 1);
         assert.ok($('article section').length > 0);
-        assert.equal($(`a[href="mailto:${LEGAL_CONTACT_EMAIL}"]`).length, 1);
+        assert.equal(
+            $(`header a[href="mailto:${LEGAL_DOCUMENTS[document].contactEmail}"]`).length,
+            1,
+        );
         assert.equal($('time').attr('datetime'), LEGAL_UPDATED_AT);
         assert.equal($('body').text().includes(PRIVATE_EMAIL), false);
         for (const id of LEGAL_DOCUMENT_IDS)
