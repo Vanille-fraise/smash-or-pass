@@ -1,12 +1,33 @@
 @reference "../../app/globals.css";
 
-/* Preview page chrome only: the card stack itself uses the production Deck
-   layout classes (Deck.module.css) so preview and production can never drift. */
+/* Production card behavior is shared; only the preview's available space and
+   design controls are arranged here. */
 
 .container {
-    @apply flex w-full h-full max-w-3xl flex-col items-center justify-center gap-2 py-2;
+    --lab-width: 232px;
+    --lab-edge: 28px;
+    @apply flex w-full h-full min-h-0 max-w-3xl flex-col items-center gap-3;
     position: relative;
+    padding-bottom: max(env(safe-area-inset-bottom), 8px);
 }
+
+.cardArea {
+    container-type: size;
+    --actual-card-width: min(var(--card-width), calc(100cqh * var(--preview-card-aspect-ratio)));
+}
+
+.voteControls { margin-bottom: 0; flex: none; }
+.stats { flex: none; flex-direction: row; gap: 12px; font-size: 11px; }
+.labControls { width: min(100%, 420px); flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 12px; position: relative; z-index: 40; }
+.labHeading, .designDescription, .labNote, .scenarioLabel { display: none; }
+.conceptNavigation { grid-column: 1 / -1; display: grid; grid-template-columns: 36px minmax(0, 1fr) 36px; gap: 6px; }
+.conceptNavigation button { border: 1px solid #3f3f46; border-radius: 8px; color: #a1a1aa; background: #18181b; height: 34px; font-size: 16px; transition: color 150ms, border-color 150ms; }
+.conceptNavigation button:hover { color: #fafafa; border-color: #71717a; }
+.controlLabel, .scenarioControl { min-width: 0; }
+.controlLabel select, .scenarioControl select { width: 100%; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid #3f3f46; border-radius: 8px; background: #18181b; color: var(--foreground); font-size: 12px; cursor: pointer; text-overflow: ellipsis; }
+.scenarioControl select { height: 27px; font-size: 10px; color: #a1a1aa; background: transparent; border-color: #27272a; }
+.labControls :is(button, select, summary):focus-visible { outline: 2px solid #a1a1aa; outline-offset: 3px; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .emptyState {
     @apply flex flex-col items-center justify-center gap-3 h-full w-full p-6 text-center;
@@ -20,16 +41,21 @@
     @apply text-sm text-zinc-400 max-w-md;
 }
 
-/* Preview-only motion tuning strip, kept on top of the deck */
 .tuning {
-    @apply w-full max-w-3xl px-4 pb-2 text-xs text-zinc-400;
+    @apply text-xs text-zinc-400;
     position: relative;
-    z-index: 20;
 }
 
-.tuning summary {
-    @apply cursor-pointer select-none text-center font-medium;
+.tuning > summary {
+    @apply cursor-pointer select-none font-medium;
+    list-style: none;
+    font-size: 10px;
+    padding-block: 6px;
 }
+.tuning > summary::-webkit-details-marker { display: none; }
+.tuning > summary > span { margin-left: 4px; color: #71717a; }
+.tuning[open] > summary { color: #fafafa; }
+.tuningBody { position: fixed; top: calc(var(--navbar-height, 68px) + 94px); left: 50%; transform: translateX(-50%); width: min(94vw, 680px); max-height: calc(100dvh - var(--navbar-height, 68px) - 115px); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 16px; border: 1px solid #3f3f46; border-radius: 12px; background: #18181b; box-shadow: 0 12px 50px #000a; }
 
 .tuningControls {
     @apply mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1;
@@ -46,4 +72,35 @@
 
 .tuningSelect {
     @apply cursor-pointer rounded-md border bg-transparent px-1 py-0.5 border-zinc-600 text-zinc-300;
+}
+
+@media (min-width: 1100px) and (min-height: 600px) {
+    .container { gap: 16px; padding-top: 16px; }
+    .labControls { position: fixed; top: calc(var(--navbar-height, 68px) + 40px); left: var(--lab-edge); width: var(--lab-width); display: flex; flex-direction: column; gap: 0; }
+    .labHeading { display: block; }
+    .eyebrow { font: 500 8px/1.2 var(--font-geist-mono), monospace; color: #71717a; letter-spacing: .15em; }
+    .labHeading h1 { margin: 20px 0 14px; font-size: 48px; line-height: .97; font-weight: 650; letter-spacing: -.065em; }
+    .labHeading p { color: #a1a1aa; font-size: 13px; line-height: 1.6; margin-bottom: 28px; }
+    .conceptNavigation { grid-template-columns: 30px minmax(0, 1fr) 30px; gap: 4px; }
+    .conceptNavigation select { padding-inline: 7px; font-size: 11px; }
+    .designDescription { display: block; margin: 11px 0 28px; color: #a1a1aa; font-size: 11px; line-height: 1.6; min-height: 36px; }
+    .scenarioLabel { display: block; font: 500 8px/1.2 var(--font-geist-mono), monospace; letter-spacing: .15em; color: #71717a; margin-bottom: 9px; }
+    .scenarioControl select { height: 32px; background: #18181b; font-size: 11px; border-color: #3f3f46; }
+    .labNote { display: block; font-size: 10px; line-height: 1.8; color: #a1a1aa; margin-top: 22px; }
+    .labNote > span:first-child { display: inline-block; width: 4px; height: 4px; background: #22c55e; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+    .labHint { display: inline-block; color: #71717a; margin-top: 6px; }
+    .tuning { margin-top: 25px; border-top: 1px solid #27272a; padding-top: 9px; }
+    .tuning > summary { display: flex; justify-content: space-between; }
+}
+
+@media (max-height: 700px) {
+    .container { gap: 8px; }
+    .voteControls button { width: 40px; height: 40px; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .controlLabel select, .scenarioControl select { font-size: var(--mobile-form-control-font-size); height: 40px; }
+    .conceptNavigation { align-items: center; }
+    .conceptNavigation button { height: 44px; }
+    .tuning > summary { display: flex; align-items: center; min-height: 40px; }
 }

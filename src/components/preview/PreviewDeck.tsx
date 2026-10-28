@@ -3,11 +3,10 @@
 // Dev-only preview of the PRODUCTION swipe deck: it renders the exact same
 // SwipeCard + ParallaxCanvas code path as /[lang]/smash-list (interactive top
 // card, frozen graded stacked card behind it, same stack layout classes), so
-// tuning here is tuning production. The only additions over the main swiping
-// page are the TuningPanel on top (live values + persist-to-source) and the
-// local parallax manifest as the card source instead of the database.
+// tuning here is tuning production. Vote-result concepts and their fixtures
+// live only in this harness; card art comes from the local parallax manifest.
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import deckStyles from "../Deck.module.css";
 import styles from "./PreviewDeck.module.css";
 import Card, { type CardHandle, type SwipeDirection } from "../Card";
@@ -52,6 +51,9 @@ import {
 import { parallaxGroupView } from "../../lib/tuning/groups";
 import type { TunableValue } from "../../lib/tuning/types";
 import TuningPanel from "./TuningPanel";
+import { CARD_ASPECT_RATIO } from "../../lib/card/tokens";
+import VoteResultPanel, { VOTE_RESULT_DESIGNS } from "./vote-results/VoteResultDesigns";
+import { AUTO_SCENARIO_ID, VOTE_SCENARIOS, getVoteScenario, type PreviousVote } from "./vote-results/voteResultData";
 
 const PRELOAD_COUNT = 3;
 
@@ -59,11 +61,17 @@ export default function PreviewDeck() {
     const { dictionary } = useLanguage();
 
     const cardRef = useRef<CardHandle>(null);
+    const activeCardRef = useRef<PreviewCard | null>(null);
 
     const [cards, setCards] = useState<PreviewCard[]>([]);
     const [index, setIndex] = useState(0);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [designIndex, setDesignIndex] = useState(0);
+    const [scenarioId, setScenarioId] = useState(AUTO_SCENARIO_ID);
+    const [previousVote, setPreviousVote] = useState<PreviousVote | null>(null);
+    const design = VOTE_RESULT_DESIGNS[designIndex];
+    const scenario = getVoteScenario(scenarioId, previousVote?.sequence ?? 0);
 
     const [params, setParams] = useState<MotionParams>(DEFAULT_MOTION_PARAMS);
     const [invertDepth, setInvertDepth] = useState(DEFAULT_INVERT_DEPTH);
@@ -101,6 +109,9 @@ export default function PreviewDeck() {
     const activeCard = cards.length > 0 ? cards[index % cards.length] : null;
     const nextCard = cards.length > 1 ? cards[(index + 1) % cards.length] : null;
     const activeCardId = activeCard?.id ?? null;
+    useLayoutEffect(() => {
+        activeCardRef.current = activeCard;
+    }, [activeCard]);
 
     // Per-card artifact-control overrides (the A/B demo entries in the manifest)
     // take precedence over the panel state while that card is on top.
@@ -126,6 +137,8 @@ export default function PreviewDeck() {
             .then((loaded) => {
                 if (cancelled) return;
                 setCards(loaded);
+                const seedCard = loaded[loaded.length - 1];
+                if (seedCard) setPreviousVote({ card: seedCard, choice: "smash", sequence: 0 });
                 setIsLoading(false);
             })
             .catch((error: unknown) => {
@@ -148,7 +161,16 @@ export default function PreviewDeck() {
         }
     }, [cards, index]);
 
-    const handleSwipe = useCallback((direction: SwipeDirection) => {
+    const handleSwipe = useCallback((direction: SwipeDirection, cardId: string) => {
+        const outgoingCard = activeCardRef.current;
+        if (!outgoingCard || outgoingCard.id !== cardId) return;
+        // Claim this completion once, including callbacks from an old animation.
+        activeCardRef.current = null;
+        setPreviousVote((previous) => ({
+            card: outgoingCard,
+            choice: direction === "right" ? "smash" : "pass",
+            sequence: (previous?.sequence ?? 0) + 1,
+        }));
         if (direction === "right") {
             setLikedCount((count) => count + 1);
         } else {
@@ -179,7 +201,7 @@ export default function PreviewDeck() {
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (!activeCardId) return;
-            if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+            if (event.target instanceof Element && event.target.closest("input, textarea, select, button, summary, [contenteditable=true]")) return;
 
             if (event.key === "ArrowLeft" || event.key.toLowerCase() === "p") {
                 handleSwipeLeft();
@@ -350,57 +372,87 @@ export default function PreviewDeck() {
     }
 
     return (
-        <div className={styles.container}>
-            <details className={styles.tuning} open>
-                <summary>Tuning</summary>
-                <div className={styles.tuningControls}>
-                    <button
-                        type="button"
-                        className={styles.tuningButton}
-                        onClick={handlePreviousCard}
-                        title="Go back to the previous card in the cycle"
-                    >
-                        ← Previous card
-                    </button>
-                    <label className={styles.tuningLabel} title="Edition (preview only)">
-                        <span>Edition</span>
-                        <select
-                            className={styles.tuningSelect}
-                            title="Edition (preview only)"
-                            value={edition}
-                            onChange={(event) => setEdition(event.target.value as EditionId)}
-                        >
-                            {EDITION_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value} title={option.title}>
-                                    {option.label}
-                                </option>
-                            ))}
+        <div className={styles.container} style={{ "--preview-card-aspect-ratio": CARD_ASPECT_RATIO } as React.CSSProperties}>
+            <aside className={styles.labControls} aria-label="Swipe design controls">
+                <header className={styles.labHeading}>
+                    <span className={styles.eyebrow}>SMASHMAKER / EXPERIMENTS</span>
+                    <h1>After the<br />swipe.</h1>
+                    <p>Ten ways to hear<br />from the crowd.</p>
+                </header>
+                <div className={styles.conceptNavigation}>
+                    <button type="button" aria-label="Previous concept" onClick={() => setDesignIndex((current) => (current - 1 + VOTE_RESULT_DESIGNS.length) % VOTE_RESULT_DESIGNS.length)}>←</button>
+                    <label className={styles.controlLabel}>
+                        <span className={styles.srOnly}>Vote result concept</span>
+                        <select aria-label="Vote result concept" value={designIndex} onChange={(event) => setDesignIndex(Number(event.target.value))}>
+                            {VOTE_RESULT_DESIGNS.map((entry, entryIndex) => <option key={entry.id} value={entryIndex}>{String(entryIndex + 1).padStart(2, "0")} / {entry.name}</option>)}
                         </select>
                     </label>
-                    <label className={styles.tuningLabel} title="Holo texture (preview only)">
-                        <span>Holo texture</span>
-                        <select
-                            className={styles.tuningSelect}
-                            title="Holo texture (preview only)"
-                            value={holoTexture}
-                            onChange={(event) => setHoloTexture(event.target.value as HoloTextureId)}
-                        >
-                            {HOLO_TEXTURE_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value} title={option.title}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                    <button type="button" aria-label="Next concept" onClick={() => setDesignIndex((current) => (current + 1) % VOTE_RESULT_DESIGNS.length)}>→</button>
                 </div>
-                <TuningPanel
-                    group={tuningGroup}
-                    values={panelValues}
-                    onChange={applyPanelValues}
-                />
-            </details>
+                <p className={styles.designDescription}>{design.description}</p>
+                <label className={styles.scenarioControl}>
+                    <span className={styles.scenarioLabel}>VOTE SCENARIO</span>
+                    <select aria-label="Vote scenario" value={scenarioId} onChange={(event) => setScenarioId(event.target.value)}>
+                        <option value={AUTO_SCENARIO_ID}>Auto · change with each swipe</option>
+                        {VOTE_SCENARIOS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+                    </select>
+                </label>
+                <p className={styles.labNote}><span /> Demo votes. Real swipes.<br /><span className={styles.labHint}>← Pass · Smash →</span></p>
+                <details className={styles.tuning}>
+                    <summary>Motion tuning <span aria-hidden="true">↗</span></summary>
+                    <div className={styles.tuningBody}>
+                        <div className={styles.tuningControls}>
+                            <button
+                                type="button"
+                                className={styles.tuningButton}
+                                onClick={handlePreviousCard}
+                                title="Go back to the previous card in the cycle"
+                            >
+                                ← Previous card
+                            </button>
+                            <label className={styles.tuningLabel} title="Edition (preview only)">
+                                <span>Edition</span>
+                                <select
+                                    className={styles.tuningSelect}
+                                    title="Edition (preview only)"
+                                    value={edition}
+                                    onChange={(event) => setEdition(event.target.value as EditionId)}
+                                >
+                                    {EDITION_OPTIONS.map((option) => (
+                                        <option key={option.value} value={option.value} title={option.title}>
+                                            {option.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <label className={styles.tuningLabel} title="Holo texture (preview only)">
+                                <span>Holo texture</span>
+                                <select
+                                    className={styles.tuningSelect}
+                                    title="Holo texture (preview only)"
+                                    value={holoTexture}
+                                    onChange={(event) => setHoloTexture(event.target.value as HoloTextureId)}
+                                >
+                                    {HOLO_TEXTURE_OPTIONS.map((option) => (
+                                        <option key={option.value} value={option.value} title={option.title}>
+                                            {option.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                        </div>
+                        <TuningPanel
+                            group={tuningGroup}
+                            values={panelValues}
+                            onChange={applyPanelValues}
+                        />
+                    </div>
+                </details>
+            </aside>
 
-            <div className={deckStyles.cardArea}>
+            {previousVote && <VoteResultPanel design={design} result={{ ...previousVote, smashes: scenario.smashes, passes: scenario.passes }} />}
+
+            <div className={`${deckStyles.cardArea} ${styles.cardArea}`}>
                 <div className={deckStyles.cardWrapper}>
                     <div className={`${deckStyles.cardStack} max-h-full`}>
                         {/* Next card (visible behind top card): frozen graded surface,
@@ -463,7 +515,7 @@ export default function PreviewDeck() {
                 </div>
             </div>
 
-            <div className={deckStyles.controls}>
+            <div className={`${deckStyles.controls} ${styles.voteControls}`}>
                 <button
                     type="button"
                     onClick={handleSwipeLeft}
@@ -482,7 +534,7 @@ export default function PreviewDeck() {
                 </button>
             </div>
 
-            <div className={deckStyles.stats}>
+            <div className={`${deckStyles.stats} ${styles.stats}`}>
                 <span className={deckStyles.progress}>
                     {(index % cards.length) + 1}/{cards.length}
                 </span>
