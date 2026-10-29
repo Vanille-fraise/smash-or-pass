@@ -56,9 +56,10 @@ test("automatic fixtures wrap while pinned scenarios stay fixed across swipes", 
 };
 
 test("all ten designs keep card identity, choice, and exact counts across every fixture", async () => {
-    const { default: VoteResultPanel, VOTE_RESULT_DESIGNS } = await import("../src/components/preview/vote-results/VoteResultDesigns");
+    const { default: VoteResultPanel, VOTE_RESULT_DESIGNS, VOTE_RESULT_GROUPS } = await import("../src/components/preview/vote-results/VoteResultDesigns");
     assert.equal(VOTE_RESULT_DESIGNS.length, 10);
     assert.equal(new Set(VOTE_RESULT_DESIGNS.map((design) => design.id)).size, VOTE_RESULT_DESIGNS.length);
+    for (const group of VOTE_RESULT_GROUPS) assert.equal(VOTE_RESULT_DESIGNS.filter((design) => design.group === group).length, 5);
     for (const design of VOTE_RESULT_DESIGNS) {
         for (const scenario of VOTE_SCENARIOS) {
             for (const choice of ["smash", "pass"] as const) {

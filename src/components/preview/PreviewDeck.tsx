@@ -52,7 +52,7 @@ import { parallaxGroupView } from "../../lib/tuning/groups";
 import type { TunableValue } from "../../lib/tuning/types";
 import TuningPanel from "./TuningPanel";
 import { CARD_ASPECT_RATIO } from "../../lib/card/tokens";
-import VoteResultPanel, { VOTE_RESULT_DESIGNS } from "./vote-results/VoteResultDesigns";
+import VoteResultPanel, { VOTE_RESULT_DESIGNS, VOTE_RESULT_GROUPS } from "./vote-results/VoteResultDesigns";
 import { AUTO_SCENARIO_ID, VOTE_SCENARIOS, getVoteScenario, type PreviousVote } from "./vote-results/voteResultData";
 
 const PRELOAD_COUNT = 3;
@@ -374,142 +374,151 @@ export default function PreviewDeck() {
     return (
         <div className={styles.container} style={{ "--preview-card-aspect-ratio": CARD_ASPECT_RATIO } as React.CSSProperties}>
             <aside className={styles.labControls} aria-label="Swipe design controls">
-                <header className={styles.labHeading}>
-                    <span className={styles.eyebrow}>SMASHMAKER / EXPERIMENTS</span>
-                    <h1>After the<br />swipe.</h1>
-                    <p>Ten ways to hear<br />from the crowd.</p>
-                </header>
                 <div className={styles.conceptNavigation}>
-                    <button type="button" aria-label="Previous concept" onClick={() => setDesignIndex((current) => (current - 1 + VOTE_RESULT_DESIGNS.length) % VOTE_RESULT_DESIGNS.length)}>←</button>
+                    <button type="button" aria-label="Previous concept" onClick={() => setDesignIndex((current) => (current - 1 + VOTE_RESULT_DESIGNS.length) % VOTE_RESULT_DESIGNS.length)}>‹</button>
                     <label className={styles.controlLabel}>
                         <span className={styles.srOnly}>Vote result concept</span>
                         <select aria-label="Vote result concept" value={designIndex} onChange={(event) => setDesignIndex(Number(event.target.value))}>
-                            {VOTE_RESULT_DESIGNS.map((entry, entryIndex) => <option key={entry.id} value={entryIndex}>{String(entryIndex + 1).padStart(2, "0")} / {entry.name}</option>)}
+                            {VOTE_RESULT_GROUPS.map((group) => (
+                                <optgroup key={group} label={group}>
+                                    {VOTE_RESULT_DESIGNS.map((entry, entryIndex) => entry.group === group && <option key={entry.id} value={entryIndex}>{entryIndex + 1}. {entry.name}</option>)}
+                                </optgroup>
+                            ))}
                         </select>
                     </label>
-                    <button type="button" aria-label="Next concept" onClick={() => setDesignIndex((current) => (current + 1) % VOTE_RESULT_DESIGNS.length)}>→</button>
+                    <button type="button" aria-label="Next concept" onClick={() => setDesignIndex((current) => (current + 1) % VOTE_RESULT_DESIGNS.length)}>›</button>
                 </div>
-                <p className={styles.designDescription}>{design.description}</p>
-                <label className={styles.scenarioControl}>
-                    <span className={styles.scenarioLabel}>VOTE SCENARIO</span>
-                    <select aria-label="Vote scenario" value={scenarioId} onChange={(event) => setScenarioId(event.target.value)}>
-                        <option value={AUTO_SCENARIO_ID}>Auto · change with each swipe</option>
-                        {VOTE_SCENARIOS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
-                    </select>
-                </label>
-                <p className={styles.labNote}><span /> Demo votes. Real swipes.<br /><span className={styles.labHint}>← Pass · Smash →</span></p>
-                <details className={styles.tuning}>
-                    <summary>Motion tuning <span aria-hidden="true">↗</span></summary>
-                    <div className={styles.tuningBody}>
-                        <div className={styles.tuningControls}>
-                            <button
-                                type="button"
-                                className={styles.tuningButton}
-                                onClick={handlePreviousCard}
-                                title="Go back to the previous card in the cycle"
-                            >
-                                ← Previous card
-                            </button>
-                            <label className={styles.tuningLabel} title="Edition (preview only)">
-                                <span>Edition</span>
-                                <select
-                                    className={styles.tuningSelect}
-                                    title="Edition (preview only)"
-                                    value={edition}
-                                    onChange={(event) => setEdition(event.target.value as EditionId)}
+                <details className={styles.previewOptions} onKeyDown={(event) => {
+                    if (event.key !== "Escape") return;
+                    event.preventDefault();
+                    event.currentTarget.open = false;
+                    event.currentTarget.querySelector("summary")?.focus();
+                }}>
+                    <summary aria-label="Preview options">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="3" fill="currentColor" stroke="none" /><circle cx="15" cy="17" r="3" fill="currentColor" stroke="none" /></svg>
+                    </summary>
+                    <div className={styles.optionsPanel}>
+                        <label className={styles.scenarioControl}>
+                            <span>Sample votes</span>
+                            <select aria-label="Vote scenario" value={scenarioId} onChange={(event) => setScenarioId(event.target.value)}>
+                                <option value={AUTO_SCENARIO_ID}>Change with each swipe</option>
+                                {VOTE_SCENARIOS.map((entry) => <option key={entry.id} value={entry.id}>{entry.label}</option>)}
+                            </select>
+                        </label>
+                        <details className={styles.tuning}>
+                            <summary>Motion tuning</summary>
+                            <div className={styles.tuningControls}>
+                                <button
+                                    type="button"
+                                    className={styles.tuningButton}
+                                    onClick={handlePreviousCard}
+                                    title="Go back to the previous card in the cycle"
                                 >
-                                    {EDITION_OPTIONS.map((option) => (
-                                        <option key={option.value} value={option.value} title={option.title}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                            <label className={styles.tuningLabel} title="Holo texture (preview only)">
-                                <span>Holo texture</span>
-                                <select
-                                    className={styles.tuningSelect}
-                                    title="Holo texture (preview only)"
-                                    value={holoTexture}
-                                    onChange={(event) => setHoloTexture(event.target.value as HoloTextureId)}
-                                >
-                                    {HOLO_TEXTURE_OPTIONS.map((option) => (
-                                        <option key={option.value} value={option.value} title={option.title}>
-                                            {option.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
-                        </div>
-                        <TuningPanel
-                            group={tuningGroup}
-                            values={panelValues}
-                            onChange={applyPanelValues}
-                        />
+                                    ← Previous card
+                                </button>
+                                <label className={styles.tuningLabel} title="Edition (preview only)">
+                                    <span>Edition</span>
+                                    <select
+                                        className={styles.tuningSelect}
+                                        title="Edition (preview only)"
+                                        value={edition}
+                                        onChange={(event) => setEdition(event.target.value as EditionId)}
+                                    >
+                                        {EDITION_OPTIONS.map((option) => (
+                                            <option key={option.value} value={option.value} title={option.title}>
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                                <label className={styles.tuningLabel} title="Holo texture (preview only)">
+                                    <span>Holo texture</span>
+                                    <select
+                                        className={styles.tuningSelect}
+                                        title="Holo texture (preview only)"
+                                        value={holoTexture}
+                                        onChange={(event) => setHoloTexture(event.target.value as HoloTextureId)}
+                                    >
+                                        {HOLO_TEXTURE_OPTIONS.map((option) => (
+                                            <option key={option.value} value={option.value} title={option.title}>
+                                                {option.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                            </div>
+                            <TuningPanel
+                                group={tuningGroup}
+                                values={panelValues}
+                                onChange={applyPanelValues}
+                            />
+                        </details>
                     </div>
                 </details>
             </aside>
 
-            {previousVote && <VoteResultPanel design={design} result={{ ...previousVote, smashes: scenario.smashes, passes: scenario.passes }} />}
+            <div className={styles.playArea}>
+                {previousVote && <VoteResultPanel design={design} result={{ ...previousVote, smashes: scenario.smashes, passes: scenario.passes }} />}
 
-            <div className={`${deckStyles.cardArea} ${styles.cardArea}`}>
-                <div className={deckStyles.cardWrapper}>
-                    <div className={`${deckStyles.cardStack} max-h-full`}>
-                        {/* Next card (visible behind top card): frozen graded surface,
-                            exactly like the production stacked card. */}
-                        {nextCard && (
-                            <div
-                                className={deckStyles.stackedCard}
-                                style={{ "--stacked-card-scale": stackedCardScale } as React.CSSProperties}
-                            >
-                                <Card
-                                    id={nextCard.id}
-                                    name={nextCard.name}
-                                    imageSrc={nextCard.imageSrc}
-                                    onSwipe={() => { }}
-                                    disabled={true}
-                                    priority={true}
-                                    depthSrc={nextCard.depthSrc}
-                                    kind={nextCard.kind}
-                                    params={cardParams}
-                                    colorAlgorithm={colorAlgorithm}
-                                    invertDepth={invertDepth}
-                                    showSubjectShadow={showSubjectShadow}
-                                    edgeSmoothCells={cardEdgeSmoothCells}
-                                    edgeJumpSmooth={edgeJumpSmooth}
-                                />
-                            </div>
-                        )}
-
-                        <div className={deckStyles.activeCardContainer}>
-                            {activeCard && (
-                                <Card
-                                    key={activeCard.id}
-                                    ref={cardRef}
-                                    id={activeCard.id}
-                                    name={activeCard.name}
-                                    imageSrc={activeCard.imageSrc}
-                                    onSwipe={handleSwipe}
-                                    priority={true}
-                                    onDrag={setAmbientVelocity}
-                                    onSwipeProgress={handleSwipeProgress}
-                                    depthSrc={activeCard.depthSrc}
-                                    kind={activeCard.kind}
-                                    params={cardParams}
-                                    colorAlgorithm={colorAlgorithm}
-                                    invertDepth={invertDepth}
-                                    showSubjectShadow={showSubjectShadow}
-                                    edgeSmoothCells={cardEdgeSmoothCells}
-                                    edgeJumpSmooth={edgeJumpSmooth}
-                                    grabBubbleScale={grabBubbleScale}
-                                    edition={edition}
-                                    holoParams={holoParams}
-                                    holoTexture={holoTexture}
-                                    circleHoloParams={circleHoloParams}
-                                    fireworkHoloParams={fireworkHoloParams}
-                                    textureFormulaParams={textureFormula[holoTexture]}
-                                />
+                <div className={`${deckStyles.cardArea} ${styles.cardArea}`}>
+                    <div className={deckStyles.cardWrapper}>
+                        <div className={`${deckStyles.cardStack} max-h-full`}>
+                            {/* Next card (visible behind top card): frozen graded surface,
+                                exactly like the production stacked card. */}
+                            {nextCard && (
+                                <div
+                                    className={deckStyles.stackedCard}
+                                    style={{ "--stacked-card-scale": stackedCardScale } as React.CSSProperties}
+                                >
+                                    <Card
+                                        id={nextCard.id}
+                                        name={nextCard.name}
+                                        imageSrc={nextCard.imageSrc}
+                                        onSwipe={() => { }}
+                                        disabled={true}
+                                        priority={true}
+                                        depthSrc={nextCard.depthSrc}
+                                        kind={nextCard.kind}
+                                        params={cardParams}
+                                        colorAlgorithm={colorAlgorithm}
+                                        invertDepth={invertDepth}
+                                        showSubjectShadow={showSubjectShadow}
+                                        edgeSmoothCells={cardEdgeSmoothCells}
+                                        edgeJumpSmooth={edgeJumpSmooth}
+                                    />
+                                </div>
                             )}
+
+                            <div className={deckStyles.activeCardContainer}>
+                                {activeCard && (
+                                    <Card
+                                        key={activeCard.id}
+                                        ref={cardRef}
+                                        id={activeCard.id}
+                                        name={activeCard.name}
+                                        imageSrc={activeCard.imageSrc}
+                                        onSwipe={handleSwipe}
+                                        priority={true}
+                                        onDrag={setAmbientVelocity}
+                                        onSwipeProgress={handleSwipeProgress}
+                                        depthSrc={activeCard.depthSrc}
+                                        kind={activeCard.kind}
+                                        params={cardParams}
+                                        colorAlgorithm={colorAlgorithm}
+                                        invertDepth={invertDepth}
+                                        showSubjectShadow={showSubjectShadow}
+                                        edgeSmoothCells={cardEdgeSmoothCells}
+                                        edgeJumpSmooth={edgeJumpSmooth}
+                                        grabBubbleScale={grabBubbleScale}
+                                        edition={edition}
+                                        holoParams={holoParams}
+                                        holoTexture={holoTexture}
+                                        circleHoloParams={circleHoloParams}
+                                        fireworkHoloParams={fireworkHoloParams}
+                                        textureFormulaParams={textureFormula[holoTexture]}
+                                    />
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
