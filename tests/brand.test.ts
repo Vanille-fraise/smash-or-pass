@@ -5,13 +5,15 @@ import { load } from 'cheerio';
 import sharp from 'sharp';
 import { resolveDeckTitle } from '../src/lib/brand/deckTitle';
 import { TOPIC_TITLE_CATALOG, type TopicTitleAsset } from '../src/lib/brand/topicCatalog';
-import { CARD_ASPECT_RATIO } from '../src/lib/card/tokens';
+import { CARD_ASPECT_RATIO, CARD_RADIUS_PX } from '../src/lib/card/tokens';
 import metrics from '../src/lib/brand/smash-cards-metrics.json';
 
 const MEASUREMENT_WIDTH = 2048;
 const METRIC_TOLERANCE = 0.15;
 const ALPHA_CHANNEL_INDEX = 3;
 const INK_ALPHA_THRESHOLD = 128;
+const REFERENCE_ROOT_FONT_SIZE_PX = 16;
+const LOGO_EXPORTS = [['smash-cards', 5], ['smash-maker', 5], ['flame-card', 1]] as const;
 
 async function inkBounds(source: string) {
     const { data, info } = await sharp(Buffer.from(source)).resize({ width: MEASUREMENT_WIDTH }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -69,7 +71,7 @@ test('overlapping topic names choose the full wordmark once; regex characters re
 });
 
 test('standalone exports are self-contained vectors with full 3:4 card outlines', async () => {
-    for (const [name, count] of [['smash-cards', 5], ['smash-maker', 5], ['flame-card', 1]] as const) {
+    for (const [name, count] of LOGO_EXPORTS.flatMap(([name, count]) => [[name, count], [`${name}-playing-corners`, count]] as const)) {
         const source = await readFile(`public/brand/${name}.svg`, 'utf8');
         const $ = load(source, { xmlMode: true });
         assert.equal($('rect').length, count);
@@ -86,6 +88,29 @@ test('standalone exports are self-contained vectors with full 3:4 card outlines'
     }
     assert.equal(await readFile('public/logo.svg', 'utf8'), await readFile('public/brand/flame-card.svg', 'utf8'));
     assert.equal(await readFile('src/app/icon.svg', 'utf8'), await readFile('public/logo.svg', 'utf8'));
+});
+
+test('playing-card alternatives change only the corner curve and preserve export dimensions', async () => {
+    const css = await readFile('src/app/globals.css', 'utf8');
+    const referenceWidth = Number(css.match(/--card-width:\s*min\([^,]+,\s*([\d.]+)rem\)/)?.[1]) * REFERENCE_ROOT_FONT_SIZE_PX;
+    assert.ok(referenceWidth > CARD_RADIUS_PX);
+    for (const [name] of LOGO_EXPORTS) {
+        const original = load(await readFile(`public/brand/${name}.svg`, 'utf8'), { xmlMode: true });
+        const alternative = load(await readFile(`public/brand/${name}-playing-corners.svg`, 'utf8'), { xmlMode: true });
+        alternative('rect').each((_index, rect) => {
+            const stroke = Number(alternative(rect).attr('stroke-width'));
+            const cardWidth = Number(alternative(rect).attr('width')) + stroke;
+            const outerRadius = Number(alternative(rect).attr('rx')) + stroke / 2;
+            assert.equal(outerRadius / cardWidth, CARD_RADIUS_PX / referenceWidth);
+        });
+        for (const document of [original, alternative]) document('rect').attr('rx', '0');
+        assert.equal(alternative.xml(), original.xml());
+        const before = await sharp(`public/brand/${name}.png`).metadata();
+        const after = await sharp(`public/brand/${name}-playing-corners.png`).metadata();
+        assert.equal(after.width, before.width);
+        assert.equal(after.height, before.height);
+        assert.equal(after.hasAlpha, true);
+    }
 });
 
 test('inline metrics match the painted rotated letters, excluding the cards and flame', async () => {
