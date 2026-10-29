@@ -7,20 +7,28 @@ import { resolveDeckTitle } from '../src/lib/brand/deckTitle';
 import { TOPIC_TITLE_CATALOG, type TopicTitleAsset } from '../src/lib/brand/topicCatalog';
 import { CARD_ASPECT_RATIO, CARD_RADIUS_PX } from '../src/lib/card/tokens';
 import metrics from '../src/lib/brand/smash-cards-metrics.json';
+import { BRAND_COLORS } from '../src/lib/brand/tokens';
 
 const MEASUREMENT_WIDTH = 2048;
 const METRIC_TOLERANCE = 0.15;
 const ALPHA_CHANNEL_INDEX = 3;
-const INK_ALPHA_THRESHOLD = 128;
+const MASK_THRESHOLD = 128;
 const REFERENCE_ROOT_FONT_SIZE_PX = 16;
+const CORNER_RASTER_SCALE = 8;
+const MAX_CORNER_PIXEL_DIFFERENCE = 2;
 const LOGO_EXPORTS = [['smash-cards', 5], ['smash-maker', 5], ['flame-card', 1]] as const;
+
+async function playingCardReferenceWidth() {
+    const css = await readFile('src/app/globals.css', 'utf8');
+    return Number(css.match(/--card-width:\s*min\([^,]+,\s*([\d.]+)rem\)/)?.[1]) * REFERENCE_ROOT_FONT_SIZE_PX;
+}
 
 async function inkBounds(source: string) {
     const { data, info } = await sharp(Buffer.from(source)).resize({ width: MEASUREMENT_WIDTH }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     let left = info.width, top = info.height, right = 0, bottom = 0;
     for (let y = 0; y < info.height; y++) {
         for (let x = 0; x < info.width; x++) {
-            if (data[(y * info.width + x) * info.channels + ALPHA_CHANNEL_INDEX] < INK_ALPHA_THRESHOLD) continue;
+            if (data[(y * info.width + x) * info.channels + ALPHA_CHANNEL_INDEX] < MASK_THRESHOLD) continue;
             left = Math.min(left, x);
             top = Math.min(top, y);
             right = Math.max(right, x + 1);
@@ -91,8 +99,7 @@ test('standalone exports are self-contained vectors with full 3:4 card outlines'
 });
 
 test('playing-card alternatives change only the corner curve and preserve export dimensions', async () => {
-    const css = await readFile('src/app/globals.css', 'utf8');
-    const referenceWidth = Number(css.match(/--card-width:\s*min\([^,]+,\s*([\d.]+)rem\)/)?.[1]) * REFERENCE_ROOT_FONT_SIZE_PX;
+    const referenceWidth = await playingCardReferenceWidth();
     assert.ok(referenceWidth > CARD_RADIUS_PX);
     for (const [name] of LOGO_EXPORTS) {
         const original = load(await readFile(`public/brand/${name}.svg`, 'utf8'), { xmlMode: true });
@@ -100,8 +107,10 @@ test('playing-card alternatives change only the corner curve and preserve export
         alternative('rect').each((_index, rect) => {
             const stroke = Number(alternative(rect).attr('stroke-width'));
             const cardWidth = Number(alternative(rect).attr('width')) + stroke;
-            const outerRadius = Number(alternative(rect).attr('rx')) + stroke / 2;
-            assert.equal(outerRadius / cardWidth, CARD_RADIUS_PX / referenceWidth);
+            const faceWidth = cardWidth - stroke * 2;
+            const faceRadius = Number(alternative(rect).attr('rx')) - stroke / 2;
+            assert.ok(faceRadius > 0, 'the outline must not consume the visible white curve');
+            assert.equal(faceRadius / faceWidth, CARD_RADIUS_PX / referenceWidth);
         });
         for (const document of [original, alternative]) document('rect').attr('rx', '0');
         assert.equal(alternative.xml(), original.xml());
@@ -111,6 +120,26 @@ test('playing-card alternatives change only the corner curve and preserve export
         assert.equal(after.height, before.height);
         assert.equal(after.hasAlpha, true);
     }
+});
+
+test('the painted white corner matches a borderless playing-card curve', async () => {
+    const source = await readFile('public/brand/flame-card-playing-corners.svg', 'utf8');
+    const $ = load(source, { xmlMode: true });
+    const stroke = Number($('rect').attr('stroke-width'));
+    const cardWidth = Number($('rect').attr('width')) + stroke;
+    const faceWidth = (cardWidth - stroke * 2) * CORNER_RASTER_SCALE;
+    const faceHeight = (Number($('rect').attr('height')) - stroke) * CORNER_RASTER_SCALE;
+    const faceRadius = faceWidth * CARD_RADIUS_PX / await playingCardReferenceWidth();
+    const reference = `<svg xmlns="http://www.w3.org/2000/svg" width="${faceWidth}" height="${faceHeight}"><rect width="100%" height="100%" rx="${faceRadius}" fill="${BRAND_COLORS.white}"/></svg>`;
+    const sampleSize = Math.ceil(faceRadius * 2);
+    const rasterCorner = (svg: string, width: number, inset: number) => sharp(Buffer.from(svg)).resize({ width }).flatten({ background: BRAND_COLORS.black }).extract({ left: inset, top: inset, width: sampleSize, height: sampleSize }).removeAlpha().greyscale().raw().toBuffer();
+    const [actual, expected] = await Promise.all([
+        rasterCorner(source, cardWidth * CORNER_RASTER_SCALE, stroke * CORNER_RASTER_SCALE),
+        rasterCorner(reference, faceWidth, 0),
+    ]);
+    assert.ok(expected.some(pixel => pixel >= MASK_THRESHOLD) && expected.some(pixel => pixel < MASK_THRESHOLD));
+    const differences = actual.filter((pixel, index) => (pixel >= MASK_THRESHOLD) !== (expected[index] >= MASK_THRESHOLD)).length;
+    assert.ok(differences <= MAX_CORNER_PIXEL_DIFFERENCE, `${differences} corner pixels differ from the playing-card curve`);
 });
 
 test('inline metrics match the painted rotated letters, excluding the cards and flame', async () => {

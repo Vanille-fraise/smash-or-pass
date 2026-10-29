@@ -38,8 +38,9 @@ const cardMaxWidthRem = appCss.match(/--card-width:\s*min\([^,]+,\s*([\d.]+)rem\
 if (!cardMaxWidthRem) throw new Error('Cannot measure the playing-card reference width from globals.css.');
 const font = opentype.parse(fontBytes.buffer.slice(fontBytes.byteOffset, fontBytes.byteOffset + fontBytes.byteLength));
 const { width, height, radius, stroke, letterSize, flameWidth, flameHeight, flameStroke } = BRAND_CARD;
-// Static alternatives match the full-size playing card; smaller live cards retain a fixed 12px radius.
-const playingCornerRadius = width * CARD_RADIUS_PX / (Number(cardMaxWidthRem) * REFERENCE_ROOT_FONT_SIZE_PX);
+// Match the visible white face; the black frame sits outside its curve.
+const playingFaceRadius = (width - stroke * 2) * CARD_RADIUS_PX / (Number(cardMaxWidthRem) * REFERENCE_ROOT_FONT_SIZE_PX);
+const playingCornerRadius = playingFaceRadius + stroke;
 const capBounds = font.getPath('H', 0, 0, letterSize).getBoundingBox();
 const capHeight = capBounds.y2 - capBounds.y1;
 const number = value => Number(value.toFixed(5));
