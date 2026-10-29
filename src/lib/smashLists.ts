@@ -9,6 +9,9 @@ import type { CardImageColorStats, CardImageKind } from "./cardImagePipeline";
 
 // Re-export this for use in other files if needed, or keep internal
 import { updateCardPositions } from "../db/repositories/lists";
+import { deckSeoFingerprint } from './deckSeo/content';
+import { parseSeoDescriptions } from './deckSeo/description';
+import type { DeckSeoDescriptions } from './deckSeo/types';
 
 
 // --- Types (Preserved) ---
@@ -23,6 +26,7 @@ export type SmashList = {
   name: string;
   verifiedName?: string;
   description?: string;
+  seoDescriptions?: DeckSeoDescriptions;
   cards: string[]; // Array of Card IDs
   privacy: "public" | "private" | "unlisted";
   verified: "not_checked" | "under_verification" | "verified" | "being_enhanced";
@@ -119,11 +123,16 @@ export type ListReviewWithList = ListReview & { listName?: string; listThumbnail
 // --- Helpers ---
 
 function mapDbListToSmashList(dbList: DbList): SmashList {
+  let seoDescriptions: DeckSeoDescriptions | undefined;
+  if (dbList.seoFingerprint === deckSeoFingerprint(dbList, dbList.cards.filter(card => card.verified === 'verified'))) {
+    try { seoDescriptions = parseSeoDescriptions(dbList.seoDescriptions); } catch { /* Keep the authored fallback for invalid stored output. */ }
+  }
   return {
     id: dbList.id,
     name: dbList.name,
     verifiedName: dbList.verifiedName || undefined,
     description: dbList.description || "",
+    seoDescriptions,
     cards: dbList.cards.map(c => c.id),
     privacy: dbList.privacy as SmashList['privacy'],
     verified: (dbList.verified || 'not_checked') as SmashList['verified'],

@@ -1,12 +1,8 @@
 import sharp from "sharp";
+import prompts from "./deckSeo/prompts.json";
+import { GLM_REQUEST_TIMEOUT_MS as TIMEOUT_MS } from './glmConfig';
 
-// GLM-5.3-flash moderation via Z.ai's OpenAI-compatible endpoint.
-//
-// This mirrors the local benchmark adapter (local-work/moderation/models/
-// glm_flash.py) exactly - same endpoint, model, params, prompt, and JSON
-// parsing - so production behaves like what was tested. Single attempt, no
-// retry loop (matches the previous Gemini behavior).
-
+// The benchmark reads the same committed prompt catalog as production.
 const BASE_URL = "https://api.z.ai/api/paas/v4/chat/completions";
 const MODEL_ID = "glm-5.3-flash";
 // GLM-5.3 always reasons; "low" is the smallest/cheapest thinking budget.
@@ -15,7 +11,6 @@ const REASONING_EFFORT = "low";
 // depends only on resolution, so this keeps production costs in line.
 const MAX_EDGE = 500;
 const WEBP_QUALITY = 90;
-const TIMEOUT_MS = 30000;
 
 const SUPPORTED_MIME_TYPES = [
   "image/jpeg",
@@ -30,27 +25,15 @@ const INVALID_MODERATION_RESPONSE_REASON = "Invalid moderation response";
 const SKIPPED_UNSUPPORTED_REASON = "Skipped moderation: unsupported format";
 const API_ERROR_REASON = "API error - could not verify content";
 
-// Verbatim `upba2-baseline-updated` prompt from the benchmark, copied
-// byte-for-byte including its typos ("phisical", "alloed", "Tabaco") and the
-// trailing space after "prohibited." - production must match what was tested.
-const MODERATION_PROMPT =
-  "Content Policy Rules - Return violation=\"yes\" if ANY of these are violated:\n" +
-  "1. No sexual or full nudity content\n" +
-  "2. No content involving minors in any inappropriate context\n" +
-  "3. No drugs use\n" +
-  "4. No over violent content. Scenes of phisical sport are alloed.\n" +
-  "\n" +
-  "Note: Artistic contents are allowed and encouraged. Featuring famous figures is allowed and encouraged. Tabaco is allowed. Adult content figures are allowed if the image itself is appropriate. Suggestive outfits and poses of adults are allowed if there is no complete nudes or genitals in the image; blurred or censored genitals area not covered are prohibited. \n" +
-  "\n" +
-  "Respond with strict JSON only, no prose: {\"violation\": \"yes\" | \"no\", \"harm_type\": \"<rule number or short label>\", \"reason\": \"<one sentence>\"}";
-
+const MODERATION_PROMPT = prompts.baseline;
 export interface ModerationResult {
   appropriate: boolean;
   reason?: string;
   error?: boolean;
+  imageDescription?: string;
 }
 
-type ContentPart =
+export type ContentPart =
   | { type: "text"; text: string }
   | { type: "image_url"; image_url: { url: string } };
 
@@ -62,6 +45,7 @@ interface GlmVerdict {
   violation?: unknown;
   harm_type?: unknown;
   reason?: unknown;
+  image_description?: unknown;
 }
 
 function asTrimmedString(value: unknown): string {
@@ -93,9 +77,9 @@ async function readBodyText(response: Response): Promise<string> {
  * a data URL. Returns null when the image should be skipped (unsupported format
  * or undecodable); throws on network failures so callers can fail open.
  */
-async function toDataUrl(imageUrl: string): Promise<{ url: string } | null> {
+export async function toDataUrl(imageUrl: string, signal = AbortSignal.timeout(TIMEOUT_MS)): Promise<{ url: string } | null> {
   const response = await fetch(imageUrl, {
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal,
   });
   if (!response.ok) {
     throw new Error(`Image fetch failed: HTTP ${response.status}`);
@@ -128,6 +112,27 @@ async function toDataUrl(imageUrl: string): Promise<{ url: string } | null> {
   }
 }
 
+export async function requestGlm(content: ContentPart[], system?: string, signal = AbortSignal.timeout(TIMEOUT_MS)): Promise<Response> {
+  const apiKey = process.env.ZAI_API_KEY ?? "";
+
+  return fetch(BASE_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: MODEL_ID,
+      messages: [...(system ? [{ role: "system", content: system }] : []), { role: "user", content }],
+      response_format: { type: "json_object" },
+      temperature: 0,
+      reasoning_effort: REASONING_EFFORT,
+    }),
+    signal,
+  });
+
+}
+
 /**
  * Send content parts to GLM-5.3-flash and map the outcome to a ModerationResult.
  *
@@ -137,27 +142,10 @@ async function toDataUrl(imageUrl: string): Promise<{ url: string } | null> {
  * - input content filter      -> appropriate:false (fail CLOSED, mirrors Gemini SAFETY)
  * - balance/quota (429)       -> appropriate:true, error:true (fail OPEN)
  * - network/5xx/timeout/other -> appropriate:true, error:true (fail OPEN)
- * - missing/invalid JSON      -> appropriate:false (fail CLOSED)
+ * - missing/invalid verdict   -> error:true; leave content unverified for retry
  */
-async function moderate(content: ContentPart[]): Promise<ModerationResult> {
-  const apiKey = process.env.ZAI_API_KEY ?? "";
-
-  const response = await fetch(BASE_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      model: MODEL_ID,
-      messages: [{ role: "user", content }],
-      response_format: { type: "json_object" },
-      temperature: 0,
-      reasoning_effort: REASONING_EFFORT,
-    }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-
+export async function moderate(content: ContentPart[]): Promise<ModerationResult> {
+  const response = await requestGlm(content);
   if (!response.ok) {
     const bodyText = await readBodyText(response);
     const errorCode = extractErrorCode(bodyText);
@@ -182,28 +170,28 @@ async function moderate(content: ContentPart[]): Promise<ModerationResult> {
   try {
     data = (await response.json()) as GlmChatResponse;
   } catch {
-    return { appropriate: false, reason: INVALID_MODERATION_RESPONSE_REASON };
+    return { appropriate: true, error: true, reason: INVALID_MODERATION_RESPONSE_REASON };
   }
 
   const text = data.choices?.[0]?.message?.content ?? "";
   const extracted = text.match(/\{[\s\S]*\}/)?.[0];
   if (!extracted) {
-    return { appropriate: false, reason: INVALID_MODERATION_RESPONSE_REASON };
+    return { appropriate: true, error: true, reason: INVALID_MODERATION_RESPONSE_REASON };
   }
 
   let verdict: GlmVerdict;
   try {
     verdict = JSON.parse(extracted) as GlmVerdict;
   } catch {
-    return { appropriate: false, reason: INVALID_MODERATION_RESPONSE_REASON };
+    return { appropriate: true, error: true, reason: INVALID_MODERATION_RESPONSE_REASON };
   }
 
   const violation = asTrimmedString(verdict.violation).toLowerCase();
-  if (!violation) {
-    return { appropriate: false, reason: INVALID_MODERATION_RESPONSE_REASON };
+  if (violation !== "yes" && violation !== "no") {
+    return { appropriate: true, error: true, reason: INVALID_MODERATION_RESPONSE_REASON };
   }
 
-  if (violation.startsWith("y")) {
+  if (violation === "yes") {
     const reason =
       asTrimmedString(verdict.reason) ||
       asTrimmedString(verdict.harm_type) ||
@@ -211,7 +199,7 @@ async function moderate(content: ContentPart[]): Promise<ModerationResult> {
     return { appropriate: false, reason };
   }
 
-  return { appropriate: true };
+  return { appropriate: true, imageDescription: parseImageDescription(verdict.image_description) };
 }
 
 /**
@@ -228,7 +216,7 @@ export async function checkCardContent(
     }
 
     return await moderate([
-      { type: "text", text: MODERATION_PROMPT },
+      { type: "text", text: prompts.moderation },
       { type: "image_url", image_url: { url: image.url } },
     ]);
   } catch (error) {
@@ -266,3 +254,11 @@ export async function checkListMetadata(
     return { appropriate: true, error: true, reason: API_ERROR_REASON };
   }
 }
+
+export function parseImageDescription(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const text = value.replace(/\s+/g, " ").trim();
+  return text && text.length <= MAX_IMAGE_DESCRIPTION_LENGTH ? text : undefined;
+}
+
+const MAX_IMAGE_DESCRIPTION_LENGTH = 400;

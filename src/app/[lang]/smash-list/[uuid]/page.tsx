@@ -4,6 +4,7 @@ import Deck from "../../../../components/Deck";
 import { loadDeckPage } from "../../../../lib/publicDeck";
 import { SITE_NAME, deckCanonicalUrl, hreflangLanguages, isListIndexable, ogLocale } from "../../../../lib/seo";
 import { ListJsonLd } from "../../../../components/seo/ListJsonLd";
+import { selectSeoDescription } from '../../../../lib/deckSeo/description';
 
 type Params = Promise<{ lang: string; uuid: string }>;
 
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     const { list } = await loadDeckPage(uuid);
     if (!list) return {};
 
-    const { title, description } = describe(list);
+    const { title, description: fallback } = describe(list);
+    const description = selectSeoDescription(list, lang, fallback);
     const canonical = deckCanonicalUrl(uuid);
 
     return {

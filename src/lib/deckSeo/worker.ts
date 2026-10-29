@@ -1,0 +1,62 @@
+import { mapLimit } from '../concurrency';
+import { DECK_SEO_LIMITS } from './config';
+import { captionFingerprint, deckSeoFingerprint, hasCurrentCaption } from './content';
+import { parseSeoDescriptions } from './description';
+import type { CaptionCard, DeckSeoDescriptions, SeoDeck } from './types';
+
+export interface SeoSource extends SeoDeck {
+    cards: CaptionCard[];
+    seoFingerprint?: string | null;
+    seoDescriptions?: unknown;
+}
+export interface SeoWorkerDependencies {
+    clock(): number;
+    load(id: string): Promise<SeoSource | null>;
+    prepare(id: string, hash: string, retry: boolean): Promise<void>;
+    acquire(id: string, hash: string): Promise<{ token: string } | null>;
+    finish(id: string, hash: string, token: string, error?: string, interrupted?: boolean): Promise<void>;
+    caption(card: CaptionCard): Promise<string>;
+    saveCaption(card: CaptionCard, caption: string): Promise<boolean>;
+    generate(deck: SeoDeck, cards: CaptionCard[]): Promise<DeckSeoDescriptions>;
+    save(id: string, hash: string, descriptions: DeckSeoDescriptions): Promise<void>;
+}
+
+export function hasCurrentDescriptions(source: SeoSource): boolean {
+    if (source.seoFingerprint !== deckSeoFingerprint(source, source.cards)) return false;
+    try { parseSeoDescriptions(source.seoDescriptions); return true; } catch { return false; }
+}
+
+export async function processSeoJob(id: string, deps: SeoWorkerDependencies, deadline: number, retry = false) {
+    const source = await deps.load(id);
+    if (!source?.cards.length) return 'skipped';
+    const hash = deckSeoFingerprint(source, source.cards);
+    const currentDescriptions = hasCurrentDescriptions(source);
+    await deps.prepare(id, hash, retry && !currentDescriptions);
+    const lease = await deps.acquire(id, hash);
+    if (!lease) return currentDescriptions ? 'cached' : 'busy';
+    let interrupted = false;
+    let failure: string | undefined;
+    try {
+        if (currentDescriptions) return 'cached';
+        const enoughTime = () => deps.clock() + DECK_SEO_LIMITS.requestMs < deadline;
+        await mapLimit(source.cards.filter(card => !hasCurrentCaption(card)), DECK_SEO_LIMITS.concurrency, async card => {
+            if (!enoughTime() || failure) { interrupted = true; return; }
+            try {
+                const description = await deps.caption(card);
+                if (!await deps.saveCaption(card, description)) { interrupted = true; return; }
+                card.imageDescription = description;
+                card.captionFingerprint = captionFingerprint(card.imageURL);
+            } catch (error) { failure = error instanceof Error ? error.message : 'Image description failed.'; }
+        });
+        if (failure) throw new Error(failure);
+        if (interrupted || !enoughTime()) { interrupted = true; return 'pending'; }
+        const descriptions = parseSeoDescriptions(await deps.generate(source, source.cards));
+        const current = await deps.load(id);
+        if (!current || deckSeoFingerprint(current, current.cards) !== hash) { interrupted = true; return 'stale'; }
+        await deps.save(id, hash, descriptions);
+        return 'ready';
+    } catch (error) {
+        failure = error instanceof Error ? error.message : 'SEO generation failed.';
+        return 'failed';
+    } finally { await deps.finish(id, hash, lease.token, failure, interrupted); }
+}

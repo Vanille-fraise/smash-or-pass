@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { load } from 'cheerio';
+import { i18n } from '../src/i18n-config';
+import { deckList, TEST_DECK_ID } from './fixtures/deck';
+import { withModuleStubs } from './helpers/moduleStubs';
+
+const descriptions = { en: 'English deck description.', fr: 'Description française du deck.', es: 'Descripción española del deck.', pt: 'Descrição portuguesa do deck.' };
+let list = deckList({ description: 'Creator introduction', seoDescriptions: descriptions });
+const requireModule = createRequire(__filename);
+const page = withModuleStubs(request => {
+    if (request.endsWith('/lib/publicDeck')) return { loadDeckPage: async () => ({ list }) };
+    if (request.endsWith('/components/Deck')) return { __esModule: true, default: () => createElement('div', {}, 'Playable cards') };
+}, () => requireModule('../src/app/[lang]/smash-list/[uuid]/page') as typeof import('../src/app/[lang]/smash-list/[uuid]/page'));
+
+for (const language of i18n.locales) {
+    test(`${language}: metadata and structured data use AI descriptions while visible authored content stays unchanged`, async () => {
+        list = deckList({ description: 'Creator introduction', seoDescriptions: descriptions });
+        const params = Promise.resolve({ lang: language, uuid: TEST_DECK_ID });
+        const metadata = await page.generateMetadata({ params });
+        assert.equal(metadata.description, descriptions[language]);
+        assert.equal((metadata.openGraph as { description: string }).description, descriptions[language]);
+        assert.equal((metadata.twitter as { description: string }).description, descriptions[language]);
+        assert.equal(metadata.title, list.name);
+        const $ = load(renderToStaticMarkup(await page.default({ params })));
+        const game = $('script[type="application/ld+json"]').toArray().map(e => JSON.parse($(e).text())).find(s => Array.isArray(s['@type']));
+        assert.equal(game.description, descriptions[language]);
+        $('script').remove();
+        assert.ok($('body').text().includes('Creator introduction'));
+        assert.equal($('body').text().includes(descriptions[language]), false);
+        list = deckList({ description: 'Creator introduction' });
+        assert.equal((await page.generateMetadata({ params })).description, 'Creator introduction');
+    });
+}

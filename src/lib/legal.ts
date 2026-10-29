@@ -5,7 +5,7 @@ import { SITE_NAME, siteUrl } from './seo';
 const CONTACT_EMAIL_DOMAIN = 'smashmaker.cards';
 export const LEGAL_CONTACT_EMAIL = `privacy@${CONTACT_EMAIL_DOMAIN}`;
 export const SUPPORT_CONTACT_EMAIL = `contact@${CONTACT_EMAIL_DOMAIN}`;
-export const LEGAL_UPDATED_AT = '2026-10-28';
+export const LEGAL_UPDATED_AT = '2026-10-29';
 export const LEGAL_DOCUMENTS = {
     'privacy-policy': {
         title: 'Privacy Policy',

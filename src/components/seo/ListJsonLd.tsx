@@ -1,6 +1,7 @@
 import { JsonLd } from './JsonLd';
 import type { PublicSmashList } from '../../lib/smashLists';
 import { deckCanonicalUrl, siteOrigin, siteUrl } from '../../lib/seo';
+import { selectSeoDescription } from '../../lib/deckSeo/description';
 
 const MAX_INDEXED_CARDS = 50;
 
@@ -17,9 +18,10 @@ export function ListJsonLd({
     const url = deckCanonicalUrl(uuid);
     const creatorName = list.creator?.username ?? 'Anonymous';
     const cardCount = list.cards?.length ?? 0;
-    const description =
+    const fallback =
         list.description?.trim() ||
         `A smash or pass list with ${cardCount} cards by ${creatorName}.`;
+    const description = selectSeoDescription(list, lang, fallback);
 
     return (
         <>

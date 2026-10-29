@@ -127,6 +127,13 @@
       "when": 1793049278900,
       "tag": "0017_deck_research",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1793271948050,
+      "tag": "0018_deck_seo_descriptions",
+      "breakpoints": true
     }
   ]
 }

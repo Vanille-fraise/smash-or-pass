@@ -6,6 +6,8 @@ import { checkCardContent, checkListMetadata } from '@/lib/glm';
 import { processCards } from '@/lib/cardImagePipeline';
 import { db } from '@/db';
 import { moderationLog } from '@/db/schema';
+import { prepareDeckSeo } from '@/lib/deckSeo/service';
+import { runIndependentTasks } from '@/lib/deckSeo/background';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,10 +94,10 @@ export async function POST(request: NextRequest) {
                 }
 
                 if (result.appropriate) {
-                    await updateCardVerified(card.id, 'verified');
-                    return { error: false, removed: false };
+                    const saved = await updateCardVerified(card.id, 'verified', { imageURL: card.imageURL, description: result.imageDescription });
+                    return { error: !saved, removed: false };
                 } else {
-                    // Log moderation event before deleting
+                    // Preserve the audit record before removing the rejected source.
                     const creator = await getUserById(card.creatorId);
                     await db.insert(moderationLog).values({
                         cardId: card.id,
@@ -109,7 +111,7 @@ export async function POST(request: NextRequest) {
                         reason: result.reason ?? null,
                         moderationType: 'card_content',
                     });
-                    await deleteCard(card.id);
+                    if (!await deleteCard(card.id, card.imageURL)) return { error: true, removed: false };
                     await incrementInappropriateAttempts(card.creatorId);
                     return { error: false, removed: true };
                 }
@@ -167,15 +169,18 @@ export async function POST(request: NextRequest) {
         // is promoted to `verified` once processing settles - a failed image still
         // renders flat, so it must not hold the deck back (the `list-status` poll
         // self-heals the rare case where this hook never runs).
-        if (finalStatus === 'being_enhanced') {
+        if (listStatus === 'verified') {
             after(async () => {
-                try {
-                    await processCards(verifiedCards);
-                } catch (error) {
-                    console.error('[check-list] card image pipeline failed:', error);
-                } finally {
-                    await updateListVerified(listId, 'verified');
-                }
+                await runIndependentTasks(async () => {
+                    if (finalStatus !== 'being_enhanced') return;
+                    try {
+                        await processCards(verifiedCards);
+                    } catch (error) {
+                        console.error('[check-list] card image pipeline failed:', error);
+                    } finally {
+                        await updateListVerified(listId, 'verified');
+                    }
+                }, () => prepareDeckSeo(listId));
             });
         }
 

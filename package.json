@@ -20,7 +20,8 @@
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:setup": "npx tsx scripts/db-setup.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "data:backfill-deck-seo": "npx tsx scripts/backfill-deck-seo.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
 import { getCardById, updateCardVerified, deleteCard, getListById } from '@/db/repositories/lists';
 import { incrementInappropriateAttempts, getUserById } from '@/db/repositories/users';
 import { checkCardContent } from '@/lib/glm';
 import { db } from '@/db';
 import { moderationLog } from '@/db/schema';
+import { prepareDeckSeo } from '@/lib/deckSeo/service';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,13 +25,21 @@ export async function POST(request: NextRequest) {
         if (!card) {
             return NextResponse.json({ error: 'Card not found' }, { status: 404 });
         }
+        if (card.creatorId !== authResult.userId) {
+            return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
+        }
 
         // Check content using GLM (image-only)
         const result = await checkCardContent(card.imageURL);
+        if (result.error) {
+            return NextResponse.json({ cardId, status: 'not_checked', hasErrors: true }, { status: 503 });
+        }
 
         if (result.appropriate) {
             // Card passes moderation - mark as verified
-            await updateCardVerified(cardId, 'verified');
+            const saved = await updateCardVerified(cardId, 'verified', { imageURL: card.imageURL, description: result.imageDescription });
+            if (!saved) return NextResponse.json({ error: 'Card changed during moderation; retry.' }, { status: 409 });
+            after(() => prepareDeckSeo(card.listId));
             return NextResponse.json({
                 cardId,
                 status: 'verified',
@@ -55,8 +64,10 @@ export async function POST(request: NextRequest) {
                 moderationType: 'card_content',
             });
 
+            if (!await deleteCard(cardId, card.imageURL))
+                return NextResponse.json({ error: 'Card changed during moderation; retry.' }, { status: 409 });
+
             // Card fails moderation - delete and increment counter
-            await deleteCard(cardId);
             await incrementInappropriateAttempts(card.creatorId);
 
             return NextResponse.json({

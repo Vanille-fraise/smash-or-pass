@@ -1,6 +1,7 @@
 import { pgTable, text, timestamp, boolean, integer, pgEnum, unique, jsonb, real, smallint, bigint, uuid, smallserial, bigserial, index } from 'drizzle-orm/pg-core';
 import { sql, relations } from 'drizzle-orm';
 import type { ResearchCheckpoint, ResearchEvidence, ResearchReport, SourceStatuses } from '../lib/research/types';
+import type { DeckSeoDescriptions } from '../lib/deckSeo/types';
 
 // Enums
 export const privacyEnum = pgEnum('privacy', ['public', 'private', 'unlisted']);
@@ -27,6 +28,10 @@ export const lists = pgTable('lists', {
     id: text('id').primaryKey().default(sql`gen_random_uuid()::text`),
     name: text('name').notNull(),
     description: text('description'),
+    seoDescriptions: jsonb('seo_descriptions').$type<DeckSeoDescriptions>(),
+    seoFingerprint: text('seo_fingerprint'),
+    seoVersion: text('seo_version'),
+    seoGeneratedAt: timestamp('seo_generated_at'),
     privacy: privacyEnum('privacy').default('public').notNull(),
     thumbnail: text('thumbnail'),
     verifiedName: text('verified_name'),
@@ -74,10 +79,25 @@ export const cards = pgTable('cards', {
     name: text('name').notNull(),
     description: text('description'),
     imageURL: text('image_url').notNull(),
+    imageDescription: text('image_description'),
+    captionFingerprint: text('caption_fingerprint'),
+    captionVersion: text('caption_version'),
     cardImageId: text('card_image_id').references(() => cardImages.id, { onDelete: 'set null' }),
     position: integer('position').default(0).notNull(),
     verified: verifiedEnum('verified').default('not_checked').notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const deckSeoJobs = pgTable('deck_seo_jobs', {
+    listId: text('list_id').primaryKey().references(() => lists.id, { onDelete: 'cascade' }),
+    inputHash: text('input_hash').notNull(),
+    pending: boolean('pending').default(true).notNull(),
+    attempts: integer('attempts').default(0).notNull(),
+    nextAttemptAt: timestamp('next_attempt_at').defaultNow().notNull(),
+    leaseToken: text('lease_token'),
+    leaseUntil: timestamp('lease_until'),
+    lastError: text('last_error'),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
 // Reviews Table

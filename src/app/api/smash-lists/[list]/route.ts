@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { getListWithCards, getListWithFilteredCards, getList, updateListMetadata, deleteList, createCards, deleteCard, updateCard, getCard } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 import { logEventServer } from "@/db/repositories/analytics";
 import { EVENT, FieldsChanged, ListFieldsChanged, CardCreateMode } from "@/lib/analytics/events";
 import { withNoIndex } from "@/lib/apiResponses";
+import { prepareDeckSeo } from '@/lib/deckSeo/service';
 
 // NOTE: [list] param is the list ID.
 
@@ -95,6 +96,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     const body = await request.json();
     const updated = await updateListMetadata(listId, body);
+    if (updated?.privacy === 'public') after(() => prepareDeckSeo(listId));
 
     // Record which fields changed (bitmask), never the new values.
     let listMeta = 0;
@@ -199,6 +201,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     if (itemId) {
       await deleteCard(itemId);
+      after(() => prepareDeckSeo(listId));
       logMutation(authResult.userId, {
         name: EVENT.cardDelete,
         route: ANALYTICS_ROUTE,

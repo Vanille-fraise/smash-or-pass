@@ -2,6 +2,8 @@ import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql } from 'drizzle
 import { db } from '../index';
 import { lists, cards, users, reviews, reviewVotes, cardImages } from '../schema';
 import { PUBLIC_LISTS_PAGE_SIZE } from '../../lib/listPagination';
+import { captionFingerprint } from '../../lib/deckSeo/content';
+import { CAPTION_VERSION } from '../../lib/deckSeo/config';
 
 export type DbCard = typeof cards.$inferSelect & {
     cardImage?: typeof cardImages.$inferSelect | null;
@@ -535,8 +537,10 @@ export async function createCards(data: (typeof cards.$inferInsert)[]): Promise<
     return result;
 }
 
-export async function deleteCard(id: string): Promise<void> {
-    await db.delete(cards).where(eq(cards.id, id));
+export async function deleteCard(id: string, expectedImageURL?: string): Promise<boolean> {
+    const removed = await db.delete(cards).where(and(eq(cards.id, id), expectedImageURL ? eq(cards.imageURL, expectedImageURL) : undefined))
+        .returning({ id: cards.id });
+    return removed.length > 0;
 }
 
 export async function updateCard(id: string, data: Partial<Pick<typeof cards.$inferInsert, 'name' | 'description' | 'imageURL' | 'verified'>>): Promise<typeof cards.$inferSelect | null> {
@@ -571,8 +575,13 @@ export async function getCardsByIds(ids: string[]): Promise<(typeof cards.$infer
 }
 
 // Update card verification status
-export async function updateCardVerified(cardId: string, status: 'not_checked' | 'verified'): Promise<void> {
-    await db.update(cards).set({ verified: status }).where(eq(cards.id, cardId));
+export async function updateCardVerified(cardId: string, status: 'not_checked' | 'verified', caption?: { imageURL: string; description?: string }): Promise<boolean> {
+    const description = caption?.description;
+    const rows = await db.update(cards).set({ verified: status, ...(description ? {
+        imageDescription: description, captionFingerprint: captionFingerprint(caption!.imageURL), captionVersion: CAPTION_VERSION,
+    } : {}) }).where(and(eq(cards.id, cardId), caption ? eq(cards.imageURL, caption.imageURL) : undefined))
+        .returning({ id: cards.id });
+    return rows.length > 0;
 }
 
 // Update list verification status
