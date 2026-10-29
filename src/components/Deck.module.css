@@ -1,20 +1,39 @@
 @reference "../app/globals.css";
 
 .container {
+    --phone-progress-height: 1.25rem;
+    --deck-stack-gap: 0.75rem;
     @apply flex w-full h-full max-w-3xl flex-col items-center justify-center gap-2 py-2;
     position: relative;
 }
 
+.titleBlock {
+    @apply w-full shrink-0;
+}
+
 .cardArea {
-    --max-card-height: calc(100dvh - var(--navbar-height, 68px) - 160px);
-    --card-width-from-height: calc(var(--max-card-height) * 0.75);
+    /* Query the actual remaining space, including the title's wrapped height. */
+    container-type: size;
+    --max-card-height: max(0px, calc(100cqh - var(--deck-progress-space, 0px)));
+    --card-width-from-height: calc(var(--max-card-height) * var(--deck-card-aspect));
     --actual-card-width: min(var(--card-width), var(--card-width-from-height));
     
     @apply relative flex flex-1 min-h-[0px] w-full items-center justify-center;
 }
 
+.cardArea[data-phone="true"] {
+    --deck-progress-space: calc(var(--phone-progress-height) + var(--deck-stack-gap));
+}
+
 .cardWrapper {
     @apply absolute inset-0 flex items-center justify-center;
+    flex-direction: column;
+    gap: var(--deck-stack-gap);
+}
+
+.phoneProgress {
+    @apply z-20 text-sm font-medium text-zinc-400 font-sans;
+    line-height: var(--phone-progress-height);
 }
 
 .cardStack {

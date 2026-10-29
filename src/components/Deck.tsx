@@ -15,6 +15,8 @@ import { type ParallaxPrecomputed } from "./parallax/ParallaxCanvas";
 import { DEFAULT_COLOR_ALGORITHM, DEFAULT_MOTION_PARAMS } from "../lib/parallaxPreview";
 import { loadImageCors } from "../lib/imageCors";
 import type { DeckPayload } from "../lib/deckData";
+import DeckTitle from './DeckTitle';
+import { CARD_ASPECT_RATIO } from '../lib/card/tokens';
 import { trackEvent } from "@/lib/analytics/tracker";
 import {
   EVENT,
@@ -34,6 +36,7 @@ import {
 interface DeckProps {
   initialListId?: string;
   initialDeck?: DeckPayload;
+  title?: string;
 }
 
 type SwipeProgressState = {
@@ -41,8 +44,9 @@ type SwipeProgressState = {
   progress: number;
 };
 
-export default function Deck({ initialListId, initialDeck }: DeckProps) {
-  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listThumbnail, liked, disliked, isLoading, hasAttemptedLoad, isReconciled, waitForPendingVotes } = useDeck(initialDeck?.id === initialListId ? initialDeck : undefined);
+export default function Deck({ initialListId, initialDeck, title }: DeckProps) {
+  const bootstrapMatches = initialListId === undefined || initialDeck?.id === initialListId;
+  const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listThumbnail, liked, disliked, isLoading, hasAttemptedLoad, isReconciled, waitForPendingVotes } = useDeck(bootstrapMatches ? initialDeck : undefined);
   // The deck's own palette: the list's persisted colors, or its thumbnail when
   // a list predates the colors column. Dragging speeds the mesh up.
   const setAmbientVelocity = useAmbientBackground({ colors: listColors, thumbnail: listThumbnail });
@@ -342,11 +346,12 @@ export default function Deck({ initialListId, initialDeck }: DeckProps) {
   }
 
   return (
-    <div className={styles.container}>
-      <div className={styles.cardArea}>
-        <div className={`${styles.cardWrapper} flex-col gap-3`}>
+    <div className={styles.container} style={{ '--deck-card-aspect': CARD_ASPECT_RATIO } as React.CSSProperties}>
+      {title !== undefined && <div className={styles.titleBlock}><DeckTitle title={title} /></div>}
+      <div className={styles.cardArea} data-phone={isPhoneViewport}>
+        <div className={styles.cardWrapper}>
           {isPhoneViewport && (
-            <div className="z-20 text-sm font-medium text-zinc-400 font-sans">
+            <div className={styles.phoneProgress}>
               {stats.totalSwiped}/{stats.total}
             </div>
           )}

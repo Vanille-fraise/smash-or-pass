@@ -8,6 +8,7 @@
     "build": "npx tsx scripts/db-setup.ts && npx tsx scripts/migrate.ts && next build",
     "start": "next start",
     "lint": "eslint",
+    "brand:generate": "node --import tsx scripts/generate-brand-assets.mjs",
     "bench:card-images": "npx tsx scripts/bench-card-image-pipeline.ts",
     "data:add-hand-subject-lists": "npx tsx scripts/add-hand-subject-lists.ts",
     "data:apr-lists": "npx tsx scripts/build-apr-lists.ts",
@@ -65,6 +66,7 @@
     "@types/uuid": "^10.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.0.1",
+    "opentype.js": "2.0.0",
     "tailwindcss": "^4",
     "tsx": "4.23.15",
     "typescript": "^5"

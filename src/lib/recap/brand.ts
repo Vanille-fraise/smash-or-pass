@@ -11,6 +11,7 @@ import {
   VERDICT_SMASH_COLOR,
   VERDICT_STAMP_ROTATE_DEG,
 } from "../card/tokens";
+import { BRAND_COLORS } from '../brand/tokens';
 
 export const RECAP_SIZE_PX = 1080;
 
@@ -22,8 +23,8 @@ export const BRAND = {
   muted: "#71717a", // zinc-500
   subtle: "#a1a1aa", // zinc-400
   fg: "#ededed",
-  white: "#ffffff",
-  black: "#000000",
+  white: BRAND_COLORS.white,
+  black: BRAND_COLORS.black,
   smash: VERDICT_SMASH_COLOR, // green-500
   smashSoft: "#4ade80", // green-400
   smashDeep: "#14532d", // green-900

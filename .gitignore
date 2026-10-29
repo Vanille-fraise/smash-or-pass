@@ -45,6 +45,7 @@ local-work/*
 
 # local scripts
 scripts/*
+!scripts/generate-brand-assets.mjs
 !scripts/image-pipeline/
 scripts/image-pipeline/.venv/
 scripts/image-pipeline/.cache/

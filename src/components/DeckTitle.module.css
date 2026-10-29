@@ -1,0 +1,29 @@
+@reference "../app/globals.css";
+
+.title {
+    --topic-logo-height: 1.5em;
+    --topic-logo-baseline-offset: -0.35em;
+    @apply m-0 w-full text-center;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    line-height: 1.4;
+}
+
+.wordmark {
+    white-space: nowrap;
+}
+
+.smash, .topic {
+    display: inline-block;
+    max-width: 100%;
+}
+
+.topic {
+    width: auto;
+    height: var(--topic-logo-height);
+    vertical-align: var(--topic-logo-baseline-offset);
+}

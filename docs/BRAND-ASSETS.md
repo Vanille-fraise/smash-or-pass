@@ -1,0 +1,37 @@
+# Flame-card branding and deck titles
+
+Run `npm run brand:generate` after changing `src/lib/brand/tokens.ts` or the bundled Geist Black face. The committed generator uses the locked development dependency `opentype.js` and existing Sharp; it needs no service, credentials, system fonts, or network access. Commit its generated assets and title metrics together.
+
+## Exports
+
+- `public/brand/smash-cards.svg` and `.png`: five-card SMASH fan, filled flame center, outlined Geist lettering, transparent background. PNG width: 2048 pixels; height follows the SVG viewBox.
+- `public/brand/flame-card.svg` and `.png`: the middle card alone, transparent outside its rounded outline. PNG: 1536 × 2048.
+- `public/logo.svg` and `src/app/icon.svg`: generated copies of the single-card vector used by navigation, recap images, and browser metadata.
+- `src/app/favicon.ico`: transparent PNG-in-ICO entries at 16, 32, and 48 pixels.
+- `src/app/apple-icon.png`: 180 × 180, single card at the existing 80% height safe zone.
+- `src/lib/brand/smash-cards-metrics.json`: viewBox size, letter cap height, and baseline used to scale the inline fan. Its printed letters match the heading's cap height; the card outlines deliberately extend beyond the letters.
+
+Every card's outer outline is 3:4. SVG lettering is paths, with no font or image dependencies. The generator derives all exports from the same geometry and preserves complete outlines inside their viewBoxes.
+
+## Attribution
+
+The filled flame adapts [Lucide's flame](https://github.com/lucide-icons/lucide/blob/main/icons/flame.svg), under the [ISC license](https://lucide.dev/license). Its notice is embedded in each generated SVG and included in `public/brand/LICENSES.md`. The fan's lettering uses the already bundled Geist Black face; its SIL Open Font License is also copied into that notices file from `src/assets/fonts/OFL.txt`. Distribute the notices alongside PNG exports.
+
+## Approved topic catalog
+
+`src/lib/brand/topicCatalog.ts` records each complete topic name, local wordmark dimensions, source, and usage terms. Matching is case-insensitive and respects Unicode word boundaries. It does not infer topics from partial names or call an AI/search service.
+
+Initial wordmarks are white, transparent adaptations with their original paths, polygons, and viewBoxes:
+
+| Topic | Source and credit | Recorded terms |
+| --- | --- | --- |
+| Fire Emblem | [Fire Emblem logo.svg](https://commons.wikimedia.org/wiki/File:Fire_Emblem_logo.svg), Intelligent Systems, vectorized by Zt-freak | Commons PD-textlogo designation; trademark restrictions remain. |
+| League of Legends | [League of Legends 2019 vector.svg](https://commons.wikimedia.org/wiki/File:League_of_Legends_2019_vector.svg), Riot Games, vectorized by Mrmw | Commons PD-textlogo designation; trademark restrictions remain. |
+
+The original wordmark files were downloaded on October 28, 2026. Color fills were normalized to the app's white; editor metadata and external DTD declarations were removed. No third-party logo implies sponsorship or affiliation.
+
+No topic font is registered for these initial entries: no qualifying free web-distribution license was verified. Add a font only after recording its exact source, permission to distribute it as a webfont, local font file, family and weight, and shipping its license and `@font-face` declaration together. A registered topic font takes precedence over logos; otherwise exact topic-name spans use their wordmarks. With no topic override, standalone `Smash` tokens use the fan; other text stays ordinary heading text. Overlapping wordmark matches favor the longer full name.
+
+The title uses `verifiedName ?? name` and the shared compact `Text` heading. Its complete accessible name and tooltip remain plain text. It is limited to two visual lines, and CSS size containment measures the remaining card area after the title and controls.
+
+Inspect `/en/preview/brand-title` in development for inline, plain, topic, repeated-token and long-title examples plus the export links. It uses a local, non-voting fixture without fetching a list or requiring a database. The entire preview subtree is unavailable in production. Navigation and recap images consume the same single-card logo as before through the existing asset path.

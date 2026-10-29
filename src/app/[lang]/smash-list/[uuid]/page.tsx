@@ -59,14 +59,11 @@ export default async function SmashListPage({ params }: { params: Params }) {
     return (
         <div className="flex h-[100dvh] flex-col overflow-hidden overscroll-none touch-none items-center justify-center font-sans" style={{ paddingTop: 'var(--navbar-height, 68px)' }}>
             <main className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6 py-2">
-                <Deck key={uuid} initialListId={uuid} initialDeck={initialDeck} />
+                <Deck key={uuid} title={title} initialListId={uuid} initialDeck={initialDeck} />
             </main>
             <ListJsonLd list={list} lang={lang} uuid={uuid} />
-            {/* Machine-readable only: crawlers that do not execute JavaScript
-                (GPTBot, ClaudeBot, PerplexityBot) otherwise receive an empty
-                shell here. Renders nothing whenever scripting is enabled. */}
+            {/* Additional context without JavaScript; the title already renders above. */}
             <noscript>
-                <h1>{title}</h1>
                 <p>{summary}</p>
                 {list.description?.trim() ? <p>{description}</p> : null}
             </noscript>

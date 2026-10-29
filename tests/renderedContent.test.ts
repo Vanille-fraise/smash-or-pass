@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
 import { load } from 'cheerio';
 import dictionary from '../src/dictionaries/en.json';
 import { i18n } from '../src/i18n-config';
@@ -32,6 +33,7 @@ const modules = withModuleStubs(request => {
     home: loadModule('../src/app/[lang]/home/page') as typeof import('../src/app/[lang]/home/page'),
     deck: loadModule('../src/app/[lang]/smash-list/[uuid]/page') as typeof import('../src/app/[lang]/smash-list/[uuid]/page'),
     sitemap: loadModule('../src/app/sitemap') as typeof import('../src/app/sitemap'),
+    playDeck: loadModule('../src/components/Deck') as typeof import('../src/components/Deck'),
 }));
 
 test('homepage renders its real first grid batch outside noscript before hydration', async () => {
@@ -50,6 +52,30 @@ test('deck renders real card markup and images while retaining the loading revea
     assert.equal($('button[aria-label="Like"]').is('[disabled]'), true);
     assert.ok($('[style*="visibility:hidden"]').length > 0);
 });
+
+test('deck title renders before hydration, prefers the verified name, and has one h1', async () => {
+    const original = list;
+    list = deckList({ name: 'Original name', verifiedName: 'League of smash skins' });
+    try {
+        const $ = load(renderToStaticMarkup(await modules.deck.default({ params: Promise.resolve({ lang: 'en', uuid: TEST_DECK_ID }) })));
+        assert.equal($('h1').length, 1);
+        assert.equal($('noscript h1').length, 0);
+        assert.equal($('h1').attr('aria-label'), list.verifiedName);
+        assert.equal($('h1').attr('title'), list.verifiedName);
+        assert.equal($('h1').text(), list.verifiedName);
+        assert.equal($('h1 img').attr('src'), '/brand/smash-cards.svg');
+    } finally {
+        list = original;
+    }
+});
+
+for (const initialListId of [undefined, TEST_DECK_ID, 'different-deck']) {
+    test(`bootstrap cards require the selected list to match when supplied: ${initialListId}`, () => {
+        const $ = load(renderToStaticMarkup(createElement(modules.playDeck.default, { initialListId, initialDeck: deckPayload(), title: 'Preview smash' })));
+        assert.equal($(`img[src="${TEST_CARD.imageURL}"]`).length > 0, initialListId !== 'different-deck');
+        assert.equal($('h1').attr('aria-label'), 'Preview smash');
+    });
+}
 
 for (const lang of i18n.locales) {
     test(`${lang}: deck metadata, structured data and sitemap agree; home stays localized`, async () => {

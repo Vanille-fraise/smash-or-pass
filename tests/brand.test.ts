@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { load } from 'cheerio';
+import sharp from 'sharp';
+import { resolveDeckTitle } from '../src/lib/brand/deckTitle';
+import { TOPIC_TITLE_CATALOG, type TopicTitleAsset } from '../src/lib/brand/topicCatalog';
+import { CARD_ASPECT_RATIO } from '../src/lib/card/tokens';
+
+for (const title of [
+    'League of smash skins', 'SMASH, smash! (Smash) — cafés', 'smash-or-pass',
+    'Best pastries', 'Smashing hits · Smashmaker · unsmashed · smashé · ésmash · smash_1', '',
+]) {
+    test(`title segmentation preserves every character: ${title}`, () => {
+        const resolved = resolveDeckTitle(title);
+        assert.equal(resolved.parts.map(part => part.text).join(''), title);
+        const expected = title.startsWith('League of smash') || title.startsWith('SMASH') || title.startsWith('smash-');
+        assert.equal(resolved.mode, expected ? 'smash' : 'plain');
+        if (title.startsWith('SMASH')) assert.equal(resolved.parts.filter(part => part.image).length, 3);
+    });
+}
+
+test('topic logos replace exact full names and keep the remaining wording intact', () => {
+    const resolved = resolveDeckTitle('Smash or pass: FIRE EMBLEM characters + League of Legends skins!');
+    assert.equal(resolved.mode, 'logo');
+    assert.deepEqual(resolved.parts.filter(part => part.image).map(part => part.text), ['FIRE EMBLEM', 'League of Legends']);
+    assert.equal(resolved.parts[0].text, 'Smash or pass: ');
+    assert.equal(resolveDeckTitle('NotFire Emblematic or League of Legendsish').mode, 'plain');
+});
+
+test('an approved font wins over logos and the Smash fallback', () => {
+    const font = { family: 'Approved local topic font', weight: 400 };
+    const catalog: TopicTitleAsset[] = [{ ...TOPIC_TITLE_CATALOG[0], font }];
+    const resolved = resolveDeckTitle('Smash Fire Emblem', catalog);
+    assert.equal(resolved.mode, 'font');
+    assert.deepEqual(resolved.font, font);
+    assert.deepEqual(resolved.parts, [{ text: 'Smash Fire Emblem' }]);
+});
+
+test('overlapping topic names choose the full wordmark once; regex characters remain literal', () => {
+    const catalog: TopicTitleAsset[] = [
+        { ...TOPIC_TITLE_CATALOG[0], name: 'Fire' },
+        TOPIC_TITLE_CATALOG[0],
+        { ...TOPIC_TITLE_CATALOG[0], name: 'Topic (2026)' },
+    ];
+    const resolved = resolveDeckTitle('Fire Emblem / Topic (2026)', catalog);
+    assert.deepEqual(resolved.parts.filter(part => part.image).map(part => part.text), ['Fire Emblem', 'Topic (2026)']);
+});
+
+test('standalone exports are self-contained vectors with full 3:4 card outlines', async () => {
+    for (const [name, count] of [['smash-cards', 5], ['flame-card', 1]] as const) {
+        const source = await readFile(`public/brand/${name}.svg`, 'utf8');
+        const $ = load(source, { xmlMode: true });
+        assert.equal($('rect').length, count);
+        assert.equal($('text,image,script,linearGradient,radialGradient,use').length, 0);
+        assert.match($('metadata').text(), /ISC License/);
+        $('rect').each((_index, rect) => {
+            const stroke = Number($(rect).attr('stroke-width'));
+            assert.equal((Number($(rect).attr('width')) + stroke) / (Number($(rect).attr('height')) + stroke), CARD_ASPECT_RATIO);
+        });
+        const { data, info } = await sharp(Buffer.from(source)).resize({ width: 512 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        const alpha = (x: number, y: number) => data[(y * info.width + x) * info.channels + 3];
+        assert.equal(alpha(0, 0), 0);
+        assert.equal(alpha(info.width - 1, info.height - 1), 0);
+    }
+    assert.equal(await readFile('public/logo.svg', 'utf8'), await readFile('public/brand/flame-card.svg', 'utf8'));
+    assert.equal(await readFile('src/app/icon.svg', 'utf8'), await readFile('public/logo.svg', 'utf8'));
+});
+
+test('PNG exports and app icons have the promised dimensions and alpha channels', async () => {
+    for (const [file, width, height] of [
+        ['public/brand/smash-cards.png', 2048, undefined],
+        ['public/brand/flame-card.png', 1536, 2048],
+        ['src/app/apple-icon.png', 180, 180],
+    ] as const) {
+        const image = await sharp(file).metadata();
+        assert.equal(image.format, 'png');
+        assert.equal(image.width, width);
+        if (height) assert.equal(image.height, height);
+        assert.equal(image.hasAlpha, true);
+    }
+    const ico = await readFile('src/app/favicon.ico');
+    assert.equal(ico.readUInt16LE(2), 1);
+    assert.equal(ico.readUInt16LE(4), 3);
+    for (const [index, size] of [16, 32, 48].entries()) {
+        const start = 6 + index * 16;
+        assert.equal(ico[start], size);
+        const bytes = ico.readUInt32LE(start + 8);
+        const offset = ico.readUInt32LE(start + 12);
+        const image = await sharp(ico.subarray(offset, offset + bytes)).metadata();
+        assert.equal(image.width, size);
+        assert.equal(image.height, size);
+    }
+});
