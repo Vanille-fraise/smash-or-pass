@@ -3,6 +3,16 @@ import * as repository from '../../db/repositories/deckSeo';
 import { generateDeckDescriptions, generateImageDescription } from './generator';
 import { processSeoJob, type SeoWorkerDependencies } from './worker';
 import { DECK_SEO_LIMITS } from './config';
+import { getResearchReport } from '../../db/repositories/research';
+import { RESEARCH_LIMITS } from '../research/config';
+import { seoResearchQueries } from './research';
+
+async function generateWithResearch(...args: Parameters<SeoWorkerDependencies['generate']>) {
+    let queries: string[] = [];
+    try { queries = seoResearchQueries(await getResearchReport(RESEARCH_LIMITS.historyDays)); }
+    catch { console.warn('[deck-seo] Research unavailable; generating from approved deck content.'); }
+    return generateDeckDescriptions(...args, queries);
+}
 
 export const seoWorkerDependencies: SeoWorkerDependencies = {
     clock: Date.now,
@@ -16,7 +26,7 @@ export const seoWorkerDependencies: SeoWorkerDependencies = {
     finish: repository.finishSeoJob,
     caption: card => generateImageDescription(card.imageURL),
     saveCaption: repository.saveImageDescription,
-    generate: generateDeckDescriptions,
+    generate: generateWithResearch,
     save: repository.saveDeckDescriptions,
 };
 

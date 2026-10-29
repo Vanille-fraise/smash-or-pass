@@ -1,7 +1,7 @@
 import prompts from './prompts.json';
 import { GLM_REQUEST_TIMEOUT_MS } from '../glmConfig';
 
-export const DECK_SEO_VERSION = 'deck-seo-v1';
+export const DECK_SEO_VERSION = 'deck-seo-v2';
 export const CAPTION_VERSION = prompts.version;
 export const DECK_SEO_LIMITS = {
     batchMs: 45_000,

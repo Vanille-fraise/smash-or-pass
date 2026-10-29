@@ -26,6 +26,25 @@ descriptions are selected by locale for meta descriptions, Open Graph, Twitter a
 game structured data; the old authored/template fallback remains while missing,
 invalid or stale.
 
+Generation also reads the latest 90-day research snapshot and supplies the original
+observed playable-deck search phrases, deduplicated across sources/languages.
+Informational, meaning, translation and video queries are excluded. Only phrases
+are sent: no research volumes, site-performance metrics, landing pages, user data
+or Google credentials. Research failure or an empty report falls back to ordinary
+generation from approved content.
+
+The model must judge whether a person typing the complete query would find this
+deck useful and receive the subject, scope and activity they expected. A shared
+franchise or one matching card is insufficient; uncertain and partial matches must
+be ignored. Relevant topics can inform natural localized wording, without changing
+the deck's apparent scope, copying typos or stuffing keywords. This guidance does
+not change dashboard matching or moderation decisions.
+
+The `deck-seo-v2` generation version refreshes older descriptions through the normal
+worker/backfill, reusing existing image captions. Research updates alone do not
+invalidate all descriptions; the latest snapshot is consulted when generation next
+runs, avoiding regeneration after every research refresh.
+
 The source fingerprint includes the title and approved roster (IDs, names, authored
 card descriptions and source URLs), plus generation/prompt versions. Reordering,
 Modal assets and incidental timestamps do not invalidate it. Reads recheck the
