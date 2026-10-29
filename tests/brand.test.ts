@@ -6,6 +6,27 @@ import sharp from 'sharp';
 import { resolveDeckTitle } from '../src/lib/brand/deckTitle';
 import { TOPIC_TITLE_CATALOG, type TopicTitleAsset } from '../src/lib/brand/topicCatalog';
 import { CARD_ASPECT_RATIO } from '../src/lib/card/tokens';
+import metrics from '../src/lib/brand/smash-cards-metrics.json';
+
+const MEASUREMENT_WIDTH = 2048;
+const METRIC_TOLERANCE = 0.15;
+const ALPHA_CHANNEL_INDEX = 3;
+const INK_ALPHA_THRESHOLD = 128;
+
+async function inkBounds(source: string) {
+    const { data, info } = await sharp(Buffer.from(source)).resize({ width: MEASUREMENT_WIDTH }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    let left = info.width, top = info.height, right = 0, bottom = 0;
+    for (let y = 0; y < info.height; y++) {
+        for (let x = 0; x < info.width; x++) {
+            if (data[(y * info.width + x) * info.channels + ALPHA_CHANNEL_INDEX] < INK_ALPHA_THRESHOLD) continue;
+            left = Math.min(left, x);
+            top = Math.min(top, y);
+            right = Math.max(right, x + 1);
+            bottom = Math.max(bottom, y + 1);
+        }
+    }
+    return { left, top, right, bottom };
+}
 
 for (const title of [
     'League of smash skins', 'SMASH, smash! (Smash) — cafés', 'smash-or-pass',
@@ -48,7 +69,7 @@ test('overlapping topic names choose the full wordmark once; regex characters re
 });
 
 test('standalone exports are self-contained vectors with full 3:4 card outlines', async () => {
-    for (const [name, count] of [['smash-cards', 5], ['flame-card', 1]] as const) {
+    for (const [name, count] of [['smash-cards', 5], ['smash-maker', 5], ['flame-card', 1]] as const) {
         const source = await readFile(`public/brand/${name}.svg`, 'utf8');
         const $ = load(source, { xmlMode: true });
         assert.equal($('rect').length, count);
@@ -67,9 +88,40 @@ test('standalone exports are self-contained vectors with full 3:4 card outlines'
     assert.equal(await readFile('src/app/icon.svg', 'utf8'), await readFile('public/logo.svg', 'utf8'));
 });
 
+test('inline metrics match the painted rotated letters, excluding the cards and flame', async () => {
+    const source = await readFile('public/brand/smash-cards.svg', 'utf8');
+    const $ = load(source, { xmlMode: true });
+    const letters = $('svg > g').filter((_index, group) => $(group).children('path').length > 0);
+    const scale = MEASUREMENT_WIDTH / metrics.width;
+    const measured = await Promise.all(letters.toArray().map(group => {
+        const glyph = $(group).clone();
+        glyph.children('rect').remove();
+        return inkBounds($('svg').clone().empty().append(glyph).toString());
+    }));
+    assert.equal(measured.length, 4);
+    const tallest = Math.max(...measured.map(bounds => bounds.bottom - bounds.top)) / scale;
+    const center = (Math.min(...measured.map(bounds => bounds.top)) + Math.max(...measured.map(bounds => bounds.bottom))) / (2 * scale);
+    assert.ok(Math.abs(tallest - metrics.letterHeight) < METRIC_TOLERANCE);
+    assert.ok(Math.abs(center - metrics.letterCenterY) < METRIC_TOLERANCE);
+});
+
+test('MAKER is white, centered beneath the fan, and clear of the export edges', async () => {
+    const source = await readFile('public/brand/smash-maker.svg', 'utf8');
+    const $ = load(source, { xmlMode: true });
+    assert.equal($('#maker path').attr('fill'), '#ffffff');
+    const maker = await inkBounds($('svg').clone().empty().append($('#maker').clone()).toString());
+    assert.ok(Math.abs((maker.left + maker.right) / 2 - MEASUREMENT_WIDTH / 2) <= 1);
+    const scale = MEASUREMENT_WIDTH / metrics.width;
+    assert.ok(maker.top > metrics.height * scale);
+    assert.ok(maker.bottom < Number($('svg').attr('height')) * scale);
+    const { data, info } = await sharp('public/brand/smash-maker.png').ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.ok(data.some((value, index) => index % info.channels === ALPHA_CHANNEL_INDEX && value === 0));
+});
+
 test('PNG exports and app icons have the promised dimensions and alpha channels', async () => {
     for (const [file, width, height] of [
         ['public/brand/smash-cards.png', 2048, undefined],
+        ['public/brand/smash-maker.png', 2048, undefined],
         ['public/brand/flame-card.png', 1536, 2048],
         ['src/app/apple-icon.png', 180, 180],
     ] as const) {

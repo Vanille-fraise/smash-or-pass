@@ -14,6 +14,8 @@ const ICO_SIZES = [16, 32, 48];
 const APPLE_SIZE = 180;
 const APPLE_SAFE_RATIO = 0.8;
 const SVG_PADDING = 1;
+const MAKER_GAP_CAP_RATIO = 0.5;
+const PATH_POINT_KEYS = [['x', 'y'], ['x1', 'y1'], ['x2', 'y2']];
 const ICON_COORDINATE_SIZE = 24;
 const DRAW_ORDER = [0, 4, 1, 3, 2];
 const TRANSPARENT = { r: 0, g: 0, b: 0, alpha: 0 };
@@ -28,6 +30,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
 
 const fontBytes = await readFile(FONT_PATH);
 const fontLicense = await readFile(path.join(ROOT, 'src/assets/fonts/OFL.txt'), 'utf8');
+const makerOutline = JSON.parse(await readFile(path.join(ROOT, 'src/assets/brand/maker-outline.json'), 'utf8'));
 const font = opentype.parse(fontBytes.buffer.slice(fontBytes.byteOffset, fontBytes.byteOffset + fontBytes.byteLength));
 const { width, height, radius, stroke, letterSize, flameWidth, flameHeight, flameStroke } = BRAND_CARD;
 const capBounds = font.getPath('H', 0, 0, letterSize).getBoundingBox();
@@ -35,28 +38,54 @@ const capHeight = capBounds.y2 - capBounds.y1;
 const number = value => Number(value.toFixed(5));
 const escapeXml = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
+function cardGlyph(letter) {
+    const bounds = font.getPath(letter, 0, 0, letterSize).getBoundingBox();
+    return font.getPath(letter, (width - bounds.x1 - bounds.x2) / 2, (height - bounds.y1 - bounds.y2) / 2, letterSize);
+}
+
 function cardContent(letter) {
     const inset = stroke / 2;
     const face = `<rect x="${inset}" y="${inset}" width="${width - stroke}" height="${height - stroke}" rx="${radius - inset}" fill="${BRAND_COLORS.white}" stroke="${BRAND_COLORS.black}" stroke-width="${stroke}"/>`;
     if (!letter) {
         return `${face}<g transform="translate(${(width - flameWidth) / 2} ${(height - flameHeight) / 2}) scale(${flameWidth / ICON_COORDINATE_SIZE} ${flameHeight / ICON_COORDINATE_SIZE})"><path d="${FLAME_PATH}" fill="${BRAND_COLORS.black}" stroke="${BRAND_COLORS.black}" stroke-width="${flameStroke}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
     }
-    const bounds = font.getPath(letter, 0, 0, letterSize).getBoundingBox();
-    const glyph = font.getPath(letter, (width - bounds.x1 - bounds.x2) / 2, (height - bounds.y1 - bounds.y2) / 2, letterSize);
-    return `${face}<path fill="${BRAND_COLORS.black}" d="${glyph.toPathData({ decimalPlaces: 4, flipY: false })}"/>`;
+    return `${face}<path fill="${BRAND_COLORS.black}" d="${cardGlyph(letter).toPathData({ decimalPlaces: 4, flipY: false })}"/>`;
+}
+
+function fanPoint(x, y, index) {
+    const card = BRAND_FAN[index];
+    const angle = card.angle * Math.PI / 180;
+    return {
+        x: index * (width - BRAND_CARD.overlap) + width / 2 + (x - width / 2) * Math.cos(angle) - (y - height / 2) * Math.sin(angle),
+        y: card.lift + height / 2 + (x - width / 2) * Math.sin(angle) + (y - height / 2) * Math.cos(angle),
+    };
 }
 
 function fanBounds() {
-    const corners = BRAND_FAN.flatMap((card, index) => {
-        const angle = card.angle * Math.PI / 180;
-        return [[0, 0], [width, 0], [0, height], [width, height]].map(([x, y]) => ({
-            x: index * (width - BRAND_CARD.overlap) + width / 2 + (x - width / 2) * Math.cos(angle) - (y - height / 2) * Math.sin(angle),
-            y: card.lift + height / 2 + (x - width / 2) * Math.sin(angle) + (y - height / 2) * Math.cos(angle),
-        }));
-    });
+    const corners = BRAND_FAN.flatMap((_card, index) =>
+        [[0, 0], [width, 0], [0, height], [width, height]].map(([x, y]) => fanPoint(x, y, index)));
     const left = Math.min(...corners.map(point => point.x)) - SVG_PADDING;
     const top = Math.min(...corners.map(point => point.y)) - SVG_PADDING;
     return { left, top, width: Math.max(...corners.map(point => point.x)) + SVG_PADDING - left, height: Math.max(...corners.map(point => point.y)) + SVG_PADDING - top };
+}
+
+function fanLetterBounds() {
+    return BRAND_FAN.flatMap((card, index) => {
+        if (!card.letter) return [];
+        const glyph = cardGlyph(card.letter);
+        // Transform the curves before measuring: rotating a bounding box overestimates the ink.
+        glyph.commands = glyph.commands.map(command => {
+            const transformed = { ...command };
+            for (const [xKey, yKey] of PATH_POINT_KEYS) {
+                if (command[xKey] === undefined) continue;
+                const point = fanPoint(command[xKey], command[yKey], index);
+                transformed[xKey] = point.x;
+                transformed[yKey] = point.y;
+            }
+            return transformed;
+        });
+        return [glyph.getBoundingBox()];
+    });
 }
 
 function svg(viewBox, content) {
@@ -82,31 +111,40 @@ function buildIco(entries) {
 }
 
 const bounds = fanBounds();
-const fan = svg(bounds, DRAW_ORDER.map(index => {
+const fanContent = DRAW_ORDER.map(index => {
     const card = BRAND_FAN[index];
     return `<g transform="translate(${index * (width - BRAND_CARD.overlap)} ${card.lift}) rotate(${card.angle} ${width / 2} ${height / 2})">${cardContent(card.letter)}</g>`;
-}).join(''));
+}).join('');
+const fan = svg(bounds, fanContent);
+const makerScale = capHeight / makerOutline.height;
+const makerX = bounds.left + (bounds.width - makerOutline.width * makerScale) / 2;
+const makerY = bounds.top + bounds.height + capHeight * MAKER_GAP_CAP_RATIO;
+const stacked = svg({ ...bounds, height: makerY + capHeight + SVG_PADDING - bounds.top }, `${fanContent}<g id="maker" transform="translate(${number(makerX)} ${number(makerY)}) scale(${makerScale})"><path fill="${BRAND_COLORS.white}" d="${makerOutline.path}"/></g>`);
 const single = svg({ left: 0, top: 0, width, height }, cardContent(null));
 const raster = source => sharp(Buffer.from(source), { density: 288 });
-const [fanPng, cardPng, iconPngs, appleMark] = await Promise.all([
+const [fanPng, stackedPng, cardPng, iconPngs, appleMark] = await Promise.all([
     raster(fan).resize({ width: PNG_FAN_WIDTH }).png().toBuffer(),
+    raster(stacked).resize({ width: PNG_FAN_WIDTH }).png().toBuffer(),
     raster(single).resize({ height: PNG_CARD_HEIGHT }).png().toBuffer(),
     Promise.all(ICO_SIZES.map(async size => ({ size, png: await raster(single).resize(size, size, { fit: 'contain', background: TRANSPARENT }).png().toBuffer() }))),
     raster(single).resize({ height: APPLE_SIZE * APPLE_SAFE_RATIO }).png().toBuffer(),
 ]);
 const apple = await sharp({ create: { width: APPLE_SIZE, height: APPLE_SIZE, channels: 4, background: TRANSPARENT } }).composite([{ input: appleMark, gravity: 'centre' }]).png().toBuffer();
+const letters = fanLetterBounds();
 const metrics = {
-    width: number(bounds.width), height: number(bounds.height), capHeight: number(capHeight),
-    baseline: number(BRAND_FAN[1].lift + height / 2 + capHeight / 2 - bounds.top),
+    width: number(bounds.width), height: number(bounds.height),
+    letterHeight: number(Math.max(...letters.map(letter => letter.y2 - letter.y1))),
+    letterCenterY: number((Math.min(...letters.map(letter => letter.y1)) + Math.max(...letters.map(letter => letter.y2))) / 2 - bounds.top),
 };
 await mkdir(OUTPUT, { recursive: true });
 const outputs = [
     ['public/brand/smash-cards.svg', fan], ['public/brand/smash-cards.png', fanPng],
+    ['public/brand/smash-maker.svg', stacked], ['public/brand/smash-maker.png', stackedPng],
     ['public/brand/flame-card.svg', single], ['public/brand/flame-card.png', cardPng],
     ['public/logo.svg', single], ['src/app/icon.svg', single],
     ['src/app/apple-icon.png', apple], ['src/app/favicon.ico', buildIco(iconPngs)],
     ['src/lib/brand/smash-cards-metrics.json', `${JSON.stringify(metrics, null, 2)}\n`],
-    ['public/brand/LICENSES.md', `# Brand asset notices\n\nThe flame is adapted from Lucide (https://lucide.dev/icons/flame).\n\n${LUCIDE_NOTICE}\n\nThe outlined lettering uses the bundled Geist font.\n\n${fontLicense}`],
+    ['public/brand/LICENSES.md', `# Brand asset notices\n\nThe flame is adapted from Lucide (https://lucide.dev/icons/flame).\n\n${LUCIDE_NOTICE}\n\nThe card lettering uses the bundled Geist font. The MAKER artwork is outlined Arial Bold with 0.05em tracking, matching the app's field labels. No Arial font software is included.\n\n${fontLicense}`],
 ];
 for (const [file, bytes] of outputs) await writeFile(path.join(ROOT, file), bytes);
 console.log(`Generated ${outputs.length} brand assets and metrics.`);

@@ -16,7 +16,7 @@ const TITLE_EXAMPLES = [
     'League of Legends Champions', 'Smash! SMASH? smash.',
     'My favourite smash characters across every universe and all of their alternate skins',
 ];
-const EXPORTS = ['smash-cards', 'flame-card'] as const;
+const EXPORTS = ['smash-cards', 'smash-maker', 'flame-card'] as const;
 
 export default async function BrandTitlePreview({ params, searchParams }: {
     params: Promise<{ lang: string }>;

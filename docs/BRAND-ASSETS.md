@@ -1,21 +1,24 @@
 # Flame-card branding and deck titles
 
-Run `npm run brand:generate` after changing `src/lib/brand/tokens.ts` or the bundled Geist Black face. The committed generator uses the locked development dependency `opentype.js` and existing Sharp; it needs no service, credentials, system fonts, or network access. Commit its generated assets and title metrics together.
+Run `npm run brand:generate` after changing `src/lib/brand/tokens.ts`, the bundled Geist Black face, or the local MAKER outline source. The committed generator uses the locked development dependency `opentype.js` and existing Sharp; it needs no service, credentials, system fonts, or network access. Commit its generated assets and title metrics together.
 
 ## Exports
 
 - `public/brand/smash-cards.svg` and `.png`: five-card SMASH fan, filled flame center, outlined Geist lettering, transparent background. PNG width: 2048 pixels; height follows the SVG viewBox.
+- `public/brand/smash-maker.svg` and `.png`: the same fan above centered white MAKER lettering. PNG width: 2048 pixels; height follows the SVG viewBox. This is an additional export; navigation, recap branding, and browser icons continue using the single flame card.
 - `public/brand/flame-card.svg` and `.png`: the middle card alone, transparent outside its rounded outline. PNG: 1536 × 2048.
 - `public/logo.svg` and `src/app/icon.svg`: generated copies of the single-card vector used by navigation, recap images, and browser metadata.
 - `src/app/favicon.ico`: transparent PNG-in-ICO entries at 16, 32, and 48 pixels.
 - `src/app/apple-icon.png`: 180 × 180, single card at the existing 80% height safe zone.
-- `src/lib/brand/smash-cards-metrics.json`: viewBox size, letter cap height, and baseline used to scale the inline fan. Its printed letters match the heading's cap height; the card outlines deliberately extend beyond the letters.
+- `src/lib/brand/smash-cards-metrics.json`: viewBox size, tallest rotated letter height, and vertical center of the combined letter ink. The generator measures transformed glyph curves, excluding card outlines and the flame. Inline sizing fits the tallest letter to the heading's cap height and aligns the ink center to the heading's capital center; the cards extend beyond the letters.
 
 Every card's outer outline is 3:4. SVG lettering is paths, with no font or image dependencies. The generator derives all exports from the same geometry and preserves complete outlines inside their viewBoxes.
 
 ## Attribution
 
 The filled flame adapts [Lucide's flame](https://github.com/lucide-icons/lucide/blob/main/icons/flame.svg), under the [ISC license](https://lucide.dev/license). Its notice is embedded in each generated SVG and included in `public/brand/LICENSES.md`. The fan's lettering uses the already bundled Geist Black face; its SIL Open Font License is also copied into that notices file from `src/assets/fonts/OFL.txt`. Distribute the notices alongside PNG exports.
+
+MAKER matches `Text variant="label"`: inherited Arial, weight 600 (the Arial Bold face), uppercase, and `0.05em` tracking, using the app's white for this logo. `src/assets/brand/maker-outline.json` stores only the outlined word artwork, created from macOS Arial Bold with `opentype.js`; Arial font software is not bundled or needed to regenerate assets. The generator scales this outline to the fan's unrotated letter cap height, centers its visible bounds beneath the fan, and leaves a half-cap-height gap. To revise the lettering, replace this local outline and its width/height metadata before regenerating; keep its top-left ink bound at the origin.
 
 ## Approved topic catalog
 

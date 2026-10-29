@@ -4,10 +4,11 @@ import { resolveDeckTitle } from '../lib/brand/deckTitle';
 import metrics from '../lib/brand/smash-cards-metrics.json';
 import styles from './DeckTitle.module.css';
 
+const CAP_CENTER = 0.5;
 const SMASH_SIZE = {
-    width: `calc(1cap * ${metrics.width / metrics.capHeight})`,
-    height: `calc(1cap * ${metrics.height / metrics.capHeight})`,
-    verticalAlign: `calc(-1cap * ${(metrics.height - metrics.baseline) / metrics.capHeight})`,
+    width: `calc(1cap * ${metrics.width / metrics.letterHeight})`,
+    height: `calc(1cap * ${metrics.height / metrics.letterHeight})`,
+    verticalAlign: `calc(1cap * ${CAP_CENTER - (metrics.height - metrics.letterCenterY) / metrics.letterHeight})`,
 };
 
 export default function DeckTitle({ title }: { title: string }) {
