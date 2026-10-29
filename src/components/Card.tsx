@@ -23,6 +23,7 @@ import {
   type ParallaxCardKind,
 } from "../lib/parallaxPreview";
 import { easeInOutCubic, easeOutCubic } from "../lib/easing";
+import { describeSwipeMotion, type SwipeExitMode, type SwipeInputSource, type SwipeMotion } from "../lib/card/swipeMotion";
 import {
   SWIPE_THRESHOLD_PX,
   SWIPE_THRESHOLD_CARD_WIDTH_RATIO,
@@ -73,7 +74,10 @@ export type CardProps = {
   name: string;
   description?: string;
   imageSrc?: string;
-  onSwipe: (direction: SwipeDirection, id: string) => void;
+  onSwipe: (direction: SwipeDirection, id: string, motion?: SwipeMotion) => void;
+  // Opt-in preview exit: measure the viewport and report the completed motion.
+  // The default preserves production's existing device-specific swipe path.
+  swipeExitMode?: SwipeExitMode;
   disabled?: boolean;
 
   priority?: boolean;
@@ -158,6 +162,7 @@ type SwipeAnimation = {
   targetY: number;
   durationMs: number;
   timingFunction: "ease" | "linear";
+  motion?: SwipeMotion;
 };
 
 // Desktop hover only: the card box is 3:4 (taller than wide) and the pointer is
@@ -166,9 +171,10 @@ type SwipeAnimation = {
 // rotation to keep the hover tilt visually balanced. Phone device-tilt is
 // isotropic by design (see DEVICE_TILT_SATURATION_DEG) and uses 1.
 const DESKTOP_HOVER_PITCH_SCALE = 0.79;
+const SWIPE_VERTICAL_DRAG_SCALE = 0.7;
 
 const Card = React.forwardRef<CardHandle, CardProps>(
-  ({ id, name, description, imageSrc, onSwipe, disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams, variant = "swipe", verdict, verdictLabel, children, className, onClick }, ref) => {
+  ({ id, name, description, imageSrc, onSwipe, swipeExitMode = "default", disabled, priority = false, onDrag, onSwipeProgress, onAbandon, monochrome, grabOnly = false, onGrabChange, physicsGrab = false, dragScale = 1, depthSrc, kind, params, colorAlgorithm, precomputed, invertDepth, showSubjectShadow, edgeSmoothCells, edgeJumpSmooth, grabBubbleScale, edition, holoParams, holoTexture, circleHoloParams, fireworkHoloParams, textureFormulaParams, variant = "swipe", verdict, verdictLabel, children, className, onClick }, ref) => {
     const cardRef = useRef<HTMLDivElement | null>(null);
     const innerContentRef = useRef<HTMLDivElement | null>(null);
     const startXRef = useRef<number>(0);
@@ -405,9 +411,10 @@ const Card = React.forwardRef<CardHandle, CardProps>(
         currentDx: number,
         currentDy: number,
         velocityX: number,
-        velocityY: number
+        velocityY: number,
+        source: SwipeInputSource
       ): SwipeAnimation => {
-        if (!isPhoneViewport) {
+        if (!isPhoneViewport && swipeExitMode === "default") {
           return {
             targetX: direction === "right" ? SWIPE_ANIMATION_DISTANCE : -SWIPE_ANIMATION_DISTANCE,
             targetY: currentDy,
@@ -420,10 +427,13 @@ const Card = React.forwardRef<CardHandle, CardProps>(
         const cardWidth = cardRect?.width ?? cardRef.current?.offsetWidth ?? SWIPE_THRESHOLD_PX;
         const exitPadding = cardWidth * SWIPE_EXIT_PADDING_RATIO;
 
-        const targetX =
+        let targetX =
           direction === "right"
             ? currentDx + (window.innerWidth - (cardRect?.left ?? 0)) + exitPadding
             : currentDx - ((cardRect?.right ?? cardWidth) + exitPadding);
+        if (swipeExitMode === "viewport") {
+          targetX = direction === "right" ? Math.max(currentDx, targetX) : Math.min(currentDx, targetX);
+        }
         const remainingDistance = Math.abs(targetX - currentDx);
         const viewportWidthSpeedMultiplier = getViewportWidthSpeedMultiplier();
         const releaseSpeed = Math.max(
@@ -433,14 +443,28 @@ const Card = React.forwardRef<CardHandle, CardProps>(
         const rawDuration = remainingDistance / releaseSpeed;
         const durationMs = Math.round(Math.min(SWIPE_ANIMATION_MAX_DURATION_MS, rawDuration));
 
+        const renderedY = currentDy * SWIPE_VERTICAL_DRAG_SCALE;
+        const targetY = (swipeExitMode === "viewport" ? renderedY : currentDy) + velocityY * durationMs;
+        const motion = swipeExitMode === "viewport" && cardRect ? describeSwipeMotion({
+          direction,
+          source,
+          rect: cardRect,
+          releaseVelocity: { x: velocityX, y: velocityY },
+          delta: { x: targetX - currentDx, y: targetY - renderedY },
+          resolvedSpeed: releaseSpeed,
+          durationMs,
+          startedAtMs: performance.now(),
+          viewportWidth: window.innerWidth,
+        }) : undefined;
         return {
           targetX,
-          targetY: currentDy + velocityY * durationMs,
+          targetY,
           durationMs,
-          timingFunction: "ease",
+          timingFunction: swipeExitMode === "viewport" ? "linear" : "ease",
+          motion,
         };
       },
-      [getViewportWidthSpeedMultiplier, isPhoneViewport]
+      [getViewportWidthSpeedMultiplier, isPhoneViewport, swipeExitMode]
     );
 
     const completeSwipeAfterAnimation = useCallback(
@@ -450,7 +474,8 @@ const Card = React.forwardRef<CardHandle, CardProps>(
         currentDx: number,
         currentDy: number,
         velocityX: number,
-        velocityY: number
+        velocityY: number,
+        motion?: SwipeMotion
       ) => {
         if (onDrag) {
           onDrag(
@@ -463,7 +488,8 @@ const Card = React.forwardRef<CardHandle, CardProps>(
         window.setTimeout(() => {
           if (onDrag) onDrag(SWIPE_PROGRESS_MIN);
           onSwipeProgress?.(SWIPE_PROGRESS_MIN);
-          onSwipe(direction, id);
+          if (motion) onSwipe(direction, id, motion);
+          else onSwipe(direction, id);
         }, durationMs);
       },
       [getDragFeedbackIntensity, id, isPhoneViewport, onDrag, onSwipe, onSwipeProgress]
@@ -475,9 +501,10 @@ const Card = React.forwardRef<CardHandle, CardProps>(
         currentDx: number,
         currentDy: number,
         velocityX: number,
-        velocityY: number
+        velocityY: number,
+        source: SwipeInputSource
       ) => {
-        const animation = createSwipeAnimation(direction, currentDx, currentDy, velocityX, velocityY);
+        const animation = createSwipeAnimation(direction, currentDx, currentDy, velocityX, velocityY, source);
 
         setSwipeAnimation(animation);
         setIsDragging(false);
@@ -487,7 +514,8 @@ const Card = React.forwardRef<CardHandle, CardProps>(
           currentDx,
           currentDy,
           velocityX,
-          velocityY
+          velocityY,
+          animation.motion
         );
       },
       [completeSwipeAfterAnimation, createSwipeAnimation]
@@ -499,7 +527,8 @@ const Card = React.forwardRef<CardHandle, CardProps>(
         currentDx: number,
         currentDy: number,
         velocityX: number,
-        velocityY: number
+        velocityY: number,
+        source: SwipeInputSource = "drag"
       ) => {
         if (direction === "right") {
           setIsStamping(true);
@@ -508,14 +537,14 @@ const Card = React.forwardRef<CardHandle, CardProps>(
             playStampSound();
             playLikeSound();
             setIsStamping(false);
-            animateSwipeOut(direction, currentDx, currentDy, velocityX, velocityY);
+            animateSwipeOut(direction, currentDx, currentDy, velocityX, velocityY, source);
           }, STAMP_DURATION_MS);
 
           return;
         }
 
         playNopeSound();
-        animateSwipeOut(direction, currentDx, currentDy, velocityX, velocityY);
+        animateSwipeOut(direction, currentDx, currentDy, velocityX, velocityY, source);
       },
       [animateSwipeOut, playLikeSound, playNopeSound, playStampSound]
     );
@@ -779,9 +808,9 @@ const Card = React.forwardRef<CardHandle, CardProps>(
         if (direction === "right") {
           setDragDx(stampedDragDx);
           setDragDy(0);
-          beginSwipe(direction, stampedDragDx, 0, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0);
+          beginSwipe(direction, stampedDragDx, 0, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0, "programmatic");
         } else {
-          beginSwipe(direction, dragDx, dragDy, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0);
+          beginSwipe(direction, dragDx, dragDy, SWIPE_ANIMATION_MIN_SPEED_PX_PER_MS, 0, "programmatic");
         }
       }
     }), [beginSwipe, dragDx, dragDy, getSwipeThreshold, isStamping, onSwipeProgress, swipeAnimation]);
@@ -793,7 +822,7 @@ const Card = React.forwardRef<CardHandle, CardProps>(
     const translateX = swipeAnimation
       ? swipeAnimation.targetX
       : dragDx;
-    const translateY = swipeAnimation ? swipeAnimation.targetY : dragDy * 0.7;
+    const translateY = swipeAnimation ? swipeAnimation.targetY : dragDy * SWIPE_VERTICAL_DRAG_SCALE;
     const opacity = swipeAnimation ? 0 : 1;
 
     const labelOpacity = isStamping ? 1 : Math.min(1, Math.abs(dragDx) / swipeThreshold);

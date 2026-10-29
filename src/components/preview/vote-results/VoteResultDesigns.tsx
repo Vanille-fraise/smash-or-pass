@@ -1,69 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import type { CSSProperties } from "react";
-import { CARD_ASPECT_RATIO, VERDICT_PASS_COLOR, VERDICT_SMASH_COLOR } from "../../../lib/card/tokens";
-import { PERCENT_SCALE, formatExactVotes, formatShare, formatVotes, getVoteStats, type VoteResult } from "./voteResultData";
+import { VERDICT_PASS_COLOR, VERDICT_SMASH_COLOR } from "../../../lib/card/tokens";
+import { Count, Identity, Portrait, ResultStatus, ShareBar, SplitBar, VerdictIcon, type DesignProps } from "./VoteResultParts";
+import RollingVoteResult from "./RollingVoteResult";
 import styles from "./VoteResults.module.css";
 
-type DesignProps = { result: VoteResult };
-type Verdict = "pass" | "smash";
-const PORTRAIT_WIDTH = 96;
-const PORTRAIT_HEIGHT = PORTRAIT_WIDTH / CARD_ASPECT_RATIO;
 export const VOTE_RESULT_GROUPS = ["Native", "Experimental"] as const;
-
-function VerdictIcon({ verdict }: { verdict: Verdict }) {
-    return (
-        <svg className={styles.verdictIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            {verdict === "pass"
-                ? <path d="m6 6 12 12M18 6 6 18" />
-                : <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />}
-        </svg>
-    );
-}
-
-function Portrait({ result, className = "" }: DesignProps & { className?: string }) {
-    return <Image className={`${styles.portrait} ${className}`} src={result.card.imageSrc} alt="" width={PORTRAIT_WIDTH} height={PORTRAIT_HEIGHT} unoptimized />;
-}
-
-function Identity({ result, portrait = true }: DesignProps & { portrait?: boolean }) {
-    return (
-        <div className={styles.identity}>
-            {portrait && <Portrait result={result} />}
-            <div className={styles.identityText}>
-                <strong title={result.card.name}>{result.card.name}</strong>
-                <span className={styles.choice} data-choice={result.choice}>
-                    <VerdictIcon verdict={result.choice} />
-                    {result.choice === "smash" ? "You smashed" : "You passed"}
-                </span>
-            </div>
-        </div>
-    );
-}
-
-function Count({ result, verdict, share = false }: DesignProps & { verdict: Verdict; share?: boolean }) {
-    const count = verdict === "smash" ? result.smashes : result.passes;
-    const stats = getVoteStats(result);
-    const label = verdict === "smash" ? "Smash" : "Pass";
-    const exactLabel = `${formatExactVotes(count)} ${verdict} votes`;
-    return (
-        <div className={styles.count} data-verdict={verdict} data-chosen={result.choice === verdict}>
-            <span className={styles.countLabel}><VerdictIcon verdict={verdict} />{label}</span>
-            <strong tabIndex={0} title={exactLabel} aria-label={exactLabel}>{formatVotes(count)}</strong>
-            {share && <span className={styles.share}>{formatShare(verdict === "smash" ? stats.smashShare : stats.passShare)}</span>}
-        </div>
-    );
-}
-
-function ShareBar({ result, verdict }: DesignProps & { verdict: Verdict }) {
-    const stats = getVoteStats(result);
-    const share = verdict === "smash" ? stats.smashShare : stats.passShare;
-    return <div className={styles.shareBar} data-verdict={verdict} style={{ "--share": `${share * PERCENT_SCALE}%` } as CSSProperties} aria-hidden="true"><span /></div>;
-}
-
-function SplitBar({ result }: DesignProps) {
-    return <div className={styles.splitBar} aria-hidden="true"><ShareBar result={result} verdict="pass" /><ShareBar result={result} verdict="smash" /></div>;
-}
+export const DEFAULT_VOTE_RESULT_DESIGN_ID = "portrait";
 
 function Inline({ result }: DesignProps) {
     return (
@@ -73,16 +17,6 @@ function Inline({ result }: DesignProps) {
                 <Identity result={result} portrait={false} />
                 <div className={styles.inlineCounts}><Count result={result} verdict="pass" /><Count result={result} verdict="smash" /></div>
             </div>
-        </div>
-    );
-}
-
-function CenteredPortrait({ result }: DesignProps) {
-    return (
-        <div className={`${styles.design} ${styles.centered}`}>
-            <div className={styles.portraitVotes}><Count result={result} verdict="pass" /><ShareBar result={result} verdict="pass" /></div>
-            <div className={styles.portraitCenter}><Portrait result={result} /><Identity result={result} portrait={false} /></div>
-            <div className={styles.portraitVotes}><Count result={result} verdict="smash" /><ShareBar result={result} verdict="smash" /></div>
         </div>
     );
 }
@@ -180,7 +114,7 @@ function SwipeEcho({ result }: DesignProps) {
 
 export const VOTE_RESULT_DESIGNS = [
     { id: "inline", name: "Inline", group: "Native", Component: Inline },
-    { id: "portrait", name: "Portrait", group: "Native", Component: CenteredPortrait },
+    { id: "portrait", name: "Portrait", group: "Native", Component: RollingVoteResult },
     { id: "rows", name: "Rows", group: "Native", Component: Rows },
     { id: "paired", name: "Paired totals", group: "Native", Component: PairedTotals },
     { id: "attached", name: "Attached recap", group: "Native", Component: AttachedRecap },
@@ -191,9 +125,8 @@ export const VOTE_RESULT_DESIGNS = [
     { id: "echo", name: "Swipe echo", group: "Experimental", Component: SwipeEcho },
 ] as const;
 
-export default function VoteResultPanel({ result, design }: DesignProps & { design: (typeof VOTE_RESULT_DESIGNS)[number] }) {
+export default function VoteResultPanel({ result, design, resetKey }: DesignProps & { resetKey?: string; design: (typeof VOTE_RESULT_DESIGNS)[number] }) {
     const { Component } = design;
-    const { total } = getVoteStats(result);
     return (
         <section
             className={styles.resultPanel}
@@ -202,8 +135,8 @@ export default function VoteResultPanel({ result, design }: DesignProps & { desi
             data-card-id={result.card.id}
             style={{ "--vote-pass": VERDICT_PASS_COLOR, "--vote-smash": VERDICT_SMASH_COLOR } as CSSProperties}
         >
-            <div className={styles.resultContent} key={result.sequence}><Component result={result} /></div>
-            <p className={styles.srOnly} role="status">{result.card.name}: {formatExactVotes(result.passes)} pass votes and {formatExactVotes(result.smashes)} smash votes. You chose {result.choice}. {total === 0 ? "No community votes yet." : ""}</p>
+            <div className={styles.resultContent} key={design.id === DEFAULT_VOTE_RESULT_DESIGN_ID ? `${design.id}-${resetKey ?? "default"}` : result.sequence}><Component result={result} /></div>
+            {design.id !== DEFAULT_VOTE_RESULT_DESIGN_ID && <ResultStatus result={result} />}
         </section>
     );
 }

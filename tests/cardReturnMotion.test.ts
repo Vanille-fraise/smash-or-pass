@@ -1,0 +1,200 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { DRAG_VELOCITY_MAX_PX_PER_MS } from "../src/lib/constants";
+import { describeSwipeMotion, type SwipeMotion } from "../src/lib/card/swipeMotion";
+import { FULL_TURN_DEG, rollCenterOffset, rollPoseFromCenter, rollTransformOrigin, settleRollPose } from "../src/lib/card/rollMotion";
+import {
+    BAR_KICK_MS, BAR_PEAK_SHARE, BAR_SETTLE_MS, MAX_RETURN_DURATION_MS, MAX_RETURN_ROTATIONS,
+    MILLISECONDS_PER_SECOND, MIN_RETURN_DURATION_MS, MIN_RETURN_ROTATIONS, PROGRAMMATIC_RETURN_ROTATIONS,
+    barPeakShares, makeReturnMotion, returnRotations, type ReturnMotion,
+} from "../src/lib/card/returnMotion";
+import { ReturnCoordinator } from "../src/components/preview/vote-results/ReturnCoordinator";
+import { withModuleStubs } from "./helpers/moduleStubs";
+
+const TARGET = { x: 640, y: 140 };
+const MINI_SIZE = { width: 72, height: 96 };
+const RECT = { left: 490, top: 250, width: 300, height: 400 };
+const TOLERANCE = 1e-9;
+const near = (actual: number, expected: number) => assert.ok(Math.abs(actual - expected) < TOLERANCE, `${actual} ≠ ${expected}`);
+function swipe(direction: "left" | "right" = "right", overrides: Partial<SwipeMotion> = {}): SwipeMotion {
+    const sign = direction === "right" ? 1 : -1;
+    return { ...describeSwipeMotion({ direction, source: "drag", rect: RECT, releaseVelocity: { x: sign, y: 0.2 },
+        delta: { x: sign * 800, y: 40 }, resolvedSpeed: 4, durationMs: 200, startedAtMs: 100, viewportWidth: 1280 }), ...overrides };
+}
+
+test("exit metadata retains rendered geometry and resolves a finite continuation velocity", () => {
+    const motion = swipe();
+    assert.deepEqual(motion.rect, RECT);
+    assert.deepEqual(motion.exitCenter, { x: 1440, y: 490 });
+    assert.deepEqual(motion.exitVelocity, { x: 4, y: 0.2 });
+    for (const direction of ["left", "right"] as const) {
+        const zero = describeSwipeMotion({ direction, source: "drag", rect: RECT, releaseVelocity: { x: 0, y: 0 },
+            delta: { x: 0, y: 0 }, resolvedSpeed: 4, durationMs: 0, startedAtMs: 100, viewportWidth: 1280 });
+        assert.equal(zero.exitVelocity.x, direction === "right" ? 4 : -4);
+        assert.equal(zero.exitVelocity.y, 0);
+        assert.ok(Number.isFinite(makeReturnMotion(zero, TARGET, MINI_SIZE).startedAtMs));
+    }
+});
+
+test("hidden travel starts at the exact one-card-width boundary with continued vertical trajectory", () => {
+    for (const direction of ["left", "right"] as const) {
+        const motion = swipe(direction);
+        const path = makeReturnMotion(motion, TARGET, MINI_SIZE);
+        const edge = direction === "right" ? motion.viewportWidth : 0;
+        const sign = direction === "right" ? 1 : -1;
+        near(path.source.x - sign * RECT.width / 2, edge + sign * RECT.width);
+        const travelMs = Math.abs(path.source.x - motion.exitCenter.x) / Math.abs(motion.exitVelocity.x);
+        near(path.startedAtMs, motion.startedAtMs + motion.durationMs + travelMs);
+        near(path.source.y, motion.exitCenter.y + motion.exitVelocity.y * travelMs);
+    }
+    const beyond = makeReturnMotion(swipe("right", { exitCenter: { x: 3000, y: 70 } }), TARGET, MINI_SIZE);
+    assert.equal(beyond.startedAtMs, 300);
+    assert.equal(beyond.source.y, 70);
+});
+
+test("release speed maps continuously from half to ten turns and programmatic votes use three", () => {
+    for (const fraction of [0, 0.001, 0.25, 0.5, 1, 2]) {
+        const motion = swipe("right", { releaseVelocity: { x: fraction * DRAG_VELOCITY_MAX_PX_PER_MS, y: 0 } });
+        near(returnRotations(motion), MIN_RETURN_ROTATIONS + Math.min(1, fraction) * (MAX_RETURN_ROTATIONS - MIN_RETURN_ROTATIONS));
+        const path = makeReturnMotion(motion, TARGET, MINI_SIZE);
+        near(path.durationMs, MIN_RETURN_DURATION_MS + Math.min(1, fraction) * (MAX_RETURN_DURATION_MS - MIN_RETURN_DURATION_MS));
+    }
+    assert.equal(returnRotations(swipe("left", { source: "programmatic" })), PROGRAMMATIC_RETURN_ROTATIONS);
+    assert.equal(returnRotations(swipe("right", { releaseVelocity: { x: NaN, y: 0 } })), MIN_RETURN_ROTATIONS);
+    near(returnRotations(swipe("left", { releaseVelocity: { x: 0, y: -DRAG_VELOCITY_MAX_PX_PER_MS } })), MAX_RETURN_ROTATIONS);
+});
+
+test("corner compensation starts at the source center and settles upright exactly at the anchor", () => {
+    for (const side of ["left", "right"] as const) {
+        for (const fraction of [0, 0.13, 0.5, 1]) {
+            const path = makeReturnMotion(swipe(side, { releaseVelocity: { x: fraction * DRAG_VELOCITY_MAX_PX_PER_MS, y: 0 } }), TARGET, MINI_SIZE);
+            const offset = rollCenterOffset(path.from.rotationDeg, MINI_SIZE, side);
+            near(TARGET.x + path.from.x + offset.x, path.source.x);
+            near(TARGET.y + path.from.y + offset.y, path.source.y);
+            const halfway = settleRollPose(path.from, 0.5);
+            assert.equal(Math.sign(halfway.rotationDeg - path.from.rotationDeg), side === "right" ? -1 : 1);
+            near(Math.abs(path.from.rotationDeg), path.rotations * FULL_TURN_DEG);
+            assert.equal(rollTransformOrigin(side), side === "right" ? "100% 100%" : "0% 100%");
+            const landed = settleRollPose(path.from, 1);
+            near(landed.x, 0); near(landed.y, 0); near(landed.rotationDeg, 0);
+        }
+    }
+});
+
+test("shared settling preserves the loader's original cubic position and angle calculations", () => {
+    for (const progress of [0, 0.1, 0.25, 0.6, 0.99, 1]) {
+        const keep = Math.pow(1 - progress, 3);
+        const theta = -1.7;
+        const from = { x: -47, y: 93, rotationDeg: theta * 180 / Math.PI };
+        const pose = settleRollPose(from, progress);
+        near(pose.x, from.x * keep); near(pose.y, from.y * keep);
+        near(pose.rotationDeg, theta * keep * 180 / Math.PI);
+    }
+});
+
+test("shared pivot compensation preserves the loader's corner-origin conversion", () => {
+    const size = MINI_SIZE;
+    const center = { x: size.width / 2, y: size.height / 2 };
+    const rendered = { x: -47, y: 93 };
+    for (const side of ["left", "right"] as const) {
+        for (const theta of [-Math.PI, -0.7, 0, 0.4, Math.PI]) {
+            const corner = { x: side === "left" ? 0 : size.width, y: size.height };
+            const rvx = center.x - corner.x, rvy = center.y - corner.y;
+            const pose = rollPoseFromCenter(rendered, center, theta * 180 / Math.PI, size, side);
+            near(pose.x, rendered.x - corner.x - (Math.cos(theta) * rvx - Math.sin(theta) * rvy));
+            near(pose.y, rendered.y - corner.y - (Math.sin(theta) * rvx + Math.cos(theta) * rvy));
+        }
+    }
+});
+
+function flight(startedAtMs: number, durationMs: number): ReturnMotion {
+    return { side: "right", source: { x: 1730, y: 450 }, startedAtMs, durationMs, rotations: 3, from: { x: 1090, y: 310, rotationDeg: 1080 } };
+}
+
+test("the coordinator hides fictional travel, overlaps flights, and publishes only structural changes", () => {
+    const coordinator = new ReturnCoordinator({ sequence: 0, name: "seed" });
+    let publications = 0;
+    coordinator.subscribe(() => publications++);
+    coordinator.schedule({ sequence: 1, name: "first" }, flight(100, 1000));
+    coordinator.schedule({ sequence: 2, name: "second" }, flight(200, 1000));
+    coordinator.advance(99);
+    assert.equal(publications, 0);
+    assert.equal(coordinator.getSnapshot().flights.length, 0);
+    coordinator.advance(100);
+    coordinator.advance(200);
+    assert.equal(coordinator.getSnapshot().flights.length, 2);
+    const snapshot = coordinator.getSnapshot();
+    const sampled = coordinator.advance(600);
+    assert.equal(sampled.frames.length, 2);
+    assert.equal(coordinator.getSnapshot(), snapshot);
+    assert.equal(publications, 2);
+    assert.equal(coordinator.advance(1100).landed?.name, "first");
+    assert.equal(coordinator.advance(1200).landed?.name, "second");
+    assert.equal(coordinator.hasWork, false);
+    assert.equal(coordinator.getSnapshot().flights.length, 0);
+});
+
+test("overtaken flights finish without replacing or bouncing a newer resting result", () => {
+    const coordinator = new ReturnCoordinator({ sequence: 0 });
+    coordinator.schedule({ sequence: 1 }, flight(100, 1600));
+    coordinator.schedule({ sequence: 2 }, flight(200, 500));
+    coordinator.advance(300);
+    assert.equal(coordinator.advance(700).landed?.sequence, 2);
+    assert.deepEqual(coordinator.getSnapshot().flights.map(f => f.value.sequence), [1]);
+    assert.equal(coordinator.advance(1700).landed, null);
+    assert.equal(coordinator.getSnapshot().resting.sequence, 2);
+    assert.equal(coordinator.pendingCount, 0);
+    coordinator.schedule({ sequence: 2 }, flight(1800, 500));
+    assert.equal(coordinator.pendingCount, 0);
+});
+
+test("delayed frames choose the newest arrival and reset retires every pending flight", () => {
+    const coordinator = new ReturnCoordinator({ sequence: 0 });
+    for (let sequence = 1; sequence <= 100; sequence++) coordinator.schedule({ sequence }, flight(sequence, 500));
+    assert.equal(coordinator.advance(2000).landed?.sequence, 100);
+    assert.equal(coordinator.pendingCount, 0);
+    coordinator.schedule({ sequence: 101 }, flight(3000, 500));
+    coordinator.reset({ sequence: 101 });
+    assert.equal(coordinator.advance(4000).landed, null);
+    assert.deepEqual(coordinator.getSnapshot(), { resting: { sequence: 101 }, flights: [] });
+    coordinator.schedule({ sequence: 102 }, flight(5000, 500));
+    coordinator.clear();
+    assert.equal(coordinator.hasWork, false);
+});
+
+test("bar pulses peak on the opposite side and retarget without a reset or stale settle callback", () => {
+    type Value = { get: () => number; set: (value: number) => void };
+    type Animation = { value: Value; keyframes: number[]; options: { duration: number; times: number[] }; stopped: boolean; stop: () => void };
+    const animations: Animation[] = [];
+    const loadModule = createRequire(__filename);
+    const { VoteBarAnimator } = withModuleStubs(request => request === "framer-motion" ? {
+        animate(value: Value, keyframes: number[], options: Animation["options"]) {
+            const control: Animation = { value, keyframes, options, stopped: false, stop() { this.stopped = true; } };
+            animations.push(control);
+            return control;
+        },
+    } : undefined, () => loadModule("../src/components/preview/vote-results/VoteBarAnimator") as typeof import("../src/components/preview/vote-results/VoteBarAnimator"));
+    const value = (initial: number) => { let current = initial; return { get: () => current, set: (next: number) => { current = next; } }; };
+    const pass = value(0.25), smash = value(0.75);
+    const bars = new VoteBarAnimator({ pass, smash } as ConstructorParameters<typeof VoteBarAnimator>[0]);
+    assert.deepEqual(barPeakShares("right"), { pass: BAR_PEAK_SHARE, smash: 0 });
+    assert.deepEqual(barPeakShares("left"), { pass: 0, smash: BAR_PEAK_SHARE });
+    bars.pulse({ pass: 0.4, smash: 0.6 }, "right");
+    assert.deepEqual(animations[0].keyframes, [0.25, BAR_PEAK_SHARE, 0.4]);
+    assert.deepEqual(animations[1].keyframes, [0.75, 0, 0.6]);
+    near(animations[0].options.duration * MILLISECONDS_PER_SECOND, BAR_KICK_MS + BAR_SETTLE_MS);
+    near(animations[0].options.times[1] * animations[0].options.duration * MILLISECONDS_PER_SECOND, BAR_KICK_MS);
+    for (const current of [{ pass: 1.05, smash: 0.1 }, { pass: 0.62, smash: 0.31 }]) {
+        pass.set(current.pass); smash.set(current.smash);
+        bars.pulse({ pass: 0.7, smash: 0.3 }, "left");
+        assert.ok(animations.slice(0, -2).every(animation => animation.stopped));
+        assert.deepEqual(animations.at(-2)!.keyframes, [current.pass, 0, 0.7]);
+        assert.deepEqual(animations.at(-1)!.keyframes, [current.smash, BAR_PEAK_SHARE, 0.3]);
+        assert.equal(pass.get(), current.pass);
+        assert.equal(smash.get(), current.smash);
+    }
+    bars.settle({ pass: 0, smash: 1 });
+    assert.equal(pass.get(), 0); assert.equal(smash.get(), 1);
+    assert.ok(animations.every(animation => animation.stopped));
+});

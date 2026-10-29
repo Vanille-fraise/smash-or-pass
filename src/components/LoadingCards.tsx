@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef } from "react";
 import styles from "./LoadingCards.module.css";
 import Card from "./Card";
-import { easeInOutCubic, easeOutCubic } from "../lib/easing";
+import { easeInOutCubic } from "../lib/easing";
+import { CARD_ASPECT_RATIO, CARD_RADIUS_PX as CARD_CORNER_RADIUS_PX } from "../lib/card/tokens";
+import { rollPoseFromCenter, rollReturnKeep, rollTransform, rollTransformOrigin, settleRollPose } from "../lib/card/rollMotion";
 
 type CardColor = "black" | "white";
 
@@ -45,8 +47,7 @@ const SETTLE_MAX_TRAVEL = 4;
 const PIVOT_VEL_SMOOTH_PER_S = 30;
 
 // Card geometry, matching the swipe cards: aspect-[3/4] and rounded-xl.
-const CARD_HEIGHT_WIDTH_RATIO = 4 / 3;
-const CARD_CORNER_RADIUS_PX = 12; // rounded-xl = 0.75rem
+const CARD_HEIGHT_WIDTH_RATIO = 1 / CARD_ASPECT_RATIO;
 
 // easeInOutCubic / easeOutCubic now live in ../lib/easing so the loader's card
 // angles and the list editor's scroll share one global curve.
@@ -502,8 +503,7 @@ export default function LoadingCards({
         const signOf = (color: CardColor) => (color === leftColor ? -1 : 1);
 
         const setSlot = (color: CardColor, magnitude: number, shiftY: number, jitterDeg: number) => {
-            slotOf(color).style.transform =
-                `translate(0px, ${shiftY}px) rotate(${signOf(color) * magnitude + jitterDeg}deg)`;
+            slotOf(color).style.transform = rollTransform({ x: 0, y: shiftY, rotationDeg: signOf(color) * magnitude + jitterDeg });
         };
 
         // At rest the cards are fully stacked, so the pivot corner and the
@@ -512,8 +512,8 @@ export default function LoadingCards({
             leftColor = blackOnTop ? "black" : "white";
             const top = slotOf(leftColor);
             const bottom = slotOf(otherOf(leftColor));
-            top.style.transformOrigin = "0% 100%";
-            bottom.style.transformOrigin = "100% 100%";
+            top.style.transformOrigin = rollTransformOrigin("left");
+            bottom.style.transformOrigin = rollTransformOrigin("right");
             top.style.zIndex = "2";
             bottom.style.zIndex = "1";
             top.style.transform = "rotate(0deg)";
@@ -684,19 +684,12 @@ export default function LoadingCards({
             const otherSlot = slotOf(other);
             const otherPose = readSlotPose(otherSlot);
             const otherSign = signOf(other);
-            otherSlot.style.transformOrigin =
-                otherSign === -1 ? "0% 100%" : "100% 100%";
-            const corner = otherSign === -1 ? { x: 0, y: h } : { x: w, y: h };
-            const co = Math.cos(otherPose.theta);
-            const so = Math.sin(otherPose.theta);
-            const rvx = cc.x - corner.x;
-            const rvy = cc.y - corner.y;
-            carryShift[other] = {
-                x: otherPose.center.x - corner.x - (co * rvx - so * rvy),
-                y: otherPose.center.y - corner.y - (so * rvx + co * rvy),
-            };
+            const side = otherSign === -1 ? "left" : "right";
+            otherSlot.style.transformOrigin = rollTransformOrigin(side);
+            const cornerPose = rollPoseFromCenter(otherPose.center, cc, otherPose.theta * 180 / Math.PI, { width: w, height: h }, side);
+            carryShift[other] = { x: cornerPose.x, y: cornerPose.y };
             // rotate(signOf(other) * mag) must equal the rendered rotation.
-            settleFrom = ((otherPose.theta * 180) / Math.PI) * otherSign;
+            settleFrom = cornerPose.rotationDeg * otherSign;
             mag[other] = settleFrom;
             settleStart = now;
             settleDur = Math.max(
@@ -946,7 +939,7 @@ export default function LoadingCards({
                 slotOf(other).style.zIndex = "1";
                 if (!settled) {
                     const t = Math.min(1, (now - settleStart) / settleDur);
-                    mag[other] = settleFrom * (1 - easeOutCubic(t));
+                    mag[other] = settleFrom * rollReturnKeep(t);
                     if (t >= 1) {
                         mag[other] = 0;
                         settled = true;
@@ -1119,25 +1112,25 @@ export default function LoadingCards({
                     `scale(${residualScale[other]})`;
             } else if (mode === "resettle") {
                 const t = Math.min(1, (now - resettleStart) / resettleDur);
-                const keep = 1 - easeOutCubic(t);
                 (["black", "white"] as CardColor[]).forEach((color) => {
                     residualScale[color] +=
                         (1 - residualScale[color]) * Math.min(1, vdt * SHAKE_EASE_PER_S);
                     if (color === resettlePendColor) {
                         // Released swing card: ease its centre-origin translate
                         // and rotation back to the flat, stacked roll pose.
-                        slotOf(color).style.transform =
-                            `translate(${resettlePendFrom.dx * keep}px, ` +
-                            `${resettlePendFrom.dy * keep}px) ` +
-                            `rotate(${(resettlePendFrom.theta * keep * 180) / Math.PI}deg) ` +
-                            `scale(${residualScale[color]})`;
+                        slotOf(color).style.transform = rollTransform(settleRollPose({
+                            x: resettlePendFrom.dx,
+                            y: resettlePendFrom.dy,
+                            rotationDeg: resettlePendFrom.theta * 180 / Math.PI,
+                        }, t), residualScale[color]);
                     } else {
-                        mag[color] = resettleFrom[color] * keep;
-                        slotOf(color).style.transform =
-                            `translate(${resettleShift[color].x * keep}px, ` +
-                            `${resettleShift[color].y * keep}px) ` +
-                            `rotate(${signOf(color) * mag[color]}deg) ` +
-                            `scale(${residualScale[color]})`;
+                        const pose = settleRollPose({
+                            x: resettleShift[color].x,
+                            y: resettleShift[color].y,
+                            rotationDeg: signOf(color) * resettleFrom[color],
+                        }, t);
+                        mag[color] = signOf(color) * pose.rotationDeg;
+                        slotOf(color).style.transform = rollTransform(pose, residualScale[color]);
                     }
                 });
                 if (t >= 1) {

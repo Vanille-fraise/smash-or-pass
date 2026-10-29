@@ -52,8 +52,9 @@ import { parallaxGroupView } from "../../lib/tuning/groups";
 import type { TunableValue } from "../../lib/tuning/types";
 import TuningPanel from "./TuningPanel";
 import { CARD_ASPECT_RATIO } from "../../lib/card/tokens";
-import VoteResultPanel, { VOTE_RESULT_DESIGNS, VOTE_RESULT_GROUPS } from "./vote-results/VoteResultDesigns";
+import VoteResultPanel, { DEFAULT_VOTE_RESULT_DESIGN_ID, VOTE_RESULT_DESIGNS, VOTE_RESULT_GROUPS } from "./vote-results/VoteResultDesigns";
 import { AUTO_SCENARIO_ID, VOTE_SCENARIOS, getVoteScenario, type PreviousVote } from "./vote-results/voteResultData";
+import type { SwipeMotion } from "../../lib/card/swipeMotion";
 
 const PRELOAD_COUNT = 3;
 
@@ -67,7 +68,7 @@ export default function PreviewDeck() {
     const [index, setIndex] = useState(0);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [designIndex, setDesignIndex] = useState(0);
+    const [designIndex, setDesignIndex] = useState(() => VOTE_RESULT_DESIGNS.findIndex((entry) => entry.id === DEFAULT_VOTE_RESULT_DESIGN_ID));
     const [scenarioId, setScenarioId] = useState(AUTO_SCENARIO_ID);
     const [previousVote, setPreviousVote] = useState<PreviousVote | null>(null);
     const design = VOTE_RESULT_DESIGNS[designIndex];
@@ -161,7 +162,7 @@ export default function PreviewDeck() {
         }
     }, [cards, index]);
 
-    const handleSwipe = useCallback((direction: SwipeDirection, cardId: string) => {
+    const handleSwipe = useCallback((direction: SwipeDirection, cardId: string, motion?: SwipeMotion) => {
         const outgoingCard = activeCardRef.current;
         if (!outgoingCard || outgoingCard.id !== cardId) return;
         // Claim this completion once, including callbacks from an old animation.
@@ -170,6 +171,7 @@ export default function PreviewDeck() {
             card: outgoingCard,
             choice: direction === "right" ? "smash" : "pass",
             sequence: (previous?.sequence ?? 0) + 1,
+            motion,
         }));
         if (direction === "right") {
             setLikedCount((count) => count + 1);
@@ -458,7 +460,7 @@ export default function PreviewDeck() {
             </aside>
 
             <div className={styles.playArea}>
-                {previousVote && <VoteResultPanel design={design} result={{ ...previousVote, smashes: scenario.smashes, passes: scenario.passes }} />}
+                {previousVote && <VoteResultPanel design={design} resetKey={scenarioId} result={{ ...previousVote, smashes: scenario.smashes, passes: scenario.passes }} />}
 
                 <div className={`${deckStyles.cardArea} ${styles.cardArea}`}>
                     <div className={deckStyles.cardWrapper}>
@@ -498,6 +500,7 @@ export default function PreviewDeck() {
                                         name={activeCard.name}
                                         imageSrc={activeCard.imageSrc}
                                         onSwipe={handleSwipe}
+                                        swipeExitMode={design.id === DEFAULT_VOTE_RESULT_DESIGN_ID ? "viewport" : "default"}
                                         priority={true}
                                         onDrag={setAmbientVelocity}
                                         onSwipeProgress={handleSwipeProgress}

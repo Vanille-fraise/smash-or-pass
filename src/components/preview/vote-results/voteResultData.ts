@@ -1,10 +1,12 @@
 import type { CardVerdict } from "../../Card";
 import type { PreviewCard } from "../../../lib/parallaxPreview";
+import type { SwipeMotion } from "../../../lib/card/swipeMotion";
 
 export type PreviousVote = {
     card: Pick<PreviewCard, "id" | "name" | "imageSrc">;
     choice: CardVerdict;
     sequence: number;
+    motion?: SwipeMotion;
 };
 
 export type VoteScenario = {
