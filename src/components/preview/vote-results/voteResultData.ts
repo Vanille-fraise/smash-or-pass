@@ -39,6 +39,10 @@ export function formatExactVotes(count: number): string {
     return exactCountFormatter.format(count);
 }
 
+export function formatAnimatedVotes([share, total]: number[]): string {
+    return formatExactVotes(Math.max(0, Math.round(share * total)));
+}
+
 export function getVoteScenario(id: string, sequence: number): VoteScenario {
     return VOTE_SCENARIOS.find((scenario) => scenario.id === id)
         ?? VOTE_SCENARIOS[sequence % VOTE_SCENARIOS.length];

@@ -7,8 +7,8 @@
 .side { position: relative; height: var(--mini-height); min-width: 0; }
 .count { position: absolute; bottom: calc(50% + 8px); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .count:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
-.left .count { right: 0; text-align: right; }
-.right .count { left: 0; text-align: left; }
+.left .count { right: calc(-1 * var(--side-gap)); text-align: right; }
+.right .count { left: calc(-1 * var(--side-gap)); text-align: left; }
 .track { position: absolute; top: calc(50% - var(--bar-height) / 2); width: calc((100% + var(--side-gap)) / var(--bar-peak)); height: var(--bar-height); }
 .track > span { display: block; position: absolute; top: 0; bottom: 0; }
 .left .track { right: calc(-1 * var(--side-gap)); }

@@ -8,7 +8,7 @@ import { BAR_PEAK_SHARE, makeReturnMotion } from "../../../lib/card/returnMotion
 import { ReturnCoordinator } from "./ReturnCoordinator";
 import { VoteBarAnimator } from "./VoteBarAnimator";
 import { Count, Portrait, ResultStatus, type ResultProps } from "./VoteResultParts";
-import { getVoteStats, type VoteResult } from "./voteResultData";
+import { formatAnimatedVotes, getVoteStats, type VoteResult } from "./voteResultData";
 import styles from "./RollingVoteResult.module.css";
 
 const PERCENT_SCALE = 100;
@@ -20,15 +20,18 @@ export default function RollingVoteResult({ result }: ResultProps) {
     const initial = getVoteStats(result);
     const pass = useMotionValue(initial.passShare);
     const smash = useMotionValue(initial.smashShare);
+    const total = useMotionValue(initial.total);
     const passWidth = useTransform(pass, shareWidth);
     const smashWidth = useTransform(smash, shareWidth);
+    const passCount = useTransform([pass, total], formatAnimatedVotes);
+    const smashCount = useTransform([smash, total], formatAnimatedVotes);
     const reducedMotion = useReducedMotion();
     const anchorRef = useRef<HTMLDivElement>(null);
     const restingRef = useRef<HTMLDivElement>(null);
     const nodes = useRef(new Map<number, HTMLDivElement>());
     const frameRef = useRef<number | null>(null);
     const latestResultRef = useRef(result);
-    const [bars] = useState(() => new VoteBarAnimator({ pass, smash }));
+    const [bars] = useState(() => new VoteBarAnimator({ pass, smash, total }));
 
     const reset = useCallback((value: VoteResult) => {
         if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
@@ -38,7 +41,7 @@ export default function RollingVoteResult({ result }: ResultProps) {
             restingRef.current.dataset.shaking = "false";
         }
         const shares = getVoteStats(value);
-        bars.settle({ pass: shares.passShare, smash: shares.smashShare });
+        bars.settle({ pass: shares.passShare, smash: shares.smashShare, total: shares.total });
         coordinator.reset(value);
     }, [bars, coordinator]);
 
@@ -52,10 +55,10 @@ export default function RollingVoteResult({ result }: ResultProps) {
                 if (node) node.style.transform = rollTransform(frame.pose);
             }
             if (barFeedback?.phase === "kick") {
-                bars.kick(barFeedback.side, barFeedback.durationMs);
+                bars.kick(barFeedback.side, getVoteStats(barFeedback.value).total, barFeedback.durationMs);
             } else if (barFeedback) {
                 const shares = getVoteStats(barFeedback.value);
-                bars.land({ pass: shares.passShare, smash: shares.smashShare }, barFeedback.side);
+                bars.land({ pass: shares.passShare, smash: shares.smashShare, total: shares.total }, barFeedback.side);
             }
             if (restingRef.current) {
                 restingRef.current.style.transform = rollTransform({ x: 0, y: 0, rotationDeg: shakePose.rot }, shakePose.scale);
@@ -114,7 +117,7 @@ export default function RollingVoteResult({ result }: ResultProps) {
         >
             <div className={styles.row}>
                 <div className={`${styles.side} ${styles.left}`}>
-                    <Count result={snapshot.resting} verdict="pass" />
+                    <Count result={snapshot.resting} verdict="pass" displayValue={passCount} />
                     <div className={styles.track} aria-hidden="true"><motion.span data-bar="pass" style={{ width: passWidth }} /></div>
                 </div>
                 <div className={styles.anchor} ref={anchorRef}>
@@ -133,7 +136,7 @@ export default function RollingVoteResult({ result }: ResultProps) {
                     ))}
                 </div>
                 <div className={`${styles.side} ${styles.right}`}>
-                    <Count result={snapshot.resting} verdict="smash" />
+                    <Count result={snapshot.resting} verdict="smash" displayValue={smashCount} />
                     <div className={styles.track} aria-hidden="true"><motion.span data-bar="smash" style={{ width: smashWidth }} /></div>
                 </div>
             </div>

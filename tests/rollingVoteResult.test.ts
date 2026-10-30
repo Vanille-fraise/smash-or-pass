@@ -36,21 +36,26 @@ const { default: RollingVoteResult } = withModuleStubs(request => {
     } };
     if (request === "framer-motion") return {
         useReducedMotion: () => reduced,
-        useTransform: (value: { get: () => number }, mapper: (value: number) => string) => ({ get: () => mapper(value.get()) }),
+        useTransform: <T,>(input: { get: () => T } | Array<{ get: () => T }>, mapper: (value: T | T[]) => string) => ({
+            get: () => mapper(Array.isArray(input) ? input.map(value => value.get()) : input.get()),
+        }),
         useMotionValue(initial: number) {
             const [value] = React.useState(() => { let current = initial; const value = { get: () => current, set: (next: number) => { current = next; } }; values.push(value); return value; });
             return value;
         },
-        motion: { span: (props: React.HTMLAttributes<HTMLSpanElement>) => {
-            const spanProps = { ...props }; delete spanProps.style;
-            return React.createElement("span", spanProps);
+        motion: { span: (props: Omit<React.HTMLAttributes<HTMLSpanElement>, "children"> & { children?: React.ReactNode | { get: () => string } }) => {
+            const { children, ...spanProps } = props; delete spanProps.style;
+            const content = children && typeof children === "object" && "get" in children ? children.get() : children;
+            return React.createElement("span", spanProps, content);
         } },
     };
     if (request === "./VoteBarAnimator") return { VoteBarAnimator: class {
-        constructor(private bars: { pass: typeof values[number]; smash: typeof values[number] }) {}
+        constructor(private bars: { pass: typeof values[number]; smash: typeof values[number]; total: typeof values[number] }) {}
         kick() { kicks++; }
-        land() { landings++; }
-        settle(target: { pass: number; smash: number }) { this.bars.pass.set(target.pass); this.bars.smash.set(target.smash); }
+        land(target: { pass: number; smash: number; total: number }) { landings++; this.settle(target); }
+        settle(target: { pass: number; smash: number; total: number }) {
+            this.bars.pass.set(target.pass); this.bars.smash.set(target.smash); this.bars.total.set(target.total);
+        }
         stop() { stops++; }
     } };
 }, () => loadModule("../src/components/preview/vote-results/RollingVoteResult") as typeof import("../src/components/preview/vote-results/RollingVoteResult"));
@@ -97,7 +102,9 @@ test("the result view keeps the old identity in flight, cancels on resize, and c
     assert.equal(container.querySelectorAll("[data-flight-sequence]").length, 0);
     assert.ok(container.querySelector("[role=status]")!.textContent!.includes("Card 2"));
     assert.equal(frames.size, 0);
-    assert.deepEqual(values.slice(-2).map(value => value.get()), [1, 0]);
+    assert.deepEqual(values.slice(-3).map(value => value.get()), [1, 0, 2]);
+    assert.equal(container.querySelector('[data-verdict="pass"]')!.textContent, "2");
+    assert.equal(container.querySelector('[data-verdict="smash"]')!.textContent, "0");
     await act(async () => root.render(React.createElement(RollingVoteResult, { result: vote(3) })));
     assert.ok(frames.size > 0);
     await act(async () => root.unmount());
@@ -116,7 +123,9 @@ test("reduced motion commits identity and real shares directly with no flight or
     assert.equal(frames.size, 0);
     assert.equal(container.querySelectorAll("[data-flight-sequence]").length, 0);
     assert.ok(container.querySelector("[role=status]")!.textContent!.includes("Card 1"));
-    assert.deepEqual(values.slice(-2).map(value => value.get()), [1, 0]);
+    assert.deepEqual(values.slice(-3).map(value => value.get()), [1, 0, 1]);
+    assert.equal(container.querySelector('[data-verdict="pass"]')!.textContent, "1");
+    assert.equal(container.querySelector('[data-verdict="smash"]')!.textContent, "0");
     assert.deepEqual({ kicks, landings }, before);
     await act(async () => root.unmount());
     container.remove();

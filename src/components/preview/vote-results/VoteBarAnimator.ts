@@ -4,26 +4,28 @@ import { MILLISECONDS_PER_SECOND } from "../../../lib/card/loaderMotion";
 import type { RollSide } from "../../../lib/card/rollMotion";
 import { easeInOutCubic, easeOutCubic } from "../../../lib/easing";
 
-type Shares = { pass: number; smash: number };
+type VoteBarState = { pass: number; smash: number; total: number };
+const VALUE_KEYS = ["pass", "smash", "total"] as const;
 
 export class VoteBarAnimator {
     private animations: ReturnType<typeof animate>[] = [];
 
-    constructor(private values: { pass: MotionValue<number>; smash: MotionValue<number> }) {}
+    constructor(private values: { [Key in keyof VoteBarState]: MotionValue<number> }) {}
 
-    kick(origin: RollSide, durationMs = BAR_KICK_MS) {
-        return this.animateTo(barPeakShares(origin), durationMs);
+    kick(origin: RollSide, total: number, durationMs = BAR_KICK_MS) {
+        // Different cards have different vote pools; carry that change on the same clock as the bars.
+        return this.animateTo({ ...barPeakShares(origin), total }, durationMs);
     }
 
-    land(target: Shares, origin: RollSide) {
+    land(target: VoteBarState, origin: RollSide) {
         // Commit the exact peak on the landing frame, then decay to real shares.
-        this.settle(barPeakShares(origin));
+        this.settle({ ...barPeakShares(origin), total: target.total });
         return this.animateTo(target, BAR_SETTLE_MS, easeInOutCubic);
     }
 
-    private animateTo(target: Shares, durationMs: number, ease = easeOutCubic) {
+    private animateTo(target: VoteBarState, durationMs: number, ease = easeOutCubic) {
         this.stop();
-        this.animations = (["pass", "smash"] as const).map((side) => {
+        this.animations = VALUE_KEYS.map((side) => {
             const value = this.values[side];
             return animate(value, [value.get(), target[side]], {
                 duration: durationMs / MILLISECONDS_PER_SECOND,
@@ -33,10 +35,9 @@ export class VoteBarAnimator {
         return this.animations;
     }
 
-    settle(target: Shares) {
+    settle(target: VoteBarState) {
         this.stop();
-        this.values.pass.set(target.pass);
-        this.values.smash.set(target.smash);
+        for (const key of VALUE_KEYS) this.values[key].set(target[key]);
     }
 
     stop() {

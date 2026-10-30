@@ -8,6 +8,7 @@ import {
     AUTO_SCENARIO_ID,
     VOTE_SCENARIOS,
     formatExactVotes,
+    formatAnimatedVotes,
     getVoteScenario,
     getVoteStats,
     type VoteResult,
@@ -33,6 +34,20 @@ test("vote formatting keeps complete counts for small and large crowds", () => {
     assert.equal(formatExactVotes(0), "0");
     assert.equal(formatExactVotes(2_490), "2,490");
     assert.equal(formatExactVotes(12_345_678), "12,345,678");
+});
+
+test("animated vote counts follow the bar share, including empty crowds and the 120% peak", () => {
+    assert.equal(formatAnimatedVotes([0, 100]), "0");
+    assert.equal(formatAnimatedVotes([0.5, 100]), "50");
+    assert.equal(formatAnimatedVotes([1.2, 100]), "120");
+    assert.equal(formatAnimatedVotes([1.2, 0]), "0");
+    assert.equal(formatAnimatedVotes([0.333333, 7]), "2");
+    assert.equal(formatAnimatedVotes([1.2, 22_222_221]), "26,666,665");
+    for (const scenario of VOTE_SCENARIOS) {
+        const stats = getVoteStats(scenario);
+        assert.equal(formatAnimatedVotes([stats.passShare, stats.total]), formatExactVotes(scenario.passes));
+        assert.equal(formatAnimatedVotes([stats.smashShare, stats.total]), formatExactVotes(scenario.smashes));
+    }
 });
 
 test("automatic fixtures wrap while pinned scenarios stay fixed across swipes", () => {
@@ -62,6 +77,7 @@ test("the sole recap shows full counts and card identity without verdict or choi
                 const number = $(`[data-verdict="${verdict}"][aria-label="${exact} ${verdict} votes"][tabindex="0"]`);
                 assert.equal(number.length, 1, context);
                 assert.equal(number.text(), exact, context);
+                assert.equal(number.find('[aria-hidden="true"]').text(), exact, context);
                 for (const fieldClass of ["text-xs", "font-semibold", "tracking-wider", "text-zinc-400"]) assert.ok(number.hasClass(fieldClass), context);
             }
             assert.equal($("section").html()!.includes("NaN"), false, context);
