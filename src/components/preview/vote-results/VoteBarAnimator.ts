@@ -1,9 +1,10 @@
 import { animate, type MotionValue } from "framer-motion";
-import { easeOutCubic } from "../../../lib/easing";
-import { BAR_KICK_MS, BAR_SETTLE_MS, MILLISECONDS_PER_SECOND, barPeakShares } from "../../../lib/card/returnMotion";
-import type { RollSide } from "../../../lib/card/rollMotion";
+import { BAR_KICK_MS, BAR_SETTLE_MS, barPeakShares } from "../../../lib/card/returnMotion";
+import { MILLISECONDS_PER_SECOND } from "../../../lib/card/loaderMotion";
+import { rollReturnKeep, type RollSide } from "../../../lib/card/rollMotion";
 
 type Shares = { pass: number; smash: number };
+const settleEase = (progress: number) => 1 - rollReturnKeep(progress);
 
 export class VoteBarAnimator {
     private animations: ReturnType<typeof animate>[] = [];
@@ -19,7 +20,7 @@ export class VoteBarAnimator {
             return animate(value, [value.get(), peaks[side], target[side]], {
                 duration: totalMs / MILLISECONDS_PER_SECOND,
                 times: [0, BAR_KICK_MS / totalMs, 1],
-                ease: [easeOutCubic, easeOutCubic],
+                ease: [settleEase, settleEase],
             });
         });
         return this.animations;

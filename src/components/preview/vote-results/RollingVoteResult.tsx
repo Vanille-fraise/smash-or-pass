@@ -1,24 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { motion, useMotionValue, useReducedMotion } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { CARD_ASPECT_RATIO } from "../../../lib/card/tokens";
-import { rollTransform, rollTransformOrigin } from "../../../lib/card/rollMotion";
+import { rollTransform } from "../../../lib/card/rollMotion";
 import { BAR_PEAK_SHARE, makeReturnMotion } from "../../../lib/card/returnMotion";
 import { ReturnCoordinator } from "./ReturnCoordinator";
 import { VoteBarAnimator } from "./VoteBarAnimator";
-import { Count, Identity, Portrait, ResultStatus, type DesignProps } from "./VoteResultParts";
+import { Count, Portrait, ResultStatus, type ResultProps } from "./VoteResultParts";
 import { getVoteStats, type VoteResult } from "./voteResultData";
 import styles from "./RollingVoteResult.module.css";
 
-export default function RollingVoteResult({ result }: DesignProps) {
+const PERCENT_SCALE = 100;
+const shareWidth = (share: number) => `${share * PERCENT_SCALE}%`;
+
+export default function RollingVoteResult({ result }: ResultProps) {
     const [coordinator] = useState(() => new ReturnCoordinator(result));
     const snapshot = useSyncExternalStore(coordinator.subscribe, coordinator.getSnapshot, coordinator.getSnapshot);
     const initial = getVoteStats(result);
     const pass = useMotionValue(initial.passShare);
     const smash = useMotionValue(initial.smashShare);
+    const passWidth = useTransform(pass, shareWidth);
+    const smashWidth = useTransform(smash, shareWidth);
     const reducedMotion = useReducedMotion();
     const anchorRef = useRef<HTMLDivElement>(null);
+    const restingRef = useRef<HTMLDivElement>(null);
     const nodes = useRef(new Map<number, HTMLDivElement>());
     const frameRef = useRef<number | null>(null);
     const latestResultRef = useRef(result);
@@ -27,6 +33,10 @@ export default function RollingVoteResult({ result }: DesignProps) {
     const reset = useCallback((value: VoteResult) => {
         if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
         frameRef.current = null;
+        if (restingRef.current) {
+            restingRef.current.style.transform = "";
+            restingRef.current.dataset.shaking = "false";
+        }
         const shares = getVoteStats(value);
         bars.settle({ pass: shares.passShare, smash: shares.smashShare });
         coordinator.reset(value);
@@ -41,12 +51,16 @@ export default function RollingVoteResult({ result }: DesignProps) {
         if (frameRef.current !== null) return;
         const tick = (nowMs: number) => {
             frameRef.current = null;
-            const { frames, landed } = coordinator.advance(nowMs);
+            const { frames, landed, shakePose } = coordinator.advance(nowMs);
             for (const frame of frames) {
                 const node = nodes.current.get(frame.sequence);
                 if (node) node.style.transform = rollTransform(frame.pose);
             }
             if (landed) pulseBars(landed);
+            if (restingRef.current) {
+                restingRef.current.style.transform = rollTransform({ x: 0, y: 0, rotationDeg: shakePose.rot }, shakePose.scale);
+                restingRef.current.dataset.shaking = String(coordinator.isShaking);
+            }
             if (coordinator.hasWork) frameRef.current = requestAnimationFrame(tick);
         };
         frameRef.current = requestAnimationFrame(tick);
@@ -100,11 +114,11 @@ export default function RollingVoteResult({ result }: DesignProps) {
         >
             <div className={styles.row}>
                 <div className={`${styles.side} ${styles.left}`}>
-                    <Count result={snapshot.resting} verdict="pass" className={styles.count} />
-                    <div className={styles.track} aria-hidden="true"><motion.span data-bar="pass" style={{ scaleX: pass }} /></div>
+                    <Count result={snapshot.resting} verdict="pass" />
+                    <div className={styles.track} aria-hidden="true"><motion.span data-bar="pass" style={{ width: passWidth }} /></div>
                 </div>
                 <div className={styles.anchor} ref={anchorRef}>
-                    <div className={styles.resting} style={{ zIndex: snapshot.resting.sequence }}><Portrait result={snapshot.resting} /></div>
+                    <div className={styles.resting} ref={restingRef} style={{ zIndex: snapshot.resting.sequence }}><Portrait result={snapshot.resting} /></div>
                     {snapshot.flights.map((flight) => (
                         <div
                             key={flight.value.sequence}
@@ -112,18 +126,18 @@ export default function RollingVoteResult({ result }: DesignProps) {
                             data-flight-sequence={flight.value.sequence}
                             aria-hidden="true"
                             ref={(node) => { if (node) nodes.current.set(flight.value.sequence, node); else nodes.current.delete(flight.value.sequence); }}
-                            style={{ zIndex: flight.value.sequence, transformOrigin: rollTransformOrigin(flight.motion.side), transform: rollTransform(flight.initialPose) }}
+                            style={{ zIndex: flight.value.sequence, transform: rollTransform(flight.initialPose) }}
                         >
                             <Portrait result={flight.value} />
                         </div>
                     ))}
                 </div>
                 <div className={`${styles.side} ${styles.right}`}>
-                    <Count result={snapshot.resting} verdict="smash" className={styles.count} />
-                    <div className={styles.track} aria-hidden="true"><motion.span data-bar="smash" style={{ scaleX: smash }} /></div>
+                    <Count result={snapshot.resting} verdict="smash" />
+                    <div className={styles.track} aria-hidden="true"><motion.span data-bar="smash" style={{ width: smashWidth }} /></div>
                 </div>
             </div>
-            <Identity result={snapshot.resting} portrait={false} className={styles.identity} />
+            <strong className={styles.name} title={snapshot.resting.card.name}>{snapshot.resting.card.name}</strong>
             <ResultStatus result={snapshot.resting} />
         </div>
     );

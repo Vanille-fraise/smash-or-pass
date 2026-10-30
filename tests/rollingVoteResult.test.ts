@@ -35,6 +35,7 @@ const { default: RollingVoteResult } = withModuleStubs(request => {
     } };
     if (request === "framer-motion") return {
         useReducedMotion: () => reduced,
+        useTransform: (value: { get: () => number }, mapper: (value: number) => string) => ({ get: () => mapper(value.get()) }),
         useMotionValue(initial: number) {
             const [value] = React.useState(() => { let current = initial; const value = { get: () => current, set: (next: number) => { current = next; } }; values.push(value); return value; });
             return value;
@@ -77,6 +78,13 @@ test("the result view keeps the old identity in flight, cancels on resize, and c
     await tick(motion.startedAtMs + motion.durationMs);
     assert.ok(container.querySelector("[role=status]")!.textContent!.includes(next.card.name));
     assert.equal(pulses, 1);
+    assert.equal(container.querySelector("[data-shaking]")!.getAttribute("data-shaking"), "true");
+    await tick(motion.startedAtMs + motion.durationMs + 140);
+    assert.ok((container.querySelector("[data-shaking]") as HTMLElement).style.transform.includes("scale("));
+    assert.equal(container.querySelectorAll("[data-flight-sequence]").length, 0);
+    await tick(motion.startedAtMs + motion.durationMs + 500);
+    assert.equal(container.querySelector("[data-shaking]")!.getAttribute("data-shaking"), "false");
+    assert.equal(frames.size, 0);
     await act(async () => root.render(React.createElement(RollingVoteResult, { result: vote(2) })));
     await tick(motion.startedAtMs + 1);
     await act(async () => window.dispatchEvent(new dom.window.Event("resize")));

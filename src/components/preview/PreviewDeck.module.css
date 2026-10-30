@@ -25,13 +25,10 @@
 .cardArea { container-type: normal; --actual-card-width: inherit; }
 .voteControls { margin-bottom: 0; flex: none; }
 .stats { flex: none; flex-direction: row; gap: 12px; font-size: 12px; }
-.labControls { width: min(100%, 420px); display: flex; gap: 8px; flex: none; position: relative; z-index: 40; }
-.conceptNavigation { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 4px; flex: 1; min-width: 0; }
-.conceptNavigation button, .previewOptions > summary { display: grid; place-items: center; height: 40px; color: #a1a1aa; background: var(--preview-surface); border: 1px solid var(--preview-border); border-radius: 8px; }
-.conceptNavigation button { font-size: 24px; line-height: 1; }
-.conceptNavigation button:hover, .previewOptions > summary:hover { color: var(--foreground); border-color: #71717a; }
-.controlLabel { min-width: 0; }
-.controlLabel select, .scenarioControl select { width: 100%; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--preview-border); border-radius: 8px; background: var(--preview-surface); color: var(--foreground); font-size: 14px; cursor: pointer; }
+.labControls { width: min(100%, 420px); display: flex; justify-content: flex-end; flex: none; position: relative; z-index: 40; }
+.previewOptions > summary { display: grid; place-items: center; height: 40px; color: #a1a1aa; background: var(--preview-surface); border: 1px solid var(--preview-border); border-radius: 8px; }
+.previewOptions > summary:hover { color: var(--foreground); border-color: #71717a; }
+.scenarioControl select { width: 100%; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--preview-border); border-radius: 8px; background: var(--preview-surface); color: var(--foreground); font-size: 14px; cursor: pointer; }
 .labControls :is(button, select, summary):focus-visible { outline: 2px solid #a1a1aa; outline-offset: 3px; }
 .previewOptions { flex: none; }
 .previewOptions > summary { width: 40px; cursor: pointer; list-style: none; }
@@ -49,10 +46,9 @@
 .emptyState { @apply flex flex-col items-center justify-center gap-3 h-full w-full p-6 text-center; }
 .emptyStateTitle { @apply text-xl font-semibold text-zinc-200; }
 .emptyStateSubtitle { @apply text-sm text-zinc-400 max-w-md; }
-.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (min-width: 1100px) and (min-height: 600px) {
-    .labControls { position: fixed; top: calc(var(--navbar-height, 68px) + 24px); left: 24px; width: 284px; }
+    .labControls { position: fixed; top: calc(var(--navbar-height, 68px) + 24px); left: 24px; width: 40px; }
     .optionsPanel { right: auto; left: 0; }
 }
 
@@ -62,8 +58,7 @@
 }
 
 @media (hover: none) and (pointer: coarse) {
-    .controlLabel select, .scenarioControl select { font-size: var(--mobile-form-control-font-size); height: 44px; }
-    .conceptNavigation { grid-template-columns: 44px minmax(0, 1fr) 44px; }
-    .conceptNavigation button, .previewOptions > summary { height: 44px; }
+    .scenarioControl select { font-size: var(--mobile-form-control-font-size); height: 44px; }
+    .previewOptions > summary { height: 44px; }
     .previewOptions > summary { width: 44px; }
 }

@@ -52,7 +52,7 @@ import { parallaxGroupView } from "../../lib/tuning/groups";
 import type { TunableValue } from "../../lib/tuning/types";
 import TuningPanel from "./TuningPanel";
 import { CARD_ASPECT_RATIO } from "../../lib/card/tokens";
-import VoteResultPanel, { DEFAULT_VOTE_RESULT_DESIGN_ID, VOTE_RESULT_DESIGNS, VOTE_RESULT_GROUPS } from "./vote-results/VoteResultDesigns";
+import VoteResultPanel from "./vote-results/VoteResultPanel";
 import { AUTO_SCENARIO_ID, VOTE_SCENARIOS, getVoteScenario, type PreviousVote } from "./vote-results/voteResultData";
 import type { SwipeMotion } from "../../lib/card/swipeMotion";
 
@@ -68,10 +68,8 @@ export default function PreviewDeck() {
     const [index, setIndex] = useState(0);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
-    const [designIndex, setDesignIndex] = useState(() => VOTE_RESULT_DESIGNS.findIndex((entry) => entry.id === DEFAULT_VOTE_RESULT_DESIGN_ID));
     const [scenarioId, setScenarioId] = useState(AUTO_SCENARIO_ID);
     const [previousVote, setPreviousVote] = useState<PreviousVote | null>(null);
-    const design = VOTE_RESULT_DESIGNS[designIndex];
     const scenario = getVoteScenario(scenarioId, previousVote?.sequence ?? 0);
 
     const [params, setParams] = useState<MotionParams>(DEFAULT_MOTION_PARAMS);
@@ -375,21 +373,7 @@ export default function PreviewDeck() {
 
     return (
         <div className={styles.container} style={{ "--preview-card-aspect-ratio": CARD_ASPECT_RATIO } as React.CSSProperties}>
-            <aside className={styles.labControls} aria-label="Swipe design controls">
-                <div className={styles.conceptNavigation}>
-                    <button type="button" aria-label="Previous concept" onClick={() => setDesignIndex((current) => (current - 1 + VOTE_RESULT_DESIGNS.length) % VOTE_RESULT_DESIGNS.length)}>‹</button>
-                    <label className={styles.controlLabel}>
-                        <span className={styles.srOnly}>Vote result concept</span>
-                        <select aria-label="Vote result concept" value={designIndex} onChange={(event) => setDesignIndex(Number(event.target.value))}>
-                            {VOTE_RESULT_GROUPS.map((group) => (
-                                <optgroup key={group} label={group}>
-                                    {VOTE_RESULT_DESIGNS.map((entry, entryIndex) => entry.group === group && <option key={entry.id} value={entryIndex}>{entryIndex + 1}. {entry.name}</option>)}
-                                </optgroup>
-                            ))}
-                        </select>
-                    </label>
-                    <button type="button" aria-label="Next concept" onClick={() => setDesignIndex((current) => (current + 1) % VOTE_RESULT_DESIGNS.length)}>›</button>
-                </div>
+            <aside className={styles.labControls} aria-label="Swipe preview controls">
                 <details className={styles.previewOptions} onKeyDown={(event) => {
                     if (event.key !== "Escape") return;
                     event.preventDefault();
@@ -460,7 +444,7 @@ export default function PreviewDeck() {
             </aside>
 
             <div className={styles.playArea}>
-                {previousVote && <VoteResultPanel design={design} resetKey={scenarioId} result={{ ...previousVote, smashes: scenario.smashes, passes: scenario.passes }} />}
+                {previousVote && <VoteResultPanel resetKey={scenarioId} result={{ ...previousVote, smashes: scenario.smashes, passes: scenario.passes }} />}
 
                 <div className={`${deckStyles.cardArea} ${styles.cardArea}`}>
                     <div className={deckStyles.cardWrapper}>
@@ -500,7 +484,7 @@ export default function PreviewDeck() {
                                         name={activeCard.name}
                                         imageSrc={activeCard.imageSrc}
                                         onSwipe={handleSwipe}
-                                        swipeExitMode={design.id === DEFAULT_VOTE_RESULT_DESIGN_ID ? "viewport" : "default"}
+                                        swipeExitMode="viewport"
                                         priority={true}
                                         onDrag={setAmbientVelocity}
                                         onSwipeProgress={handleSwipeProgress}

@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import { DRAG_VELOCITY_MAX_PX_PER_MS } from "../src/lib/constants";
 import { describeSwipeMotion, type SwipeMotion } from "../src/lib/card/swipeMotion";
-import { FULL_TURN_DEG, rollCenterOffset, rollPoseFromCenter, rollTransformOrigin, settleRollPose } from "../src/lib/card/rollMotion";
+import { FULL_TURN_DEG, rollPoseFromCenter, rollTransformOrigin, settleRollPose } from "../src/lib/card/rollMotion";
 import {
-    BAR_KICK_MS, BAR_PEAK_SHARE, BAR_SETTLE_MS, MAX_RETURN_DURATION_MS, MAX_RETURN_ROTATIONS,
-    MILLISECONDS_PER_SECOND, MIN_RETURN_DURATION_MS, MIN_RETURN_ROTATIONS, PROGRAMMATIC_RETURN_ROTATIONS,
+    BAR_KICK_MS, BAR_PEAK_SHARE, BAR_SETTLE_MS, MAX_RETURN_ROTATIONS,
+    MIN_RETURN_ROTATIONS, PROGRAMMATIC_RETURN_ROTATIONS,
     barPeakShares, makeReturnMotion, returnRotations, type ReturnMotion,
 } from "../src/lib/card/returnMotion";
+import { LOADER_MOTION_SPEED, MILLISECONDS_PER_SECOND, SHAKE_EVENT_MS, loaderReleaseDuration, loaderRollGeometry, sampleLoaderShake } from "../src/lib/card/loaderMotion";
 import { ReturnCoordinator } from "../src/components/preview/vote-results/ReturnCoordinator";
 import { withModuleStubs } from "./helpers/moduleStubs";
 
@@ -58,20 +59,19 @@ test("release speed maps continuously from half to ten turns and programmatic vo
         const motion = swipe("right", { releaseVelocity: { x: fraction * DRAG_VELOCITY_MAX_PX_PER_MS, y: 0 } });
         near(returnRotations(motion), MIN_RETURN_ROTATIONS + Math.min(1, fraction) * (MAX_RETURN_ROTATIONS - MIN_RETURN_ROTATIONS));
         const path = makeReturnMotion(motion, TARGET, MINI_SIZE);
-        near(path.durationMs, MIN_RETURN_DURATION_MS + Math.min(1, fraction) * (MAX_RETURN_DURATION_MS - MIN_RETURN_DURATION_MS));
+        near(path.durationMs, loaderReleaseDuration(Math.abs(path.from.rotationDeg), Math.hypot(path.from.x, path.from.y), loaderRollGeometry(MINI_SIZE.width)) / LOADER_MOTION_SPEED);
     }
     assert.equal(returnRotations(swipe("left", { source: "programmatic" })), PROGRAMMATIC_RETURN_ROTATIONS);
     assert.equal(returnRotations(swipe("right", { releaseVelocity: { x: NaN, y: 0 } })), MIN_RETURN_ROTATIONS);
     near(returnRotations(swipe("left", { releaseVelocity: { x: 0, y: -DRAG_VELOCITY_MAX_PX_PER_MS } })), MAX_RETURN_ROTATIONS);
 });
 
-test("corner compensation starts at the source center and settles upright exactly at the anchor", () => {
+test("center-origin release starts at the source and unwinds the accumulated turns exactly at the anchor", () => {
     for (const side of ["left", "right"] as const) {
         for (const fraction of [0, 0.13, 0.5, 1]) {
             const path = makeReturnMotion(swipe(side, { releaseVelocity: { x: fraction * DRAG_VELOCITY_MAX_PX_PER_MS, y: 0 } }), TARGET, MINI_SIZE);
-            const offset = rollCenterOffset(path.from.rotationDeg, MINI_SIZE, side);
-            near(TARGET.x + path.from.x + offset.x, path.source.x);
-            near(TARGET.y + path.from.y + offset.y, path.source.y);
+            near(TARGET.x + path.from.x, path.source.x);
+            near(TARGET.y + path.from.y, path.source.y);
             const halfway = settleRollPose(path.from, 0.5);
             assert.equal(Math.sign(halfway.rotationDeg - path.from.rotationDeg), side === "right" ? -1 : 1);
             near(Math.abs(path.from.rotationDeg), path.rotations * FULL_TURN_DEG);
@@ -131,6 +131,8 @@ test("the coordinator hides fictional travel, overlaps flights, and publishes on
     assert.equal(publications, 2);
     assert.equal(coordinator.advance(1100).landed?.name, "first");
     assert.equal(coordinator.advance(1200).landed?.name, "second");
+    assert.equal(coordinator.pendingCount, 0);
+    coordinator.advance(1200 + SHAKE_EVENT_MS / LOADER_MOTION_SPEED);
     assert.equal(coordinator.hasWork, false);
     assert.equal(coordinator.getSnapshot().flights.length, 0);
 });
@@ -163,9 +165,39 @@ test("delayed frames choose the newest arrival and reset retires every pending f
     assert.equal(coordinator.hasWork, false);
 });
 
+test("newer landings replace the shake burst while stale arrivals cannot restart it", () => {
+    const random = mock.method(Math, "random", () => 1);
+    try {
+        const coordinator = new ReturnCoordinator({ sequence: 0 });
+        coordinator.schedule({ sequence: 1 }, flight(0, 1000));
+        coordinator.schedule({ sequence: 2 }, flight(250, 50));
+        assert.equal(coordinator.advance(300).landed?.sequence, 2);
+        assert.equal(coordinator.isShaking, true);
+        const first = coordinator.advance(400).shakePose;
+        const expected = sampleLoaderShake(100 * LOADER_MOTION_SPEED / MILLISECONDS_PER_SECOND, 1);
+        near(first.rot, expected.rot); near(first.scale, expected.scale);
+        coordinator.schedule({ sequence: 3 }, flight(550, 50));
+        assert.deepEqual(coordinator.advance(600).shakePose, { rot: 0, scale: 1 });
+        const staleLanding = coordinator.advance(1000);
+        assert.equal(staleLanding.landed, null);
+        assert.equal(coordinator.getSnapshot().resting.sequence, 3);
+        const tail = sampleLoaderShake(400 * LOADER_MOTION_SPEED / MILLISECONDS_PER_SECOND, 1);
+        near(staleLanding.shakePose.rot, tail.rot); near(staleLanding.shakePose.scale, tail.scale);
+        assert.deepEqual(coordinator.advance(1100).shakePose, { rot: 0, scale: 1 });
+        assert.equal(coordinator.hasWork, false);
+        coordinator.schedule({ sequence: 4 }, flight(1200, 50));
+        coordinator.advance(1250);
+        coordinator.reset({ sequence: 4 });
+        assert.equal(coordinator.isShaking, false);
+        assert.equal(coordinator.hasWork, false);
+    } finally {
+        random.mock.restore();
+    }
+});
+
 test("bar pulses peak on the opposite side and retarget without a reset or stale settle callback", () => {
     type Value = { get: () => number; set: (value: number) => void };
-    type Animation = { value: Value; keyframes: number[]; options: { duration: number; times: number[] }; stopped: boolean; stop: () => void };
+    type Animation = { value: Value; keyframes: number[]; options: { duration: number; times: number[]; ease: Array<(progress: number) => number> }; stopped: boolean; stop: () => void };
     const animations: Animation[] = [];
     const loadModule = createRequire(__filename);
     const { VoteBarAnimator } = withModuleStubs(request => request === "framer-motion" ? {
@@ -185,6 +217,9 @@ test("bar pulses peak on the opposite side and retarget without a reset or stale
     assert.deepEqual(animations[1].keyframes, [0.75, 0, 0.6]);
     near(animations[0].options.duration * MILLISECONDS_PER_SECOND, BAR_KICK_MS + BAR_SETTLE_MS);
     near(animations[0].options.times[1] * animations[0].options.duration * MILLISECONDS_PER_SECOND, BAR_KICK_MS);
+    for (const curve of animations[0].options.ease) {
+        for (const progress of [0, 0.1, 0.5, 0.9, 1]) near(curve(progress), 1 - Math.pow(1 - progress, 3));
+    }
     for (const current of [{ pass: 1.05, smash: 0.1 }, { pass: 0.62, smash: 0.31 }]) {
         pass.set(current.pass); smash.set(current.smash);
         bars.pulse({ pass: 0.7, smash: 0.3 }, "left");

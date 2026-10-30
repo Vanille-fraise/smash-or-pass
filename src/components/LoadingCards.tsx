@@ -4,42 +4,24 @@ import { useCallback, useEffect, useRef } from "react";
 import styles from "./LoadingCards.module.css";
 import Card from "./Card";
 import { easeInOutCubic } from "../lib/easing";
-import { CARD_ASPECT_RATIO, CARD_RADIUS_PX as CARD_CORNER_RADIUS_PX } from "../lib/card/tokens";
+import { CARD_ASPECT_RATIO } from "../lib/card/tokens";
 import { rollPoseFromCenter, rollReturnKeep, rollTransform, rollTransformOrigin, settleRollPose } from "../lib/card/rollMotion";
+import {
+    LOADER_ROLL_PHASE_MS as ROLL_PHASE_MS, LOADER_RELEASE_MIN_MS as SETTLE_MIN_MS,
+    LOADER_MOTION_SPEED, LOADER_RELEASE_DEFAULTS, LOADER_SHAKE_DEFAULTS,
+    SHAKE_PULSE_DUR_S, SHAKE_FIRST_DELAY_S, SHAKE_EVENT_MS,
+    loaderRollGeometry, loaderReleaseDuration, sampleLoaderShake,
+} from "../lib/card/loaderMotion";
 
 type CardColor = "black" | "white";
 
-// Timing of the rolling cycle.
-const ROLL_PHASE_MS = 700;
-
-// Shake of the grabbed card, mirroring Balatro's joker-ready shake
-// (juice_card_until -> Card:juice_up -> Moveable.juice_up/move_juice in
-// local-work/balatro-src): one damped scale + rotation vibration burst
-// with no positional jitter. The scale oscillation is added on top of the
-// normal size (centered on 1), so the decay envelope brings the card back
-// to exactly its rest scale by the end of the burst, with no regrowth
-// phase. While held, bursts alternate with the waiting card's hop
-// sequence (shake > hop > gap > repeat).
-const SHAKE_PULSE_DUR_S = 0.4;
-const SHAKE_FIRST_DELAY_S = 0.1; // juice_card_until's initial event delay
-const SHAKE_SCALE_FREQ = 50.8; // rad/s
-const SHAKE_ROT_FREQ = 40.8; // rad/s
 const SHAKE_EASE_PER_S = 14; // Balatro VT easing back to rest scale
-const SHAKE_EVENT_MS = (SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S) * 1000;
 
 // Impatient hop of the waiting card: a hop followed right after by a
 // smaller one.
 const HOP_1_MS = 250;
 const HOP_2_MS = 200;
 const HOP_EVENT_MS = HOP_1_MS + HOP_2_MS;
-
-const SETTLE_MIN_MS = 160;
-
-// Ceiling on the normalised travel used to budget the release settle (~4 roll
-// angles, ~4 corner distances). Capping the travel rather than the duration
-// keeps resettleDur strictly proportional to resettleRatio so the slider can
-// never go dead; it only stops a multi-spin fling from budgeting seconds.
-const SETTLE_MAX_TRAVEL = 4;
 
 // Smoothing rate (1/s) of the EMA applied to the cursor velocity before it is
 // differenced into the pendulum's pivot acceleration; higher tracks fast
@@ -132,8 +114,6 @@ export type LoadingCardsTuning = {
 // Default rolling feel, also used by the production loader.
 const DEFAULT_ROLL_EASING: RollEasing = "smoothOut";
 const DEFAULT_SMOOTH_POWER = 3;
-const DEFAULT_RESETTLE_RATIO = 0.7;
-const DEFAULT_RESETTLE_CURVE = 0.5;
 const DEFAULT_PAUSE_S = 0.6;
 const DEFAULT_PAUSE_EVERY = 2;
 const DEFAULT_PAUSE_TO_PAUSE = true;
@@ -141,7 +121,6 @@ const DEFAULT_WITHIN_GAP_S = -0.05;
 const DEFAULT_GAP_S = 0.8;
 const DEFAULT_GAP_RAND_MIN_S: number | null = 0.6;
 const DEFAULT_GAP_RAND_MAX_S: number | null = 1.8;
-const DEFAULT_SPEED = 1.1;
 const DEFAULT_SCALE = 0.3;
 const DEFAULT_GRAB_LEAD_S = 0.35;
 const DEFAULT_GRAB_GRAVITY = 18000;
@@ -150,15 +129,13 @@ const DEFAULT_GRAB_WEIGHT = 1.7;
 const DEFAULT_HOP1_RATIO = 0.09;
 const DEFAULT_HOP2_RATIO = 0.045;
 const DEFAULT_SHAKE_FIRST = false;
-const DEFAULT_SHAKE_ROT_DEG = 1.4;
-const DEFAULT_SHAKE_SCALE_AMT = 0.03;
 
 export const DEFAULT_TUNING: LoadingCardsTuning = {
     withinGapS: DEFAULT_WITHIN_GAP_S,
     gapS: DEFAULT_GAP_S,
     gapRandMinS: DEFAULT_GAP_RAND_MIN_S,
     gapRandMaxS: DEFAULT_GAP_RAND_MAX_S,
-    speed: DEFAULT_SPEED,
+    speed: LOADER_MOTION_SPEED,
     scale: DEFAULT_SCALE,
     grabLeadS: DEFAULT_GRAB_LEAD_S,
     grabGravity: DEFAULT_GRAB_GRAVITY,
@@ -167,12 +144,12 @@ export const DEFAULT_TUNING: LoadingCardsTuning = {
     shakeFirst: DEFAULT_SHAKE_FIRST,
     hop1Ratio: DEFAULT_HOP1_RATIO,
     hop2Ratio: DEFAULT_HOP2_RATIO,
-    shakeRotDeg: DEFAULT_SHAKE_ROT_DEG,
-    shakeScaleAmt: DEFAULT_SHAKE_SCALE_AMT,
+    shakeRotDeg: LOADER_SHAKE_DEFAULTS.shakeRotDeg,
+    shakeScaleAmt: LOADER_SHAKE_DEFAULTS.shakeScaleAmt,
     rollEasing: DEFAULT_ROLL_EASING,
     smoothPower: DEFAULT_SMOOTH_POWER,
-    resettleRatio: DEFAULT_RESETTLE_RATIO,
-    resettleCurve: DEFAULT_RESETTLE_CURVE,
+    resettleRatio: LOADER_RELEASE_DEFAULTS.resettleRatio,
+    resettleCurve: LOADER_RELEASE_DEFAULTS.resettleCurve,
     pauseS: DEFAULT_PAUSE_S,
     pauseEvery: DEFAULT_PAUSE_EVERY,
     pauseToPause: DEFAULT_PAUSE_TO_PAUSE,
@@ -189,29 +166,6 @@ const rollEasingFor = (tun: LoadingCardsTuning): ((t: number) => number) => {
     if (tun.rollEasing === "smoothInOut") return easeInOutCubic;
     return (t) => Math.pow(t, tun.smoothPower);
 };
-
-// Minimum roll angle at which the two cards intersect in exactly one point.
-// Both cards pivot by the same angle around their bottom-left/bottom-right
-// corners, so the facing bottom corner arcs are the last features in
-// contact. A rounded card equals its core rectangle (inset by the corner
-// radius r) grown back by r, so the cards kiss when the distance between
-// the two facing bottom core corners reaches 2r. Those corners sit at the
-// same height, which reduces the condition to
-//   (w - r)·cos(θ) - r·sin(θ) = w/2 - r
-// solved here through the R·cos(θ + φ) identity. The contact point lies at
-// height (w - r)·sin(θ) + r·cos(θ); if that would sit above the card top
-// (only possible for unusually flat aspect ratios) the sharp-corner
-// solution arccos(1/2) applies instead.
-function minContactAngleDeg(widthPx: number): number {
-    const w = widthPx;
-    const h = widthPx * CARD_HEIGHT_WIDTH_RATIO;
-    const r = Math.min(CARD_CORNER_RADIUS_PX, w / 2, h / 2);
-    const theta =
-        Math.acos((w / 2 - r) / Math.hypot(w - r, r)) - Math.atan2(r, w - r);
-    const contactHeight = (w - r) * Math.sin(theta) + r * Math.cos(theta);
-    const angle = contactHeight > h ? Math.acos(0.5) : theta;
-    return (angle * 180) / Math.PI;
-}
 
 // Same sizing formula as the deck's --actual-card-width, for hosts that are
 // not inside a cardArea defining that variable.
@@ -389,10 +343,7 @@ export default function LoadingCards({
             const width = container.offsetWidth;
             if (width > 0) {
                 cardWidth = width;
-                maxRollDeg = minContactAngleDeg(width);
-                rollArcPx =
-                    Math.hypot(width / 2, (width * CARD_HEIGHT_WIDTH_RATIO) / 2) *
-                    ((maxRollDeg * Math.PI) / 180);
+                ({ maxRollDeg, rollArcPx } = loaderRollGeometry(width));
             }
             updateStageRect();
         };
@@ -545,20 +496,7 @@ export default function LoadingCards({
                     pulseIndex = k;
                     pulseSign = Math.random() > 0.5 ? 1 : -1;
                 }
-                const tp = t - k * (SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S);
-                if (tp < SHAKE_PULSE_DUR_S) {
-                    const decay = (SHAKE_PULSE_DUR_S - tp) / SHAKE_PULSE_DUR_S;
-                    return {
-                        rot:
-                            pulseSign *
-                            tun.shakeRotDeg *
-                            Math.sin(SHAKE_ROT_FREQ * tp) *
-                            decay * decay,
-                        scale:
-                            1 +
-                            tun.shakeScaleAmt * Math.sin(SHAKE_SCALE_FREQ * tp) * decay ** 3,
-                    };
-                }
+                return sampleLoaderShake(tSec - k * (SHAKE_FIRST_DELAY_S + SHAKE_PULSE_DUR_S), pulseSign, tun);
             }
             return { rot: 0, scale: 1 };
         };
@@ -816,19 +754,7 @@ export default function LoadingCards({
                         Math.hypot(resettleShift.black.x, resettleShift.black.y),
                         Math.hypot(resettleShift.white.x, resettleShift.white.y)
                     );
-                    const travel = Math.min(
-                        SETTLE_MAX_TRAVEL,
-                        Math.max(
-                            maxAng / maxRollDeg,
-                            rollArcPx > 0 ? maxDist / rollArcPx : 0
-                        )
-                    );
-                    resettleDur = Math.max(
-                        SETTLE_MIN_MS,
-                        tun.resettleRatio *
-                            ROLL_PHASE_MS *
-                            Math.pow(travel, tun.resettleCurve)
-                    );
+                    resettleDur = loaderReleaseDuration(maxAng, maxDist, { maxRollDeg, rollArcPx }, tun);
                     mode = "resettle";
                 }
             }

@@ -1,5 +1,6 @@
 import { settleRollPose, type RollPose } from "../../../lib/card/rollMotion";
 import type { ReturnMotion } from "../../../lib/card/returnMotion";
+import { LOADER_MOTION_SPEED, MILLISECONDS_PER_SECOND, SHAKE_EVENT_MS, sampleLoaderShake } from "../../../lib/card/loaderMotion";
 
 export type VisibleReturn<T> = {
     value: T;
@@ -16,6 +17,7 @@ export class ReturnCoordinator<T extends { sequence: number }> {
     private scheduled = new Map<number, ScheduledReturn<T>>();
     private listeners = new Set<() => void>();
     private snapshot: ReturnSnapshot<T>;
+    private shake: { startedAtMs: number; sign: number } | null = null;
 
     constructor(initial: T) {
         this.issuedSequence = initial.sequence;
@@ -23,7 +25,8 @@ export class ReturnCoordinator<T extends { sequence: number }> {
     }
 
     get latestSequence() { return this.issuedSequence; }
-    get hasWork() { return this.scheduled.size > 0; }
+    get hasWork() { return this.scheduled.size > 0 || this.isShaking; }
+    get isShaking() { return this.shake !== null; }
     get pendingCount() { return this.scheduled.size; }
     getSnapshot = () => this.snapshot;
     subscribe = (listener: () => void) => {
@@ -37,7 +40,7 @@ export class ReturnCoordinator<T extends { sequence: number }> {
         this.scheduled.set(value.sequence, { value, motion, visible: false });
     }
 
-    advance(nowMs: number): { frames: Array<{ sequence: number; pose: RollPose }>; landed: T | null } {
+    advance(nowMs: number) {
         const frames: Array<{ sequence: number; pose: RollPose }> = [];
         const spawned: VisibleReturn<T>[] = [];
         const finished = new Set<number>();
@@ -59,17 +62,22 @@ export class ReturnCoordinator<T extends { sequence: number }> {
             frames.push({ sequence, pose });
         }
         if (landed || spawned.length || finished.size) {
+            if (landed) this.shake = { startedAtMs: nowMs, sign: Math.random() > 0.5 ? 1 : -1 };
             this.snapshot = {
                 resting: landed ?? this.snapshot.resting,
                 flights: [...this.snapshot.flights, ...spawned].filter((flight) => !finished.has(flight.value.sequence)),
             };
             this.publish();
         }
-        return { frames, landed };
+        const shakeTimeMs = this.shake ? (nowMs - this.shake.startedAtMs) * LOADER_MOTION_SPEED : SHAKE_EVENT_MS;
+        const shakePose = sampleLoaderShake(shakeTimeMs / MILLISECONDS_PER_SECOND, this.shake?.sign ?? 1);
+        if (shakeTimeMs >= SHAKE_EVENT_MS) this.shake = null;
+        return { frames, landed, shakePose };
     }
 
     reset(value: T) {
         this.scheduled.clear();
+        this.shake = null;
         this.issuedSequence = value.sequence;
         this.snapshot = { resting: value, flights: [] };
         this.publish();
@@ -77,6 +85,7 @@ export class ReturnCoordinator<T extends { sequence: number }> {
 
     clear() {
         this.scheduled.clear();
+        this.shake = null;
     }
 
     private publish() {

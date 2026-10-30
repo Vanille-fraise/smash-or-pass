@@ -8,8 +8,6 @@ import {
     AUTO_SCENARIO_ID,
     VOTE_SCENARIOS,
     formatExactVotes,
-    formatShare,
-    formatVotes,
     getVoteScenario,
     getVoteStats,
     type VoteResult,
@@ -31,15 +29,10 @@ test("community outcome preserves narrow majorities and distinguishes ties", () 
     }
 });
 
-test("vote formatting remains exact for small crowds and exposes large totals separately", () => {
-    assert.equal(formatVotes(0), "0");
-    assert.equal(formatVotes(2_490), "2,490");
-    assert.equal(formatVotes(12_345_678), "12.3M");
+test("vote formatting keeps complete counts for small and large crowds", () => {
+    assert.equal(formatExactVotes(0), "0");
+    assert.equal(formatExactVotes(2_490), "2,490");
     assert.equal(formatExactVotes(12_345_678), "12,345,678");
-    assert.equal(formatShare(0), "0%");
-    assert.equal(formatShare(1), "100%");
-    assert.equal(formatShare(0.00001), "<0.1%");
-    assert.equal(formatShare(0.99999), ">99.9%");
 });
 
 test("automatic fixtures wrap while pinned scenarios stay fixed across swipes", () => {
@@ -55,27 +48,28 @@ test("automatic fixtures wrap while pinned scenarios stay fixed across swipes", 
     module.exports = { __esModule: true, default: new Proxy({}, { get: (_, key) => key }) };
 };
 
-test("all ten designs keep card identity, choice, and exact counts across every fixture", async () => {
-    const { default: VoteResultPanel, VOTE_RESULT_DESIGNS, VOTE_RESULT_GROUPS } = await import("../src/components/preview/vote-results/VoteResultDesigns");
-    assert.equal(VOTE_RESULT_DESIGNS.length, 10);
-    assert.equal(new Set(VOTE_RESULT_DESIGNS.map((design) => design.id)).size, VOTE_RESULT_DESIGNS.length);
-    for (const group of VOTE_RESULT_GROUPS) assert.equal(VOTE_RESULT_DESIGNS.filter((design) => design.group === group).length, 5);
-    for (const design of VOTE_RESULT_DESIGNS) {
-        for (const scenario of VOTE_SCENARIOS) {
-            for (const choice of ["smash", "pass"] as const) {
-                const result: VoteResult = { ...scenario, card: { id: "previous-card", name: "A long previous card name", imageSrc: "/example.png" }, choice, sequence: 0 };
-                const $ = load(renderToStaticMarkup(React.createElement(VoteResultPanel, { design, result })));
-                const context = `${design.name} / ${scenario.id} / ${choice}`;
-                assert.ok($("section").text().includes(result.card.name), context);
-                assert.equal($("img").length, 1, context);
-                for (const [verdict, count] of [["smash", scenario.smashes], ["pass", scenario.passes]] as const) {
-                    const label = `${formatExactVotes(count)} ${verdict} votes`;
-                    assert.equal($(`strong[aria-label="${label}"][tabindex="0"]`).length, 1, context);
-                }
-                assert.ok($("[role=status]").text().includes(`You chose ${choice}`), context);
-                assert.equal($("section").html()!.includes("NaN"), false, context);
-                if (scenario.id === "empty") assert.ok($("[role=status]").text().includes("No community votes yet"), context);
+test("the sole recap shows full counts and card identity without verdict or choice copy", async () => {
+    const { default: VoteResultPanel } = await import("../src/components/preview/vote-results/VoteResultPanel");
+    for (const scenario of VOTE_SCENARIOS) {
+        for (const choice of ["smash", "pass"] as const) {
+            const result: VoteResult = { ...scenario, card: { id: "previous-card", name: "A long previous card name", imageSrc: "/example.png" }, choice, sequence: 0 };
+            const $ = load(renderToStaticMarkup(React.createElement(VoteResultPanel, { result })));
+            const context = `${scenario.id} / ${choice}`;
+            assert.ok($("section").text().includes(result.card.name), context);
+            assert.equal($("img").length, 1, context);
+            for (const [verdict, count] of [["smash", scenario.smashes], ["pass", scenario.passes]] as const) {
+                const exact = formatExactVotes(count);
+                const number = $(`[data-verdict="${verdict}"][aria-label="${exact} ${verdict} votes"][tabindex="0"]`);
+                assert.equal(number.length, 1, context);
+                assert.equal(number.text(), exact, context);
+                for (const fieldClass of ["text-xs", "font-semibold", "tracking-wider", "text-zinc-400"]) assert.ok(number.hasClass(fieldClass), context);
             }
+            assert.equal($("section").html()!.includes("NaN"), false, context);
+            assert.equal($("section").text().includes("You "), false, context);
+            if (scenario.id === "empty") assert.ok($("[role=status]").text().includes("No community votes yet"), context);
+            $("[role=status]").remove();
+            assert.equal(/pass|smash/i.test($("section").text()), false, context);
+            assert.equal($("section svg").length, 0, context);
         }
     }
 });

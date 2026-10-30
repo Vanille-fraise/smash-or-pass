@@ -1,16 +1,14 @@
 import { DRAG_VELOCITY_MAX_PX_PER_MS } from "../constants";
-import { FULL_TURN_DEG, rollPoseFromCenter, type MotionPoint, type MotionSize, type RollPose, type RollSide } from "./rollMotion";
+import { FULL_TURN_DEG, type MotionPoint, type MotionSize, type RollPose, type RollSide } from "./rollMotion";
+import { LOADER_MOTION_SPEED, loaderReleaseDuration, loaderRollGeometry } from "./loaderMotion";
 import type { SwipeMotion } from "./swipeMotion";
 
 export const MIN_RETURN_ROTATIONS = 0.5;
 export const MAX_RETURN_ROTATIONS = 10;
 export const PROGRAMMATIC_RETURN_ROTATIONS = 3;
-export const MIN_RETURN_DURATION_MS = 500;
-export const MAX_RETURN_DURATION_MS = 1600;
 export const BAR_PEAK_SHARE = 1.2;
 export const BAR_KICK_MS = 160;
 export const BAR_SETTLE_MS = 240;
-export const MILLISECONDS_PER_SECOND = 1000;
 
 export type ReturnMotion = {
     side: RollSide;
@@ -38,14 +36,14 @@ export function makeReturnMotion(motion: SwipeMotion, target: MotionPoint, miniS
     const hiddenTravelMs = speed > 0 && Number.isFinite(speed) ? extraDistance / speed : 0;
     const source = { x: boundaryX, y: motion.exitCenter.y + motion.exitVelocity.y * hiddenTravelMs };
     const rotations = returnRotations(motion);
-    const progress = (rotations - MIN_RETURN_ROTATIONS) / (MAX_RETURN_ROTATIONS - MIN_RETURN_ROTATIONS);
+    const from = { x: source.x - target.x, y: source.y - target.y, rotationDeg: sign * rotations * FULL_TURN_DEG };
     return {
         side: motion.direction,
         source,
         startedAtMs: motion.startedAtMs + motion.durationMs + hiddenTravelMs,
-        durationMs: MIN_RETURN_DURATION_MS + progress * (MAX_RETURN_DURATION_MS - MIN_RETURN_DURATION_MS),
+        durationMs: loaderReleaseDuration(Math.abs(from.rotationDeg), Math.hypot(from.x, from.y), loaderRollGeometry(miniSize.width)) / LOADER_MOTION_SPEED,
         rotations,
-        from: rollPoseFromCenter(source, target, sign * rotations * FULL_TURN_DEG, miniSize, motion.direction),
+        from,
     };
 }
 
