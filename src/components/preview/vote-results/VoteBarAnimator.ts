@@ -1,10 +1,10 @@
 import { animate, type MotionValue } from "framer-motion";
 import { BAR_KICK_MS, BAR_SETTLE_MS, barPeakShares } from "../../../lib/card/returnMotion";
 import { MILLISECONDS_PER_SECOND } from "../../../lib/card/loaderMotion";
-import { rollReturnKeep, type RollSide } from "../../../lib/card/rollMotion";
+import type { RollSide } from "../../../lib/card/rollMotion";
+import { easeInOutCubic, easeOutCubic } from "../../../lib/easing";
 
 type Shares = { pass: number; smash: number };
-const settleEase = (progress: number) => 1 - rollReturnKeep(progress);
 
 export class VoteBarAnimator {
     private animations: ReturnType<typeof animate>[] = [];
@@ -18,16 +18,16 @@ export class VoteBarAnimator {
     land(target: Shares, origin: RollSide) {
         // Commit the exact peak on the landing frame, then decay to real shares.
         this.settle(barPeakShares(origin));
-        return this.animateTo(target, BAR_SETTLE_MS);
+        return this.animateTo(target, BAR_SETTLE_MS, easeInOutCubic);
     }
 
-    private animateTo(target: Shares, durationMs: number) {
+    private animateTo(target: Shares, durationMs: number, ease = easeOutCubic) {
         this.stop();
         this.animations = (["pass", "smash"] as const).map((side) => {
             const value = this.values[side];
             return animate(value, [value.get(), target[side]], {
                 duration: durationMs / MILLISECONDS_PER_SECOND,
-                ease: settleEase,
+                ease,
             });
         });
         return this.animations;

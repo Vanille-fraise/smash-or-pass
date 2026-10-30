@@ -274,7 +274,9 @@ test("bar kicks retarget from current widths and landing commits the peak before
     assert.deepEqual(animations.at(-2)!.keyframes, [0, 0.7]);
     assert.deepEqual(animations.at(-1)!.keyframes, [BAR_PEAK_SHARE, 0.3]);
     near(animations.at(-1)!.options.duration * MILLISECONDS_PER_SECOND, BAR_SETTLE_MS);
-    for (const progress of [0, 0.1, 0.5, 0.9, 1]) near(animations.at(-1)!.options.ease(progress), 1 - Math.pow(1 - progress, 3));
+    for (const [progress, expected] of [[0, 0], [0.25, 0.0625], [0.5, 0.5], [0.75, 0.9375], [1, 1]]) {
+        near(animations.at(-1)!.options.ease(progress), expected);
+    }
     pass.set(0.25); smash.set(0.8);
     bars.kick("right");
     assert.deepEqual(animations.at(-2)!.keyframes, [0.25, BAR_PEAK_SHARE]);
