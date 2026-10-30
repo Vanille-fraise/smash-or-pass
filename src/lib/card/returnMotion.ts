@@ -6,6 +6,7 @@ import type { SwipeMotion } from "./swipeMotion";
 export const MIN_RETURN_ROTATIONS = 0.5;
 export const MAX_RETURN_ROTATIONS = 10;
 export const PROGRAMMATIC_RETURN_ROTATIONS = 3;
+export const RETURN_SPEED_MULTIPLIER = 2;
 export const BAR_PEAK_SHARE = 1.2;
 export const BAR_KICK_MS = 160;
 export const BAR_SETTLE_MS = 240;
@@ -41,7 +42,7 @@ export function makeReturnMotion(motion: SwipeMotion, target: MotionPoint, miniS
         side: motion.direction,
         source,
         startedAtMs: motion.startedAtMs + motion.durationMs + hiddenTravelMs,
-        durationMs: loaderReleaseDuration(Math.abs(from.rotationDeg), Math.hypot(from.x, from.y), loaderRollGeometry(miniSize.width)) / LOADER_MOTION_SPEED,
+        durationMs: loaderReleaseDuration(Math.abs(from.rotationDeg), Math.hypot(from.x, from.y), loaderRollGeometry(miniSize.width)) / (LOADER_MOTION_SPEED * RETURN_SPEED_MULTIPLIER),
         rotations,
         from,
     };

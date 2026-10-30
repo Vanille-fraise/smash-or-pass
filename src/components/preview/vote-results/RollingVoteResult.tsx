@@ -42,21 +42,21 @@ export default function RollingVoteResult({ result }: ResultProps) {
         coordinator.reset(value);
     }, [bars, coordinator]);
 
-    const pulseBars = useCallback((value: VoteResult) => {
-        const shares = getVoteStats(value);
-        bars.pulse({ pass: shares.passShare, smash: shares.smashShare }, value.choice === "smash" ? "right" : "left");
-    }, [bars]);
-
     const startFrames = useCallback(() => {
         if (frameRef.current !== null) return;
         const tick = (nowMs: number) => {
             frameRef.current = null;
-            const { frames, landed, shakePose } = coordinator.advance(nowMs);
+            const { frames, barFeedback, shakePose } = coordinator.advance(nowMs);
             for (const frame of frames) {
                 const node = nodes.current.get(frame.sequence);
                 if (node) node.style.transform = rollTransform(frame.pose);
             }
-            if (landed) pulseBars(landed);
+            if (barFeedback?.phase === "kick") {
+                bars.kick(barFeedback.side, barFeedback.durationMs);
+            } else if (barFeedback) {
+                const shares = getVoteStats(barFeedback.value);
+                bars.land({ pass: shares.passShare, smash: shares.smashShare }, barFeedback.side);
+            }
             if (restingRef.current) {
                 restingRef.current.style.transform = rollTransform({ x: 0, y: 0, rotationDeg: shakePose.rot }, shakePose.scale);
                 restingRef.current.dataset.shaking = String(coordinator.isShaking);
@@ -64,7 +64,7 @@ export default function RollingVoteResult({ result }: ResultProps) {
             if (coordinator.hasWork) frameRef.current = requestAnimationFrame(tick);
         };
         frameRef.current = requestAnimationFrame(tick);
-    }, [coordinator, pulseBars]);
+    }, [coordinator, bars]);
 
     useLayoutEffect(() => {
         latestResultRef.current = result;

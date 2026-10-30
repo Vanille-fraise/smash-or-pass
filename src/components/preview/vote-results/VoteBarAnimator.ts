@@ -11,16 +11,23 @@ export class VoteBarAnimator {
 
     constructor(private values: { pass: MotionValue<number>; smash: MotionValue<number> }) {}
 
-    pulse(target: Shares, origin: RollSide) {
+    kick(origin: RollSide, durationMs = BAR_KICK_MS) {
+        return this.animateTo(barPeakShares(origin), durationMs);
+    }
+
+    land(target: Shares, origin: RollSide) {
+        // Commit the exact peak on the landing frame, then decay to real shares.
+        this.settle(barPeakShares(origin));
+        return this.animateTo(target, BAR_SETTLE_MS);
+    }
+
+    private animateTo(target: Shares, durationMs: number) {
         this.stop();
-        const peaks = barPeakShares(origin);
-        const totalMs = BAR_KICK_MS + BAR_SETTLE_MS;
         this.animations = (["pass", "smash"] as const).map((side) => {
             const value = this.values[side];
-            return animate(value, [value.get(), peaks[side], target[side]], {
-                duration: totalMs / MILLISECONDS_PER_SECOND,
-                times: [0, BAR_KICK_MS / totalMs, 1],
-                ease: [settleEase, settleEase],
+            return animate(value, [value.get(), target[side]], {
+                duration: durationMs / MILLISECONDS_PER_SECOND,
+                ease: settleEase,
             });
         });
         return this.animations;

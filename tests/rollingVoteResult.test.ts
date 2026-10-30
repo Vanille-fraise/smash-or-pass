@@ -4,7 +4,7 @@ import { after, test } from "node:test";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { withModuleStubs } from "./helpers/moduleStubs";
-import { makeReturnMotion } from "../src/lib/card/returnMotion";
+import { BAR_KICK_MS, makeReturnMotion } from "../src/lib/card/returnMotion";
 import { describeSwipeMotion } from "../src/lib/card/swipeMotion";
 import type { VoteResult } from "../src/components/preview/vote-results/voteResultData";
 
@@ -14,7 +14,8 @@ const dom = new JSDOM("<!DOCTYPE html><html><body></body></html>");
 const frames = new Map<number, FrameRequestCallback>();
 let frameId = 0;
 let reduced = false;
-let pulses = 0;
+let kicks = 0;
+let landings = 0;
 let stops = 0;
 const values: Array<{ get: () => number; set: (next: number) => void }> = [];
 const MINI_RECT = { left: 604, top: 92, width: 72, height: 96 };
@@ -47,7 +48,8 @@ const { default: RollingVoteResult } = withModuleStubs(request => {
     };
     if (request === "./VoteBarAnimator") return { VoteBarAnimator: class {
         constructor(private bars: { pass: typeof values[number]; smash: typeof values[number] }) {}
-        pulse() { pulses++; }
+        kick() { kicks++; }
+        land() { landings++; }
         settle(target: { pass: number; smash: number }) { this.bars.pass.set(target.pass); this.bars.smash.set(target.smash); }
         stop() { stops++; }
     } };
@@ -75,9 +77,13 @@ test("the result view keeps the old identity in flight, cancels on resize, and c
     await tick(motion.startedAtMs + motion.durationMs / 2);
     assert.equal(container.querySelectorAll("[data-flight-sequence]").length, 1);
     assert.ok(container.querySelector("[role=status]")!.textContent!.includes(seed.card.name));
+    await tick(motion.startedAtMs + motion.durationMs - BAR_KICK_MS);
+    assert.equal(kicks, 1);
+    assert.equal(landings, 0);
+    assert.ok(container.querySelector("[role=status]")!.textContent!.includes(seed.card.name));
     await tick(motion.startedAtMs + motion.durationMs);
     assert.ok(container.querySelector("[role=status]")!.textContent!.includes(next.card.name));
-    assert.equal(pulses, 1);
+    assert.equal(landings, 1);
     assert.equal(container.querySelector("[data-shaking]")!.getAttribute("data-shaking"), "true");
     await tick(motion.startedAtMs + motion.durationMs + 140);
     assert.ok((container.querySelector("[data-shaking]") as HTMLElement).style.transform.includes("scale("));
@@ -102,7 +108,7 @@ test("the result view keeps the old identity in flight, cancels on resize, and c
 
 test("reduced motion commits identity and real shares directly with no flight or bar pulse", async () => {
     reduced = true;
-    const before = pulses;
+    const before = { kicks, landings };
     const container = document.createElement("div"); document.body.append(container);
     const root = createRoot(container);
     await act(async () => root.render(React.createElement(RollingVoteResult, { result: seed })));
@@ -111,7 +117,7 @@ test("reduced motion commits identity and real shares directly with no flight or
     assert.equal(container.querySelectorAll("[data-flight-sequence]").length, 0);
     assert.ok(container.querySelector("[role=status]")!.textContent!.includes("Card 1"));
     assert.deepEqual(values.slice(-2).map(value => value.get()), [1, 0]);
-    assert.equal(pulses, before);
+    assert.deepEqual({ kicks, landings }, before);
     await act(async () => root.unmount());
     container.remove();
 });

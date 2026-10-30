@@ -6,7 +6,7 @@ import { describeSwipeMotion, type SwipeMotion } from "../src/lib/card/swipeMoti
 import { FULL_TURN_DEG, rollPoseFromCenter, rollTransformOrigin, settleRollPose } from "../src/lib/card/rollMotion";
 import {
     BAR_KICK_MS, BAR_PEAK_SHARE, BAR_SETTLE_MS, MAX_RETURN_ROTATIONS,
-    MIN_RETURN_ROTATIONS, PROGRAMMATIC_RETURN_ROTATIONS,
+    MIN_RETURN_ROTATIONS, PROGRAMMATIC_RETURN_ROTATIONS, RETURN_SPEED_MULTIPLIER,
     barPeakShares, makeReturnMotion, returnRotations, type ReturnMotion,
 } from "../src/lib/card/returnMotion";
 import { LOADER_MOTION_SPEED, MILLISECONDS_PER_SECOND, SHAKE_EVENT_MS, loaderReleaseDuration, loaderRollGeometry, sampleLoaderShake } from "../src/lib/card/loaderMotion";
@@ -55,11 +55,12 @@ test("hidden travel starts at the exact one-card-width boundary with continued v
 });
 
 test("release speed maps continuously from half to ten turns and programmatic votes use three", () => {
+    assert.equal(RETURN_SPEED_MULTIPLIER, 2);
     for (const fraction of [0, 0.001, 0.25, 0.5, 1, 2]) {
         const motion = swipe("right", { releaseVelocity: { x: fraction * DRAG_VELOCITY_MAX_PX_PER_MS, y: 0 } });
         near(returnRotations(motion), MIN_RETURN_ROTATIONS + Math.min(1, fraction) * (MAX_RETURN_ROTATIONS - MIN_RETURN_ROTATIONS));
         const path = makeReturnMotion(motion, TARGET, MINI_SIZE);
-        near(path.durationMs, loaderReleaseDuration(Math.abs(path.from.rotationDeg), Math.hypot(path.from.x, path.from.y), loaderRollGeometry(MINI_SIZE.width)) / LOADER_MOTION_SPEED);
+        near(path.durationMs, loaderReleaseDuration(Math.abs(path.from.rotationDeg), Math.hypot(path.from.x, path.from.y), loaderRollGeometry(MINI_SIZE.width)) / (LOADER_MOTION_SPEED * RETURN_SPEED_MULTIPLIER));
     }
     assert.equal(returnRotations(swipe("left", { source: "programmatic" })), PROGRAMMATIC_RETURN_ROTATIONS);
     assert.equal(returnRotations(swipe("right", { releaseVelocity: { x: NaN, y: 0 } })), MIN_RETURN_ROTATIONS);
@@ -111,6 +112,51 @@ test("shared pivot compensation preserves the loader's corner-origin conversion"
 function flight(startedAtMs: number, durationMs: number): ReturnMotion {
     return { side: "right", source: { x: 1730, y: 450 }, startedAtMs, durationMs, rotations: 3, from: { x: 1090, y: 310, rotationDeg: 1080 } };
 }
+
+test("bar kick precedes landing by its lead time and emits its settle on the landing frame", () => {
+    for (const side of ["left", "right"] as const) {
+        const coordinator = new ReturnCoordinator({ sequence: 0 });
+        const motion = { ...flight(100, 500), side };
+        const landingAt = motion.startedAtMs + motion.durationMs;
+        coordinator.schedule({ sequence: 1 }, motion);
+        assert.equal(coordinator.advance(landingAt - BAR_KICK_MS - 1).barFeedback, null);
+        assert.deepEqual(coordinator.advance(landingAt - BAR_KICK_MS).barFeedback, { phase: "kick", value: { sequence: 1 }, side, durationMs: BAR_KICK_MS });
+        assert.equal(coordinator.getSnapshot().resting.sequence, 0);
+        assert.equal(coordinator.advance(landingAt - 1).barFeedback, null);
+        assert.deepEqual(coordinator.advance(landingAt).barFeedback, { phase: "settle", value: { sequence: 1 }, side });
+        assert.equal(coordinator.getSnapshot().resting.sequence, 1);
+    }
+});
+
+test("late frames shorten the kick while skipped arrivals and resets leave no deferred kick", () => {
+    const coordinator = new ReturnCoordinator({ sequence: 0 });
+    coordinator.schedule({ sequence: 1 }, flight(100, 500));
+    assert.deepEqual(coordinator.advance(550).barFeedback, { phase: "kick", value: { sequence: 1 }, side: "right", durationMs: 50 });
+    coordinator.reset({ sequence: 1 });
+    assert.equal(coordinator.advance(600).barFeedback, null);
+    coordinator.schedule({ sequence: 2 }, flight(700, 500));
+    assert.deepEqual(coordinator.advance(1400).barFeedback, { phase: "settle", value: { sequence: 2 }, side: "right" });
+    assert.equal(coordinator.advance(1500).barFeedback, null);
+});
+
+test("a newer approaching flight owns the bars across older and overtaken landings", () => {
+    const coordinator = new ReturnCoordinator({ sequence: 0 });
+    coordinator.schedule({ sequence: 1 }, flight(0, 600));
+    coordinator.schedule({ sequence: 2 }, { ...flight(200, 500), side: "left" });
+    assert.equal(coordinator.advance(440).barFeedback?.value.sequence, 1);
+    assert.equal(coordinator.advance(540).barFeedback?.value.sequence, 2);
+    const older = coordinator.advance(600);
+    assert.equal(older.landed?.sequence, 1);
+    assert.equal(older.barFeedback, null);
+    assert.equal(coordinator.advance(700).barFeedback?.value.sequence, 2);
+    coordinator.schedule({ sequence: 3 }, flight(800, 1000));
+    coordinator.schedule({ sequence: 4 }, flight(900, 500));
+    assert.equal(coordinator.advance(1240).barFeedback?.value.sequence, 4);
+    assert.equal(coordinator.advance(1400).barFeedback?.phase, "settle");
+    assert.equal(coordinator.advance(1640).barFeedback, null);
+    assert.equal(coordinator.advance(1800).barFeedback, null);
+    assert.equal(coordinator.getSnapshot().resting.sequence, 4);
+});
 
 test("the coordinator hides fictional travel, overlaps flights, and publishes only structural changes", () => {
     const coordinator = new ReturnCoordinator({ sequence: 0, name: "seed" });
@@ -195,9 +241,9 @@ test("newer landings replace the shake burst while stale arrivals cannot restart
     }
 });
 
-test("bar pulses peak on the opposite side and retarget without a reset or stale settle callback", () => {
+test("bar kicks retarget from current widths and landing commits the peak before cubic settling", () => {
     type Value = { get: () => number; set: (value: number) => void };
-    type Animation = { value: Value; keyframes: number[]; options: { duration: number; times: number[]; ease: Array<(progress: number) => number> }; stopped: boolean; stop: () => void };
+    type Animation = { value: Value; keyframes: number[]; options: { duration: number; ease: (progress: number) => number }; stopped: boolean; stop: () => void };
     const animations: Animation[] = [];
     const loadModule = createRequire(__filename);
     const { VoteBarAnimator } = withModuleStubs(request => request === "framer-motion" ? {
@@ -212,24 +258,32 @@ test("bar pulses peak on the opposite side and retarget without a reset or stale
     const bars = new VoteBarAnimator({ pass, smash } as ConstructorParameters<typeof VoteBarAnimator>[0]);
     assert.deepEqual(barPeakShares("right"), { pass: BAR_PEAK_SHARE, smash: 0 });
     assert.deepEqual(barPeakShares("left"), { pass: 0, smash: BAR_PEAK_SHARE });
-    bars.pulse({ pass: 0.4, smash: 0.6 }, "right");
-    assert.deepEqual(animations[0].keyframes, [0.25, BAR_PEAK_SHARE, 0.4]);
-    assert.deepEqual(animations[1].keyframes, [0.75, 0, 0.6]);
-    near(animations[0].options.duration * MILLISECONDS_PER_SECOND, BAR_KICK_MS + BAR_SETTLE_MS);
-    near(animations[0].options.times[1] * animations[0].options.duration * MILLISECONDS_PER_SECOND, BAR_KICK_MS);
-    for (const curve of animations[0].options.ease) {
-        for (const progress of [0, 0.1, 0.5, 0.9, 1]) near(curve(progress), 1 - Math.pow(1 - progress, 3));
-    }
-    for (const current of [{ pass: 1.05, smash: 0.1 }, { pass: 0.62, smash: 0.31 }]) {
-        pass.set(current.pass); smash.set(current.smash);
-        bars.pulse({ pass: 0.7, smash: 0.3 }, "left");
-        assert.ok(animations.slice(0, -2).every(animation => animation.stopped));
-        assert.deepEqual(animations.at(-2)!.keyframes, [current.pass, 0, 0.7]);
-        assert.deepEqual(animations.at(-1)!.keyframes, [current.smash, BAR_PEAK_SHARE, 0.3]);
-        assert.equal(pass.get(), current.pass);
-        assert.equal(smash.get(), current.smash);
-    }
+    bars.kick("right");
+    assert.deepEqual(animations[0].keyframes, [0.25, BAR_PEAK_SHARE]);
+    assert.deepEqual(animations[1].keyframes, [0.75, 0]);
+    near(animations[0].options.duration * MILLISECONDS_PER_SECOND, BAR_KICK_MS);
+    pass.set(0.9); smash.set(0.3);
+    bars.kick("left", BAR_KICK_MS / 2);
+    assert.ok(animations.slice(0, -2).every(animation => animation.stopped));
+    assert.deepEqual(animations.at(-2)!.keyframes, [0.9, 0]);
+    assert.deepEqual(animations.at(-1)!.keyframes, [0.3, BAR_PEAK_SHARE]);
+    near(animations.at(-1)!.options.duration * MILLISECONDS_PER_SECOND, BAR_KICK_MS / 2);
+    assert.deepEqual([pass.get(), smash.get()], [0.9, 0.3]);
+    bars.land({ pass: 0.7, smash: 0.3 }, "left");
+    assert.deepEqual([pass.get(), smash.get()], [0, BAR_PEAK_SHARE]);
+    assert.deepEqual(animations.at(-2)!.keyframes, [0, 0.7]);
+    assert.deepEqual(animations.at(-1)!.keyframes, [BAR_PEAK_SHARE, 0.3]);
+    near(animations.at(-1)!.options.duration * MILLISECONDS_PER_SECOND, BAR_SETTLE_MS);
+    for (const progress of [0, 0.1, 0.5, 0.9, 1]) near(animations.at(-1)!.options.ease(progress), 1 - Math.pow(1 - progress, 3));
+    pass.set(0.25); smash.set(0.8);
+    bars.kick("right");
+    assert.deepEqual(animations.at(-2)!.keyframes, [0.25, BAR_PEAK_SHARE]);
+    assert.deepEqual(animations.at(-1)!.keyframes, [0.8, 0]);
+    assert.ok(animations.slice(0, -2).every(animation => animation.stopped));
+    bars.land({ pass: 0.4, smash: 0.6 }, "right");
+    assert.deepEqual([pass.get(), smash.get()], [BAR_PEAK_SHARE, 0]);
+    assert.deepEqual(animations.at(-2)!.keyframes, [BAR_PEAK_SHARE, 0.4]);
     bars.settle({ pass: 0, smash: 1 });
-    assert.equal(pass.get(), 0); assert.equal(smash.get(), 1);
+    assert.deepEqual([pass.get(), smash.get()], [0, 1]);
     assert.ok(animations.every(animation => animation.stopped));
 });
