@@ -1,8 +1,8 @@
 /* Hero animations for the home page, purely additive: at rest both elements
    render exactly as the static UI (title gradient, zinc-700 input border).
-   Once per shared 6s period a glint travels through the title letters while a
-   purple arc makes one continuous pass over the input's border: it grows from
-   a point until the ring is full, then its tail chases the head so it drains
+   A glint travels through the title letters on each cycle, and on every other
+   cycle a purple arc makes one continuous pass over the input's border. It grows
+   from a point until the ring is full, then its tail chases the head so it drains
    back to nothing and the gray border returns - no reversal, no stop.
    The arc is drawn by an SVG stroke-dash measured along the pill's perimeter
    (pathLength=1), NOT by a conic angle: on a wide pill a conic sweep races
@@ -21,6 +21,10 @@
     inherits: false;
 }
 
+.hero {
+    --title-sweep-period: 6s;
+}
+
 .titleGradient {
     /* Top layer: glint band, parked fully off-text at rest. Bottom layer: the
        exact original from-purple-400 to-pink-600 gradient, never modified.
@@ -32,7 +36,7 @@
     background-size: 250% 100%, 100% 100%;
     background-position: 130% 0, 0 0;
     background-repeat: no-repeat;
-    animation: titleSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    animation: titleSweep var(--title-sweep-period) cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
 @keyframes titleSweep {
@@ -83,25 +87,22 @@
        solid full ring). pathLength=1 maps 1px to one arc-length unit. */
     stroke-dasharray: calc((min(var(--ring-u), 1) - max(0, var(--ring-u) - 1)) * 1px) 1px;
     stroke-dashoffset: calc(-1 * max(0, var(--ring-u) - 1) * 1px);
-    animation: ringSweep 6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    animation: ringSweep calc(2 * var(--title-sweep-period)) cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
 
-/* The driver ramps once per period; the dash length/offset above derive the
-   head/tail from it, so the arc grows and drains in one continuous pass.
-   Window 27.5-97.5% so the same t^3 reads slow and smooth over the pill's long
-   perimeter; the full ring lands at the window's midpoint (62.5%), the speed
-   peak. The 0-27.5% and 97.5-100% holds are the dormant gray rest. */
+/* Halve the offsets when doubling the period so the pass keeps its original
+   timing in the first title cycle. The ring stays hidden through the second. */
 @keyframes ringSweep {
     0%,
-    27.5% {
+    13.75% {
         --ring-u: 0; /* dormant: the original zinc-700 border shows through */
         opacity: 0; /* zero-length dash would paint a round-cap dot: stay hidden */
     }
-    30%,
-    95% {
+    15%,
+    47.5% {
         opacity: 1; /* arc exists: fully opaque for the whole pass */
     }
-    97.5%,
+    48.75%,
     100% {
         --ring-u: 2; /* single t^3 ramp: fill to the full ring, then drain */
         opacity: 0; /* drained back to a zero-length dash: hide it again */
