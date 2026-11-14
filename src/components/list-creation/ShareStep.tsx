@@ -85,7 +85,7 @@ export default function ShareStep({ onCopyLink, onTogglePublic, publishing, isPu
         </div>
       </div>
       {enhanceProgress !== undefined && (
-        <div className="w-full max-w-md shrink-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <div className="w-full max-w-md shrink-0 pb-[max(--spacing(12),env(safe-area-inset-bottom))]">
           <ModerationStatus
             status="being_enhanced"
             dictionary={dictionary}
