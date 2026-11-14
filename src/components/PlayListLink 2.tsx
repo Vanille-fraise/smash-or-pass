@@ -1,0 +1,80 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import React, { useCallback, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import { useAuthPrompt } from "../hooks/useAuthPrompt";
+import { useLoader } from "../context/LoaderContext";
+import { GUEST_AUTH_MODAL_PROMPT } from "../lib/authPrompts";
+import AuthModal from "./AuthModal";
+
+type PlayListLinkProps = {
+  children: React.ReactNode;
+  className?: string;
+  href: string;
+  // Optional analytics hook fired at the top of handleClick so a host (the home
+  // grid) can log the selection intent with its own impression context.
+  onSelect?: () => void;
+};
+
+export default function PlayListLink({ children, className, href, onSelect }: PlayListLinkProps) {
+  const router = useRouter();
+  const { isGuest, loading } = useAuth();
+  const { beginNavigation } = useLoader();
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const { canShowPrompt: canShowGuestAuthPrompt, markPromptShown: markGuestAuthPromptShown } = useAuthPrompt(
+    GUEST_AUTH_MODAL_PROMPT
+  );
+
+  const navigateToList = useCallback(() => {
+    // Bridge the loader across the navigation so the deck can take over the
+    // hold without the overlay dipping out in between.
+    beginNavigation();
+    router.push(href);
+  }, [beginNavigation, href, router]);
+
+  const handleClick = useCallback((event: React.MouseEvent<HTMLAnchorElement>) => {
+    onSelect?.();
+    if (loading) {
+      event.preventDefault();
+      return;
+    }
+
+    if (!isGuest) {
+      // <Link> performs this navigation itself, so bridge it here. Restricted to
+      // a plain primary click: modifier/secondary clicks open the URL elsewhere
+      // and would otherwise leave the overlay holding a navigation key forever.
+      const isPlainClick =
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey;
+      if (isPlainClick) beginNavigation();
+      return;
+    }
+
+    event.preventDefault();
+    if (!canShowGuestAuthPrompt()) {
+      navigateToList();
+      return;
+    }
+
+    markGuestAuthPromptShown();
+    setIsAuthModalOpen(true);
+  }, [beginNavigation, canShowGuestAuthPrompt, isGuest, loading, markGuestAuthPromptShown, navigateToList, onSelect]);
+
+  return (
+    <>
+      <Link href={href} className={className} onClick={handleClick}>
+        {children}
+      </Link>
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onAuthenticated={navigateToList}
+      />
+    </>
+  );
+}
