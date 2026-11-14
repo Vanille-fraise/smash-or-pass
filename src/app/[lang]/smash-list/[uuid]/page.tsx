@@ -5,6 +5,7 @@ import { loadDeckPage } from "../../../../lib/publicDeck";
 import { SITE_NAME, deckCanonicalUrl, hreflangLanguages, isListIndexable, ogLocale } from "../../../../lib/seo";
 import { ListJsonLd } from "../../../../components/seo/ListJsonLd";
 import { selectSeoDescription } from '../../../../lib/deckSeo/description';
+import { NAVBAR_OUTER_HEIGHT } from '../../../../lib/constants';
 
 type Params = Promise<{ lang: string; uuid: string }>;
 
@@ -59,8 +60,8 @@ export default async function SmashListPage({ params }: { params: Params }) {
     const { title, summary, description } = describe(list);
 
     return (
-        <div className="flex h-[100dvh] flex-col overflow-hidden overscroll-none touch-none items-center justify-center font-sans" style={{ paddingTop: 'var(--navbar-height, 68px)' }}>
-            <main className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6 py-2">
+        <div className="flex h-[100dvh] flex-col overflow-hidden overscroll-none touch-none items-center justify-center font-sans" style={{ paddingTop: NAVBAR_OUTER_HEIGHT }}>
+            <main className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6 pb-2">
                 <Deck key={uuid} title={title} initialListId={uuid} initialDeck={initialDeck} />
             </main>
             <ListJsonLd list={list} lang={lang} uuid={uuid} />

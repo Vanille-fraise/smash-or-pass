@@ -1,39 +1,65 @@
 @reference "../app/globals.css";
 
 .container {
-    --phone-progress-height: 1.25rem;
-    --deck-stack-gap: 0.75rem;
-    @apply flex w-full h-full max-w-3xl flex-col items-center justify-center gap-2 py-2;
+    --deck-bottom-padding: calc(var(--spacing) * 2);
+    --controls-bottom-margin: max(env(safe-area-inset-bottom), 1rem);
+    --vote-button-size: calc(var(--spacing) * 12);
+    --controls-gap: calc(var(--spacing) * 4);
+    @apply flex w-full h-full max-w-3xl flex-col items-center justify-center gap-2;
+    padding-bottom: var(--deck-bottom-padding);
     position: relative;
 }
 
+.playArea {
+    --phone-progress-height: 1.25rem;
+    --phone-progress-gap: 0.75rem;
+    --title-clearance: var(--spacing);
+    @apply flex w-full min-h-0 flex-1 flex-col;
+}
+
+.playArea[data-phone="true"] {
+    --title-clearance: calc(var(--phone-progress-height) + var(--phone-progress-gap));
+}
+
+.playArea::after {
+    /* Share spare height with the title above the card. */
+    content: "";
+    flex: 1;
+}
+
 .titleBlock {
-    @apply w-full shrink-0;
+    @apply relative grid grow shrink-0 content-center;
+    /* On phones, mirror the progress space above the title to keep it centered. */
+    padding-block: var(--title-clearance);
 }
 
 .cardArea {
-    /* Query the actual remaining space, including the title's wrapped height. */
+    @apply flex min-h-0 items-center justify-center;
+    flex-basis: calc(var(--card-width) / var(--deck-card-aspect));
     container-type: size;
-    --max-card-height: max(0px, calc(100cqh - var(--deck-progress-space, 0px)));
-    --card-width-from-height: calc(var(--max-card-height) * var(--deck-card-aspect));
-    --actual-card-width: min(var(--card-width), var(--card-width-from-height));
-    
-    @apply relative flex flex-1 min-h-[0px] w-full items-center justify-center;
-}
-
-.cardArea[data-phone="true"] {
-    --deck-progress-space: calc(var(--phone-progress-height) + var(--deck-stack-gap));
-}
-
-.cardWrapper {
-    @apply absolute inset-0 flex items-center justify-center;
-    flex-direction: column;
-    gap: var(--deck-stack-gap);
+    --actual-card-width: min(var(--card-width), calc(100cqh * var(--deck-card-aspect)));
 }
 
 .phoneProgress {
-    @apply z-20 text-sm font-medium text-zinc-400 font-sans;
+    @apply absolute inset-x-0 z-20 text-center text-sm font-medium text-zinc-400 font-sans;
+    bottom: var(--phone-progress-gap);
     line-height: var(--phone-progress-height);
+}
+
+@media (orientation: landscape) and (max-height: 24rem) {
+    .playArea[data-phone="true"] {
+        --title-clearance: var(--spacing);
+    }
+
+    .titleBlock {
+        position: static;
+    }
+
+    .phoneProgress {
+        inset-inline-start: calc(50% + var(--vote-button-size) + var(--controls-gap) / 2 + var(--phone-progress-gap));
+        inset-inline-end: auto;
+        bottom: calc(var(--deck-bottom-padding) + var(--controls-bottom-margin) + (var(--vote-button-size) - var(--phone-progress-height)) / 2);
+    }
 }
 
 .cardStack {
@@ -91,14 +117,17 @@
 }
 
 .controls {
-    @apply flex items-center gap-4;
+    @apply flex items-center;
+    gap: var(--controls-gap);
     position: relative;
     z-index: 20;
-    margin-bottom: max(env(safe-area-inset-bottom), 1rem);
+    margin-bottom: var(--controls-bottom-margin);
 }
 
 .button {
-    @apply h-12 w-12 rounded-full text-white text-xl leading-none disabled:opacity-40;
+    @apply rounded-full text-white text-xl leading-none disabled:opacity-40;
+    width: var(--vote-button-size);
+    height: var(--vote-button-size);
 }
 
 .dislikeButton {

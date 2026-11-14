@@ -80,7 +80,7 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, profileOpen, editProfileOpen, reportBugOpen]);
 
-  // Dynamically compute exact TopNav height for pages that need to sit flush beneath it
+  // Publish both the content height and the full height including padding.
   useEffect(() => {
     const navContainer = containerRef.current;
     if (!navContainer) return;
@@ -92,11 +92,15 @@ export default function TopNav({ logo }: { logo?: React.ReactNode }) {
             "--navbar-height",
             `${entry.contentRect.height}px`,
           );
+          document.documentElement.style.setProperty(
+            "--navbar-outer-height",
+            `${navContainer.getBoundingClientRect().height}px`,
+          );
         }
       }
     });
 
-    resizeObserver.observe(navContainer);
+    resizeObserver.observe(navContainer, { box: "border-box" });
 
     return () => resizeObserver.disconnect();
   }, []);

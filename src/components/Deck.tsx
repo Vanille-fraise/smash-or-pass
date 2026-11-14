@@ -347,14 +347,16 @@ export default function Deck({ initialListId, initialDeck, title }: DeckProps) {
 
   return (
     <div className={styles.container} style={{ '--deck-card-aspect': CARD_ASPECT_RATIO } as React.CSSProperties}>
-      {title !== undefined && <div className={styles.titleBlock}><DeckTitle title={title} /></div>}
-      <div className={styles.cardArea} data-phone={isPhoneViewport}>
-        <div className={styles.cardWrapper}>
+      <div className={styles.playArea} data-phone={isPhoneViewport}>
+        <div className={styles.titleBlock}>
+          {title !== undefined && <DeckTitle title={title} />}
           {isPhoneViewport && (
             <div className={styles.phoneProgress}>
               {stats.totalSwiped}/{stats.total}
             </div>
           )}
+        </div>
+        <div className={styles.cardArea}>
           <div className={`${styles.cardStack} max-h-full`}>
             {/* Next card (visible behind top card) */}
             {nextCard && (

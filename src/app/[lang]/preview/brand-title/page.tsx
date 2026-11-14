@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import Deck from '../../../../components/Deck';
 import type { DeckPayload } from '../../../../lib/deckData';
 import { BRAND_ASSETS, BRAND_CARD, BRAND_COLORS } from '../../../../lib/brand/tokens';
+import { NAVBAR_OUTER_HEIGHT } from '../../../../lib/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,8 +34,8 @@ export default async function BrandTitlePreview({ params, searchParams }: {
     } : PREVIEW_DECK;
     return (
         <>
-            <div className="flex h-[100dvh] flex-col items-center overflow-hidden font-sans" style={{ paddingTop: 'var(--navbar-height, 68px)' }}>
-                <main className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6 py-2">
+            <div className="flex h-[100dvh] flex-col items-center overflow-hidden font-sans" style={{ paddingTop: NAVBAR_OUTER_HEIGHT }}>
+                <main className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6 pb-2">
                     <Deck title={title} initialDeck={previewDeck} />
                 </main>
             </div>

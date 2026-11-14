@@ -5,6 +5,8 @@ export const PHONE_SWIPE_MAX_WIDTH_PX = 768;
 // throwable Logo Size slider steers it live through the --logo-size CSS var and
 // writes the tuned value back here on "Set as default".
 export const LOGO_SIZE_PX = 48;
+// Before measurement, allow for the logo plus TopNav's vertical padding.
+export const NAVBAR_OUTER_HEIGHT = `var(--navbar-outer-height, calc(${LOGO_SIZE_PX}px + 1.5rem))`;
 export const ROTATION_MAX_DEG = 15;
 export const ANIMATION_DURATION_MS = 220;
 export const SWIPE_ANIMATION_MAX_DURATION_MS = 520;
