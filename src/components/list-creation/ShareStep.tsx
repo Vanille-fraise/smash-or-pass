@@ -2,6 +2,7 @@
 
 import React from "react";
 import { PILL_BUTTON_CLASS_NAME, PILL_BUTTON_ACTIVE_CLASS_NAME } from "../recapButtonClasses";
+import ModerationStatus from "../ModerationStatus";
 import { useLanguage } from "../../context/LanguageContext";
 
 type ShareStepProps = {
@@ -9,6 +10,7 @@ type ShareStepProps = {
   onTogglePublic: () => void;
   publishing: boolean;
   isPublic: boolean;
+  enhanceProgress?: number;
 };
 
 const ICON_SIZE = 16;
@@ -54,16 +56,15 @@ function GlobeIcon() {
 // obvious. "Copy playing link" copies the /[lang]/smash-list/{id} URL; the globe
 // pill flips privacy between public and unlisted. Either action ends the flow
 // (the page marks creationStep null) while leaving the user on this step.
-export default function ShareStep({ onCopyLink, onTogglePublic, publishing, isPublic }: ShareStepProps) {
+export default function ShareStep({ onCopyLink, onTogglePublic, publishing, isPublic, enhanceProgress }: ShareStepProps) {
   const { dictionary } = useLanguage();
 
   return (
     // px-8 keeps the bullets as far from the phone screen edges as the edit page's card grid.
-    <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-8 text-center">
+    <div className="flex flex-1 flex-col items-center overflow-y-auto px-8 text-center">
       <div className="m-auto w-full max-w-md py-10">
         <h2 className="text-2xl font-bold text-white">{dictionary.creation.share_title}</h2>
-        <p className="mt-3 text-sm text-zinc-400">{dictionary.creation.choose_visibility}</p>
-        <ul className="mt-2 space-y-1.5 text-left text-sm text-zinc-400">
+        <ul className="mt-3 space-y-1.5 text-left text-sm text-zinc-400">
           <li>{BULLET} {dictionary.creation.visibility_option_link}</li>
           <li>{BULLET} {dictionary.creation.visibility_option_public}</li>
         </ul>
@@ -83,6 +84,17 @@ export default function ShareStep({ onCopyLink, onTogglePublic, publishing, isPu
           </button>
         </div>
       </div>
+      {enhanceProgress !== undefined && (
+        <div className="w-full max-w-md shrink-0 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <ModerationStatus
+            status="being_enhanced"
+            dictionary={dictionary}
+            alwaysShowLabel
+            enhanceProgress={enhanceProgress}
+            progressBar="below"
+          />
+        </div>
+      )}
     </div>
   );
 }

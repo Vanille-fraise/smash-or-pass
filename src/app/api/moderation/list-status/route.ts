@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
 import { getListById, updateListVerified } from '@/db/repositories/lists';
-import { listHasPendingCardImages } from '@/lib/smashLists';
+import { hasPendingCardImages } from '@/lib/deckPublishing';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
  * moderation `status`, which can be the transient `being_enhanced`. The creation
  * wizard and the edit-page header poll this to show "Deck is being enhanced" and
  * clear it once the pipeline finishes. Self-heals: if the list is `being_enhanced`
- * but no card images are pending anymore (the check-list `after()` promotion did
+ * but no card images are pending anymore (the background promotion did
  * not run), it is promoted to `verified` here so the deck rejoins public browse.
  */
 export async function GET(request: NextRequest) {
@@ -34,9 +34,8 @@ export async function GET(request: NextRequest) {
         }
 
         let status = list.verified;
-        if (status === 'being_enhanced' && !(await listHasPendingCardImages(listId))) {
-            await updateListVerified(listId, 'verified');
-            status = 'verified';
+        if (status === 'being_enhanced' && !hasPendingCardImages(list)) {
+            if (await updateListVerified(listId, 'verified', 'being_enhanced')) status = 'verified';
         }
         return NextResponse.json({ status });
     } catch (error) {

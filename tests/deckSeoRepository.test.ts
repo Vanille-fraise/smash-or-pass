@@ -22,8 +22,9 @@ test('SEO storage: guarded captions, leases, retries, metadata freshness and cas
             { id: `${id}-pending`, listId: id, creatorId: id, name: 'Pending', imageURL },
         ]);
         assert.equal((await getListByIdWithVerifiedCards(id))!.cards.length, 1);
-        assert.equal(await updateCardVerified(id, 'verified', { imageURL: 'old.webp', description: 'Stale image' }), false);
-        assert.equal(await updateCardVerified(id, 'verified', { imageURL, description: 'A fantasy character.' }), true);
+        assert.equal(await updateCardVerified(id, 'old.webp'), false);
+        assert.equal(await updateCardVerified(id, imageURL), true);
+        assert.equal(await repo.saveImageDescription({ id, imageURL }, 'A fantasy character.'), true);
         const deck = (await getListByIdWithVerifiedCards(id))!;
         assert.equal(deck.cards[0].captionFingerprint, captionFingerprint(imageURL));
         const hash = deckSeoFingerprint(deck, deck.cards);

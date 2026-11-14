@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { i18n } from '../src/i18n-config';
-import { moderate, parseImageDescription } from '../src/lib/glm';
-import prompts from '../src/lib/deckSeo/prompts.json';
+import { checkCardContent, parseImageDescription } from '../src/lib/glm';
+import sharp from 'sharp';
 import { captionFingerprint, deckSeoFingerprint } from '../src/lib/deckSeo/content';
 import { parseSeoDescriptions, selectSeoDescription } from '../src/lib/deckSeo/description';
 import { processSeoJob, type SeoSource, type SeoWorkerDependencies } from '../src/lib/deckSeo/worker';
@@ -43,38 +43,34 @@ function fixture() {
         set clock(value: number) { clock = value; } };
 }
 
-test('captions do not change or become required for a valid moderation verdict', async () => {
+test('GLM receives the image alone and only explicit safeguard signals reject it', async () => {
+    const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: 'blue' } }).png().toBuffer();
+    const imageUrl = `data:image/png;base64,${png.toString('base64')}`;
     const original = globalThis.fetch;
     try {
-        for (const caption of [undefined, null, 42, '', 'x'.repeat(401), 'A fantasy character.']) {
-            globalThis.fetch = async (_url, options) => {
+        for (const [response, expected] of [
+            [Response.json({ choices: [{ message: { content: '{"violation":"yes"}' }, finish_reason: 'stop' }] }), { appropriate: true }],
+            [Response.json({ choices: [{ finish_reason: 'sensitive' }] }), { appropriate: false }],
+            [Response.json({ error: { code: '1301' } }, { status: 400 }), { appropriate: false }],
+            [Response.json({ choices: [{ finish_reason: 'network_error' }] }), { appropriate: true, error: true }],
+            [Response.json({ error: { code: '1302' } }, { status: 429 }), { appropriate: true, error: true }],
+            [new Response('server unavailable', { status: 503 }), { appropriate: true, error: true }],
+        ] as const) {
+            globalThis.fetch = async (url, options) => {
+                if (url === imageUrl) return original(url, options);
                 const body = JSON.parse(String(options?.body));
                 assert.equal(body.model, 'glm-5.3-flash');
-                return Response.json({ choices: [{ message: { content: JSON.stringify({ violation: 'no', image_description: caption }) } }] });
+                assert.equal(body.response_format, undefined);
+                assert.equal(body.messages.length, 1);
+                assert.equal(body.messages[0].content.length, 1);
+                assert.equal(body.messages[0].content[0].type, 'image_url');
+                assert.match(body.messages[0].content[0].image_url.url, /^data:image\/webp;base64,/);
+                return response;
             };
-            const verdict = await moderate([{ type: 'text', text: prompts.moderation }]);
-            assert.equal(verdict.appropriate, true);
-            assert.equal(verdict.error, undefined);
-            assert.equal(verdict.imageDescription, caption === 'A fantasy character.' ? caption : undefined);
+            const { appropriate, error } = await checkCardContent(imageUrl);
+            assert.equal(appropriate, expected.appropriate);
+            assert.equal(error, 'error' in expected ? expected.error : undefined);
         }
-    } finally { globalThis.fetch = original; }
-});
-
-test('invalid verdicts and provider failures are retryable, while explicit violations remain blocked', async () => {
-    const original = globalThis.fetch;
-    try {
-        for (const content of ['not json', '{}', '{"violation":"perhaps"}', '{"violation":""}']) {
-            globalThis.fetch = async () => Response.json({ choices: [{ message: { content } }] });
-            assert.equal((await moderate([])).error, true);
-        }
-        globalThis.fetch = async () => Response.json({ choices: [{ message: { content: '{"violation":"yes","reason":"Explicit violation"}' } }] });
-        assert.deepEqual(await moderate([]), { appropriate: false, reason: 'Explicit violation' });
-        for (const status of [401, 429, 500]) {
-            globalThis.fetch = async () => new Response('{}', { status });
-            assert.equal((await moderate([])).error, true);
-        }
-        globalThis.fetch = async () => Response.json({ error: { code: '1301' } }, { status: 400 });
-        assert.equal((await moderate([])).appropriate, false);
     } finally { globalThis.fetch = original; }
 });
 

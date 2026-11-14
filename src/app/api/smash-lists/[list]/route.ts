@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { getListWithCards, getListWithFilteredCards, getList, updateListMetadata, deleteList, createCards, deleteCard, updateCard, getCard } from "@/lib/smashLists";
+import { getListWithCards, getListWithFilteredCards, getList, updateListMetadata, type ListUpdates, deleteList, createCards, deleteCard, updateCard, getCard } from "@/lib/smashLists";
 import { verifyAuth, unauthorizedResponse } from "@/lib/auth";
 import { logEventServer } from "@/db/repositories/analytics";
 import { EVENT, FieldsChanged, ListFieldsChanged, CardCreateMode } from "@/lib/analytics/events";
 import { withNoIndex } from "@/lib/apiResponses";
 import { prepareDeckSeo } from '@/lib/deckSeo/service';
+import { runIndependentTasks } from '@/lib/deckSeo/background';
+import { getListById, updateListVerified } from '@/db/repositories/lists';
+import { cardsToEnhance, checkPublicDeckImages, enhanceDeck, logRejectedThumbnail } from '@/lib/deckPublishing';
 
 // NOTE: [list] param is the list ID.
 
@@ -21,6 +24,16 @@ function logMutation(userId: string, event: Parameters<typeof logEventServer>[1]
   logEventServer(userId, event).catch((error) =>
     console.error("Analytics mutation log failed:", error)
   );
+}
+
+async function enhanceUnlistedEdits(listId: string) {
+  const deck = await getListById(listId);
+  if (deck?.privacy !== 'unlisted' || deck.verified !== 'not_checked') return;
+  const images = cardsToEnhance(deck);
+  if (!images.length) return;
+  if (await updateListVerified(listId, 'being_enhanced', 'not_checked')) {
+    after(() => enhanceDeck(listId, images));
+  }
 }
 
 export const dynamic = "force-dynamic";
@@ -85,8 +98,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
 
     const { list: listId } = await params;
 
-    // Verify ownership
-    const existingList = await getList(listId);
+    const existingList = await getListById(listId);
     if (!existingList) {
       return NextResponse.json({ error: "List not found" }, { status: 404 });
     }
@@ -94,9 +106,76 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: "You don't own this list" }, { status: 403 });
     }
 
-    const body = await request.json();
-    const updated = await updateListMetadata(listId, body);
-    if (updated?.privacy === 'public') after(() => prepareDeckSeo(listId));
+    const body: ListUpdates = await request.json();
+    if (body.privacy !== undefined && !["private", "unlisted", "public"].includes(body.privacy)) {
+      return NextResponse.json({ error: "Invalid visibility" }, { status: 400 });
+    }
+    const requestedThumbnail = body.thumbnail === undefined ? existingList.thumbnail : body.thumbnail;
+    const sharing = body.privacy === 'public' || body.privacy === 'unlisted';
+    let publication: Parameters<typeof updateListMetadata>[2];
+    let images: ReturnType<typeof cardsToEnhance> = [];
+    let cardsRemoved = false;
+    let thumbnailRemoved = false;
+    let thumbnailReason: string | undefined;
+
+    if (sharing) {
+      const privacy = body.privacy!;
+      const name = body.name ?? existingList.name;
+      const thumbnail = requestedThumbnail;
+      let deck = { ...existingList, privacy, name, thumbnail };
+
+      if (privacy === 'public') {
+        const result = await checkPublicDeckImages(deck);
+        cardsRemoved = result.cardsRemoved;
+        if (result.hasErrors) {
+          return NextResponse.json({ error: 'Image moderation could not finish', cardsRemoved }, { status: 503 });
+        }
+        const fresh = await getListById(listId);
+        if (!fresh || fresh.privacy !== existingList.privacy || fresh.name !== existingList.name ||
+            fresh.thumbnail !== existingList.thumbnail || fresh.cards.some(card => card.verified !== 'verified')) {
+          return NextResponse.json({ error: 'Deck changed during publication', cardsRemoved }, { status: 409 });
+        }
+        deck = { ...fresh, privacy, name, thumbnail: result.thumbnailRejected ? null : thumbnail };
+        thumbnailRemoved = result.thumbnailRejected;
+        thumbnailReason = result.thumbnailReason;
+        if (thumbnailRemoved) {
+          body.thumbnail = null;
+          body.colors = null;
+        }
+      }
+
+      if (deck.cards.length === 0) {
+        return NextResponse.json({ error: 'empty_deck', cardsRemoved }, { status: 409 });
+      }
+
+      // A public publish can reuse enhancement already running for the unlisted deck.
+      if (deck.verified !== 'being_enhanced') images = cardsToEnhance(deck);
+      publication = {
+        expected: { updatedAt: deck.updatedAt, privacy: existingList.privacy },
+        verified: deck.verified === 'being_enhanced' || images.length > 0 ? 'being_enhanced' : 'verified',
+        verifiedName: privacy === 'public' ? deck.name : undefined,
+        verifiedThumbnail: privacy === 'public' ? deck.thumbnail : undefined,
+      };
+    }
+
+    const updated = await updateListMetadata(listId, body, publication);
+    if (!updated) {
+      return NextResponse.json({ error: 'Deck changed during publication', cardsRemoved }, { status: 409 });
+    }
+
+    if (images.length || updated.privacy === 'public' || thumbnailRemoved) {
+      after(() => runIndependentTasks(
+        () => images.length ? enhanceDeck(listId, images) : Promise.resolve(),
+        async () => {
+          if (thumbnailRemoved) await logRejectedThumbnail({
+            ...existingList,
+            name: body.name ?? existingList.name,
+            thumbnail: requestedThumbnail,
+          }, thumbnailReason);
+          if (updated.privacy === 'public') await prepareDeckSeo(listId);
+        }
+      ));
+    }
 
     // Record which fields changed (bitmask), never the new values.
     let listMeta = 0;
@@ -112,7 +191,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       meta: listMeta || null,
     });
 
-    return NextResponse.json(updated);
+    return NextResponse.json({ ...updated, itemCount: updated.cards.length, cardsRemoved, thumbnailRemoved });
   } catch (error) {
     console.error("Failed to update list:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
@@ -158,6 +237,9 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (imageURL !== undefined) updates.imageURL = imageURL;
 
     const updatedCard = await updateCard(cardId, updates);
+    if (existingList.privacy === 'unlisted' && imageURL !== undefined && imageURL !== existingCard.imageURL) {
+      await enhanceUnlistedEdits(listId);
+    }
 
     // Record which fields changed (bitmask), never the new values.
     let fieldsMeta = 0;
@@ -258,6 +340,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     // Single batch operation instead of N individual inserts
     const results = await createCards(listId, authResult.userId!, validItems);
+    if (existingList.privacy === 'unlisted') await enhanceUnlistedEdits(listId);
 
     logMutation(authResult.userId, {
       name: EVENT.cardCreate,

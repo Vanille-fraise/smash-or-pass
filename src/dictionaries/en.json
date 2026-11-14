@@ -175,7 +175,6 @@
     "steps_title": "Create a deck",
     "step_create": "Create deck",
     "step_add_cards": "Add your cards",
-    "step_validate": "Verification",
     "step_share": "Share and play 🎉",
     "validate_step": "Validate step",
     "resume_title": "Continue your deck?",
@@ -183,10 +182,7 @@
     "resume_new": "Create a new deck",
     "resume_new_hint": "Previous deck creation saved and accessible through **Edit my decks** page.",
     "resume_continue": "Continue previous deck creation",
-    "validate_intro": "Validate your deck to review its content against our policy. Once verified it becomes ready to share and play. Verification can take up to few minutes.",
-    "validate_done": "Your deck is validated and ready to share.",
     "share_title": "Share your deck",
-    "choose_visibility": "Choose your visibility:",
     "visibility_option_link": "Copy the playing link to share it with your friends",
     "visibility_option_public": "Publish publicly to make it appear in homepages and searches",
     "publish_publicly": "Publish publicly",
@@ -200,10 +196,6 @@
     "private_list_lock": "This deck is private and cannot be shared."
   },
   "moderation": {
-    "rules_title": "Content Policy",
-    "rule_no_sexual": "No sexual or nudity content",
-    "rule_no_minors": "No content involving minors",
-    "rule_no_drugs_violence": "No promotion of drugs or violence",
     "review_in_progress": "Deck is being reviewed",
     "review_passed": "Deck verified",
     "being_enhanced": "Deck is being enhanced",
@@ -211,8 +203,6 @@
     "publish": "Publish",
     "api_error": "Verification failed. Please try again.",
     "cards_removed": "Some items were removed for policy violations",
-    "metadata_inappropriate": "Deck name or thumbnail violates content policy. Please update before publishing.",
-    "visibility_change_warning": "Before making this deck public, all content will be reviewed against our policy:",
-    "creation_visibility_warning": "In order to keep the platform safe, please ensure that the deck follows our content policy:"
+    "metadata_inappropriate": "Deck name or thumbnail violates content policy. Please update before publishing."
   }
 }

@@ -35,7 +35,6 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
-import { authFetch } from "@/lib/authFetch";
 import { mapLimit } from "@/lib/concurrency";
 import { processAndUploadImage } from "@/lib/imageUpload";
 import { generateUuid } from "@/lib/uuid";
@@ -43,6 +42,7 @@ import { easeInOutCubic } from "@/lib/easing";
 import { fadeUpStaggerStyle } from "@/lib/entranceAnimation";
 import { usePublishElementBottomVar } from "@/hooks/usePublishElementBottomVar";
 import { useIsPhoneViewport } from "@/hooks/useIsPhoneViewport";
+import { useEnhancementStatus } from "@/hooks/useEnhancementStatus";
 import { useEnhanceProgress } from "@/hooks/useEnhanceProgress";
 import {
   GRAB_BUBBLE_SCALE,
@@ -52,18 +52,12 @@ import {
   HOLD_BUMP_MS,
   HOLD_VIBRATE_MS,
 } from "@/lib/constants";
-import { useListsApi, type Item, type ListSummary, type PrivacyLevel, type VerifiedStatus } from "@/hooks/useListsApi";
+import { useListsApi, type Item, type ListSummary, type PrivacyLevel } from "@/hooks/useListsApi";
 
 const ANIMATION_DURATION = 0.5;
 const LINK_COPIED_NOTIFICATION_FALLBACK = "Link copied!";
 // Delay before the guided-creation "Add cards" step auto-opens the panel.
 const AUTO_OPEN_ADD_FORM_DELAY_MS = 800;
-// After a deck is verified, its card images process in the background. The header
-// shows "Deck is being enhanced" and polls the status endpoint on this cadence
-// until done, bounded by a safety cap so it never polls forever.
-const ENHANCE_POLL_INTERVAL_MS = 4000;
-const ENHANCE_POLL_MAX_MS = 180000;
-
 // Cap on concurrent per-card uploads within one batch. Each upload decodes and
 // re-encodes the image on a canvas before its presigned PUT, so an uncapped
 // Promise.all over a large selection can hang the tab. Same fan-out rationale as
@@ -996,8 +990,6 @@ export default function ListEditorPanel({
       }
 
       await updateList(list.id, { name: newName, thumbnail: finalThumbnailUrl, colors: colors ?? null });
-      // Reset moderation status since metadata changed requires re-verification
-      setModerationStatus('not_checked');
       showNotification(dictionary.profile.save);
       onListChanged?.();
       return true;
@@ -1013,64 +1005,14 @@ export default function ListEditorPanel({
   const [showVisConfirm, setShowVisConfirm] = useState(false);
   const [pendingVis, setPendingVis] = useState<PrivacyLevel | null>(null);
   const visibilityMenuRef = useRef<HTMLDivElement | null>(null);
-  const [moderationStatus, setModerationStatus] = useState<VerifiedStatus>('not_checked');
-
-  // Load moderation status from database when list changes
-  useEffect(() => {
-    if (list.verified) {
-      setModerationStatus(list.verified);
-    } else {
-      setModerationStatus('not_checked');
-    }
-  }, [list.verified, list.id]);
-
-  // Estimated fill for the header's enhancement bar. The server timestamp is only
-  // a valid start once the list itself reports `being_enhanced` (the status flip
-  // stamps it), which is the reload-mid-run case; on a fresh verify the local
-  // status flips first and the hook starts its own clock instead.
+  const [savingVisibility, setSavingVisibility] = useState(false);
+  const enhancementStatus = useEnhancementStatus(isCreationFlow ? undefined : list.id, list.verified);
+  const moderationStatus = savingVisibility && pendingVis === 'public' ? 'under_verification' : enhancementStatus ?? 'not_checked';
   const enhanceProgress = useEnhanceProgress({
     active: moderationStatus === 'being_enhanced',
     total: list.itemCount,
-    startedAtMs: list.verified === 'being_enhanced' ? Date.parse(list.updatedAt ?? '') : undefined,
+    startedAtMs: list.updatedAt ? Date.parse(list.updatedAt) : undefined,
   });
-
-  // While a deck is `being_enhanced`, poll the status endpoint until the pipeline
-  // promotes it to `verified` (or the safety cap), so the header flips from
-  // "Deck is being enhanced" to "Deck verified" on its own.
-  useEffect(() => {
-    if (moderationStatus !== 'being_enhanced') return;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const deadline = Date.now() + ENHANCE_POLL_MAX_MS;
-    const poll = async () => {
-      if (cancelled) return;
-      try {
-        const res = await authFetch(`/api/moderation/list-status?listId=${list.id}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (cancelled) return;
-          if (data.status !== 'being_enhanced') {
-            setModerationStatus(data.status);
-            onListChanged?.();
-            return; // cleared -> stop polling
-          }
-        }
-      } catch {
-        // Transient: fall through to the next scheduled poll.
-      }
-      if (cancelled) return;
-      if (Date.now() < deadline) {
-        timer = setTimeout(poll, ENHANCE_POLL_INTERVAL_MS);
-      } else {
-        setModerationStatus('verified'); // safety cap: never spin forever
-      }
-    };
-    poll();
-    return () => {
-      cancelled = true;
-      if (timer) clearTimeout(timer);
-    };
-  }, [moderationStatus, list.id, onListChanged]);
 
   const handleVisibilityClick = useCallback((vis: PrivacyLevel) => {
     setShowVisMenu(false);
@@ -1099,113 +1041,35 @@ export default function ListEditorPanel({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [showVisMenu]);
 
-  const confirmVisibilityChange = useCallback(async () => {
-    if (!pendingVis) return;
-
-    const currentPrivacy = list.privacy || 'private';
-    const needsModeration = currentPrivacy === 'private' && (pendingVis === 'public' || pendingVis === 'unlisted');
-
+  const saveVisibility = useCallback(async (privacy: PrivacyLevel) => {
+    setShowVisConfirm(false);
+    setPendingVis(privacy);
+    setSavingVisibility(true);
     try {
-      if (needsModeration) {
-        // Start moderation check
-        setShowVisConfirm(false);
-        setModerationStatus('under_verification');
-        showNotification(dictionary.moderation?.review_in_progress || 'Deck is being reviewed...');
-
-        const response = await authFetch(`/api/moderation/check-list`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ listId: list.id }),
-        });
-
-        const result = await response.json();
-
-        if (result.hasErrors) {
-          // API errors occurred - set to not_checked so user can retry
-          setModerationStatus('not_checked');
-          onListChanged?.();
-          showNotification(dictionary.moderation?.api_error || 'Verification failed. Please try again.', 'error');
-        } else if (result.status === 'verified' || result.status === 'being_enhanced') {
-          // All remaining cards passed; update visibility. A `being_enhanced`
-          // deck is moderation-approved but still processing images - set the
-          // status directly (no verified flash); the poll effect flips it to
-          // verified once the pipeline finishes.
-          setModerationStatus(result.status);
-          await updateList(list.id, { privacy: pendingVis });
-          onListChanged?.();
-          await refreshItems(list.id);
-
-          if (result.cardsRemoved) {
-            showNotification(dictionary.moderation?.cards_removed || 'Some items were removed for policy violations');
-          } else {
-            showNotification(dictionary.moderation?.review_passed || 'Visibility updated');
-          }
-        }
-      } else {
-        // No moderation needed (e.g., public->private, unlisted->private)
-        await updateList(list.id, { privacy: pendingVis });
-        onListChanged?.();
-        showNotification(dictionary.editor?.visibility_updated || 'Visibility updated');
-        setShowVisConfirm(false);
-      }
-
-      setPendingVis(null);
+      const updated = await updateList(list.id, { privacy });
+      if (updated.cardsRemoved || updated.thumbnailRemoved) await refreshItems(list.id);
+      showNotification(updated.cardsRemoved || updated.thumbnailRemoved
+        ? dictionary.moderation.cards_removed
+        : dictionary.editor.visibility_updated);
     } catch (error) {
       console.error('Failed to update visibility:', error);
-      showNotification(dictionary.editor?.visibility_update_failed || 'Failed to update visibility', 'error');
-      setModerationStatus('not_checked');
+      await refreshItems(list.id);
+      showNotification(dictionary.editor.visibility_update_failed, 'error');
+    } finally {
+      onListChanged?.();
+      setSavingVisibility(false);
+      setPendingVis(null);
     }
-  }, [list.id, list.privacy, pendingVis, updateList, onListChanged, showNotification, dictionary, refreshItems]);
+  }, [list.id, updateList, onListChanged, showNotification, dictionary, refreshItems]);
 
-  // Re-verify handler for when cards have been added to a public/unlisted list
-  const handleVerifyChanges = useCallback(async () => {
-    try {
-      setModerationStatus('under_verification');
-      showNotification(dictionary.moderation?.review_in_progress || 'Deck is being reviewed...');
+  const confirmVisibilityChange = () => {
+    if (pendingVis) void saveVisibility(pendingVis);
+  };
 
-      const response = await authFetch(`/api/moderation/check-list`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ listId: list.id }),
-      });
 
-      const result = await response.json();
-
-      if (result.hasErrors) {
-        // API errors occurred - set to not_checked so user can retry
-        setModerationStatus('not_checked');
-        onListChanged?.();
-        showNotification(dictionary.moderation?.api_error || 'Verification failed. Please try again.', 'error');
-      } else if (result.status === 'verified' || result.status === 'being_enhanced') {
-        setModerationStatus(result.status);
-        onListChanged?.();
-        await refreshItems(list.id);
-
-        if (result.cardsRemoved) {
-          showNotification(dictionary.moderation?.cards_removed || 'Some items were removed for policy violations');
-        } else {
-          showNotification(dictionary.moderation?.review_passed || 'Deck verified');
-        }
-      } else if (!result.metadataFullyVerified) {
-        // Metadata failed verification
-        setModerationStatus('not_checked');
-        onListChanged?.();
-        showNotification(dictionary.moderation?.metadata_inappropriate || 'Deck name or thumbnail violates content policy. Please update before publishing.', 'error');
-      }
-    } catch (error) {
-      console.error('Failed to verify:', error);
-      showNotification('Verification failed', 'error');
-      setModerationStatus('not_checked');
-    }
-  }, [list.id, showNotification, dictionary, onListChanged, refreshItems]);
-
-  // /edit is the only surface that reports "metadata diverged from what was
-  // verified": the wizard owns that walk, and a brand-new deck has no
-  // verifiedName or verifiedThumbnail at all, so both cues would light up from
-  // the first render.
-  const nameUnverified = !isCreationFlow && list.name !== list.verifiedName;
-  const thumbnailUnverified =
-    !isCreationFlow && !!list.thumbnail && list.thumbnail !== list.verifiedThumbnail;
+  const nameUnverified = !isCreationFlow && list.privacy === 'public' && list.name !== list.verifiedName;
+  const thumbnailUnverified = !isCreationFlow && list.privacy === 'public' && !!list.thumbnail &&
+    list.thumbnail !== list.verifiedThumbnail;
 
   return (
     <>
@@ -1302,6 +1166,7 @@ export default function ListEditorPanel({
                         <div ref={visibilityMenuRef} className="relative">
                           <button
                             onClick={() => setShowVisMenu(!showVisMenu)}
+                            disabled={savingVisibility}
                             data-analytics-id={EVENT.editVisibilityMenu}
                             className={`flex items-center justify-center gap-1.5 rounded-full ${HEADER_ACTION_BUTTON_SIZE_CLASS_NAME} text-sm font-medium bg-zinc-800 text-zinc-300 hover:bg-zinc-700`}
                           >
@@ -1350,9 +1215,8 @@ export default function ListEditorPanel({
                         <ModerationStatus
                           status={moderationStatus}
                           dictionary={dictionary}
-                          isPublicOrUnlisted={list.privacy !== 'private'}
-                          hasUnverifiedMetadata={nameUnverified || thumbnailUnverified}
-                          onVerify={handleVerifyChanges}
+                          isPublic={list.privacy === 'public'}
+                          onVerify={() => void saveVisibility('public')}
                           enhanceProgress={enhanceProgress}
                         />
 
@@ -1595,7 +1459,6 @@ export default function ListEditorPanel({
         onClose={() => setShowVisConfirm(false)}
         onConfirm={confirmVisibilityChange}
         pendingVisibility={pendingVis}
-        currentVisibility={list.privacy}
         dictionary={dictionary}
       />
 

@@ -16,7 +16,7 @@ type CreateListStepProps = {
 // Step 1 of the guided flow: the exact fields the creation modal used to show
 // (a "List name" input + the square optional-thumbnail uploader), rendered
 // inline in the main column. Carries its own centered title, like the
-// Verification and Share steps, because the step label only lives in the
+// Share step, because the step label only lives in the
 // sidebar (a slide-over on mobile). Controlled by the page so it can read
 // name/image when the "Validate step" pill creates the list.
 export default function CreateListStep({ name, onNameChange, image, onImageChange }: CreateListStepProps) {

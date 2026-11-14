@@ -212,7 +212,6 @@ export default function PreviewDoodlePage() {
                 onClose={close}
                 onConfirm={close}
                 pendingVisibility="public"
-                currentVisibility="private"
                 dictionary={{}}
             />
         </main>

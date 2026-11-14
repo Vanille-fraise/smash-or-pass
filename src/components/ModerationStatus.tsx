@@ -3,8 +3,7 @@ import styles from './ModerationStatus.module.css';
 
 interface ModerationStatusProps {
     status: 'not_checked' | 'under_verification' | 'verified' | 'being_enhanced';
-    isPublicOrUnlisted?: boolean;
-    hasUnverifiedMetadata?: boolean;
+    isPublic?: boolean;
     onVerify?: () => void;
     alwaysShowLabel?: boolean;
     /** 0..1 estimate of the image pipeline; only read while `being_enhanced`. */
@@ -17,7 +16,7 @@ interface ModerationStatusProps {
 
 /**
  * The edit-header status row is cramped, so labels collapse to icon-only below
- * md there; roomy callers (the creation wizard's Verification step) opt out.
+ * md there; roomy callers (the creation wizard's Share step) opt out.
  */
 const labelClass = (alwaysShowLabel?: boolean) =>
     `text-base font-medium ${alwaysShowLabel ? 'inline-block' : 'hidden md:inline-block'}`;
@@ -49,11 +48,11 @@ function EnhanceBar({ pct, label, className }: { pct: number; label: string; cla
  * The "Deck is being enhanced" indicator: the same blue spinner as the
  * verification step, plus magic applied to the WHOLE label - the text shimmers
  * (glow pulse) while sparkles drift up from points distributed across its width.
- * Shared by the edit-header status and the creation wizard's verification step.
+ * Shared by the edit-header status and the creation wizard's Share step.
  *
  * The pipeline estimate is read two ways: below md the spinner itself becomes the
  * read-out (an identically sized ring that fills instead of spins), and at md+ a
- * bar sits beside the message - or, on the roomy verification step, full-width
+ * bar sits beside the message - or, on the roomy Share step, full-width
  * below it.
  */
 function EnhancingIndicator({
@@ -72,14 +71,14 @@ function EnhancingIndicator({
     const pct = Math.round(progress * 100);
     const row = (
         <div className={`flex items-center gap-2 text-blue-300 ${styles.enhancing}`}>
-            <svg className="hidden md:block w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg className={`${progressBar === 'inline' ? 'hidden md:block' : ''} w-5 h-5 animate-spin`} viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
             {/* pathLength normalizes the circumference to 100, so the offset is
                 literally the percentage still to go. */}
             <svg
-                className="md:hidden w-5 h-5 -rotate-90"
+                className={`${progressBar === 'below' ? 'hidden' : 'md:hidden'} w-5 h-5 -rotate-90`}
                 viewBox="0 0 24 24"
                 fill="none"
                 role="progressbar"
@@ -129,7 +128,7 @@ function EnhancingIndicator({
     );
 }
 
-const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrUnlisted, hasUnverifiedMetadata, onVerify, alwaysShowLabel, enhanceProgress, progressBar, dictionary }) => {
+const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublic, onVerify, alwaysShowLabel, enhanceProgress, progressBar, dictionary }) => {
     // Priority 1: If under_verification, always show the spinner (don't show verify button)
     // This is checked first to prevent the verify button appearing during review
     if (status === 'under_verification') {
@@ -160,10 +159,7 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
         );
     }
 
-    // Priority 2: Show "Verify changes" button for:
-    // 1. Public/unlisted lists with unchecked status
-    // 2. OR when metadata is unverified (name or thumbnail changed since last verification)
-    if ((status === 'not_checked' || hasUnverifiedMetadata) && isPublicOrUnlisted && onVerify) {
+    if (status === 'not_checked' && isPublic && onVerify) {
         return (
             <button
                 onClick={onVerify}
@@ -183,8 +179,7 @@ const ModerationStatus: React.FC<ModerationStatusProps> = ({ status, isPublicOrU
         );
     }
 
-    // Priority 3: Show verified status for public/unlisted lists
-    if (status === 'verified') {
+    if (status === 'verified' && isPublic) {
         return (
             <div className="flex items-center gap-2">
                 <span className="text-green-300">

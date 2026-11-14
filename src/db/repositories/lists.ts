@@ -1,9 +1,7 @@
 import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql } from 'drizzle-orm';
 import { db } from '../index';
-import { lists, cards, users, reviews, reviewVotes, cardImages } from '../schema';
+import { lists, cards, users, reviews, reviewVotes, cardImages, moderationLog } from '../schema';
 import { PUBLIC_LISTS_PAGE_SIZE } from '../../lib/listPagination';
-import { captionFingerprint } from '../../lib/deckSeo/content';
-import { CAPTION_VERSION } from '../../lib/deckSeo/config';
 
 export type DbCard = typeof cards.$inferSelect & {
     cardImage?: typeof cardImages.$inferSelect | null;
@@ -52,11 +50,12 @@ const NEW_LIST_PROMOTION_LIMIT = 4;
 // ranking can never disagree.
 const IS_NEW_LIST = sql<boolean>`(${lists.createdAt} >= now() - (${NEW_LIST_WINDOW_DAYS} * interval '1 day'))`;
 // Correlated on lists.id, so only valid in a query whose outer table is `lists`.
-const FIRST_VERIFIED_CARD_THUMBNAIL = sql<string | null>`(
+const DISPLAY_CARD_THUMBNAIL = sql<string | null>`(
     select ${cards.imageURL}
     from ${cards}
     where ${cards.listId} = ${lists.id}
-      and ${cards.verified} = 'verified'
+      and ${cards.imageURL} <> ''
+      and (${lists.privacy} <> 'public' or ${cards.verified} = 'verified')
     order by ${cards.position} asc
     limit 1
 )`;
@@ -135,7 +134,7 @@ function buildViewerDeckProgress(viewerId: string) {
     const playableCounts = db
         .select({
             listId: cards.listId,
-            // Same denominator as countPlayableCards: a deck's creator can swipe every
+            // Same denominator as public play: a deck's creator can swipe every
             // card, anyone else only its verified ones.
             playableCount: sql<number>`count(*) filter (where ${cards.verified} = 'verified' or ${cards.creatorId} = ${viewerId})::int`.as('playable_count'),
         })
@@ -156,7 +155,7 @@ function buildPublicListPreviewSelect({
         verifiedName: lists.verifiedName,
         thumbnail: lists.thumbnail,
         verifiedThumbnail: lists.verifiedThumbnail,
-        autoThumbnail: FIRST_VERIFIED_CARD_THUMBNAIL,
+        autoThumbnail: DISPLAY_CARD_THUMBNAIL,
         creatorId: lists.creatorId,
         creatorUsername: users.username,
         creatorPhotoURL: users.photoURL,
@@ -316,7 +315,7 @@ export async function getOwnedListSummaries(ownerId: string): Promise<DbOwnedLis
             verifiedName: lists.verifiedName,
             thumbnail: lists.thumbnail,
             verifiedThumbnail: lists.verifiedThumbnail,
-            autoThumbnail: FIRST_VERIFIED_CARD_THUMBNAIL,
+            autoThumbnail: DISPLAY_CARD_THUMBNAIL,
             privacy: lists.privacy,
             verified: lists.verified,
             creationStep: lists.creationStep,
@@ -346,7 +345,7 @@ export async function getListsDisplayByIds(ids: string[]): Promise<DbListDisplay
             verifiedName: lists.verifiedName,
             thumbnail: lists.thumbnail,
             verifiedThumbnail: lists.verifiedThumbnail,
-            autoThumbnail: FIRST_VERIFIED_CARD_THUMBNAIL,
+            autoThumbnail: DISPLAY_CARD_THUMBNAIL,
         })
         .from(lists)
         .where(inArray(lists.id, ids));
@@ -404,7 +403,7 @@ export async function getListByIdWithVerifiedCards(id: string, excludeCardIds?: 
 }
 
 // Get list with all filtering done in SQL:
-// - Filter 1: Hide unverified cards UNLESS userId === creatorId
+// - Filter 1: Public decks expose approved cards to visitors; unlisted decks are playable by link.
 // - Filter 2: Hide already-swiped cards UNLESS all playable cards are swiped (replay mode)
 export async function getListByIdWithFilteredCards(
     id: string,
@@ -418,14 +417,14 @@ export async function getListByIdWithFilteredCards(
     });
     if (!listResult) return { list: null, swipedCount: 0, totalPlayable: 0 };
 
-    const isCreator = userId === creatorId;
+    const canPlayAllCards = userId === creatorId || listResult.privacy === 'unlisted';
 
-    // Count total playable cards (after filter 1 - verification filter)
+    // Count cards before filtering previously played ones.
     const totalPlayableResult = await db
         .select({ count: sql<number>`count(*)::int` })
         .from(cards)
         .where(
-            isCreator
+            canPlayAllCards
                 ? eq(cards.listId, id)
                 : and(eq(cards.listId, id), eq(cards.verified, 'verified'))
         );
@@ -450,7 +449,7 @@ export async function getListByIdWithFilteredCards(
 
     // Build conditions for card query
     const cardConditions = [eq(cards.listId, id)];
-    if (!isCreator) {
+    if (!canPlayAllCards) {
         cardConditions.push(eq(cards.verified, 'verified'));
     }
     if (!isReplayMode && swipedCardIds.length > 0) {
@@ -479,36 +478,27 @@ export async function getListByIdWithFilteredCards(
     return { list, swipedCount, totalPlayable };
 }
 
-// Count cards after first filter only (for progress display denominator)
-export async function countPlayableCards(
-    listId: string,
-    userId: string | null,
-    creatorId: string
-): Promise<number> {
-    const isCreator = userId === creatorId;
-
-    const result = await db
-        .select({ count: sql<number>`count(*)::int` })
-        .from(cards)
-        .where(
-            isCreator
-                ? eq(cards.listId, listId)
-                : and(eq(cards.listId, listId), eq(cards.verified, 'verified'))
-        );
-
-    return result[0]?.count ?? 0;
-}
-
 export async function createList(data: typeof lists.$inferInsert): Promise<typeof lists.$inferSelect> {
     const result = await db.insert(lists).values(data).returning();
     return result[0];
 }
 
-export async function updateList(id: string, data: Partial<typeof lists.$inferInsert>): Promise<typeof lists.$inferSelect | null> {
+export async function updateList(
+    id: string,
+    data: Partial<typeof lists.$inferInsert>,
+    expected?: Pick<DbList, 'privacy' | 'updatedAt'>
+): Promise<typeof lists.$inferSelect | null> {
     const result = await db
         .update(lists)
         .set({ ...data, updatedAt: new Date() })
-        .where(eq(lists.id, id))
+        .where(and(
+            eq(lists.id, id),
+            expected ? sql`date_trunc('milliseconds', ${lists.updatedAt}) = ${expected.updatedAt.toISOString()}::timestamp` : undefined,
+            expected ? eq(lists.privacy, expected.privacy) : undefined,
+            data.privacy === 'public' ? sql`not exists (
+                select 1 from ${cards} where ${cards.listId} = ${lists.id} and ${cards.verified} <> 'verified'
+            )` : undefined
+        ))
         .returning();
     return result[0] || null;
 }
@@ -522,6 +512,13 @@ export async function deleteList(id: string): Promise<void> {
 // the list as recently worked on in activity-ordered sidebars.
 export async function touchList(listId: string): Promise<void> {
     await db.update(lists).set({ updatedAt: new Date() }).where(eq(lists.id, listId));
+}
+
+export async function markListCardsChanged(listId: string): Promise<void> {
+    await db.update(lists).set({
+        verified: sql`case when ${lists.privacy} <> 'private' then 'not_checked'::verified else ${lists.verified} end`,
+        updatedAt: new Date(),
+    }).where(eq(lists.id, listId));
 }
 
 // Card operations
@@ -543,7 +540,29 @@ export async function deleteCard(id: string, expectedImageURL?: string): Promise
     return removed.length > 0;
 }
 
-export async function updateCard(id: string, data: Partial<Pick<typeof cards.$inferInsert, 'name' | 'description' | 'imageURL' | 'verified'>>): Promise<typeof cards.$inferSelect | null> {
+export async function removeRejectedCard(
+    card: Pick<DbCard, 'id' | 'imageURL'>,
+    entry: typeof moderationLog.$inferInsert,
+): Promise<boolean> {
+    const result = await db.execute(sql`
+        with removed as (
+            delete from ${cards}
+            where ${cards.id} = ${card.id} and ${cards.imageURL} = ${card.imageURL}
+                and ${cards.verified} = 'not_checked'
+            returning id
+        )
+        insert into ${moderationLog}
+            (card_id, card_name, card_description, image_url, list_id, list_name,
+             creator_id, creator_username, reason, moderation_type)
+        select id, ${entry.cardName}, ${entry.cardDescription}, ${entry.imageURL}, ${entry.listId},
+               ${entry.listName}, ${entry.creatorId}, ${entry.creatorUsername}, ${entry.reason}, ${entry.moderationType}
+        from removed
+        returning id
+    `);
+    return result.rows.length > 0;
+}
+
+export async function updateCard(id: string, data: Partial<Pick<typeof cards.$inferInsert, 'name' | 'description' | 'imageURL' | 'verified' | 'cardImageId'>>): Promise<typeof cards.$inferSelect | null> {
     const result = await db
         .update(cards)
         .set(data)
@@ -574,48 +593,21 @@ export async function getCardsByIds(ids: string[]): Promise<(typeof cards.$infer
     return await db.select().from(cards).where(inArray(cards.id, ids)).orderBy(cards.position);
 }
 
-// Update card verification status
-export async function updateCardVerified(cardId: string, status: 'not_checked' | 'verified', caption?: { imageURL: string; description?: string }): Promise<boolean> {
-    const description = caption?.description;
-    const rows = await db.update(cards).set({ verified: status, ...(description ? {
-        imageDescription: description, captionFingerprint: captionFingerprint(caption!.imageURL), captionVersion: CAPTION_VERSION,
-    } : {}) }).where(and(eq(cards.id, cardId), caption ? eq(cards.imageURL, caption.imageURL) : undefined))
+export async function updateCardVerified(cardId: string, imageURL: string): Promise<boolean> {
+    const rows = await db.update(cards).set({ verified: 'verified' })
+        .where(and(eq(cards.id, cardId), eq(cards.imageURL, imageURL)))
         .returning({ id: cards.id });
     return rows.length > 0;
 }
 
-// Update list verification status
-export async function updateListVerified(listId: string, status: 'not_checked' | 'under_verification' | 'verified' | 'being_enhanced'): Promise<void> {
-    await db.update(lists).set({ verified: status, updatedAt: new Date() }).where(eq(lists.id, listId));
-}
-
-// Get cards that need moderation for a list (only not_checked cards)
-export async function getCardsForModeration(listId: string): Promise<(typeof cards.$inferSelect)[]> {
-    return await db.select().from(cards).where(
-        and(
-            eq(cards.listId, listId),
-            eq(cards.verified, 'not_checked')
-        )
-    );
+export async function updateListVerified(listId: string, status: DbList['verified'], expected?: DbList['verified']): Promise<boolean> {
+    const rows = await db.update(lists).set({ verified: status, updatedAt: new Date() })
+        .where(and(eq(lists.id, listId), expected ? eq(lists.verified, expected) : undefined))
+        .returning({ id: lists.id });
+    return rows.length > 0;
 }
 
 // Get all cards for a list
 export async function getAllCardsForList(listId: string): Promise<(typeof cards.$inferSelect)[]> {
     return await db.select().from(cards).where(eq(cards.listId, listId));
-}
-
-// Update list verified metadata (name and/or thumbnail)
-export async function updateListVerifiedMetadata(listId: string, data: { verifiedName?: string; verifiedThumbnail?: string | null }): Promise<void> {
-    await db.update(lists).set({ ...data, updatedAt: new Date() }).where(eq(lists.id, listId));
-}
-
-// Get first verified card for a list (for auto-thumbnail)
-export async function getFirstVerifiedCard(listId: string): Promise<typeof cards.$inferSelect | null> {
-    const result = await db.select().from(cards).where(
-        and(
-            eq(cards.listId, listId),
-            eq(cards.verified, 'verified')
-        )
-    ).orderBy(cards.position).limit(1);
-    return result[0] || null;
 }

@@ -96,8 +96,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
 
-    // Use authenticated user's ID as creator (not from request body)
-    const list = await createList(name, authResult.userId, privacy, creationStep);
+    // Empty decks start private. The visibility endpoint publishes them after cards are added.
+    if (privacy && privacy !== 'private') {
+      return NextResponse.json({ error: 'empty_deck' }, { status: 409 });
+    }
+    const list = await createList(name, authResult.userId, 'private', creationStep);
 
     // Best-effort: analytics must never break the mutation's success path.
     logEventServer(authResult.userId, {

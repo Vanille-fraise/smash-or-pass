@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { authFetch } from "../lib/authFetch";
+import type { ListUpdates } from "../lib/smashLists";
 
 export type PrivacyLevel = "public" | "private" | "unlisted";
 export type VerifiedStatus = "not_checked" | "under_verification" | "verified" | "being_enhanced";
@@ -43,7 +44,7 @@ export function useListsApi() {
     return Array.isArray(data) ? data : [];
   }, [user]);
 
-  const createList = useCallback(async (name: string, creationStep?: "add_cards" | "validate" | "share" | null) => {
+  const createList = useCallback(async (name: string, creationStep?: "add_cards" | "share" | null) => {
     const res = await authFetch("/api/smash-lists", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -75,13 +76,18 @@ export function useListsApi() {
     await authFetch(`/api/smash-lists/${listId}?itemId=${itemId}`, { method: "DELETE" });
   }, []);
 
-  const updateList = useCallback(async (id: string, updates: { name?: string; thumbnail?: string | null; cards?: string[]; privacy?: PrivacyLevel; colors?: string[] | null; creationStep?: "add_cards" | "validate" | "share" | null }) => {
+  const updateList = useCallback(async (id: string, updates: ListUpdates): Promise<ListSummary & {
+    cardsRemoved: boolean;
+    thumbnailRemoved: boolean;
+  }> => {
     const res = await authFetch(`/api/smash-lists/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updates),
     });
-    return await res.json();
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    return data;
   }, []);
 
   const updateItem = useCallback(async (listId: string, cardId: string, updates: { name?: string; description?: string; imageURL?: string }) => {

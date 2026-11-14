@@ -5,74 +5,173 @@ import { NextRequest } from 'next/server';
 import * as nextServer from 'next/server';
 import { withModuleStubs } from './helpers/moduleStubs';
 import type { ModerationResult } from '../src/lib/glm';
+import type { DbCard, DbList } from '../src/db/repositories/lists';
+import type { ListUpdates, updateListMetadata } from '../src/lib/smashLists';
 import { isCronAuthorized } from '../src/lib/cron';
 
-let authenticated = true;
+const card = { id: 'card', listId: 'deck', creatorId: 'owner', name: 'Card', imageURL: 'card.webp', verified: 'not_checked' } as DbCard;
+const otherCard = { ...card, id: 'other', imageURL: 'other.webp' };
+const owner = { username: 'owner' } as DbList['creator'];
+function fixture(privacy: DbList['privacy'] = 'private'): DbList {
+    return {
+        id: 'deck', creatorId: 'owner', creator: owner, name: 'Deck', verifiedName: null, thumbnail: null,
+        verifiedThumbnail: null, privacy, verified: 'not_checked', updatedAt: new Date(), cards: [{ ...card }],
+    } as DbList;
+}
+
+let deck = fixture();
 let actor = 'owner';
-let verdict: ModerationResult = { appropriate: true, imageDescription: 'A fantasy character.' };
-let checks = 0;
-let deleted = 0;
+let authenticated = true;
+let seo = 0;
 let penalties = 0;
-let verified = 0;
-let caption: unknown;
+let checks: string[] = [];
+let log: string[] = [];
+let enhanced: string[] = [];
 let tasks: Array<() => Promise<unknown>> = [];
-const card = { id: 'card', listId: 'deck', creatorId: 'owner', name: 'Ahri', imageURL: 'image.webp', verified: 'verified' };
-const deck = { id: 'deck', creatorId: 'owner', name: 'Champions', verifiedName: 'Champions', verified: 'verified', thumbnail: null };
+let check: (image: string) => Promise<ModerationResult> = async () => ({ appropriate: true });
+
 const load = createRequire(__filename);
-const routes = withModuleStubs(request => {
+const { PUT } = withModuleStubs(request => {
     if (request === 'next/server') return { ...nextServer, after: (task: () => Promise<unknown>) => { tasks.push(task); } };
     if (request.endsWith('/lib/auth')) return { verifyAuth: async () => ({ authenticated, userId: actor }), unauthorizedResponse: () => new Response('', { status: 401 }) };
-    if (request.endsWith('/lib/glm')) return { checkCardContent: async () => { checks++; return verdict; }, checkListMetadata: async () => ({ appropriate: true }) };
+    if (request === './glm') return { checkCardContent: async (url: string) => { checks.push(url); return check(url); } };
     if (request.endsWith('/db/repositories/lists')) return {
-        getCardById: async () => card, getListById: async () => deck,
-        getCardsForModeration: async () => [card], getAllCardsForList: async () => [card],
-        getFirstVerifiedCard: async () => card, updateListVerifiedMetadata: async () => {}, updateListVerified: async () => {},
-        updateCardVerified: async (_id: string, _status: string, value: unknown) => { verified++; caption = value; return true; },
-        deleteCard: async () => { deleted++; return true; },
+        getListById: async () => structuredClone(deck),
+        updateCardVerified: async (id: string, image: string) => {
+            const matching = deck.cards.find(item => item.id === id && item.imageURL === image);
+            if (matching) matching.verified = 'verified';
+            return Boolean(matching);
+        },
+        removeRejectedCard: async ({ id }: DbCard, entry: { imageURL: string }) => {
+            const count = deck.cards.length;
+            deck.cards = deck.cards.filter(item => item.id !== id);
+            if (deck.cards.length === count) return false;
+            log.push(entry.imageURL);
+            return true;
+        },
+        updateListVerified: async (_id: string, status: DbList['verified'], expected: DbList['verified']) => {
+            if (deck.verified !== expected) return false;
+            deck.verified = status;
+            return true;
+        },
     };
-    if (request.endsWith('/db/repositories/users')) return { getUserById: async () => ({ username: 'owner' }), incrementInappropriateAttempts: async () => { penalties++; } };
-    if (request.endsWith('/lib/deckSeo/service')) return { prepareDeckSeo: async () => {} };
-    if (request.endsWith('/lib/cardImagePipeline')) return { processCards: async () => {} };
+    if (request.endsWith('/lib/smashLists')) return {
+        updateListMetadata: async (_id: string, body: ListUpdates, publication: Parameters<typeof updateListMetadata>[2]) => {
+            if (publication && (publication.expected.privacy !== deck.privacy ||
+                publication.expected.updatedAt.getTime() !== deck.updatedAt.getTime())) return null;
+            deck = {
+                ...deck, privacy: body.privacy ?? deck.privacy, name: body.name ?? deck.name,
+                thumbnail: body.thumbnail === undefined ? deck.thumbnail : body.thumbnail,
+                verified: publication?.verified ?? deck.verified,
+                verifiedName: publication?.verifiedName ?? deck.verifiedName,
+            };
+            return { ...deck, cards: deck.cards.map(item => item.id) };
+        },
+    };
+    if (request.endsWith('/db/repositories/users')) return { incrementInappropriateAttempts: async () => { penalties++; } };
+    if (request.endsWith('/db/repositories/analytics')) return { logEventServer: async () => {} };
+    if (request.endsWith('/lib/deckSeo/service')) return { prepareDeckSeo: async () => { seo++; } };
+    if (request === './cardImagePipeline') return { processCards: async (items: DbCard[]) => { enhanced.push(...items.map(item => item.id)); } };
     if (request.endsWith('/db/schema')) return { moderationLog: {} };
-    if (request.endsWith('/db')) return { db: { insert: () => ({ values: async () => {} }) } };
-}, () => ({
-    card: load('../src/app/api/moderation/check-card/route') as typeof import('../src/app/api/moderation/check-card/route'),
-    list: load('../src/app/api/moderation/check-list/route') as typeof import('../src/app/api/moderation/check-list/route'),
-}));
+    if (request.endsWith('/db')) return { db: { insert: () => ({ values: async (entry: { imageURL: string }) => { log.push(entry.imageURL); } }) } };
+}, () => load('../src/app/api/smash-lists/[list]/route') as typeof import('../src/app/api/smash-lists/[list]/route'));
 
-function reset() { authenticated = true; actor = 'owner'; checks = deleted = penalties = verified = 0; tasks = []; caption = undefined; }
-const request = () => new NextRequest('https://example.test/api/moderation', { method: 'POST', body: JSON.stringify({ cardId: 'card', listId: 'deck' }) });
-
-for (const [name, route] of Object.entries(routes)) {
-    test(`${name}: authentication and ownership precede GLM requests`, async () => {
-        reset(); authenticated = false;
-        assert.equal((await route.POST(request())).status, 401);
-        authenticated = true; actor = 'other';
-        assert.equal((await route.POST(request())).status, 403);
-        assert.equal(checks, 0);
-    });
-    test(`${name}: provider errors cannot approve, delete or penalize a card`, async () => {
-        reset(); verdict = { appropriate: true, error: true };
-        await route.POST(request());
-        assert.equal(deleted + penalties + verified, 0);
-        assert.equal(tasks.length, 0);
-    });
-    test(`${name}: accepted captions are saved with approval and background work is scheduled`, async () => {
-        reset(); verdict = { appropriate: true, imageDescription: 'A fantasy character.' };
-        assert.equal((await route.POST(request())).status, 200);
-        assert.equal(verified, 1);
-        assert.deepEqual(caption, { imageURL: card.imageURL, description: verdict.imageDescription });
-        assert.equal(tasks.length, 1);
-        await tasks[0]();
-    });
-    test(`${name}: explicit rejection retains the existing deletion and logging behavior`, async () => {
-        reset(); verdict = { appropriate: false, reason: 'Explicit prohibited content' };
-        await route.POST(request());
-        assert.equal(deleted, 1);
-        assert.equal(penalties, 1);
-        assert.equal(verified, 0);
-    });
+function reset(privacy?: DbList['privacy']) {
+    deck = fixture(privacy);
+    actor = 'owner';
+    authenticated = true;
+    seo = penalties = 0;
+    checks = [];
+    log = [];
+    enhanced = [];
+    tasks = [];
+    check = async () => ({ appropriate: true });
 }
+
+function changeVisibility(privacy: DbList['privacy']) {
+    return PUT(new NextRequest('https://example.test/api/smash-lists/deck', {
+        method: 'PUT',
+        body: JSON.stringify({ privacy }),
+    }), { params: Promise.resolve({ list: deck.id }) });
+}
+
+test('authentication and ownership precede public image checks', async () => {
+    reset();
+    authenticated = false;
+    assert.equal((await changeVisibility('public')).status, 401);
+    authenticated = true; actor = 'other';
+    assert.equal((await changeVisibility('public')).status, 403);
+    assert.deepEqual(checks, []);
+});
+
+test('unlisted saves immediately and enhances in the background without GLM or SEO', async () => {
+    reset();
+    const result = await (await changeVisibility('unlisted')).json();
+    assert.equal(result.privacy, 'unlisted');
+    assert.equal(result.verified, 'being_enhanced');
+    assert.equal(deck.cards[0].verified, 'not_checked');
+    assert.deepEqual(checks, []);
+    assert.deepEqual(enhanced, []);
+    await Promise.all(tasks.map(task => task()));
+    assert.deepEqual(enhanced, [card.id]);
+    assert.equal(deck.verified, 'verified');
+    assert.equal(seo, 0);
+});
+
+test('public publication removes explicitly blocked images and reuses running enhancement', async () => {
+    reset('unlisted');
+    deck.verified = 'being_enhanced';
+    deck.thumbnail = card.imageURL;
+    deck.cards.push({ ...otherCard });
+    check = async image => ({ appropriate: image !== card.imageURL });
+    const result = await (await changeVisibility('public')).json();
+    assert.equal(result.privacy, 'public');
+    assert.equal(result.verified, 'being_enhanced');
+    assert.equal(result.cardsRemoved, true);
+    assert.equal(result.thumbnailRemoved, true);
+    assert.equal(result.thumbnail, null);
+    assert.deepEqual(result.cards, [otherCard.id]);
+    assert.deepEqual(checks, [card.imageURL, otherCard.imageURL]);
+    assert.equal(deck.cards[0].verified, 'verified');
+    await Promise.all(tasks.map(task => task()));
+    assert.deepEqual(log, [card.imageURL, card.imageURL]);
+    assert.equal(penalties, 2);
+    assert.equal(seo, 1);
+    assert.deepEqual(enhanced, []);
+});
+
+test('provider outages leave the deck unlisted with its images available for retry', async () => {
+    reset('unlisted');
+    check = async () => ({ appropriate: true, error: true });
+    assert.equal((await changeVisibility('public')).status, 503);
+    assert.equal(deck.privacy, 'unlisted');
+    assert.equal(deck.cards.length, 1);
+    assert.equal(deck.cards[0].verified, 'not_checked');
+    assert.deepEqual(log, []);
+    assert.deepEqual(tasks, []);
+});
+
+test('a rejected last card keeps the deck out of public discovery', async () => {
+    reset('unlisted');
+    check = async () => ({ appropriate: false });
+    const response = await changeVisibility('public');
+    assert.equal(response.status, 409);
+    assert.equal((await response.json()).cardsRemoved, true);
+    assert.equal(deck.privacy, 'unlisted');
+    assert.equal(deck.cards.length, 0);
+    assert.deepEqual(log, [card.imageURL]);
+});
+
+test('a concurrent image edit prevents publication until it is checked', async () => {
+    reset('unlisted');
+    check = async () => {
+        deck.cards[0].imageURL = 'replacement.webp';
+        return { appropriate: true };
+    };
+    assert.equal((await changeVisibility('public')).status, 503);
+    assert.equal(deck.privacy, 'unlisted');
+    assert.equal(deck.cards[0].verified, 'not_checked');
+});
 
 test('cron authorization fails closed for missing, incorrect and different-length secrets', () => {
     const previous = process.env.CRON_SECRET;

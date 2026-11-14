@@ -5,17 +5,16 @@ import Sidebar from "../layout/Sidebar";
 import SidebarItem from "../layout/SidebarItem";
 import { useLanguage } from "../../context/LanguageContext";
 
-// The four guided-creation steps, in order. The label keys live under the
+// The guided-creation steps, in order. The label keys live under the
 // `creation` dictionary block.
 const STEP_LABEL_KEYS = [
   "step_create",
   "step_add_cards",
-  "step_validate",
   "step_share",
 ] as const;
 
 type StepsSidebarProps = {
-  // The step currently shown in the main column (0..3).
+  // The step currently shown in the main column.
   stepIndex: number;
   // The furthest step the user has unlocked. Steps at or below it are clickable
   // (revisit allowed, including Create list); steps above it are upcoming and
@@ -74,7 +73,7 @@ function StepBadge({
 }
 
 // Left column of the guided list-creation flow: the shared Sidebar chrome with
-// the four steps rendered via SidebarItem so they match the deck-name rows on
+// the steps rendered via SidebarItem so they match the deck-name rows on
 // /edit (same size/style), with the number/check badge in the thumbnail square.
 export default function StepsSidebar({ stepIndex, maxStepIndex, onSelectStep }: StepsSidebarProps) {
   const { dictionary } = useLanguage();

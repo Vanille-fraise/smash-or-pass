@@ -1,21 +1,14 @@
 # AI deck descriptions
 
-Card moderation uses the shared `moderation-captions-v2` prompt catalog. Approved
-images can return a factual caption; a missing caption never rejects an otherwise
-valid verdict. Invalid verdicts and service failures remain retryable without
-deleting the card or adding a content penalty. Provider content-filter refusals
-retain their existing blocking behavior.
+When a deck is published or its public changes are published, GLM receives each
+unchecked image without the former policy prompt. Explicit provider safeguard
+blocks remove the affected images. Provider failures leave publication retryable.
+Unlisted decks can be shared and played while Modal processes their images.
 
-Captions are saved with verification in the same update, separately from authored
-descriptions. Their fingerprint includes the original image URL and caption-prompt
-version. Uploads use new source URLs; replacing bytes at an existing external URL
-requires revalidation to refresh its caption. Internal captions are not added to
-the public card response.
-
-After successful deck validation, Modal starts first. A separate background task
-prepares SEO metadata concurrently, including validation before a private deck is
-made unlisted/public. SEO completion does not control moderation or enhancement
-status. Caption-only recovery never re-moderates existing approved cards.
+After public publication, a background SEO task generates missing captions using
+the caption prompt. Captions are stored separately from authored descriptions
+and reuse a fingerprint of the source URL and caption prompt version. SEO work
+runs independently of Modal and does not affect moderation or visibility.
 
 The final text-only request includes the deck title, authored description and all
 approved card names, descriptions and visual captions. GLM-5.3-Flash returns English,

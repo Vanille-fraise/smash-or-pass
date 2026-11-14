@@ -130,14 +130,14 @@ function mapDbListToSmashList(dbList: DbList): SmashList {
   return {
     id: dbList.id,
     name: dbList.name,
-    verifiedName: dbList.verifiedName || undefined,
+    verifiedName: dbList.privacy === 'public' ? dbList.verifiedName || undefined : undefined,
     description: dbList.description || "",
     seoDescriptions,
     cards: dbList.cards.map(c => c.id),
     privacy: dbList.privacy as SmashList['privacy'],
     verified: (dbList.verified || 'not_checked') as SmashList['verified'],
     thumbnail: dbList.thumbnail || undefined,
-    verifiedThumbnail: dbList.verifiedThumbnail || undefined,
+    verifiedThumbnail: dbList.privacy === 'public' ? dbList.verifiedThumbnail || undefined : undefined,
     colors: dbList.colors ? JSON.parse(dbList.colors) : undefined,
     creatorId: dbList.creatorId,
     creationStep: (dbList.creationStep as CreationStep | null) ?? null,
@@ -162,7 +162,7 @@ function mapDbCardToSmashCard(c: DbCard): SmashCard {
   };
 
   const image = c.cardImage;
-  if (image && image.status === 'ready') {
+  if (image?.originalUrl === c.imageURL && image.status === 'ready') {
     if (image.foregroundUrl) smashCard.foregroundUrl = image.foregroundUrl;
     if (image.depthUrl) smashCard.depthUrl = image.depthUrl;
     smashCard.kind = image.kind as CardImageKind;
@@ -173,26 +173,6 @@ function mapDbCardToSmashCard(c: DbCard): SmashCard {
   }
 
   return smashCard;
-}
-
-// Card-image statuses that mean "the pipeline is done with this card" (success or
-// permanent failure). Anything else (a missing row, `queued`, `processing`) is
-// still pending, so the list is mid-enhancement.
-const TERMINAL_CARD_IMAGE_STATUSES = new Set(['ready', 'failed']);
-
-// Whether any verified card on the list still has image assets that are not
-// terminal (`ready`/`failed`). Independent of the list's own status: used to
-// self-heal a `being_enhanced` list back to `verified` once the pipeline has
-// settled. `ready`/`failed` are terminal so this always eventually clears - a
-// permanently failed image does not spin forever.
-export async function listHasPendingCardImages(listId: string): Promise<boolean> {
-  const dbList = await listRepo.getListById(listId);
-  if (!dbList) return false;
-  return dbList.cards.some(
-    (c) =>
-      c.verified === 'verified' &&
-      (!c.cardImage || !TERMINAL_CARD_IMAGE_STATUSES.has(c.cardImage.status))
-  );
 }
 
 async function populateCreator(list: SmashList): Promise<PublicSmashList> {
@@ -212,7 +192,7 @@ function mapDbPublicListPreview(dbList: DbPublicListPreview): PublicSmashListPre
     id: dbList.id,
     name: dbList.name,
     verifiedName: dbList.verifiedName || undefined,
-    thumbnail: dbList.thumbnail || undefined,
+    thumbnail: dbList.verifiedThumbnail || undefined,
     verifiedThumbnail: dbList.verifiedThumbnail || undefined,
     autoThumbnail: dbList.autoThumbnail || undefined,
     creatorId: dbList.creatorId,
@@ -273,19 +253,25 @@ export async function getOwnedListSummaries(ownerId: string): Promise<OwnedSmash
   return dbLists.map(mapDbOwnedListSummary);
 }
 
-export async function getList(id: string): Promise<PublicSmashList | null> {
+function applyPublicThumbnail(list: SmashList) {
+  if (list.privacy === 'public' && list.thumbnail !== list.verifiedThumbnail) {
+    list.thumbnail = list.verifiedThumbnail;
+  }
+}
+
+function getAutoThumbnail(list: DbList): string | undefined {
+  if (list.thumbnail && (list.privacy !== 'public' || list.verifiedThumbnail === list.thumbnail)) return undefined;
+  return list.cards.find(card => card.imageURL && (list.privacy !== 'public' || card.verified === 'verified'))?.imageURL;
+}
+
+export async function getList(id: string, showDraftThumbnail = false): Promise<PublicSmashList | null> {
   const dbList = await listRepo.getListById(id);
   if (!dbList) return null;
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Auto-thumbnail: first verified card image
-  if (!smashList.thumbnail && dbList.cards.length > 0) {
-    const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
-    if (firstVerifiedCard) {
-      smashList.autoThumbnail = firstVerifiedCard.imageURL;
-    }
-  }
+  smashList.autoThumbnail = getAutoThumbnail(dbList);
+  if (!showDraftThumbnail) applyPublicThumbnail(smashList);
 
   if (dbList.creator) {
     return {
@@ -308,13 +294,7 @@ export async function getListWithCards(id: string): Promise<{ list: PublicSmashL
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Auto-thumbnail: first verified card image
-  if (!smashList.thumbnail && dbList.cards.length > 0) {
-    const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
-    if (firstVerifiedCard) {
-      smashList.autoThumbnail = firstVerifiedCard.imageURL;
-    }
-  }
+  smashList.autoThumbnail = getAutoThumbnail(dbList);
 
   // Map cards directly from the already-fetched dbList.cards
   const items: SmashCard[] = dbList.cards.map(mapDbCardToSmashCard);
@@ -385,13 +365,8 @@ export async function getListWithFilteredCards(
 
   const smashList = mapDbListToSmashList(dbList);
 
-  // Auto-thumbnail: first verified card image
-  if (!smashList.thumbnail && dbList.cards.length > 0) {
-    const firstVerifiedCard = dbList.cards.find(c => c.imageURL && c.verified === 'verified');
-    if (firstVerifiedCard) {
-      smashList.autoThumbnail = firstVerifiedCard.imageURL;
-    }
-  }
+  smashList.autoThumbnail = getAutoThumbnail(dbList);
+  if (userId !== creatorId) applyPublicThumbnail(smashList);
 
   // Map cards directly from the already-fetched dbList.cards (already filtered)
   const items: SmashCard[] = dbList.cards.map(mapDbCardToSmashCard);
@@ -443,78 +418,45 @@ export async function createList(name: string, creatorId: string, privacy: Smash
   };
 }
 
-export async function updateListMetadata(id: string, updates: Partial<Pick<SmashList, 'name' | 'privacy' | 'thumbnail' | 'cards' | 'colors' | 'creationStep'>>): Promise<SmashList | null> {
-  // Note: 'cards' array update is tricky. The lib interface expects passing the array of IDs.
-  // The DB repo expects card entities.
-  // If 'cards' is passed, it usually means reordering or adding/removing?
-  // In JSON, we saved the ID array. In DB, cards are separate rows.
-  // If the valid use case is "Update the list of cards" -> it likely means reordering.
-  // BUT our DB schema doesn't have "order" column on cards?
-  // Wait, existing `SmashList` has `cards: string[]`.
-  // If we want to support reordering, we need to add 'order' or 'index' to `cards` table.
-  // For now, if the user just strictly wanted to migrate, we might lose order if we query by default order.
-  // `src/db/repositories/lists.ts` uses `createCard`, etc.
+export type ListUpdates = Partial<Pick<SmashList, 'name' | 'privacy' | 'cards' | 'creationStep'>> & {
+  thumbnail?: string | null;
+  colors?: string[] | null;
+};
 
-  // Updates to 'name', 'privacy', 'thumbnail' are easy.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const fieldsToUpdate: any = {};
-  let metadataChanged = false;
-
-  if (updates.name !== undefined) {
-    fieldsToUpdate.name = updates.name;
-    metadataChanged = true;
+export async function updateListMetadata(
+  id: string,
+  updates: ListUpdates,
+  publication?: {
+    expected: Pick<DbList, 'privacy' | 'updatedAt'>;
+    verified: DbList['verified'];
+    verifiedName?: string;
+    verifiedThumbnail?: string | null;
   }
-  if (updates.privacy !== undefined) fieldsToUpdate.privacy = updates.privacy;
-  if (updates.thumbnail !== undefined) {
-    fieldsToUpdate.thumbnail = updates.thumbnail;
-    metadataChanged = true;
-  }
-  if (updates.colors !== undefined) fieldsToUpdate.colors = JSON.stringify(updates.colors);
-  // creationStep is a plain progress marker (nullable to clear it). Like
-  // privacy/colors it must NOT flag metadataChanged, so saving a step never
-  // resets `verified` back to not_checked.
-  if (updates.creationStep !== undefined) fieldsToUpdate.creationStep = updates.creationStep;
+): Promise<SmashList | null> {
+  const fields: Partial<Omit<DbList, 'cards' | 'creator'>> = {};
+  if (updates.name !== undefined) fields.name = updates.name;
+  if (updates.thumbnail !== undefined) fields.thumbnail = updates.thumbnail;
+  if (updates.privacy !== undefined) fields.privacy = updates.privacy;
+  if (updates.colors !== undefined) fields.colors = updates.colors ? JSON.stringify(updates.colors) : null;
+  if (updates.creationStep !== undefined) fields.creationStep = updates.creationStep;
 
-  // If cards are updated -> we can't easily update the "list of cards" by ID array in a relational DB 
-  // without an ordering column or join table.
-  // Given the constraints and typical "Task" usage, I should probably have added an 'order' column.
-  // However, for this refactor, if we assume cards are returned in creation order or we don't care about custom order yet...
-  // The JSON implementation pushed IDs to an array, preserving order.
-  // The previous implementation `list.cards = updates.cards` allowed arbitrary reordering.
-  // To support this, I should add `order` column to `cards` table eventually.
-  // For now, I will ignore `updates.cards` here because handling it requires complex logic (re-indexing all cards).
-  // The frontend typically uses `deleteCard` or `createCard` which modifies the list.
-  // Does the frontend ever call `updateListMetadata` with `cards` to reorder?
-  // Let's check `src/app/[lang]/edit/page.tsx`.
-  // It uses `dnd-kit`. It calls `setList(newList)`. It calls... `updateList` metadata?
-  // Actually, `src/app/[lang]/edit/page.tsx` calls `createCard` and `deleteCard`.
-  // Does it call `updateListMetadata` for REORDERING?
-  // If so, we are in trouble without an order column.
-  // I will proceed with updating metadata fields only. Reordering might be lost/unsupported temporarily.
+  if (publication) {
+    fields.verified = publication.verified;
+    fields.verifiedName = publication.verifiedName;
+    fields.verifiedThumbnail = publication.verifiedThumbnail;
+  } else if (updates.name !== undefined || updates.thumbnail !== undefined) {
+    fields.verified = 'not_checked';
+  }
 
   if (updates.cards) {
-    const positionUpdates = updates.cards.map((cardId, index) => ({
-      id: cardId,
-      position: index,
-    }));
-    await updateCardPositions(positionUpdates);
+    await updateCardPositions(updates.cards.map((cardId, position) => ({ id: cardId, position })));
   }
-
-  // If metadata (name/thumbnail) changed, reset list status to not_checked for re-verification
-  if (metadataChanged) {
-    fieldsToUpdate.verified = 'not_checked';
-  }
-
-  // Update other metadata fields
-  if (Object.keys(fieldsToUpdate).length > 0) {
-    await listRepo.updateList(id, fieldsToUpdate);
+  if (Object.keys(fields).length > 0) {
+    if (!await listRepo.updateList(id, fields, publication?.expected)) return null;
   } else if (updates.cards) {
-    // Pure reorder: card positions changed even though no list column did.
     await listRepo.touchList(id);
   }
-
-  // To return the full SmashList, we should fetch it again to get cards
-  return (await getList(id)) as SmashList;
+  return getList(id, true);
 }
 
 export async function deleteList(id: string): Promise<void> {
@@ -599,26 +541,22 @@ export async function updateCard(
     }
   }
 
-  // Build update object with verified set to not_checked (any edit invalidates verification)
-  const updateData: Parameters<typeof listRepo.updateCard>[1] = {
-    verified: 'not_checked',
-  };
+  const updateData: Parameters<typeof listRepo.updateCard>[1] = {};
   if (updates.name !== undefined) updateData.name = updates.name;
   if (updates.description !== undefined) updateData.description = updates.description;
-  if (updates.imageURL !== undefined) updateData.imageURL = updates.imageURL;
+  if (updates.imageURL !== undefined && updates.imageURL !== currentCard.imageURL) {
+    updateData.imageURL = updates.imageURL;
+    updateData.verified = 'not_checked';
+    updateData.cardImageId = null;
+  }
+  if (Object.keys(updateData).length === 0) return getCard(id);
 
   // Update the card
   const updatedCard = await listRepo.updateCard(id, updateData);
   if (!updatedCard) return null;
 
-  // Invalidate list verification if list is public/unlisted. A private list has
-  // no verification state to change, but the edit must still stamp list activity.
-  const list = await listRepo.getListById(updatedCard.listId);
-  if (list && list.privacy !== 'private') {
-    await listRepo.updateListVerified(updatedCard.listId, 'not_checked');
-  } else {
-    await listRepo.touchList(updatedCard.listId);
-  }
+  if (updateData.imageURL !== undefined) await listRepo.markListCardsChanged(updatedCard.listId);
+  else await listRepo.touchList(updatedCard.listId);
 
   return {
     id: updatedCard.id,
@@ -640,11 +578,6 @@ export async function createCard(listId: string, creatorId: string, data: { name
     position = maxPos + 1;
   }
 
-  // Invalidate list verification if list is public/unlisted
-  if (list && list.privacy !== 'private') {
-    await listRepo.updateListVerified(listId, 'not_checked');
-  }
-
   const newCard = await listRepo.createCard({
     id: data.id, // Optional, defaults to DB generated if undefined
     listId,
@@ -656,6 +589,7 @@ export async function createCard(listId: string, creatorId: string, data: { name
     // createdAt generated
   });
 
+  await listRepo.markListCardsChanged(listId);
   return {
     id: newCard.id,
     name: newCard.name,
@@ -682,11 +616,6 @@ export async function createCards(
     nextPosition = Math.max(...list.cards.map(c => c.position)) + 1;
   }
 
-  // Invalidate list verification if list is public/unlisted
-  if (list && list.privacy !== 'private') {
-    await listRepo.updateListVerified(listId, 'not_checked');
-  }
-
   // Prepare all cards with incremental positions
   const cardsToInsert = items.map((item, index) => ({
     id: item.id,
@@ -700,6 +629,7 @@ export async function createCards(
 
   // Single batch insert
   const newCards = await listRepo.createCards(cardsToInsert);
+  await listRepo.markListCardsChanged(listId);
 
   return newCards.map(c => ({
     id: c.id,

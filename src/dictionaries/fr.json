@@ -175,7 +175,6 @@
         "steps_title": "Créer un deck",
         "step_create": "Créer un deck",
         "step_add_cards": "Ajoutez vos cartes",
-        "step_validate": "Vérification",
         "step_share": "Partagez et jouez 🎉",
         "validate_step": "Valider l'étape",
         "resume_title": "Continuer votre deck ?",
@@ -183,10 +182,7 @@
         "resume_new": "Créer un nouveau deck",
         "resume_new_hint": "Création du deck précédent enregistrée et accessible depuis la page **Modifier mes decks**.",
         "resume_continue": "Continuer la création précédente",
-        "validate_intro": "Validez votre deck pour examiner son contenu selon nos règles. Une fois vérifié, il est prêt à être partagé et joué. La vérification peut prendre quelques minutes.",
-        "validate_done": "Votre deck est validé et prêt à partager.",
         "share_title": "Partagez votre deck",
-        "choose_visibility": "Choisissez votre visibilité :",
         "visibility_option_link": "Copiez le lien de jeu pour le partager avec vos amis",
         "visibility_option_public": "Publiez-le publiquement pour qu'il apparaisse sur les pages d'accueil et dans les recherches",
         "publish_publicly": "Publier publiquement",
@@ -200,10 +196,6 @@
         "private_list_lock": "Ce deck est privé et ne peut pas être partagé."
     },
     "moderation": {
-        "rules_title": "Politique de contenu",
-        "rule_no_sexual": "Pas de contenu sexuel ou de nudité",
-        "rule_no_minors": "Pas de contenu impliquant des mineurs",
-        "rule_no_drugs_violence": "Pas de promotion de drogues ou de violence",
         "review_in_progress": "Deck en cours de vérification",
         "review_passed": "Deck vérifié",
         "being_enhanced": "Le deck est en cours d'amélioration",
@@ -211,8 +203,6 @@
         "publish": "Publier",
         "api_error": "Échec de la vérification. Veuillez réessayer.",
         "cards_removed": "Certains éléments ont été supprimés pour violation de la politique",
-        "metadata_inappropriate": "Le nom ou la miniature du deck viole la politique de contenu. Veuillez les modifier avant de publier.",
-        "visibility_change_warning": "Avant de rendre ce deck public, tout le contenu sera vérifié selon notre politique :",
-        "creation_visibility_warning": "Afin de garder la plateforme sûre, veuillez vous assurer que le deck respecte notre politique de contenu :"
+        "metadata_inappropriate": "Le nom ou la miniature du deck viole la politique de contenu. Veuillez les modifier avant de publier."
     }
 }

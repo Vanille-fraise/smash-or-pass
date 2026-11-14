@@ -18,7 +18,7 @@ export const seoWorkerDependencies: SeoWorkerDependencies = {
     clock: Date.now,
     load: async id => {
         const deck = await getListByIdWithVerifiedCards(id);
-        if (!deck || !['verified', 'being_enhanced'].includes(deck.verified)) return null;
+        if (!deck || deck.privacy !== 'public' || !['verified', 'being_enhanced'].includes(deck.verified)) return null;
         return deck;
     },
     prepare: repository.prepareSeoJob,
