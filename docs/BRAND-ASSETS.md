@@ -39,3 +39,19 @@ No topic font is registered for these initial entries: no qualifying free web-di
 The title uses `verifiedName ?? name` and the shared compact `Text` heading. Its complete accessible name and tooltip remain plain text. It is limited to two visual lines, and CSS size containment measures the remaining card area after the title and controls.
 
 Inspect `/en/preview/brand-title` in development for inline, plain, topic, repeated-token and long-title examples plus the export links. It uses a local, non-voting fixture without fetching a list or requiring a database. The entire preview subtree is unavailable in production. Navigation and recap images consume the same single-card logo as before through the existing asset path.
+
+## Automatic Wikimedia branding
+
+On enabled deployments, the first public or unlisted share and shared display-title edits request discovery in the same database update as the deck. The job starts after the response alongside image enhancement and SEO. Private drafts, unchanged titles and titles matched by the curated catalog skip model discovery. A durable job keyed by deck and title tracks leases, no-match outcomes and up to three attempts. The authenticated daily recovery route handles missed and interrupted work. Existing decks become eligible on a qualifying share or edit.
+
+GLM-5.3-Flash receives the shared title and proposes a topic. Smashmaker uses the Wikimedia Commons file namespace to search for the exact topic and confirms candidate metadata, revision, file origin and public-domain or CC0 evidence. Commons raster previews and isolated font previews give the model the visual evidence to make a selection from known IDs. Files with trademark flags or unclear rights are ineligible for automatic use. Wordmarks are re-encoded and stored in R2. Authorized static fonts must pass OTS, embedding, glyph coverage and preview checks in the isolated Modal CPU worker before their sanitized bytes are stored. Commons currently lists OpenType as an unsupported upload format. Font specimens and off-site font files are skipped.
+
+Eligible assets take effect on the next play-page request. Titles keep their accessibility text and their existing fallback while there is no result. Asset metadata is scoped to the deck's current shared title and contains the exact Commons revision, file and output hashes, credited author when supplied, and reuse evidence. Unlisted title text is never included in the public font URL. The production UI makes no Wikimedia calls.
+
+Use the staging database and staging R2 bucket with `DECK_TITLE_BRANDING_ENABLED=1` to test a shared deck. Confirm its mutation returns before discovery, inspect the resulting job and provenance in Neon, and reload the play page. The daily recovery route can be invoked with the existing cron bearer secret. The read and worker paths are disabled when the server flag is unset or set to 0. Revocation rejects a Commons page ID across all revisions and is applied on subsequent title reads and font requests:
+
+```sh
+node --import tsx scripts/revoke-deck-title-source.ts <Commons-page-ID> <environment-file>
+```
+
+If an already-issued public R2 URL needs to be removed directly, revoke first, then remove its processed objects from R2 and purge any CDN copies. The revocation command affects the automatic Commons catalog. Bundled wordmarks are maintained in the repository.

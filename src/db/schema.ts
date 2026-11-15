@@ -35,6 +35,7 @@ export const lists = pgTable('lists', {
     privacy: privacyEnum('privacy').default('public').notNull(),
     thumbnail: text('thumbnail'),
     verifiedName: text('verified_name'),
+    titleBrandingRequestId: uuid('title_branding_request_id'),
     verifiedThumbnail: text('verified_thumbnail'),
     colors: text('colors'), // JSON string of hex codes
     creatorId: text('creator_id').references(() => users.id).notNull(),
@@ -47,6 +48,36 @@ export const lists = pgTable('lists', {
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
     version: integer('version').default(1).notNull(),
 });
+
+export const deckTitleAssets = pgTable('deck_title_assets', {
+    id: text('id').primaryKey(),
+    commonsPageId: integer('commons_page_id').notNull(),
+    provenance: jsonb('provenance').$type<import('../lib/brand/discovery/types').Provenance>().notNull(),
+    payload: jsonb('payload').$type<import('../lib/brand/discovery/types').StoredAsset>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, table => [index('deck_title_assets_commons_page_idx').on(table.commonsPageId)]);
+
+export const deckTitleRevocations = pgTable('deck_title_revocations', {
+    commonsPageId: integer('commons_page_id').primaryKey(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const deckTitleJobs = pgTable('deck_title_jobs', {
+    listId: text('list_id').references(() => lists.id, { onDelete: 'cascade' }).notNull(),
+    inputHash: text('input_hash').notNull(),
+    status: text('status').$type<'pending' | 'ready' | 'no_match' | 'failed'>().default('pending').notNull(),
+    attempts: integer('attempts').default(0).notNull(),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).defaultNow().notNull(),
+    leaseToken: uuid('lease_token'),
+    leaseUntil: timestamp('lease_until', { withTimezone: true }),
+    lastError: text('last_error'),
+    topic: text('topic'),
+    wordmarkId: text('wordmark_id').references(() => deckTitleAssets.id),
+    fontId: text('font_id').references(() => deckTitleAssets.id),
+}, table => [
+    unique('deck_title_jobs_list_input_key').on(table.listId, table.inputHash),
+    index('deck_title_jobs_due_idx').on(table.nextAttemptAt).where(sql`${table.status} = 'pending'`),
+]);
 
 // Card Images Table (processed parallax assets + precomputed scalars).
 // One row per processed card image; cards.cardImageId points here once ready.

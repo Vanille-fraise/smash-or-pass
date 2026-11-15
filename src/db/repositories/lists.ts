@@ -2,6 +2,7 @@ import { and, asc, desc, eq, ilike, inArray, notInArray, or, sql } from 'drizzle
 import { db } from '../index';
 import { lists, cards, users, reviews, reviewVotes, cardImages, moderationLog } from '../schema';
 import { PUBLIC_LISTS_PAGE_SIZE } from '../../lib/listPagination';
+import { titleBrandingEnabled } from '../../lib/brand/discovery/config';
 
 export type DbCard = typeof cards.$inferSelect & {
     cardImage?: typeof cardImages.$inferSelect | null;
@@ -488,9 +489,22 @@ export async function updateList(
     data: Partial<typeof lists.$inferInsert>,
     expected?: Pick<DbList, 'privacy' | 'updatedAt'>
 ): Promise<typeof lists.$inferSelect | null> {
+    const privacy = data.privacy === undefined ? lists.privacy : sql`${data.privacy}::privacy`;
+    const name = data.name === undefined ? lists.name : sql`${data.name}::text`;
+    const verifiedName = data.verifiedName === undefined ? lists.verifiedName : sql`${data.verifiedName}::text`;
+    const displayed = (visibility: typeof privacy, verified: typeof verifiedName, raw: typeof name) =>
+        sql`case when ${visibility} = 'public' then coalesce(nullif(${verified}, ''), ${raw}) else ${raw} end`;
+    const titleRequest = titleBrandingEnabled() &&
+        (data.privacy !== undefined || data.name !== undefined || data.verifiedName !== undefined)
+        ? { titleBrandingRequestId: sql`case
+            when ${privacy} = 'private' then null
+            when ${lists.privacy} = 'private' or ${displayed(privacy, verifiedName, name)}
+                is distinct from ${displayed(lists.privacy, lists.verifiedName, lists.name)} then gen_random_uuid()
+            else ${lists.titleBrandingRequestId} end` }
+        : {};
     const result = await db
         .update(lists)
-        .set({ ...data, updatedAt: new Date() })
+        .set({ ...data, ...titleRequest, updatedAt: new Date() })
         .where(and(
             eq(lists.id, id),
             expected ? sql`date_trunc('milliseconds', ${lists.updatedAt}) = ${expected.updatedAt.toISOString()}::timestamp` : undefined,

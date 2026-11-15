@@ -16,6 +16,7 @@ import { DEFAULT_COLOR_ALGORITHM, DEFAULT_MOTION_PARAMS } from "../lib/parallaxP
 import { loadImageCors } from "../lib/imageCors";
 import type { DeckPayload } from "../lib/deckData";
 import DeckTitle from './DeckTitle';
+import type { TopicTitleAsset } from '../lib/brand/topicCatalog';
 import { CARD_ASPECT_RATIO } from '../lib/card/tokens';
 import { trackEvent } from "@/lib/analytics/tracker";
 import {
@@ -37,6 +38,7 @@ interface DeckProps {
   initialListId?: string;
   initialDeck?: DeckPayload;
   title?: string;
+  titleBranding?: TopicTitleAsset;
 }
 
 type SwipeProgressState = {
@@ -44,7 +46,7 @@ type SwipeProgressState = {
   progress: number;
 };
 
-export default function Deck({ initialListId, initialDeck, title }: DeckProps) {
+export default function Deck({ initialListId, initialDeck, title, titleBranding }: DeckProps) {
   const bootstrapMatches = initialListId === undefined || initialDeck?.id === initialListId;
   const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listThumbnail, liked, disliked, isLoading, hasAttemptedLoad, isReconciled, waitForPendingVotes } = useDeck(bootstrapMatches ? initialDeck : undefined);
   // The deck's own palette: the list's persisted colors, or its thumbnail when
@@ -349,7 +351,7 @@ export default function Deck({ initialListId, initialDeck, title }: DeckProps) {
     <div className={styles.container} style={{ '--deck-card-aspect': CARD_ASPECT_RATIO } as React.CSSProperties}>
       <div className={styles.playArea} data-phone={isPhoneViewport}>
         <div className={styles.titleBlock}>
-          {title !== undefined && <DeckTitle title={title} />}
+          {title !== undefined && <DeckTitle title={title} branding={titleBranding} />}
           {isPhoneViewport && (
             <div className={styles.phoneProgress}>
               {stats.totalSwiped}/{stats.total}

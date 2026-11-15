@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/deck-seo",
       "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/deck-title-branding",
+      "schedule": "0 8 * * *"
     }
   ],
   "git": {

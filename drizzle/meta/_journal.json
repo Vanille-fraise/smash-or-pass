@@ -134,6 +134,13 @@
       "when": 1793271948050,
       "tag": "0018_deck_seo_descriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794709570263,
+      "tag": "0019_deck_title_branding",
+      "breakpoints": true
     }
   ]
 }

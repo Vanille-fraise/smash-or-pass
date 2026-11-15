@@ -6,6 +6,7 @@ import { SITE_NAME, deckCanonicalUrl, hreflangLanguages, isListIndexable, ogLoca
 import { ListJsonLd } from "../../../../components/seo/ListJsonLd";
 import { selectSeoDescription } from '../../../../lib/deckSeo/description';
 import { NAVBAR_OUTER_HEIGHT } from '../../../../lib/constants';
+import { loadReadyDeckTitle } from '../../../../lib/brand/discovery/read';
 
 type Params = Promise<{ lang: string; uuid: string }>;
 
@@ -58,11 +59,12 @@ export default async function SmashListPage({ params }: { params: Params }) {
     if (!list) notFound();
 
     const { title, summary, description } = describe(list);
+    const branding = await loadReadyDeckTitle(uuid, title, list.privacy);
 
     return (
         <div className="flex h-[100dvh] flex-col overflow-hidden overscroll-none touch-none items-center justify-center font-sans" style={{ paddingTop: NAVBAR_OUTER_HEIGHT }}>
             <main className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6 pb-2">
-                <Deck key={uuid} title={title} initialListId={uuid} initialDeck={initialDeck} />
+                <Deck key={uuid} title={title} titleBranding={branding} initialListId={uuid} initialDeck={initialDeck} />
             </main>
             <ListJsonLd list={list} lang={lang} uuid={uuid} />
             {/* Additional context without JavaScript; the title already renders above. */}

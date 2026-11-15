@@ -67,6 +67,7 @@ from __future__ import annotations
 
 import base64
 import io
+import json
 import os
 import queue
 import sys
@@ -84,6 +85,7 @@ from torchvision import transforms
 import modal
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
+from title_font import REQUEST_MAX_BYTES, sanitize_font
 
 # ---------------------------------------------------------------------------
 # Constants (thresholds mirrored from pipeline.py so results are identical)
@@ -183,7 +185,32 @@ image = (
     # mock, and Image.fromarray(mock) failed with `AttributeError:
     # __array_interface__` (see _install_da3_shims). headless == no GUI/libGL need.
     .pip_install("opencv-python-headless")
+    .add_local_python_source("title_font")
 )
+
+OTS_VERSION = "9.3.0"
+OTS_LINUX_SHA256 = "1caab4037806688203efd124b97443694794ca69a3dddd9a42b4833a4f8c4967"
+font_image = (
+    # The upstream binary requires glibc 2.38 and libstdc++ with GLIBCXX_3.4.32.
+    modal.Image.from_registry("python:3.12-slim-trixie")
+    .apt_install("curl", "unzip", "libstdc++6")
+    .run_commands(
+        f"curl -fLsS https://github.com/khaledhosny/ots/releases/download/v{OTS_VERSION}/ots-{OTS_VERSION}-Linux.zip -o /tmp/ots.zip",
+        f"echo '{OTS_LINUX_SHA256}  /tmp/ots.zip' | sha256sum -c",
+        "unzip -q /tmp/ots.zip -d /tmp/ots",
+        f"install -m 0755 /tmp/ots/ots-{OTS_VERSION}-Linux/ots-sanitize /usr/local/bin/ots-sanitize",
+        "ots-sanitize --version && rm -rf /tmp/ots /tmp/ots.zip",
+    )
+    .pip_install("fonttools==4.68.0", "Pillow==13.0.0")
+    .add_local_python_source("title_font")
+)
+
+# Untrusted font parsing runs with no credentials, GPU, or outbound network.
+sanitize_title_font = app.function(
+    image=font_image, include_source=False, restrict_modal_access=True,
+    block_network=True, single_use_containers=True, timeout=10, cpu=1, memory=256,
+    max_containers=2,
+)(sanitize_font)
 
 models_volume = modal.Volume.from_name("card-image-models", create_if_missing=True)
 
@@ -961,6 +988,25 @@ def _require_auth(authorization: str) -> None:
 async def health() -> dict:
     # Liveness for the CPU web front only (the models live in the GPU worker).
     return {"ok": True, "version": PIPELINE_VERSION}
+
+@web_app.post("/sanitize-title-font")
+async def sanitize_title_font_request(request: Request, authorization: str = Header(default="")):
+    _require_auth(authorization)
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > REQUEST_MAX_BYTES:
+            raise HTTPException(status_code=413, detail="font request too large")
+        data.extend(chunk)
+    try:
+        payload = json.loads(data)
+    except (ValueError, UnicodeError):
+        raise HTTPException(status_code=422, detail="invalid font request") from None
+    if not isinstance(payload, dict) or set(payload) != {"font", "title"}:
+        raise HTTPException(status_code=422, detail="invalid font request")
+    result = await sanitize_title_font.remote.aio(payload["font"], payload["title"])
+    if result is None:
+        raise HTTPException(status_code=422, detail="font could not be verified")
+    return result
 
 
 @web_app.post("/accept")

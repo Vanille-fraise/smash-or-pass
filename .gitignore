@@ -46,6 +46,7 @@ local-work/*
 # local scripts
 scripts/*
 !scripts/generate-brand-assets.mjs
+!scripts/revoke-deck-title-source.ts
 !scripts/image-pipeline/
 scripts/image-pipeline/.venv/
 scripts/image-pipeline/.cache/

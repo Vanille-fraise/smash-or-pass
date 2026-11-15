@@ -83,7 +83,7 @@ export async function toDataUrl(imageUrl: string, signal = AbortSignal.timeout(T
   }
 }
 
-export async function requestGlm(content: ContentPart[], system?: string, signal = AbortSignal.timeout(TIMEOUT_MS), responseFormat: "json_object" | "text" = "json_object"): Promise<Response> {
+export async function requestGlm(content: ContentPart[], system?: string, signal = AbortSignal.timeout(TIMEOUT_MS), responseFormat: "json_object" | "text" = "json_object", maxTokens?: number): Promise<Response> {
   const apiKey = process.env.ZAI_API_KEY ?? "";
 
   return fetch(BASE_URL, {
@@ -96,6 +96,7 @@ export async function requestGlm(content: ContentPart[], system?: string, signal
       model: MODEL_ID,
       messages: [...(system ? [{ role: "system", content: system }] : []), { role: "user", content }],
       ...(responseFormat === "json_object" ? { response_format: { type: responseFormat } } : {}),
+      ...(maxTokens === undefined ? {} : { max_tokens: maxTokens }),
       temperature: 0,
       reasoning_effort: REASONING_EFFORT,
     }),

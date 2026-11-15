@@ -118,6 +118,34 @@ test('unlisted saves immediately and enhances in the background without GLM or S
     assert.equal(seo, 0);
 });
 
+test('title branding is scheduled after a qualifying share or rename only', async () => {
+    const previousFlag = process.env.DECK_TITLE_BRANDING_ENABLED;
+    process.env.DECK_TITLE_BRANDING_ENABLED = '1';
+    const rename = (name: string) => PUT(new NextRequest('https://example.test/api/smash-lists/deck', {
+        method: 'PUT', body: JSON.stringify({ name }),
+    }), { params: Promise.resolve({ list: deck.id }) });
+    try {
+        reset();
+        assert.equal((await rename('Private draft')).status, 200);
+        assert.equal(tasks.length, 0);
+        assert.equal((await changeVisibility('unlisted')).status, 200);
+        assert.equal(tasks.length, 2);
+        assert.deepEqual(enhanced, []);
+        assert.deepEqual(checks, []);
+
+        tasks = [];
+        assert.equal((await changeVisibility('unlisted')).status, 200);
+        assert.equal(tasks.length, 0);
+        assert.equal((await rename('Shared deck title')).status, 200);
+        assert.equal(tasks.length, 1);
+        assert.equal((await changeVisibility('private')).status, 200);
+        assert.equal(tasks.length, 1);
+    } finally {
+        if (previousFlag === undefined) delete process.env.DECK_TITLE_BRANDING_ENABLED;
+        else process.env.DECK_TITLE_BRANDING_ENABLED = previousFlag;
+    }
+});
+
 test('public publication removes explicitly blocked images and reuses running enhancement', async () => {
     reset('unlisted');
     deck.verified = 'being_enhanced';

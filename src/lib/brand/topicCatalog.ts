@@ -1,6 +1,8 @@
 export interface TopicFont {
     family: string;
     weight: number;
+    assetId?: string;
+    format?: 'truetype' | 'opentype';
 }
 
 export interface TopicTitleAsset {

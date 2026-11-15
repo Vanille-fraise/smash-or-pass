@@ -8,6 +8,8 @@ import { prepareDeckSeo } from '@/lib/deckSeo/service';
 import { runIndependentTasks } from '@/lib/deckSeo/background';
 import { getListById, updateListVerified } from '@/db/repositories/lists';
 import { cardsToEnhance, checkPublicDeckImages, enhanceDeck, logRejectedThumbnail } from '@/lib/deckPublishing';
+import { titleBrandingEnabled } from '@/lib/brand/discovery/config';
+import { titleDiscoveryRequested } from '@/lib/brand/discovery/state';
 
 // NOTE: [list] param is the list ID.
 
@@ -161,6 +163,13 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
     const updated = await updateListMetadata(listId, body, publication);
     if (!updated) {
       return NextResponse.json({ error: 'Deck changed during publication', cardsRemoved }, { status: 409 });
+    }
+
+    if (titleBrandingEnabled() && titleDiscoveryRequested(existingList, updated)) {
+      after(async () => {
+        const { runDeckTitleBranding } = await import('@/lib/brand/discovery/service');
+        await runDeckTitleBranding(listId);
+      });
     }
 
     if (images.length || updated.privacy === 'public' || thumbnailRemoved) {

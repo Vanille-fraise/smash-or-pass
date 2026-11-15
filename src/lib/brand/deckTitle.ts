@@ -19,7 +19,7 @@ interface TitleMatch {
     image: NonNullable<TitlePart['image']>;
 }
 
-function wordMatches(title: string, word: string) {
+export function wordMatches(title: string, word: string) {
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const pattern = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_])${escaped}(?![\\p{L}\\p{M}\\p{N}_])`, 'giu');
     return [...title.matchAll(pattern)];

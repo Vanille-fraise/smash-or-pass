@@ -170,7 +170,8 @@ export async function uploadBufferToR2(
     buffer: Buffer | Uint8Array,
     contentType: string,
     bucketOverride?: string,
-    publicUrlOverride?: string
+    publicUrlOverride?: string,
+    signal?: AbortSignal,
 ): Promise<string> {
     const bucket = bucketOverride || BUCKET_NAME;
     const publicUrl = publicUrlOverride || PUBLIC_URL;
@@ -179,6 +180,7 @@ export async function uploadBufferToR2(
 
     const response = await r2Client!.fetch(buildObjectUrl(getR2BucketEndpoint(bucket), filename), {
         method: "PUT",
+        signal,
         headers: {
             "Content-Type": contentType,
         },
