@@ -11,9 +11,8 @@ import { LEGAL_DOCUMENT_IDS, LEGAL_UPDATED_AT, legalPath } from '../lib/legal';
 // Google caps a single sitemap at 50,000 URLs / 50MB. Shard with
 // generateSitemaps() if the catalog approaches ~45k (docs/SEO.md Appendix A.3).
 //
-// Revalidated hourly: without this the route prerenders once at build time and
-// a list published afterwards would stay out of the sitemap until a redeploy.
-export const revalidate = 3600;
+// Read current eligibility on every request so publication and withdrawal take effect together.
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const lists = await getIndexableListEntries();

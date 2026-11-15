@@ -24,7 +24,7 @@ export const seoWorkerDependencies: SeoWorkerDependencies = {
     prepare: repository.prepareSeoJob,
     acquire: repository.acquireSeoJob,
     finish: repository.finishSeoJob,
-    caption: card => generateImageDescription(card.imageURL),
+    caption: (card, signal) => generateImageDescription(card.imageURL, signal),
     saveCaption: repository.saveImageDescription,
     generate: generateWithResearch,
     save: repository.saveDeckDescriptions,
@@ -37,7 +37,10 @@ export async function runDeckSeoBatch(options: { ids?: string[]; retry?: boolean
     for (const id of ids) {
         if (Date.now() + DECK_SEO_LIMITS.requestMs >= deadline) break;
         results[id] = await processSeoJob(id, seoWorkerDependencies, deadline, options.retry ?? false);
-        if (results[id] === 'failed') break;
+        if (results[id] === 'failed') {
+            console.warn('[deck-seo] Description generation failed for deck', id);
+            break;
+        }
     }
     return results;
 }

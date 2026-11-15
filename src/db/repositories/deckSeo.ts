@@ -5,6 +5,7 @@ import { cards, deckSeoJobs, lists } from '../schema';
 import { CAPTION_VERSION, DECK_SEO_LIMITS, DECK_SEO_VERSION } from '../../lib/deckSeo/config';
 import { captionFingerprint } from '../../lib/deckSeo/content';
 import type { DeckSeoDescriptions } from '../../lib/deckSeo/types';
+import { indexableListCondition } from './lists';
 
 export async function prepareSeoJob(listId: string, inputHash: string, retry = false) {
     const changed = sql`${deckSeoJobs.inputHash} is distinct from ${inputHash} or ${retry}`;
@@ -54,8 +55,7 @@ export async function saveDeckDescriptions(listId: string, fingerprint: string, 
 
 export async function seoCandidateIds() {
     const rows = await db.select({ id: lists.id }).from(lists).leftJoin(deckSeoJobs, eq(deckSeoJobs.listId, lists.id))
-        .where(and(eq(lists.privacy, 'public'), eq(lists.verified, 'verified'),
-            sql`exists (select 1 from ${cards} where ${cards.listId} = ${lists.id} and ${cards.verified} = 'verified')`))
+        .where(indexableListCondition)
         .orderBy(sql`${deckSeoJobs.updatedAt} asc nulls first`, asc(lists.id));
     return rows.map(row => row.id);
 }

@@ -246,8 +246,14 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (imageURL !== undefined) updates.imageURL = imageURL;
 
     const updatedCard = await updateCard(cardId, updates);
-    if (existingList.privacy === 'unlisted' && imageURL !== undefined && imageURL !== existingCard.imageURL) {
+    const imageChanged = imageURL !== undefined && imageURL !== existingCard.imageURL;
+    if (existingList.privacy === 'unlisted' && imageChanged) {
       await enhanceUnlistedEdits(listId);
+    }
+    if (existingList.privacy === 'public' && !imageChanged &&
+        ((name !== undefined && name !== existingCard.name) ||
+         (description !== undefined && description !== existingCard.description))) {
+      after(() => prepareDeckSeo(listId));
     }
 
     // Record which fields changed (bitmask), never the new values.

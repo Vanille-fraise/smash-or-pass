@@ -2,33 +2,39 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Deck from "../../../../components/Deck";
 import { loadDeckPage } from "../../../../lib/publicDeck";
-import { SITE_NAME, deckCanonicalUrl, hreflangLanguages, isListIndexable, ogLocale } from "../../../../lib/seo";
+import { SITE_NAME, deckCanonicalUrl, hreflangLanguages, ogLocale } from "../../../../lib/seo";
 import { ListJsonLd } from "../../../../components/seo/ListJsonLd";
-import { selectSeoDescription } from '../../../../lib/deckSeo/description';
+import { buildDeckDescriptionFallback, selectSeoDescription } from '../../../../lib/deckSeo/description';
 import { NAVBAR_OUTER_HEIGHT } from '../../../../lib/constants';
 import { loadReadyDeckTitle } from '../../../../lib/brand/discovery/read';
 
 type Params = Promise<{ lang: string; uuid: string }>;
 
-function describe(list: NonNullable<Awaited<ReturnType<typeof loadDeckPage>>['list']>) {
+type DeckPageData = Awaited<ReturnType<typeof loadDeckPage>>;
+
+function describe(
+    list: NonNullable<DeckPageData['list']>,
+    lang: string,
+    initialDeck: DeckPageData['initialDeck'],
+) {
     const title = list.verifiedName ?? list.name;
     const creatorName = list.creator?.username ?? 'Anonymous';
     const cardCount = list.cards.length;
     const cardsPhrase = `${cardCount} card${cardCount === 1 ? '' : 's'}`;
     const summary = `A smash or pass list with ${cardsPhrase}, created by ${creatorName}.`;
-    const description =
-        list.description?.trim() ||
+    const authoredDescription = list.description?.trim();
+    const fallback = authoredDescription ||
+        buildDeckDescriptionFallback(title, lang, initialDeck?.items) ||
         `Play "${title}" — a smash or pass list with ${cardsPhrase}, created by ${creatorName}, on ${SITE_NAME}.`;
-    return { title, summary, description };
+    return { title, summary, authoredDescription, description: selectSeoDescription(list, lang, fallback) };
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
     const { lang, uuid } = await params;
-    const { list } = await loadDeckPage(uuid);
+    const { list, initialDeck } = await loadDeckPage(uuid);
     if (!list) return {};
 
-    const { title, description: fallback } = describe(list);
-    const description = selectSeoDescription(list, lang, fallback);
+    const { title, description } = describe(list, lang, initialDeck);
     const canonical = deckCanonicalUrl(uuid);
 
     return {
@@ -49,7 +55,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
         twitter: { card: 'summary_large_image', title, description },
         // Unlisted lists stay shareable (that is their purpose) but must not be
         // indexed; the OG/Twitter tags above are what makes the share render.
-        robots: isListIndexable(list) ? undefined : { index: false, follow: false },
+        robots: initialDeck?.items.length ? undefined : { index: false, follow: false },
     };
 }
 
@@ -58,7 +64,7 @@ export default async function SmashListPage({ params }: { params: Params }) {
     const { list, initialDeck } = await loadDeckPage(uuid);
     if (!list) notFound();
 
-    const { title, summary, description } = describe(list);
+    const { title, summary, authoredDescription, description } = describe(list, lang, initialDeck);
     const branding = await loadReadyDeckTitle(uuid, title, list.privacy);
 
     return (
@@ -66,11 +72,11 @@ export default async function SmashListPage({ params }: { params: Params }) {
             <main className="flex h-full w-full max-w-5xl flex-col items-center justify-center px-6 pb-2">
                 <Deck key={uuid} title={title} titleBranding={branding} initialListId={uuid} initialDeck={initialDeck} />
             </main>
-            <ListJsonLd list={list} lang={lang} uuid={uuid} />
+            <ListJsonLd list={list} lang={lang} uuid={uuid} description={description} />
             {/* Additional context without JavaScript; the title already renders above. */}
             <noscript>
                 <p>{summary}</p>
-                {list.description?.trim() ? <p>{description}</p> : null}
+                {authoredDescription ? <p>{authoredDescription}</p> : null}
             </noscript>
         </div>
     );

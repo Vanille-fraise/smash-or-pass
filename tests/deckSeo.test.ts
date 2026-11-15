@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { i18n } from '../src/i18n-config';
+import { generateDeckDescriptions } from '../src/lib/deckSeo/generator';
 import { checkCardContent, parseImageDescription } from '../src/lib/glm';
 import sharp from 'sharp';
 import { captionFingerprint, deckSeoFingerprint } from '../src/lib/deckSeo/content';
@@ -100,7 +101,7 @@ test('worker checkpoints captions, reuses them and generates once for the comple
     const f = fixture();
     f.deck!.cards.push({ ...card, id: 'second' });
     const caption = f.deps.caption;
-    f.deps.caption = async item => { const text = await caption(item); f.clock = 20_000; return text; };
+    f.deps.caption = async (item, signal) => { const text = await caption(item, signal); f.clock = 20_000; return text; };
     assert.equal(await processSeoJob('deck', f.deps, 45_000), 'pending');
     assert.ok(f.deck!.cards.every(c => c.captionFingerprint));
     f.clock = 0;
@@ -146,9 +147,45 @@ test('large rosters keep caption concurrency bounded and include every approved 
     assert.equal(peak, 2);
 });
 
+test('a missing image caption still allows the approved roster to generate a description', async () => {
+    const f = fixture();
+    f.deps.caption = async () => { throw new Error('image unavailable'); };
+    f.deps.generate = async (_deck, cards) => {
+        assert.equal(cards[0].name, card.name);
+        assert.equal(cards[0].imageDescription, undefined);
+        return descriptions;
+    };
+    assert.equal(await processSeoJob('deck', f.deps, 45_000), 'ready');
+    assert.equal(f.saved, 1);
+    assert.equal(f.finishes[0].error, undefined);
+});
+
+test('GLM uses the exact approved names and excludes captions from outdated images', async () => {
+    const original = globalThis.fetch;
+    try {
+        globalThis.fetch = async (_url, options) => {
+            const body = JSON.parse(String(options?.body));
+            assert.equal(body.model, 'glm-5.3-flash');
+            assert.match(body.messages[0].content, /exact skin names/);
+            const input = JSON.parse(body.messages.at(-1).content[0].text);
+            assert.deepEqual(input.cards, [
+                { name: 'Elementalist Lux', description: 'A changing skin', imageDescription: 'An ice costume.' },
+                { name: 'Dark Cosmic Jhin', description: '' },
+            ]);
+            return Response.json({ choices: [{ message: { content: JSON.stringify(descriptions) } }] });
+        };
+        const roster = [
+            { ...card, name: 'Elementalist Lux', description: 'A changing skin',
+                imageDescription: 'An ice costume.', captionFingerprint: captionFingerprint(card.imageURL) },
+            { ...card, name: 'Dark Cosmic Jhin', imageDescription: 'A stale caption.', captionFingerprint: 'outdated' },
+        ];
+        assert.deepEqual(await generateDeckDescriptions(source(), roster), descriptions);
+    } finally { globalThis.fetch = original; }
+});
+
 test('failures, busy leases and already current metadata avoid duplicate generation', async () => {
     const f = fixture();
-    f.deps.caption = async () => { throw new Error('quota'); };
+    f.deps.generate = async () => { throw new Error('quota'); };
     assert.equal(await processSeoJob('deck', f.deps, 45_000), 'failed');
     assert.equal(f.finishes[0].error, 'quota');
     assert.equal(f.generated, 0);

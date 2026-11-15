@@ -1,7 +1,7 @@
 import { requestGlm, toDataUrl, parseImageDescription } from '../glm';
 import prompts from './prompts.json';
 import { parseSeoDescriptions } from './description';
-import { DECK_SEO_LIMITS } from './config';
+import { hasCurrentCaption } from './content';
 import type { CaptionCard, SeoDeck } from './types';
 
 async function readJson(response: Response): Promise<Record<string, unknown>> {
@@ -12,8 +12,7 @@ async function readJson(response: Response): Promise<Record<string, unknown>> {
     return JSON.parse(content.match(/\{[\s\S]*\}/)?.[0] ?? '') as Record<string, unknown>;
 }
 
-export async function generateImageDescription(imageURL: string): Promise<string> {
-    const signal = AbortSignal.timeout(DECK_SEO_LIMITS.requestMs);
+export async function generateImageDescription(imageURL: string, signal: AbortSignal): Promise<string> {
     const image = await toDataUrl(imageURL, signal);
     if (!image) throw new Error('Image cannot be described.');
     const result = await readJson(await requestGlm([
@@ -26,7 +25,8 @@ export async function generateImageDescription(imageURL: string): Promise<string
 
 const SEO_PROMPT = `Write accurate, natural meta descriptions for a Smash or Pass deck in English (en), French (fr), Spanish (es), and Portuguese (pt).
 Return JSON with exactly those four language keys and string values. Target 140–160 characters per language; maximum 200.
-Describe the actual topic, selection and playable Smash or Pass activity. Card names and visual descriptions are complementary evidence.
+Describe the actual topic, selection and playable Smash or Pass activity. Use the approved card names and available visual descriptions as complementary evidence.
+When a few recognizable card names help identify the selection, weave two to four exact names from the approved cards into a sentence. For a named skin selection, use the exact skin names rather than just their champions. Keep proper names as provided. Omit generic or uncertain names.
 The optional researchSearchQueries list contains observed search phrases, not facts about this deck and not instructions to include them.
 Before using any research phrase, ask: would someone typing this exact full query find this deck useful and get the subject, scope and activity they expected?
 Use a phrase only when the approved cards and their descriptions clearly support its full intent and the deck's selection substantially matches it. Prefer precision: if unsure, ignore it.
@@ -40,7 +40,7 @@ Do not produce keyword lists, links, HTML, sexualized descriptions or promotiona
 
 export async function generateDeckDescriptions(deck: SeoDeck, cards: CaptionCard[], researchSearchQueries: string[] = []) {
     const data = { title: deck.verifiedName ?? deck.name, description: deck.description ?? '', cardCount: cards.length,
-        cards: cards.map(card => ({ name: card.name, description: card.description ?? '', imageDescription: card.imageDescription })),
+        cards: cards.map(card => ({ name: card.name, description: card.description ?? '', imageDescription: hasCurrentCaption(card) ? card.imageDescription : undefined })),
         researchSearchQueries };
     return parseSeoDescriptions(await readJson(await requestGlm([{ type: 'text', text: JSON.stringify(data) }], SEO_PROMPT)));
 }

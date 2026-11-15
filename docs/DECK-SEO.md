@@ -5,19 +5,22 @@ unchecked image without the former policy prompt. Explicit provider safeguard
 blocks remove the affected images. Provider failures leave publication retryable.
 Unlisted decks can be shared and played while Modal processes their images.
 
-After public publication, a background SEO task generates missing captions using
-the caption prompt. Captions are stored separately from authored descriptions
-and reuse a fingerprint of the source URL and caption prompt version. SEO work
-runs independently of Modal and does not affect moderation or visibility.
+After public publication or a change to public deck content, the background SEO
+task reuses current image captions and spends up to ten seconds trying to
+caption missing images. It can still generate a description if an image cannot
+be captioned. The source URL and caption prompt version identify reusable
+captions. SEO work runs independently of Modal and does not affect moderation
+or visibility.
 
-The final text-only request includes the deck title, authored description and all
-approved card names, descriptions and visual captions. GLM-5.3-Flash returns English,
-French, Spanish and Portuguese descriptions together. They target 140–160
-characters and must be nonempty and at most 200 characters. Generation preserves
-authored text, titles, visible content, canonical URLs and indexing rules. Generated
-descriptions are selected by locale for meta descriptions, Open Graph, Twitter and
-game structured data; the old authored/template fallback remains while missing,
-invalid or stale.
+The final text-only request includes the deck title, authored description, all
+approved card names and descriptions, and available visual captions. The prompt
+asks for a few exact names when they help identify the deck. GLM-5.3-Flash
+returns English, French, Spanish and Portuguese descriptions together. They
+target 140–160 characters and must be nonempty and at most 200 characters.
+Each locale uses its generated description for page metadata, Open Graph,
+Twitter and game structured data. Until generated descriptions are ready, these surfaces
+use the authored description if available, or summarize the deck with up to three
+approved card names.
 
 Generation also reads the latest 90-day research snapshot and supplies the original
 observed playable-deck search phrases, deduplicated across sources/languages.
@@ -33,7 +36,7 @@ be ignored. Relevant topics can inform natural localized wording, without changi
 the deck's apparent scope, copying typos or stuffing keywords. This guidance does
 not change dashboard matching or moderation decisions.
 
-The `deck-seo-v2` generation version refreshes older descriptions through the normal
+The `deck-seo-v3` generation version refreshes older descriptions through the normal
 worker/backfill, reusing existing image captions. Research updates alone do not
 invalidate all descriptions; the latest snapshot is consulted when generation next
 runs, avoiding regeneration after every research refresh.
@@ -49,10 +52,11 @@ fingerprint, so an in-flight result cannot describe a subsequently edited roster
 daily at 07:00 UTC. Vercel Hobby scheduling can vary within that hour. It reconciles
 public, verified, nonempty decks in least-recently-checked order, automatically
 covering existing decks and recovering missed publication hooks. Each batch has a
-45-second budget, two concurrent caption requests, a 30-second total timeout per
-caption operation and two-minute per-deck leases. Completed captions persist between
-batches. Failures retry on later invocations after a one-minute minimum delay, up
-to three failures per unchanged input. Budget exhaustion does not consume a failure.
+45-second budget, a shared ten-second window for up to two simultaneous caption
+requests, a 30-second timeout for description generation, and two-minute
+per-deck leases. Completed captions persist between batches. Failed descriptions
+retry on later invocations after a one-minute minimum delay, up to three failures
+per unchanged input. Budget exhaustion does not consume a failure.
 
 Use the CLI for additional bounded batches, with explicit environment selection:
 
@@ -68,6 +72,12 @@ resolving the recorded provider/configuration error. Jobs and their `last_error`
 are stored in `deck_seo_jobs`; deleting a deck cascades its job. Backfill uses real
 Z.ai calls and the selected database. Never point integration tests at production.
 Apply committed migrations before running the backfill; do not use `db:push`.
+
+The sitemap reads current publication state on each request. It includes a
+public, verified deck as soon as it has an approved card. Description generation
+does not affect that eligibility. After deployment, verify the sitemap and HTML
+metadata with a published deck, then use Search Console live inspection and
+request recrawls for a small sample of previously affected canonical URLs.
 
 ## Moderation comparison
 

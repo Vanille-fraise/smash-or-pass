@@ -86,12 +86,9 @@ export function hreflangLanguages(pathTemplate: (locale: string) => string): Rec
 }
 
 /**
- * Only moderated, publicly browsable lists may be indexed or appear in the
- * sitemap. Private/unlisted must stay reachable for their owner but noindex;
- * unverified has not passed moderation yet and flips over automatically on the
- * next crawl once it does.
+ * Approval of the list itself. Search eligibility also requires an approved card.
  */
-export function isListIndexable(
+export function isPublicVerifiedList(
     list: Pick<PublicSmashList, 'privacy' | 'verified'>
 ): boolean {
     return list.privacy === 'public' && list.verified === 'verified';
