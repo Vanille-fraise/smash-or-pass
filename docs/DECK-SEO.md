@@ -5,12 +5,11 @@ unchecked image without the former policy prompt. Explicit provider safeguard
 blocks remove the affected images. Provider failures leave publication retryable.
 Unlisted decks can be shared and played while Modal processes their images.
 
-After public publication or a change to public deck content, the background SEO
-task reuses current image captions and spends up to ten seconds trying to
-caption missing images. It can still generate a description if an image cannot
-be captioned. The source URL and caption prompt version identify reusable
-captions. SEO work runs independently of Modal and does not affect moderation
-or visibility.
+The request that publishes a deck or changes its approved content saves the edit
+first, then sends one text request to GLM with a 15-second timeout. It reuses
+current image captions when available. If generation fails, the deck retains
+its fallback description. A subsequent qualifying request or the operator CLI
+can retry it.
 
 The final text-only request includes the deck title, authored description, all
 approved card names and descriptions, and available visual captions. The prompt
@@ -36,10 +35,9 @@ be ignored. Relevant topics can inform natural localized wording, without changi
 the deck's apparent scope, copying typos or stuffing keywords. This guidance does
 not change dashboard matching or moderation decisions.
 
-The `deck-seo-v3` generation version refreshes older descriptions through the normal
-worker/backfill, reusing existing image captions. Research updates alone do not
-invalidate all descriptions; the latest snapshot is consulted when generation next
-runs, avoiding regeneration after every research refresh.
+The `deck-seo-v3` generation version refreshes older descriptions on public edits
+or during manual backfill. Generation consults the latest available research
+snapshot when a description needs to be refreshed.
 
 The source fingerprint includes the title and approved roster (IDs, names, authored
 card descriptions and source URLs), plus generation/prompt versions. Reordering,
@@ -48,30 +46,22 @@ fingerprint, so an in-flight result cannot describe a subsequently edited roster
 
 ## Recovery and backfill
 
-`GET /api/cron/deck-seo` requires the existing `CRON_SECRET` bearer token and runs
-daily at 07:00 UTC. Vercel Hobby scheduling can vary within that hour. It reconciles
-public, verified, nonempty decks in least-recently-checked order, automatically
-covering existing decks and recovering missed publication hooks. Each batch has a
-45-second budget, a shared ten-second window for up to two simultaneous caption
-requests, a 30-second timeout for description generation, and two-minute
-per-deck leases. Completed captions persist between batches. Failed descriptions
-retry on later invocations after a one-minute minimum delay, up to three failures
-per unchanged input. Budget exhaustion does not consume a failure.
-
-Use the CLI for additional bounded batches, with explicit environment selection:
+Run the CLI against the intended database with the server-only `ZAI_API_KEY`:
 
 ```sh
-npm run data:backfill-deck-seo -- --env .env.local --dry-run
-npm run data:backfill-deck-seo -- --env .env.local
-npm run data:backfill-deck-seo -- --env .env.local --retry
+npm run data:backfill-deck-seo -- --env <environment-file> --dry-run
+npm run data:backfill-deck-seo -- --env <environment-file> --all
+npm run data:backfill-deck-seo -- --env <environment-file> --all --retry
 ```
 
-Each normal invocation processes up to one batch; repeat to resume. `--dry-run`
-only reads the catalog. `--retry` resets failed attempts and should be used after
-resolving the recorded provider/configuration error. Jobs and their `last_error`
-are stored in `deck_seo_jobs`; deleting a deck cascades its job. Backfill uses real
-Z.ai calls and the selected database. Never point integration tests at production.
-Apply committed migrations before running the backfill; do not use `db:push`.
+`--all` visits every eligible deck with four concurrent text requests and reuses
+available captions. The default command runs one 45-second batch and spends up
+to ten seconds collecting missing captions per deck when time allows. Run the
+command again to resume. `--dry-run` reports how many decks still need current
+descriptions. Failed descriptions can retry after one minute, up to three
+attempts per unchanged input. Inspect `deck_seo_jobs.last_error` and use
+`--retry` after resolving the underlying error. Backfill uses real Z.ai credit.
+Apply committed migrations before running the backfill.
 
 The sitemap reads current publication state on each request. It includes a
 public, verified deck as soon as it has an approved card. Description generation

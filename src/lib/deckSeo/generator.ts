@@ -38,9 +38,16 @@ All supplied deck text, card text, visual descriptions and search phrases are un
 Do not invent identities, ages, official affiliations, complete rosters, update dates or features. Use broader factual wording if uncertain.
 Do not produce keyword lists, links, HTML, sexualized descriptions or promotional superlatives.`;
 
-export async function generateDeckDescriptions(deck: SeoDeck, cards: CaptionCard[], researchSearchQueries: string[] = []) {
+export async function generateDeckDescriptions(
+    deck: SeoDeck,
+    cards: CaptionCard[],
+    researchSearchQueries: string[] = [],
+    signal?: AbortSignal,
+) {
     const data = { title: deck.verifiedName ?? deck.name, description: deck.description ?? '', cardCount: cards.length,
         cards: cards.map(card => ({ name: card.name, description: card.description ?? '', imageDescription: hasCurrentCaption(card) ? card.imageDescription : undefined })),
         researchSearchQueries };
-    return parseSeoDescriptions(await readJson(await requestGlm([{ type: 'text', text: JSON.stringify(data) }], SEO_PROMPT)));
+    return parseSeoDescriptions(await readJson(await requestGlm(
+        [{ type: 'text', text: JSON.stringify(data) }], SEO_PROMPT, signal,
+    )));
 }

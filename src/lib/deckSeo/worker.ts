@@ -17,7 +17,7 @@ export interface SeoWorkerDependencies {
     finish(id: string, hash: string, token: string, error?: string, interrupted?: boolean): Promise<void>;
     caption(card: CaptionCard, signal: AbortSignal): Promise<string>;
     saveCaption(card: CaptionCard, caption: string): Promise<boolean>;
-    generate(deck: SeoDeck, cards: CaptionCard[]): Promise<DeckSeoDescriptions>;
+    generate(deck: SeoDeck, cards: CaptionCard[], signal?: AbortSignal): Promise<DeckSeoDescriptions>;
     save(id: string, hash: string, descriptions: DeckSeoDescriptions): Promise<void>;
 }
 
@@ -26,7 +26,16 @@ export function hasCurrentDescriptions(source: SeoSource): boolean {
     try { parseSeoDescriptions(source.seoDescriptions); return true; } catch { return false; }
 }
 
-export async function processSeoJob(id: string, deps: SeoWorkerDependencies, deadline: number, retry = false) {
+export async function processSeoJob(
+    id: string,
+    deps: SeoWorkerDependencies,
+    deadline: number,
+    { retry = false, captions = true, requestMs = DECK_SEO_LIMITS.requestMs }: {
+        retry?: boolean;
+        captions?: boolean;
+        requestMs?: number;
+    } = {},
+) {
     const source = await deps.load(id);
     if (!source?.cards.length) return 'skipped';
     const hash = deckSeoFingerprint(source, source.cards);
@@ -38,8 +47,8 @@ export async function processSeoJob(id: string, deps: SeoWorkerDependencies, dea
     let failure: string | undefined;
     try {
         if (currentDescriptions) return 'cached';
-        const enoughTime = () => deps.clock() + DECK_SEO_LIMITS.requestMs < deadline;
-        if (deps.clock() + DECK_SEO_LIMITS.captionBudgetMs + DECK_SEO_LIMITS.requestMs < deadline) {
+        const enoughTime = () => deps.clock() + requestMs < deadline;
+        if (captions && deps.clock() + DECK_SEO_LIMITS.captionBudgetMs + requestMs < deadline) {
             // Reserve time for the description even if an image is unavailable.
             const signal = AbortSignal.timeout(DECK_SEO_LIMITS.captionBudgetMs);
             await mapLimit(source.cards.filter(card => !hasCurrentCaption(card)), DECK_SEO_LIMITS.concurrency, async card => {
@@ -55,7 +64,7 @@ export async function processSeoJob(id: string, deps: SeoWorkerDependencies, dea
             });
         }
         if (!enoughTime()) { interrupted = true; return 'pending'; }
-        const descriptions = parseSeoDescriptions(await deps.generate(source, source.cards));
+        const descriptions = parseSeoDescriptions(await deps.generate(source, source.cards, AbortSignal.timeout(requestMs)));
         const current = await deps.load(id);
         if (!current || deckSeoFingerprint(current, current.cards) !== hash) { interrupted = true; return 'stale'; }
         await deps.save(id, hash, descriptions);

@@ -1,4 +1,3 @@
-import { getListByIdWithVerifiedCards } from '../../db/repositories/lists';
 import * as repository from '../../db/repositories/deckSeo';
 import { generateDeckDescriptions, generateImageDescription } from './generator';
 import { processSeoJob, type SeoWorkerDependencies } from './worker';
@@ -7,20 +6,16 @@ import { getResearchReport } from '../../db/repositories/research';
 import { RESEARCH_LIMITS } from '../research/config';
 import { seoResearchQueries } from './research';
 
-async function generateWithResearch(...args: Parameters<SeoWorkerDependencies['generate']>) {
+const generateWithResearch: SeoWorkerDependencies['generate'] = async (deck, cards, signal) => {
     let queries: string[] = [];
     try { queries = seoResearchQueries(await getResearchReport(RESEARCH_LIMITS.historyDays)); }
     catch { console.warn('[deck-seo] Research unavailable; generating from approved deck content.'); }
-    return generateDeckDescriptions(...args, queries);
-}
+    return generateDeckDescriptions(deck, cards, queries, signal);
+};
 
 export const seoWorkerDependencies: SeoWorkerDependencies = {
     clock: Date.now,
-    load: async id => {
-        const deck = await getListByIdWithVerifiedCards(id);
-        if (!deck || deck.privacy !== 'public' || !['verified', 'being_enhanced'].includes(deck.verified)) return null;
-        return deck;
-    },
+    load: repository.getDeckSeoSource,
     prepare: repository.prepareSeoJob,
     acquire: repository.acquireSeoJob,
     finish: repository.finishSeoJob,
@@ -36,7 +31,7 @@ export async function runDeckSeoBatch(options: { ids?: string[]; retry?: boolean
     const ids = options.ids ?? await repository.seoCandidateIds();
     for (const id of ids) {
         if (Date.now() + DECK_SEO_LIMITS.requestMs >= deadline) break;
-        results[id] = await processSeoJob(id, seoWorkerDependencies, deadline, options.retry ?? false);
+        results[id] = await processSeoJob(id, seoWorkerDependencies, deadline, { retry: options.retry });
         if (results[id] === 'failed') {
             console.warn('[deck-seo] Description generation failed for deck', id);
             break;
@@ -46,6 +41,13 @@ export async function runDeckSeoBatch(options: { ids?: string[]; retry?: boolean
 }
 
 export async function prepareDeckSeo(listId: string) {
-    try { await runDeckSeoBatch({ ids: [listId] }); }
-    catch (error) { console.error('[deck-seo] Background generation failed; recovery will retry.', error); }
+    try {
+        const result = await processSeoJob(listId, seoWorkerDependencies, Date.now() + DECK_SEO_LIMITS.publishBudgetMs, {
+            captions: false,
+            requestMs: DECK_SEO_LIMITS.publishRequestMs,
+        });
+        if (result === 'failed') console.warn('[deck-seo] Description generation failed for deck', listId);
+    } catch (error) {
+        console.error('[deck-seo] Could not refresh the description for deck', listId, error);
+    }
 }

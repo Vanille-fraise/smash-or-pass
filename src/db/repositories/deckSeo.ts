@@ -7,6 +7,21 @@ import { captionFingerprint } from '../../lib/deckSeo/content';
 import type { DeckSeoDescriptions } from '../../lib/deckSeo/types';
 import { indexableListCondition } from './lists';
 
+export async function getDeckSeoSource(id: string) {
+    return await db.query.lists.findFirst({
+        columns: { id: true, name: true, verifiedName: true, description: true, seoFingerprint: true, seoDescriptions: true },
+        where: and(eq(lists.id, id), eq(lists.privacy, 'public'),
+            or(eq(lists.verified, 'verified'), eq(lists.verified, 'being_enhanced'))),
+        with: {
+            cards: {
+                columns: { id: true, name: true, description: true, imageURL: true, imageDescription: true, captionFingerprint: true },
+                where: eq(cards.verified, 'verified'),
+                orderBy: [asc(cards.position)],
+            },
+        },
+    }) ?? null;
+}
+
 export async function prepareSeoJob(listId: string, inputHash: string, retry = false) {
     const changed = sql`${deckSeoJobs.inputHash} is distinct from ${inputHash} or ${retry}`;
     await db.insert(deckSeoJobs).values({ listId, inputHash }).onConflictDoUpdate({

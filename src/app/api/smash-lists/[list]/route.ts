@@ -5,7 +5,6 @@ import { logEventServer } from "@/db/repositories/analytics";
 import { EVENT, FieldsChanged, ListFieldsChanged, CardCreateMode } from "@/lib/analytics/events";
 import { withNoIndex } from "@/lib/apiResponses";
 import { prepareDeckSeo } from '@/lib/deckSeo/service';
-import { runIndependentTasks } from '@/lib/deckSeo/background';
 import { getListById, updateListVerified } from '@/db/repositories/lists';
 import { cardsToEnhance, checkPublicDeckImages, enhanceDeck, logRejectedThumbnail } from '@/lib/deckPublishing';
 import { titleBrandingEnabled } from '@/lib/brand/discovery/config';
@@ -172,19 +171,15 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
       });
     }
 
-    if (images.length || updated.privacy === 'public' || thumbnailRemoved) {
-      after(() => runIndependentTasks(
-        () => images.length ? enhanceDeck(listId, images) : Promise.resolve(),
-        async () => {
-          if (thumbnailRemoved) await logRejectedThumbnail({
-            ...existingList,
-            name: body.name ?? existingList.name,
-            thumbnail: requestedThumbnail,
-          }, thumbnailReason);
-          if (updated.privacy === 'public') await prepareDeckSeo(listId);
-        }
-      ));
+    if (images.length) after(() => enhanceDeck(listId, images));
+    if (thumbnailRemoved) {
+      after(() => logRejectedThumbnail({
+        ...existingList,
+        name: body.name ?? existingList.name,
+        thumbnail: requestedThumbnail,
+      }, thumbnailReason));
     }
+    if (updated.privacy === 'public') await prepareDeckSeo(listId);
 
     // Record which fields changed (bitmask), never the new values.
     let listMeta = 0;
@@ -253,7 +248,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (existingList.privacy === 'public' && !imageChanged &&
         ((name !== undefined && name !== existingCard.name) ||
          (description !== undefined && description !== existingCard.description))) {
-      after(() => prepareDeckSeo(listId));
+      await prepareDeckSeo(listId);
     }
 
     // Record which fields changed (bitmask), never the new values.
@@ -298,7 +293,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     if (itemId) {
       await deleteCard(itemId);
-      after(() => prepareDeckSeo(listId));
+      if (existingList.privacy === 'public') await prepareDeckSeo(listId);
       logMutation(authResult.userId, {
         name: EVENT.cardDelete,
         route: ANALYTICS_ROUTE,

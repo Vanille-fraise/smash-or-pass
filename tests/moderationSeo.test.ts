@@ -161,6 +161,7 @@ test('public publication removes explicitly blocked images and reuses running en
     assert.deepEqual(result.cards, [otherCard.id]);
     assert.deepEqual(checks, [card.imageURL, otherCard.imageURL]);
     assert.equal(deck.cards[0].verified, 'verified');
+    assert.equal(seo, 1);
     await Promise.all(tasks.map(task => task()));
     assert.deepEqual(log, [card.imageURL, card.imageURL]);
     assert.equal(penalties, 2);

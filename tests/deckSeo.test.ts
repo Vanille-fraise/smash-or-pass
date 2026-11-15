@@ -7,7 +7,6 @@ import sharp from 'sharp';
 import { captionFingerprint, deckSeoFingerprint } from '../src/lib/deckSeo/content';
 import { parseSeoDescriptions, selectSeoDescription } from '../src/lib/deckSeo/description';
 import { processSeoJob, type SeoSource, type SeoWorkerDependencies } from '../src/lib/deckSeo/worker';
-import { runIndependentTasks } from '../src/lib/deckSeo/background';
 
 const descriptions = { en: 'Play this selection of League of Legends champions in Smash or Pass.',
     fr: 'Jouez au Smash or Pass avec cette sélection de champions de League of Legends.',
@@ -196,16 +195,15 @@ test('failures, busy leases and already current metadata avoid duplicate generat
     assert.equal(await processSeoJob('deck', f.deps, 45_000), 'cached');
 });
 
-test('Modal starts first and completes while SEO is still pending or failing', async () => {
-    const events: string[] = [];
-    let finishSeo!: () => void;
-    const seo = new Promise<void>(resolve => { finishSeo = resolve; });
-    const run = runIndependentTasks(async () => { events.push('modal started'); await Promise.resolve(); events.push('modal finished'); },
-        async () => { events.push('seo started'); await seo; throw new Error('SEO failed'); });
-    await Promise.resolve(); await Promise.resolve();
-    assert.deepEqual(events, ['modal started', 'seo started', 'modal finished']);
-    finishSeo();
-    const results = await run;
-    assert.equal(results[0].status, 'fulfilled');
-    assert.equal(results[1].status, 'rejected');
+test('publishing can generate from approved names with a request deadline and no caption calls', async () => {
+    const f = fixture();
+    f.deps.generate = async (_deck, roster, signal) => {
+        assert.equal(roster[0].name, card.name);
+        assert.ok(signal && !signal.aborted);
+        return descriptions;
+    };
+    const config = { captions: false, requestMs: 15_000 };
+    assert.equal(await processSeoJob('deck', f.deps, 20_000, config), 'ready');
+    assert.equal(f.captions, 0);
+    assert.equal(f.saved, 1);
 });
