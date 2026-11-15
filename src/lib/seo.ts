@@ -97,7 +97,7 @@ export function isPublicVerifiedList(
 /**
  * AI/LLM crawlers, allowed explicitly rather than relying on the `*` rule.
  * Most do not execute JavaScript, which is why the list page ships a
- * server-rendered <noscript> shell alongside its metadata.
+ * server-rendered fallback summary alongside its metadata.
  *
  * Deliberately includes the training agents (GPTBot, CCBot, Google-Extended,
  * Applebot-Extended): the chosen posture is maximum AI visibility. Note

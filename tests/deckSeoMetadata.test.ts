@@ -24,7 +24,7 @@ const page = withModuleStubs(request => {
 }, () => requireModule('../src/app/[lang]/smash-list/[uuid]/page') as typeof import('../src/app/[lang]/smash-list/[uuid]/page'));
 
 for (const language of i18n.locales) {
-    test(`${language}: metadata and structured data use AI descriptions while visible authored content stays unchanged`, async () => {
+    test(`${language}: metadata, structured data and the server-rendered summary use the same description`, async () => {
         list = deckList({ description: 'Creator introduction', seoDescriptions: descriptions });
         const params = Promise.resolve({ lang: language, uuid: TEST_DECK_ID });
         const metadata = await page.generateMetadata({ params });
@@ -35,11 +35,11 @@ for (const language of i18n.locales) {
         const $ = load(renderToStaticMarkup(await page.default({ params })));
         const game = $('script[type="application/ld+json"]').toArray().map(e => JSON.parse($(e).text())).find(s => Array.isArray(s['@type']));
         assert.equal(game.description, descriptions[language]);
-        $('script').remove();
-        assert.ok($('body').text().includes('Creator introduction'));
-        assert.equal($('body').text().includes(descriptions[language]), false);
+        assert.equal($('main > p[data-deck-summary]').text(), descriptions[language]);
         list = deckList({ description: 'Creator introduction' });
         assert.equal((await page.generateMetadata({ params })).description, 'Creator introduction');
+        const fallback = load(renderToStaticMarkup(await page.default({ params })));
+        assert.equal(fallback('main > p[data-deck-summary]').text(), 'Creator introduction');
     });
 }
 
@@ -53,6 +53,7 @@ test('a public deck can be indexed with a card-based fallback while generation i
     const game = $('script[type="application/ld+json"]').toArray().map(e => JSON.parse($(e).text()))
         .find(schema => Array.isArray(schema['@type']));
     assert.equal(game.description, metadata.description);
+    assert.equal($('main > p[data-deck-summary]').text(), metadata.description);
 });
 
 test('decks without approved public content are noindex and omit card examples', async () => {
@@ -65,5 +66,7 @@ test('decks without approved public content are noindex and omit card examples',
         const metadata = await page.generateMetadata({ params });
         assert.deepEqual(metadata.robots, { index: false, follow: false });
         assert.doesNotMatch(metadata.description ?? '', /Elementalist Lux/);
+        const $ = load(renderToStaticMarkup(await page.default({ params })));
+        assert.equal($('[data-deck-summary]').length, 0);
     }
 });

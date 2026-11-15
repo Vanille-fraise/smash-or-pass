@@ -28,6 +28,7 @@ import {
 } from "@/lib/analytics/events";
 import {
   PHONE_SWIPE_MAX_WIDTH_PX,
+  PUBLIC_DECK_STARTUP_TIMEOUT_MS,
   STACKED_CARD_FULL_SCALE,
   STACKED_CARD_REST_SCALE,
   SWIPE_PROGRESS_MAX,
@@ -48,6 +49,7 @@ type SwipeProgressState = {
 
 export default function Deck({ initialListId, initialDeck, title, titleBranding }: DeckProps) {
   const bootstrapMatches = initialListId === undefined || initialDeck?.id === initialListId;
+  const hasPublicBootstrap = !!(initialListId && bootstrapMatches && initialDeck?.items.length);
   const { topCard, nextCard, preloadCards, swipe, stats, loadFromList, activeList, listColors, listThumbnail, liked, disliked, isLoading, hasAttemptedLoad, isReconciled, waitForPendingVotes } = useDeck(bootstrapMatches ? initialDeck : undefined);
   // The deck's own palette: the list's persisted colors, or its thumbnail when
   // a list predates the colors column. Dragging speeds the mesh up.
@@ -278,9 +280,19 @@ export default function Deck({ initialListId, initialDeck, title, titleBranding 
   // The deck reports its loading to the persistent on-top overlay and keeps its
   // content hidden until that overlay completes a rest cycle, so the card is
   // revealed at the natural flat pose instead of popping in.
-  const deckLoading = !sessionResolved || isLoading || (!!initialListId && !hasAttemptedLoad);
-  const contentReady = !deckLoading;
+  const awaitingDeck = !sessionResolved || isLoading || (!!initialListId && !hasAttemptedLoad);
+  const [startupTimedOut, setStartupTimedOut] = React.useState(false);
+  useEffect(() => {
+    if (!hasPublicBootstrap || !awaitingDeck || startupTimedOut) return;
+    const timeout = window.setTimeout(() => setStartupTimedOut(true), PUBLIC_DECK_STARTUP_TIMEOUT_MS);
+    return () => window.clearTimeout(timeout);
+  }, [hasPublicBootstrap, awaitingDeck, startupTimedOut]);
+
+  // Let the public cards reveal while the same request can still reconcile the
+  // viewer's progress. The existing reconciliation guard keeps voting disabled.
+  const contentReady = !awaitingDeck || startupTimedOut;
   const { showContent } = useLoaderGate(!contentReady, "deck");
+  const startupSettled = hasPublicBootstrap && (showContent || (contentReady && !topCard));
   // Holds the overlay across the deck-complete redirect so the review page can
   // take over without the loader dipping out in between.
   useLoaderGate(!!isFinished, "deck-finish");
@@ -341,14 +353,18 @@ export default function Deck({ initialListId, initialDeck, title, titleBranding 
     // while the review redirect is fetched.
     return (
       <>
-        <div className="flex h-full w-full items-center justify-center" />
+        <div className="flex h-full w-full items-center justify-center" data-deck-startup-settled={hasPublicBootstrap ? "" : undefined} />
         <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
       </>
     );
   }
 
   return (
-    <div className={styles.container} style={{ '--deck-card-aspect': CARD_ASPECT_RATIO } as React.CSSProperties}>
+    <div
+      className={styles.container}
+      data-deck-startup-settled={startupSettled ? "" : undefined}
+      style={{ '--deck-card-aspect': CARD_ASPECT_RATIO } as React.CSSProperties}
+    >
       <div className={styles.playArea} data-phone={isPhoneViewport}>
         <div className={styles.titleBlock}>
           {title !== undefined && <DeckTitle title={title} branding={titleBranding} />}

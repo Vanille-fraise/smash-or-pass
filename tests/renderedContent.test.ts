@@ -51,6 +51,7 @@ test('deck renders real card markup and images while retaining the loading revea
     assert.ok($(`img[src="${TEST_CARD.imageURL}"]`).length > 0);
     assert.equal($('button[aria-label="Like"]').is('[disabled]'), true);
     assert.ok($('[style*="visibility:hidden"]').length > 0);
+    assert.equal($('[data-deck-startup-settled]').length, 0);
 });
 
 test('deck title renders before hydration, prefers the verified name, and has one h1', async () => {

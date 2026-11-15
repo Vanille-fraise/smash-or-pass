@@ -1,6 +1,7 @@
 export const SWIPE_THRESHOLD_PX = 120;
 export const SWIPE_THRESHOLD_CARD_WIDTH_RATIO = 0.28;
 export const PHONE_SWIPE_MAX_WIDTH_PX = 768;
+export const PUBLIC_DECK_STARTUP_TIMEOUT_MS = 8000;
 // Nav bar brand logo edge length in px (square). The dev tuning panel's
 // throwable Logo Size slider steers it live through the --logo-size CSS var and
 // writes the tuned value back here on "Set as default".
