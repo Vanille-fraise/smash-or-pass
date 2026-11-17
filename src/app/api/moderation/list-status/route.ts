@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyAuth, unauthorizedResponse } from '@/lib/auth';
 import { getListById, updateListVerified } from '@/db/repositories/lists';
 import { hasPendingCardImages } from '@/lib/deckPublishing';
+import { recoverCardImages } from '@/lib/cardImagePipeline';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,9 +10,8 @@ export const dynamic = 'force-dynamic';
  * Lightweight status poll for a list the caller owns. Returns the list's
  * moderation `status`, which can be the transient `being_enhanced`. The creation
  * wizard and the edit-page header poll this to show "Deck is being enhanced" and
- * clear it once the pipeline finishes. Self-heals: if the list is `being_enhanced`
- * but no card images are pending anymore (the background promotion did
- * not run), it is promoted to `verified` here so the deck rejoins public browse.
+ * clear it once the pipeline finishes. Recovers saved Modal jobs after a caller
+ * timeout and expires abandoned claims before promoting the deck to `verified`.
  */
 export async function GET(request: NextRequest) {
     try {
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: 'listId is required' }, { status: 400 });
         }
 
-        const list = await getListById(listId);
+        let list = await getListById(listId);
         if (!list) {
             return NextResponse.json({ error: 'List not found' }, { status: 404 });
         }
@@ -33,6 +33,11 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: 'Not authorized' }, { status: 403 });
         }
 
+        if (list.verified === 'being_enhanced') {
+            await recoverCardImages(list.cards);
+            list = await getListById(listId);
+            if (!list) return NextResponse.json({ error: 'List not found' }, { status: 404 });
+        }
         let status = list.verified;
         if (status === 'being_enhanced' && !hasPendingCardImages(list)) {
             if (await updateListVerified(listId, 'verified', 'being_enhanced')) status = 'verified';

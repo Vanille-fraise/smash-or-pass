@@ -3,7 +3,6 @@ import { authFetch } from "@/lib/authFetch";
 import type { VerifiedStatus } from "./useListsApi";
 
 const POLL_INTERVAL_MS = 4_000;
-const MAX_POLL_MS = 180_000;
 
 export function useEnhancementStatus(listId: string | undefined, status: VerifiedStatus | undefined) {
   const run = useMemo(() => ({ listId, status }), [listId, status]);
@@ -13,7 +12,6 @@ export function useEnhancementStatus(listId: string | undefined, status: Verifie
     const { listId, status } = run;
     if (!listId || status !== "being_enhanced") return;
     let cancelled = false;
-    const deadline = Date.now() + MAX_POLL_MS;
     let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       try {
@@ -26,11 +24,10 @@ export function useEnhancementStatus(listId: string | undefined, status: Verifie
           }
         }
       } catch {
-        // Retry transient status failures until the polling window expires.
+        // The server recovers or expires the job; elapsed time is not a result.
       }
       if (cancelled) return;
-      if (Date.now() < deadline) timer = setTimeout(poll, POLL_INTERVAL_MS);
-      else setSettled({ run, status: "verified" });
+      timer = setTimeout(poll, POLL_INTERVAL_MS);
     };
     timer = setTimeout(poll, POLL_INTERVAL_MS);
     return () => {

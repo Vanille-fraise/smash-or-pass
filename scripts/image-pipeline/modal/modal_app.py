@@ -2,7 +2,7 @@
 
 This is the production runner for the whole image pipeline. It ports the local
 `scripts/image-pipeline/pipeline.py` logic (classification, Lucida matting,
-Depth-Anything-3 depth, trim, depth_to_png) onto a Modal L4 GPU and exposes it
+Depth-Anything-3 depth, trim, depth_to_png) onto a Modal L4/A10 GPU and exposes it
 as an HTTPS web endpoint so both the local backfill script and the Vercel app
 can call it with `fetch`.
 
@@ -43,6 +43,10 @@ orchestrator, 10s front): sporadic lists never reuse a warm GPU across calls, so
 a long window only idly bills the L4; the front stays over the 5s poll cadence so
 polls never cold-start. Keep-warm is NOT the routing fix -- back-to-back
 server-side feeding is.
+L4 is preferred, with A10 as a capacity fallback. Each chunk's result wait also
+includes a bounded scheduling allowance; execution timeouts alone do not cover
+GPU provisioning. A failed wait cancels current/queued work and returns completed
+chunks alongside failures for the remaining images.
 Real `opencv-python-headless` is installed and cv2 is NOT
 shimmed: DA3's `InputProcessor._resize_*_side` runs `cv2.resize(np.asarray(img))`
 then `Image.fromarray(...)` on every image, and a MagicMock cv2 raised
@@ -114,7 +118,9 @@ MIN_PARALLAX_PIXELS = 50_000
 # encoding sits on the batch's critical path.
 PNG_COMPRESS_LEVEL = 1
 
-PIPELINE_VERSION = "modal-1.2.0"
+PIPELINE_VERSION = "modal-1.2.1"
+GPU_TYPES = ["L4", "A10"]  # both have 24 GB VRAM; use A10 when L4 capacity is scarce
+GPU_SCHEDULING_ALLOWANCE_S = 120.0
 DA3_REPO = "https://github.com/bytedance-seed/depth-anything-3"
 DA3_SRC = "/opt/depth-anything-3/src"   # cloned at image build time
 LUCIDA_MODEL = "egeorcun/lucida"
@@ -147,6 +153,12 @@ AVG_PER_IMAGE_S = 4.0       # budgeted per-image processing; ~0.42s/img measured
 BUDGET_BUFFER = 1.2         # +20% per-image slack for slower images
 BUDGET_GRACE_S = 5.0        # flat grace before the hard kill
 _CONTAINER_START = time.time()   # captured at import == container process start
+
+
+def batch_budget_s(count: int, cold: bool = True) -> float:
+    """Execution budget shared by the worker watchdog and orchestrator."""
+    return (STARTUP_S if cold else 0.0) + AVG_PER_IMAGE_S * count * BUDGET_BUFFER + BUDGET_GRACE_S
+
 
 # sRGB->linear lookup (float32) matching the frontend SRGB_TO_LINEAR_LUT exactly:
 # the browser stores Math.pow(i/255, 2.2) in a Float32Array, then accumulates in
@@ -745,7 +757,8 @@ def _ensure_models() -> tuple[LucidaRemover, DA3Depth]:
         return MODELS["remover"], MODELS["depth"]
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     t0 = time.time()
-    print(f"[pipeline] loading models on {device}...", flush=True)
+    device_name = torch.cuda.get_device_name(device) if device.type == "cuda" else str(device)
+    print(f"[pipeline] loading models on {device} ({device_name})...", flush=True)
     MODELS["device"] = device
     MODELS["remover"] = LucidaRemover(device)
     MODELS["depth"] = DA3Depth(device)
@@ -765,9 +778,9 @@ def _ensure_models() -> tuple[LucidaRemover, DA3Depth]:
 
 @app.function(
     image=image,
-    gpu="L4",
+    gpu=GPU_TYPES,
     cpu=4,                   # small: single-image inference is GPU-bound
-    memory=8192,             # host RAM for torch/PIL/numpy + checkpoint load (weights live in the L4's 24GB VRAM); kept high to avoid OOM -- cold-start scheduling speed is not a concern
+    memory=8192,             # host RAM for torch/PIL/numpy + checkpoint load; both GPU types have 24 GB VRAM
     max_containers=1,        # cost guard: never more than ONE GPU container alive
     scaledown_window=3,      # sporadic 1-3 batches/day never reuse a warm GPU, and 60s idle can ~double a small batch's billed time; 3s trims that waste (chunk reuse is rare/best-effort)
     timeout=600,             # backstop > the n=100 watchdog budget (30 + 4*100*1.2 + 5 = 515s), so the watchdog below -- not this hard timeout -- is the real per-batch guard
@@ -780,8 +793,7 @@ def process_batch(items: list) -> dict:
     # _ensure_models() -- else chunk 2+ inherits a stale import-time base and the
     # watchdog below false-truncates / self-kills a healthy warm batch.
     call_start = time.time()
-    was_cold = "remover" not in MODELS
-    remover, depth_model = _ensure_models()
+    was_cold = "remover" not in MODELS or "depth" not in MODELS
     startup_s = STARTUP_S if was_cold else 0.0
 
     # Cost-safety watchdog: bound this batch to
@@ -790,10 +802,7 @@ def process_batch(items: list) -> dict:
     # because process_item is sync and blocks) covers a single hung item by
     # killing the container so billing stops.
     n = len(items)
-    deadline = (
-        call_start + startup_s
-        + AVG_PER_IMAGE_S * n * BUDGET_BUFFER + BUDGET_GRACE_S
-    )
+    deadline = call_start + batch_budget_s(n, cold=was_cold)
     budget_s = deadline - time.time()
     print(
         f"[pipeline] batch n={n} budget={budget_s:.1f}s "
@@ -845,9 +854,10 @@ def process_batch(items: list) -> dict:
     # The watchdog hard-kills at deadline + BUDGET_GRACE_S, so settling the PUTs
     # may spend the grace but has to leave enough of it to actually return.
     settle_by = deadline + BUDGET_GRACE_S - _IO_POLL_S
-    batch_t0 = time.time()
     producer.start()
     try:
+        remover, depth_model = _ensure_models()
+        batch_t0 = time.time()
         for idx, item in enumerate(items):
             if time.time() > deadline:
                 truncated = True
@@ -948,14 +958,40 @@ def run_list(items: list) -> dict:
     truncated = False
     # Depth-1 pipeline: always keep the NEXT chunk queued on the warm GPU so it
     # never goes idle (and thus never scales down / reloads) between chunks.
-    pending = process_batch.spawn(chunks[0]) if chunks else None
-    for idx in range(len(chunks)):
-        current = pending
-        if idx + 1 < len(chunks):
-            pending = process_batch.spawn(chunks[idx + 1])
-        out = current.get()
-        results.extend(out.get("results", []))
-        truncated = truncated or bool(out.get("truncated"))
+    current = pending = None
+    idx = 0
+    try:
+        pending = process_batch.spawn(chunks[0]) if chunks else None
+        for idx, chunk in enumerate(chunks):
+            current, pending = pending, None
+            if idx + 1 < len(chunks):
+                pending = process_batch.spawn(chunks[idx + 1])
+            # Modal's execution timeout excludes scheduling. Bound the whole
+            # wait so an unavailable GPU cannot occupy this list for six hours.
+            wait_s = GPU_SCHEDULING_ALLOWANCE_S + batch_budget_s(len(chunk)) + BUDGET_GRACE_S
+            print(
+                f"[pipeline] chunk={idx + 1}/{len(chunks)} call_id={current.object_id} wait={wait_s:.1f}s",
+                flush=True,
+            )
+            out = current.get(timeout=wait_s)
+            current = None
+            results.extend(out.get("results", []))
+            truncated = truncated or bool(out.get("truncated"))
+    except Exception as exc:  # preserve completed chunks and fail the remaining items
+        truncated = True
+        error = f"GPU batch {exc.__class__.__name__}: {exc}"
+        print(f"[pipeline] {error}", flush=True)
+        results.extend({"id": (item or {}).get("id"), "ok": False, "error": error}
+                       for chunk in chunks[idx:] for item in chunk)
+    finally:
+        # Spawned calls survive their caller. Cancel both the current and
+        # prefetched chunk so timed-out work cannot start billing later.
+        for call in (current, pending):
+            if call is not None:
+                try:
+                    call.cancel()
+                except Exception as exc:
+                    print(f"[pipeline] cancel {call.object_id} failed: {exc}", flush=True)
     print(
         f"[pipeline] run_list done n={total} results={len(results)} truncated={truncated}",
         flush=True,

@@ -8,6 +8,7 @@ import type { ModerationResult } from '../src/lib/glm';
 import type { DbCard, DbList } from '../src/db/repositories/lists';
 import type { ListUpdates, updateListMetadata } from '../src/lib/smashLists';
 import { isCronAuthorized } from '../src/lib/cron';
+import { MODAL_CLAIM_TIMEOUT_MS } from '../src/lib/cardImageModal';
 
 const card = { id: 'card', listId: 'deck', creatorId: 'owner', name: 'Card', imageURL: 'card.webp', verified: 'not_checked' } as DbCard;
 const otherCard = { ...card, id: 'other', imageURL: 'other.webp' };
@@ -87,6 +88,14 @@ function reset(privacy?: DbList['privacy']) {
     tasks = [];
     check = async () => ({ appropriate: true });
 }
+
+test('abandoned enhancement without an image claim cannot keep a deck pending forever', () => {
+    reset('unlisted');
+    const { hasPendingCardImages } = load('../src/lib/deckPublishing') as typeof import('../src/lib/deckPublishing');
+    assert.equal(hasPendingCardImages(deck), true);
+    deck.updatedAt = new Date(Date.now() - MODAL_CLAIM_TIMEOUT_MS);
+    assert.equal(hasPendingCardImages(deck), false);
+});
 
 function changeVisibility(privacy: DbList['privacy']) {
     return PUT(new NextRequest('https://example.test/api/smash-lists/deck', {

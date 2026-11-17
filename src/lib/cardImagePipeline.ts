@@ -30,16 +30,18 @@
  *   (R2 + DATABASE_URL are already required by ./r2 and ../db)
  */
 
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import { db } from '../db/index';
 import { cardImages, cards } from '../db/schema';
 import { mapLimit } from './concurrency';
 import { getPresignedUploadUrl } from './r2';
 import { generateUuid } from './uuid';
+import { modalHttpTransport } from './cardImageModal';
+import { completeImageResults, recoverImageJob } from './cardImageRecovery';
 
 /** Keep in sync with PIPELINE_VERSION in scripts/image-pipeline/modal/modal_app.py. */
-export const CARD_IMAGE_PIPELINE_VERSION = 'modal-1.2.0';
+export const CARD_IMAGE_PIPELINE_VERSION = 'modal-1.2.1';
 
 /**
  * Presigned PUT lifetime. Must outlast the WHOLE list: every URL is presigned up
@@ -49,27 +51,6 @@ export const CARD_IMAGE_PIPELINE_VERSION = 'modal-1.2.0';
  * ~0.42s/img with generous headroom (R2 allows up to 7 days).
  */
 const PRESIGNED_UPLOAD_EXPIRES_SECONDS = 21600;
-
-/**
- * Per-HTTP-request timeout for a single `/accept` or `/result` call. These are
- * short by design (the CPU web front schedules in seconds and `/result` is a
- * non-blocking peek), so this only guards a stuck connection -- NOT the batch.
- * Kept just above Modal's 150s web-function edge timeout so a cold `/accept`
- * that rides a `303 -> result URL` (followed automatically) is never clipped.
- */
-const MODAL_HTTP_TIMEOUT_MS = 160_000;
-
-/**
- * Overall bound for the WHOLE list: from `POST /accept` until `GET /result`
- * returns the finished list. The server now owns chunking (run_list feeds the
- * GPU back-to-back), so one poll covers an arbitrarily long list; this must
- * exceed run_list's own `timeout` (21600s) plus the L4 scheduling wait so the
- * client never gives up before the server does. 6h matches the presign lifetime.
- */
-const MODAL_BATCH_TIMEOUT_MS = 21_600_000;
-
-/** Poll cadence for `/result`; keeps the CPU web front warm (its scaledown_window=10s sits just over this). */
-const MODAL_POLL_INTERVAL_MS = 5_000;
 
 /** Placeholder kind used while a row is claimed but Modal has not reported yet. */
 const CLAIM_PLACEHOLDER_KIND = 'scene';
@@ -146,7 +127,7 @@ export type ProcessCardsResult = {
 };
 
 /** Shape of one item in the Modal `/result` job payload. */
-type ModalResultItem = {
+export type ModalResultItem = {
     id: string;
     ok: boolean;
     kind?: CardImageKind;
@@ -183,93 +164,70 @@ export type PipelineItem = {
  * injects a transport that spawns scripts/image-pipeline/local_runner.py so the
  * SAME presign + persist path runs Modal's compute on the Mac instead.
  */
-export type PipelineTransport = (items: PipelineItem[]) => Promise<ModalProcessResponse>;
+export type PipelineTransport = (
+    items: PipelineItem[],
+    onAccepted?: (callId: string) => Promise<void>
+) => Promise<ModalProcessResponse>;
 
-function readModalConfig(): { url: string; secret: string } {
-    const url = process.env.CARD_IMAGE_MODAL_URL;
-    const secret = process.env.CARD_IMAGE_MODAL_SECRET;
-    if (!url || !secret) {
-        throw new Error(
-            'Card image pipeline is not configured: set CARD_IMAGE_MODAL_URL and CARD_IMAGE_MODAL_SECRET.'
-        );
-    }
-    return { url: url.replace(/\/+$/, ''), secret };
+type ImageClaim = {
+    id: string;
+    imageId: string;
+    sourceUrl: string;
+    callId: string | null;
+    updatedAt: Date;
+};
+
+async function persistImageResult(claim: ImageClaim, result: ModalResultItem, version = CARD_IMAGE_PIPELINE_VERSION) {
+    const values = result.ok ? {
+        foregroundUrl: result.foregroundUrl ?? null,
+        depthUrl: result.depthUrl ?? null,
+        kind: result.kind ?? CLAIM_PLACEHOLDER_KIND,
+        width: result.width ?? null,
+        height: result.height ?? null,
+        colorStats: result.colorStats ?? null,
+        depthMin: result.depthMin ?? 0,
+        depthRange: result.depthRange ?? 1,
+        edgeJump: result.edgeJump ?? null,
+        status: 'ready',
+        error: null,
+        pipelineVersion: version,
+    } : { status: 'failed', error: result.error ?? 'unknown error' };
+    const saved = await db.update(cardImages).set({ ...values, pipelineCallId: null, updatedAt: new Date() })
+        .where(and(
+            eq(cardImages.id, claim.imageId),
+            inArray(cardImages.status, ['queued', 'processing']),
+            eq(cardImages.originalUrl, claim.sourceUrl),
+            // PostgreSQL defaults retain microseconds; JavaScript dates retain milliseconds.
+            eq(sql`date_trunc('milliseconds', ${cardImages.updatedAt})`, claim.updatedAt.toISOString()),
+            claim.callId ? eq(cardImages.pipelineCallId, claim.callId) : isNull(cardImages.pipelineCallId),
+        )).returning({ id: cardImages.id });
+    return saved.length > 0;
 }
 
-/**
- * Default transport: submit the presigned batch to the Modal CPU web front
- * (`POST /accept` -> { call_id }), which spawns the L4 GPU worker, then poll
- * `GET /result/{call_id}` (short requests) until the batch finishes.
- *
- * WHY accept+poll: every Modal Web Function has a HARD 150s HTTP request
- * timeout, but an L4 cold start (GPU scheduling + model load) plus a 10-100
- * image batch can exceed it. Polling keeps every HTTP call short and immune to
- * the cap. Billing stays bounded server-side by the watchdog + function
- * `timeout` + `max_containers=1`; a client abort never cancels Modal
- * provisioning. Reads CARD_IMAGE_MODAL_URL/SECRET lazily so a local transport
- * never requires Modal config.
- */
-async function modalHttpTransport(items: PipelineItem[]): Promise<ModalProcessResponse> {
-    const { url, secret } = readModalConfig();
-
-    // 1. Accept the batch (fast; the CPU front has no GPU to schedule).
-    const acceptResponse = await fetch(`${url}/accept`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${secret}`,
-        },
-        body: JSON.stringify({ items }),
-        signal: AbortSignal.timeout(MODAL_HTTP_TIMEOUT_MS),
-    });
-    if (!acceptResponse.ok) {
-        const text = await acceptResponse.text().catch(() => '');
-        throw new Error(`Modal /accept responded ${acceptResponse.status}: ${text.slice(0, 300)}`);
+/** Recover accepted jobs without starting another GPU run. Writes are guarded
+ * by the original claim, so concurrent polls and later edits cannot overwrite it. */
+export async function recoverCardImages(inputCards: ProcessCardInput[]) {
+    if (!inputCards.length) return;
+    const claims = await db.select({
+        id: cards.id, imageId: cardImages.id, sourceUrl: cards.imageURL,
+        callId: cardImages.pipelineCallId, updatedAt: cardImages.updatedAt,
+    }).from(cards).innerJoin(cardImages, eq(cards.cardImageId, cardImages.id))
+        .where(and(inArray(cards.id, inputCards.map(card => card.id)),
+            inArray(cardImages.status, ['queued', 'processing']), eq(cardImages.originalUrl, cards.imageURL)));
+    const jobs = new Map<string | null, ImageClaim[]>();
+    for (const claim of claims) {
+        const rows = jobs.get(claim.callId);
+        if (rows) rows.push(claim);
+        else jobs.set(claim.callId, [claim]);
     }
-    const { call_id: callId } = (await acceptResponse.json()) as { call_id?: string };
-    if (!callId) {
-        throw new Error('Modal /accept did not return a call_id');
+    // Each job already writes its rows with bounded concurrency.
+    for (const rows of jobs.values()) {
+        const finished = await recoverImageJob(rows);
+        const byId = new Map(rows.map(claim => [claim.id, claim]));
+        await mapLimit(finished.results, DB_WRITE_CONCURRENCY, async result => {
+            await persistImageResult(byId.get(result.id)!, result, finished.pipelineVersion);
+        });
     }
-    console.warn(`[card-image-pipeline] Modal job accepted: ${callId} (n=${items.length}); polling /result`);
-
-    // 2. Poll /result/{call_id} until the batch finishes. 202 = still
-    //    queued/running (cold start or mid-batch); 200 = done, or a reported job
-    //    error. Transient network/5xx hiccups are retried until the overall
-    //    deadline, so a web-front restart never loses the job (the call_id stays
-    //    resolvable).
-    const deadline = Date.now() + MODAL_BATCH_TIMEOUT_MS;
-    let payload: ModalProcessResponse | undefined;
-    for (;;) {
-        await new Promise((resolve) => setTimeout(resolve, MODAL_POLL_INTERVAL_MS));
-        if (Date.now() > deadline) {
-            throw new Error(`Modal job ${callId} did not finish within ${MODAL_BATCH_TIMEOUT_MS / 1000}s`);
-        }
-        let poll: Response;
-        try {
-            poll = await fetch(`${url}/result/${callId}`, {
-                headers: { Authorization: `Bearer ${secret}` },
-                signal: AbortSignal.timeout(MODAL_HTTP_TIMEOUT_MS),
-            });
-        } catch {
-            continue; // transient network error -> keep polling until the deadline
-        }
-        if (poll.status === 202 || poll.status >= 500) continue; // pending, or front restarting
-        if (!poll.ok) {
-            const text = await poll.text().catch(() => '');
-            throw new Error(`Modal /result responded ${poll.status}: ${text.slice(0, 300)}`);
-        }
-        const body = (await poll.json()) as ModalProcessResponse & { status?: string; error?: string };
-        if (body.status === 'error') {
-            throw new Error(`Modal job ${callId} failed: ${body.error ?? 'unknown error'}`);
-        }
-        payload = body;
-        break;
-    }
-    const finished = payload;
-    if (!finished) {
-        throw new Error(`Modal job ${callId} returned no payload`);
-    }
-    return finished;
 }
 
 /**
@@ -301,6 +259,7 @@ export async function processCards(
             cardId: cards.id,
             cardImageId: cards.cardImageId,
             status: cardImages.status,
+            originalUrl: cardImages.originalUrl,
         })
         .from(cards)
         .leftJoin(cardImages, eq(cards.cardImageId, cardImages.id))
@@ -321,7 +280,7 @@ export async function processCards(
             continue;
         }
         const state = stateByCardId.get(card.id);
-        if (!force && state?.status === 'ready') {
+        if (!force && state?.status === 'ready' && state.originalUrl === card.imageURL) {
             skipped += 1;
             continue;
         }
@@ -343,13 +302,13 @@ export async function processCards(
     //    resolve the card_images id we will write results into.
     const imageIdByCardId = new Map<string, string>();
     const newRows: { card: ProcessCardInput; imageId: string }[] = [];
-    const existingImageIds: string[] = [];
+    const existingImages: { card: ProcessCardInput; imageId: string }[] = [];
 
     for (const card of toProcess) {
         const state = stateByCardId.get(card.id);
         if (state?.cardImageId) {
             imageIdByCardId.set(card.id, state.cardImageId);
-            existingImageIds.push(state.cardImageId);
+            existingImages.push({ card, imageId: state.cardImageId });
         } else {
             const imageId = generateUuid();
             imageIdByCardId.set(card.id, imageId);
@@ -380,12 +339,10 @@ export async function processCards(
         });
     }
 
-    if (existingImageIds.length > 0) {
-        await db
-            .update(cardImages)
-            .set({ status: 'processing', error: null, updatedAt: now })
-            .where(inArray(cardImages.id, existingImageIds));
-    }
+    await mapLimit(existingImages, DB_WRITE_CONCURRENCY, async ({ card, imageId }) => {
+        await db.update(cardImages).set({ originalUrl: card.imageURL, status: 'processing',
+            pipelineCallId: null, error: null, updatedAt: now }).where(eq(cardImages.id, imageId));
+    });
 
     // 4-6. Presign R2 PUT URLs for the WHOLE list, hand it to the compute
     //      transport in ONE call, and persist the results. The server owns
@@ -426,12 +383,21 @@ export async function processCards(
     // shared and outputs are identical.
     let modalResults: ModalResultItem[] = [];
     let transportFailed = false;
+    let acceptedCallId: string | null = null;
+    const claimFor = (id: string): ImageClaim => ({ id, imageId: imageIdByCardId.get(id)!,
+        sourceUrl: inputByCardId.get(id)!.imageURL, callId: acceptedCallId, updatedAt: now });
     try {
-        const finished = await transport(items);
+        const finished = await transport(items, async callId => {
+            await db.update(cardImages).set({ pipelineCallId: callId }).where(and(
+                inArray(cardImages.id, [...imageIdByCardId.values()]),
+                eq(cardImages.status, 'processing'), eq(cardImages.updatedAt, now),
+            ));
+            acceptedCallId = callId;
+        });
         if (finished.truncated) {
             console.warn('[card-image-pipeline] list was TRUNCATED by the cost watchdog (partial results)');
         }
-        modalResults = Array.isArray(finished.results) ? finished.results : [];
+        modalResults = completeImageResults(toProcess.map(card => card.id), finished.results ?? []);
     } catch (error) {
         // Total transport failure: mark the WHOLE list's rows failed so the
         // backfill script retries later instead of leaving them stuck in
@@ -439,10 +405,8 @@ export async function processCards(
         // continuous warm job; a mid-list failure re-runs the whole list.
         transportFailed = true;
         const message = error instanceof Error ? error.message : String(error);
-        const listImageIds = toProcess
-            .map((card) => imageIdByCardId.get(card.id))
-            .filter((imageId): imageId is string => Boolean(imageId));
-        await markAllFailed(listImageIds, message);
+        await mapLimit(toProcess, DB_WRITE_CONCURRENCY, card =>
+            persistImageResult(claimFor(card.id), { id: card.id, ok: false, error: message }));
         toProcess.forEach((card) => {
             outcomes.push({ id: card.id, ok: false, error: message });
         });
@@ -456,25 +420,8 @@ export async function processCards(
             const imageId = imageIdByCardId.get(result.id);
             if (!imageId) return; // Modal echoed an id we did not send; ignore.
 
+            if (!await persistImageResult(claimFor(result.id), result)) return;
             if (result.ok) {
-                await db
-                    .update(cardImages)
-                    .set({
-                        foregroundUrl: result.foregroundUrl ?? null,
-                        depthUrl: result.depthUrl ?? null,
-                        kind: (result.kind ?? CLAIM_PLACEHOLDER_KIND) as CardImageKind,
-                        width: result.width ?? null,
-                        height: result.height ?? null,
-                        colorStats: (result.colorStats ?? null) as CardImageColorStats | null,
-                        depthMin: result.depthMin ?? 0,
-                        depthRange: result.depthRange ?? 1,
-                        edgeJump: result.edgeJump ?? null,
-                        status: 'ready',
-                        error: null,
-                        pipelineVersion: CARD_IMAGE_PIPELINE_VERSION,
-                        updatedAt: new Date(),
-                    })
-                    .where(eq(cardImages.id, imageId));
                 // Deferred insert (manual-verification restore): the card row
                 // is created only now that its assets are ready, so a card
                 // never appears in a list before it is fully processed.
@@ -499,14 +446,6 @@ export async function processCards(
                 ready += 1;
                 outcomes.push({ id: result.id, ok: true, kind: result.kind });
             } else {
-                await db
-                    .update(cardImages)
-                    .set({
-                        status: 'failed',
-                        error: result.error ?? 'unknown error',
-                        updatedAt: new Date(),
-                    })
-                    .where(eq(cardImages.id, imageId));
                 failed += 1;
                 outcomes.push({ id: result.id, ok: false, error: result.error });
             }
@@ -523,15 +462,4 @@ export async function processCards(
         failed,
         outcomes,
     };
-}
-
-async function markAllFailed(
-    imageIds: string[],
-    message: string
-): Promise<void> {
-    if (imageIds.length === 0) return;
-    await db
-        .update(cardImages)
-        .set({ status: 'failed', error: message, updatedAt: new Date() })
-        .where(inArray(cardImages.id, imageIds));
 }

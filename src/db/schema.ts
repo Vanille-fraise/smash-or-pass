@@ -98,6 +98,7 @@ export const cardImages = pgTable('card_images', {
     status: text('status').default('queued').notNull(), // 'queued' | 'processing' | 'ready' | 'failed'
     error: text('error'),
     pipelineVersion: text('pipeline_version'),
+    pipelineCallId: text('pipeline_call_id'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

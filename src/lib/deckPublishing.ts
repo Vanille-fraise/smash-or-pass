@@ -3,6 +3,7 @@ import { moderationLog } from '@/db/schema';
 import { getListById, updateCardVerified, removeRejectedCard, updateListVerified } from '@/db/repositories/lists';
 import { incrementInappropriateAttempts } from '@/db/repositories/users';
 import { processCards } from './cardImagePipeline';
+import { imageJobExpired } from './cardImageModal';
 import { mapLimit } from './concurrency';
 import { checkCardContent } from './glm';
 import type { DbList } from '@/db/repositories/lists';
@@ -23,7 +24,8 @@ function imageStillPending(card: DbList['cards'][number]) {
 }
 
 export function hasPendingCardImages(list: DbList): boolean {
-    return eligibleImages(list).some(imageStillPending);
+    return eligibleImages(list).some(card => imageStillPending(card) &&
+        !imageJobExpired(card.cardImage?.updatedAt ?? list.updatedAt, card.cardImage?.pipelineCallId ?? null));
 }
 
 export function cardsToEnhance(list: DbList) {

@@ -76,7 +76,7 @@ PNG_COMPRESS_LEVEL = 1
 
 # Keep identical to modal_app.py's PIPELINE_VERSION / CARD_IMAGE_PIPELINE_VERSION
 # so locally-processed rows are indistinguishable from Modal-processed ones.
-PIPELINE_VERSION = "modal-1.2.0"
+PIPELINE_VERSION = "modal-1.2.1"
 DA3_REPO = "https://github.com/bytedance-seed/depth-anything-3"
 LUCIDA_MODEL = "egeorcun/lucida"
 DA3_MODEL = "depth-anything/DA3-SMALL"
